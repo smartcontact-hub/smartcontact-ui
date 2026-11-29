@@ -185,6 +185,55 @@
 
 ---
 
+## DD-259 · 2026-11-29 — El Supervisor arranca con el almacenamiento del navegador bloqueado, por una única puerta
+
+**Contexto** · El Supervisor guarda en `localStorage` y `sessionStorage` sus datos de muestra, el tema, el idioma y las
+columnas de cada lista, y promete degradar si no puede: 22 `catch` lo dicen («la sesión vive solo en memoria», «el cambio
+vale mientras dure la página»). Medido el 2026-11-29 en Chromium con «Bloquear todas las cookies»
+(`profile.default_content_setting_values.cookies = 2`): el navegador no devuelve un almacén vacío, LEER
+`window.localStorage` lanza `SecurityError`, y también `typeof localStorage`. Las guardas iban FUERA de su `try`
+(`if (!window.localStorage)` en `storage-migration.ts`, que corre en `main.ts` antes de arrancar Angular, y en
+`language.service.ts`; `typeof localStorage === 'undefined'` en `local-store.factory.ts`) y había accesos sin `try` en
+`app.routes.ts`, en el laboratorio del Sidebar y en Sistema. Resultado: página en blanco en todas las rutas, con el mismo
+perfil sin el ajuste arrancando bien. Lo mismo pasa en Firefox con las cookies apagadas y en un `iframe` con `sandbox` sin
+`allow-same-origin`.
+
+**Decisión** ·
+1. **Una única puerta**: `almacenLocal()` y `almacenDeSesion()` (`core/utils/almacen.ts`) devuelven el almacén o `null`
+   si el navegador lo niega. Los 12 ficheros que tocaban el almacenamiento pasan por ella.
+2. **Lo vigila ESLint**, solo en `projects/supervisor/src`: `no-restricted-globals` y `no-restricted-syntax` ponen en rojo
+   `localStorage`, `window.localStorage`, `doc.defaultView?.localStorage`, `window['localStorage']` y el `typeof`, fuera
+   de `almacen.ts`.
+3. **Sin almacenamiento, la app vive en memoria**: los almacenes salen con sus datos de fábrica, lo que se cambia vale
+   mientras dure la página, y «Restablecer datos» (Sistema) recarga, que es lo que devuelve los de fábrica.
+4. **Lo guardado que no es una lista se trata como roto**: `createVersionedStorage.read()` comprueba `Array.isArray`
+   antes de devolverlo. Un JSON válido con otra forma llegaba tal cual a los almacenes sin `normalize` (Labels) y la
+   pantalla se quedaba sin pintar al recorrerlo.
+
+**Razón** · El fallo no era la falta de un `try`, era que cada fichero decidía por su cuenta cómo preguntar si hay
+almacén, y las tres maneras que había de preguntarlo (`!window.localStorage`, `typeof localStorage` y
+`defaultView?.localStorage`) lanzan. Con una puerta, la pregunta se hace una vez y bien; con la
+regla de lint, el acceso número 13 no puede volver a hacerla mal. `getItem` y `setItem` conservan su `try` donde lo
+tenían: la cuota llena sigue lanzando y eso no es asunto de la puerta.
+
+**Descartadas** ·
+- *Meter cada guarda dentro de su `try`*: arregla los sitios de hoy y deja el siguiente a la suerte; el fallo nació
+  justo así, con los `catch` bien puestos y las guardas fuera.
+- *Una envoltura que nunca lanza (`leer(clave)`, `escribir(clave, valor)`)*: cambiaba la forma de las 33 llamadas y
+  escondía la cuota llena detrás de la misma respuesta que «no hay almacén». Más superficie para el mismo efecto.
+- *Un almacén de mentira en memoria que haga de `Storage`*: los almacenes ya viven en señales; un segundo sitio en
+  memoria duplicaba el dato y hacía creer a «Restablecer datos» que había algo que borrar.
+- *El ajuste real del perfil dentro de la batería*: exige un contexto persistente por prueba, fuera de la configuración
+  común. La prueba pone un getter que lanza el mismo `SecurityError` y su primera aserción comprueba que está puesto; el
+  ajuste real se midió a mano antes y después.
+
+**Consecuencias** · `e2e/supervisor/arranque-sin-almacenamiento.spec.ts`: con el almacenamiento bloqueado, nueve
+pantallas (una por zona) arrancan y pintan su contenido sin fallos sin capturar; una label creada sigue en la lista al
+navegar; y un dato guardado que no es una lista no tumba Labels. Las tres, rojas contra el código de antes. Pendiente,
+fuera de aquí: las réplicas y sc-docs no tienen la puerta y la regla no las cubre.
+
+---
+
 ## DD-258 · 2026-11-23 — El nombre de las fichas de grupo y agente se cambia en su campo, no en el título
 
 **Contexto** · Al editar un grupo o un agente, el título de la ficha se pulsaba para escribir el nombre en su sitio

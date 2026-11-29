@@ -1,5 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
+import { almacenDeSesion, almacenLocal } from '../utils/almacen';
+
 /** Resultado de un intento de entrada con email y contraseña. */
 export type SignInResult = 'ok' | 'invalid-credentials';
 
@@ -63,10 +65,10 @@ export class AuthService {
    */
   isReturning(now = Date.now()): boolean {
     try {
-      const last = Number(localStorage.getItem(LAST_SIGN_IN_KEY));
+      const last = Number(almacenLocal()?.getItem(LAST_SIGN_IN_KEY));
       if (!last) return false;
       if (now - last < RETURNING_WINDOW_MS && now >= last) return true;
-      localStorage.removeItem(LAST_SIGN_IN_KEY);
+      almacenLocal()?.removeItem(LAST_SIGN_IN_KEY);
     } catch {
       /* Almacenamiento bloqueado: se saluda como a alguien nuevo. */
     }
@@ -75,7 +77,7 @@ export class AuthService {
 
   private read(): boolean {
     try {
-      return sessionStorage.getItem(STORAGE_KEY) === '1';
+      return almacenDeSesion()?.getItem(STORAGE_KEY) === '1';
     } catch {
       return false;
     }
@@ -85,10 +87,10 @@ export class AuthService {
     this.signedIn.set(value);
     try {
       if (value) {
-        sessionStorage.setItem(STORAGE_KEY, '1');
-        localStorage.setItem(LAST_SIGN_IN_KEY, String(Date.now()));
+        almacenDeSesion()?.setItem(STORAGE_KEY, '1');
+        almacenLocal()?.setItem(LAST_SIGN_IN_KEY, String(Date.now()));
       }
-      else sessionStorage.removeItem(STORAGE_KEY);
+      else almacenDeSesion()?.removeItem(STORAGE_KEY);
     } catch {
       /* Almacenamiento bloqueado (ventana privada): la sesión vive solo en memoria. */
     }
