@@ -24,7 +24,7 @@ const TRUNCATE_SNIPPET = `<dl>
   </div>
 </dl>`;
 
-/** Demo de `sc-fact-row` (`div[scFactRow]`) en formato story. */
+/** Demo de FactRow (`div[scFactRow]`) en formato story. */
 @Component({
   selector: 'app-factrow-demo',
   imports: [ScFactRowComponent, ScTagComponent, StoryHostComponent],
@@ -38,7 +38,7 @@ export class FactRowDemoComponent {
   protected readonly truncateTpl = viewChild<TemplateRef<StoryContext>>('truncateStory');
 
   protected readonly meta: StoryMeta = {
-    tag: 'sc-fact-row',
+    tag: 'div[scFactRow]',
     title: 'FactRow',
     description:
       'Una fila de datos: la clave con su baldosa a la izquierda y el valor a la derecha (si no cabe, baja y sigue a la derecha). Va sobre un div (`<div scFactRow>`) dentro de un `dl`, para que la lista sea válida. Con href, la clave es un enlace de verdad y `open` avisa del clic. En un contenedor ancho, el valor empieza en su columna. Para una píldora como valor, `sc-tag` con `size="md"`.',
@@ -46,10 +46,12 @@ export class FactRowDemoComponent {
       { name: 'label', control: { kind: 'text' } },
       { name: 'icon', control: { kind: 'text' } },
       { name: 'href', control: { kind: 'text' } },
+      { name: 'size', control: { kind: 'select', options: ['sm', 'md'] } },
       { name: 'tone', control: { kind: 'select', options: ['default', 'strong', 'brand'] } },
       { name: 'truncate', control: { kind: 'boolean' } },
+      { name: 'valor', control: { kind: 'text' }, description: 'El valor, que se proyecta: no es un input.', emit: 'slot' },
     ],
-    defaultArgs: { label: 'Teléfono', icon: 'call', href: '', tone: 'default', truncate: false },
+    defaultArgs: { label: 'Teléfono', icon: 'call', href: '', size: 'md', tone: 'default', truncate: false, valor: '918 371 548' },
   };
 
   protected readonly stories = computed<readonly StoryDef[]>(() => {

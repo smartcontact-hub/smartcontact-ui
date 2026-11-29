@@ -21,8 +21,10 @@ import {
   revisarProyeccion,
   revisarSnippet,
   revisarSubconjunto,
+  revisarTag,
   slotsDeComponentes,
   snippetsDe,
+  tagDe,
   usosDe,
   usosNormalizados,
 } from '../audit-doc-snippets.mjs';
@@ -489,4 +491,23 @@ test('(e) el corpus real: ninguna story enseña el código del Playground para o
     }
   }
   assert.deepEqual(malas, []);
+});
+
+test('(f) el tag de una página tiene que ser un selector del contrato', () => {
+  // El caso real: la ficha de FactRow declaraba `tag: 'sc-fact-row'` y el selector es `div[scFactRow]`: la tabla de API
+  // salía vacía y el Playground enseñaba una etiqueta que no existe.
+  const contrato = new Set(['sc-button', 'div[scFactRow]', 'pTooltip']);
+  assert.equal(tagDe(`meta = { tag: 'div[scFactRow]', title: 'FactRow' }`), 'div[scFactRow]');
+  assert.equal(revisarTag('factrow', 'div[scFactRow]', contrato), null);
+  assert.equal(revisarTag('tooltip', 'pTooltip', contrato), null);
+  assert.match(revisarTag('factrow', 'sc-fact-row', contrato)[0], /`sc-fact-row`, que no es el selector/);
+  assert.match(revisarTag('x', null, contrato)[0], /no declara/);
+});
+
+test('(f) todas las páginas de componente de sc-docs declaran un tag del contrato', () => {
+  const contrato = new Set(JSON.parse(readFileSync('projects/sc-docs/public/components/_component-api.json', 'utf8')).components.map((c) => c.selector));
+  const demos = execSync("find projects/sc-docs/src/app/pages/components -name '*-demo.component.ts'", { encoding: 'utf8' }).trim().split('\n');
+  assert.ok(demos.length > 50, `se leyeron ${demos.length} demos`);
+  const mal = demos.map((d) => revisarTag(d, tagDe(readFileSync(d, 'utf8')), contrato)).filter(Boolean);
+  assert.deepEqual(mal, []);
 });
