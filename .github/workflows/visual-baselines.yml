@@ -57,6 +57,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # Para relanzar `ci` sobre la rama tras el commit de las capturas (DD-262).
+  actions: write
 
 # Dos regeneraciones de la MISMA rama se pisarían. La segunda espera, no se cancela: una
 # regeneración a medias dejaría la rama con capturas viejas y nuevas. Ramas distintas, colas
@@ -134,11 +136,21 @@ jobs:
           # tenía forma de conseguir sus `-linux.png`, porque en un Mac no se pueden tomar. La
           # única salida era fundir en rojo y regenerar después. Ahora se regenera ANTES, y el
           # `git pull --rebase` cubre que alguien haya empujado a esa rama mientras corría.
+          #
+          # Tras el push, `ci` se relanza sobre esa rama (DD-262): un push con el token del workflow deja una pasada sin
+          # jobs, y el PR se quedaba sin checks. Si la rama es anterior a DD-262 su `ci.yml` no acepta el relanzado; se
+          # avisa y las capturas ya están subidas.
+          relanzar_ci() {
+            gh workflow run ci.yml --ref "$1" \
+              || echo "::warning::No pude relanzar ci sobre $1 (¿rama anterior a DD-262?). Relánzalo a mano o sube otro commit."
+          }
           if [ "${RAMA}" = 'main' ]; then
             git push --force origin HEAD:visual-baselines-sync
+            relanzar_ci visual-baselines-sync
           else
             git pull --rebase origin "${RAMA}"
             git push origin "HEAD:${RAMA}"
+            relanzar_ci "${RAMA}"
             echo "Capturas commiteadas encima de \`${RAMA}\`. Su PR las lleva ya; no se abre ninguno nuevo." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
