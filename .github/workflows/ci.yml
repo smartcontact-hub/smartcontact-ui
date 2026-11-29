@@ -42,6 +42,11 @@ on:
 # primitivos antes de verificar); aquí lo saltamos para no dar un rojo de drift
 # espurio. Solo si la rama es de ESTE repo (DD-68): un fork con ese nombre corre la CI entera. En el merge a main, esto corre igual (push → main). El guard va en cada
 # job porque GitHub Actions no tiene un `if` a nivel de workflow.
+#
+# `timeout-minutes` en cada job, unas dos veces lo más lento medido (2026-10-20 a 2026-11-26: una parte del
+# Supervisor tardó 18,6 min como mucho, la smoke 14, CusCare 10, verify y build 2). Sin él GitHub espera SEIS
+# HORAS: el 2026-10-26 una parte se quedó 116 minutos colgada instalando Chromium y el PR no supo nada hasta que
+# alguien canceló a mano.
 jobs:
   # Qué suites e2e necesita el cambio (DD-117, `scripts/ci-cambios.mjs`): un PR que solo toca
   # una app corre solo la suite de esa app; uno de solo documentación, ninguna. Lo que no sabe
@@ -50,6 +55,7 @@ jobs:
   # dependen de él: corren siempre.
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: github.event_name != 'pull_request' || (github.head_ref != 'design-tokens-sync' || github.event.pull_request.head.repo.full_name != github.repository)
     outputs:
       smoke: ${{ steps.decide.outputs.smoke }}
@@ -64,6 +70,7 @@ jobs:
 
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: github.event_name != 'pull_request' || (github.head_ref != 'design-tokens-sync' || github.event.pull_request.head.repo.full_name != github.repository)
     steps:
       # Historia entera: `audit:commit-attribution` mira los commits del PR por encima de
@@ -81,6 +88,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: github.event_name != 'pull_request' || (github.head_ref != 'design-tokens-sync' || github.event.pull_request.head.repo.full_name != github.repository)
     steps:
       - uses: actions/checkout@v5
@@ -109,6 +117,7 @@ jobs:
 
   e2e-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: changes
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.head_ref != 'design-tokens-sync' || github.event.pull_request.head.repo.full_name != github.repository)) && (needs.changes.result != 'success' || needs.changes.outputs.smoke == 'true') }}
     steps:
@@ -127,17 +136,9 @@ jobs:
         # cada cambio. En un Mac se saltan solas (`screenshotBaseline()`). Si un cambio de
         # aspecto es deliberado, se regeneran con ese workflow y se revisa el diff en el PR.
         run: |
-          # El runner trae preconfigurado el repo APT de Chrome, y `--with-deps` hace un
-          # `apt-get update` que lee su índice. Si ese índice viene desincronizado
-          # (`Hash Sum mismatch`), el paso muere ANTES de bajar nada: el 2026-09-09 tumbó
-          # los tres jobs de e2e de `main` tres veces seguidas, con un árbol IDÉNTICO a uno
-          # que había pasado verde una hora antes. De ese repo no se instala nada —
-          # Playwright baja su propio chromium y `--with-deps` solo saca librerías del
-          # sistema de los repos de Ubuntu— así que se quita y dejamos de depender de un
-          # mirror ajeno para arrancar los tests.
-          # Ídem el repo de Microsoft: el 2026-10-22 su InRelease dio 403 y mató el job antes de bajar nada.
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/microsoft-prod.*
-          npx playwright install --with-deps chromium
+          # Chromium y sus librerías del sistema, con reintentos: los espejos de apt fallan a ratos y tumbaban jobs
+          # con el código verde (el porqué y las fechas, en el script).
+          bash scripts/ci-instalar-chromium.sh
           npm run e2e
 
       # Sin `name:` A PROPÓSITO: los pasos con nombre de este fichero son los GATES, y su
@@ -161,6 +162,7 @@ jobs:
   e2e-supervisor-parte:
     name: e2e-supervisor (${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     needs: changes
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.head_ref != 'design-tokens-sync' || github.event.pull_request.head.repo.full_name != github.repository)) && (needs.changes.result != 'success' || needs.changes.outputs.supervisor == 'true') }}
     strategy:
@@ -183,17 +185,9 @@ jobs:
       # `ng serve` (:4405) — ver playwright.supervisor.config.ts.
       - name: e2e supervisor (formularios + flujo de reglas)
         run: |
-          # El runner trae preconfigurado el repo APT de Chrome, y `--with-deps` hace un
-          # `apt-get update` que lee su índice. Si ese índice viene desincronizado
-          # (`Hash Sum mismatch`), el paso muere ANTES de bajar nada: el 2026-09-09 tumbó
-          # los tres jobs de e2e de `main` tres veces seguidas, con un árbol IDÉNTICO a uno
-          # que había pasado verde una hora antes. De ese repo no se instala nada —
-          # Playwright baja su propio chromium y `--with-deps` solo saca librerías del
-          # sistema de los repos de Ubuntu— así que se quita y dejamos de depender de un
-          # mirror ajeno para arrancar los tests.
-          # Ídem el repo de Microsoft: el 2026-10-22 su InRelease dio 403 y mató el job antes de bajar nada.
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/microsoft-prod.*
-          npx playwright install --with-deps chromium
+          # Chromium y sus librerías del sistema, con reintentos: los espejos de apt fallan a ratos y tumbaban jobs
+          # con el código verde (el porqué y las fechas, en el script).
+          bash scripts/ci-instalar-chromium.sh
           npm run e2e:supervisor
 
       # Sin `name:` A PROPÓSITO: los pasos con nombre de este fichero son los GATES, y su
@@ -215,12 +209,14 @@ jobs:
   # `e2e-supervisor (n/8)`).
   e2e-supervisor:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: [changes, e2e-supervisor-parte]
     if: always() && (github.event_name != 'pull_request' || (github.head_ref != 'design-tokens-sync' || github.event.pull_request.head.repo.full_name != github.repository))
     steps:
       - run: test "${{ needs.e2e-supervisor-parte.result }}" = success || test "${{ needs.e2e-supervisor-parte.result }}-${{ needs.changes.outputs.supervisor }}" = skipped-false
   e2e-cuscare:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     needs: changes
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || (github.head_ref != 'design-tokens-sync' || github.event.pull_request.head.repo.full_name != github.repository)) && (needs.changes.result != 'success' || needs.changes.outputs.cuscare == 'true') }}
     steps:
@@ -237,17 +233,9 @@ jobs:
       # inferior tapaba el engranaje — se veía, pero no se podía pulsar.
       - name: e2e cuscare (navegación + métrica)
         run: |
-          # El runner trae preconfigurado el repo APT de Chrome, y `--with-deps` hace un
-          # `apt-get update` que lee su índice. Si ese índice viene desincronizado
-          # (`Hash Sum mismatch`), el paso muere ANTES de bajar nada: el 2026-09-09 tumbó
-          # los tres jobs de e2e de `main` tres veces seguidas, con un árbol IDÉNTICO a uno
-          # que había pasado verde una hora antes. De ese repo no se instala nada —
-          # Playwright baja su propio chromium y `--with-deps` solo saca librerías del
-          # sistema de los repos de Ubuntu— así que se quita y dejamos de depender de un
-          # mirror ajeno para arrancar los tests.
-          # Ídem el repo de Microsoft: el 2026-10-22 su InRelease dio 403 y mató el job antes de bajar nada.
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/microsoft-prod.*
-          npx playwright install --with-deps chromium
+          # Chromium y sus librerías del sistema, con reintentos: los espejos de apt fallan a ratos y tumbaban jobs
+          # con el código verde (el porqué y las fechas, en el script).
+          bash scripts/ci-instalar-chromium.sh
           npm run e2e:cuscare
       # Sin `name:` A PROPÓSITO: los pasos con nombre de este fichero son los GATES, y su
       # número está gateado contra la doc ("el CI son N pasos"). Esto no es un gate, es la
