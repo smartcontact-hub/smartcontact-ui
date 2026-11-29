@@ -13,12 +13,10 @@
 // Sustituciones LOCALES documentadas: algún paso del CI no es corrible tal cual en un
 // portátil y se mapea a su equivalente local. Hoy solo una (ver LOCAL_SUBSTITUTIONS).
 //
-// Infra que NO se replica en local: `npx playwright install` (descarga navegadores) y el
-// `rm` del repo APT de Chrome que el runner trae puesto — se filtran de los dos lados.
-// Ese `rm` no verifica nada: existe porque `--with-deps` hace un `apt-get update` que lee el
-// índice de ese repo, y un índice desincronizado mata el job antes de bajar el navegador
-// (2026-09-09: tres jobs de e2e caídos tres veces con el árbol ya verde). En un portátil ese
-// fichero no existe, así que no hay equivalente local que exigir.
+// Infra que NO se replica en local: `scripts/ci-instalar-chromium.sh`, que instala el Chromium de Playwright y sus
+// librerías del sistema en el runner, con reintentos contra los espejos de apt (antes eran dos líneas sueltas: el `rm`
+// del repo APT de Chrome y `npx playwright install --with-deps`). No verifica nada: prepara la máquina, y en un
+// portátil el navegador ya está, así que no hay equivalente local que exigir. Se filtra de los dos lados.
 //
 // `npm ci` YA NO está en esa lista. Lo estuvo, y salió caro: es el PRIMER paso del CI y
 // preflight no lo miraba, así que el 2026-08-26 se colaron SEIS pushes con el CI en rojo en
@@ -75,8 +73,7 @@ export const CI_ONLY = ['npm run e2e', 'npm run e2e:supervisor', 'npm run e2e:cu
 // (`needs.<job>.result`), que convierte N checks en el único que exige la protección de `main`, y
 // el que decide qué suites necesita el cambio (`ci-cambios`, DD-117).
 const INFRA = [
-  /^npx playwright install\b/,
-  /^sudo rm -f \/etc\/apt\/sources\.list\.d\//,
+  /^bash scripts\/ci-instalar-chromium\.sh$/,
   /^test "\$\{\{ needs\.[\w-]+\.result \}\}" = success( \|\| test "\$\{\{ needs\.[\w-]+\.result \}\}-\$\{\{ needs\.changes\.outputs\.[\w-]+ \}\}" = skipped-false)?$/,
   /^node scripts\/ci-cambios\.mjs\b/,
 ];
