@@ -102,12 +102,12 @@ body {
 
    POR QUÉ NO ES UN `.sc-text-*` MÁS, que es lo primero que uno piensa. Tres razones, y cada
    una bastaría:
-     · `base/typography.css` dice de sí mismo que registra **los 12 text styles del Figma**, uno
-       por estilo, y `audit:text-styles` afirma que cada clase vale lo que vale el suyo. Un 13º
+     · `base/typography.css` dice de sí mismo que registra **los text styles del Figma**, uno
+       por estilo, y `audit:text-styles` afirma que cada clase vale lo que vale el suyo. Uno más
        sin contrapartida en Figma rompe justo esa promesa — y el Kit no define ninguno mono.
      · El propio guardián lo deja escrito: «`code`/`kbd`/`pre`/`samp`: su mono lo pone el
        NAVEGADOR, no una regla, y la clase se lo quita. **El código no es tipografía de
-       pantalla**». Las 12 clases comparten una regla que fija Inter.
+       pantalla**». Las clases comparten una regla que fija Inter.
      · Y DD-76 quitó la mono DEL PRODUCTO a propósito («no queremos cosas en mono»), con un e2e
        que mide la familia calculada de cada celda. Una clase en el paquete del DS enviaría mono
        a una app que la prohibió. Por eso esto vive en la hoja de `sc-docs` y en ningún otro
