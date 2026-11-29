@@ -46,7 +46,7 @@
   transition: background-color 150ms ease-out, color 150ms ease-out;
 
   &:hover {
-    background: var(--sc-color-slate-100, var(--sc-bg-surface));
+    background: var(--sc-bg-hover);
     color: var(--sc-text-primary);
   }
 
@@ -58,7 +58,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -157,7 +157,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -236,7 +236,7 @@
     background: rgb(255 255 255 / 0.16);
   }
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -510,7 +510,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 2px;
   }
 }
@@ -604,7 +604,7 @@
   font-size: var(--sc-font-size-100);
 
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -748,7 +748,7 @@ app-story-anatomy {
   }
 
   &:focus-within {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -767,14 +767,14 @@ app-story-anatomy {
   cursor: default;
 }
 
-/* El resultado no se apaga al pasar el ratón: `.sb-seg:hover` pondría el texto en gris oscuro. */
-.sb-seg.sb-a11y-boton--fallos,
-.sb-seg.sb-a11y-boton--fallos:hover {
+/* El color del veredicto, en el icono; el texto, en el de la barra. En verde o en rojo sobre el fondo de la barra, un
+ * texto de 12 no llegaba a 4,5:1 (4,39 en claro y 4,32 en oscuro el verde, medido con axe el 2026-11-29); el icono pide
+ * 3:1 y lo pasa. */
+.sb-seg.sb-a11y-boton--fallos sc-icon {
   color: var(--sc-text-danger);
 }
 
-.sb-seg.sb-a11y-boton--ok,
-.sb-seg.sb-a11y-boton--ok:hover {
+.sb-seg.sb-a11y-boton--ok sc-icon {
   color: var(--sc-text-success);
 }
 
