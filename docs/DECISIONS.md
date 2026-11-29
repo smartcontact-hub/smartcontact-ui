@@ -185,6 +185,37 @@
 
 ---
 
+## DD-261 · 2026-11-29 — Un push nuevo a un PR cancela la pasada del CI que aún corría sobre su commit anterior
+
+**Contexto** · En las 325 pasadas de `ci` sobre PR del 2026-10-20 al 2026-11-26, 38 seguían corriendo cuando ya había
+otra sobre un commit más nuevo del mismo PR. Siguieron, en mediana, 8 minutos más (hasta 122), con hasta 14 jobs cada
+una, y 25 acabaron en rojo sobre un commit que ya nadie miraba: un aviso de fallo que no era de nadie. Mientras tanto
+ocupaban runners que la pasada buena esperaba.
+
+**Decisión** · `ci.yml` declara
+`concurrency: { group: ci-${{ github.event.pull_request.number || github.sha }}, cancel-in-progress: ${{ github.event_name == 'pull_request' }} }`.
+En un PR, el grupo es su número y la pasada nueva cancela la vieja. En `main`, el grupo es el commit: cada push tiene
+el suyo, nada se cancela y nada espera. El agregador `e2e-supervisor` pasa de `always()` a `!cancelled()`, como los
+demás jobs: con `always()` corría también en la pasada cancelada y dejaba su rojo en el commit viejo. Lo vigila
+`scripts/__tests__/workflow-ci-concurrencia.test.mjs`.
+
+**Razón** ·
+- Solo en PR, nunca en `main` ni en los despliegues: la pasada de cada commit de `main` es
+  su veredicto, y los despliegues no son de este workflow (`deploy-record` tiene su propia cola).
+- Ninguna pasada cancelada era información: su commit ya no era la cabeza del PR, y GitHub solo enseña en el PR los
+  checks de la cabeza.
+
+**Descartadas** ·
+- `cancel-in-progress: true` a secas: cancelaría la pasada de un push a `main` al llegar el siguiente, y ese commit
+  se quedaría sin veredicto.
+- Grupo por rama (`github.ref`) también en `main`, sin cancelar: GitHub deja como mucho una pasada EN ESPERA por
+  grupo, así que con tres pushes seguidos descarta la del medio. Con el commit como grupo no pasa.
+
+**Consecuencias** · `audit-automerge` no cambia: escucha `ci` con `success`, y una pasada cancelada no lo dispara (la
+nueva, sí). `ci:verdict` lee la última pasada de la rama, que es la nueva.
+
+---
+
 ## DD-258 · 2026-11-23 — El nombre de las fichas de grupo y agente se cambia en su campo, no en el título
 
 **Contexto** · Al editar un grupo o un agente, el título de la ficha se pulsaba para escribir el nombre en su sitio
