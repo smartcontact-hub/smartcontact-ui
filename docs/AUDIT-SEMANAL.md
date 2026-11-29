@@ -888,11 +888,14 @@ desde el 2026-08-04 (`projects/ui-smartcontact/README.md:25`, "~55" contra 51), 
       su entidad tiene clave compuesta (`agentId`+`groupId`), pero el storage no
       depende de la clave → extraer un `createVersionedStorage` que no asuma
       `id: number` y que ambos lo consuman. [arréglalo]
-- [ ] **P2** `bulkUpdate` repite la misma forma exacta (guard de vacío + `Set`
+- [x] ~~**P2** `bulkUpdate` repite la misma forma exacta (guard de vacío + `Set`
   - `for...of` + `switch`→`patch` + `updateItem`) en tres stores admin
     (`agents.store.ts:69-93`, `groups.store.ts:48-68`, `users.store.ts:62-73`)
     → `bulkUpdatePatch<T>(store, ids, patchFn)` genérico en
-    `local-store.factory.ts` que reciba el `switch` como callback. [arréglalo]
+    `local-store.factory.ts` que reciba el `switch` como callback.~~ — **cerrado**:
+    la forma común ya vivía en `bulkUpdatePatch` (`core/utils/store-helpers.ts`), y
+    los tres `bulkUpdate` se retiraron con DD-267 (2026-11-29): no los llamaba nadie
+    desde DD-215 y DD-227.
 
 ### Deriva de docs
 

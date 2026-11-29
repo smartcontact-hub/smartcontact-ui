@@ -1,11 +1,8 @@
 import { computed, Injectable } from '@angular/core';
 
 import { createLocalStore, LocalStore } from '@core/services';
-import { Agent, agenteAlDia, AGENTS_SEED, AgentType, PresenceStatus } from '../data/agents-data';
+import { Agent, agenteAlDia, AGENTS_SEED, PresenceStatus } from '../data/agents-data';
 import { bulkUpdatePatch } from '@core/utils/store-helpers';
-
-/** Fields exposed to bulk edit (subset that is safe to set across many rows). */
-export type AgentBulkField = 'status' | 'presenceStatus' | 'agentType' | 'recording';
 
 function nextCode(items: readonly Agent[]): string {
   const maxN = items.reduce((max, a) => {
@@ -72,34 +69,6 @@ export class AgentsStore {
   /** Update a single field on a presence-only fast path (avoids spreading full record). */
   updatePresence(id: number, presence: PresenceStatus): void {
     this.store.updateItem(id, { presenceStatus: presence });
-  }
-
-  /**
-   * Apply a single-field change to many agents at once. Used by the bulk action
-   * bar's "Editar" menu — mirrors the React prototype's `bulkUpdate(ids, field, value)`.
-   */
-  bulkUpdate(ids: readonly number[], field: AgentBulkField, value: unknown): void {
-    bulkUpdatePatch(this.store, this.agents(), ids, (agent) => {
-      let patch: Partial<Agent>;
-      switch (field) {
-        case 'status':
-          patch = { status: value as Agent['status'] };
-          break;
-        case 'presenceStatus':
-          patch = { presenceStatus: value as PresenceStatus };
-          break;
-        case 'agentType':
-          patch = { agentType: value as AgentType };
-          break;
-        case 'recording':
-          patch = { permissions: { ...agent.permissions, recording: !!value } };
-          break;
-        default:
-          return null;
-      }
-
-      return patch;
-    });
   }
 
   /** Deja en el equipo `grupoId` exactamente a `ids`: lo guarda su editor, en Repositorios › Equipos.

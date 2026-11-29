@@ -185,6 +185,42 @@
 
 ---
 
+## DD-267 · 2026-11-29 — Fuera la edición masiva aparcada: la de Usuarios y lo que quedaba de Grupos y Agentes
+
+**Contexto** · DD-227 quitó la barra de lote de cinco tablas, porque la edición masiva no se entregó, y dejó su código
+aparcado. Medido el 2026-11-29 en `main` (`71f1bc95`): Usuarios seguía con sus campos de edición en lote, el diálogo de
+vista previa del impacto (`sc-impact-preview-dialog`) y sus tres manejadores, pero su lista no recibe `bulkEntity`, así
+que no monta barra, y nada llama a `onBulkEditCommit`: el diálogo no se abre nunca. Etiquetas y Plantillas calculaban un
+`bulkEntity` que no pasaban. Los `bulkUpdate` que DD-215 dejó en los almacenes de Grupos y Agentes al quitar su lote
+tampoco tenían quien los llamara, ni el de Usuarios. La única prueba del resultado en la barra
+(`lote-resultado-en-la-barra.spec.ts`, DD-196) tenía sus tres casos en `test.skip`.
+
+**Decisión** · Se retira, sin cambio en pantalla:
+1. En la lista de Usuarios, los campos de edición en lote, el diálogo de vista previa y sus manejadores.
+2. `bulkUpdate` y su tipo de campos en los almacenes de Usuarios, Grupos y Agentes.
+3. El `bulkEntity` sin uso de Etiquetas y Plantillas.
+4. Las 18 claves de `i18n` por idioma que solo usaban ellos (`*.bulk_edit_title`, `groups.bulk_edit_none` y
+   `common.bulk.entity.{agent,user,group,label,template}_*`). Las de conversación se quedan.
+5. La prueba saltada.
+
+**Razón** · Es código que no corre y que ninguna prueba mira, lo mismo que DD-215 descartó guardar tras una bandera. Lo
+quitado vive en git: `git show 71f1bc95:projects/supervisor/src/app/features/admin/users/pages/users-list-page.component.ts`.
+Además contaba como usado lo que no se usa: el inventario de componentes daba `sc-impact-preview-dialog` por presente en
+el Supervisor.
+
+**Descartadas** ·
+- *Dejarlo aparcado hasta que producto decida*: cada cambio en la lista de Usuarios lo arrastraba (tipos, imports y claves
+  en cuatro idiomas) sin poder probarlo. Si la edición masiva vuelve, vuelve con su diseño, que Figma hoy no cubre
+  (DD-215, «Queda»).
+- *Quitar también `contarLote` de `sc-list-page`*: hoy no lo llama nadie, pero es la pieza con la que se cuenta un cambio
+  en lote en su barra (DD-196, AGENTS.md), y la barra sigue viva en Conversaciones.
+
+**Consecuencias** · El inventario (`component-audit`) pasa de 49 a 48 componentes del DS usados en el Supervisor:
+`sc-impact-preview-dialog` se queda sin usos. Si el DS lo conserva es cosa de su frente. Conversaciones conserva su barra
+(transcribir, descargar). En `AUDIT-SEMANAL.md` se cierra el P2 que pedía unificar los tres `bulkUpdate`.
+
+---
+
 ## DD-261 · 2026-11-29 — Un push nuevo a un PR cancela la pasada del CI que aún corría sobre su commit anterior
 
 **Contexto** · En las 325 pasadas de `ci` sobre PR del 2026-10-20 al 2026-11-26, 38 seguían corriendo cuando ya había
@@ -1474,6 +1510,9 @@ icono va con él.
 **Fuera** · Las flechas de submenú (`submenu.icon.*`) siguen en gris: son la pista de «se abre más», no el icono del ítem.
 
 ## DD-227 · 2026-10-26 — Eliminar varios, en todas las tablas: el clic derecho sobre una fila marcada ofrece «Eliminar» con su cifra
+
+> **«Su código queda aparcado» enmendado por DD-267** (2026-11-29): lo que quedaba (la edición en lote de Usuarios y el
+> `bulkEntity` sin uso de Etiquetas y Plantillas) se retiró y vive en git.
 
 **Contexto** · Grupos (DD-218) y Agentes (DD-225) borran varios con el clic derecho sobre una fila marcada. Las demás
 tablas de borrado no: unas tenían la barra de lote (Usuarios, Etiquetas, Plantillas, Repositorios, Tipificaciones) y las

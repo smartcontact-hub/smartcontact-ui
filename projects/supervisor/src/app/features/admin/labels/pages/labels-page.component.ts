@@ -19,7 +19,6 @@ import { ResultadoAccionService, XlsxExportService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { LabelChipComponent, ListPageComponent } from '@shared/components';
 import {
-  useBulkEntityI18n,
   type ScColumnCellContext,
   type ScColumnDef,
   ScEmptyStateComponent as EmptyStateComponent,
@@ -118,13 +117,6 @@ export class LabelsPageComponent {
         cellTemplate: this.descTpl(),
       },
     ];
-  });
-
-  protected readonly bulkEntity = useBulkEntityI18n({
-    singular: 'common.bulk.entity.label_singular',
-    plural: 'common.bulk.entity.label_plural',
-    selectedOne: 'common.bulk.entity.label_selected_one',
-    selectedOther: 'common.bulk.entity.label_selected_other',
   });
 
   protected onCreateClick(): void {
