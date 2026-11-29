@@ -14,6 +14,17 @@ avisos de acción.
 
 Contexto completo: [`projects/cuscare/README.md`](../../projects/cuscare/README.md).
 
+## 💤 2026-11-29 · En reposo
+
+**Sello:** medido en `main` (HEAD `1902dd66`). El último cambio propio de la réplica es del 2026-10-07
+(`6de031aa` y `40afaa20`, la regla del filtro «Tipo de solicitud»). Lo único que ha tocado `projects/cuscare` después es un
+barrido de todo el repo, del 2026-10-15, y la app se reconstruye con cada fusión. El frente pasa a «en reposo»
+en [`NEXT-SESSION.md`](../../NEXT-SESSION.md): está publicado y nadie trabaja en él.
+
+**Qué significa.** De «SIGUIENTE» no se coge nada sin que se pida: sus dos puntos están hechos y no hay un
+tercero. Para retomarlo, mueve su fila a «Frentes abiertos» en el mismo PR que lo toque. Todo lo de abajo se
+conserva como estaba.
+
 ## 2026-10-07 · La regla del filtro «Tipo de solicitud»: O dentro de cada origen, Y entre orígenes
 
 **Sello:** fundido en `main` desde la rama `arebury/cuscare-filtro-tipo-solicitud`, para que

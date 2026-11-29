@@ -8,6 +8,17 @@
 >
 > ⚠️ Un hand-off es una **pista, no un hecho**. Confirma antes de construir encima.
 
+## 💤 2026-11-29 · En reposo
+
+**Sello:** medido en `main` (HEAD `1902dd66`). El último cambio propio de la réplica es del 2026-09-01
+(`61eb7611`). Los tres commits que han tocado `projects/agent-mini` después son barridos de todo el repo (el
+último, del 2026-09-15), y la app se reconstruye con cada fusión. El frente pasa a «en reposo» en
+[`NEXT-SESSION.md`](../../NEXT-SESSION.md): está publicado y nadie trabaja en él.
+
+**Qué significa.** De «SIGUIENTE» no se coge nada sin que se pida: lo que quede sale de quien señale algo del
+mini real, como ya dice esa sección. Para retomarlo, mueve su fila a «Frentes abiertos» en el mismo PR que lo
+toque. Todo lo de abajo se conserva como estaba.
+
 ## ✅ 2026-09-07 · El mini real queda medido y replicado en Figma, con las 15 pantallas verificadas
 
 > **Sello: no toca el repo.** El entregable vive en Figma, fichero `XiPJxHfz5UuekksPIoEj9u`
