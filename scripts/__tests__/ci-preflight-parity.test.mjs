@@ -44,7 +44,7 @@ test("extractCiCommands: parsea block scalar `|` y descarta infra", () => {
     "        run: npx ng build supervisor --configuration production",
     "      - name: e2e smoke",
     "        run: |",
-    "          npx playwright install --with-deps chromium",
+    "          bash scripts/ci-instalar-chromium.sh",
     "          npm run e2e",
     "      # un comentario a la altura del step no debe colarse",
     "      - run: npm run e2e:cuscare",
@@ -66,8 +66,8 @@ test("extractCiCommands: parsea block scalar `|` y descarta infra", () => {
     "npm ci cuenta y se sustituye por su equivalente local"
   );
   assert.ok(
-    !cmds.some((c) => c.startsWith("npx playwright install")),
-    "el install es infra"
+    !cmds.some((c) => c.includes("ci-instalar-chromium")),
+    "instalar el navegador es infra"
   );
   assert.ok(
     !cmds.some((c) => c.startsWith("#")),

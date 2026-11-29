@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { sitiosAEsperar, supersesion, SITIOS } from '../record-deploy.mjs';
+import { conReintentos, sitiosAEsperar, supersesion, SITIOS } from '../record-deploy.mjs';
 import { PROYECTOS } from '../audit-cf-config.mjs';
 import { SITIOS as CATALOGO } from '../cf-sites.mjs';
 
@@ -72,4 +72,35 @@ test('solo documentación: no se espera a nadie', () => {
 
 test('ROJO si se esconde: sin la lista de ficheros se esperan los seis, como antes', () => {
   assert.deepEqual(sitiosAEsperar(SITIOS, null).esperar, SITIOS);
+});
+
+/** Respuestas fingidas en orden, y cuántas veces se pidió. */
+const guion = (...estados) => {
+  const pedidas = [];
+  return {
+    pedidas,
+    pedir: async () => {
+      pedidas.push(estados[pedidas.length]);
+      return { status: estados[pedidas.length - 1] };
+    },
+  };
+};
+const sinEsperar = { esperar: async () => {} };
+
+test('el caso real del 2026-11-25: un 500 de GitHub al escribir el estado se repite y el registro sigue', async () => {
+  const g = guion(500, 201);
+  assert.equal((await conReintentos(g.pedir, sinEsperar)).status, 201);
+  assert.deepEqual(g.pedidas, [500, 201]);
+});
+
+test('un 4xx no se repite: es un error nuestro y repetirlo no lo arregla', async () => {
+  const g = guion(422, 201);
+  assert.equal((await conReintentos(g.pedir, sinEsperar)).status, 422);
+  assert.deepEqual(g.pedidas, [422]);
+});
+
+test('tres 5xx seguidos ya no son pasajeros: se devuelve el último y el registro se pone rojo', async () => {
+  const g = guion(502, 503, 500, 201);
+  assert.equal((await conReintentos(g.pedir, sinEsperar)).status, 500);
+  assert.equal(g.pedidas.length, 3);
 });

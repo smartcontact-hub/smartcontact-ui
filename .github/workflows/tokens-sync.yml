@@ -40,6 +40,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     # Con `shell: bash` explícito GitHub corre `bash -eo pipefail`; sin él, `bash -e` a secas, y los pasos
     # que guardan su log con `| tee` salían en verde aunque el comando fallara (el `outcome` era el de
     # `tee`). Así llegó «Verde» el PR #439 con verify parado en la paridad y un e2e en rojo (2026-10-17).
@@ -143,11 +144,8 @@ jobs:
         env:
           SC_SKIP_VISUAL_BASELINES: '1'
         run: |
-          # El repo APT de Chrome del runner a veces viene desincronizado y tumba el
-          # `apt-get update` de `--with-deps` antes de bajar nada (ci.yml, 2026-09-09).
-          # Ídem el repo de Microsoft: el 2026-10-22 su InRelease dio 403 y mató el job antes de bajar nada.
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/microsoft-prod.*
-          npx playwright install --with-deps chromium
+          # Chromium y sus librerías del sistema, con reintentos: los espejos de apt fallan a ratos (el porqué, en el script).
+          bash scripts/ci-instalar-chromium.sh
           npm run e2e 2>&1 | tee "$RUNNER_TEMP/e2e.log"
 
       # Si lo ÚNICO que cae son las referencias de estructura y estilos, es que el export cambió
