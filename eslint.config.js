@@ -60,6 +60,29 @@ module.exports = tseslint.config(
     },
   },
   {
+    // El almacenamiento del navegador, por su única puerta (DD-259): `almacenLocal()` y `almacenDeSesion()`.
+    // Con las cookies bloqueadas, LEER `localStorage` lanza `SecurityError`, también en un `typeof`; un acceso
+    // suelto fuera de un `try` dejaba el Supervisor en blanco al arrancar. Solo el Supervisor: las réplicas y
+    // sc-docs no tienen esa puerta todavía.
+    files: ['projects/supervisor/src/**/*.ts'],
+    ignores: ['projects/supervisor/src/app/core/utils/almacen.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        { name: 'localStorage', message: 'Usa almacenLocal() de @core/utils/almacen (DD-259): con las cookies bloqueadas, leerlo lanza.' },
+        { name: 'sessionStorage', message: 'Usa almacenDeSesion() de @core/utils/almacen (DD-259): con las cookies bloqueadas, leerlo lanza.' },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          // `window.localStorage`, `doc.defaultView?.localStorage` y también `window['localStorage']`.
+          selector: 'MemberExpression:matches([property.name=/^(localStorage|sessionStorage)$/], [property.value=/^(localStorage|sessionStorage)$/])',
+          message: 'Usa almacenLocal() o almacenDeSesion() de @core/utils/almacen (DD-259): con las cookies bloqueadas, leerlo lanza.',
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended],
     rules: {},
