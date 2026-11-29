@@ -85,6 +85,16 @@
   background: var(--sc-bg-surface);
   color: var(--sc-text-primary);
 
+  /* En un móvil, una story más ancha que la pantalla (una tabla, unas migas largas) se desplaza en su lienzo y no
+   * empuja la página. Solo ahí: en escritorio el lienzo no recorta, por los paneles que se abren dentro. */
+  @media (max-width: 40rem) {
+    overflow-x: auto;
+
+    > * {
+      max-width: 100%;
+    }
+  }
+
   &:first-child {
     border-bottom-left-radius: calc(var(--sc-radius-lg) - 1px);
   }
@@ -241,6 +251,18 @@
 }
 
 /* ── Props table ── */
+/* El marco de la tabla: a 390 la tabla de API no cabe, y en 50 fichas era lo que empujaba la página de lado (medido
+ * el 2026-11-29). Se desplaza el marco, no la página. */
+.sb-props__marco {
+  max-width: 100%;
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+}
+
 /* La tipografía de la tabla, por su clase en la plantilla (\`.sc-text-caption-regular\`, 12/18): las celdas la
  * heredan, y la cabecera solo cambia el peso. */
 .sb-props {
@@ -398,7 +420,7 @@
   color: var(--sc-text-primary);
 }
 
-.sb-props + .sb-host__section-title {
+.sb-props__marco + .sb-host__section-title {
   margin-block-start: var(--sc-spacing-2);
 }
 

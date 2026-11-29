@@ -309,6 +309,13 @@ p {
   gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
 }
 
+/* En un móvil, un selector de cinco opciones no cabe: se desplazan los mandos, no la página. */
+@media (max-width: 40rem) {
+  .mandos {
+    overflow-x: auto;
+  }
+}
+
 .muestra {
   display: block;
   width: 100%;

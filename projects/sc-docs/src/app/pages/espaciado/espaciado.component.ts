@@ -166,7 +166,7 @@ interface PasoEscala {
        mide lo que el token; la cifra, más alta que 7, sobresale centrada sin empujar nada. */
     .m-hueco {
       display: grid;
-      grid-template-columns: 14rem auto;
+      grid-template-columns: minmax(0, 14rem) max-content;
       column-gap: var(--sc-spacing-0-75);
       align-items: center;
 
