@@ -16,6 +16,7 @@ import { ScIconComponent } from '@smartcontact-hub/icons';
 import { isTypingTarget } from '../../core/utils/is-typing-target';
 import { SC_COMMAND_PALETTE_TRANSLATIONS } from './i18n/sc-command-palette.translations';
 import { ScCommandPaletteService, ScPaletteCommand } from './sc-command-palette.service';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 interface GroupedCommands {
   readonly category: string;
@@ -80,9 +81,7 @@ export class ScCommandPaletteComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_COMMAND_PALETTE_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_COMMAND_PALETTE_TRANSLATIONS);
 
     /* Reset palette state every time it opens, and focus the search input. */
     effect(() => {

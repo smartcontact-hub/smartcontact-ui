@@ -37,6 +37,11 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
   apuntar a paneles que no existen (`aria-controls`). La lista de etiquetas de `sc-inputtags` toma el nombre del campo.
 - **`@smartcontact-hub/components`** — `sc-photo-upload`: el texto de ayuda («JPG, PNG o GIF, máx 800 KB») va en el gris
   de las ayudas de los demás campos y no en el de apagado. En claro pasa de 2,95:1 a 7,38:1; el oscuro no cambia.
+- **`@smartcontact-hub/components`** — los 22 componentes que traen sus textos (`sc-search`, `sc-select`, `sc-dialog`,
+  `sc-group-popover`…) los registran una vez por `TranslateService`, no una vez por instancia. Cada registro fusionaba el
+  diccionario entero del idioma y marcaba para revisar todos los `translate` de la app; en una lista con una cifra de
+  grupos por fila, el scroll pagaba tres registros por fila nueva. Requiere lo que ya piden las apps del repo:
+  `extend: true` si hay loader.
 
 ## [1.1.0] — 2026-11-26
 

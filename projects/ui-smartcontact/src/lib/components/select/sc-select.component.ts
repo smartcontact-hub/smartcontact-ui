@@ -28,6 +28,7 @@ import {
   joinDescribedBy,
   type ScFieldSize,
 } from '../field/sc-field';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 /** @deprecated Usa `ScFieldSize`. Alias conservado por compatibilidad de imports. */
 export type ScSelectSize = ScFieldSize;
@@ -69,9 +70,7 @@ export class ScSelectComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente (los textos de lista vacía y del buscador).
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_SELECT_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_SELECT_TRANSLATIONS);
   }
 
   // ─── Chrome (mirrors sc-inputtext) ─────────────────────────────────────

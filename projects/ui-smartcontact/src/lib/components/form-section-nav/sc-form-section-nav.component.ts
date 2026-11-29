@@ -6,6 +6,7 @@ import { ScIconComponent, type ScIconWeight } from '@smartcontact-hub/icons';
 
 import { ScStepMarkerComponent, type ScStepMarkerState } from '../step-marker/sc-step-marker.component';
 import { SC_FORM_SECTION_NAV_TRANSLATIONS } from './i18n/sc-form-section-nav.translations';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 export interface FormNavSection {
   /** Stable id used by the parent to identify the active section. */
@@ -163,9 +164,7 @@ export class ScFormSectionNavComponent implements OnInit {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_FORM_SECTION_NAV_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_FORM_SECTION_NAV_TRANSLATIONS);
     // Un cambio en lo que falta de una fila que no se está mirando (marcar WhatsApp en General cambia Distribución) se
     // ve de reojo con un destello breve. El primer pintado no destella.
     effect(() => {
