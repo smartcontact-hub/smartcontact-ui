@@ -110,8 +110,8 @@ export function pistaDelRojo({ rama, id, jobs = null }) {
   if (!jobs) return leer;
   if (!jobs.length) {
     return (
-      'La ejecución no arrancó ningún job: pasa con el commit del robot de visual-baselines sobre un PR ya abierto. ' +
-      'Sube el siguiente commit o reejecútala en GitHub.'
+      'La ejecución no arrancó ningún job: pasa con el commit de un robot de capturas sobre un PR ya abierto, en una ' +
+      'rama anterior a DD-262 (desde DD-262 el robot relanza el CI él mismo). Sube el siguiente commit o reejecútala en GitHub.'
     );
   }
   const { rojos, sinMaquina } = clasificarJobs(jobs);
@@ -266,12 +266,28 @@ function main() {
 
   // Los jobs, solo si hay un rojo que explicar; y tampoco pueden tumbar el veredicto.
   let jobs = null;
-  const r = runs[0];
-  if (r && r.headSha === head && r.status === 'completed' && r.conclusion !== 'success') {
+  let r = runs[0];
+  const conRojo = (x) => x && x.headSha === head && x.status === 'completed' && x.conclusion !== 'success';
+  if (conRojo(r)) {
     try {
       jobs = github.jobsDe(r.id);
     } catch {
       /* sin jobs: la pista es la genérica */
+    }
+  }
+  // DD-262: el commit de un robot de capturas tiene dos pasadas. La del push, que GitHub deja sin jobs (un push hecho
+  // con el token del workflow no arranca ninguno), y la que el propio robot lanza justo después con
+  // `workflow_dispatch`. Llegan en cualquier orden: si la última es la vacía y hay otra sobre el mismo commit, cuenta esa.
+  if (jobs && !jobs.length) {
+    try {
+      const otra = github.ejecucionesDeCommit(head).find((x) => x.id !== r.id);
+      if (otra) {
+        runs = [otra];
+        r = otra;
+        jobs = conRojo(r) ? github.jobsDe(r.id) : null;
+      }
+    } catch {
+      /* sin la otra pasada: se queda la vacía, y su pista dice cómo salir */
     }
   }
 

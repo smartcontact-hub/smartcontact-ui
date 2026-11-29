@@ -34,6 +34,10 @@ permissions:
   contents: read
 
 on:
+  # Lo usan los robots de capturas (`visual-baselines`, `docs-capturas`) tras commitear encima de una rama (DD-262): su
+  # push, hecho con el token del workflow, deja una pasada sin jobs, y el PR se quedaba sin checks hasta que alguien
+  # relanzaba a mano. `ci` no lanza nada, así que no hay bucle. Sirve también para lanzarlo a mano sobre una rama.
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:

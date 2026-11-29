@@ -36,6 +36,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # Para relanzar `ci` sobre la rama tras el commit de las capturas (DD-262).
+  actions: write
 
 concurrency:
   group: docs-capturas-${{ inputs.rama || 'main' }}
@@ -104,14 +106,21 @@ jobs:
           ${NUEVAS} nueva(s), ${CAMBIADAS} cambiada(s), ${BORRADAS} borrada(s).
           Generadas por el workflow docs-capturas desde ${GITHUB_SHA}."
 
+          # Tras el push, `ci` se relanza sobre esa rama, como en `visual-baselines` (DD-262).
+          relanzar_ci() {
+            gh workflow run ci.yml --ref "$1" \
+              || echo "::warning::No pude relanzar ci sobre $1 (¿rama anterior a DD-262?). Relánzalo a mano o sube otro commit."
+          }
           if [ "${RAMA}" != 'main' ]; then
             git pull --rebase origin "${RAMA}"
             git push origin "HEAD:${RAMA}"
+            relanzar_ci "${RAMA}"
             echo "Capturas commiteadas encima de \`${RAMA}\`." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           git push --force origin HEAD:docs-capturas-sync
+          relanzar_ci docs-capturas-sync
           {
             echo "Una captura por story de sc-docs, tomada en **ubuntu-latest**, para las fichas que leen los agentes (\`/ia/<componente>.md\`)."
             echo
