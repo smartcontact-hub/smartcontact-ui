@@ -1,5 +1,7 @@
 import { computed, effect, inject, Injectable, signal, DOCUMENT } from '@angular/core';
 
+import { almacenLocal } from '../utils/almacen';
+
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 const STORAGE_KEY = 'sc-theme';
@@ -45,7 +47,7 @@ export class ThemeService {
     effect(() => {
       const m = this.mode();
       try {
-        this.doc.defaultView?.localStorage?.setItem(STORAGE_KEY, m);
+        almacenLocal()?.setItem(STORAGE_KEY, m);
       } catch {
         /* Quota or disabled — drop silently. */
       }
@@ -64,7 +66,7 @@ export class ThemeService {
 
   private readPersisted(): ThemeMode {
     try {
-      const raw = this.doc.defaultView?.localStorage?.getItem(STORAGE_KEY);
+      const raw = almacenLocal()?.getItem(STORAGE_KEY);
       if (raw === 'light' || raw === 'dark' || raw === 'system') return raw;
     } catch {
       /* fall through to default */
