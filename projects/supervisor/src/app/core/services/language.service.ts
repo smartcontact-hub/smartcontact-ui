@@ -2,6 +2,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { PrimeNG } from 'primeng/config';
 
+import { almacenLocal } from '../utils/almacen';
 import { primengTranslation } from '../utils/primeng-translation';
 
 export type AppLanguage = 'es' | 'en' | 'fr' | 'pt';
@@ -73,9 +74,8 @@ export class LanguageService {
   }
 
   private readPersisted(): AppLanguage {
-    if (typeof window === 'undefined' || !window.localStorage) return DEFAULT_LANG;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = almacenLocal()?.getItem(STORAGE_KEY);
       if (raw && SUPPORTED.includes(raw as AppLanguage)) return raw as AppLanguage;
     } catch {
       /* storage unavailable — fall through to default */
@@ -84,9 +84,8 @@ export class LanguageService {
   }
 
   private writePersisted(lang: AppLanguage): void {
-    if (typeof window === 'undefined' || !window.localStorage) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, lang);
+      almacenLocal()?.setItem(STORAGE_KEY, lang);
     } catch {
       /* storage full or blocked — degrade silently */
     }

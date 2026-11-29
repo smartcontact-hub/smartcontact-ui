@@ -1,5 +1,6 @@
 import { InjectionToken, signal, Signal } from '@angular/core';
 
+import { almacenLocal } from '../utils/almacen';
 import { claveDelJuego, editorializar, juegoDeDatos, torturar } from './juego-de-datos';
 
 export interface LocalStoreConfig<T> {
@@ -85,30 +86,35 @@ export function createVersionedStorage<T>(config: LocalStoreConfig<T>): Versione
 
   return {
     read(): readonly T[] {
-      if (typeof localStorage === 'undefined') return defaults;
+      // Sin almacenamiento (el navegador lo niega, DD-259), los de fábrica: la app vive en memoria.
+      const almacen = almacenLocal();
+      if (!almacen) return defaults;
       try {
-        const version = localStorage.getItem(versionKey);
+        const version = almacen.getItem(versionKey);
         if (version && Number(version) >= currentVersion) {
-          const raw = localStorage.getItem(storageKey);
+          const raw = almacen.getItem(storageKey);
           if (raw) {
-            const saved = JSON.parse(raw) as T[];
-            return normalize ? saved.map(normalize) : saved;
+            const saved: unknown = JSON.parse(raw);
+            // Un JSON válido que no es una lista (otra versión de la app, una edición a mano) es tan inservible como
+            // uno roto: sin esta guarda llegaba tal cual a los almacenes sin `normalize` y la pantalla intentaba recorrerlo.
+            if (Array.isArray(saved)) return normalize ? (saved as T[]).map(normalize) : (saved as T[]);
           }
         } else {
-          localStorage.removeItem(storageKey);
-          localStorage.setItem(versionKey, String(currentVersion));
+          almacen.removeItem(storageKey);
+          almacen.setItem(versionKey, String(currentVersion));
         }
       } catch {
-        // corrupted JSON or storage disabled — fall through to defaults
+        // corrupted JSON or quota — fall through to defaults
       }
       return defaults;
     },
 
     write(items: readonly T[]): void {
-      if (typeof localStorage === 'undefined') return;
+      const almacen = almacenLocal();
+      if (!almacen) return;
       try {
-        localStorage.setItem(storageKey, JSON.stringify(items));
-        localStorage.setItem(versionKey, String(currentVersion));
+        almacen.setItem(storageKey, JSON.stringify(items));
+        almacen.setItem(versionKey, String(currentVersion));
       } catch {
         // Quota exceeded or storage disabled — keep in-memory state, drop on reload.
       }

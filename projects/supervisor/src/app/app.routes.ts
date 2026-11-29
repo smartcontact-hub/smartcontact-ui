@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { almacenDeSesion, almacenLocal } from '@core/utils/almacen';
 import { rutaInterna } from '@shared/utils/ruta-interna.core.mjs';
 
 /**
@@ -25,9 +26,14 @@ function isLabSidebarEnabled(): boolean {
   /* Quien ya estaba dentro sale solo al desplegarse esto: la marca vieja se borra y nunca se
    * vuelve a leer. Sin esta línea, el que la tuviera puesta seguiría con ella en su navegador
    * para siempre, ya sin ningún código que la mire. */
-  localStorage.removeItem(LAB_SIDEBAR_KEY);
+  try {
+    almacenLocal()?.removeItem(LAB_SIDEBAR_KEY);
+  } catch {
+    /* Sin poder escribir, la marca vieja no se puede borrar; ya no la lee nadie. */
+  }
 
-  const explicit = sessionStorage.getItem(LAB_SIDEBAR_KEY);
+  // Sin almacenamiento (el navegador lo niega, DD-259) no hay modo guardado: manda el dominio.
+  const explicit = almacenDeSesion()?.getItem(LAB_SIDEBAR_KEY) ?? null;
   /* '0' es un apagado a propósito (Volver al shell): gana al dominio, si no nadie podría salir
    * del laboratorio estando en su propio preview. */
   if (explicit === '0') return false;
@@ -56,11 +62,15 @@ export const appRoutes: Routes = [
     path: 'lab/sidebar',
     canActivate: [
       () => {
-        sessionStorage.setItem(LAB_SIDEBAR_KEY, '1');
+        try {
+          almacenDeSesion()?.setItem(LAB_SIDEBAR_KEY, '1');
+        } catch {
+          /* Sin almacenamiento el modo no se puede guardar: se abre la página pedida, en el shell. */
+        }
         // Solo rutas de ESTA app: `//dominio-ajeno` empieza por `/` y el navegador lo resuelve como otro dominio.
         const to = new URLSearchParams(location.search).get('to');
         const target =
-          rutaInterna(to, location.origin) ?? rutaInterna(localStorage.getItem(LAB_SIDEBAR_RETURN_KEY), location.origin);
+          rutaInterna(to, location.origin) ?? rutaInterna(almacenLocal()?.getItem(LAB_SIDEBAR_RETURN_KEY) ?? null, location.origin);
         location.assign(target && !target.startsWith('/lab/') ? target : '/config/aed');
         return false;
       },
