@@ -29,6 +29,14 @@ test('tipografía: lo atado a variable, lo que no fija nada y los comentarios no
   assert.deepEqual(literalesDe(scss, 'tipografia'), []);
 });
 
+test('tipografía: los descriptores de un @font-face no cuentan; lo que va detrás, sí', () => {
+  const scss = `
+    @font-face { font-family: 'Iconos'; font-weight: 100 700; src: url('./x.woff2'); }
+    .d { font-weight: 600; }
+  `;
+  assert.deepEqual(literalesDe(scss, 'tipografia'), ['font-weight: 600']);
+});
+
 test('espaciado: caza px, rem y em a mano, también dentro de un calc() con variable', () => {
   const scss = `
     .a { gap: 2px; padding: 3px var(--sc-spacing-0-5); }

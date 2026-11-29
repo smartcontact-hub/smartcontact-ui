@@ -185,6 +185,66 @@
 
 ---
 
+## DD-264 · 2026-11-29 — El Supervisor carga la fuente de iconos recortada a los iconos que nombra
+
+**Contexto** · DD-31 eligió Material Symbols Outlined variable y dejó escrito que «el peso no se ha vuelto a medir». Medido
+el 2026-11-29: el fichero de `@fontsource-variable/material-symbols-outlined` 5.3.9 pesa 3.907 KB (woff2, ya comprimido) y
+trae unos 4.000 iconos; el Supervisor pinta 284. Con `font-display: block` (la regla de
+`material-symbols.css`, para no ver el nombre crudo del icono) nada de la app enseña un icono hasta que llega la fuente:
+en `/admin/agentes`, build de producción servido con brotli y Chromium a 10 Mbit/s, los iconos salían a los 6,8 s y la
+pintura más grande (LCP) a los 4,3 s, frenada por los iconos de la tabla. Era la mayor descarga de la primera carga, por
+encima de todo el JavaScript (959 KB).
+
+**Decisión** · El Supervisor declara, después del `@import` del paquete de iconos en `styles/main.scss`, la MISMA familia
+con los mismos descriptores apuntando a `styles/fonts/material-symbols-supervisor.woff2`: la fuente recortada a los
+iconos que nombra el código del Supervisor y del DS (236 KB), con su versión rellena y los cuatro ejes (FILL, wght,
+GRAD, opsz).
+Una familia con dos caras iguales se busca de la última a la primera (CSS Fonts 4, «composite fonts»), así que el
+navegador usa la recortada y no pide la entera mientras la recortada tenga los caracteres. La lista la saca y la vigila
+`icons:subset:check` (en `verify`):
+
+1. Necesarios: cada literal entre comillas que sea un nombre de Material, cada `sc-icon-font--NOMBRE`, y los destinos de
+   los alias del DS, de los PrimeIcons heredados y del menú lateral. Sobreinclusivo a propósito.
+2. Invariante: ningún nombre se arma a trozos (`'arrow_' + dir`). Con ella, el icono que se elige por dato en tiempo de
+   ejecución (semilla, mapa, JSON) también está escrito en el código, y el punto 1 lo ve.
+3. El recorte casa con su manifiesto (`material-symbols-supervisor.json`, sha256) y con la fuente instalada: subir
+   `@fontsource` sin recortar de nuevo pone el gate en rojo.
+
+En pantalla lo remata `e2e/supervisor/icon-glyph-scale.spec.ts`: en las 14 rutas con más iconos, cada glifo pintado mide
+un carácter de ancho; un nombre que no está en el recorte se pinta como palabra y mide uno por letra. Arreglo:
+`npm run icons:subset` (Python con fontTools; `scripts/fuente-iconos.py` recorta).
+
+**Razón** · Medido el 2026-11-29 sobre el mismo build con y sin la regla (media de dos vueltas):
+
+| `/admin/agentes`, primera carga a 10 Mbit/s | Antes | Después |
+| --- | --- | --- |
+| Fuentes descargadas (iconos, Inter y el «+») | 3.981 KB | 310 KB |
+| Iconos visibles | 6,8 s | 2,1 s |
+| LCP | 4,3 s | 1,8 s |
+| Red quieta | 7,3 s | 4,2 s |
+
+Igual que antes, medido: los 284 iconos con la fuente entera y con el recorte, en cinco combinaciones de ejes (FILL 0 y
+1, wght 300 a 700, GRAD 0 y 200, opsz 20 a 48), 0 píxeles distintos de 2,4 millones; siete pantallas del Supervisor
+(Agentes, ficha de grupo, AED, Conversaciones, Dashboard, Repositorios, editor de horario) a densidad 2, 0 píxeles
+distintos, y en todas el navegador pide solo la recortada. Las dos comparaciones enrojecen con un recorte sin `more_vert`
+ni `headphones`.
+
+**Descartadas** · **Recorte sin las versiones rellenas** (193 KB): con FILL a 1 la fuente no interpola, cambia el glifo
+(`FeatureVariations` del GSUB); sin ellas, los iconos rellenos salían huecos (5.019 píxeles distintos en la comparación).
+**Fijar GRAD a 0** (otros 75 KB menos): la app no usa el eje, pero el componente lo ofrece (`grade`); recortar ejes es
+otra decisión. **Recortar en el paquete de iconos para todas las apps**: cada app nombra iconos distintos y sc-docs
+enseña el catálogo entero; queda propuesto, app por app, con esta misma comprobación. **Una familia propia del
+Supervisor** en vez de repetir la del DS: obliga a copiar las reglas `.sc-icon` de `material-symbols.css` y a que
+diverjan. **Recortar en el build con una dependencia de Node** (harfbuzz en wasm): una dependencia nueva para algo que
+cambia cuando cambia la lista de iconos; el recorte se commitea, como el «+» de DD-240. **Recortar también el catálogo de
+clases** (`material-symbols-icons.generated.css`, 33 KB comprimido): el comentario de `main.scss` cuenta por qué entró
+entero (doce botones vacíos el 2026-09-05); con este gate se podría, pero es otro cambio.
+
+**Consecuencias** · Un icono nuevo en el Supervisor o en el DS pone `verify` en rojo hasta correr `npm run icons:subset`
+y commitear los dos ficheros. La fuente entera sigue copiándose al build del Supervisor (la referencia el CSS del paquete
+de iconos), pero ningún navegador la pide. Quien llame a `document.fonts.load` o `check` con la familia de iconos debe
+saber que cuenta las dos caras: `load` descarga también la entera.
+
 ## DD-259 · 2026-11-29 — El Supervisor arranca con el almacenamiento del navegador bloqueado, por una única puerta
 
 **Contexto** · El Supervisor guarda en `localStorage` y `sessionStorage` sus datos de muestra, el tema, el idioma y las
