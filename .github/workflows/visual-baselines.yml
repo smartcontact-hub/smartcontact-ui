@@ -70,10 +70,18 @@ concurrency:
 jobs:
   regenerar:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.rama }}
+      # El instalador de Chromium sale del workflow (de `main`), no de la rama: una rama anterior a él no lo tiene, y
+      # con el de la rama sus capturas no se podrían regenerar.
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/ci-instalar-chromium.sh
+          sparse-checkout-cone-mode: false
+          path: .sc-workflow
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -85,12 +93,8 @@ jobs:
 
       - name: Regenerar las capturas en Linux
         run: |
-          # El runner trae preconfigurado el repo APT de Chrome y `--with-deps` lee su índice; si
-          # viene desincronizado, el paso muere antes de bajar nada. De ese repo no se instala
-          # nada, así que se quita. El porqué largo está en `ci.yml`, misma línea.
-          # Ídem el repo de Microsoft: el 2026-10-22 su InRelease dio 403 y mató el job antes de bajar nada.
-          sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/microsoft-prod.*
-          npx playwright install --with-deps chromium
+          # Chromium y sus librerías del sistema, con reintentos: los espejos de apt fallan a ratos (el porqué, en el script).
+          bash .sc-workflow/scripts/ci-instalar-chromium.sh
           # `--update-snapshots` REESCRIBE las de esta plataforma. Sin él no habría nada que
           # generar: al no existir su `-linux.png`, Playwright falla con «A snapshot doesn't exist».
           npm run e2e:visual -- --update-snapshots

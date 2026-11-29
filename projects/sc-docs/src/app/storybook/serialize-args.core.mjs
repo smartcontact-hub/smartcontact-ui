@@ -41,6 +41,21 @@ function sobra(value, miembro) {
   return value === false;
 }
 
+/**
+ * Un componente que va sobre un elemento (`div[scFactRow]`) no tiene etiqueta propia: se escribe el elemento con su
+ * atributo (`<div scFactRow …></div>`). `null` si el selector es una etiqueta (`sc-button`) o una directiva suelta.
+ */
+function sobreElemento(tag) {
+  const m = /^([a-z][a-z0-9]*)\[([A-Za-z][\w-]*)\]$/.exec(tag);
+  return m ? { elemento: m[1], atributo: m[2] } : null;
+}
+
+/** Cómo se nombra el selector en la cabecera de la ficha: `sc-button`, o `div scFactRow` si va sobre un elemento. */
+export function etiquetaDe(tag) {
+  const s = sobreElemento(tag);
+  return s ? `${s.elemento} ${s.atributo}` : tag;
+}
+
 export function serializeArgs(meta, args, contrato) {
   const miembros = new Map((contrato ?? []).filter((m) => m.clase !== 'output').map((m) => [m.nombre, m]));
   const attrs = [];
@@ -67,11 +82,16 @@ export function serializeArgs(meta, args, contrato) {
     .map((m) => (m.clase === 'model' ? `[(${m.nombre})]="${m.nombre}"` : `[${m.nombre}]="${m.nombre}"`));
   attrs.unshift(...requeridos);
 
-  const { tag } = meta;
   const inner = slots.join('');
-  const enUna = `<${tag}${attrs.length ? ' ' + attrs.join(' ') : ''}${inner ? `>${inner}</${tag}>` : ' />'}`;
+  const sobre = sobreElemento(meta.tag);
+  // Sobre un elemento nativo, el atributo del selector va primero y la etiqueta se cierra siempre: Angular no deja
+  // cerrar en sí mismo un `<div />`.
+  const tag = sobre ? sobre.elemento : meta.tag;
+  if (sobre) attrs.unshift(sobre.atributo);
+  const cierre = inner || sobre ? `>${inner}</${tag}>` : ' />';
+  const enUna = `<${tag}${attrs.length ? ' ' + attrs.join(' ') : ''}${cierre}`;
   if (!attrs.length || (attrs.length <= 3 && enUna.length <= ANCHO_MAX)) return enUna;
 
   const open = `<${tag}\n  ${attrs.join('\n  ')}\n`;
-  return inner ? `${open}>${inner}</${tag}>` : `${open}/>`;
+  return inner || sobre ? `${open}>${inner}</${tag}>` : `${open}/>`;
 }
