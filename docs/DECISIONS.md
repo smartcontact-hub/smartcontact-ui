@@ -221,6 +221,41 @@ el Supervisor.
 
 ---
 
+## DD-262 · 2026-11-29 — Los robots de capturas relanzan el CI de la rama tras subir su commit
+
+**Contexto** · `visual-baselines` y `docs-capturas` commitean sus capturas encima de la rama de un PR (o de su rama
+`-sync`) con el token del workflow. GitHub no arranca workflows por un push hecho con ese token: en `ci` aparece una
+pasada en rojo sin un solo job, y el PR se queda sin checks. Del 2026-10-01 al 2026-11-26 pasó con 27 commits de los
+robots: 8 se relanzaron a mano, y los demás esperaron al siguiente push de alguien. `ci:verdict` ya lo nombraba («la
+ejecución no arrancó ningún job»), pero no lo evitaba.
+
+**Decisión** ·
+1. `ci.yml` acepta `workflow_dispatch`.
+2. Los dos robots piden `actions: write` y, tras cada `git push`, lanzan `gh workflow run ci.yml --ref <rama>`: la
+   excepción que GitHub deja al token del workflow. Si falla (una rama anterior a esta decisión, cuyo `ci.yml` no acepta
+   el relanzado), avisa y el job sigue verde: las capturas ya están subidas.
+3. `ci:verdict`: si la última pasada del commit es la vacía del push y hay otra sobre el mismo commit, cuenta la otra.
+   Llegan en cualquier orden: la vacía tarda unos 7 s tras el push (run 45870887870), más que el relanzado.
+
+Lo vigilan `scripts/__tests__/workflow-robot-relanza.test.mjs` y un caso nuevo de `ci-verdict.test.mjs`.
+
+**Razón** ·
+- Sin bucle posible: los dos robots solo arrancan a mano (`workflow_dispatch`) o por calendario (`schedule`), y `ci` no
+  lanza ningún workflow. El test exige las dos cosas.
+- Los checks que pide la protección de `main` se casan por nombre sobre el commit de la cabeza, venga de un
+  `pull_request` o de un `workflow_dispatch`.
+
+**Descartadas** ·
+- Empujar con un token personal o de una GitHub App, que sí arranca workflows: pide un secreto nuevo y una credencial
+  con permiso de escritura que gestionar, para lo mismo que ya da `workflow_dispatch`.
+- Relanzar la pasada vacía (`gh run rerun`) desde el robot: que GitHub la arranque con el token del workflow no está
+  documentado, y la vacía tarda en aparecer, así que habría que esperarla.
+
+**Consecuencias** · La pasada relanzada corre las tres suites (`ci-cambios --todo`): sin un PR no hay base contra la
+que comparar. La vacía sigue apareciendo en la lista de ejecuciones; la que cuenta es la relanzada.
+
+---
+
 ## DD-261 · 2026-11-29 — Un push nuevo a un PR cancela la pasada del CI que aún corría sobre su commit anterior
 
 **Contexto** · En las 325 pasadas de `ci` sobre PR del 2026-10-20 al 2026-11-26, 38 seguían corriendo cuando ya había
