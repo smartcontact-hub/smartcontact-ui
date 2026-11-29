@@ -63,7 +63,7 @@ read-only** (sin `--write`) y compara su salida con lo que afirman los docs:
 
 ### Pasada C — Trabajo TERMINADO que no cruzó la última puerta
 
-Corta, mecánica, y la que más valor dio el día que se descubrió el patrón. El repo tiene 25
+Corta, mecánica, y la que más valor dio el día que se descubrió el patrón. El repo tiene
 gates para lo que ENTRA y **ninguno para lo que se queda fuera**: un PR abierto no molesta a
 nadie, así que se pudre en silencio. `verify` no puede vigilarlo —corre offline y determinista,
 y consultar GitHub lo volvería flaky—, pero tú sí: corres en la nube, y allí `gh` solo tiene `api`.
@@ -77,7 +77,14 @@ De cada PR, `created_at` da su edad. Lo mergeable sale de `gh api repos/{owner}/
 las herramientas MCP de GitHub.
 
 Marca como hallazgo **todo PR abierto con más de 7 días** — uno por PR, con su edad, si es
-mergeable y si su CI está verde. El fix es siempre el mismo y es de Rafa: mergear o cerrar.
+mergeable y si su CI está verde. El fix depende de qué es:
+
+- **Un PR a `main` terminado** (no borrador): fundir o cerrar.
+- **Un borrador de una rama experimental** (una versión de una pantalla para comparar, un prototipo):
+  no se funde sin un sí para esa rama ([`docs/coordinacion.md`](../../../docs/coordinacion.md), paso 5),
+  así que «mergear» no es su fix. Es conservarlo abierto como versión, archivarlo (etiqueta
+  `archive/<nombre>` y cerrar) o cerrarlo sin más. Las tres las decide el usuario.
+
 Nada de "revisar el backlog de PRs" como hallazgo genérico: un PR, una línea, su edad.
 
 *Por qué existe esta pasada (2026-08-13)*: `docs/AUDIT-SEMANAL.md` en `main` decía "aún no ha
