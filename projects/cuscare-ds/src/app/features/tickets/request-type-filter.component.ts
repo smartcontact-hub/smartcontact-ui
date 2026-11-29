@@ -4,7 +4,6 @@ import { DividerModule } from 'primeng/divider';
 import { Listbox, ListboxModule } from 'primeng/listbox';
 import { PopoverModule } from 'primeng/popover';
 import { ToggleButtonModule } from 'primeng/togglebutton';
-import { ScTagComponent } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import type { RequestOrigin } from '../../data/seed';
@@ -25,13 +24,14 @@ import {
  *   · «Request type»: un `p-listbox` con casillas, buscador y «seleccionar todo», con scroll.
  * Se aplica al momento, sin botón de aplicar. Cierra con Escape, clic fuera o el propio disparador.
  *
- * Reglas del diseño: sin tipos no hay filtro (cerrar sin tipos reinicia los orígenes); la búsqueda reduce las
- * opciones, no los tickets, y se borra al cerrar; «Match» aparece junto a los tipos marcados cuando están los dos
- * orígenes. La lógica está en `request-type.ts`.
+ * Reglas: sin origen no se filtra, y la lista de tipos espera a que haya uno encendido; sin tipos tampoco hay
+ * filtro (cerrar el panel a medias lo devuelve al inicio); la búsqueda reduce las opciones, no los tickets, y se
+ * borra al cerrar. Las opciones no llevan «Match»: afirmaba que los dos orígenes pusieron el MISMO tipo, y esa ya no
+ * es la regla (`docs/cuscare-request-type-match.md`, 2026-10-06). La lógica está en `request-type.ts`.
  */
 @Component({
   selector: 'app-request-type-filter',
-  imports: [FormsModule, DividerModule, ListboxModule, PopoverModule, ScIconComponent, ScTagComponent, ToggleButtonModule],
+  imports: [FormsModule, DividerModule, ListboxModule, PopoverModule, ScIconComponent, ToggleButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './request-type-filter.component.html',
   styleUrl: './request-type-filter.component.scss',
@@ -66,15 +66,19 @@ export class RequestTypeFilterComponent {
 
   protected readonly open = signal(false);
 
-  /** Al abrir, el foco va al buscador de la lista, como en los demás filtros de la fila. */
+  /**
+   * Al abrir, el foco va al buscador de la lista, como en los demás filtros de la fila. Sin origen la lista está
+   * desactivada y no admite foco: va al primer origen, que es lo que toca elegir (el `p-togglebutton` es él mismo el
+   * botón: su raíz lleva `role="button"` y `tabindex`).
+   */
   protected onShow(): void {
     this.open.set(true);
-    queueMicrotask(() => document.querySelector<HTMLInputElement>('.p-popover .p-listbox-filter')?.focus());
+    const target = this.state().origins.length ? '.p-listbox-filter' : '.rtf-origin';
+    queueMicrotask(() => document.querySelector<HTMLElement>(`.p-popover ${target}`)?.focus());
   }
   private readonly listbox = viewChild(Listbox);
 
   protected readonly active = computed(() => isRequestTypeActive(this.state()));
-  protected readonly both = computed(() => this.state().origins.length === ORIGINS.length);
 
   protected readonly originOptions = computed(() => ORIGINS.map((o) => ({ label: ORIGIN_LABEL[o], value: o })));
 
@@ -91,24 +95,29 @@ export class RequestTypeFilterComponent {
   protected readonly description = computed(() => {
     if (!this.active()) return 'No filter applied';
     const { origins, types } = this.state();
-    const origin = origins.length
-      ? `Classified by ${origins.map((o) => ORIGIN_LABEL[o]).join(' AND ')}`
-      : 'Any classification origin';
+    const origin = `Classified by ${origins.map((o) => ORIGIN_LABEL[o]).join(' AND ')}`;
     return `${this.summary()}. ${origin}. ${types.join(', ')}`;
   });
 
-  /** Un origen sin tipos es preparación del panel, no un filtro persistente. */
+  /**
+   * Un origen sin tipos es preparación del panel, no un filtro persistente. Tampoco lo son unos tipos sin origen
+   * (se apagó el último): al cerrar, los dos vuelven al inicio.
+   */
   protected onClose(): void {
     this.open.set(false);
     this.listbox()?.resetFilter();
-    if (!this.active() && this.state().origins.length) this.clear();
+    const { origins, types } = this.state();
+    if (!this.active() && (origins.length || types.length)) this.clear();
   }
 
   protected isOn(o: RequestOrigin): boolean {
     return this.state().origins.includes(o);
   }
 
-  /** Enciende o apaga un origen. Ninguno encendido = cualquiera de los dos. */
+  /**
+   * Enciende o apaga un origen. Apagar el último conserva los tipos marcados, que dejan de filtrar hasta que vuelva
+   * a haber un origen: pasar de IA a Agente apagando primero IA no pierde la selección.
+   */
   protected toggleOrigin(o: RequestOrigin, on: boolean): void {
     const current = this.state().origins;
     this.stateChange.emit({ ...this.state(), origins: ORIGINS.filter((x) => (x === o ? on : current.includes(x))) });

@@ -53,6 +53,12 @@ Lógica: `projects/cuscare/src/app/features/tickets/request-type.ts` (`matchesRe
 Panel: `request-type-filter.component.ts`. La semilla reparte las discrepancias entre todos
 los tipos, y la fila 2050493 es el caso de la pizarra (IA Devolución, Agente Baja).
 
+`projects/cuscare-ds` (CusCare con el DS) escribe la misma regla en su propio
+`features/tickets/request-type.ts`: las dos apps no comparten carpeta. Nació el 2026-10-13 con
+la regla del 2026-10-02 y la siguió hasta que se portó esta. Para que no vuelvan a separarse,
+`scripts/__tests__/cuscare-request-type.test.mjs` pasa la tabla de arriba por las DOS, dentro
+de `test:unit`.
+
 El disparador cerrado muestra «—» sin filtro y «1 tipo» / «N tipos» al filtrar. Su
 descripción accesible incluye el contador, los orígenes y todos los tipos seleccionados.
 El inglés usa «Classified by», «AND» y «1 type» / «N types».
