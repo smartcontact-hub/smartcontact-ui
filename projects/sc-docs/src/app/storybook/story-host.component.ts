@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, li
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 
-import { serializeArgs } from './serialize-args';
+import { etiquetaDe, serializeArgs } from './serialize-args';
 import { StoryCanvasComponent, type TemaUrl } from './story-canvas.component';
 import { StoryPanelComponent } from './story-panel.component';
 import { StoryPropsTableComponent } from './story-props-table.component';
@@ -89,7 +89,7 @@ const TEMAS_URL: readonly TemaUrl[] = ['claro', 'oscuro', 'comparar'];
             <header class="sb-host__head">
               <h1>
                 {{ meta().title ?? meta().tag }}
-                <span class="sb-host__tag">&lt;{{ meta().tag }}&gt;</span>
+                <span class="sb-host__tag">&lt;{{ etiqueta() }}&gt;</span>
               </h1>
               @if (meta().description; as d) {
                 <app-texto-ficha class="sb-host__desc sc-text-h3-regular" [texto]="d" plegable [palabras]="15" />
@@ -222,6 +222,8 @@ export class StoryHostComponent {
   private readonly route = inject(ActivatedRoute);
 
   /** El contrato del componente, DERIVADO del código — ya no se escribe en el demo. */
+  /** El selector como se escribe: `sc-button`, o `div scFactRow` para un componente que va sobre un elemento. */
+  protected readonly etiqueta = computed(() => etiquetaDe(this.meta().tag));
   protected readonly contrato = computed(() => this.api.contrato(this.meta().tag));
   /** Su línea de «cuándo se usa», la pregunta que se hace ANTES que la de las props. */
   protected readonly cuando = computed(() => this.api.cuando(this.meta().tag));

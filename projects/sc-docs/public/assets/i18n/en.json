@@ -190,26 +190,27 @@
     },
     "type": {
       "title": "Typography",
-      "lead": "Twelve text styles, six roles in two weights, on a scale of their own, separate from spacing.",
-      "note": "<strong>14 and 16 are not the same.</strong> The DS doesn't override the browser root (<code>html</code> stays at <code>100%</code>), so <code>1rem</code> = 16px and the ramp lands on round pixels. The <strong>14</strong> you see across the system is the other axis: it's the base of the <a href=\"#/fundamentos/escala-color\">spacing scale</a> (<code>--sc-scale-1</code> = 14px, the suffix is the multiplier) and the default <strong>body</strong> size (<code>font-size-200</code>). Dropping the root to 14 would shrink both axes at once.",
+      "lead": "{{estilos}} text styles: six roles in two weights, plus Title and Subtitle for the page title and a section title. On a scale of their own, separate from spacing.",
+      "note": "<strong>14 and 16 are not the same.</strong> The DS doesn't override the browser root (<code>html</code> stays at <code>100%</code>), so <code>1rem</code> = 16px and the ramp lands on round pixels. The <strong>14</strong> you see across the system is the other axis: it's the base of the <a href=\"#/fundamentos/espaciado\">spacing scale</a> (<code>--sc-scale-1</code> = 14px, the suffix is the multiplier) and the default <strong>body</strong> size (<code>font-size-200</code>). Dropping the root to 14 would shrink both axes at once.",
       "lineHeights": "Line heights",
       "weights": "Weights",
-      "foot": "Named by <strong>step</strong> (100…800), not by value: the name doesn't lie if the value changes, and Figma, code, and the devs speak the same language. In <strong>rem</strong> so text scales with the browser's base size (accessibility). CSS also has <code>font-size-50/75/600/700/900</code>: these are <strong>snaps</strong>, steps the Kit doesn't ship that stick to their neighbor so step naming leaves no gaps.",
+      "foot": "Named by <strong>step</strong> (<code>100</code>, <code>200</code>…), not by value: the name doesn't lie if the value changes, and Figma, code, and the devs speak the same language. In <strong>rem</strong> so text scales with the browser's base size (accessibility). CSS also has <code>font-size-{{snaps}}</code>: these are <strong>snaps</strong>, steps the Kit doesn't ship that stick to their neighbor so step naming leaves no gaps.",
       "sample": {
-        "100": "Micro-labels, captions, table metadata",
-        "200": "Dense body and form help text",
-        "300": "Base body and labels",
-        "400": "Emphasized body",
-        "450": "Subheadings",
-        "500": "Section titles",
-        "650": "Page headings",
-        "800": "Display"
+        "100": "Caption: help text, metadata and dates",
+        "200": "Body: the default text on screens",
+        "300": "Subtitle: a section title",
+        "400": "Heading 3: heading of a standalone block",
+        "450": "Title: the page title",
+        "500": "Heading 2: titles like the sign-in ones",
+        "650": "No text style uses it",
+        "800": "Heading 1: figures",
+        "900": "Display"
       },
       "applies": {
         "title": "When to apply the class",
         "lead": "Text styles apply to whatever is <strong>not a component</strong>. A DS component already publishes its typography through the PrimeNG theme; putting a class on top disconnects it from that theme, which is exactly what makes a token change reach every component on its own.",
         "yes_title": "Takes a class",
-        "yes_headings": "Page and section titles (<code>.sc-text-h3-semibold</code>)",
+        "yes_headings": "The page title (<code>.sc-text-title-semibold</code>) and a section title (<code>.sc-text-subtitle-semibold</code>)",
         "yes_body": "Running text and descriptions (<code>.sc-text-body-regular</code>)",
         "yes_labels": "Labels and supporting text owned by the screen (<code>.sc-text-caption-regular</code>)",
         "yes_tables": "Headers and cells of a table you build yourself in HTML",
@@ -219,7 +220,7 @@
         "no_icons": "Icons: <code>&lt;sc-icon&gt;</code> has its own size scale",
         "note": "Measured on the Supervisor mockup: of its <strong>43 texts</strong>, the <strong>25</strong> page-level ones carry an anchored style and the <strong>18</strong> living inside a component carry none. If you need a component to look different, move the <strong>token</strong>; do not put a class on top of it."
       },
-      "leadNote": "A rounded rem scale on a 16 root (<code>font-size-300</code> = 16px = 1rem), named by step, the same names the Pro Kit and development use: 8 sizes and 7 line heights."
+      "leadNote": "A rounded rem scale on a 16 root (<code>font-size-300</code> = 16px = 1rem), named by step, the same names the Pro Kit and development use: {{tamanos}} sizes and {{interlineados}} line heights."
     },
     "patterns": {
       "title": "Screen patterns",
@@ -293,11 +294,11 @@
         "type": {
           "title": "Typography by class",
           "nav": "Typography by class",
-          "doShort": "Every text with one of the 12 .sc-text-* classes.",
+          "doShort": "Every page text with its .sc-text-* class.",
           "dontShort": "Text without its class, or an .sc-text-* class on top of a component.",
-          "apply": "Page text takes one of the 12 .sc-text-* classes (the DS Figma text styles). If a component’s text needs to look different, move its token.",
+          "apply": "Page text takes one of the .sc-text-* classes (the DS Figma text styles). If a component’s text needs to look different, move its token.",
           "avoid": "Putting .sc-text-* on an <sc-*> tag: it sits outside the layer, and unlayered always wins, so it disconnects the component from the theme.",
-          "have": "The 12 classes already exist and read the role tokens; audit:text-styles goes red if one stops matching its text style, or if someone puts it on top of a component."
+          "have": "The classes already exist, one per text style, and read the role tokens; audit:text-styles goes red if one stops matching its text style, or if someone puts it on top of a component."
         },
         "grouping": {
           "title": "Grouping by space",

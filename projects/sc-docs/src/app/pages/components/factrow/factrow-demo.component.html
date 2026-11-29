@@ -2,7 +2,9 @@
 
 <ng-template #playground let-args>
   <dl class="col">
-    <div scFactRow [label]="args.label" [icon]="args.icon" [href]="args.href || null" [tone]="args.tone" [truncate]="args.truncate"><span>918 371 548</span></div>
+    <div scFactRow [label]="args.label" [icon]="args.icon" [href]="args.href || null" [size]="args.size" [tone]="args.tone" [truncate]="args.truncate">
+      <span>{{ args.valor }}</span>
+    </div>
   </dl>
 </ng-template>
 

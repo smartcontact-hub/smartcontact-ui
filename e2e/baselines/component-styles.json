@@ -4744,6 +4744,22 @@
     }
   },
   "factrow": {
+    "sb-anatomy": {
+      "padding-top": "10.5px",
+      "padding-right": "14px",
+      "padding-bottom": "10.5px",
+      "padding-left": "14px",
+      "gap": "normal",
+      "min-height": "auto",
+      "border-radius": "8px",
+      "border-top-width": "1px",
+      "border-bottom-width": "1px",
+      "font-size": "14px",
+      "font-weight": "400",
+      "line-height": "20px",
+      "color": "rgb(24, 29, 38)",
+      "background-color": "rgb(247, 248, 250)"
+    },
     "sc-fact-row-list": {
       "padding-top": "0px",
       "padding-right": "0px",
