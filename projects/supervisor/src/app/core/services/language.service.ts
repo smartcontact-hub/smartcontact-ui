@@ -43,8 +43,6 @@ export class LanguageService {
   /** Etiqueta BCP-47 del idioma activo, para formatear fechas, horas y números. */
   readonly locale = computed(() => LOCALE_TAG[this.lang()]);
 
-  readonly supported = SUPPORTED;
-
   constructor() {
     // Initialize ngx-translate with the persisted lang.
     this.translate.addLangs([...SUPPORTED]);

@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 import {
   ScAvatarComponent,
   ScButtonComponent,
@@ -113,7 +113,6 @@ function writeStored(key: string, value: string): void {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarLabPageComponent {
-  private readonly translate = inject(TranslateService);
   private readonly router = inject(Router);
   protected readonly theme = inject(ThemeService);
 

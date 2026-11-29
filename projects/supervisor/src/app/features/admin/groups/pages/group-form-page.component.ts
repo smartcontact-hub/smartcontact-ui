@@ -920,9 +920,6 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
     }));
   });
 
-  /** «Mensajes en cola» de Teléfono, aparte de la música: casi nunca se tocan, así que nacen plegados (DD-157). */
-  protected readonly phoneMessagesOpen = signal(false);
-
   protected readonly queueSizeOptions = computed(() => {
     this.lang();
     return [
@@ -1252,9 +1249,8 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   }
 
   /** Ring All a la vez: dos agentes los tiene cualquiera; tres o más los activa el administrador (revisión del
-   *  2026-10-15). Elegir más de lo permitido deja el valor en lo permitido y lo dice junto al campo. */
-  protected readonly ringAllAllowedMax = RING_ALL_ALLOWED_MAX;
-  /** Se intentó pasar de lo permitido: sale el aviso hasta que se cierra. */
+   *  2026-10-15). Elegir más de lo permitido deja el valor en lo permitido y lo dice junto al campo: este aviso sale
+   *  hasta que se cierra. */
   protected readonly ringAllBlocked = signal(false);
   private readonly ringAllSelect = viewChild<SelectComponent>('ringAllSelect');
 
