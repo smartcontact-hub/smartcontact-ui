@@ -27,6 +27,11 @@
  * tener su etiqueta, y cada etiqueta `proto/*` su fila. Una tabla de versiones desincronizada es
  * peor que no tenerla, porque se sigue leyendo como si valiera.
  *
+ * Y la excepción, con nombre (DD-263). Un ticket que producto sigue revisando necesita lo
+ * contrario: el mismo enlace enseñando lo último. Esa fila es VIVA: va en su tabla de
+ * `docs/PROTOTIPOS.md` y su rama la avanza `proto-seguir.mjs` tras cada fusión a `main` en verde.
+ * Lo que este fichero congela nace siempre como FOTO, y de aquí no sale ningún avance.
+ *
  * USO
  *   npm run proto          congela una versión: pregunta tres cosas y lo hace todo
  *   npm run proto:check    lo que corre en `verify`
@@ -40,6 +45,7 @@ import { execFileSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { filas, ramaDe, MARCA_FOTOS } from './proto-tabla.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const TABLA = resolve(root, 'docs/PROTOTIPOS.md');
@@ -63,31 +69,6 @@ export function etiquetas() {
   return salida ? salida.split('\n').map((t) => t.trim()).filter(Boolean) : [];
 }
 
-/**
- * Filas de la tabla, parseadas. Una fila es
- * `| TICKET | fecha | app | `proto/TICKET` | URL | qué cubre |`
- */
-export function filas(md) {
-  const out = [];
-  for (const linea of md.split('\n')) {
-    const m = /^\|\s*([A-Z][A-Z0-9]*-\d+)\s*\|/.exec(linea);
-    if (!m) continue;
-    const celdas = linea.split('|').slice(1, -1).map((c) => c.trim());
-    out.push({
-      ticket: celdas[0],
-      fecha: celdas[1],
-      app: celdas[2],
-      etiqueta: (celdas[3] || '').replace(/`/g, ''),
-      url: (celdas[4] || '').replace(/^\[.*\]\(|\)$/g, ''),
-      que: celdas[5],
-      linea,
-    });
-  }
-  return out;
-}
-
-/** El nombre de rama que Cloudflare convierte en subdominio: minúsculas y sin `/`. */
-export const ramaDe = (ticket) => 'proto/' + ticket.toLowerCase();
 export const urlDe = (ticket, app) =>
   `https://proto-${ticket.toLowerCase()}.${SITIOS[app]}.pages.dev`;
 
@@ -107,7 +88,7 @@ if (process.argv.includes('--check')) {
     const tieneTag = tags.includes(f.etiqueta);
     const urlEsperada = SITIOS[f.app] ? urlDe(f.ticket, f.app) : null;
     const urlOk = urlEsperada ? f.url === urlEsperada : false;
-    log(`  ${tieneTag && urlOk ? '✔' : '✘'} ${f.ticket.padEnd(14)} ${f.etiqueta.padEnd(22)} ${f.app}`);
+    log(`  ${tieneTag && urlOk ? '✔' : '✘'} ${f.ticket.padEnd(14)} ${f.etiqueta.padEnd(22)} ${f.app.padEnd(11)} ${f.viva ? 'viva' : 'foto'}`);
     if (!tieneTag) problemas.push(`${f.ticket}: la tabla nombra \`${f.etiqueta}\` y esa etiqueta no existe`);
     if (!SITIOS[f.app]) problemas.push(`${f.ticket}: "${f.app}" no es una de las apps`);
     else if (!urlOk) problemas.push(`${f.ticket}: la URL debería ser ${urlEsperada} y pone ${f.url || '(nada)'}`);
@@ -127,7 +108,8 @@ if (process.argv.includes('--check')) {
     process.exit(1);
   }
   log('');
-  log(`✔ ${registradas.length} versión(es) congelada(s), todas con su etiqueta y su URL.`);
+  const vivas = registradas.filter((f) => f.viva).length;
+  log(`✔ ${registradas.length} versión(es), todas con su etiqueta y su URL: ${vivas} viva(s) y ${registradas.length - vivas} foto(s).`);
   process.exit(0);
 }
 
@@ -271,8 +253,7 @@ git('branch', rama, etiqueta);
 
 let md = readFileSync(TABLA, 'utf8');
 const fila = `| ${ticket} | ${hoy} | ${app} | \`${etiqueta}\` | [${url.replace('https://', '')}](${url}) | ${que} |`;
-const marca = '<!-- proto:freeze inserta aquí, más reciente primero -->';
-md = md.replace(marca, marca + '\n' + fila);
+md = md.replace(MARCA_FOTOS, MARCA_FOTOS + '\n' + fila);
 writeFileSync(TABLA, md);
 
 log('');

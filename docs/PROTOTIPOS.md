@@ -1,15 +1,51 @@
-# Versiones congeladas del prototipo
+# Versiones del prototipo: vivas y fotos
 
 > **Esto es lo que se enlaza desde Jira y Confluence. La URL de producción, no.**
 >
-> Los seis sitios sirven `main`, así que su URL enseña siempre lo último. Un enlace a esa URL
-> dentro de un ticket envejece solo: el desarrollador que lo abre semanas después ve una pantalla
-> que ya no es la que su ticket especifica, y no tiene forma de saberlo.
+> Los seis sitios sirven `main`, así que su URL enseña siempre lo último, de todo. Un enlace a esa
+> URL dentro de un ticket no dice de qué ticket es ni de qué fecha, y envejece solo.
 >
-> Cada fila de abajo es una foto fija: una etiqueta git que apunta a un commit exacto, y una URL
-> que sirve ese build y solo ese, para siempre.
+> Cada fila de abajo es el enlace de un ticket, y es de una de dos clases:
+>
+> - **Viva.** El ticket se sigue revisando. Su enlace no cambia y enseña lo último fundido en
+>   `main`, sin que nadie lo ponga al día (DD-263).
+> - **Foto.** El ticket está entregado. Una etiqueta git que apunta a un commit exacto, y una URL
+>   que sirve ese build y solo ese, para siempre (DD-56).
 
-## Cómo se congela una versión
+## Vivas: siguen a `main` solas
+
+Tras cada fusión a `main` con el CI en verde, [`proto-seguir.yml`](../.github/workflows/proto-seguir.yml)
+avanza a ese commit la rama `proto/<ticket>` de cada fila de esta tabla. Cloudflare publica su
+preview como con cualquier push, y unos minutos después el enlace enseña lo recién fundido. Nadie
+abre un PR ni mueve nada a mano.
+
+Para saber qué commit está sirviendo un enlace, su `build.json`: por ejemplo
+`https://proto-sismac-4058.sc-supervisor.pages.dev/build.json`.
+
+Lo que el robot no hace nunca, y lo prueba `scripts/__tests__/proto-seguir.test.mjs` con el fallo
+puesto:
+
+- **No toca una foto.** Solo las filas de esta tabla.
+- **No toca una etiqueta.** La etiqueta de una viva se queda en su última foto (la fecha de la
+  segunda columna) y solo la mueve una persona, al entregar.
+- **No fuerza.** Si una rama tiene commits que no están en `main`, se planta, lo dice y sale en
+  rojo. En una rama `proto/*` no se commitea.
+- **No sirve nada que no esté en `main`** ni que no haya pasado su CI.
+
+Si hace falta sin esperar a otra fusión: en GitHub, *Actions* → `proto-seguir` → *Run workflow*.
+Lleva las vivas al último commit de `main` con el CI en verde.
+
+| Ticket | Última foto | App | Etiqueta | URL viva | Qué cubre |
+| --- | --- | --- | --- | --- | --- |
+<!-- proto:vivas · la rama de estas filas avanza sola a main (DD-263). Sacar una fila de aquí la deja quieta. -->
+| SISMAC-4058 | 2026-11-23 | supervisor | `proto/SISMAC-4058` | [proto-sismac-4058.sc-supervisor.pages.dev](https://proto-sismac-4058.sc-supervisor.pages.dev) | Grupos: alta y edición (DD-206). El mismo build trae agentes, tablas y Repositorios. |
+| SISMAC-4062 | 2026-11-23 | supervisor | `proto/SISMAC-4062` | [proto-sismac-4062.sc-supervisor.pages.dev](https://proto-sismac-4062.sc-supervisor.pages.dev) | Agentes: alta y edición (DD-209). El mismo build trae grupos, tablas y Repositorios. |
+| SISMAC-4064 | 2026-11-23 | supervisor | `proto/SISMAC-4064` | [proto-sismac-4064.sc-supervisor.pages.dev](https://proto-sismac-4064.sc-supervisor.pages.dev) | Repositorios y las tablas comunes (DD-210). El mismo build trae grupos y agentes. |
+
+Hasta el 2026-11-23 estas tres se pusieron al día a mano, y cada fila llevaba la cuenta de sus
+puestas al día (20, 21 y 18). Esa cuenta está en el historial de este fichero.
+
+## Fotos: versiones congeladas
 
 Con el trabajo ya mergeado en `main`, un comando:
 
@@ -32,35 +68,45 @@ push.
 
 La tabla queda como cambio sin guardar: entra en el siguiente PR.
 
-**La rama congelada no se toca nunca más.** No se rebasa, no se actualiza y no se mergea: por eso
+**La rama de una foto no se toca nunca más.** No se rebasa, no se actualiza y no se mergea: por eso
 no da conflictos ni hay que mantenerla. Si algún día estorba, se borra y la etiqueta sigue ahí,
-que es el registro que de verdad importa.
+que es el registro que de verdad importa. **Y una foto no se pone al día:** si el ticket vuelve a
+revisarse, su fila pasa a la tabla de vivas.
 
-**Salvo que se pida actualizarla** (pasó el 2026-10-19 con 4058, 4062 y 4064, para que el ticket no
-cambie de enlace): con el cambio ya en `main`, la rama AVANZA a ese commit de `main` (el congelado
-anterior es su antepasado, así que no se reescribe nada) y la etiqueta se mueve con ella. La fila
-cambia la fecha y dice de qué commit venía. El hook de pre-push lo deja pasar sin la cadena, porque
-el commit ya está en `main`.
+| Ticket | Fecha | App | Etiqueta | URL congelada | Qué cubre |
+| --- | --- | --- | --- | --- | --- |
+<!-- proto:freeze inserta aquí, más reciente primero -->
 
-`npm run proto:check` corre en `verify` y no deja que esta tabla mienta: cada fila necesita su
-etiqueta, y cada etiqueta `proto/*` su fila.
+`npm run proto:check` corre en `verify` y no deja que estas tablas mientan: cada fila necesita su
+etiqueta, y cada etiqueta `proto/*` su fila. Dice además cuáles son vivas y cuáles fotos.
+
+## De viva a foto, y de foto a viva
+
+Convertir una en la otra es mover su fila de tabla, en un PR. El robot lee la tabla del commit de
+`main` al que avanza, así que el cambio vale desde esa misma fusión.
+
+- **De viva a foto, al entregar el ticket.** La fila baja a la tabla de fotos, con la fecha de la
+  entrega. Desde ahí su rama se queda donde está. Falta mover la etiqueta a ese commit, y eso lo
+  hace una persona desde su máquina:
+
+  ```
+  git fetch origin
+  git tag -f proto/SISMAC-4058 origin/proto/sismac-4058
+  git push --force origin refs/tags/proto/SISMAC-4058
+  ```
+
+- **De foto a viva, si el ticket se reabre.** La fila sube a la tabla de vivas. Desde la siguiente
+  fusión su rama sigue a `main`. Vale porque una foto se congela desde `main`: su commit es
+  antepasado de lo que venga y avanzar no reescribe nada.
 
 ## Qué NO se hace
 
 - **Apuntar el proyecto de Cloudflare a una rama de feature.** El sitio se queda huérfano en
   cuanto esa rama se borra al mergear. Pasó con `feat/cuscare` y otra vez con `agent-mini`. La
   *production branch* de los seis proyectos se queda en `main`.
-- **Mantener viva una rama por entrega.** Habría que rebasarla y decidir qué entra, para siempre.
-  Congelada no hace falta tocarla nunca.
+- **Poner al día una versión a mano.** Una viva avanza sola y una foto no avanza. El término medio
+  costó 20 PR en cinco semanas, y entre uno y el siguiente el enlace enseñaba algo ya superado.
+- **Commitear en una rama `proto/*`.** Solo lleva commits de `main`. Con uno propio el robot deja
+  de avanzarla, porque no reescribe.
 - **Borrar la etiqueta al cerrar el ticket.** La etiqueta pesa nada y es lo único que sobrevive a
   cualquier limpieza de ramas.
-
-## Versiones
-
-| Ticket | Fecha | App | Etiqueta | URL congelada | Qué cubre |
-| --- | --- | --- | --- | --- | --- |
-<!-- proto:freeze inserta aquí, más reciente primero -->
-| SISMAC-4058 | 2026-11-23 | supervisor | `proto/SISMAC-4058` | [proto-sismac-4058.sc-supervisor.pages.dev](https://proto-sismac-4058.sc-supervisor.pages.dev) | Grupos: alta y edición tras la revisión de producto del 2026-10-15 (DD-206). El mismo build trae agentes, tablas y Repositorios. Actualizada el 2026-10-19 dos veces (antes `61c45d7f`, del 2026-10-16, y luego `52421aa7`) con lo fundido hasta entonces: la revisión del 2026-10-16 (DD-211); en Grupos, «Agentes» sin fijar y «—» con 0 agentes; y Grupos y Agentes como en Figma, sin edición masiva y borrando con la confirmación simple (DD-215). Actualizada otra vez el 2026-10-21 (antes `e1801cc7`): los huecos de la tabla (DD-216), la revisión de producto del 2026-10-20 (DD-217) y Grupos como sus páginas de COA (DD-218); y otra el mismo día (antes `98e6ddce`): lo que falta como la página de COA del alta, con el botón apagado, «Falta: …» en el resumen y el aviso en gris (DD-219); y otra (antes `34f18f37`): el índice de secciones en la caja gris de Contact Center, como en Figma (DD-220); y otra el 2026-10-22 (antes `059956f6`): el índice en la caja con su carril de 235 (DD-221) y el índice del alta con un marcador de paso por sección y su línea de estado, con WhatsApp obligatorio y la edición sin marcadores (DD-222); y otra el mismo día (antes `bfa680d9`): la ficha de grupo como su página de COA publicada, con «En qué conversaciones» también con solo comentarios, el canal que se activa marcado a sus agentes y el aviso antes de sacar a quien se queda sin canal, y la tabla de asignados vacía con su texto (DD-223); y otra el mismo día (antes `d6e487ba`): «Editar en Repositorios» de la tipificación, con cambios sin guardar, pregunta guardar como «Gestionar en Repositorios» (DD-224); y otra el 2026-10-26 (antes `88d2e3e7`): borrar varios en todas las tablas con «Eliminar (N)» por el clic derecho o el «⋮», y sin barra de lote ni edición masiva (DD-227); y otra el 2026-10-26 (antes `4f9d102b`): el icono de los menús con el color de su texto (DD-228) y los botones con «+» redondos, círculo sin rótulo y píldora con él (DD-229); y otra el 2026-10-26 (antes `d2b79441`): los avisos con los iconos de Smart Contact Icons y el icono alineado con el título, y Agendas y Plantillas como sus páginas de COA (DD-230); y otra el 2026-10-26 (antes `03bbe951`): todo borra con la confirmación simple y sin teclear el nombre, con «Eliminar (N)» por el «⋮» o el clic derecho, y duplicar tipificaciones y equipos abre su alta rellena (DD-231, DD-232 y DD-233); y otra el 2026-10-27 (antes `6469fde9`): el alta de tipificaciones dice en el índice lo que falta, como agente y grupo, sin subtítulo bajo el título (DD-222); el nombre repetido se permite en todas las fichas y en los paneles de alta rápida, porque cada elemento tiene su ID (DD-235); y Agendas y Plantillas llaman «Título» a su campo principal (DD-236); y otra el 2026-10-28 (antes `63db8334`): la miga de las fichas dice el nombre guardado y abre con Administración en Agendas, Plantillas y Email, el buscador de Tipificaciones mira también los grupos, y los placeholders de las fichas de Repositorios se escriben igual (DD-238); y otra el 2026-10-29 (antes `a922b1b3`): Plantillas como su COA, con la miga, el título sin placeholder y el aviso de borrar solo con agentes; el diálogo de confirmación entre 320 y 480 px de ancho; y Agendas, Plantillas y Equipos asignados solo a agentes, con Repositorios oculto en Recursos de la ficha de grupo (DD-239); y otra el mismo día (antes `f25e1503`): el «+» con las puntas redondeadas y los botones que lo llevan con la esquina del Kit, sin círculos ni píldoras (DD-240, sustituye DD-229); las secciones de las fichas de Agenda y Plantilla en su subsección blanca; Agendas como su COA, sin las etiquetas de campos personalizados y con Ctrl/Cmd+S para guardar; y los modales como los de ui.smart-contact.com, `sc-custom-modal` y `sc-alert-modal`, en lugar de `sc-dialog` y la confirmación centrada (DD-241); y otra el 2026-11-03 (antes `cc707326`): el iframe del agente se elige entre Dashboard, General y Personalizado, con URL y título solo en Personalizado, y Agentes y grupos van en una fila de Llamadas, como en Contact Center; la opción repetida de Tipificaciones lo dice en su campo, «Ya hay «X» en este nivel» (DD-244); borrar y descartar no tiñen el modal, y «Descartar cambios» lleva los botones de borrar, la salida gris a la izquierda y la acción roja a la derecha (DD-242); la ayuda de Contact Center › Agentes dice con qué empiezan los agentes nuevos y la URL del iframe avisa de que la siguen los de «General»; la barra común de asignar y Repositorios como sus páginas de COA: Equipos, Agendas, Plantillas y el hub (DD-243, DD-245); y los avisos de Repositorios sin barras de género; y otra el 2026-11-06 (antes `b4b1305b`): el borde de las tarjetas del hub, al pasar, en el tono fuerte de su grupo (DD-246); la etiqueta azul y los avisos de información en `sky` (DD-247); Tag y Badge a 600 (DD-188); el alta de usuario con los marcadores de paso del grupo y el agente (DD-248); y en el hub, pulsar otra tarjeta marca la otra, a cualquier ancho (DD-249); y otra el 2026-11-17 (antes `86ac46cd`): fuera el candado de canal, con cada tabla de asignación enseñando solo los canales marcados y la tabla de agentes del grupo con las columnas de su General (DD-250); el campo de audio propio en música de espera y audio saliente; Horarios con periodos, fechas especiales y festivos (DD-251 a DD-254); la cabecera del panel de Repositorios fija; Variables fuera de «Próximamente» (DD-255); y el globo de columnas con candado en la fija, el asa de seis puntos y «Restablecer» al pie, apagado mientras no hay cambios (DD-257); y otra el 2026-11-23 (antes `99737728`): el nombre de las fichas de grupo y agente se cambia en General, no en el título (DD-258) |
-| SISMAC-4062 | 2026-11-23 | supervisor | `proto/SISMAC-4062` | [proto-sismac-4062.sc-supervisor.pages.dev](https://proto-sismac-4062.sc-supervisor.pages.dev) | Agentes: alta y edición tras la revisión de producto del 2026-10-15 (DD-209). El mismo build trae grupos, tablas y Repositorios. Actualizada el 2026-10-19 dos veces (antes `61c45d7f`, del 2026-10-16, y luego `52421aa7`) con lo fundido hasta entonces: la revisión del 2026-10-16 (DD-211); en Grupos, «Agentes» sin fijar y «—» con 0 agentes; y Grupos y Agentes como en Figma, sin edición masiva y borrando con la confirmación simple (DD-215). Actualizada otra vez el 2026-10-21 (antes `e1801cc7`): los huecos de la tabla (DD-216), la revisión de producto del 2026-10-20 (DD-217) y Grupos como sus páginas de COA (DD-218); y otra el mismo día (antes `98e6ddce`): lo que falta como la página de COA del alta, con el botón apagado, «Falta: …» en el resumen y el aviso en gris (DD-219); y otra (antes `34f18f37`): el índice de secciones en la caja gris de Contact Center, como en Figma (DD-220); y otra el 2026-10-22 (antes `059956f6`): el índice en la caja con su carril de 235 (DD-221) y el índice del alta con un marcador de paso por sección y su línea de estado, con WhatsApp obligatorio y la edición sin marcadores (DD-222); y otra el 2026-10-23 (antes `bfa680d9`): la ficha de grupo como su página de COA publicada (DD-223), «Editar en Repositorios» de la tipificación (DD-224) y Agentes como sus borradores de COA 4060 y 4062: borrar varios, Teléfono y Estado de inicio, Estado ordenable y por familias de color, el índice del alta con marcadores y lo que no se copia al duplicar (DD-225); y otra el mismo día (antes `8f2056b7`): Post-conversando en la etiqueta azul sin borde, la misma pieza que las demás de la columna Estado (DD-226); y otra el 2026-10-26 (antes `a01e13e6`): borrar varios en todas las tablas con «Eliminar (N)» por el clic derecho o el «⋮», y sin barra de lote ni edición masiva (DD-227); y otra el 2026-10-26 (antes `4f9d102b`): el icono de los menús con el color de su texto (DD-228) y los botones con «+» redondos, círculo sin rótulo y píldora con él (DD-229); y otra el 2026-10-26 (antes `d2b79441`): los avisos con los iconos de Smart Contact Icons y el icono alineado con el título, y Agendas y Plantillas como sus páginas de COA (DD-230); y otra el 2026-10-26 (antes `03bbe951`): todo borra con la confirmación simple y sin teclear el nombre, con «Eliminar (N)» por el «⋮» o el clic derecho, y duplicar tipificaciones y equipos abre su alta rellena (DD-231, DD-232 y DD-233); y otra el 2026-10-27 (antes `6469fde9`): el alta de tipificaciones dice en el índice lo que falta, como agente y grupo, sin subtítulo bajo el título (DD-222); el nombre repetido se permite en todas las fichas y en los paneles de alta rápida, porque cada elemento tiene su ID (DD-235); y Agendas y Plantillas llaman «Título» a su campo principal (DD-236); y otra el 2026-10-28 (antes `63db8334`): la miga de las fichas dice el nombre guardado y abre con Administración en Agendas, Plantillas y Email, el buscador de Tipificaciones mira también los grupos, y los placeholders de las fichas de Repositorios se escriben igual (DD-238); y otra el 2026-10-29 (antes `a922b1b3`): Plantillas como su COA, con la miga, el título sin placeholder y el aviso de borrar solo con agentes; el diálogo de confirmación entre 320 y 480 px de ancho; y Agendas, Plantillas y Equipos asignados solo a agentes, con Repositorios oculto en Recursos de la ficha de grupo (DD-239); y otra el mismo día (antes `f25e1503`): el «+» con las puntas redondeadas y los botones que lo llevan con la esquina del Kit, sin círculos ni píldoras (DD-240, sustituye DD-229); las secciones de las fichas de Agenda y Plantilla en su subsección blanca; Agendas como su COA, sin las etiquetas de campos personalizados y con Ctrl/Cmd+S para guardar; y los modales como los de ui.smart-contact.com, `sc-custom-modal` y `sc-alert-modal`, en lugar de `sc-dialog` y la confirmación centrada (DD-241); y otra el 2026-10-30 (antes `cc707326`): el iframe del agente se elige entre Dashboard, General y Personalizado, con URL y título solo en Personalizado, y Agentes y grupos van en una fila de Llamadas, como en Contact Center; y otra el 2026-11-03 (antes `46367ddc`): la opción repetida de Tipificaciones lo dice en su campo, «Ya hay «X» en este nivel» (DD-244); borrar y descartar no tiñen el modal, y «Descartar cambios» lleva los botones de borrar, la salida gris a la izquierda y la acción roja a la derecha (DD-242); la ayuda de Contact Center › Agentes dice con qué empiezan los agentes nuevos y la URL del iframe avisa de que la siguen los de «General»; la barra común de asignar y Repositorios como sus páginas de COA: Equipos, Agendas, Plantillas y el hub (DD-243, DD-245); y los avisos de Repositorios sin barras de género; y otra el 2026-11-06 (antes `b4b1305b`): el borde de las tarjetas del hub, al pasar, en el tono fuerte de su grupo (DD-246); la etiqueta azul y los avisos de información en `sky` (DD-247); Tag y Badge a 600 (DD-188); el alta de usuario con los marcadores de paso del grupo y el agente (DD-248); y en el hub, pulsar otra tarjeta marca la otra, a cualquier ancho (DD-249); y otra el 2026-11-17 (antes `86ac46cd`): fuera el candado de canal, con cada tabla de asignación enseñando solo los canales marcados y la tabla de agentes del grupo con las columnas de su General (DD-250); el campo de audio propio en música de espera y audio saliente; Horarios con periodos, fechas especiales y festivos (DD-251 a DD-254); la cabecera del panel de Repositorios fija; Variables fuera de «Próximamente» (DD-255); y el globo de columnas con candado en la fija, el asa de seis puntos y «Restablecer» al pie, apagado mientras no hay cambios (DD-257); y otra el 2026-11-23 (antes `99737728`): el nombre de las fichas de grupo y agente se cambia en General, no en el título (DD-258) |
-| SISMAC-4064 | 2026-11-23 | supervisor | `proto/SISMAC-4064` | [proto-sismac-4064.sc-supervisor.pages.dev](https://proto-sismac-4064.sc-supervisor.pages.dev) | Repositorios y las tablas comunes tras la revisión de producto del 2026-10-15 (DD-210). El mismo build trae grupos y agentes. Actualizada el 2026-10-19 dos veces (antes `61c45d7f`, del 2026-10-16, y luego `52421aa7`) con lo fundido hasta entonces: la revisión del 2026-10-16 (DD-211); en Grupos, «Agentes» sin fijar y «—» con 0 agentes; y Grupos y Agentes como en Figma, sin edición masiva y borrando con la confirmación simple (DD-215). Actualizada otra vez el 2026-10-21 (antes `e1801cc7`): los huecos de la tabla (DD-216), la revisión de producto del 2026-10-20 (DD-217) y Grupos como sus páginas de COA (DD-218); y otra el mismo día (antes `98e6ddce`): lo que falta como la página de COA del alta, con el botón apagado, «Falta: …» en el resumen y el aviso en gris (DD-219); y otra (antes `34f18f37`): el índice de secciones en la caja gris de Contact Center, como en Figma (DD-220); y otra el 2026-10-22 (antes `059956f6`): el índice en la caja con su carril de 235 (DD-221) y el índice del alta con un marcador de paso por sección y su línea de estado, con WhatsApp obligatorio y la edición sin marcadores (DD-222); y otra el 2026-10-26 (antes `bfa680d9`): borrar varios en todas las tablas con «Eliminar (N)» por el clic derecho o el «⋮», y sin barra de lote ni edición masiva (DD-227); y otra el 2026-10-26 (antes `4f9d102b`): el icono de los menús con el color de su texto (DD-228) y los botones con «+» redondos, círculo sin rótulo y píldora con él (DD-229); y otra el 2026-10-26 (antes `d2b79441`): los avisos con los iconos de Smart Contact Icons y el icono alineado con el título, y Agendas y Plantillas como sus páginas de COA (DD-230); y otra el 2026-10-26 (antes `03bbe951`): todo borra con la confirmación simple y sin teclear el nombre, con «Eliminar (N)» por el «⋮» o el clic derecho, y duplicar tipificaciones y equipos abre su alta rellena (DD-231, DD-232 y DD-233); y otra el 2026-10-27 (antes `6469fde9`): el alta de tipificaciones dice en el índice lo que falta, como agente y grupo, sin subtítulo bajo el título (DD-222); el nombre repetido se permite en todas las fichas y en los paneles de alta rápida, porque cada elemento tiene su ID (DD-235); y Agendas y Plantillas llaman «Título» a su campo principal (DD-236); y otra el 2026-10-28 (antes `63db8334`): la miga de las fichas dice el nombre guardado y abre con Administración en Agendas, Plantillas y Email, el buscador de Tipificaciones mira también los grupos, y los placeholders de las fichas de Repositorios se escriben igual (DD-238); y otra el 2026-10-29 (antes `a922b1b3`): Plantillas como su COA, con la miga, el título sin placeholder y el aviso de borrar solo con agentes; el diálogo de confirmación entre 320 y 480 px de ancho; y Agendas, Plantillas y Equipos asignados solo a agentes, con Repositorios oculto en Recursos de la ficha de grupo (DD-239); y otra el mismo día (antes `f25e1503`): el «+» con las puntas redondeadas y los botones que lo llevan con la esquina del Kit, sin círculos ni píldoras (DD-240, sustituye DD-229); las secciones de las fichas de Agenda y Plantilla en su subsección blanca; Agendas como su COA, sin las etiquetas de campos personalizados y con Ctrl/Cmd+S para guardar; y los modales como los de ui.smart-contact.com, `sc-custom-modal` y `sc-alert-modal`, en lugar de `sc-dialog` y la confirmación centrada (DD-241); y otra el 2026-11-03 (antes `cc707326`): el iframe del agente se elige entre Dashboard, General y Personalizado, con URL y título solo en Personalizado, y Agentes y grupos van en una fila de Llamadas, como en Contact Center; la opción repetida de Tipificaciones lo dice en su campo, «Ya hay «X» en este nivel» (DD-244); borrar y descartar no tiñen el modal, y «Descartar cambios» lleva los botones de borrar, la salida gris a la izquierda y la acción roja a la derecha (DD-242); la ayuda de Contact Center › Agentes dice con qué empiezan los agentes nuevos y la URL del iframe avisa de que la siguen los de «General»; la barra común de asignar y Repositorios como sus páginas de COA: Equipos, Agendas, Plantillas y el hub (DD-243, DD-245); y los avisos de Repositorios sin barras de género; y otra el 2026-11-06 (antes `b4b1305b`): el borde de las tarjetas del hub, al pasar, en el tono fuerte de su grupo (DD-246); la etiqueta azul y los avisos de información en `sky` (DD-247); Tag y Badge a 600 (DD-188); el alta de usuario con los marcadores de paso del grupo y el agente (DD-248); y en el hub, pulsar otra tarjeta marca la otra, a cualquier ancho (DD-249); y otra el 2026-11-17 (antes `86ac46cd`): fuera el candado de canal, con cada tabla de asignación enseñando solo los canales marcados y la tabla de agentes del grupo con las columnas de su General (DD-250); el campo de audio propio en música de espera y audio saliente; Horarios con periodos, fechas especiales y festivos (DD-251 a DD-254); la cabecera del panel de Repositorios fija; Variables fuera de «Próximamente» (DD-255); y el globo de columnas con candado en la fija, el asa de seis puntos y «Restablecer» al pie, apagado mientras no hay cambios (DD-257); y otra el 2026-11-23 (antes `99737728`): el nombre de las fichas de grupo y agente se cambia en General, no en el título (DD-258) |
-

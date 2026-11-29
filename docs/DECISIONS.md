@@ -185,6 +185,62 @@
 
 ---
 
+## DD-263 · 2026-11-29 — El enlace de un ticket que se sigue revisando es una versión VIVA: su rama sigue a `main` sola
+
+**Contexto** · DD-56 congela: una etiqueta, una rama que no se toca y una fila en `docs/PROTOTIPOS.md`. El 2026-10-19
+ganó una salvedad, «salvo que se pida actualizarla», para que el ticket no cambiara de enlace, y la salvedad pasó a ser
+la norma. Medido el 2026-11-29 sobre `764b533d`:
+
+- Las tres del Supervisor (SISMAC-4058, 4062 y 4064) se habían puesto al día a mano 20, 21 y 18 veces, según sus
+  propias filas. Las tres apuntaban al mismo commit (`5151e5aa`, 2026-11-23) e iban 13 commits por detrás de `main`.
+- 20 PR de `main`, entre el 2026-10-21 y el 2026-11-23, no hicieron otra cosa que ponerlas al día.
+- Cada vez era un PR, su CI, mover tres ramas y tres etiquetas desde un portátil (una sesión en la nube no puede empujar
+  etiquetas) y esperar la cola de Cloudflare: 24 builds en 24 minutos en la última, leído de los checks de `5151e5aa`.
+- Cada fila había crecido hasta unos 6 kB con la lista de sus puestas al día, casi el mismo texto las tres.
+
+No eran fotos, porque se movían cada pocos días, ni estaban al día, porque entre una vez y la siguiente el enlace del
+ticket enseñaba algo ya superado.
+
+**Decisión** ·
+1. **La tabla tiene dos clases de fila.** FOTO es DD-56 tal cual: lo que deja `npm run proto`. VIVA es el enlace de un
+   ticket que producto sigue revisando: la misma URL, enseñando lo último fundido.
+2. **La rama de una viva avanza sola.** Cuando el `ci` de un push a `main` acaba en verde, `proto-seguir.yml` lleva a ese
+   commit la rama `proto/<ticket>` de cada fila viva (`scripts/proto-seguir.mjs`).
+3. **Qué fila es de cuál lo dice el sitio donde está**, no una celda: las vivas van bajo la marca `<!-- proto:vivas` de su
+   tabla (`scripts/proto-tabla.mjs`). Convertir una en la otra es mover la fila, en un PR.
+4. **La etiqueta de una viva se queda en su última foto** y solo la mueve una persona, al entregar el ticket.
+5. **Las tres del Supervisor pasan a vivas.** Sus filas dicen qué cubren; la lista de puestas al día queda en el historial.
+
+**Razón** · Lo que se pedía de esos enlaces desde el 2026-10-19 es «el mismo enlace, con lo último», y eso no es una foto.
+La objeción de DD-56 a una rama viva era su coste: rebasarla, resolver conflictos y decidir qué entra. Una rama que solo
+avanza a commits de `main` no tiene ninguno de los tres: no lleva nada propio que rebasar ni que decidir. Que el token del
+workflow puede mover una rama a commits que ya están en el repo, aunque entre medias haya cambios en los workflows, lo
+enseña `tokens-sync`: el #586 (2026-11-03) dejó `design-tokens-sync` en `main` más su cambio con `23065801` y `2763889a`
+de por medio. Y que Cloudflare construye lo que empuja ese token, también: es como se publica el preview de esa rama.
+
+**Descartadas** ·
+- *Un único enlace vivo, la URL de producción con la ruta de la pantalla.* No cuesta nada, pero obliga a cambiar los
+  enlaces ya repartidos en Jira y Confluence, y esa URL no dice de qué ticket es (el contexto de DD-56).
+- *Una pasada cada noche en vez de tras cada fusión.* Menos builds en Cloudflare, pero un arreglo fundido por la mañana no
+  se vería hasta el día siguiente, y las puestas al día a mano se pedían justo para verlo en el momento. Es la salida si
+  la cola de Cloudflare llega a molestar.
+- *Mover también la etiqueta en cada avance.* Dejaría de decir nada, sería una segunda rama, y obligaría a un robot a
+  reescribir etiquetas. La etiqueta sigue siendo la foto de la última entrega.
+- *Un rescate que acepte un commit a mano.* Serviría algo que no ha pasado el CI. El rescate (`workflow_dispatch`) busca
+  él solo el último `ci` verde de `main`.
+
+**Consecuencias** · Enmienda DD-56 en la salvedad: una foto no se pone al día; si el ticket se reabre, su fila pasa a
+vivas. Los PR del Supervisor dejan de llevar la nota «Congeladas» y su PR de después. El robot no toca una foto ni una
+etiqueta, no fuerza, no sirve nada que no esté en `main` y no retrocede: `scripts/__tests__/proto-seguir.test.mjs` lo
+mide con un remoto de verdad y cada fallo puesto (avanzar una foto, empujar la etiqueta, forzar, saltarse `main`,
+retroceder). `proto:check` dice cuáles son vivas y cuáles fotos. **Coste:** cada avance encola en Cloudflare los builds
+de las tres ramas en los seis proyectos, de uno en uno; las rutas que cada sitio ignora (DD-117) deberían ahorrar los de
+los sitios que la fusión no toca, sin medir todavía. Que solo el proyecto de su app construya una rama `proto/*` se
+ajusta en el panel de Cloudflare, fuera del repo, y queda pendiente. **Sin comprobar hasta que esto se funda:** la
+primera pasada del workflow en `main`. Se ve en el `build.json` de las tres URLs.
+
+---
+
 ## DD-259 · 2026-11-29 — El Supervisor arranca con el almacenamiento del navegador bloqueado, por una única puerta
 
 **Contexto** · El Supervisor guarda en `localStorage` y `sessionStorage` sus datos de muestra, el tema, el idioma y las

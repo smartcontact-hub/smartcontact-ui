@@ -1,0 +1,97 @@
+# Las versiones VIVAS del prototipo siguen a `main` solas (DD-263).
+#
+# Por qué existe: una versión congelada no se toca (DD-56), salvo que se pida ponerla al día para
+# que el ticket no cambie de enlace. Esa salvedad pasó a ser la norma: las tres del Supervisor se
+# pusieron al día a mano 20, 21 y 18 veces en cinco semanas, y cada vez era un PR, su CI, mover
+# ramas y etiquetas desde un portátil y esperar la cola de Cloudflare. Una maquinaria que depende
+# de que alguien se acuerde de repetirla no mantiene nada al día: lo mantiene a ratos.
+#
+# Qué hace: cuando el `ci` de un push a `main` acaba en verde, avanza a ese commit la rama
+# `proto/<ticket>` de cada fila de la tabla «Vivas» de `docs/PROTOTIPOS.md`. Cloudflare publica
+# su preview como con cualquier push, y el enlace del ticket enseña lo último fundido.
+#
+# Lo que NO hace, y lo vigila `scripts/__tests__/proto-seguir.test.mjs` con el fallo puesto:
+#   1. No toca una FOTO: solo las filas vivas de la tabla.
+#   2. No toca una ETIQUETA: las `proto/<TICKET>` son la foto de la última entrega y solo las
+#      mueve una persona.
+#   3. No fuerza: si una rama tiene commits que no están en `main`, se planta y sale en rojo.
+#   4. No sirve nada que no esté en `main` ni que no haya pasado su CI.
+#
+# Coste, leído de los checks de `5151e5aa` (la última puesta al día a mano, 2026-11-23): los seis
+# proyectos de Cloudflare construyeron cada rama `proto/*`, de una en una. Fueron 24 builds en 24
+# minutos, los 6 de `main` y 18 de las tres ramas. Las rutas que cada sitio ignora (DD-117)
+# deberían ahorrar los de los sitios que una fusión no toca; eso está sin medir.
+name: proto-seguir
+
+on:
+  workflow_run:
+    # ⚠️ Tiene que casar EXACTO con el `name:` de ci.yml, y es `ci` en minúsculas.
+    # Con otro nombre no da error: el workflow simplemente no dispara NUNCA, en silencio.
+    workflows: ['ci']
+    types: [completed]
+    branches: [main]
+  # Rescate: lleva las vivas al último commit de `main` con el ci en verde, sin esperar a otra
+  # fusión. No admite un commit a mano a propósito: lo que se sirve es lo que pasó el CI.
+  workflow_dispatch:
+
+# `contents: write` es lo que permite empujar las ramas, y vive solo aquí. `actions: read` lo usa
+# el rescate para preguntar cuál es el último ci verde de `main`.
+permissions:
+  contents: write
+  actions: read
+
+# De una en una y sin cancelar: dos fusiones seguidas son dos avances, en orden. Si el ci de la
+# segunda acaba antes que el de la primera, el script ve la rama ya por delante y no retrocede.
+concurrency:
+  group: proto-seguir
+  cancel-in-progress: false
+
+jobs:
+  seguir:
+    # Solo el `ci` de un PUSH a `main` de ESTE repo, y solo en verde. El filtro `branches` de
+    # arriba mira el nombre de la rama, y un fork puede llamar `main` a la suya.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: El commit de main que pasó el ci
+        id: objetivo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA_CI: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          SHA="${SHA_CI:-}"
+          if [ -z "$SHA" ]; then
+            SHA=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // empty')
+          fi
+          if [ -z "$SHA" ]; then
+            echo "::error::No hay ningún ci en verde de main al que llevar las vivas."; exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      # Historia entera: para saber si una rama es antepasada del commit hace falta el camino
+      # entre los dos, y con la copia superficial por defecto no está.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.objetivo.outputs.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # Sin `npm ci`: el script es Node pelado y git.
+      - name: Avanzar las vivas a ese commit
+        env:
+          SHA: ${{ steps.objetivo.outputs.sha }}
+        run: node scripts/proto-seguir.mjs "$SHA" --push
