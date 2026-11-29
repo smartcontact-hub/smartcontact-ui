@@ -18,6 +18,14 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ## [Unreleased]
 
+### Changed
+
+- **`@smartcontact-hub/components`** — El paquete se publica en un trozo por componente (más `core`, `config`, `theme`
+  e `internal`) y la raíz solo los reúne. Se sigue importando de `@smartcontact-hub/components` y la API es la misma;
+  lo que cambia es que el bundler de la app deja cada componente con la pantalla que lo usa. JS inicial medido en las
+  apps de este repo: Supervisor 2,83 → 1,60 MB, sc-docs 2,89 → 1,29 MB, cuscare 1,57 MB → 766 kB, cuscare-ds
+  2,17 → 1,19 MB. ([DD-266](docs/DECISIONS.md))
+
 ## [1.1.0] — 2026-11-26
 
 Versión menor: lo nuevo se suma sin romper nada de 1.0.0. Lo que se quitó por el camino (31 tokens, la familia

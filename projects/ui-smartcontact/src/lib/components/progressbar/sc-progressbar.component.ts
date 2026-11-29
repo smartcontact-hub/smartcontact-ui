@@ -1,7 +1,7 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ProgressBarModule } from 'primeng/progressbar';
 
-import { ScProgressBarMode } from '../../core/types/theme-component.types';
+import { ScProgressBarMode } from '@smartcontact-hub/components/core';
 
 @Component({
     selector: 'sc-progressbar',

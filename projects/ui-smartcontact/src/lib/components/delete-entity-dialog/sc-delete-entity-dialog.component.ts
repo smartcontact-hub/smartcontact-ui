@@ -13,11 +13,11 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
-import { ScClipboardService } from '../../core/services/sc-clipboard.service';
-import { ScCustomModalComponent } from '../custom-modal/sc-custom-modal.component';
+import { ScClipboardService } from '@smartcontact-hub/components/core';
+import { ScCustomModalComponent } from '@smartcontact-hub/components/custom-modal';
 import { SC_DELETE_ENTITY_DIALOG_TRANSLATIONS } from './i18n/sc-delete-entity-dialog.translations';
-import { ScButtonComponent } from '../button/sc-button.component';
-import { ScMessageComponent } from '../message/sc-message.component';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { ScMessageComponent } from '@smartcontact-hub/components/message';
 import { TooltipModule } from 'primeng/tooltip';
 
 export interface DeletableEntity {

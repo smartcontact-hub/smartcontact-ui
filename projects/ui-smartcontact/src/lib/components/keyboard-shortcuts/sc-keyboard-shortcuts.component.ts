@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, HostListener, inject, input } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
-import { isTypingTarget } from '../../core/utils/is-typing-target';
-import { ScCommandPaletteService } from '../command-palette/sc-command-palette.service';
-import { ScCustomModalComponent } from '../custom-modal/sc-custom-modal.component';
+import { isTypingTarget } from '@smartcontact-hub/components/core';
+import { ScCommandPaletteService } from '@smartcontact-hub/components/command-palette';
+import { ScCustomModalComponent } from '@smartcontact-hub/components/custom-modal';
 import { SC_KEYBOARD_SHORTCUTS_TRANSLATIONS } from './i18n/sc-keyboard-shortcuts.translations';
 import { ScKeyboardShortcutsService } from './sc-keyboard-shortcuts.service';
 

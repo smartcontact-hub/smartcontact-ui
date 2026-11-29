@@ -4,7 +4,7 @@ import type { DialogPassThrough } from 'primeng/types/dialog';
 
 import { ScIconComponent, SC_ICON_SIZE_LG } from '@smartcontact-hub/icons';
 
-import { ScDialogPosition } from '../../core/types/theme-component.types';
+import { ScDialogPosition } from '@smartcontact-hub/components/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_DIALOG_TRANSLATIONS } from './i18n/sc-dialog.translations';
 

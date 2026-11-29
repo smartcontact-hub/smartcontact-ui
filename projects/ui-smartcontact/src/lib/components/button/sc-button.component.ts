@@ -19,7 +19,7 @@ import {
 import { ButtonModule } from 'primeng/button';
 import { Tooltip } from 'primeng/tooltip';
 
-import { resolveScComponentIconClass } from '../../core/icons/sc-component-icon-resolver';
+import { resolveScComponentIconClass } from '@smartcontact-hub/components/internal';
 import {
     ScButtonAppearance,
     ScButtonAriaHasPopup,
@@ -28,7 +28,7 @@ import {
     ScButtonSize,
     ScButtonType,
     ScButtonVariant
-} from '../../core/types/button.types';
+} from '@smartcontact-hub/components/core';
 
 type PrimeButtonSeverity = 'primary' | 'secondary' | 'success' | 'info' | 'warn' | 'help' | 'danger' | 'contrast';
 type PrimeButtonSize = 'small' | 'large' | undefined;

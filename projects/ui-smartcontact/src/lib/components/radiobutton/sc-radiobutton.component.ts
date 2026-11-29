@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
 import { FormsModule } from '@angular/forms';
 import { RadioButtonModule } from 'primeng/radiobutton';
 
-import { ScComponentSize, ScInputVariant } from '../../core/types/theme-component.types';
+import { ScComponentSize, ScInputVariant } from '@smartcontact-hub/components/core';
 
 type PrimeRadioButtonSize = 'small' | 'large' | undefined;
 

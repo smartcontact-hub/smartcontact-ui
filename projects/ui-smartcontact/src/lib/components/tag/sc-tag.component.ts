@@ -2,9 +2,9 @@ import { booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 
-import { resolveScComponentIconClass } from '../../core/icons/sc-component-icon-resolver';
-import { ScSeverity } from '../../core/types/theme-component.types';
-import { LabelColor } from '../../core/types/label.types';
+import { resolveScComponentIconClass } from '@smartcontact-hub/components/internal';
+import { ScSeverity } from '@smartcontact-hub/components/core';
+import { LabelColor } from '@smartcontact-hub/components/core';
 
 type PrimeTagSeverity = 'secondary' | 'success' | 'info' | 'warn' | 'danger' | 'contrast' | undefined;
 

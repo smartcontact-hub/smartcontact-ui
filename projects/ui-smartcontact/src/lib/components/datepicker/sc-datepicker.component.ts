@@ -19,10 +19,10 @@ import type { DatePickerPassThrough } from 'primeng/types/datepicker';
 
 /** El título de un calendario en línea: apagado y sin cursor de mano (DD-253). */
 const TITULO_FIJO = { disabled: true, style: { cursor: 'default' } } as const;
-import { ScButtonComponent } from '../button/sc-button.component';
-import { ScFieldLabelComponent } from '../field/sc-field-label.component';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
-import { createScFieldState, createScPanelSizing, type ScFieldSize } from '../field/sc-field';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
+import { createScFieldState, createScPanelSizing, type ScFieldSize } from '@smartcontact-hub/components/field';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_DATEPICKER_TRANSLATIONS } from './i18n/sc-datepicker.translations';
 

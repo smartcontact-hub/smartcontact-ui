@@ -3,8 +3,8 @@ import { ChipModule } from 'primeng/chip';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
-import { resolveScComponentIconClass } from '../../core/icons/sc-component-icon-resolver';
-import { LabelColor } from '../../core/types/label.types';
+import { resolveScComponentIconClass } from '@smartcontact-hub/components/internal';
+import { LabelColor } from '@smartcontact-hub/components/core';
 
 @Component({
     selector: 'sc-chip',

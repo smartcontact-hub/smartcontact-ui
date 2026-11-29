@@ -13,11 +13,11 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TextareaModule } from 'primeng/textarea';
 
-import { ScComponentSize, ScInputVariant } from '../../core/types/theme-component.types';
-import { ScButtonComponent } from '../button/sc-button.component';
-import { createScFieldState, joinDescribedBy } from '../field/sc-field';
-import { ScFieldLabelComponent } from '../field/sc-field-label.component';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
+import { ScComponentSize, ScInputVariant } from '@smartcontact-hub/components/core';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { createScFieldState, joinDescribedBy } from '@smartcontact-hub/components/field';
+import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
 import { SC_TEXTAREA_TRANSLATIONS } from './i18n/sc-textarea.translations';
 
 type PrimeTextareaSize = 'small' | 'large' | undefined;

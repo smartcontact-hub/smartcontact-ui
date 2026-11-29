@@ -12,7 +12,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { SC_ICON_SIZE_3XL, SC_ICON_SIZE_LG, ScIconComponent } from '@smartcontact-hub/icons';
 
-import { AvatarIllustrationPool, buildIllustrationSrc } from '../../core/avatar-illustration';
+import { AvatarIllustrationPool, buildIllustrationSrc } from '@smartcontact-hub/components/core';
 import { SC_PHOTO_UPLOAD_TRANSLATIONS } from './i18n/sc-photo-upload.translations';
 import { TooltipModule } from 'primeng/tooltip';
 

@@ -12,9 +12,9 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
-import { ScCustomModalComponent } from '../custom-modal/sc-custom-modal.component';
+import { ScCustomModalComponent } from '@smartcontact-hub/components/custom-modal';
 import { SC_IMPACT_PREVIEW_DIALOG_TRANSLATIONS } from './i18n/sc-impact-preview-dialog.translations';
-import { ScButtonComponent } from '../button/sc-button.component';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
 
 export interface ImpactItem {
   readonly id: number;

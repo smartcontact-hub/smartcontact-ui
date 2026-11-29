@@ -29,9 +29,9 @@ import {
   type ScIconTalla,
 } from '@smartcontact-hub/icons';
 
-import { ScButtonComponent } from '../button/sc-button.component';
-import type { ScButtonIconSize, ScButtonVariant } from '../../core/types/button.types';
-import type { ScDynamicDialogConfig } from '../dynamic-dialog/sc-dynamic-dialog.service';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import type { ScButtonIconSize, ScButtonVariant } from '@smartcontact-hub/components/core';
+import type { ScDynamicDialogConfig } from '@smartcontact-hub/components/dynamic-dialog';
 import { SC_CUSTOM_MODAL_TRANSLATIONS } from './i18n/sc-custom-modal.translations';
 
 export type ScCustomModalIconSize = 'sm' | 'md' | 'lg';

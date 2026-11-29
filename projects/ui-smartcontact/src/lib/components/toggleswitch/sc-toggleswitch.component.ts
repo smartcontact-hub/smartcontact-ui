@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import type { ToggleSwitchPassThrough } from 'primeng/types/toggleswitch';
 
-import { ScComponentSize } from '../../core/types/theme-component.types';
+import { ScComponentSize } from '@smartcontact-hub/components/core';
 
 let toggleIdCounter = 0;
 

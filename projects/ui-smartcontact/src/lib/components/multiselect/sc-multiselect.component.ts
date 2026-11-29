@@ -29,17 +29,17 @@ import { MultiSelect, MultiSelectModule } from 'primeng/multiselect';
 import { Tooltip } from 'primeng/tooltip';
 import type { MultiSelectPassThroughOptions } from 'primeng/types/multiselect';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { SC_SELECT_TRANSLATIONS } from '../select/i18n/sc-select.translations';
+import { SC_SELECT_TRANSLATIONS } from '@smartcontact-hub/components/internal';
 import { ScIconComponent } from '@smartcontact-hub/icons';
-import { ScFieldLabelComponent } from '../field/sc-field-label.component';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
+import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
 import {
   createScFieldState,
   createScOptionState,
   createScPanelSizing,
   joinDescribedBy,
   type ScFieldSize,
-} from '../field/sc-field';
+} from '@smartcontact-hub/components/field';
 
 /**
  * `hiddenInput` es la sección del `<input role="combobox">` del multiselect: PrimeNG 22.1 la pinta con

@@ -4,7 +4,7 @@ import { TooltipModule } from 'primeng/tooltip';
 
 import { ScIconComponent, type ScIconWeight } from '@smartcontact-hub/icons';
 
-import { ScStepMarkerComponent, type ScStepMarkerState } from '../step-marker/sc-step-marker.component';
+import { ScStepMarkerComponent, type ScStepMarkerState } from '@smartcontact-hub/components/step-marker';
 import { SC_FORM_SECTION_NAV_TRANSLATIONS } from './i18n/sc-form-section-nav.translations';
 
 export interface FormNavSection {

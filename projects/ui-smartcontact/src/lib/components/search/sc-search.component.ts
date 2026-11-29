@@ -15,7 +15,7 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
-import { createScFieldState, type ScFieldSize } from '../field/sc-field';
+import { createScFieldState, type ScFieldSize } from '@smartcontact-hub/components/field';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_SEARCH_TRANSLATIONS } from './i18n/sc-search.translations';
 
