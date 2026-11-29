@@ -138,14 +138,12 @@
     "build:cuscare-ds": "npm run build && ng build cuscare-ds --configuration production && node scripts/stamp-build.mjs cuscare-ds"
   },
   "dependencies": {
-    "@angular/animations": "^22.2.3",
     "@angular/cdk": "^22.2.3",
     "@angular/common": "^22.2.3",
     "@angular/compiler": "^22.2.3",
     "@angular/core": "^22.2.3",
     "@angular/forms": "^22.2.3",
     "@angular/platform-browser": "^22.2.3",
-    "@angular/platform-browser-dynamic": "^22.2.3",
     "@angular/router": "^22.2.3",
     "@fontsource-variable/material-symbols-outlined": "^5.2.45",
     "@fontsource-variable/material-symbols-rounded": "^5.2.45",
