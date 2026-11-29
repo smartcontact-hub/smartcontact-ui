@@ -1,8 +1,8 @@
 <app-cabecera
   arte="tipografia"
   [titulo]="'fundamentos.type.title' | translate"
-  [entradilla]="'fundamentos.type.lead' | translate"
-  [nota]="'fundamentos.type.leadNote' | translate"
+  [entradilla]="'fundamentos.type.lead' | translate: { estilos: textStyles.length }"
+  [nota]="'fundamentos.type.leadNote' | translate: { tamanos: sizes.length, interlineados: lineHeights.length }"
 />
 
 <!-- El 14 contra el 16: la confusión que más se repite al leer esta página. La rampa se autora en
@@ -10,14 +10,14 @@
      de ESPACIADO y el cuerpo por defecto, no el root. -->
 <p class="note" [innerHTML]="'fundamentos.type.note' | translate"></p>
 
-<!-- Estilos de texto: los 12 text styles del Figma del DS (6 roles × 2 pesos). Cada muestra se
-     renderiza con su CLASE real (`.sc-text-*`, en base/typography.css), que bebe de los tokens. -->
+<!-- Estilos de texto: los text styles del Figma del DS (6 roles × 2 pesos, más Title y Subtitle).
+     Cada muestra se renderiza con su CLASE real (`.sc-text-*`, en base/typography.css), que bebe
+     de los tokens. La cifra se cuenta de la tabla, que una prueba ata al CSS. -->
 <section class="styles">
   <h2 class="styles__title sc-text-body-semibold">Estilos de texto</h2>
   <p class="styles__lead">
-    Los <strong>12 estilos</strong> del Figma del DS (6 roles × 2 pesos). Aplica la clase
-    (<code>.sc-text-h2-semibold</code>…) y el texto hereda tamaño, interlineado, peso y familia
-    desde los tokens <code>--sc-*</code>. La muestra de abajo usa la clase real.
+    Aplica la clase (<code>.sc-text-title-semibold</code>…) y el texto hereda tamaño, interlineado,
+    peso y familia desde los tokens <code>--sc-*</code>. Cada muestra de abajo usa su clase real.
   </p>
   <ul class="styles__list">
     @for (t of textStyles; track t.cls) {
@@ -102,4 +102,7 @@
   </ul>
 </section>
 
-<p class="foot sc-text-caption-regular" [innerHTML]="'fundamentos.type.foot' | translate"></p>
+<p
+  class="foot sc-text-caption-regular"
+  [innerHTML]="'fundamentos.type.foot' | translate: { snaps: fontSizeSnaps.join('/') }"
+></p>
