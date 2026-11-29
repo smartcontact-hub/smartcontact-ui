@@ -18,6 +18,17 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ## [Unreleased]
 
+### Changed
+
+- **`@smartcontact-hub/design-tokens`** — dos textos llegan a AA subiendo un escalón ([DD-265](docs/DECISIONS.md)): la
+  etiqueta de `sc-button` `secondary` sólido (`--sc-cmp-button-secondary-color`, slate-600 → slate-700, 3,92 → 6,40:1
+  sobre su fondo), que es el «Cancelar» de avisos y diálogos, y el texto de `sc-message` `success`
+  (`--sc-cmp-message-success-color`, `-simple-color` y `-outlined-color`, green-600 → green-700, 3,30 → 5,02:1 sobre
+  blanco). Solo en claro; el oscuro ya cumplía.
+- **`@smartcontact-hub/components`** — el título de `sc-alert-modal` va en el color del modal también en la superficie
+  teñida (`info`, `warning`, `error`), como en la blanca: el tono queda en el icono, el fondo, el borde y el botón
+  ([DD-265](docs/DECISIONS.md)). El título rojo del `error` medía 4,45:1.
+
 ## [1.1.0] — 2026-11-26
 
 Versión menor: lo nuevo se suma sin romper nada de 1.0.0. Lo que se quitó por el camino (31 tokens, la familia
