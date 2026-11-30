@@ -1,6 +1,6 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input, output, ViewEncapsulation } from '@angular/core';
 
-import { ScIconTileComponent, type ScIconTileTone } from '../icon-tile/sc-icon-tile.component';
+import { ScIconTileComponent, type ScIconTileTone } from '@smartcontact-hub/components/icon-tile';
 
 /**
  * Una fila de datos: la clave, con su icono en una baldosa (`sc-icon-tile`), a la izquierda, y el valor a la derecha;

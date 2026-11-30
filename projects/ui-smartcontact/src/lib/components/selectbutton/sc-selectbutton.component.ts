@@ -13,8 +13,8 @@ import {
 // `FormsModule` es el puente INTERNO hacia `<p-selectbutton>` (como en `sc-select`).
 import { FormsModule } from '@angular/forms';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { createScFieldState, createScOptionState, joinDescribedBy, type ScFieldSize } from '../field/sc-field';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
+import { createScFieldState, createScOptionState, joinDescribedBy, type ScFieldSize } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
 
 /**
  * Botones segmentados: elegir UNA opción (o varias, con `multiple`) de un grupo corto

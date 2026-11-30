@@ -50,10 +50,10 @@ import {
   ScRowExpandLabels,
   ScRowTemplateContext,
   ScRowStyleClassFn,
-} from '../../core/types/datatable.types';
-import { ScComponentSize } from '../../core/types/theme-component.types';
-import { ScButtonComponent } from '../button/sc-button.component';
-import { ScSkeletonComponent } from '../skeleton/sc-skeleton.component';
+} from '@smartcontact-hub/components/core';
+import { ScComponentSize } from '@smartcontact-hub/components/core';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { ScSkeletonComponent } from '@smartcontact-hub/components/skeleton';
 
 /**
  * Piel de la tabla. `list` es la GRAMÁTICA DE TABLA-LISTA de administración

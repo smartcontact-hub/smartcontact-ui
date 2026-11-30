@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 
-import { ScSelectButtonComponent } from '../selectbutton/sc-selectbutton.component';
+import { ScSelectButtonComponent } from '@smartcontact-hub/components/selectbutton';
 
 export interface ColorDotOption {
   /** Stable id stored in the data model. */

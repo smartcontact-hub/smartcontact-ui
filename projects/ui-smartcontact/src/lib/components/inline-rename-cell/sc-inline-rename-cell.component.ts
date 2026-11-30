@@ -14,6 +14,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import { SC_INLINE_RENAME_CELL_TRANSLATIONS } from './i18n/sc-inline-rename-cell.translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 /**
  * Celda de nombre editable in-place. La usan las list pages justo tras un
@@ -63,9 +64,7 @@ export class ScInlineRenameCellComponent implements OnInit {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_INLINE_RENAME_CELL_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_INLINE_RENAME_CELL_TRANSLATIONS);
     // El foco y la selección van DESPUÉS del render, cuando el campo ya tiene el nombre. Antes se hacían en una
     // microtarea desde `ngAfterViewInit`, y el valor llegaba al campo por `ngModel`, que también lo escribe en
     // una microtarea pero encolada más tarde: `select()` seleccionaba un campo vacío, el nombre entraba después

@@ -59,7 +59,6 @@ export class AudioPickerComponent {
   });
   protected readonly helperId = computed(() => `${this.inputId()}-help`);
   protected readonly errorId = computed(() => `${this.inputId()}-error`);
-  protected readonly describedBy = computed(() => [this.rejected() ? this.errorId() : null, this.helperText() ? this.helperId() : null].filter(Boolean).join(' ') || null);
 
   constructor() {
     /* Si lo guardado se vacía desde fuera, el `objectURL` sobra. */

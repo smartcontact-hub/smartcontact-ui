@@ -2,7 +2,7 @@ import { inject, Injectable, Provider, Type } from '@angular/core';
 import { DialogService, DynamicDialogConfig, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { EMPTY, Observable } from 'rxjs';
 
-import { ScDialogPosition } from '../../core/types/theme-component.types';
+import { ScDialogPosition } from '@smartcontact-hub/components/core';
 
 export type ScDynamicDialogInputValues = Record<string, unknown>;
 

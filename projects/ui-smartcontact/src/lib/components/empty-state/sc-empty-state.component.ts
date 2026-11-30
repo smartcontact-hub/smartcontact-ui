@@ -3,7 +3,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { SC_ICON_SIZE_DISPLAY_SM, ScIconComponent } from '@smartcontact-hub/icons';
 
-import { ScButtonComponent } from '../button/sc-button.component';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
 
 /**
  * Centered empty-state card shown by list pages when there are zero rows

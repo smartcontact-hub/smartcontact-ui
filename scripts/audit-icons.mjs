@@ -398,10 +398,12 @@ function objetoQueEnvuelve(fuente, i) {
 
 /**
  * Fichero → nº de fallos el día que nació el gate, SOLO de ficheros que otra rama tenía abiertos (2026-10-13: dos
- * worktrees sin guardar y el PR #380 tocan estas pantallas). Se arreglan cuando aterricen. Solo mengua.
+ * worktrees sin guardar y el PR #380 tocan estas pantallas). Se arreglan cuando aterricen. Solo mengua. Los dos de la
+ * ficha de grupo siguen siendo dos: «Distribución y colas» salió a su componente con uno de ellos dentro.
  */
 export const PENDIENTES = {
-    'projects/supervisor/src/app/features/admin/groups/pages/group-form-page.component.html': 2,
+    'projects/supervisor/src/app/features/admin/groups/pages/group-form-page.component.html': 1,
+    'projects/supervisor/src/app/features/admin/groups/components/group-distribution/group-distribution.component.html': 1,
 };
 
 /* ── main ──────────────────────────────────────────────────────────────────── */

@@ -16,15 +16,15 @@ import { DynamicDialogRef } from 'primeng/dynamicdialog';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
-import { ScButtonComponent } from '../button/sc-button.component';
-import type { ScButtonAppearance, ScButtonVariant } from '../../core/types/button.types';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import type { ScButtonAppearance, ScButtonVariant } from '@smartcontact-hub/components/core';
 import {
   SC_CUSTOM_MODAL_DYNAMIC_DIALOG_DEFAULTS,
   ScCustomModalBodyDirective,
   ScCustomModalComponent,
   ScCustomModalFooterDirective,
-} from '../custom-modal/sc-custom-modal.component';
-import type { ScDynamicDialogConfig } from '../dynamic-dialog/sc-dynamic-dialog.service';
+} from '@smartcontact-hub/components/custom-modal';
+import type { ScDynamicDialogConfig } from '@smartcontact-hub/components/dynamic-dialog';
 
 export type ScAlertModalVariant = 'default' | 'info' | 'warning' | 'error';
 

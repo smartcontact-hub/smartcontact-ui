@@ -113,10 +113,6 @@ export class ConversationPlayerModalComponent {
 
   protected readonly isChat = computed(() => this.conversation()?.channel === 'chat');
 
-  protected readonly conversationLabel = computed(() =>
-    this.isChat() ? 'memory.player.label_chat' : 'memory.player.label_call',
-  );
-
   protected readonly modalTitle = computed(() => {
     const c = this.conversation();
     if (!c) return '';
@@ -224,7 +220,6 @@ export class ConversationPlayerModalComponent {
   protected readonly downloadIcon = 'download';
   protected readonly alignLeftIcon = 'notes';
   protected readonly trendingUpIcon = 'trending_up';
-  protected readonly alertTriangleIcon = 'warning';
 
   constructor() {
     effect(() => {

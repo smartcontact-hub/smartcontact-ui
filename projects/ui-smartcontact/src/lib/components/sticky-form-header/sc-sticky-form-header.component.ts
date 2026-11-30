@@ -15,7 +15,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import { SC_STICKY_FORM_HEADER_TRANSLATIONS } from './i18n/sc-sticky-form-header.translations';
-import { ScButtonComponent } from '../button/sc-button.component';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 /**
  * Sticky bar at the top of every Create/Edit page (Users, Groups, Agents…).
@@ -90,9 +91,7 @@ export class ScStickyFormHeaderComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_STICKY_FORM_HEADER_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_STICKY_FORM_HEADER_TRANSLATIONS);
   }
 
   /** Imperative trigger so the parent can request inline editing (e.g. from a "Rename" menu). */

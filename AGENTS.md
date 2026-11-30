@@ -444,6 +444,8 @@ proyecto, y los lee cualquiera:
   bloque, que es por donde se revisa y se deshace uno. El mensaje del squash de un lote lleva la salida de
   `npm run tiempos -- <PR> --desde <HH:MM del feedback>`: así la serie de tiempos queda en `git log` y los
   lotes se comparan entre sí (2026-10-04).
+  Un cambio que solo toca documentación puede ir en su propio PR, un tema por PR, aunque sea parte de un
+  lote: su CI se salta las pruebas largas y tarda uno o dos minutos (DD-270).
 - **Cada commit lleva su «Por qué»**, no solo su qué. El título dice el cambio; el cuerpo dice qué
   problema resuelve y qué se descartó. Norma de Rafa del 2026-09-16: el título envejece bien, pero
   el motivo solo lo sabe quien estuvo ahí, y dentro de un mes el `git log` es lo único que queda.
@@ -538,7 +540,9 @@ Every generated component MUST include:
 - TS (typed inputs/outputs)
 - HTML (clean structure)
 - SCSS using tokens
-- export in `public-api.ts`
+- its own entry point: `src/lib/components/<name>/index.ts`, `projects/ui-smartcontact/<name>/ng-package.json`
+  pointing to it, and one `export * from '@smartcontact-hub/components/<name>'` line in `public-api.ts`; other
+  components are imported by their entry name, never by relative path (DD-266, package README «Trozos»)
 - documentation page in `sc-docs`, with its route registered and the navigation updated
 - `npm run verify` passing: no broken imports, no dead routes
 
@@ -804,6 +808,10 @@ Each entry: **what bites → the rule → why**. Append here when a new one is f
   devuelve basura ahí. No lo escribas: `e2e/shared/color.ts` convierte en el canvas, compone
   las capas translúcidas y se niega a una `var()`, que el canvas no resuelve.
   ↔ `LEARNINGS.md` **#2** (+ corolario B).*
+- **Cambiar solo el hash no recarga sc-docs.** Tras `page.goto('/#/ruta')` sigue pintada la página
+  anterior, con su `main h1`, hasta que llega el trozo diferido de la nueva: esperar a `main h1` no
+  espera a nada, y se mide la vieja con el nombre de la nueva. Para recorrer rutas, `irARuta` de
+  `e2e/shared/navegar.ts`. ↔ `LEARNINGS.md` **#1**.*
 - **Una regla encapsulada de componente le gana a una global.** Antes de bautizar una clase
   compartida, `grep` el nombre en los `.scss` de componente (hubo `.page__title` muerto en
   ~9 hojas con tamaños distintos).

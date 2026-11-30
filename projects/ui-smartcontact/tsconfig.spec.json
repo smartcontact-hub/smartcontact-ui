@@ -8,6 +8,14 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/spec",
+    /* Los trozos del paquete, al fuente, como en `tsconfig.lib.json` (allí está el porqué): un test que busca
+     * `ScButtonComponent` tiene que encontrar la misma clase que usa el componente que prueba. */
+    "paths": {
+      "@smartcontact-hub/styles": ["../../dist/design-tokens"],
+      "@smartcontact-hub/icons": ["../../dist/ui-smartcontact-icons"],
+      "@smartcontact-hub/components": ["../../dist/ui-smartcontact"],
+      "@smartcontact-hub/components/*": ["./src/lib/components/*/index.ts", "./src/lib/*/index.ts"]
+    },
     "types": ["vitest/globals"]
   },
   "include": ["src/**/*.spec.ts", "src/**/*.d.ts"],

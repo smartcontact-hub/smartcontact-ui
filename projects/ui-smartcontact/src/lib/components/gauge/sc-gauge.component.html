@@ -1,5 +1,11 @@
 <div class="sc-gauge" [style.width.px]="sizePx()" [style.height.px]="sizePx()">
-  <svg class="sc-gauge__svg" viewBox="0 0 100 100" role="img" [attr.aria-label]="ariaLabel()">
+  <svg
+    class="sc-gauge__svg"
+    viewBox="0 0 100 100"
+    [attr.role]="ariaLabel() ? 'img' : null"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-hidden]="ariaLabel() ? null : 'true'"
+  >
     @if (trackVisible()) {
       <circle
         class="sc-gauge__track"

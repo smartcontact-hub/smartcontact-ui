@@ -383,8 +383,6 @@
       }
     },
     "player": {
-      "label_call": "Llamada",
-      "label_chat": "Chat",
       "close": "Cerrar",
       "audio": {
         "play": "Reproducir",
@@ -922,20 +920,6 @@
       "selected_one_f": "seleccionada",
       "selected_other_f": "seleccionadas",
       "entity": {
-        "agent_singular": "agente",
-        "agent_plural": "agentes",
-        "user_singular": "usuario",
-        "user_plural": "usuarios",
-        "group_singular": "grupo",
-        "group_plural": "grupos",
-        "label_singular": "label",
-        "label_plural": "labels",
-        "template_singular": "plantilla",
-        "template_plural": "plantillas",
-        "template_selected_one": "seleccionada",
-        "template_selected_other": "seleccionadas",
-        "label_selected_one": "seleccionada",
-        "label_selected_other": "seleccionadas",
         "conversation_singular": "conversación",
         "conversation_plural": "conversaciones"
       },
@@ -2096,8 +2080,7 @@
       "sheet": "Usuarios"
     },
     "rename_placeholder": "Nombre del usuario",
-    "rename_aria": "Renombrar {{name}}",
-    "bulk_edit_title": "Aplicar cambio a {{count}} usuario(s)"
+    "rename_aria": "Renombrar {{name}}"
   },
   "resources": {
     "templates_chat": "Plantillas de chat",
@@ -2458,14 +2441,12 @@
       "strategy_phone": "Estrategia de teléfono",
       "strategy_chat": "Estrategia de chat"
     },
-    "bulk_edit_title": "Aplicar cambio a {{count}} grupo(s)",
     "agents_panel": {
       "title": "Agentes: {{name}}",
       "unsaved": "Sin guardar: {{count}}",
       "save_count": "Guardar ({{count}})",
       "saved": "Agentes de «{{name}}» actualizados"
-    },
-    "bulk_edit_none": "{{field}}: ningún grupo elegido tiene ese canal"
+    }
   },
   "agents": {
     "page_title": "Agentes",
@@ -2759,8 +2740,7 @@
       "groups": "Grupos",
       "sheet": "Agentes",
       "channels": "Canales"
-    },
-    "bulk_edit_title": "Aplicar cambio a {{count}} agente(s)"
+    }
   },
   "config": {
     "sidebar": {

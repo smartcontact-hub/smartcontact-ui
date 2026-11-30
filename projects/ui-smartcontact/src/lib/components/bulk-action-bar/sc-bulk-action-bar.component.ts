@@ -4,8 +4,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import { registerScBulkActionBarTranslations } from './i18n/sc-bulk-action-bar.translations';
-import { ScButtonComponent } from '../button/sc-button.component';
-import { ScMessageComponent } from '../message/sc-message.component';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { ScMessageComponent } from '@smartcontact-hub/components/message';
 
 export interface BulkActionEntityLabels {
   readonly singular: string;

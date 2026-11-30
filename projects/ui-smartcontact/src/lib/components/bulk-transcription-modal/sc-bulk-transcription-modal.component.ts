@@ -13,13 +13,14 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
-import { ScButtonComponent } from '../button/sc-button.component';
-import { ScIconTileComponent } from '../icon-tile/sc-icon-tile.component';
-import { ScToggleSwitchComponent } from '../toggleswitch/sc-toggleswitch.component';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { ScIconTileComponent } from '@smartcontact-hub/components/icon-tile';
+import { ScToggleSwitchComponent } from '@smartcontact-hub/components/toggleswitch';
 import {
   SC_BULK_TRANSCRIPTION_MODAL_TRANSLATION_KEY,
   SC_BULK_TRANSCRIPTION_MODAL_TRANSLATIONS,
 } from './i18n/sc-bulk-transcription-modal.translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 export type ScBulkTranscriptionModalResult = {
   includeAnalysis: boolean;
@@ -517,9 +518,7 @@ export class ScBulkTranscriptionModalComponent implements OnDestroy {
     // Copy fijo colocado: registra solo el diccionario (merge). A diferencia del
     // molde, NO toca el idioma activo/fallback de la app (un componente del DS no
     // debe secuestrar la config de i18n del consumidor).
-    for (const [language, translations] of Object.entries(SC_BULK_TRANSCRIPTION_MODAL_TRANSLATIONS)) {
-      this.translateService.setTranslation(language, translations, true);
-    }
+    registerScTranslations(this.translateService, SC_BULK_TRANSCRIPTION_MODAL_TRANSLATIONS);
   }
 
   /** Lee `lang()` a propósito: es lo que ata los computed traducidos al idioma. */

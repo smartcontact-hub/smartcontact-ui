@@ -13,6 +13,9 @@
       "@smartcontact-hub/components": [
         "./dist/ui-smartcontact"
       ],
+      "@smartcontact-hub/components/*": [
+        "./dist/ui-smartcontact/*"
+      ],
       "@shared/*": [
         "./projects/supervisor/src/app/shared/*"
       ],

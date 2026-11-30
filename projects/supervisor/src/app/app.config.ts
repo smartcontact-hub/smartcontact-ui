@@ -7,7 +7,6 @@ import {
   withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import {
@@ -60,7 +59,6 @@ export const appConfig: ApplicationConfig = {
       // instant — no per-route fetch + parse delay on click.
       withPreloading(PreloadAllModules)
     ),
-    provideAnimationsAsync(),
     provideHttpClient(withFetch()),
     // Lo que «tardan» los datos la primera vez que se abre una pantalla, para que se vea su esqueleto.
     { provide: ESPERA_SIMULADA_MS, useFactory: esperaDeLaDemo },

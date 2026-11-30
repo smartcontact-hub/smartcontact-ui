@@ -25,6 +25,13 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  * caja no cambia (esa es la gracia de `scale`), lo que crece es el dibujo.
  * El umbral de 2px sale del barrido de ese día: el hueco legítimo más estrecho
  * de la app era 2,9 (`groups`, glifo ancho, en AED) y el roto, 1,9.
+ *
+ *  3. **Un icono que se pinta como palabra** (DD-264). El Supervisor carga la
+ *     fuente recortada a los iconos que nombra su código; uno que no esté en
+ *     ella sale escrito («pets» en vez de la huella). Un glifo de Material mide
+ *     un carácter de ancho (`measureText` = su font-size); la palabra, uno por
+ *     letra. Cubre lo que el gate estático (`icons:subset:check`) no puede ver:
+ *     el icono que se elige por dato al pintar la pantalla.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -59,7 +66,7 @@ const RUTAS = [
   'admin/horarios/editar/9',
 ];
 
-type Hallazgos = { medidos: number; sinCalibrar: string[]; rozan: string[] };
+type Hallazgos = { medidos: number; sinCalibrar: string[]; rozan: string[]; palabras: string[] };
 
 for (const ruta of RUTAS) {
   test(`iconos calibrados y sin rozar su texto · /${ruta}`, async ({ page }) => {
@@ -70,7 +77,11 @@ for (const ruta of RUTAS) {
     const h = await page.evaluate(
       ({ escala, huecoMinimo }): Hallazgos => {
         const FUENTE = '"Material Symbols Outlined Variable"';
-        if (!document.fonts.check(`14px ${FUENTE}`)) {
+        /* Que haya cargado la cara que pinta la página, no `document.fonts.check`: la familia tiene dos caras (la
+         * entera del DS y, encima, la recortada del Supervisor, DD-264) y `check` exige las dos, aunque la entera no
+         * se use nunca. */
+        const cargada = [...document.fonts].some((f) => f.family.replace(/"/g, '') === FUENTE.replace(/"/g, '') && f.status === 'loaded');
+        if (!cargada) {
           throw new Error('La fuente de iconos no ha cargado: measureText mediría la de reserva.');
         }
         const ctx = document.createElement('canvas').getContext('2d')!;
@@ -81,7 +92,7 @@ for (const ruta of RUTAS) {
           }
           return partes.join(' > ');
         };
-        const out: Hallazgos = { medidos: 0, sinCalibrar: [], rozan: [] };
+        const out: Hallazgos = { medidos: 0, sinCalibrar: [], rozan: [], palabras: [] };
 
         document.querySelectorAll('.sc-icon, .sc-icon-font').forEach((el) => {
           const pseudo = el.classList.contains('sc-icon-font') ? '::before' : null;
@@ -100,6 +111,11 @@ for (const ruta of RUTAS) {
 
           ctx.font = `${cs.fontSize} ${FUENTE}`;
           const m = ctx.measureText(glifo);
+          /* Un glifo ocupa un carácter: 1em. Una ligadura que la fuente no tiene, una letra por carácter. */
+          if (Math.abs(m.width - parseFloat(cs.fontSize)) > 0.5) {
+            out.palabras.push(`${ruta(el)} "${glifo}" mide ${m.width.toFixed(1)} a ${cs.fontSize}`);
+            return;
+          }
           const tinta = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * s;
           const cx = caja.x + caja.width / 2;
           const cy = caja.y + caja.height / 2;
@@ -138,5 +154,6 @@ for (const ruta of RUTAS) {
     expect(h.medidos, 'no se midió ningún icono: el selector o la página cambiaron').toBeGreaterThan(0);
     expect(h.sinCalibrar, 'iconos Material sin la calibración del glifo (se verán enanos)').toEqual([]);
     expect(h.rozan, `iconos a menos de ${HUECO_MINIMO}px de su texto`).toEqual([]);
+    expect(h.palabras, 'iconos que se pintan como palabra: no están en la fuente recortada (npm run icons:subset)').toEqual([]);
   });
 }

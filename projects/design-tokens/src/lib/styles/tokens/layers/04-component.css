@@ -114,8 +114,8 @@
   --sc-custom-modal-close-opacity: 1;
   --sc-custom-modal-close-opacity-hover: 1;
 
-  /* Por variante del Alert modal: la superficie, el borde, el título y el icono toman el tono; el mensaje queda en
-     el color del modal (el maestro lo ata a `custommodal/color` en las cuatro). */
+  /* Por variante del Alert modal: la superficie, el borde y el icono toman el tono; el título y el mensaje quedan en
+     el color del modal (DD-265: el rojo va en el botón que borra, no en la pregunta). */
   --sc-alert-modal-info-background: var(--sc-cmp-message-info-background); /* custommodal/info/background */
   --sc-alert-modal-info-border-color: var(--sc-cmp-message-info-border-color);
   --sc-alert-modal-info-color: var(--sc-cmp-message-info-color);
@@ -711,7 +711,6 @@
   --sc-cmp-carousel-indicator-background: var(--sc-color-slate-200);
   --sc-cmp-carousel-indicator-hover-background: var(--sc-color-slate-300);
   --sc-cmp-button-secondary-background: var(--sc-color-slate-100);
-  --sc-cmp-button-secondary-color: var(--sc-color-slate-600);
   --sc-cmp-button-secondary-hover-background: var(--sc-color-slate-200);
   --sc-cmp-button-secondary-hover-color: var(--sc-color-slate-700);
   --sc-cmp-button-secondary-hover-border-color: var(--sc-color-slate-200);
@@ -872,13 +871,10 @@
   --sc-cmp-message-info-outlined-border-color: var(--sc-color-sky-600);
   --sc-cmp-message-info-simple-color: var(--sc-color-sky-600);
   --sc-cmp-message-success-background: color-mix(in srgb, var(--sc-color-green-50) 95%, transparent);
-  --sc-cmp-message-success-color: var(--sc-color-green-600);
   --sc-cmp-message-success-border-color: var(--sc-color-green-200);
   --sc-cmp-message-success-close-button-hover-background: var(--sc-color-green-100);
   --sc-cmp-message-success-close-button-focus-ring-color: var(--sc-color-green-600);
-  --sc-cmp-message-success-outlined-color: var(--sc-color-green-600);
   --sc-cmp-message-success-outlined-border-color: var(--sc-color-green-600);
-  --sc-cmp-message-success-simple-color: var(--sc-color-green-600);
   --sc-cmp-message-warn-background: color-mix(in srgb, var(--sc-color-yellow-50) 95%, transparent);
   --sc-cmp-message-warn-color: var(--sc-color-yellow-700);
   --sc-cmp-message-warn-border-color: var(--sc-color-yellow-200);
@@ -1006,4 +1002,20 @@
    *
    * Se cierra cuando el Kit suba `button.text.secondary.color`. Ver customs-catalog §1.11. */
   --sc-cmp-button-text-secondary-color: var(--sc-color-slate-600);
+
+  /* ---------- Dos textos del Supervisor bajo AA: un escalón más (DD-265) ----------
+   *
+   * Fuera de la zona `@sc-gen` y con sus slots en `EXCLUDE` (cmp-color-map). Solo sube el color
+   * del texto; fondo, borde y estados siguen al Kit. Medido con axe en sc-docs:
+   *   · botón `secondary` sólido: slate-600 sobre slate-100 = **3.92:1** → slate-700, **6.40**.
+   *     El «Cancelar» de los avisos y diálogos y el «Aplicar» de la edición en lote. Al pasar el
+   *     ratón sigue en slate-700: lo que cambia es el fondo (slate-200), como ya hacía.
+   *   · message `success`: green-600 = **3.30** sobre blanco y 3.16 sobre su fondo → green-700,
+   *     **5.02** y 4.80.
+   *
+   * Se cierra cuando el Kit suba estos slots. Ver customs-catalog §1.12. */
+  --sc-cmp-button-secondary-color: var(--sc-color-slate-700);
+  --sc-cmp-message-success-color: var(--sc-color-green-700);
+  --sc-cmp-message-success-simple-color: var(--sc-color-green-700);
+  --sc-cmp-message-success-outlined-color: var(--sc-color-green-700);
 }
