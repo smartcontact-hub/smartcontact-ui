@@ -35,6 +35,8 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
   defecto ya no queda oculto al lector de pantalla y lleva el nombre de `removeAriaLabel`, que antes solo llegaba a la
   variante `label`. `sc-gauge` sin `ariaLabel` queda oculto al lector, como decía su documentación. `sc-tabs` deja de
   apuntar a paneles que no existen (`aria-controls`). La lista de etiquetas de `sc-inputtags` toma el nombre del campo.
+- **`@smartcontact-hub/components`** — `sc-photo-upload`: el texto de ayuda («JPG, PNG o GIF, máx 800 KB») va en el gris
+  de las ayudas de los demás campos y no en el de apagado. En claro pasa de 2,95:1 a 7,38:1; el oscuro no cambia.
 
 ## [1.1.0] — 2026-11-26
 

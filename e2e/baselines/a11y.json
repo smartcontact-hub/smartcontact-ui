@@ -69,14 +69,6 @@
       "color-contrast": 1
     }
   },
-  "photoupload": {
-    "playground": {
-      "color-contrast": 1
-    },
-    "tamanos-md-64-sm-44": {
-      "color-contrast": 1
-    }
-  },
   "progressbar": {
     "modos": {
       "aria-allowed-attr": 3,

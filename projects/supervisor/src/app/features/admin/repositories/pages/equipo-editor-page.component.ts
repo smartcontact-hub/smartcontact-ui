@@ -235,9 +235,9 @@ export class EquipoEditorPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
-    // Sin `guardar`: aquí `⌘S` / `Ctrl+S` sigue siendo del navegador, como antes de DD-260 (pendiente de decisión).
     useAndamiajeDeEditor({
       sucio: () => this.formDirty(),
+      guardar: () => this.save(),
       nombreEnMiga: () => (this.mode() === 'edit' ? this.nombreGuardado() : null),
     });
   }

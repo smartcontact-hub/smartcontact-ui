@@ -185,6 +185,29 @@
 
 ---
 
+## DD-268 · 2026-11-29 — `⌘S` / `Ctrl+S` guarda en los doce editores del Supervisor
+
+**Contexto** · DD-260 juntó el andamiaje de los doce editores en una pieza sin cambiar lo que hacía cada uno: en nueve,
+`⌘S` / `Ctrl+S` guarda; en Triggers, Cuentas de email y Equipos la tecla seguía siendo del navegador, que abre su
+«Guardar página como…». Quedó pendiente de producto.
+
+**Decisión** · Los tres le pasan `guardar` a la pieza, como los otros nueve: la tecla llama a la misma función que el
+botón «Guardar» de la barra, con sus mismas comprobaciones (`save()` empieza por `canSave()`, lo que enciende el botón; con
+un obligatorio vacío, lleva al campo).
+
+**Razón** · Desde fuera no hay nada que distinga esos tres editores de los otros nueve: la misma barra, el mismo
+«Guardar», la misma pregunta al cerrar la pestaña. Una tecla que guarda en nueve y en tres abre un diálogo del navegador
+es la incoherencia que DD-260 dejó a la vista. Cuesta una línea por editor.
+
+**Descartadas** ·
+- *Dejar la tecla al navegador en los doce*: quitaba un atajo que nueve editores ya tienen, y «Guardar página como…» no
+  le sirve a nadie en una ficha.
+
+**Consecuencias** · `andamiaje-editores.spec.ts` pide el atajo en los doce y pierde la rama del editor que no guardaba.
+Medido en rojo: quitando `guardar` de uno de los tres, su caso falla.
+
+---
+
 ## DD-267 · 2026-11-29 — Fuera la edición masiva aparcada: la de Usuarios y lo que quedaba de Grupos y Agentes
 
 **Contexto** · DD-227 quitó la barra de lote de cinco tablas, porque la edición masiva no se entregó, y dejó su código
@@ -347,6 +370,9 @@ nueva, sí). `ci:verdict` lee la última pasada de la rama, que es la nueva.
 ---
 
 ## DD-260 · 2026-11-29 — El andamiaje de los editores del Supervisor, en una pieza
+
+> **El atajo «pendiente de producto», resuelto por DD-268** (2026-11-29): `⌘S` / `Ctrl+S` guarda también en Triggers,
+> Cuentas de email y Equipos.
 
 **Contexto** · Los doce editores del Supervisor (las fichas de usuario, agente y grupo; Horarios, Tipificaciones,
 Agendas, Festivos, Plantillas, los triggers y las cuentas de Email y Equipos; y Contact Center) llevaban copiadas tres
