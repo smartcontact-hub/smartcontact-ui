@@ -185,6 +185,29 @@
 
 ---
 
+## DD-270 · 2026-11-30 — Un PR que solo toca documentación puede ir aparte de su lote
+
+**Contexto** · DD-154 §2 pide que un lote planificado vaya en un solo PR porque cada PR pagaba unos 30 minutos de CI,
+y hoy unos 16 (AGENTS.md §Pull requests y commits). Ese peaje es el de las pruebas largas. Un PR que solo toca
+documentación no las corre: el paso `changes` de `ci.yml` las salta cuando nada de lo que prueban ha cambiado. Medido
+el 2026-11-29 y el 2026-11-30 en tres PR solo de documentación (#649, #651 y #677): su CI tardó entre 1 y 2 minutos.
+
+**Decisión** · Un cambio que solo toca documentación (guías, hand-offs, registros, skills) puede ir en su propio PR,
+un tema por PR, aunque sea parte de un lote. El resto de DD-154 sigue igual: el código de un lote va en un solo PR.
+
+**Razón** · DD-154 cobra el peaje de la CI una vez por lote. Para la documentación ese peaje no existe, y un PR por tema
+se revisa y se deshace solo.
+
+**Descartadas** ·
+- *Meter la documentación en el PR de código del lote*: la deja esperando a que acabe el código, y un PR mixto es más
+  difícil de revisar.
+- *Contar los minutos en cada PR antes de separarlo*: el paso `changes` ya decide qué corre; basta con saber qué toca.
+
+**Consecuencias** · `AGENTS.md` §Pull requests y commits lo dice junto a DD-154. Si un PR de documentación toca
+también un script que alguna prueba lee, deja de ser solo de documentación y vuelve a la regla del lote.
+
+---
+
 ## DD-269 · 2026-11-29 — La miga de la ficha de usuario acaba en su nombre guardado, como las demás
 
 **Contexto** · Desde SISMAC-4058 y DD-238, al editar, la miga de las fichas acaba en el nombre guardado: Grupos, Agentes,
@@ -1394,6 +1417,8 @@ con `danger`, el foco abre en «Cancel») y Atlassian («Don't put primary butto
 en la salida segura.
 
 ## DD-241 · 2026-10-29 — `sc-custom-modal` y `sc-alert-modal`, como los de ui.smart-contact.com; se retiran `sc-dialog` y el confirm centrado
+
+> **Enmendada después** · §6 por DD-242 (2026-10-31). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El DS de los devs (ui.smart-contact.com) tiene dos componentes propios que hicieron para los errores del Agent (sin
 micrófono, conexión caída, sesión caducada) y que ya usan en toda la plataforma: `sc-custom-modal`, una carcasa con cabecera, cuerpo
@@ -3530,6 +3555,8 @@ quitó.
 
 ## DD-196 · 2026-10-11 — Un cambio en lote se cuenta en su barra, con «Deshacer», y no en un toast
 
+> **Enmendada después** · DD-211 (2026-10-16). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · DD-191 dejó el aviso con «Deshacer» como toast hasta decidir su sitio. Sale en dos casos: tras aplicar
 un cambio en lote en Agentes, Grupos y Usuarios, y al quitar un monitor o un widget del inicio. Medido en Grupos a 1440:
 el toast salía abajo a la derecha, a 30 px de donde estaba el «Aplicar» de la barra de lote, pero tapaba la última
@@ -3724,6 +3751,8 @@ y su nota de decisión se quitó.
 
 ## DD-191 · 2026-10-11 — El toast, solo para lo que manda el sistema: lo que hace el usuario se cuenta junto a su contexto
 
+> **Enmendada después** · DD-211 (2026-10-16). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · DD-188 §7 decidió, siguiendo a Primer, que el toast quedara para los eventos del sistema. El Supervisor
 lanzaba 58 toasts, casi todos del resultado de una acción del usuario (51 de éxito), y el de error se cerraba solo a
 los 6 s. Primer los desaconseja: se van solos, quedan lejos de lo que los causó, tapan botones y la gente aprende a
@@ -3865,8 +3894,8 @@ y el esqueleto de página comunes con la escalera en la cabecera, y las etiqueta
 > **§4 enmendado por DD-218** (2026-10-20): la tabla de agentes del grupo ya no filtra por equipos ni por estado
 > (queda para otra fase).
 >
-> **Enmendada después** · §2 por DD-250 (2026-11-10) · §12 por DD-244 (2026-10-31) · DD-217 (2026-10-20). Lo vigente
-> es lo que dicen esas entradas.
+> **Enmendada después** · §2 por DD-250 (2026-11-10) · §12 por DD-244 (2026-10-31) · DD-217 (2026-10-20) · §2 por
+> DD-204 (2026-10-14). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · El primer design review de agentes y tipificaciones (2026-10-09), el pptx de producto con lo que pide la
 ficha de agente, la propuesta dibujada de producto para la tipificación en el grupo y el chat del equipo. La ficha de
@@ -4954,6 +4983,8 @@ sabe qué líneas corregir antes de que entren.
 
 ## DD-165 · 2026-10-04 — Repositorios dice cuántos hay de cada uno, y tiene buscador
 
+> **Enmendada después** · §1 por DD-179 (2026-10-06). Lo vigente es lo que dice esa entrada.
+
 **Contexto.** La revisión de producto del 2026-10-04, sobre el hub de Repositorios: se queda como está (DD-77, DD-78),
 con un dato más (cuántas agendas hay, que de horarios no hay ninguno) y un buscador.
 
@@ -4983,7 +5014,8 @@ la esquina de su tarjeta. Lo que oye el lector, el buscador y los almacenes no c
 
 ## DD-164 · 2026-10-04 — El resumen de cada recurso, con «Editar»: una fila por agenda, plantilla o tipificación
 
-> **Enmendada después** · §1 por DD-173 (2026-10-05). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §1 por DD-204 (2026-10-14) · §1 por DD-173 (2026-10-05). Lo vigente es lo que dicen esas
+> entradas.
 
 **Contexto.** La revisión de producto del 2026-10-04, sobre Recursos de las fichas de grupo y de agente: cada recurso
 asignado era un chip con su nombre (DD-105 §2), sin nada que dijera qué es (una agenda de 3 contactos y otra de 1.250
@@ -5424,6 +5456,8 @@ mantener. Se retoma si la mediana pasa de 10 min; los tiempos de cada lote los s
 
 ## DD-154 · 2026-10-04 — En local, solo las pruebas del bloque; un PR por lote
 
+> **Enmendada después** · §2 por DD-270 (2026-11-30). Lo vigente es lo que dice esa entrada.
+
 **Contexto.** Los bloques E2, E3, E4 y D3 del frente de fichas (2026-10-02) fueron un PR cada uno, y cada
 ciclo tardó entre 89 y 118 minutos. Escribir el código, las pruebas y la documentación ocupó 13 minutos
 de media. El resto del ciclo, medido sobre el registro de la sesión y las CI:
@@ -5822,6 +5856,8 @@ borrar un grupo pida escribir su nombre. Medido en el código, ya lo pide: las t
 
 > **§2 y §5 enmendados por DD-170** (2026-10-05): el nombre va arriba de la columna del índice, no en la del
 > contenido, y por debajo de 1340 se queda ahí; el resumen pasa a una franja encima de la sección.
+>
+> **Enmendada después** · DD-145 (2026-10-01). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Pedido el 2026-10-01, tras la segunda revisión con el equipo: que el contenido suba arriba y el resumen
 se alinee con el índice, en una rejilla de tres columnas, sin el rótulo «Resumen». Hasta hoy la cabecera de la ficha
@@ -6062,7 +6098,8 @@ para un formulario tan largo, y una ficha que cambia de forma entre crear y edit
 
 ## DD-141 · 2026-10-01 — La ficha de grupo con las palabras de la revisión de producto: las estrategias reparten conversaciones, y sale «Desbordar sesión»
 
-> **Enmendada después** · §7 por DD-173 (2026-10-05). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §7 por DD-173 (2026-10-05) · §4 por DD-142 (2026-10-01). Lo vigente es lo que dicen esas
+> entradas.
 
 **Contexto** · La revisión de producto del 2026-10-01 dio el flujo de grupos por bueno para que desarrollo empiece,
 con ajustes. Estos son los de texto y de campos de la ficha de grupo, que se repiten en Contact Center › Grupos:
@@ -6435,6 +6472,8 @@ contra el código:
 >
 > **Sustituida por DD-217 §4** (2026-10-20): fuera «Falta: …» y «Listo para crear» (`sc-summary-status`); lo que falta
 > lo dicen los campos y el índice al pulsar Crear, y el resultado, el toast.
+>
+> **Enmendada después** · DD-143 (2026-10-01) · §2 por DD-142 (2026-10-01). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · Producto pidió (2026-09-29) llevar a los formularios el efecto de gradiente de meta: que nazcan con
 valores por defecto y el usuario solo cambie lo que necesite. DD-135 hizo que las altas nazcan con los de Contact
@@ -6495,6 +6534,8 @@ mide 3,96:1 en claro. Las altas de agente y usuario entran en `RUTAS` de `theme-
 ---
 
 ## DD-135 · 2026-09-29 — Contact Center fija con qué nace un grupo o un agente, con los valores del documento de producto
+
+> **Enmendada después** · §3 por DD-141 (2026-10-01). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Con qué nacía un grupo se fijaba en «Valores por defecto», un botón del listado de grupos
 (`/admin/grupos/valores-por-defecto`, decisión de producto del 2026-09-18). Contact Center › Grupos y › Agentes eran
@@ -6643,6 +6684,8 @@ editar el aviso del entorno, que se regenera en cada contenedor y no es de este 
 herramienta, que es lo que esta decisión descarta.
 
 ## DD-133 · 2026-09-28 — Las ayudas bajo los campos salen de las fuentes y se anuncian con su campo
+
+> **Enmendada después** · §1 por DD-141 (2026-10-01). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Revisión de las ayudas de las fichas de administración con dos fuentes:
 - **el manual de usuario de Voice**, que explica campo a campo el nodo AED y el agente;
@@ -6898,6 +6941,8 @@ Con cuatro canales, 636 px y todas las cabeceras en una línea, en los dos temas
 
 ## DD-130 · 2026-09-27 — El pase de diseño de las fichas: la franja, las altas, Guardar, el usuario nuevo y los saltos por canal
 
+> **Enmendada después** · §2 por DD-143 (2026-10-01). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · Con el resumen ya como widget (DD-126), se revisó el flujo rehecho de administración con las guías de
 maquetación y de pulido: listados, panel rápido, las tres fichas por sección, las altas, los valores por defecto y
 Contact Center, a 1440 y 1280 y en los dos temas. Salieron siete hallazgos, que se enseñaron con capturas y con lo
@@ -7076,6 +7121,8 @@ toca aquí.
 ---
 
 ## DD-126 · 2026-09-27 — El resumen de las fichas, como widget: la cifra cuenta y el anillo nativo se llena
+
+> **Enmendada después** · §5 por DD-146 (2026-10-02). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Revisión de producto: el resumen de la derecha de las fichas de grupo, agente y usuario (DD-121 §3,
 DD-122 §8) enseñaba cifras sueltas en tarjetas blancas, y se pide que se lea como un widget: la cifra grande, un anillo
@@ -7406,7 +7453,9 @@ figma-pendiente. La prueba corre en el CI con el resto de la suite del Superviso
 
 ## DD-122 · 2026-09-27 — Un solo índice, y que funcione de una sola forma: cada sección es un enlace
 
-> **Enmendada después** · §8 por DD-187 (2026-10-09). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §8 por DD-213 (2026-10-19) · §8 por DD-187 (2026-10-09) · §8 por DD-144 (2026-10-01) · §1 y
+> §4 por DD-143 (2026-10-01) · §8 por DD-130 (2026-09-27) · §8 por DD-126 (2026-09-27). Lo vigente es lo que dicen
+> esas entradas.
 
 **Contexto** · Respuestas de producto del 2026-09-27 a la visión de grupos: el índice debe ser uno y funcionar de
 una sola forma; las pestañas ya se habían visto y no gustaron (la maqueta de la visión partió de una captura de
@@ -7511,7 +7560,9 @@ Rojo primero: 12 de 16 casos de la unitaria del índice contra el componente ant
 > **Enmendada por DD-217** (2026-10-20): General deja de ser la puerta del alta, los canales del grupo son opcionales
 > (sin canales, se pertenece sin canal) y «Crear grupo» está siempre activo.
 >
-> **Enmendada después** · DD-218 (2026-10-20). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · DD-218 (2026-10-20) · §2 por DD-144 (2026-10-01) · §11 por DD-143 (2026-10-01) · §11 por
+> DD-142 (2026-10-01) · §5 por DD-141 (2026-10-01) · §3 por DD-126 (2026-09-27) · §2 por DD-122 (2026-09-27). Lo
+> vigente es lo que dicen esas entradas.
 
 **Contexto** · Llega la visión de producto de grupos (2026-09-25): un documento que separa lo DICHO por producto de lo
 que una IA RELLENÓ en una maqueta HTML y de lo INFERIDO, más esa maqueta. Pide una interfaz mucho más sencilla; menú
@@ -7712,6 +7763,8 @@ Los hand-offs de otros frentes los limpia su propia sesión al reescribirlos. Si
 
 ## DD-119 · 2026-09-23 — Los grupos no llevan cara, y se crean con un diálogo corto
 
+> **Enmendada después** · §2 por DD-121 (2026-09-26). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · Del equipo: «las fotos en grupo no deberían existir». En WhatsApp, Telegram o Teams la foto distingue un
 grupo de una persona porque van en la misma lista; aquí están separados. Medido en local: la foto que se subía en la
 ficha no salía en ningún otro sitio (la lista y la tabla de grupos del agente pintaban un avatar sacado del nombre), y
@@ -7749,6 +7802,8 @@ porque la visión de producto de grupos pide que al crear queden definidos canal
 `newGroupDraft` ya no existe. Duplicar (§3) conserva su diálogo, que pide nombre, teléfono saliente y prioridad.
 
 ## DD-118 · 2026-09-23 — En producción, el sidebar de «abrir no cierra las demás»; «no se cierra nada» espera a primeng.dev
+
+> **Enmendada después** · §2 y §5 por DD-137 (2026-10-01). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · SISMAC-4340. El 2026-09-16 se compararon tres comportamientos en la rama `comparar/sidebar` (tipo Apollo,
 abrir no cierra las demás y no se cierra nada) y quedó como oficial «no se cierra nada», pero no llegó a `main`: producción
@@ -7924,7 +7979,8 @@ y el carrusel a 20 s, la rotación fue Monitor x → Colas y agentes → Monitor
 
 ## DD-113 · 2026-09-15 — Pestañas, botones segmentados, separadores, grupos de campo y barras: los de primeng.dev, bien puestos
 
-> **Enmendada después** · DD-122 (2026-09-27) · §6 por DD-114 (2026-09-15). Lo vigente es lo que dicen esas entradas.
+> **Enmendada después** · DD-140 (2026-10-01) · DD-122 (2026-09-27) · §6 por DD-114 (2026-09-15). Lo vigente es lo que
+> dicen esas entradas.
 
 **Contexto** · Rafa pidió estudiar Tabs, Toolbar, InputGroup, Divider y SelectButton de primeng.dev porque sospechaba
 que los teníamos hechos a mano o mal usados. Se leyó el código de los ejemplos de primeng.dev (GitHub,
@@ -9513,6 +9569,8 @@ deshabilitado se pinta a 2,73:1 (ya pasaba con el gris de marca; es DD-40, no es
 ---
 
 ## DD-78 · 2026-09-13 — El hub de Repositorios es el `Menu` del DS, y en lo que dude el código manda Aura y Figma se alinea
+
+> **Enmendada después** · DD-179 (2026-10-06). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · DD-77 dejó el hub de Repositorios como la última pieza del inventario y la justificó mal.
 Criterio de Rafa: todo tiene que salir del DS, y el agente decide por su cuenta con tres principios

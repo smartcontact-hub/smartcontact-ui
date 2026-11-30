@@ -31,6 +31,12 @@
 6. Tras cada fusión, a cada hilo vivo: «trae `main` (`git merge origin/main`) y vuelve a pasar tus pruebas».
 7. Al acabar un hilo: su parte al usuario, en llano; lo que diga su línea «Para el cuaderno», al cuaderno
    ([El cuaderno](#el-cuaderno)); y el hilo archivado.
+8. Limpia las ramas en lote, cuando se juntan varias. La de un PR fundido la borra GitHub al fundir (el repo lo
+   tiene activado); la de un PR cerrado sin fundir se borra sin más: su PR la guarda («Restore branch»). La de una
+   versión experimental que el usuario descartó al elegir otra se archiva (etiqueta `archive/<nombre>`) y se borra;
+   el hilo que recoge su elección dice en su parte qué ramas pierden. Una experimental sin elección no se toca, ni
+   una de otra persona. Desde la nube el proxy no deja borrar ramas ni crear etiquetas (medido el 2026-11-30): va en
+   una sesión de Remote Control en el Mac del usuario.
 
 ## El encargo
 
