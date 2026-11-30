@@ -19,6 +19,7 @@ import { SC_DELETE_ENTITY_DIALOG_TRANSLATIONS } from './i18n/sc-delete-entity-di
 import { ScButtonComponent } from '../button/sc-button.component';
 import { ScMessageComponent } from '../message/sc-message.component';
 import { TooltipModule } from 'primeng/tooltip';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 export interface DeletableEntity {
   readonly id: number;
@@ -146,9 +147,7 @@ export class ScDeleteEntityDialogComponent {
 
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
-    for (const [language, dict] of Object.entries(SC_DELETE_ENTITY_DIALOG_TRANSLATIONS)) {
-      this.translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(this.translate, SC_DELETE_ENTITY_DIALOG_TRANSLATIONS);
     // Reset internal state every time the items list changes (i.e. a new
     // delete is requested) so the typed text doesn't bleed across openings.
     effect(() => {

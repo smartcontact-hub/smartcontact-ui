@@ -15,6 +15,7 @@ import { SC_ICON_SIZE_3XL, SC_ICON_SIZE_LG, ScIconComponent } from '@smartcontac
 import { AvatarIllustrationPool, buildIllustrationSrc } from '../../core/avatar-illustration';
 import { SC_PHOTO_UPLOAD_TRANSLATIONS } from './i18n/sc-photo-upload.translations';
 import { TooltipModule } from 'primeng/tooltip';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 const MAX_BYTES = 800 * 1024;
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif'];
@@ -75,9 +76,7 @@ export class ScPhotoUploadComponent {
 
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
-    for (const [language, dict] of Object.entries(SC_PHOTO_UPLOAD_TRANSLATIONS)) {
-      this.translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(this.translate, SC_PHOTO_UPLOAD_TRANSLATIONS);
   }
 
   protected illustrationSrc(name: string): string {

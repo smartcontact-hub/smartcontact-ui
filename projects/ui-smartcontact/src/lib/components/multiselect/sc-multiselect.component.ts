@@ -40,6 +40,7 @@ import {
   joinDescribedBy,
   type ScFieldSize,
 } from '../field/sc-field';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 /**
  * `hiddenInput` es la sección del `<input role="combobox">` del multiselect: PrimeNG 22.1 la pinta con
@@ -129,9 +130,7 @@ export class ScMultiSelectComponent {
   constructor() {
     // El mismo diccionario que `sc-select`: lista vacía, filtro sin resultados, buscador y «N seleccionados».
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_SELECT_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_SELECT_TRANSLATIONS);
 
     // `fit`: se vuelve a medir al cambiar lo elegido y al cambiar el ancho del campo.
     effect(() => {

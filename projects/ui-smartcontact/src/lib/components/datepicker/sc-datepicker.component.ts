@@ -25,6 +25,7 @@ import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
 import { createScFieldState, createScPanelSizing, type ScFieldSize } from '../field/sc-field';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_DATEPICKER_TRANSLATIONS } from './i18n/sc-datepicker.translations';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 /** @deprecated Usa `ScFieldSize`. Alias conservado por compatibilidad de imports. */
 export type ScDatepickerSize = ScFieldSize;
@@ -79,9 +80,7 @@ export class ScDatepickerComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_DATEPICKER_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_DATEPICKER_TRANSLATIONS);
   }
 
   // ─── Chrome ────────────────────────────────────────────────────────
