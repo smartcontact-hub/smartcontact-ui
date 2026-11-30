@@ -234,7 +234,7 @@ export function pagina(ficha) {
     [piezas.length, 'piezas distintas'],
     [textosJuntos(ficha).length, 'textos exactos'],
     [ficha.reglas.length, 'reglas comprobadas'],
-    [sueltos, 'valores sin variable'],
+    [sueltos, 'valores sin variable en la hoja'],
   ];
   return `<!doctype html>
 <html lang="es">
