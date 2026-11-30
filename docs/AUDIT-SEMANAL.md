@@ -13,6 +13,77 @@
 
 ---
 
+## 2026-11-30
+
+> Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
+> los cuatro idiomas) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel
+> de Cloudflare). Contra AGENTS.md/.impeccable.md/customs-catalog.md/DOCS-INDEX.md.
+> Fuentes comparadas: `git log` desde la pasada del 2026-11-23 (#640 a #667 en `main`, 23 commits:
+> DD-258, el toast al Kit, la release 1.1.0, DD-259, el CI); claves i18n: una nueva
+> (`sidebar.ley_sac`, «Ley SAC» en los cuatro idiomas: nombre propio de la ley, se queda); los
+> accesos a `localStorage`/`sessionStorage` de la librería y de sc-docs contra la puerta de DD-259;
+> `.sc-toast__icon` del Supervisor contra `customs-catalog.md` §1.2 y §2.2 y los tokens
+> `--sc-toast-*-icon-bg` buscados en todo `projects/`, `e2e/` y `scripts/`; el script `verify` de
+> `package.json` partido por `&&` (52, como dicen los docs); la release `v1.1.0` publicada contra el
+> comando de instalación del README; Angular 22.3.0 y PrimeNG 22.1.5 instalados contra lo que citan
+> los docs; los hand-offs de `docs/handoff/` contra `NEXT-SESSION.md` (10 y 10); PRs abiertos por la
+> API de GitHub; `npm run audit:cf-config` con token. Las casillas abiertas del 2026-11-23 y del
+> 2026-11-16 siguen abiertas (medido hoy: `es.json:2192`, `:2193`, `:2668` y
+> `agents-list-page.component.ts:184` sin cambios).
+
+### Deuda de código
+
+- [ ] **P1** La librería publicada tiene el mismo fallo que DD-259 arregló en el Supervisor, y la
+      regla de lint de DD-259 no la cubre (`eslint.config.js:67`, solo `projects/supervisor/src`).
+      `sc-column-selector` pregunta `typeof localStorage` FUERA de su `try`
+      (`projects/ui-smartcontact/src/lib/components/column-selector/sc-column-selector.component.ts:239`
+      y `:252`), que es justo la guarda que DD-259 midió lanzando `SecurityError` con las cookies
+      bloqueadas; y `sc-datatable` escribe en el almacén sin `try` ninguno
+      (`projects/ui-smartcontact/src/lib/components/datatable/sc-datatable.component.ts:1093-1094`,
+      con `stateKey` y un filtro de fila apartado). DD-259 deja fuera las réplicas y sc-docs, pero no
+      nombra la librería, que va en la release a equipos de fuera. Según DD-259, sin medir en estos
+      dos componentes. → meter las dos guardas dentro de su `try` (o una puerta como la del
+      Supervisor dentro de la librería). [gate-able: la misma regla de lint de DD-259, extendida a
+      `projects/ui-smartcontact/src`]
+
+### Deriva de docs
+
+- [ ] `customs-catalog.md:495-500` (§2.2) declara como divergencia vigente el icono del toast dentro
+      de un cuadrado de color con glifo blanco, y `:73` y `:106-108` se apoyan en él. Desde el
+      2026-11-25 (`36ea50d7`) el icono es solo el glifo con el color de su severidad, como el Kit
+      (`projects/supervisor/src/styles/_sc-toast.scss:64`). Los seis `--sc-toast-*-icon-bg`
+      (`projects/design-tokens/src/lib/styles/tokens/layers/04-component.css:190-218`, fuera de la zona
+      `@sc-gen`) se quedaron sin consumidor: no los usa nada en `projects/`, `e2e/` ni `scripts/`.
+      → marcar §2.2 como RETIRADA (como §1.3), ajustar la fila de `:73` y el párrafo de `:106`, y
+      retirar los seis tokens o decir para qué se quedan. [arréglalo; gate-able en parte: un guard
+      que liste los `--sc-*` de la capa de componente escritos a mano sin ningún consumidor]
+
+### Trabajo sin mergear
+
+Todos son borradores de ramas experimentales de Horarios, con el CI verde. No se funden sin un sí
+para esa rama (`docs/coordinacion.md`, paso 5). Los cinco primeros siguen de la pasada anterior.
+
+- [ ] PR #614 «Lab de Horarios: estado en una columna, semana por tramos, calendario fijo y festivos
+      precargados» — abierto hace 17 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+- [ ] PR #616 «Horarios, la presentación: la propuesta de referencia y el rediseño lado a lado» —
+      abierto hace 17 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+- [ ] PR #617 «feat(lab): Calendarios, la propuesta de referencia acoplada al DS» — abierto hace 17 d,
+      con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+- [ ] PR #618 «Lab Tiempo premium: horarios y festivos con aspecto propio, en una pantalla» —
+      abierto hace 17 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+- [ ] PR #619 «Lab de Horarios: la tabla de la versión premium, hecha con sc-datatable y el DS» —
+      abierto hace 16 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+- [ ] PR #626 «Discovery de Horarios: prototipos A y B con modo prueba (experimental)» — abierto
+      hace 14 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+- [ ] PR #635 «Horarios, para cerrar: solo la semana, dónde se aplica y aviso al guardar» — abierto
+      hace 11 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+
+### Panel de Cloudflare
+
+sin hallazgos: `npm run audit:cf-config`, con token, da ✓ en los seis proyectos (medido hoy).
+
+---
+
 ## 2026-11-23
 
 > Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
