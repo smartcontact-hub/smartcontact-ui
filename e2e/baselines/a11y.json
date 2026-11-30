@@ -1,37 +1,12 @@
 {
-  "alertmodal": {
-    "playground": {
-      "color-contrast": 1
-    },
-    "superficies": {
-      "color-contrast": 3
-    },
-    "variantes": {
-      "color-contrast": 1
-    }
-  },
   "badge": {
     "variantes": {
       "color-contrast": 2
     }
   },
-  "bulkeditmenu": {
-    "de-un-valor-a-otro": {
-      "color-contrast": 1
-    },
-    "editor-inline": {
-      "color-contrast": 1
-    },
-    "playground": {
-      "color-contrast": 1
-    }
-  },
   "button": {
-    "con-sombra": {
-      "color-contrast": 1
-    },
     "variantes": {
-      "color-contrast": 3
+      "color-contrast": 2
     }
   },
   "checkbox": {
@@ -111,7 +86,7 @@
   },
   "message": {
     "severities": {
-      "color-contrast": 2
+      "color-contrast": 1
     }
   },
   "photoupload": {
@@ -163,11 +138,6 @@
   },
   "toast": {
     "disparadores": {
-      "color-contrast": 1
-    }
-  },
-  "tooltip": {
-    "con-teclado": {
       "color-contrast": 1
     }
   }

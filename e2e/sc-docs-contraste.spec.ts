@@ -41,8 +41,6 @@ const OTRAS = [
 const CONSENTIDOS: Record<string, string> = {
   '/color-de-atencion .sistema':
     'Son los botones de OTROS productos con su color real (la comparación de la página): cambiarlos falsearía la muestra.',
-  '/tema .p-button-label':
-    'Un botón secundario del DS en claro: es del componente, no de la página, y lo lleva el frente del DS.',
 };
 
 for (const tema of ['claro', 'oscuro'] as const) {
