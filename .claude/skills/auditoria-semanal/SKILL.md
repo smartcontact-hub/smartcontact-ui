@@ -153,7 +153,9 @@ Entrega vía PR:
 2. Escribe la sección nueva en `docs/AUDIT-SEMANAL.md`.
 3. **Corre `npm run docs:guard && npm run docs:coherence` localmente** — (con el gate como ÚLTIMO comando y su salida a un fichero, sin `| tail` detrás: el hook de Bash lo deniega) si rojo, lo más probable es que hayas tecleado un `scripts/*.mjs`/`npm run` inexistente (§3); quítalo y re-corre. No abras el PR en rojo.
 4. Abre el PR con la herramienta MCP de GitHub (`create_pull_request`): en la nube `gh` solo tiene `api`, así que `gh pr create` no existe. Título `chore(audit): auditoría semanal <YYYY-MM-DD>` y cuerpo = resumen de los hallazgos; el servidor le añade un pie que hay que quitar (`pr-footer-guard`): tras crearlo, lee el PR y reenvía el cuerpo sin la raya y la línea de atribución con `update_pull_request`. El push exige antes `npm run preflight:scope -- --run`. Si ya hay un PR de auditoría abierto sin mergear, **actualízalo** en vez de abrir otro.
-5. Rafa revisa, mergea (= aceptar en el backlog) o marca cajas.
+5. Fundirlo es aceptar el backlog. Si solo toca `docs/AUDIT-SEMANAL.md`, lo funde `audit-automerge.yml` con el CI
+   en verde; si toca más, se funde como cualquier PR a `main` ([`docs/coordinacion.md`](../../../docs/coordinacion.md),
+   paso 5). Las casillas se marcan después, en `main`.
 
 **Cabecera de cada sección: qué miraste.** Añade una línea «Fuentes comparadas» con lo que de verdad
 contrastaste (generadores corridos, docs leídos, rango de commits y de claves i18n revisadas). Una

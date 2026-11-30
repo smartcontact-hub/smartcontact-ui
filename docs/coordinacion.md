@@ -19,10 +19,15 @@
 2. Decide con el usuario qué entra y en qué orden. El usuario habla con el coordinador, no con los hilos.
 3. Abre un hilo por PR con `create_session` (mismo entorno y repositorio), con el encargo como primer mensaje.
 4. Lo sigue con `list_events` y le contesta con `send_message`. No hace el trabajo del hilo.
-5. Funde de uno en uno los PR que el usuario encargó para `main`, con el CI en verde, y se lo dice; después lee el CI
-   de `main` (`npm run ci:verdict`). Pide su sí antes en dos casos: una rama experimental, que nunca entra sin un sí
-   para esa rama, y un cambio de tokens o de componentes del DS, que arrastra a todas las apps (decisión del usuario,
-   2026-11-16: preguntarle cada fusión le hacía esperar sin añadir control, porque lo técnico ya lo vigila el CI).
+5. Funde sin preguntar todo PR a `main` con el CI en verde, también los de tokens y componentes del DS: de uno en
+   uno, en el orden en que quedan listos (si uno depende de otro, antes aquel), y se lo dice al usuario después. Lo
+   hace él o el hilo que dedique a fundir; los demás hilos no funden, para que dos fusiones no se pisen. Si un PR
+   choca con `main`, trae `main` a su rama, resuelve el choque y funde cuando el CI de ese commit esté en verde.
+   Tras cada fusión lee el CI de `main` (`npm run ci:verdict`). «Sin preguntar» no es la autofusión de GitHub, que
+   no deja escribir el mensaje del squash ([`AGENTS.md`](../AGENTS.md) §Pull requests y commits). La única
+   excepción es una rama experimental (una versión para comparar, un prototipo, un Lab): nunca entra sin un sí del
+   usuario para esa rama. Decisión del usuario, 2026-11-30: que se funda todo, en orden y sin choques; sustituye a
+   la del 2026-11-16, que pedía su sí antes de un cambio del DS.
 6. Tras cada fusión, a cada hilo vivo: «trae `main` (`git merge origin/main`) y vuelve a pasar tus pruebas».
 7. Al acabar un hilo: su parte al usuario, en llano; lo que diga su línea «Para el cuaderno», al cuaderno
    ([El cuaderno](#el-cuaderno)); y el hilo archivado.
