@@ -37,8 +37,4 @@ export class TemplatesStore {
   deleteTemplates(ids: readonly number[]): void {
     this.store.deleteItems(ids);
   }
-
-  getTemplate(id: number): Template | undefined {
-    return this.store.getItem(id);
-  }
 }

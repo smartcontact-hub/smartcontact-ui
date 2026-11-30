@@ -6,9 +6,6 @@ import { ScButtonComponent, ScSelectComponent } from '@smartcontact-hub/componen
 import type { TipificacionOpcion } from '../../state/tipificaciones.core.mjs';
 import { TooltipModule } from 'primeng/tooltip';
 
-/** Lo que cabe en el comentario del agente: el `maxlength` del campo de su ventana de tipificar (réplica del agente). */
-const LARGO_DEL_COMENTARIO = 255;
-
 /**
  * LO QUE VERÁ EL AGENTE (DD-177), mientras se crea la tipificación: el teléfono de sc-agent en su sección de Tipificación, la que
  * sale al colgar, con lo que se va definiendo. Cada nivel es su píldora (con las opciones de lo elegido en la de arriba),
@@ -35,8 +32,6 @@ export class TipificacionVistaComponent {
   /** Los niveles en uso: 0 si no pide categoría. */
   readonly levels = input.required<number>();
   readonly comments = input.required<boolean>();
-
-  protected readonly largo = LARGO_DEL_COMENTARIO;
 
   /** Lo elegido en cada desplegable, por id. */
   private readonly elegidas = signal<readonly (string | null)[]>([]);

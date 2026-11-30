@@ -69,11 +69,6 @@ export class AgentsStore {
     return this.store.getItem(id);
   }
 
-  /** Update a single field on a presence-only fast path (avoids spreading full record). */
-  updatePresence(id: number, presence: PresenceStatus): void {
-    this.store.updateItem(id, { presenceStatus: presence });
-  }
-
   /**
    * Apply a single-field change to many agents at once. Used by the bulk action
    * bar's "Editar" menu — mirrors the React prototype's `bulkUpdate(ids, field, value)`.

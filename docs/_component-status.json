@@ -1105,7 +1105,7 @@
         "kit"
       ],
       "retirado": null,
-      "usedInSupervisor": 6,
+      "usedInSupervisor": 5,
       "cuando": "Para asomar los grupos de algo sin salir de la fila.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/group-popover/sc-group-popover.component.ts"

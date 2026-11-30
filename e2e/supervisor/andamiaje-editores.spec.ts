@@ -9,8 +9,8 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  * que cada uno hacía antes, editor por editor, para que la pieza no cambie nada:
  *
  * - con cambios sin guardar, cerrar la pestaña pregunta; sin cambios, o recién guardado, no;
- * - `⌘S` / `Ctrl+S` guarda en nueve, y en Triggers, Cuentas de email y Equipos sigue siendo del navegador (pendiente de
- *   decisión: lo dice DD-260);
+ * - `⌘S` / `Ctrl+S` guarda en los doce (DD-268: hasta entonces, Triggers, Cuentas de email y Equipos se lo dejaban al
+ *   navegador);
  * - al editar, la miga acaba en el nombre GUARDADO (SISMAC-4058, DD-238; Usuarios desde DD-269): no cambia al teclear y
  *   sí al guardar. Contact Center dice su sección.
  *
@@ -33,8 +33,6 @@ interface Editor {
   readonly campo: (page: Page) => ReturnType<Page['locator']>;
   /** `true`: es un texto y se le añade algo; `false`: es un interruptor y se pulsa. */
   readonly texto: boolean;
-  /** ¿`⌘S` / `Ctrl+S` guarda aquí? */
-  readonly atajo: boolean;
   /** `'nombre'`: la miga acaba en el nombre guardado. Un texto: la miga acaba en ese texto, siempre. */
   readonly miga: 'nombre' | string;
 }
@@ -42,25 +40,24 @@ interface Editor {
 const porId = (id: string) => (page: Page) => page.locator(`#${id}`);
 
 const EDITORES: readonly Editor[] = [
-  { que: 'usuario', ruta: 'admin/usuarios/editar/3', campo: porId('user-name'), texto: true, atajo: true, miga: 'nombre' },
-  { que: 'agente', ruta: 'admin/agentes/editar/1', campo: porId('agent-name'), texto: true, atajo: true, miga: 'nombre' },
+  { que: 'usuario', ruta: 'admin/usuarios/editar/3', campo: porId('user-name'), texto: true, miga: 'nombre' },
+  { que: 'agente', ruta: 'admin/agentes/editar/1', campo: porId('agent-name'), texto: true, miga: 'nombre' },
   {
     que: 'grupo',
     ruta: 'admin/grupos/editar/11',
     campo: (page) => page.getByRole('textbox', { name: 'Nombre', exact: true }),
     texto: true,
-    atajo: true,
     miga: 'nombre',
   },
-  { que: 'horario', ruta: 'admin/horarios/editar/1', campo: porId('horario-name'), texto: true, atajo: true, miga: 'nombre' },
-  { que: 'tipificación', ruta: 'admin/tipificaciones/editar/1', campo: porId('tip-name'), texto: true, atajo: true, miga: 'nombre' },
-  { que: 'agenda', ruta: 'admin/agendas/editar/10', campo: porId('agenda-name'), texto: true, atajo: true, miga: 'nombre' },
-  { que: 'festivos', ruta: 'admin/festivos/editar/1', campo: porId('festivos-name'), texto: true, atajo: true, miga: 'nombre' },
-  { que: 'plantilla', ruta: 'admin/plantillas/editar/3', campo: porId('template-title'), texto: true, atajo: true, miga: 'nombre' },
-  { que: 'trigger', ruta: 'admin/emails/triggers/editar/1', campo: porId('trigger-name'), texto: true, atajo: false, miga: 'nombre' },
-  { que: 'cuenta de email', ruta: 'admin/emails/cuentas/editar/1', campo: porId('mailbox-name'), texto: true, atajo: false, miga: 'nombre' },
-  { que: 'equipo', ruta: 'admin/equipos/editar/1', campo: porId('grupo-agentes-name'), texto: true, atajo: false, miga: 'nombre' },
-  { que: 'Contact Center', ruta: 'config/aed/grupos', campo: porId('grupos-overflow'), texto: false, atajo: true, miga: 'Grupos' },
+  { que: 'horario', ruta: 'admin/horarios/editar/1', campo: porId('horario-name'), texto: true, miga: 'nombre' },
+  { que: 'tipificación', ruta: 'admin/tipificaciones/editar/1', campo: porId('tip-name'), texto: true, miga: 'nombre' },
+  { que: 'agenda', ruta: 'admin/agendas/editar/10', campo: porId('agenda-name'), texto: true, miga: 'nombre' },
+  { que: 'festivos', ruta: 'admin/festivos/editar/1', campo: porId('festivos-name'), texto: true, miga: 'nombre' },
+  { que: 'plantilla', ruta: 'admin/plantillas/editar/3', campo: porId('template-title'), texto: true, miga: 'nombre' },
+  { que: 'trigger', ruta: 'admin/emails/triggers/editar/1', campo: porId('trigger-name'), texto: true, miga: 'nombre' },
+  { que: 'cuenta de email', ruta: 'admin/emails/cuentas/editar/1', campo: porId('mailbox-name'), texto: true, miga: 'nombre' },
+  { que: 'equipo', ruta: 'admin/equipos/editar/1', campo: porId('grupo-agentes-name'), texto: true, miga: 'nombre' },
+  { que: 'Contact Center', ruta: 'config/aed/grupos', campo: porId('grupos-overflow'), texto: false, miga: 'Grupos' },
 ];
 
 /** Cierra la pestaña como lo haría la persona y devuelve los diálogos que abrió el navegador. */
@@ -79,7 +76,7 @@ const cerrarPestana = async (page: Page): Promise<string[]> => {
 };
 
 for (const editor of EDITORES) {
-  test(`editor · ${editor.que}: cerrar con cambios pregunta, ${editor.atajo ? '⌘S guarda' : '⌘S es del navegador'} y la miga ${editor.miga === 'nombre' ? 'dice el nombre guardado' : `dice «${editor.miga}»`}`, async ({
+  test(`editor · ${editor.que}: cerrar con cambios pregunta, ⌘S guarda y la miga ${editor.miga === 'nombre' ? 'dice el nombre guardado' : `dice «${editor.miga}»`}`, async ({
     page,
   }) => {
     await goto(page, editor.ruta);
@@ -108,7 +105,7 @@ for (const editor of EDITORES) {
     expect(await cerrarPestana(page)).toEqual(['beforeunload']);
     expect(page.isClosed()).toBe(false);
 
-    // ⌘S / Ctrl+S: ¿se lo quitó alguien al navegador? La escucha va en `window`, en burbuja: la última.
+    // ⌘S / Ctrl+S: el editor se lo quita al navegador. La escucha va en `window`, en burbuja: la última.
     await page.evaluate(() => {
       const w = window as unknown as { atajo: boolean[] };
       w.atajo = [];
@@ -119,14 +116,7 @@ for (const editor of EDITORES) {
     await page.keyboard.press('ControlOrMeta+s');
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { atajo: boolean[] }).atajo))
-      .toEqual([editor.atajo]);
-
-    if (!editor.atajo) {
-      // No guardó: los cambios siguen ahí, y cerrar sigue preguntando.
-      await expect(ultimo).toHaveText(miga);
-      expect(await cerrarPestana(page)).toEqual(['beforeunload']);
-      return;
-    }
+      .toEqual([true]);
 
     // Guardó: la miga dice el nombre nuevo (o sigue con el suyo) y el botón de guardar se apaga.
     await expect(ultimo).toHaveText(editor.miga === 'nombre' ? nuevo : miga);

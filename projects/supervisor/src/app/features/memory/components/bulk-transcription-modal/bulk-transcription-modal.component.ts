@@ -105,7 +105,6 @@ export class BulkTranscriptionModalComponent {
   protected readonly nInProgress = computed(() => this.analysis().nInProgress);
   protected readonly nMultiRec = computed(() => this.analysis().nMultiRec);
   protected readonly nPartialMultiRec = computed(() => this.analysis().nPartialMultiRec);
-  protected readonly nSel = computed(() => this.selected().length);
 
   /** Solo es false en C1 (nada que hacer) — el toggle queda disabled. */
   protected readonly canAnalyze = computed(() => this.nTrans() + this.nAnBase() > 0);
@@ -166,40 +165,10 @@ export class BulkTranscriptionModalComponent {
   });
 
   /**
-   * Hint debajo del hero. Solo aparece cuando aporta info NUEVA respecto
-   * al subtitle (regla 15.41 anti señales-duplicadas). Casos típicos:
-   *  - "Incluye N llamadas con varios tramos" (multi-rec, footgun 15.44).
-   *  - "Excluye N en proceso" (cuando processingIds tiene filas selecc).
-   */
-  protected readonly heroDeltaHint = computed<string | null>(() => {
-    if (this.isAllProcessed()) return null;
-    const includes: string[] = [];
-    const excludes: string[] = [];
-    const nMR = this.nMultiRec();
-    const nPMR = this.nPartialMultiRec();
-    const nIP = this.nInProgress();
-    if (nMR > 0 && !this.toggleOn()) {
-      includes.push(`${nMR} ${nMR === 1 ? 'llamada' : 'llamadas'} con varios tramos`);
-    }
-    if (nPMR > 0) {
-      if (includes.length > 0) {
-        includes.push(`${nPMR} con tramos ya iniciados`);
-      } else {
-        includes.push(`${nPMR} ${nPMR === 1 ? 'llamada' : 'llamadas'} con tramos ya iniciados`);
-      }
-    }
-    if (nIP > 0) excludes.push(`${nIP} en proceso`);
-    const parts: string[] = [];
-    if (includes.length > 0) parts.push(`Incluye ${includes.join(', ')}`);
-    if (excludes.length > 0) parts.push(`Excluye ${excludes.join(', ')}`);
-    return parts.length > 0 ? parts.join('. ') + '.' : null;
-  });
-
-  /**
    * experiment/beyondui-patterns S58 — Skill redesign-existing-projects:
    * "Mixed-state communication should be layered with iconografía
-   * diferenciada, no texto denso". Reemplaza `heroDeltaHint` (single
-   * string) con array de viñetas estructuradas — cada una es un chip
+   * diferenciada, no texto denso". Reemplaza el hint de una sola
+   * cadena con array de viñetas estructuradas — cada una es un chip
    * visible con icono + count + label. Patrón Linear/Vercel/Stripe.
    *
    * Tipos:
