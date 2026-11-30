@@ -1,4 +1,39 @@
 {
+  "alertmodal": {
+    "playground": {
+      "color-contrast": 1
+    },
+    "superficies": {
+      "color-contrast": 3
+    },
+    "variantes": {
+      "color-contrast": 1
+    }
+  },
+  "badge": {
+    "variantes": {
+      "color-contrast": 2
+    }
+  },
+  "bulkeditmenu": {
+    "de-un-valor-a-otro": {
+      "color-contrast": 1
+    },
+    "editor-inline": {
+      "color-contrast": 1
+    },
+    "playground": {
+      "color-contrast": 1
+    }
+  },
+  "button": {
+    "con-sombra": {
+      "color-contrast": 1
+    },
+    "variantes": {
+      "color-contrast": 3
+    }
+  },
   "checkbox": {
     "tamanos-y-variantes": {
       "label": 7
@@ -9,7 +44,8 @@
   },
   "chip": {
     "basico": {
-      "aria-hidden-focus": 1
+      "aria-hidden-focus": 1,
+      "color-contrast": 1
     }
   },
   "datatable": {
@@ -20,6 +56,7 @@
       "label": 1
     },
     "gestos-de-fila-y-columnas-conmutables": {
+      "color-contrast": 6,
       "label": 1
     },
     "playground": {
@@ -29,6 +66,11 @@
   "datepicker": {
     "varios-dias-sueltos": {
       "aria-allowed-attr": 3
+    }
+  },
+  "fileupload": {
+    "un-audio-guardado-en-su-lista": {
+      "color-contrast": 1
     }
   },
   "gauge": {
@@ -67,6 +109,19 @@
       "aria-required-children": 1
     }
   },
+  "message": {
+    "severities": {
+      "color-contrast": 2
+    }
+  },
+  "photoupload": {
+    "playground": {
+      "color-contrast": 1
+    },
+    "tamanos-md-64-sm-44": {
+      "color-contrast": 1
+    }
+  },
   "progressbar": {
     "modos": {
       "aria-allowed-attr": 3,
@@ -80,6 +135,14 @@
   "radiobutton": {
     "tamanos": {
       "label": 3
+    }
+  },
+  "selectbutton": {
+    "deshabilitado": {
+      "color-contrast": 4
+    },
+    "tallas-y-estados": {
+      "color-contrast": 4
     }
   },
   "tabs": {
@@ -96,6 +159,16 @@
   "textarea": {
     "para-copiar": {
       "label": 1
+    }
+  },
+  "toast": {
+    "disparadores": {
+      "color-contrast": 1
+    }
+  },
+  "tooltip": {
+    "con-teclado": {
+      "color-contrast": 1
     }
   }
 }

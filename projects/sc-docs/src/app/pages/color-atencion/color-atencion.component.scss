@@ -208,9 +208,11 @@ p {
     white-space: nowrap;
   }
 
-  /* Lo descartado se queda en la tabla (es parte de la respuesta) pero pesa menos. */
-  tr[data-veredicto='descartado'] > :not(.veredicto) {
-    opacity: 0.72;
+  /* Lo descartado se queda en la tabla (es parte de la respuesta) pero pesa menos: su nombre, en secundario. Con
+   * opacidad, sus textos bajaban de 4,5:1 (en oscuro, 4,21 la columna de con qué se confunde; medido con axe el
+   * 2026-11-29). */
+  tr[data-veredicto='descartado'] > th {
+    color: var(--sc-text-secondary);
   }
 }
 
@@ -307,6 +309,13 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
+}
+
+/* En un móvil, un selector de cinco opciones no cabe: se desplazan los mandos, no la página. */
+@media (max-width: 40rem) {
+  .mandos {
+    overflow-x: auto;
+  }
 }
 
 .muestra {
