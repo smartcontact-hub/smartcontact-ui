@@ -111,6 +111,20 @@
  */
 @import '../../../ui-smartcontact-icons/src/lib/styles/index.css';
 
+/*
+ * La MISMA familia del DS, recortada a los iconos que nombra el Supervisor (DD-264): 236 KB en vez de 3,9 MB, con
+ * los cuatro ejes. Va DESPUÉS del `@import` de arriba y con los mismos descriptores, así que gana a la del DS y el
+ * navegador ya no pide la entera. La lista la saca y la vigila `npm run icons:subset:check` (en `verify`); un icono
+ * nuevo que no esté se arregla con `npm run icons:subset`.
+ */
+@font-face {
+  font-family: 'Material Symbols Outlined Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 100 700; /* el rango del eje variable, idéntico al de la cara del DS; no es un font-weight de diseño */
+  src: url('./fonts/material-symbols-supervisor.woff2') format('woff2-variations');
+}
+
 html,
 body {
   height: 100%;

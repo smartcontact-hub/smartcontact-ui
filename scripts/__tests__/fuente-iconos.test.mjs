@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { URL } from 'node:url';
+
+import { destinosDelDs, nombresConstruidos, nombresEnTexto, nombresMaterial, revisar } from '../fuente-iconos.mjs';
+
+// El catálogo y los alias se leen de los ficheros REALES del paquete de iconos: si cambian de forma y el gate deja de
+// leerlos, se queda mudo (verde por no mirar nada).
+const leer = (ruta) => readFileSync(new URL(`../../${ruta}`, import.meta.url), 'utf8');
+const MATERIAL = nombresMaterial(leer('projects/ui-smartcontact-icons/src/lib/icons/sc-material-symbols.generated.ts'));
+
+test('lee el catálogo de Material del fichero generado', () => {
+  assert.ok(MATERIAL.size > 4000, `solo ${MATERIAL.size} nombres`);
+  for (const n of ['close', 'more_vert', 'headphones', '123']) assert.ok(MATERIAL.has(n), n);
+  assert.ok(!MATERIAL.has('arrow-right'), 'un alias no es un nombre de Material');
+});
+
+test('los alias del DS y los PrimeIcons heredados llegan a su nombre de Material', () => {
+  const destinos = new Set(destinosDelDs(leer('projects/ui-smartcontact-icons/src/lib/icons/sc-icon.types.ts'), MATERIAL));
+  assert.ok(destinos.has('delete'), 'trash → delete');
+  assert.ok(destinos.has('arrow_forward'), 'arrow-right → arrow_forward');
+  assert.ok(destinos.has('close'), 'pi pi-times → close');
+  assert.ok(destinos.has('info'), 'pi pi-info-circle → info');
+  for (const d of destinos) assert.ok(MATERIAL.has(d), `${d} no es de Material`);
+});
+
+test('ve los nombres entre comillas, en clases de glifo y en datos', () => {
+  const html = `<sc-icon name="headphones" /> <sc-button icon="more_vert" /> <span class="sc-icon-font sc-icon-font--search"></span>
+    <sc-icon [name]="abierto ? 'expand_less' : 'expand_more'" />`;
+  const ts = `const CANALES = { voz: 'call', chat: \`chat\` }; { "icono": "mail" }`;
+  assert.deepEqual([...nombresEnTexto(html, MATERIAL)].sort(), ['expand_less', 'expand_more', 'headphones', 'more_vert', 'search']);
+  assert.deepEqual([...nombresEnTexto(ts, MATERIAL)].sort(), ['call', 'chat', 'mail']);
+});
+
+test('no cuenta lo que no es un nombre: alias, clases de PrimeIcons, palabras sueltas', () => {
+  assert.deepEqual([...nombresEnTexto(`'arrow-right' "pi pi-times" 'Cerrar sesión' 'sc-icon-font--sm'`, MATERIAL)], []);
+});
+
+test('caza el nombre armado a trozos (lo único que el barrido de literales no ve)', () => {
+  const malos = [`const i = 'arrow_' + dir;`, 'const i = `arrow_${dir}`;', 'clase = `sc-icon-font sc-icon-font--arrow_${dir}`;', `[name]="'keyboard_arrow_' + lado"`];
+  for (const m of malos) assert.equal(nombresConstruidos(m, MATERIAL).length, 1, m);
+});
+
+test('deja pasar un nombre ENTERO en una variable y las claves de traducción', () => {
+  const buenos = [
+    'return `sc-icon-font sc-icon-font--${iconName}`;', // el DS con el [icon] de sus botones
+    'clases.push(`sc-icon-font--${options.size}`);',
+    'this.translate.instant(`agents.form.advanced.integracion.iframe_${value}`)',
+    'return grupos === 1 ? `${base}_one` : base;',
+    "link.download = `credenciales_temporales_${fecha}.csv`;",
+  ];
+  for (const b of buenos) assert.deepEqual(nombresConstruidos(b, MATERIAL), [], b);
+});
+
+const manifiesto = { origen: { paquete: 'x@1', sha256: 'o1' }, sha256: 'r1', iconos: ['close', 'more_vert'] };
+
+test('en verde cuando el recorte lleva todo lo nombrado y casa con su manifiesto y su origen', () => {
+  assert.deepEqual(revisar({ necesarios: new Set(['close']), construidos: [], manifiesto, shaRecorte: 'r1', shaOrigen: 'o1' }), []);
+});
+
+test('rojo: un icono nombrado que el recorte no lleva', () => {
+  const p = revisar({ necesarios: new Set(['close', 'pets']), construidos: [], manifiesto, shaRecorte: 'r1', shaOrigen: 'o1' });
+  assert.equal(p.length, 1);
+  assert.match(p[0], /pets/);
+});
+
+test('rojo: el recorte cambió sin su manifiesto, o la fuente instalada no es la de origen', () => {
+  assert.match(revisar({ necesarios: new Set(), construidos: [], manifiesto, shaRecorte: 'otro', shaOrigen: 'o1' })[0], /sha256 distinto/);
+  assert.match(revisar({ necesarios: new Set(), construidos: [], manifiesto, shaRecorte: 'r1', shaOrigen: 'otra' })[0], /@fontsource/);
+});
+
+test('rojo: sin manifiesto, y un nombre armado a trozos aunque todo lo demás esté bien', () => {
+  assert.match(revisar({ necesarios: new Set(), construidos: [], manifiesto: null }).at(-1), /no está generado/);
+  const p = revisar({ necesarios: new Set(), construidos: [{ ruta: 'a.ts', linea: 3, trozo: "'arrow_' +" }], manifiesto, shaRecorte: 'r1', shaOrigen: 'o1' });
+  assert.match(p[0], /^a\.ts:3 .*a trozos/);
+});
