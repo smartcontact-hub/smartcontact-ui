@@ -24,6 +24,7 @@
  * Ejecutado en `main.ts` antes de `bootstrapApplication` para garantizar
  * que los `LocalStore` ya lean del nuevo namespace al instanciarse.
  */
+import { almacenLocal } from './almacen';
 
 const MIGRATION_FLAG = 'sc-storage-migration-v1';
 
@@ -73,28 +74,30 @@ const KEY_MIGRATIONS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 export function migrateStorageKeys(): void {
-  if (typeof window === 'undefined' || !window.localStorage) return;
+  // Sin almacenamiento (el navegador lo niega) no hay nada que migrar: los almacenes salen con sus valores de fábrica.
+  const almacen = almacenLocal();
+  if (!almacen) return;
 
   try {
-    if (window.localStorage.getItem(MIGRATION_FLAG) === 'done') return;
+    if (almacen.getItem(MIGRATION_FLAG) === 'done') return;
 
     let migratedAny = false;
     for (const [oldKey, newKey] of KEY_MIGRATIONS) {
-      const oldValue = window.localStorage.getItem(oldKey);
+      const oldValue = almacen.getItem(oldKey);
       if (oldValue === null) continue;
       // Si el usuario ya tiene la nueva key (instalación nueva en navegador
       // viejo, o doble-arranque), preservamos el valor más reciente:
       // mantener nuevo (el código actual lo escribió primero); solo borrar
       // el viejo redundante.
-      const newValue = window.localStorage.getItem(newKey);
+      const newValue = almacen.getItem(newKey);
       if (newValue === null) {
-        window.localStorage.setItem(newKey, oldValue);
+        almacen.setItem(newKey, oldValue);
       }
-      window.localStorage.removeItem(oldKey);
+      almacen.removeItem(oldKey);
       migratedAny = true;
     }
 
-    window.localStorage.setItem(MIGRATION_FLAG, 'done');
+    almacen.setItem(MIGRATION_FLAG, 'done');
     if (migratedAny && typeof console !== 'undefined') {
       // Único log informativo aceptable en migrations one-shot. Útil si
       // alguien abre devtools tras la migration y se pregunta qué pasó.

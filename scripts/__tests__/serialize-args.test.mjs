@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { serializeArgs } from '../../projects/sc-docs/src/app/storybook/serialize-args.core.mjs';
+import { etiquetaDe, serializeArgs } from '../../projects/sc-docs/src/app/storybook/serialize-args.core.mjs';
 
 const meta = (argTypes) => ({
   tag: 'sc-cosa',
@@ -65,4 +65,26 @@ test('serializeArgs: lo requerido que ningún control escribe va delante, atado 
   // Si un control ya lo escribe, no se repite.
   const titulo = [{ nombre: 'titleKey', clase: 'input', porDefecto: null, requerido: true }];
   assert.equal(serializeArgs(meta(['titleKey']), { titleKey: 'Hola' }, titulo), '<sc-cosa titleKey="Hola" />');
+});
+
+test('serializeArgs: un componente que va sobre un elemento se escribe como el elemento con su atributo', () => {
+  // El caso real: la ficha de FactRow (`div[scFactRow]`) enseñaba `<sc-fact-row label="Teléfono" />`, una etiqueta que
+  // no existe. Angular no deja cerrar en sí mismo un `<div />`, así que se cierra siempre.
+  const m = {
+    tag: 'div[scFactRow]',
+    argTypes: [
+      { name: 'label', control: { kind: 'text' } },
+      { name: 'valor', control: { kind: 'text' }, emit: 'slot' },
+    ],
+    defaultArgs: {},
+  };
+  assert.equal(serializeArgs(m, { label: 'Teléfono', valor: '918 371 548' }), '<div scFactRow label="Teléfono">918 371 548</div>');
+  assert.equal(serializeArgs(m, { label: 'Teléfono' }), '<div scFactRow label="Teléfono"></div>');
+  assert.equal(serializeArgs(meta(['label']), { label: 'Guardar' }), '<sc-cosa label="Guardar" />', 'una etiqueta sigue igual');
+});
+
+test('etiquetaDe: la cabecera de la ficha nombra el selector como se escribe', () => {
+  assert.equal(etiquetaDe('sc-button'), 'sc-button');
+  assert.equal(etiquetaDe('div[scFactRow]'), 'div scFactRow');
+  assert.equal(etiquetaDe('pTooltip'), 'pTooltip');
 });

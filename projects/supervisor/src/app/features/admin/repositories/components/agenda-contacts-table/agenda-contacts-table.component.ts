@@ -25,6 +25,7 @@ import {
   ScSearchComponent as SearchComponent,
 } from '@smartcontact-hub/components';
 
+import { almacenLocal } from '@core/utils/almacen';
 import { injectLangChange } from '@core/utils/lang-change';
 import { ColumnToggleComponent, isDefaultPrefs, normalizePrefs } from '@shared/components';
 
@@ -166,7 +167,7 @@ export class AgendaContactsTableComponent {
 
   private leerColumnas(): unknown {
     try {
-      const raw = localStorage.getItem(CLAVE_DE_COLUMNAS);
+      const raw = almacenLocal()?.getItem(CLAVE_DE_COLUMNAS);
       return raw ? JSON.parse(raw) : undefined;
     } catch {
       /* Sin almacenamiento (ventana privada, bloqueado): la tabla sale con sus columnas de partida. */
@@ -178,7 +179,7 @@ export class AgendaContactsTableComponent {
     const next = normalizePrefs(this.choices(), { order, visible });
     this.stored.set(next);
     try {
-      localStorage.setItem(CLAVE_DE_COLUMNAS, JSON.stringify({ order: next.order, visible: next.visible }));
+      almacenLocal()?.setItem(CLAVE_DE_COLUMNAS, JSON.stringify({ order: next.order, visible: next.visible }));
     } catch {
       /* Sin almacenamiento: el cambio vale mientras dure la página. */
     }

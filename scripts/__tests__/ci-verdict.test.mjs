@@ -273,6 +273,32 @@ test('una ejecución en rojo sin jobs no manda a un log que no existe: dice cóm
   assert.doesNotMatch(r.stdout, /log-failed/);
 });
 
+// DD-262: desde que el robot de capturas relanza `ci` con `workflow_dispatch`, su commit tiene dos pasadas, y la vacía del
+// push suele llegar DESPUÉS (unos 7 s tras el push, medido en el run 45870887870). La que cuenta es la del robot.
+test('la pasada vacía del push del robot no tapa la que el robot lanzó sobre el mismo commit', () => {
+  const vacia = { id: 9, head_sha: '', status: 'completed', conclusion: 'failure', event: 'pull_request', html_url: 'https://github.com/o/r/actions/runs/9', created_at: '2026-11-26T17:49:00Z' };
+  const lanzada = (head, extra) => ({ id: 11, head_sha: head, status: 'completed', conclusion: 'success', event: 'workflow_dispatch', html_url: 'https://github.com/o/r/actions/runs/11', created_at: '2026-11-26T17:48:56Z', ...extra });
+  const verde = enLaNube((head) => [
+    ['?branch=', { workflow_runs: [{ ...vacia, head_sha: head }] }],
+    ['actions/runs/9/jobs', { total_count: 0, jobs: [] }],
+    ['head_sha=' + head, { workflow_runs: [{ ...vacia, head_sha: head }, lanzada(head)] }],
+    ['pulls?head=o:mi-rama', []],
+  ]);
+  assert.equal(verde.status, 0, verde.stdout + verde.stderr);
+  assert.match(verde.stdout, /✓ ci VERDE en mi-rama/);
+
+  const roja = enLaNube((head) => [
+    ['?branch=', { workflow_runs: [{ ...vacia, head_sha: head }] }],
+    ['actions/runs/9/jobs', { total_count: 0, jobs: [] }],
+    ['head_sha=' + head, { workflow_runs: [{ ...vacia, head_sha: head }, lanzada(head, { conclusion: 'failure' })] }],
+    ['actions/runs/11/jobs', { total_count: 1, jobs: [{ name: 'e2e-smoke', conclusion: 'failure' }] }],
+    ['pulls?head=o:mi-rama', []],
+  ]);
+  assert.equal(roja.status, 1, roja.stdout + roja.stderr);
+  assert.match(roja.stdout, /falla: e2e-smoke/);
+  assert.doesNotMatch(roja.stdout, /ningún job/);
+});
+
 // En #325 cayó `e2e-smoke` por la captura de una página de sc-docs que había crecido: la salida es regenerarla.
 test('si cae e2e-smoke, la pista dice cómo regenerar las capturas de esa rama', () => {
   const r = enLaNube((head) => [

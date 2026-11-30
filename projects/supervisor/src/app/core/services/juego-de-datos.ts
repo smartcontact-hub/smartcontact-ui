@@ -19,6 +19,8 @@
  * elección se recuerda en `sessionStorage`: sobrevive a recargar y no a cerrar la pestaña, para que nadie
  * se quede en tortura sin saberlo.
  */
+import { almacenDeSesion } from '../utils/almacen';
+
 export type JuegoDeDatos = 'demo' | 'tortura' | 'editorial';
 
 /** Los juegos, en el orden en que se ofrecen: el de siempre, el que se enseña y el que estresa. */
@@ -36,7 +38,7 @@ export function juegoDeDatos(): JuegoDeDatos {
       recordarJuego(pedido);
       return pedido;
     }
-    const guardado = window.sessionStorage.getItem(CLAVE_SESION);
+    const guardado = almacenDeSesion()?.getItem(CLAVE_SESION) ?? null;
     return esJuego(guardado) ? guardado : 'demo';
   } catch {
     return 'demo'; // almacenamiento bloqueado: los datos de siempre
@@ -46,7 +48,7 @@ export function juegoDeDatos(): JuegoDeDatos {
 /** Lo recuerda la pestaña, como al entrar con `?datos=`. Sin almacenamiento, manda solo la dirección. */
 export function recordarJuego(juego: JuegoDeDatos): void {
   try {
-    window.sessionStorage.setItem(CLAVE_SESION, juego);
+    almacenDeSesion()?.setItem(CLAVE_SESION, juego);
   } catch {
     // almacenamiento bloqueado
   }

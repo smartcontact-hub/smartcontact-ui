@@ -17,6 +17,7 @@ import { ScInputTextComponent as InputTextComponent } from '@smartcontact-hub/co
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 import { ScSectionCardComponent as SectionCardComponent } from '@smartcontact-hub/components';
 import { ScSelectButtonComponent as SelectButtonComponent } from '@smartcontact-hub/components';
+import { almacenLocal } from '@core/utils/almacen';
 import { injectLangChange } from '@core/utils/lang-change';
 import { direccionConJuego, JUEGOS_DE_DATOS, juegoDeDatos, recordarJuego } from '@core/services/juego-de-datos';
 
@@ -216,8 +217,12 @@ export class SistemaPageComponent {
     });
     if (!accepted) return;
 
-    const storage = this.doc.defaultView?.localStorage;
-    if (!storage) return;
+    // Sin almacenamiento no hay nada guardado que borrar: recargar ya devuelve los datos de fábrica.
+    const storage = almacenLocal();
+    if (!storage) {
+      this.doc.defaultView?.location.reload();
+      return;
+    }
 
     const toRemove: string[] = [];
     for (let i = 0; i < storage.length; i++) {

@@ -32,6 +32,7 @@ import { TooltipModule } from 'primeng/tooltip';
 
 import { NAV_ICONS } from '../../core/icons/nav-icons';
 import { ThemeService, type ThemeMode } from '../../core/services/theme.service';
+import { almacenDeSesion, almacenLocal } from '../../core/utils/almacen';
 import { NAV_SECTIONS, type NavItem } from '../../core/layout/sidebar/nav-data';
 import { normalizeRoutePath } from '../../core/layout/sidebar/path-utils';
 import { LAB_SIDEBAR_KEY, LAB_SIDEBAR_RETURN_KEY } from '../../app.routes';
@@ -47,7 +48,7 @@ const FLYOUT_EDGE = 16;
 
 function readStored(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    return almacenLocal()?.getItem(key) ?? null;
   } catch {
     return null;
   }
@@ -55,7 +56,7 @@ function readStored(key: string): string | null {
 
 function writeStored(key: string, value: string): void {
   try {
-    localStorage.setItem(key, value);
+    almacenLocal()?.setItem(key, value);
   } catch {
     /* Sin almacenamiento, la opción dura lo que la pestaña. */
   }
@@ -382,8 +383,12 @@ export class SidebarLabPageComponent {
    *  El apagado va en la PESTAÑA (`sessionStorage`), donde vive el modo; el sitio al que volver
    *  sigue en `localStorage`, que es una comodidad y no enmarca nada por su cuenta. */
   protected leaveLab(): void {
-    localStorage.setItem(LAB_SIDEBAR_RETURN_KEY, location.pathname + location.search);
-    sessionStorage.setItem(LAB_SIDEBAR_KEY, '0');
+    writeStored(LAB_SIDEBAR_RETURN_KEY, location.pathname + location.search);
+    try {
+      almacenDeSesion()?.setItem(LAB_SIDEBAR_KEY, '0');
+    } catch {
+      /* Sin almacenamiento no hay modo que apagar. */
+    }
     location.reload();
   }
 

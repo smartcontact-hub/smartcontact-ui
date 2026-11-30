@@ -185,6 +185,121 @@
 
 ---
 
+## DD-262 · 2026-11-29 — Los robots de capturas relanzan el CI de la rama tras subir su commit
+
+**Contexto** · `visual-baselines` y `docs-capturas` commitean sus capturas encima de la rama de un PR (o de su rama
+`-sync`) con el token del workflow. GitHub no arranca workflows por un push hecho con ese token: en `ci` aparece una
+pasada en rojo sin un solo job, y el PR se queda sin checks. Del 2026-10-01 al 2026-11-26 pasó con 27 commits de los
+robots: 8 se relanzaron a mano, y los demás esperaron al siguiente push de alguien. `ci:verdict` ya lo nombraba («la
+ejecución no arrancó ningún job»), pero no lo evitaba.
+
+**Decisión** ·
+1. `ci.yml` acepta `workflow_dispatch`.
+2. Los dos robots piden `actions: write` y, tras cada `git push`, lanzan `gh workflow run ci.yml --ref <rama>`: la
+   excepción que GitHub deja al token del workflow. Si falla (una rama anterior a esta decisión, cuyo `ci.yml` no acepta
+   el relanzado), avisa y el job sigue verde: las capturas ya están subidas.
+3. `ci:verdict`: si la última pasada del commit es la vacía del push y hay otra sobre el mismo commit, cuenta la otra.
+   Llegan en cualquier orden: la vacía tarda unos 7 s tras el push (run 45870887870), más que el relanzado.
+
+Lo vigilan `scripts/__tests__/workflow-robot-relanza.test.mjs` y un caso nuevo de `ci-verdict.test.mjs`.
+
+**Razón** ·
+- Sin bucle posible: los dos robots solo arrancan a mano (`workflow_dispatch`) o por calendario (`schedule`), y `ci` no
+  lanza ningún workflow. El test exige las dos cosas.
+- Los checks que pide la protección de `main` se casan por nombre sobre el commit de la cabeza, venga de un
+  `pull_request` o de un `workflow_dispatch`.
+
+**Descartadas** ·
+- Empujar con un token personal o de una GitHub App, que sí arranca workflows: pide un secreto nuevo y una credencial
+  con permiso de escritura que gestionar, para lo mismo que ya da `workflow_dispatch`.
+- Relanzar la pasada vacía (`gh run rerun`) desde el robot: que GitHub la arranque con el token del workflow no está
+  documentado, y la vacía tarda en aparecer, así que habría que esperarla.
+
+**Consecuencias** · La pasada relanzada corre las tres suites (`ci-cambios --todo`): sin un PR no hay base contra la
+que comparar. La vacía sigue apareciendo en la lista de ejecuciones; la que cuenta es la relanzada.
+
+---
+
+## DD-261 · 2026-11-29 — Un push nuevo a un PR cancela la pasada del CI que aún corría sobre su commit anterior
+
+**Contexto** · En las 325 pasadas de `ci` sobre PR del 2026-10-20 al 2026-11-26, 38 seguían corriendo cuando ya había
+otra sobre un commit más nuevo del mismo PR. Siguieron, en mediana, 8 minutos más (hasta 122), con hasta 14 jobs cada
+una, y 25 acabaron en rojo sobre un commit que ya nadie miraba: un aviso de fallo que no era de nadie. Mientras tanto
+ocupaban runners que la pasada buena esperaba.
+
+**Decisión** · `ci.yml` declara
+`concurrency: { group: ci-${{ github.event.pull_request.number || github.sha }}, cancel-in-progress: ${{ github.event_name == 'pull_request' }} }`.
+En un PR, el grupo es su número y la pasada nueva cancela la vieja. En `main`, el grupo es el commit: cada push tiene
+el suyo, nada se cancela y nada espera. El agregador `e2e-supervisor` pasa de `always()` a `!cancelled()`, como los
+demás jobs: con `always()` corría también en la pasada cancelada y dejaba su rojo en el commit viejo. Lo vigila
+`scripts/__tests__/workflow-ci-concurrencia.test.mjs`.
+
+**Razón** ·
+- Solo en PR, nunca en `main` ni en los despliegues: la pasada de cada commit de `main` es
+  su veredicto, y los despliegues no son de este workflow (`deploy-record` tiene su propia cola).
+- Ninguna pasada cancelada era información: su commit ya no era la cabeza del PR, y GitHub solo enseña en el PR los
+  checks de la cabeza.
+
+**Descartadas** ·
+- `cancel-in-progress: true` a secas: cancelaría la pasada de un push a `main` al llegar el siguiente, y ese commit
+  se quedaría sin veredicto.
+- Grupo por rama (`github.ref`) también en `main`, sin cancelar: GitHub deja como mucho una pasada EN ESPERA por
+  grupo, así que con tres pushes seguidos descarta la del medio. Con el commit como grupo no pasa.
+
+**Consecuencias** · `audit-automerge` no cambia: escucha `ci` con `success`, y una pasada cancelada no lo dispara (la
+nueva, sí). `ci:verdict` lee la última pasada de la rama, que es la nueva.
+
+---
+
+## DD-259 · 2026-11-29 — El Supervisor arranca con el almacenamiento del navegador bloqueado, por una única puerta
+
+**Contexto** · El Supervisor guarda en `localStorage` y `sessionStorage` sus datos de muestra, el tema, el idioma y las
+columnas de cada lista, y promete degradar si no puede: 22 `catch` lo dicen («la sesión vive solo en memoria», «el cambio
+vale mientras dure la página»). Medido el 2026-11-29 en Chromium con «Bloquear todas las cookies»
+(`profile.default_content_setting_values.cookies = 2`): el navegador no devuelve un almacén vacío, LEER
+`window.localStorage` lanza `SecurityError`, y también `typeof localStorage`. Las guardas iban FUERA de su `try`
+(`if (!window.localStorage)` en `storage-migration.ts`, que corre en `main.ts` antes de arrancar Angular, y en
+`language.service.ts`; `typeof localStorage === 'undefined'` en `local-store.factory.ts`) y había accesos sin `try` en
+`app.routes.ts`, en el laboratorio del Sidebar y en Sistema. Resultado: página en blanco en todas las rutas, con el mismo
+perfil sin el ajuste arrancando bien. Lo mismo pasa en Firefox con las cookies apagadas y en un `iframe` con `sandbox` sin
+`allow-same-origin`.
+
+**Decisión** ·
+1. **Una única puerta**: `almacenLocal()` y `almacenDeSesion()` (`core/utils/almacen.ts`) devuelven el almacén o `null`
+   si el navegador lo niega. Los 12 ficheros que tocaban el almacenamiento pasan por ella.
+2. **Lo vigila ESLint**, solo en `projects/supervisor/src`: `no-restricted-globals` y `no-restricted-syntax` ponen en rojo
+   `localStorage`, `window.localStorage`, `doc.defaultView?.localStorage`, `window['localStorage']` y el `typeof`, fuera
+   de `almacen.ts`.
+3. **Sin almacenamiento, la app vive en memoria**: los almacenes salen con sus datos de fábrica, lo que se cambia vale
+   mientras dure la página, y «Restablecer datos» (Sistema) recarga, que es lo que devuelve los de fábrica.
+4. **Lo guardado que no es una lista se trata como roto**: `createVersionedStorage.read()` comprueba `Array.isArray`
+   antes de devolverlo. Un JSON válido con otra forma llegaba tal cual a los almacenes sin `normalize` (Labels) y la
+   pantalla se quedaba sin pintar al recorrerlo.
+
+**Razón** · El fallo no era la falta de un `try`, era que cada fichero decidía por su cuenta cómo preguntar si hay
+almacén, y las tres maneras que había de preguntarlo (`!window.localStorage`, `typeof localStorage` y
+`defaultView?.localStorage`) lanzan. Con una puerta, la pregunta se hace una vez y bien; con la
+regla de lint, el acceso número 13 no puede volver a hacerla mal. `getItem` y `setItem` conservan su `try` donde lo
+tenían: la cuota llena sigue lanzando y eso no es asunto de la puerta.
+
+**Descartadas** ·
+- *Meter cada guarda dentro de su `try`*: arregla los sitios de hoy y deja el siguiente a la suerte; el fallo nació
+  justo así, con los `catch` bien puestos y las guardas fuera.
+- *Una envoltura que nunca lanza (`leer(clave)`, `escribir(clave, valor)`)*: cambiaba la forma de las 33 llamadas y
+  escondía la cuota llena detrás de la misma respuesta que «no hay almacén». Más superficie para el mismo efecto.
+- *Un almacén de mentira en memoria que haga de `Storage`*: los almacenes ya viven en señales; un segundo sitio en
+  memoria duplicaba el dato y hacía creer a «Restablecer datos» que había algo que borrar.
+- *El ajuste real del perfil dentro de la batería*: exige un contexto persistente por prueba, fuera de la configuración
+  común. La prueba pone un getter que lanza el mismo `SecurityError` y su primera aserción comprueba que está puesto; el
+  ajuste real se midió a mano antes y después.
+
+**Consecuencias** · `e2e/supervisor/arranque-sin-almacenamiento.spec.ts`: con el almacenamiento bloqueado, nueve
+pantallas (una por zona) arrancan y pintan su contenido sin fallos sin capturar; una label creada sigue en la lista al
+navegar; y un dato guardado que no es una lista no tumba Labels. Las tres, rojas contra el código de antes. Pendiente,
+fuera de aquí: las réplicas y sc-docs no tienen la puerta y la regla no las cubre.
+
+---
+
 ## DD-258 · 2026-11-23 — El nombre de las fichas de grupo y agente se cambia en su campo, no en el título
 
 **Contexto** · Al editar un grupo o un agente, el título de la ficha se pulsaba para escribir el nombre en su sitio

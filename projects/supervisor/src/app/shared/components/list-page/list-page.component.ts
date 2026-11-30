@@ -42,6 +42,7 @@ import {
 } from '@smartcontact-hub/components';
 import { LlegaAlPieDirective } from '@core/directives';
 import { CargaSimuladaService, ResultadoAccionService, UndoStackService } from '@core/services';
+import { almacenLocal } from '@core/utils/almacen';
 import { escapeSearch } from '@core/utils/escape-search';
 import { injectLangChange } from '@core/utils/lang-change';
 
@@ -339,7 +340,7 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
     const clave = this.claveMedidos();
     if (!clave) return;
     try {
-      const guardado: unknown = JSON.parse(localStorage.getItem(clave) ?? 'null');
+      const guardado: unknown = JSON.parse(almacenLocal()?.getItem(clave) ?? 'null');
       if (!guardado || typeof guardado !== 'object') return;
       const { version, idioma, anchos } = guardado as { version?: unknown; idioma?: unknown; anchos?: unknown };
       if (version !== VERSION_MEDIDOS || idioma !== untracked(this.lang) || !anchos || typeof anchos !== 'object') return;
@@ -357,8 +358,8 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
     try {
       const anchos = this.anchosDePartida();
       if (Object.keys(anchos).length)
-        localStorage.setItem(clave, JSON.stringify({ version: VERSION_MEDIDOS, idioma: this.idiomaMedido, anchos }));
-      else localStorage.removeItem(clave);
+        almacenLocal()?.setItem(clave, JSON.stringify({ version: VERSION_MEDIDOS, idioma: this.idiomaMedido, anchos }));
+      else almacenLocal()?.removeItem(clave);
     } catch {
       /* Sin almacenamiento: lo medido vale mientras dure la página. */
     }
@@ -502,7 +503,7 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
     if (!key) return;
     this.leerMedidos();
     try {
-      const raw = localStorage.getItem(key);
+      const raw = almacenLocal()?.getItem(key);
       if (raw) this.storedPrefs.set(JSON.parse(raw));
     } catch {
       /* Sin almacenamiento (ventana privada, bloqueado): la lista sale con sus columnas por defecto. */
@@ -514,7 +515,7 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
     const key = this.columnStorageKey();
     if (!key) return;
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      almacenLocal()?.setItem(key, JSON.stringify(next));
     } catch {
       /* Sin almacenamiento: el cambio vale mientras dure la página. */
     }

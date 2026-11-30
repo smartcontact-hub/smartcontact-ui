@@ -44,18 +44,34 @@ const ESPERA_MAX_MS = 35 * 60 * 1000;
 const INTERVALO_MS = 30 * 1000;
 const MINUTOS_ESPERA = Math.round(ESPERA_MAX_MS / 60000);
 
+/**
+ * Una petición a la API, repetida si GitHub contesta con un 5xx: ese error es suyo, no del despliegue. Medido el
+ * 2026-11-25: los seis sitios ya servían el commit y el registro salió rojo por un `500` al escribir un estado
+ * (`POST …/deployments/<id>/statuses`). Un 4xx no se repite, porque repetirlo no lo arregla. `pedir` devuelve la
+ * `Response`; `esperar`, inyectable para las pruebas.
+ */
+export async function conReintentos(pedir, { intentos = 3, pausaMs = 2000, esperar = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let intento = 1; ; intento++) {
+    const r = await pedir();
+    if (r.status < 500 || intento >= intentos) return r;
+    await esperar(pausaMs * intento);
+  }
+}
+
 async function gh(ruta, opciones = {}) {
-  const r = await fetch(`${API}${ruta}`, {
-    ...opciones,
-    headers: {
-      accept: 'application/vnd.github+json',
-      // Sin token, la cabecera NO se manda: un `Bearer ` vacío es un 401, y la lectura pública
-      // (la cabeza de main, en un repo público) funciona sin credenciales. Escribir sí las pide.
-      ...(TOKEN ? { authorization: `Bearer ${TOKEN}` } : {}),
-      'content-type': 'application/json',
-      ...opciones.headers,
-    },
-  });
+  const r = await conReintentos(() =>
+    fetch(`${API}${ruta}`, {
+      ...opciones,
+      headers: {
+        accept: 'application/vnd.github+json',
+        // Sin token, la cabecera NO se manda: un `Bearer ` vacío es un 401, y la lectura pública
+        // (la cabeza de main, en un repo público) funciona sin credenciales. Escribir sí las pide.
+        ...(TOKEN ? { authorization: `Bearer ${TOKEN}` } : {}),
+        'content-type': 'application/json',
+        ...opciones.headers,
+      },
+    }),
+  );
   if (!r.ok) throw new Error(`${opciones.method ?? 'GET'} ${ruta} → ${r.status} ${await r.text()}`);
   return r.json();
 }

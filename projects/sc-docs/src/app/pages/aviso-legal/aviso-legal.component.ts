@@ -16,9 +16,15 @@ interface Sitio {
  *
  * Todo lo que afirma esta página está MEDIDO en el repo, no supuesto: cero `document.cookie`
  * en el código de las apps, cero analítica, y desde el 2026-09-07 cero peticiones a un
- * tercero (las tipografías se sirven desde el propio bundle, ver `src/fonts.css`). Si
+ * tercero al cargar (las tipografías se sirven desde el propio bundle, ver `src/fonts.css`). Si
  * alguna de esas tres cosas cambia, esta página se queda MINTIENDO: es texto legal, no
- * decoración. Quien añada una analítica, una fuente remota o una cookie, la actualiza.
+ * decoración. Quien añada una analítica, una fuente remota, una cookie o una llamada a un
+ * servicio, la actualiza.
+ *
+ * Pasó el 2026-11-04: «Pregunta a la IA» (`shared/ask-ai/`) empezó a enviar la pregunta a un
+ * Worker (`workers/sc-docs-ask/`) y la página siguió diciendo durante 25 días que nada salía del
+ * navegador. Desde el 2026-11-29 lo cuenta en su propio bloque, y `scripts/__tests__/aviso-legal.test.mjs`
+ * (en `test:unit`) pone rojo una dirección del código de sc-docs a un servicio que este texto no nombre.
  */
 @Component({
   selector: 'app-aviso-legal',
@@ -28,7 +34,7 @@ interface Sitio {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvisoLegalComponent {
-  protected readonly actualizado = '15 de octubre de 2026';
+  protected readonly actualizado = '29 de noviembre de 2026';
 
   protected readonly sitios: readonly Sitio[] = [
     { url: 'sc-doc.pages.dev', que: 'esta vitrina del design system' },
