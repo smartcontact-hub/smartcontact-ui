@@ -5,12 +5,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map, startWith } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
-import type {
-  ScMatrixColumn,
-  ScMatrixColumnToggle,
-  ScMatrixRow,
-  ScMatrixToggle,
-} from '@smartcontact-hub/components';
 import { injectAlertModal } from '@core/services';
 import { ScButtonComponent as ButtonComponent,
   ScFactRowComponent as FactRowComponent,
@@ -46,18 +40,13 @@ import {
   ScCheckboxComponent as CheckboxComponent,
   ScFormSectionNavComponent as FormSectionNavComponent,
   type FormNavSection,
-  ScMessageComponent as MessageComponent,
   ScSectionCardComponent as SectionCardComponent,
   ScInputTextComponent as InputTextComponent,
-  ScPermissionMatrixComponent as PermissionMatrixComponent,
   ScPhotoUploadComponent as PhotoUploadComponent,
   ScMultiSelectComponent as MultiSelectComponent,
-  ScOptionCardsComponent as OptionCardsComponent,
   ScSelectButtonComponent as SelectButtonComponent,
   ScSelectComponent as SelectComponent,
-  ScSlotComponent as SlotComponent,
   ScSubsectionComponent as SubsectionComponent,
-  ScToggleSwitchComponent as ToggleSwitchComponent,
 } from '@smartcontact-hub/components';
 import { LabelsStore } from '@features/admin/labels/state/labels.store';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
@@ -80,66 +69,27 @@ import {
   AGENT_TYPES,
   AGENT_TYPE_LABEL_KEYS,
   Agent,
-  AgentPermissions,
   AgentType,
   AVAILABLE_EXTENSIONS,
-  AVAILABLE_LANGUAGES,
   CLIENTE_CON_CALL_BLENDING,
   CLIENTE_CON_CUSCARE,
   CLIENTE_CON_WEBRTC,
-  DESTINO_KEYS,
-  DestinoCol,
-  DestinoKey,
   EXTENSION_ICONS,
   EXTENSION_TYPES,
   ExtensionOption,
   ExtensionType,
-  IFRAME_MODES,
-  IframeMode,
   iframeModeOf,
-  matrixCell,
-  setMatrixCell,
-  PICKUP_TYPES,
   PRESENCE_LABEL_KEYS,
-  PickupType,
   PresenceStatus,
 } from '../data/agents-data';
 import { AgentDefaultsStore } from '../state/agent-defaults.store';
+import { sameValues, type AgentFormState as FormState } from '../state/agent-form-state';
 import { AgentsStore } from '../state/agents.store';
+import { AgentConfigComponent } from '../components/agent-config/agent-config.component';
 import {
   AgentGroupAssignmentRef,
   GroupAssignmentTableComponent,
 } from '../components/group-assignment-table/group-assignment-table.component';
-
-/* Sin «Cuenta activa» en pantalla (revisión de agentes del 2026-10-09): se guarda como estaba. Tampoco las Etiquetas ni
- * las Plantillas de email, que salen de Recursos. El PIN, de solo lectura: lo asigna el store al crear (DD-211 §2). */
-interface FormState {
-  name: string;
-  extension: string;
-  extensionType: ExtensionType;
-  agentType: AgentType;
-  status: 'active' | 'inactive';
-  presenceStatus: PresenceStatus;
-  phone: string;
-  email: string;
-  pin: string;
-  pickupType: PickupType;
-  randomOrder: boolean;
-  maxChats: number;
-  iframeMode: IframeMode;
-  iframeUrl: string;
-  iframeTitle: string;
-  links: readonly GroupAgentLink[];
-  defaultOutboundGroupId: number | null;
-  permissions: AgentPermissions;
-  allowedChannels: readonly Channel[];
-  photo: string | null;
-  languages: readonly string[];
-  labelIds: ReadonlySet<number>;
-  scheduleIds: ReadonlySet<number>;
-  templateIds: ReadonlySet<number>;
-  teamIds: ReadonlySet<number>;
-}
 
 /**
  * De qué sección es cada campo, para marcar en el índice las que tienen cambios sin guardar (DD-122).
@@ -201,16 +151,10 @@ interface FaltaDelAgente {
   readonly etiqueta: string;
 }
 
-/** ¿Son la misma selección, sin importar el orden? */
-function sameValues<T>(a: readonly T[], b: readonly T[]): boolean {
-  if (a.length !== b.length) return false;
-  const set = new Set(b);
-  return a.every((v) => set.has(v));
-}
-
 @Component({
   selector: 'sc-agent-form-page',
   imports: [
+    AgentConfigComponent,
     FactRowComponent,
     NgTemplateOutlet,
     ButtonComponent,
@@ -224,17 +168,12 @@ function sameValues<T>(a: readonly T[], b: readonly T[]): boolean {
     FormSectionNavComponent,
     GroupAssignmentTableComponent,
     InputTextComponent,
-    MessageComponent,
-    PermissionMatrixComponent,
     PhotoUploadComponent,
     MultiSelectComponent,
-    OptionCardsComponent,
     SectionCardComponent,
     SelectButtonComponent,
     SelectComponent,
-    SlotComponent,
     SubsectionComponent,
-    ToggleSwitchComponent,
     TranslateModule,
   ],
   templateUrl: './agent-form-page.component.html',
@@ -293,18 +232,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   }
 
   protected readonly trashIcon = 'delete';
-  protected readonly keyIcon = 'key';
-
-
-  /** El tipo de descuelgue, uno para llamadas y chats, con las tarjetas y las palabras de Contact Center › Servicio. */
-  protected readonly pickupOptions = computed(() => {
-    this.currentLang();
-    return PICKUP_TYPES.map((key) => ({
-      value: key,
-      label: this.translate.instant(`config.aed.subpages.servicio.aviso.descuelgue_options.${key}.label`),
-      description: this.translate.instant(`config.aed.subpages.servicio.aviso.descuelgue_options.${key}.desc`),
-    }));
-  });
 
   /** Dónde suena: en el navegador o en su teléfono móvil. Sin WebRTC contratado, el navegador se ve pero no se elige. */
   protected readonly extensionTypeOptions = computed(() => {
@@ -315,38 +242,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       disabled: value === 'webrtc' && !this.conWebRtc,
     }));
   });
-
-  /** Qué ve en su iframe (SISMAC-4062): solo el dashboard de Agent, la URL de Contact Center o una suya. */
-  protected readonly iframeModeOptions = computed(() => {
-    this.currentLang();
-    return IFRAME_MODES.map((value) => ({
-      value,
-      label: this.translate.instant(`agents.form.advanced.integracion.iframe_${value}`),
-    }));
-  });
-
-  /** La ayuda del desplegable: qué verá con «Dashboard» y cuál es la URL con «General». Con «Personalizado» lo dice
-   *  su campo. */
-  protected readonly iframeModeHint = computed(() => {
-    this.currentLang();
-    const k = 'agents.form.advanced.integracion.';
-    switch (this.form().iframeMode) {
-      case 'dashboard':
-        return this.translate.instant(k + 'iframe_dashboard_hint');
-      case 'general': {
-        const url = this.agentDefaults.defaults().iframeUrl.trim();
-        return url ? this.translate.instant(k + 'iframe_general_hint', { url }) : this.translate.instant(k + 'iframe_general_hint_empty');
-      }
-      default:
-        return undefined;
-    }
-  });
-
-  protected onIframeModeChange(value: unknown): void {
-    if (typeof value === 'string' && (IFRAME_MODES as readonly string[]).includes(value)) {
-      this.updateField('iframeMode', value as IframeMode);
-    }
-  }
 
   /** El cliente tiene agentes en el navegador: si no, la extensión suena siempre en el teléfono (DD-211 §2). */
   protected readonly conWebRtc = CLIENTE_CON_WEBRTC;
@@ -377,10 +272,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   /** El grupo para llamadas salientes solo existe en un cliente con Call Blending (SISMAC-4062, DD-211 §9). */
   protected readonly conCallBlending = CLIENTE_CON_CALL_BLENDING;
 
-  /** Choices for the "Chats simultáneos" select inside Comportamiento. */
-  protected readonly maxChatsOptions: readonly number[] = [
-    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
-  ];
   protected readonly agentTypes = AGENT_TYPES;
   /* Widening intencional a `Record<string, string>` para que los templates
    * que reciben `let-t` desde el `<ng-template #item>` proyectado (tipo `any`
@@ -408,7 +299,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       a.number.localeCompare(b.number, undefined, { numeric: true }),
     );
   });
-  protected readonly availableLanguages = AVAILABLE_LANGUAGES;
 
   /** Roster of every group in the system, with its channels — fed to the
    * group-assignment table so it can render the correct chip cluster per row
@@ -423,16 +313,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     }))
   );
 
-  /* Idiomas y Etiquetas ACUMULAN, así que son un `sc-multiselect` como Agendas y Plantillas
-   * (DD-105). Antes eran un select que se vaciaba tras cada elección más una fila de
-   * pastillas debajo. Valores `computed` por lo mismo que las plantillas: una lista estable. */
-  protected readonly languageValue = computed(() => [...this.form().languages]);
-
-  protected onLanguagesChange(langs: unknown[]): void {
-    if (sameValues(langs as string[], this.languageValue())) return;
-    this.form.update((f) => ({ ...f, languages: [...(langs as string[])] }));
-  }
-
   /** Sus equipos (Repositorios › Equipos), con lo que reúne cada uno para el tooltip de su opción (DD-217). */
   protected readonly teamOptions = computed(() => this.resourceRows.opcionesDeEquipos());
   protected readonly teamValue = computed(() => [...this.form().teamIds]);
@@ -442,6 +322,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     this.form.update((f) => ({ ...f, teamIds: new Set(ids as number[]) }));
   }
 
+  /* Las Etiquetas ACUMULAN, como los Idiomas de Configuración: un `sc-multiselect` como Agendas y Plantillas (DD-105). */
   protected readonly labelOptions = computed(() =>
     this.labelsStore.labels().map((l) => ({ label: l.name, value: l.id })),
   );
@@ -708,9 +589,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     return this.faltas().map((f) => ({ etiqueta: this.translate.instant(f.etiqueta), seccion: f.seccion, ancla: f.ancla }));
   });
 
-  /** ¿Tiene teléfono móvil? «Gestión de dispositivos» (elegir navegador o teléfono en el puesto) lo necesita. */
-  protected readonly hasPhone = computed(() => !!this.form().phone.trim());
-
   /**
    * Los avisos del índice, en el orden de la ficha (DD-219): lo que falta, solo si lo guardado ya venía sin ello o se
    * pulsó con ello pendiente (lo que se toca se dice bajo su campo, donde se mira), y lo mal escrito (email, teléfono),
@@ -923,70 +801,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     });
   }
 
-  /**
-   * Matrix layout for the calls/transfers permissions, the same one as
-   * Contact Center › Agentes (DD-135). Rows are destination categories,
-   * columns are llamada/transferencia. Each (row, col) maps to one or two
-   * flat `AgentPermissions` keys (`matrixCell`).
-   */
-  protected readonly destinoKeys = DESTINO_KEYS;
-
-  /** Filas y columnas de la matriz, ya traducidas: el DS no traduce contenido. */
-  protected readonly matrixRows = computed<readonly ScMatrixRow[]>(() => {
-    this.currentLang();
-    return this.destinoKeys.map((row) => ({
-      id: row,
-      label: this.translate.instant('agents.form.permissions.row_' + row),
-    }));
-  });
-
-  protected readonly matrixColumns = computed<readonly ScMatrixColumn[]>(() => {
-    this.currentLang();
-    return [
-      {
-        id: 'llamada',
-        label: this.translate.instant('agents.form.permissions.col_llamada'),
-      },
-      {
-        id: 'transferencia',
-        label: this.translate.instant(
-          'agents.form.permissions.col_transferencia'
-        ),
-      },
-    ];
-  });
-
-  protected readonly matrixChecked = computed(() => {
-    const permissions = this.form().permissions;
-    return (rowId: string, columnId: string): boolean =>
-      matrixCell(permissions, rowId as DestinoKey, columnId as DestinoCol);
-  });
-
-  protected onMatrixToggle(e: ScMatrixToggle): void {
-    this.toggleMatrix(e.rowId as DestinoKey, e.columnId as DestinoCol);
-  }
-
-  protected onMatrixColumnToggle(e: ScMatrixColumnToggle): void {
-    this.toggleColumnAll(e.columnId as DestinoCol, e.checked);
-  }
-
-  protected toggleMatrix(row: DestinoKey, col: DestinoCol): void {
-    this.form.update((f) => {
-      const permissions = { ...f.permissions };
-      setMatrixCell(permissions, row, col, !matrixCell(f.permissions, row, col));
-      return { ...f, permissions };
-    });
-  }
-
-  protected toggleColumnAll(col: DestinoCol, next: boolean): void {
-    this.form.update((f) => {
-      const permissions = { ...f.permissions };
-      for (const row of this.destinoKeys) {
-        setMatrixCell(permissions, row, col, next);
-      }
-      return { ...f, permissions };
-    });
-  }
   /** Los estados que se pueden poner a mano, y el que tiene ahora aunque no sea de esos (Post-conversando, por ejemplo).
    *  Desconectado nunca se elige, y con él el campo se apaga: no hay sesión a la que cambiarle el estado. */
   protected readonly presenceOptions = computed<readonly PresenceStatus[]>(() => {
@@ -1226,11 +1040,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     }
   }
 
-  /** El tipo de descuelgue: una de las dos tarjetas. */
-  protected onPickupValueChange(value: unknown): void {
-    if ((PICKUP_TYPES as readonly unknown[]).includes(value)) this.updateField('pickupType', value as PickupType);
-  }
-
   protected onExtensionTypeChange(value: unknown): void {
     if ((EXTENSION_TYPES as readonly unknown[]).includes(value)) this.updateField('extensionType', value as ExtensionType);
   }
@@ -1253,21 +1062,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     });
     if (!ok) return;
     this.expiraAviso.set(this.translate.instant('agents.form.advanced.sesion.expire_toast', { name }));
-  }
-
-  protected onRandomOrderChange(checked: boolean): void {
-    this.updateField('randomOrder', checked);
-  }
-
-  /**
-   * Adapter para `<sc-select>` (`number[]` options). El componente emite el
-   * primitive directamente — no necesita parseo de string como el handler
-   * legacy de `<select>` native.
-   */
-  protected onMaxChatsValueChange(value: unknown): void {
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      this.updateField('maxChats', value);
-    }
   }
 
   /**
@@ -1296,20 +1090,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
 
   protected onLinksChange(links: readonly GroupAgentLink[]): void {
     this.form.update((f) => ({ ...f, links }));
-  }
-
-  protected togglePermission(key: keyof AgentPermissions): void {
-    this.form.update((f) => ({
-      ...f,
-      permissions: { ...f.permissions, [key]: !f.permissions[key] },
-    }));
-  }
-
-  protected onRecordingChange(checked: boolean): void {
-    this.form.update((f) => ({
-      ...f,
-      permissions: { ...f.permissions, recording: checked },
-    }));
   }
 
   protected onPhotoChange(photo: string | null): void {
