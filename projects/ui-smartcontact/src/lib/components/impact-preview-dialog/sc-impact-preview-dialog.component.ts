@@ -15,6 +15,7 @@ import { ScIconComponent } from '@smartcontact-hub/icons';
 import { ScCustomModalComponent } from '../custom-modal/sc-custom-modal.component';
 import { SC_IMPACT_PREVIEW_DIALOG_TRANSLATIONS } from './i18n/sc-impact-preview-dialog.translations';
 import { ScButtonComponent } from '../button/sc-button.component';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 export interface ImpactItem {
   readonly id: number;
@@ -93,9 +94,7 @@ export class ScImpactPreviewDialogComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_IMPACT_PREVIEW_DIALOG_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_IMPACT_PREVIEW_DIALOG_TRANSLATIONS);
     // Reset chip pruning whenever a new operation is requested.
     effect(() => {
       this.items();

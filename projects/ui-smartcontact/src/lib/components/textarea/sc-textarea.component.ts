@@ -19,6 +19,7 @@ import { createScFieldState, joinDescribedBy } from '../field/sc-field';
 import { ScFieldLabelComponent } from '../field/sc-field-label.component';
 import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
 import { SC_TEXTAREA_TRANSLATIONS } from './i18n/sc-textarea.translations';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 type PrimeTextareaSize = 'small' | 'large' | undefined;
 
@@ -161,9 +162,7 @@ export class ScTextareaComponent {
     );
 
     constructor() {
-        for (const [language, dict] of Object.entries(SC_TEXTAREA_TRANSLATIONS)) {
-            this.translate.setTranslation(language, dict, true);
-        }
+        registerScTranslations(this.translate, SC_TEXTAREA_TRANSLATIONS);
     }
 
     protected copiar(): void {

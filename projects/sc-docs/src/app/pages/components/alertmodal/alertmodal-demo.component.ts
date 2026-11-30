@@ -95,6 +95,7 @@ const PLAYGROUND_SNIPPET = `// Se abre por servicio, como en ui.smart-contact.co
 const ref = this.dynamicDialog.open(ScAlertModalComponent, {
   inputValues: {
     variant: 'error',
+    surface: 'plain', // lo decide el usuario: blanca, con el rojo solo en «Eliminar» (DD-242)
     title: '¿Eliminar el agente «Ana Martín»?',
     message: 'Esta acción no se puede deshacer.',
     actionLabel: 'Eliminar',

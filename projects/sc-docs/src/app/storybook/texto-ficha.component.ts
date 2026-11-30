@@ -55,6 +55,14 @@ export function partirEnFrase(texto: string): { readonly resumen: string; readon
       white-space: nowrap;
     }
 
+    /* En un móvil, un código largo (\`ScDynamicDialogService.open(…)\`) empujaba la página de lado: ahí se parte. */
+    @media (max-width: 40rem) {
+      code {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+    }
+
     .mas {
       margin-top: var(--sc-spacing-0-25);
 

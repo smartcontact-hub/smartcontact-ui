@@ -63,22 +63,20 @@ export const USAGE_SCREENS: readonly UsageScreen[] = [
     route: 'admin/usuarios',
     label: 'Usuarios · listado',
     states: [
-      { name: 'seleccion', action: selectFirstRow }, // → sc-bulk-action-bar / sc-bulk-edit-menu
+      { name: 'seleccion', action: selectFirstRow }, // la casilla marcada; sin barra de lote desde DD-227
       {
-        name: 'borrar', // → sc-delete-entity-dialog / sc-dialog
+        name: 'borrar', // → sc-alert-modal, la confirmación simple (DD-233)
         action: async (page) => {
-          await selectFirstRow(page);
-          /* La barra aparece DESPUÉS de que la selección llegue al store, así que se
-           * espera a que esté pintada antes de buscar su botón. Y se busca dentro de
-           * `.bulk-bar` y solo entre `button`: el selector anterior casaba también el
-           * `p-button` que lo envuelve, con el mismo texto. */
-          const barra = page.locator('sc-bulk-action-bar .bulk-bar');
-          await barra.waitFor({ state: 'visible', timeout: 4000 });
-          await barra
-            .locator('button')
-            .filter({ hasText: /elimin|borrar|delete/i })
+          /* Desde DD-227 no hay barra de lote: se elimina desde el menú de la fila, que abre el clic derecho. Esperaba
+           * `sc-bulk-action-bar .bulk-bar` y el estado llevaba saltándose en silencio, con su PNG fosilizado (visto el
+           * 2026-11-29). Con una sola fila marcada el clic derecho da el menú de la fila, no el de la selección. */
+          await page.locator('tbody tr').first().click({ button: 'right', timeout: 4000 });
+          await page
+            .getByRole('menuitem', { name: /elimin|borrar|delete/i })
             .first()
             .click({ timeout: 4000 });
+          // Hay más de un `alertdialog` en el DOM (los de los diálogos cerrados): se espera al que se ve.
+          await page.getByRole('alertdialog').filter({ visible: true }).first().waitFor({ timeout: 4000 });
         },
       },
     ],

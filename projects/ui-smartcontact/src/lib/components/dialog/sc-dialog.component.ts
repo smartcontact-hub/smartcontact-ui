@@ -7,6 +7,7 @@ import { ScIconComponent, SC_ICON_SIZE_LG } from '@smartcontact-hub/icons';
 import { ScDialogPosition } from '../../core/types/theme-component.types';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_DIALOG_TRANSLATIONS } from './i18n/sc-dialog.translations';
+import { registerScTranslations } from '../../core/utils/register-translations';
 
 let modalIdCounter = 0;
 
@@ -142,9 +143,7 @@ export class ScDialogComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_DIALOG_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_DIALOG_TRANSLATIONS);
     let wasOpen = false;
     effect(() => {
       const open = this.visible();

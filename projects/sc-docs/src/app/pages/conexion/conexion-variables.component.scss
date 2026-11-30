@@ -283,11 +283,6 @@ a {
     margin: 0;
     color: var(--sc-text-secondary);
   }
-
-  /* Un veredicto sin filas se queda en la leyenda, pero apagado: define, no cuenta. */
-  &.is-cero {
-    opacity: 0.6;
-  }
 }
 
 .cx-grupo__vn {

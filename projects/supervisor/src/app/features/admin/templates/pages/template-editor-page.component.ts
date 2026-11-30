@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -14,12 +14,13 @@ import {
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { BreadcrumbService, ResultadoAccionService } from '@core/services';
+import { ResultadoAccionService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { AgentsStore } from '@features/admin/agents/state/agents.store';
 import { AgentAssignmentTableComponent } from '@features/admin/repositories/components/agent-assignment-table/agent-assignment-table.component';
 import { ayudaDeObligatorio, dejoElCampo, ocasionDeAvisar } from '@shared/utils/alta-secciones';
 import { nombreDeCopia } from '@shared/utils/copy-name';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import { TEMPLATE_TYPES, type TemplateType } from '../data/templates-data';
@@ -81,18 +82,18 @@ export class TemplateEditorPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardar: () => this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? this.nombreGuardado() : null),
+    });
   }
 
   protected readonly mode = signal<'create' | 'edit'>('create');
 
   /** La miga de la edición dice el nombre guardado, como en Grupos y Agentes (DD-238): el que se teclea aún no es el
    *  suyo. Al crear, el de la ruta. */
-  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly nombreGuardado = signal<string | null>(null);
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? this.nombreGuardado() : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
   private templateId: number | null = null;
 
   protected readonly form = signal<TemplateDraft>({ title: '', type: 'chat', html: '', agentIds: [] });
@@ -280,18 +281,5 @@ export class TemplateEditorPageComponent implements DirtyAware, OnInit {
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();
-  }
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty()) event.preventDefault();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      this.save();
-    }
   }
 }

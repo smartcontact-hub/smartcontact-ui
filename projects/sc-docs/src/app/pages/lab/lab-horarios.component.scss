@@ -357,7 +357,8 @@
   padding: 0 var(--sc-spacing-0-5);
   border-radius: var(--sc-radius-full);
   background: var(--sc-bg-primary-subtle);
-  color: var(--sc-text-link);
+  /* No el azul de enlace: sobre su fondo, en oscuro, daba 4,16:1 (medido con axe el 2026-11-29). */
+  color: var(--sc-text-primary);
 }
 
 .hf__texto {

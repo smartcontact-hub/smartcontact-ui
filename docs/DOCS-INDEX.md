@@ -19,7 +19,7 @@
 | Cómo trabajar con agentes — convenciones, workflow, anti-patterns, **protocolo de cierre**, **trampas conocidas**, plugin MCP de Figma                                                                                                                                                                                                                                                                                                                  | [`AGENTS.md`](../AGENTS.md)                                                                                                    | Claude + contributors (PRIMERO al tocar el repo)               |
 | Qué es **sagrado / no tocar** vs dónde se puede pulir (alcance)                                                                                                                                                                                                                                                                                                                                                                                         | [`.impeccable.md`](../.impeccable.md)                                                                                          | Claude (antes de "mejorar / pulir / refactor")                 |
 | **Qué garantiza cada guardarraíl** de la cadena `verify`, y `preflight` a fondo (el hook de pre-push, la marca `.preflight-ok`, las tres redes de e2e y los otros workflows). Sale del README el 2026-09-20, donde pesaba 16,5 KB —el 51 % del fichero— con celdas de hasta 1.522 caracteres: el contenido no sobraba, sobraba el sitio. El README sigue siendo la fuente única de la COMPOSICIÓN de la cadena (lo exige el CHECK B de `docs:coherence`); aquí vive el PORQUÉ de cada eslabón, que es lo que impide borrar un guardián creyendo que no hacía nada | [`docs/guardarrailes.md`](./guardarrailes.md) | Claude + contributors (al tocar un gate o antes de pushear) |
-| **Decisiones arquitectónicas grandes** — por qué, con alternativas descartadas (formato DD-N); asignaciones por familia: DD-147; niveles por familia: DD-148; habilitación por grupo y presencia: DD-149; canales permitidos: DD-150; asignación desde la lista: DD-151; tiempos, horarios y música: DD-152; columnas y acciones fijas del listado: DD-153                                                                                                                                                                                                                                                                                                                                                           | [`docs/DECISIONS.md`](./DECISIONS.md)                                                                                          | Claude + diseño/devs                                           |
+| **Decisiones** — por qué, con alternativas descartadas (formato DD-N). Su cabecera lleva el índice por tema, y una decisión enmendada lo dice bajo su título                                                                                                                                                                                                                                                                                                                                                           | [`docs/DECISIONS.md`](./DECISIONS.md)                                                                                          | Claude + diseño/devs                                           |
 | **Brand divergences** — dónde SC se aparta del Figma a propósito (incl. las 3 de color) y, en §8, del comportamiento nativo de PrimeNG                                                                                                                                                                                                                                                                                                                                                                 | [`docs/customs-catalog.md`](./customs-catalog.md)                                                                              | Claude (antes de añadir override/token) + diseño               |
 | Reglas de **blindaje / migration-safe** (minimizar customización de PrimeNG)                                                                                                                                                                                                                                                                                                                                                                            | [`docs/migration-safety.md`](./migration-safety.md)                                                                            | Claude (antes de tocar HTML/lógica PrimeNG)                    |
 | **Licencias de PrimeTek** — qué usamos, cómo y qué no se redistribuye (el tema publicado no lleva Aura dentro; DD-207)                                                                                                                                                                                                                                                                                                                                  | [`docs/licencias-primeui.md`](./licencias-primeui.md)                                                                          | Claude (antes de publicar o empaquetar algo con PrimeNG) + quien firma la licencia|
@@ -67,7 +67,8 @@
 
 Los pares que más se confunden — cada uno tiene un trabajo distinto:
 
-- **`AGENTS.md` (cómo trabajar)** ≠ **`.impeccable.md` (qué no romper)** ≠ **`CLAUDE.md` (punteros)**.
+- **`AGENTS.md` (cómo trabajar)** ≠ **`.impeccable.md` (qué no romper)** ≠ **`CLAUDE.md` (la tarjeta, punteros y
+  advertencias de una línea)**.
   _Sobre el solape `AGENTS` ↔ `LEARNINGS` (2026-08-13)_: hay **8 pares** donde el mismo hecho
   aparece en los dos, y **se conservan a propósito** — se leen en momentos distintos: `AGENTS` se
   CONSULTA ("¿qué trampas tiene este repo?") y `LEARNINGS` se LEE al empezar ("¿cómo trabajo?").
@@ -85,7 +86,8 @@ Los pares que más se confunden — cada uno tiene un trabajo distinto:
 - **`docs/colaboracion.md` (arranque + colaboración de diseño, puerta de entrada práctica)** ≠ **`docs/guia-tokens.md`
   (manual a fondo)**. `colaboracion.md` pone a la diseñadora a operar y a ir alineada con el equipo (lean,
   práctico, flujo día a día); la guía es la enciclopedia. `colaboracion.md` **apunta** a la guía, no la copia.
-- **`NEXT-SESSION.md` (estado volátil, se sobreescribe)** ≠ todo lo demás (durable, se acumula).
+- **`docs/handoff/<frente>.md` (estado volátil, se sobreescribe)** ≠ todo lo demás (durable, se acumula).
+  `NEXT-SESSION.md` es su índice y solo cambia cuando nace o muere un frente.
 
 ---
 
@@ -95,19 +97,9 @@ Los pares que más se confunden — cada uno tiene un trabajo distinto:
    por si acaso" es lo que causa drift.
 2. **Si dudas dónde va una info nueva**, consulta esta tabla. Si no encaja en ningún source, decídelo
    explícitamente: ¿ampliar un doc existente o crear uno nuevo? (Crear uno nuevo = añadir su fila aquí.)
-3. **`CLAUDE.md` = punteros, no contenido.** Más de un párrafo → va a un source de la tabla.
+3. **`CLAUDE.md` = la tarjeta, punteros y advertencias de una línea.** Más de un párrafo → va a un source de la tabla.
 4. **Memoria del agente** (`~/.claude/...`) = solo preferencias/atajos/trampas personales. **Nunca**
-   repite lo que vive en el repo; si una lección es del proyecto, va a `AGENTS.md` (trampas).
+   repite lo que vive en el repo; si una lección es del proyecto, la enruta `/reflect` (gancho → gate → tarjeta →
+   regla de `LEARNINGS.md`) y, si es una trampa técnica, va a *Known Traps* de `AGENTS.md`.
 5. **Mover una source de un doc a otro** = actualizar este índice en el mismo commit.
 
----
-
-Última actualización: 2026-09-02 — la guía pasa al punto de decisión (DD-47): fila nueva de hooks; `LEARNINGS` recortado a ≤200 líneas y gateado (check K); `CLAUDE.md` lleva la tarjeta; `/reflect` enruta. Anterior: 2026-08-04 — nueva fila `docs/AUDIT-SEMANAL.md` (backlog vivo autogenerado por la rutina de auditoría de juicio semanal; su skill vive en `.claude/skills/auditoria-semanal/SKILL.md`, fuera del alcance de docs:guard).
-2026-07-23 — `sc-card` gana input `icon` (icono de cabecera opcional) + piloto de **Code Connect** (`card` → `sc-card`); nueva fila `docs/code-connect.md`. **Limpieza s23**: borrado `playbook-migracion-platform.md` (muerto por DD-17) + su fila; 3 `README.md` duplicados de las skills de agente (carpeta ya borrada); TRAMPAS de `NEXT-SESSION` movidas a `AGENTS.md`; `pull_request_template` apunta a `docs/DECISIONS.md`.
-2026-06-30 — sesión 7: **dirty-state compartido** (primitivo `createFormDirtyState`, Guardar por cambio neto en los 5 forms) mergeado + **auditoría de deuda por bloques** del monorepo → nuevo `docs/AUDIT-DEUDA-2026-06.md` (Tema C ya cerrado ahí). Añadida su fila arriba.
-2026-06-30 — sesión 6: **DD-27** (constructor de condiciones v2 + recorte MVP sin grabación/borradores) registrado en `DECISIONS.md`; `ROADMAP.md` §reglas marcada EJECUTADA; ningún _source_ nuevo cambió de sitio (mapa intacto). ~~Pendiente de orden: `DECISIONS.md` newest-first~~ → **RESUELTO 2026-08-13**: reordenado (37→1, apéndices pegados a su padre) y **gateado** por `docs:coherence`, que ahora falla si un DD queda por debajo de uno más antiguo.
-2026-06-23 — `ppt-proyecto.md` consolidado y renombrado a `colaboracion.md` (lean + práctico + flujo día a día + colaboración git + nota de caducidad del token); borrado el viejo.
-2026-06-16 — W2: READMEs de paquete (`components`) y de las apps (`sc-docs`, `supervisor`) + badges + metadata npm (description/keywords/license/author) + `org-profile.md` (borrador del perfil de la org). Los README de `projects/**` no los escanea docs:guard (solo `docs/` + raíz).
-2026-06-16 — añadido `ppt-proyecto.md` (presentación de onboarding para diseño, W0).
-2026-06-14 — creado el índice (Lote L2 del maratón "sistema operativo"). Mapeados los docs del repo;
-fronteras `DECISIONS.md` ↔ `customs-catalog` ↔ `migration-safety` explícitas.

@@ -154,13 +154,14 @@ const CONOCIDOS_CLARO: string[] = [
   // 3 · p-button-danger           → FUERA desde el 2026-07-19 (§1.8). Cumple.
   // 4 · p-button-secondary outlined → FUERA desde el 2026-07-19 (§1.8). Cumple.
   // 2 · `--sc-text-secondary` sobre el lienzo (4.25:1) y sobre slate-100 (3.92) → el secundario y
-  //     `subtle` suben a slate-700 el 2026-10-17 (DD-106) y ya no caen aquí. Pero las dos líneas de
-  //     abajo SIGUEN perdonando slate-600 sobre esos fondos, porque al quitarlas (medido ese día) salen
-  //     otros dos que tapaban: dos etiquetas de botón de 12 px en `admin/agendas/editar/1` y un texto de
-  //     14 px sobre slate-100 en `conversaciones/reglas/nueva?seccion=alcance`. No son del secundario;
-  //     anotado en `docs/figma-pendiente.md` (paso 6) para decidir su color.
+  //     `subtle` suben a slate-700 el 2026-10-17 (DD-106) y ya no caen aquí. Pero la línea de abajo
+  //     SIGUE perdonando slate-600 sobre el lienzo, porque al quitarla (medido ese día) salen dos
+  //     etiquetas de botón de 12 px en `admin/agendas/editar/1`. No son del secundario; anotado en
+  //     `docs/figma-pendiente.md` (paso 6) para decidir su color.
+  //     La de slate-100 se fue el 2026-11-29 (DD-265): era el «Cancelar» del constructor de reglas
+  //     (`conversaciones/reglas/nueva?seccion=alcance`), el botón `secondary` sólido, que sube a
+  //     slate-700 (6.40:1). Medido: sin la línea, rojo a 3.92:1 con slate-600 y verde con slate-700.
   'bg=rgb(247,248,250) fg=rgb(111,119,132)',
-  'bg=rgb(236,239,243) fg=rgb(111,119,132)',
   // 5 · `p-button-danger` + `text` → RESUELTO el 2026-09-27 (DD-128, customs-catalog §1.8): el
   // «Eliminar» de la cabecera de las tres fichas subió de red-500 (3.76:1) a red-600 (4.83:1),
   // mismo escalón que ya llevaba el `danger` SÓLIDO desde el 2026-09-15.

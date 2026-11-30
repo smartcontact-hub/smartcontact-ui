@@ -20,6 +20,7 @@
         [alt]="alt() || undefined"
         [removable]="removable()"
         [disabled]="disabled()"
+        [pt]="chipPt()"
         (onRemove)="removed.emit($event)"
         (onImageError)="imageError.emit($event)">
         <ng-content></ng-content>

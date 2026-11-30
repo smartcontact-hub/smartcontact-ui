@@ -14,7 +14,12 @@
   --sc-custom-modal-title-lines: var(--sc-alert-modal-title-lines);
 }
 
-/* La variante `default` deja la carcasa como está; las otras tres, teñidas (`tinted`), le pasan su tono. */
+/*
+ * La variante `default` deja la carcasa como está; las otras tres, teñidas (`tinted`), le pasan su tono al fondo, al
+ * borde y al icono. El título no: va en el color del modal en las dos superficies, como el mensaje (DD-265). El tono
+ * ya lo dicen el icono, el fondo y el botón de la acción; un título rojo se leía a 4.45:1 y gritaba en la pregunta en
+ * vez de en el botón que borra.
+ */
 .sc-alert-modal__surface--tinted:is(
     .sc-alert-modal__surface--info,
     .sc-alert-modal__surface--warning,
@@ -22,7 +27,6 @@
   ) {
   --sc-custom-modal-background: var(--sc-alert-modal-background);
   --sc-custom-modal-border-color: var(--sc-alert-modal-border-color);
-  --sc-custom-modal-title-color: var(--sc-alert-modal-title-color);
   --sc-custom-modal-icon-color: var(--sc-alert-modal-icon-color);
 }
 
@@ -62,21 +66,18 @@
 .sc-alert-modal__surface--info {
   --sc-alert-modal-background: var(--sc-alert-modal-info-background);
   --sc-alert-modal-border-color: var(--sc-alert-modal-info-border-color);
-  --sc-alert-modal-title-color: var(--sc-alert-modal-info-color);
   --sc-alert-modal-icon-color: var(--sc-alert-modal-info-color);
 }
 
 .sc-alert-modal__surface--warning {
   --sc-alert-modal-background: var(--sc-alert-modal-warning-background);
   --sc-alert-modal-border-color: var(--sc-alert-modal-warning-border-color);
-  --sc-alert-modal-title-color: var(--sc-alert-modal-warning-color);
   --sc-alert-modal-icon-color: var(--sc-alert-modal-warning-color);
 }
 
 .sc-alert-modal__surface--error {
   --sc-alert-modal-background: var(--sc-alert-modal-error-background);
   --sc-alert-modal-border-color: var(--sc-alert-modal-error-border-color);
-  --sc-alert-modal-title-color: var(--sc-alert-modal-error-color);
   --sc-alert-modal-icon-color: var(--sc-alert-modal-error-color);
 }
 

@@ -6,6 +6,7 @@
  * suministra el consumidor (normalmente vía `useBulkEntityI18n`).
  */
 import type { TranslateService, TranslationObject } from '@ngx-translate/core';
+import { registerScTranslations } from '../../../core/utils/register-translations';
 
 export const SC_BULK_ACTION_BAR_TRANSLATIONS: Record<string, TranslationObject> = {
   en: {
@@ -42,7 +43,5 @@ export const SC_BULK_ACTION_BAR_TRANSLATIONS: Record<string, TranslationObject> 
  * los sufijos por defecto resuelven aunque el helper se use sin el componente.
  */
 export function registerScBulkActionBarTranslations(translate: TranslateService): void {
-  for (const [language, dict] of Object.entries(SC_BULK_ACTION_BAR_TRANSLATIONS)) {
-    translate.setTranslation(language, dict, true);
-  }
+  registerScTranslations(translate, SC_BULK_ACTION_BAR_TRANSLATIONS);
 }

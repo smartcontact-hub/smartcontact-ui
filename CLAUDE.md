@@ -6,19 +6,19 @@ del trabajo con agentes están en [AGENTS.md](AGENTS.md): léelas antes de tocar
 - **Al empezar**: [NEXT-SESSION.md](NEXT-SESSION.md) (índice de frentes) → el hand-off de TU
   frente → el **índice** de [LEARNINGS.md](LEARNINGS.md) (una tabla; baja al cuerpo de una regla
   cuando la tarjeta de abajo la cite). LEARNINGS mide ≤200 líneas y lo vigila un gate.
-- **La guía que se impone sola** vive en `.claude/settings.json` → `scripts/hooks/`. El hook de
-  Bash deniega, con la regla como motivo, los cinco comandos de LEARNINGS #7 #11 #12 (push sin
-  preflight sobre ESTE árbol, `echo $?` colgado, volcar credenciales, `git diff main...rama`,
-  `for f in $VAR`), abrir un PR con una captura de sc-docs sin regenerar, y un PR o commit con atribución de la herramienta o rotulado para Rafa (el
-  repo es público; AGENTS.md §Pull requests y commits). El de Stop exige leer el CI tras un push (`npm run ci:verdict`), que cada
-  corrección lleve ruta si reflexionaste, que una pantalla del Supervisor tocada pase antes por
-  `npm run revision`, y que el mensaje de cierre lleve el parte en llano (qué
-  cambia · en qué te ayuda · rastro · seguro cerrar, que MIDE el árbol y te desmiente; AGENTS.md
-  §Session-Close, paso 6). El de compactación avisa
-  si la guía cambió en `origin/main`. El de cada mensaje de Rafa apunta lo que suena a corrección y te pide nombrar la
-  regla que ya lo cubría; un cierre («cerramos») invoca `/reflect`; un enlace de primeng.dev manda a leer la doc
-  entera con `tools/primeng-doc.mjs` y meter el nativo tal cual (AGENTS.md, «Componentes de primeng.dev»); y si
-  `origin/main` cambió ficheros que tu rama toca, lo dice antes de que le enseñes nada (#21). Salida explícita: `# sc:ok`.
+- **La guía que se impone sola** vive en `.claude/settings.json` → `scripts/hooks/`. Los ganchos deniegan, con la
+  regla como motivo, los cinco comandos de LEARNINGS #7 #11 #12 (push sin preflight sobre ESTE árbol, `echo $?`
+  colgado, volcar credenciales, `git diff main...rama`, `for f in $VAR`), un PR con una captura de sc-docs sin
+  regenerar y un PR o commit con atribución de la herramienta o rotulado para Rafa (el repo es público). Y no dejan
+  cerrar sin leer el CI tras un push (`npm run ci:verdict`), sin `npm run revision` en la pantalla del Supervisor que
+  tocaste ni sin el parte de cierre (AGENTS.md §Session-Close, paso 6). Qué hace cada uno: AGENTS.md §Verification
+  tooling y la cabecera de cada fichero de `scripts/hooks/`. Salida explícita: `# sc:ok`.
+- **En un hilo de la nube los ganchos NO corren**: el hilo clona el repo después de arrancar, y se cargan al arrancar
+  (medido el 2026-11-18 y el 2026-11-29). Lo que vigilan lo haces tú. Al empezar, desde la raíz,
+  `bash scripts/hooks/cloud-node.sh && node scripts/hooks/cloud-identity.mjs` (completa la historia y las etiquetas,
+  instala las dependencias y firma los commits con la cuenta del mantenedor, DD-134); antes del push, `npm run preflight:scope -- --run`; después,
+  `npm run ci:verdict`; y al crear el PR, quita el pie de atribución que añade el servidor
+  ([`docs/coordinacion.md`](docs/coordinacion.md) §El encargo).
 
 <!-- tarjeta:inicio -->
 ## Antes de AFIRMAR, COMMITEAR o PUSHEAR, relee esto (regla de LEARNINGS entre paréntesis)

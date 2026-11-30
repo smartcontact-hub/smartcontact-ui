@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, HostListener, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -12,6 +12,7 @@ import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { ResultadoAccionService, SectionLinksService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { EMAIL_RE } from '@core/utils/validators';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 import {
   ScCustomModalComponent as DialogComponent,
@@ -24,7 +25,6 @@ import {
   ScSelectComponent as SelectComponent,
   ScToggleSwitchComponent as ToggleSwitchComponent,
 } from '@smartcontact-hub/components';
-import { AVAILABLE_GROUPS_REF } from '@shared/data/groups-ref';
 import { AltaPieComponent, SummaryKpiComponent, type FaltaDelResumen } from '@shared/components';
 import {
   avisosDelIndice,
@@ -123,6 +123,11 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardando: () => this.saving(),
+      guardar: () => this.save(),
+    });
   }
 
   protected readonly userTypes = USER_TYPES;
@@ -139,7 +144,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
   }));
   protected readonly permissionDefs = PERMISSION_DEFS;
   protected readonly availableServices = AVAILABLE_SERVICES;
-  protected readonly availableGroupsById = new Map(AVAILABLE_GROUPS_REF.map((g) => [g.id, g.name]));
 
   protected readonly editingId = signal<number | null>(null);
   /**
@@ -445,12 +449,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
     cancel: () => this.cancelDelete(),
   });
 
-  protected readonly assignedGroupNames = computed(() =>
-    Array.from(this.form().groups)
-      .map((id) => this.availableGroupsById.get(id))
-      .filter((name): name is string => !!name),
-  );
-
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
@@ -512,20 +510,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
       });
       // El duplicado nace "sucio" por construcción (datos sin guardar): el
       // snapshot ya difiere del pristine vacío → el guard de salida avisa solo.
-    }
-  }
-
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty() && !this.saving()) event.preventDefault();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      this.save();
     }
   }
 
@@ -600,15 +584,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
       ...f,
       permissions: { ...f.permissions, [key]: !f.permissions[key] },
     }));
-  }
-
-  protected toggleGroup(id: number): void {
-    this.form.update((f) => {
-      const next = new Set(f.groups);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return { ...f, groups: next };
-    });
   }
 
   protected toggleService(name: string): void {
