@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+/* Una línea de contexto al principio de un canal («Web Chat · WhatsApp», lo que pasa con Email): no es una parte,
+ * así que va antes del primer slot, separada de él como dos grupos (DD-157). */
+.channel-note {
+  margin: 0 0 var(--sc-spacing-1);
+  color: var(--sc-text-secondary);
+}
+
+/* Los mensajes de la cola de Teléfono, desplegados: cuatro grupos (de dónde sale cada mensaje, los periódicos,
+ * la voz y lo que se dice), separados como grupos y no como campos (AGENTS, agrupación 7 · 14 · 28). */
+.queue-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-2);
+}
+
+.queue-messages__notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+}
+
+/* Un mensaje periódico por fila, y debajo «Añadir mensaje». */
+.periodic-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sc-spacing-0-5);
+}
+
+/* Un control con lo que lo acompaña en la misma línea: «Suena en [3] agentes a la vez», la capacidad
+ * (Fijo / Por agente conectado + la cifra) o la música con su archivo. */
+.inline-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-0-75);
+  min-width: 0;
+}
+
+/* Tamaño de cola: las tarjetas del tipo a todo el ancho, una por columna (su hueco es el de las columnas), y debajo, a
+ * 14, la cifra en la primera columna: son hermanas, no etiqueta y control (AGENTS «UX de pantalla», 7 · 14 · 28). */
+.queue-size__cards {
+  --sc-option-cards-gap: var(--sc-spacing-1-75);
+}
+
+.inline-control__suffix,
+.inline-control__value {
+  color: var(--sc-text-secondary);
+}
+
+/* Los saltos a cada canal de Distribución y colas (DD-130). Es contenido de la caja: la misma sangría que las
+ * sub-secciones (`_forms.scss`), para arrancar en la vertical del título. Los enlaces, con el color de enlace de la
+ * app, y el foco, el anillo del sistema. */
+.channel-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
+  margin-inline: var(--sc-spacing-0-875);
+  /* 28 hasta las reglas comunes: son otro grupo, y la caja no pone hueco entre sus hijos (medido: se tocaban). */
+  margin-block-end: var(--sc-spacing-2);
+}
+
+.channel-jumps__label {
+  color: var(--sc-text-secondary);
+}
+
+.channel-jumps__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  color: var(--sc-text-link);
+  text-decoration: underline;
+  text-underline-offset: var(--sc-spacing-0-125);
+
+  &:focus-visible {
+    outline: var(--sc-focus-ring-width) solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Un audio: el uploader «Advanced» de primeng.dev a todo el ancho de su fila, y su ayuda debajo (DD-198). */
+.upload-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+}
+
+/* La cola, en grupos separados como grupos (7 · 14 · 28): los tiempos, la capacidad (tipo y cifra) y, en Teléfono, la
+ * música en su fila. */
+.queue-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-2);
+}
