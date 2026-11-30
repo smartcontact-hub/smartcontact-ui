@@ -1,5 +1,4 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideRouter, withHashLocation, withNavigationErrorHandler } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -27,7 +26,6 @@ export const appConfig: ApplicationConfig = {
     // El handler de error de navegación recupera el fallo de carga de un chunk diferido tras
     // un deploy con la pestaña abierta (recarga una vez en el destino). Ver chunk-reload-handler.ts.
     provideRouter(routes, withHashLocation(), withNavigationErrorHandler(reloadOnChunkLoadError)),
-    provideAnimationsAsync(),
     provideHttpClient(withFetch()),
     // i18n (mismo patrón que el Supervisor): ngx-translate v17 con loader HTTP que trae
     // `/assets/i18n/<lang>.json`. Español es la referencia; inglés cubre el chrome y las
