@@ -32,10 +32,16 @@ test('menú del avatar: el foco entra al abrirlo, las flechas recorren y Escape 
   // La primera flecha marca «Atajos de teclado»; Intro abre la hoja: los atajos se alcanzan con el teclado.
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Atajos de teclado' })).toBeVisible();
+  const hoja = page.getByRole('dialog', { name: 'Atajos de teclado' });
+  await expect(hoja).toBeVisible();
   await page.keyboard.press('Escape');
+  // Al cerrarse, la hoja devuelve el foco a quien la abrió, el avatar, y lo hace cuando PrimeNG termina de cerrarla, no
+  // al pulsar Escape. Reabrir el menú antes es una carrera: el menú mete el foco en su lista y la devolución llega
+  // detrás y se lo quita, así que Escape cae fuera del menú y no lo cierra. Medido en una sesión cloud: 9 de 40 rojos
+  // sin esta espera (el CI lo vio una vez, en la ejecución 40870305049), 0 de 40 con ella.
+  await expect(hoja).toBeHidden();
+  await expect(avatar).toBeFocused();
 
-  await avatar.focus();
   await page.keyboard.press('Enter');
   await expect(menu).toBeVisible();
   await page.keyboard.press('Escape');
