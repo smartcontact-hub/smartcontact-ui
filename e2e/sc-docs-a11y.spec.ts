@@ -171,8 +171,14 @@ test('accesibilidad: ninguna story de sc-docs suma un fallo de axe que no estuvi
  */
 test('accesibilidad: axe ve el contraste de lo que hay dentro de un lienzo', async ({ page }) => {
   await page.goto('/#/components/button');
-  const lienzo = page.locator('section.sb-host__story[id^="historia-"] .sb-canvas__stage').first();
+  const historia = page.locator('section.sb-host__story[id^="historia-"]').filter({ has: page.locator('.sb-canvas__stage') }).first();
+  const lienzo = historia.locator('.sb-canvas__stage');
   await lienzo.waitFor({ timeout: 30_000 });
+  // La ficha también pasa axe por el lienzo al verlo, con el SUYO: lo pide en su propio trozo unos 300 ms después de
+  // pintarse, y al cargar se pone en `window.axe` encima del que inyecta esta prueba. Si la llamada de abajo llegaba
+  // después, usaba el de la ficha a media pasada: «Axe is already running» (main, run 46369982082). Con su veredicto
+  // ya puesto, su axe ya cargó y no vuelve a cargar; el que se inyecta después es el que queda.
+  await expect(historia.getByTestId('sb-a11y')).not.toHaveText(/Revisando/, { timeout: 30_000 });
   await lienzo.evaluate((el) => {
     const p = document.createElement('p');
     p.textContent = 'Canario de contraste';
