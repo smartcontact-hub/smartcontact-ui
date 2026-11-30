@@ -185,6 +185,30 @@
 
 ---
 
+## DD-269 · 2026-11-29 — La miga de la ficha de usuario acaba en su nombre guardado, como las demás
+
+**Contexto** · Desde SISMAC-4058 y DD-238, al editar, la miga de las fichas acaba en el nombre guardado: Grupos, Agentes,
+Tipificaciones, Agendas, Plantillas, Horarios, Festivos, Equipos y las cuentas y triggers de Email. Usuarios siguió con
+«Editar usuario», anotado como pendiente de producto en DD-238 y otra vez en DD-260. Era la única ficha de entidad que no
+decía cuál se edita.
+
+**Decisión** · Al editar un usuario, la miga acaba en su nombre guardado («Administración › Usuarios › Laura
+Martínez»): no cambia al teclear y sí al guardar. Al crear o duplicar no cambia. Es una línea, `nombreEnMiga`, la misma
+que en Agentes y Grupos.
+
+**Razón** · La miga dice dónde estás. Con dos fichas de usuario abiertas en pestañas, «Editar usuario» no distingue una
+de otra, y las demás fichas ya lo resuelven así.
+
+**Descartadas** ·
+- *Seguir con «Editar usuario»*: dejaba a Usuarios fuera de la regla que siguen todas las fichas de entidad, sin un motivo
+  escrito en ninguna DD.
+
+**Consecuencias** · `andamiaje-editores.spec.ts`: el caso de Usuarios pide el nombre guardado, antes y después de
+guardar; en rojo con el código de antes. Fuera del código: Figma (página Usuarios) y el COA de Usuarios, donde aún digan
+«Editar usuario».
+
+---
+
 ## DD-268 · 2026-11-29 — `⌘S` / `Ctrl+S` guarda en los doce editores del Supervisor
 
 **Contexto** · DD-260 juntó el andamiaje de los doce editores en una pieza sin cambiar lo que hacía cada uno: en nueve,
@@ -396,6 +420,8 @@ nueva, sí). `ci:verdict` lee la última pasada de la rama, que es la nueva.
 
 ## DD-260 · 2026-11-29 — El andamiaje de los editores del Supervisor, en una pieza
 
+> **La miga de Usuarios «pendiente de producto», resuelta por DD-269** (2026-11-29): acaba en el nombre guardado.
+>
 > **El atajo «pendiente de producto», resuelto por DD-268** (2026-11-29): `⌘S` / `Ctrl+S` guarda también en Triggers,
 > Cuentas de email y Equipos.
 
@@ -1412,6 +1438,8 @@ prototipo desde DD-230; lo único que seguía diciendo lo contrario era un texto
 ---
 
 ## DD-238 · 2026-10-28 — El buscador de Tipificaciones mira también los grupos; la miga de las fichas acaba en el nombre guardado
+
+> **La miga de Usuarios, pendiente aquí, la resuelve DD-269** (2026-11-29): acaba en el nombre guardado, como las demás.
 
 **Contexto** · Al alinear COA, Figma y prototipo de Tipificaciones, diseño y producto vieron cuatro desajustes: el COA dice que el
 buscador mira «cualquier campo» y el prototipo solo miraba nombre y descripción; en la edición la miga decía «Editar tipificación»

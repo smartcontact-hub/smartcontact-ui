@@ -127,6 +127,7 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
       sucio: () => this.formDirty(),
       guardando: () => this.saving(),
       guardar: () => this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? (this.initial()?.name ?? null) : null),
     });
   }
 
