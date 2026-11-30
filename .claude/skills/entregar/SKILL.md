@@ -1,0 +1,55 @@
+---
+name: entregar
+description: Prepara la entrega de una pantalla a desarrollo sacada del prototipo, sin maqueta de Figma — capturas de aceptación por estado, piezas en PrimeNG con sus propiedades, textos exactos, medidas en variables del tema y reglas comprobadas, en una página y una hoja para su agente. Úsala cuando pidan entregar, pasar a desarrollo, preparar el handoff o la documentación para desarrollo de una pantalla.
+---
+
+# /entregar
+
+Tu trabajo es que desarrollo reciba de una pantalla todo lo que antes le daba la maqueta de Figma, pero leído del
+prototipo funcionando, así que no puede ir por detrás del código. Desarrollo monta con **su librería: PrimeNG con el tema
+`smartcontact-tema`** (DD-93, medido en ui.smart-contact.com), no con `@smartcontact-hub/components`.
+
+## Lo que ya existe (no lo reconstruyas)
+
+- **El generador** · `scripts/entrega.mjs` (`npm run entrega -- <pantalla>`): abre cada estado con el reloj fijo, hace la
+  captura de aceptación a 1440×900 y lee de la pantalla viva, con las herramientas de depuración de Angular, cada
+  PrimeNG con sus propiedades, los textos (también tooltips y nombres para el lector), los iconos y las reglas CSS de las
+  zonas propias con sus `var()` resueltas hasta una variable del tema. Falla si un paso ya no llega, si una regla no se
+  cumple o si una pieza del DS no tiene equivalencia.
+- **La página y la hoja** · `scripts/entrega-pagina.mjs`: `index.html` (para personas, con inspector sobre la captura) y
+  `ENTREGA.md` (para el agente de desarrollo). Repintar sin capturar: `node scripts/entrega-pagina.mjs .cache/entrega/<pantalla>`.
+- **Las equivalencias** · `entregas/equivalencias.mjs`: solo lo que el contrato generado no dice (los modales que
+  desarrollo tiene con el mismo nombre, las piezas sin PrimeNG dentro).
+- **Un manifiesto de ejemplo** · `entregas/horarios-editor.mjs`.
+
+## Pasos
+
+1. **Sirve el prototipo en desarrollo** (`npx ng serve supervisor --port 4405`, desde el árbol de la rama que se entrega).
+   Hace falta `ng serve`: un build de producción no trae las herramientas de depuración de Angular. Si sirve otro
+   worktree, `SC_PROTOTIPO_REPO=<ese árbol>` para que la entrega firme su versión.
+2. **Escribe el manifiesto** `entregas/<pantalla>.mjs`, copiando la forma del de Horarios:
+   - `estados`: cada uno con su ruta y sus `pasos`, cada paso dos veces, `di` (lo que lee desarrollo) y `haz` (lo que
+     ejecuta la máquina). Cubre lo que se ve distinto: sin tocar, con cambios, cada modal, vacío, el error que bloquea.
+   - `zonas`: lo que no hace ninguna pieza de PrimeNG (cajas propias, barras, marcas), por su selector.
+   - `reglas`: lo que no puede cambiar, cada una con su `comprobar` (Playwright `expect`). Pruébala en rojo una vez:
+     cambia el texto esperado y mira que la entrega no sale.
+   - `datosDelEjemplo`: nombres de la semilla y patrones que en los textos son datos (salen entre ‹ ›).
+   - `ahora`, `fueraDeAlcance`, `queEs`.
+3. **Genera**: `SC_CHROMIUM=… npm run entrega -- <pantalla>` (en la nube, `SC_CHROMIUM=/opt/pw-browsers/chromium`).
+4. **Lee la cifra «valores sin variable»** antes de nada. Cada uno es un color o una medida escrita a mano que
+   desarrollo copiaría fuera del tema. Lo normal es llevarlo a una variable antes de entregar; si se queda, que sea a
+   sabiendas.
+5. **Congela el prototipo** con el trabajo ya en `main` (`npm run proto`, docs/PROTOTIPOS.md), pon su URL en `prototipo`
+   con `congelada: true` y vuelve a generar: la entrega apunta a un build que no cambia.
+6. **Entrega**: el zip `.cache/entrega/entrega-<pantalla>.zip` va adjunto al ticket, como ya va el tema, y el enlace del
+   prototipo congelado en la tabla del COA. No hay más canal con desarrollo que esa tabla: nada de mensajes ni de
+   acuerdos aparte.
+
+## Reglas
+
+- **Lo lee quien no ve este repo**: en `di`, `texto`, `como` y `queEs`, solo nombres de PrimeNG, del Kit o del tema
+  (`--sc-*` de las seis capas, `.sc-text-*`). Nunca un componente, fichero, variable o DD que solo existe aquí.
+- **Datos de ejemplo realistas y neutros**: nada de «prueba», «test», agentes ni IA en lo que sale en las capturas.
+- **La entrega no se escribe a mano**: si falta algo en la hoja, se arregla el generador o el manifiesto, no el `.md`.
+- **No es la validación**: la validación de lo que monte desarrollo sigue en su propio flujo; estas capturas y reglas son
+  la vara con la que se mide.
