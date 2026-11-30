@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { SC_DEMO_COMPONENT_PAGES } from '../projects/sc-docs/src/app/pages/components/component-pages';
+import { irARuta } from './shared/navegar';
 
 /**
  * SC-DOCS EN UN MÓVIL: NADA EMPUJA LA PÁGINA DE LADO Y NINGUNA IMAGEN SALE ROTA.
@@ -26,8 +27,8 @@ test('a 390 px ninguna página de sc-docs se desplaza de lado ni pinta una image
   const rotas: string[] = [];
 
   for (const ruta of rutas) {
-    await page.goto(`/#${ruta}`);
-    await page.locator('main h1').first().waitFor({ timeout: 30_000 });
+    // Con la página NUEVA pintada: solo con el hash, la anterior seguía en pantalla y se medía con este nombre.
+    await irARuta(page, ruta);
     // Acotada y sin `throw`: es de conveniencia (AGENTS, «networkidle sin acotar puede tumbar el CI»).
     await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
     await page.evaluate(() => document.fonts.ready);
