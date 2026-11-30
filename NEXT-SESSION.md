@@ -57,11 +57,7 @@ antes de construir encima.
 
 | Frente                                                                | Hand-off                                                         |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Agent** — réplica medida del Comunicador (SISMAC-3780)              | [`docs/handoff/agent.md`](docs/handoff/agent.md)                 |
-| **CusCare** — réplica de la herramienta de tickets                    | [`docs/handoff/cuscare.md`](docs/handoff/cuscare.md)             |
-| **CusCare con el DS** — la misma herramienta, hecha con `sc-*` (app `cuscare-ds`) | [`docs/handoff/cuscare-ds.md`](docs/handoff/cuscare-ds.md)       |
 | **Design System + herramienta** — tokens, componentes, Figma, tooling | [`docs/handoff/design-system.md`](docs/handoff/design-system.md) |
-| **Agent Mini** — dialpad standalone (réplica del mini aed)            | [`docs/handoff/agent-mini.md`](docs/handoff/agent-mini.md)       |
 | **Supervisor Dashboard** — adaptación del Monitor del Supervisor      | [`docs/handoff/supervisor-dashboard.md`](docs/handoff/supervisor-dashboard.md) |
 | **Sidebar del Supervisor** — plegado a 80px y apertura de categorías (SISMAC-4340) | [`docs/handoff/supervisor-sidebar.md`](docs/handoff/supervisor-sidebar.md) |
 | **Fichas de administración y Configuración del AED** — las fichas de agente, grupo y usuario, sus listados y asignaciones, Contact Center, Tipificaciones, Recursos, y Repositorios con sus horarios (las decisiones de cada tramo, en su hand-off y en el índice temático de `docs/DECISIONS.md`) | [`docs/handoff/supervisor-fichas.md`](docs/handoff/supervisor-fichas.md) |
@@ -78,6 +74,20 @@ usuario si cambia tokens o componentes del DS) y se lee `npm run ci:verdict` des
 pushear. **Un borrador de una rama experimental no entra en esa regla**: es una versión para comparar, no
 trabajo a medio entregar, y no se funde sin un sí para esa rama. Los que hay abiertos y qué hacer con cada
 uno lo dice la última pasada de [`docs/AUDIT-SEMANAL.md`](docs/AUDIT-SEMANAL.md) («Trabajo sin mergear»).
+
+## 💤 Frentes en reposo
+
+Las tres réplicas (Agent, Agent Mini y CusCare) y CusCare con el DS. Están publicadas y se reconstruyen con cada
+fusión, pero nadie trabaja en ellas. **De aquí no se coge nada sin que se pida**, aunque su hand-off conserve una
+sección «SIGUIENTE» o «Pendiente»: en una réplica, lo que quede lo pide alguien señalándolo en el original, no una
+lista. Para retomar uno, mueve su fila a la tabla de arriba en el mismo PR que lo toque.
+
+| Frente | Hand-off |
+| --- | --- |
+| **Agent** — réplica medida del Comunicador (SISMAC-3780) | [`docs/handoff/agent.md`](docs/handoff/agent.md) |
+| **Agent Mini** — dialpad standalone (réplica del mini aed) | [`docs/handoff/agent-mini.md`](docs/handoff/agent-mini.md) |
+| **CusCare** — réplica de la herramienta de tickets | [`docs/handoff/cuscare.md`](docs/handoff/cuscare.md) |
+| **CusCare con el DS** — la misma herramienta, hecha con `sc-*` (app `cuscare-ds`) | [`docs/handoff/cuscare-ds.md`](docs/handoff/cuscare-ds.md) |
 
 ---
 
