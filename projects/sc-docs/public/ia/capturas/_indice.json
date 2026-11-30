@@ -1,6 +1,6 @@
 {
   "generado": "scripts/docs-capturas.mjs",
-  "fecha": "2026-10-30",
+  "fecha": "2026-11-30",
   "viewport": "1280x900",
   "tema": "claro",
   "fichas": {
@@ -202,7 +202,7 @@
       "miniatura": {
         "claro": "tag/_miniatura.png",
         "oscuro": "tag/_miniatura-oscuro.png",
-        "ancho": 91,
+        "ancho": 90,
         "alto": 62
       }
     },
@@ -305,12 +305,6 @@
           "nombre": "Tarjeta",
           "png": "skeleton/tarjeta.png"
         }
-      },
-      "miniatura": {
-        "claro": "skeleton/_miniatura.png",
-        "oscuro": "skeleton/_miniatura-oscuro.png",
-        "ancho": 680,
-        "alto": 56
       }
     },
     "textarea": {
@@ -407,8 +401,8 @@
       "miniatura": {
         "claro": "progressspinner/_miniatura.png",
         "oscuro": "progressspinner/_miniatura-oscuro.png",
-        "ancho": 145,
-        "alto": 145
+        "ancho": 140,
+        "alto": 140
       }
     },
     "gauge": {
@@ -637,6 +631,14 @@
           "nombre": "Rango con atajos",
           "png": "datepicker/rango-con-atajos.png"
         },
+        "varios-dias-sueltos": {
+          "nombre": "Varios días sueltos",
+          "png": "datepicker/varios-dias-sueltos.png"
+        },
+        "solo-la-hora": {
+          "nombre": "Solo la hora",
+          "png": "datepicker/solo-la-hora.png"
+        },
         "estados": {
           "nombre": "Estados",
           "png": "datepicker/estados.png"
@@ -831,7 +833,7 @@
       "anatomia": [
         "sc-password.sc-password",
         "  div.sc-password__field.sc-password__field--toggle",
-        "    input.p-component.p-inputtext.p-password.sc-password__control"
+        "    input.p-component.p-inputpassword.p-inputtext.sc-password__control"
       ],
       "historias": {
         "playground": {
@@ -1080,7 +1082,14 @@
       }
     },
     "factrow": {
-      "anatomia": [],
+      "anatomia": [
+        "div.sc-fact-row",
+        "  dt.sc-fact-row__key",
+        "    span.sc-fact-row__link",
+        "      sc-icon-tile.sc-icon-tile",
+        "        sc-icon",
+        "          span.sc-icon.sc-icon--grade-0.sc-icon--optical-24.sc-icon--weight-400"
+      ],
       "historias": {
         "playground": {
           "nombre": "Playground",
@@ -1388,16 +1397,16 @@
       "miniatura": {
         "claro": "custommodal/_miniatura.png",
         "oscuro": "custommodal/_miniatura-oscuro.png",
-        "ancho": 681,
+        "ancho": 696,
         "alto": 262
       }
     },
     "alertmodal": {
       "anatomia": [
         "sc-alert-modal",
-        "  sc-custom-modal.sc-alert-modal__surface.sc-alert-modal__surface--error.sc-custom-modal-host",
+        "  sc-custom-modal.sc-alert-modal__surface.sc-alert-modal__surface--error.sc-alert-modal__surface--plain.sc-custom-modal-host",
         "    section.sc-custom-modal",
-        "      header.sc-custom-modal__header.sc-custom-modal__header--no-subtitle",
+        "      header.sc-custom-modal__header.sc-custom-modal__header--no-icon.sc-custom-modal__header--no-subtitle",
         "        sc-button.sc-custom-modal__close",
         "          p-button"
       ],
@@ -1410,6 +1419,10 @@
           "nombre": "Variantes",
           "png": "alertmodal/variantes.png"
         },
+        "superficies": {
+          "nombre": "Superficies",
+          "png": "alertmodal/superficies.png"
+        },
         "medidas-y-limites": {
           "nombre": "Medidas y límites",
           "png": "alertmodal/medidas-y-limites.png"
@@ -1418,8 +1431,8 @@
       "miniatura": {
         "claro": "alertmodal/_miniatura.png",
         "oscuro": "alertmodal/_miniatura-oscuro.png",
-        "ancho": 603,
-        "alto": 186
+        "ancho": 640,
+        "alto": 190
       }
     },
     "impactpreviewdialog": {
@@ -1772,6 +1785,10 @@
         "con-teclado": {
           "nombre": "Con teclado",
           "png": "tooltip/con-teclado.png"
+        },
+        "en-la-barra-superior": {
+          "nombre": "En la barra superior",
+          "png": "tooltip/en-la-barra-superior.png"
         }
       },
       "miniatura": {
