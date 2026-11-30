@@ -16,14 +16,12 @@
 La lista se escribió el 2026-09-08 y esta app nació después, así que no figuraba ni como estricta ni como exenta.
 Hoy tiene 0. Con un fallo plantado el gate sale con 1; con el gate anterior, el mismo fallo pasaba.
 
-**Lo que se midió y queda por decidir.** Nada de esto se ha tocado: cambia lo que se ve, o es de producto.
+**Lo que se midió y queda por decidir.** Del 2 al 4 no se ha tocado nada: cambia lo que se ve, o es de producto.
 
-1. **El filtro «Request type» aplica la regla del 2026-10-02, que se sustituyó el 2026-10-06**
-   ([contrato](../cuscare-request-type-match.md)). `features/tickets/request-type.ts` pide que los dos orígenes
-   pongan el mismo tipo, enseña «Match» en las opciones y, sin origen, filtra por cualquiera. La regla vigente (alguno
-   de los tipos por cada origen encendido, sin «Match» y sin filtrar si no hay origen) es la de
-   `projects/cuscare`. Con IA y Agente encendidos y Baja y Devolución marcadas, un ticket con IA Devolución y Agente
-   Baja sale en la réplica y aquí no; es la fila 3 de la tabla del contrato. Las dos están publicadas.
+1. ~~**El filtro «Request type» aplicaba la regla del 2026-10-02, que se sustituyó el 2026-10-06**~~ → **hecho**:
+   sigue la regla vigente ([contrato](../cuscare-request-type-match.md)), la misma que `projects/cuscare`. Pedía
+   que los dos orígenes pusieran el mismo tipo, enseñaba «Match» y, sin origen, filtraba por cualquiera; un ticket
+   con IA Refund y Agente Withdrawal Right salía en la réplica y aquí no. Está en «Hecho», abajo.
 2. **Color.** `tokens:guard` (regla 8) daría 13 avisos si mirase esta carpeta: 12 usos de `--sc-color-slate-*` como
    fondo o borde, que no cambian en oscuro, y una reserva en `tickets-page.component.scss:15`. Esa regla solo mira el
    Supervisor y los componentes del DS.
@@ -46,7 +44,11 @@ tamaños del Supervisor (14 px, 32,5 px de alto).
 - Barra lateral propia (4 entradas, se abre al pasar el ratón), inicio de sesión con formas en movimiento y cuenta
   de demostración ficticia (`src/app/data/demo-credentials.ts`).
 - Listado de Tickets: 19 columnas ordenables, filtros por columna (selección, múltiple, texto, fechas, ID y
-  Productos con opción + texto, tipo de solicitud con «Match»), gestor de columnas, selección, exportación a CSV.
+  Productos con opción + texto, tipo de solicitud), gestor de columnas, selección, exportación a CSV.
+- El filtro «Request type» sigue la regla vigente ([contrato](../cuscare-request-type-match.md), 2026-10-06), la
+  misma que `projects/cuscare`: alguno de los tipos por cada origen encendido, sin «Match» en las opciones, y sin
+  origen no se filtra (la lista espera desactivada). `scripts/__tests__/cuscare-request-type.test.mjs` pasa la
+  tabla del contrato por las dos apps.
 - Auditoría Figma ↔ producción para desarrollo (documento de Claude, enlazado desde el equipo).
 
 ## Pendiente
