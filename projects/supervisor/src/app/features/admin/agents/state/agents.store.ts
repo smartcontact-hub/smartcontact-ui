@@ -1,7 +1,7 @@
 import { computed, Injectable } from '@angular/core';
 
 import { createLocalStore, LocalStore } from '@core/services';
-import { Agent, agenteAlDia, AGENTS_SEED, PresenceStatus } from '../data/agents-data';
+import { Agent, agenteAlDia, AGENTS_SEED } from '../data/agents-data';
 import { bulkUpdatePatch } from '@core/utils/store-helpers';
 
 function nextCode(items: readonly Agent[]): string {
@@ -64,11 +64,6 @@ export class AgentsStore {
 
   getAgent(id: number): Agent | undefined {
     return this.store.getItem(id);
-  }
-
-  /** Update a single field on a presence-only fast path (avoids spreading full record). */
-  updatePresence(id: number, presence: PresenceStatus): void {
-    this.store.updateItem(id, { presenceStatus: presence });
   }
 
   /** Deja en el equipo `grupoId` exactamente a `ids`: lo guarda su editor, en Repositorios › Equipos.

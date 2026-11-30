@@ -58,8 +58,6 @@ import {
   ScSlotComponent as SlotComponent,
   ScSubsectionComponent as SubsectionComponent,
   ScToggleSwitchComponent as ToggleSwitchComponent,
-  type TriState,
-  triStateOf,
 } from '@smartcontact-hub/components';
 import { LabelsStore } from '@features/admin/labels/state/labels.store';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
@@ -411,7 +409,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     );
   });
   protected readonly availableLanguages = AVAILABLE_LANGUAGES;
-  protected readonly availableLabels = this.labelsStore.labels;
 
   /** Roster of every group in the system, with its channels — fed to the
    * group-assignment table so it can render the correct chip cluster per row
@@ -449,11 +446,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     this.labelsStore.labels().map((l) => ({ label: l.name, value: l.id })),
   );
   protected readonly labelValue = computed(() => [...this.form().labelIds]);
-
-  protected onLabelsChange(ids: unknown[]): void {
-    if (sameValues(ids as number[], this.labelValue())) return;
-    this.form.update((f) => ({ ...f, labelIds: new Set(ids as number[]) }));
-  }
 
   /* ── Repositorios ─────────────────────────────────────────────────────────────
    *
@@ -939,22 +931,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
    */
   protected readonly destinoKeys = DESTINO_KEYS;
 
-  protected readonly columnState = computed<Record<DestinoCol, TriState>>(
-    () => {
-      const p = this.form().permissions;
-      const tally = (col: DestinoCol): TriState =>
-        triStateOf(
-          this.destinoKeys.filter((k) => matrixCell(p, k, col))
-            .length,
-          this.destinoKeys.length
-        );
-      return {
-        llamada: tally('llamada'),
-        transferencia: tally('transferencia'),
-      };
-    }
-  );
-
   /** Filas y columnas de la matriz, ya traducidas: el DS no traduce contenido. */
   protected readonly matrixRows = computed<readonly ScMatrixRow[]>(() => {
     this.currentLang();
@@ -992,10 +968,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
 
   protected onMatrixColumnToggle(e: ScMatrixColumnToggle): void {
     this.toggleColumnAll(e.columnId as DestinoCol, e.checked);
-  }
-
-  protected matrixValue(row: DestinoKey, col: DestinoCol): boolean {
-    return matrixCell(this.form().permissions, row, col);
   }
 
   protected toggleMatrix(row: DestinoKey, col: DestinoCol): void {
@@ -1244,20 +1216,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     }
   }
 
-  protected onAgentTypeChange(event: Event): void {
-    this.updateField(
-      'agentType',
-      (event.target as HTMLSelectElement).value as AgentType
-    );
-  }
-
-  protected onPresenceChange(event: Event): void {
-    this.updateField(
-      'presenceStatus',
-      (event.target as HTMLSelectElement).value as PresenceStatus
-    );
-  }
-
   /** Adapter para `<sc-select>` con whitelist de PresenceStatus. */
   protected onPresenceValueChange(value: unknown): void {
     if (
@@ -1310,10 +1268,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     if (typeof value === 'number' && Number.isFinite(value)) {
       this.updateField('maxChats', value);
     }
-  }
-
-  protected onExtensionChange(event: Event): void {
-    this.updateField('extension', (event.target as HTMLSelectElement).value);
   }
 
   /**

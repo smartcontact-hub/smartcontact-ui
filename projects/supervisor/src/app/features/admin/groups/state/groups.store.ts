@@ -36,10 +36,6 @@ export class GroupsStore {
     this.store.deleteItem(id);
   }
 
-  deleteGroups(ids: readonly number[]): void {
-    this.store.deleteItems(ids);
-  }
-
   getGroup(id: number): Group | undefined {
     return this.store.getItem(id);
   }

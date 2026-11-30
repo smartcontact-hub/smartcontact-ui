@@ -383,8 +383,6 @@
       }
     },
     "player": {
-      "label_call": "Chamada",
-      "label_chat": "Chat",
       "close": "Fechar",
       "audio": {
         "play": "Reproduzir",

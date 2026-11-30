@@ -383,8 +383,6 @@
       }
     },
     "player": {
-      "label_call": "Call",
-      "label_chat": "Chat",
       "close": "Close",
       "audio": {
         "play": "Play",

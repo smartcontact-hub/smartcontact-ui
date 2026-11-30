@@ -21,7 +21,6 @@ import {
   ScConfirmService,
   ScEmptyStateComponent as EmptyStateComponent,
   ScSelectComponent as SelectComponent,
-  ScButtonComponent as ButtonComponent,
   ScToggleSwitchComponent as ToggleSwitchComponent,
 } from '@smartcontact-hub/components';
 import {
@@ -99,7 +98,6 @@ const REM = { assigned: 3.5, group: 12, channel: { phone: 7, chat: 4.5, email: 4
   standalone: true,
   imports: [
     CeldaVaciaComponent,
-    ButtonComponent,
     CheckboxComponent,
     DatatableComponent,
     EmptyStateComponent,

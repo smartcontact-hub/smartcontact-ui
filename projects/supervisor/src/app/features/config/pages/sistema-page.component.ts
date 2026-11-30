@@ -125,8 +125,6 @@ export class SistemaPageComponent {
     ];
   });
 
-  protected readonly globeIcon = 'public';
-
   protected readonly languageOptions = computed(() => {
     this.lang();
     return (['es', 'en', 'fr', 'pt'] as const).map((value: AppLanguage) => ({

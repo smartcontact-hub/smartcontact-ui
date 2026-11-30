@@ -131,8 +131,4 @@ export class TypeFilterButtonComponent {
       multirec: EMPTY_FILTERS.multirec,
     });
   }
-
-  protected toCheckbox(event: Event): boolean {
-    return (event.target as HTMLInputElement).checked;
-  }
 }

@@ -209,7 +209,6 @@ export class DashboardPageComponent {
 
   // ─── Carrusel y modo pared ───
 
-  protected readonly carouselOptions = CAROUSEL_OPTIONS;
   protected readonly carouselSeconds = signal<number>(20);
   protected readonly carouselRunning = signal(false);
   protected readonly canRotate = computed(() => this.store.monitors().length > 1);
