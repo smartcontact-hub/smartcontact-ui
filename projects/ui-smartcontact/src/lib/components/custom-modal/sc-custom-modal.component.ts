@@ -33,6 +33,7 @@ import { ScButtonComponent } from '@smartcontact-hub/components/button';
 import type { ScButtonIconSize, ScButtonVariant } from '@smartcontact-hub/components/core';
 import type { ScDynamicDialogConfig } from '@smartcontact-hub/components/dynamic-dialog';
 import { SC_CUSTOM_MODAL_TRANSLATIONS } from './i18n/sc-custom-modal.translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 export type ScCustomModalIconSize = 'sm' | 'md' | 'lg';
 export type ScCustomModalRole = 'dialog' | 'alertdialog';
@@ -196,9 +197,7 @@ export class ScCustomModalComponent {
 
   constructor() {
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_CUSTOM_MODAL_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_CUSTOM_MODAL_TRANSLATIONS);
 
     afterNextRender(() => {
       const dialog = this.host.nativeElement.parentElement?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');

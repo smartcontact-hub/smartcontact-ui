@@ -20,7 +20,7 @@ import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
 import { SelectModule } from 'primeng/select';
 import type { SelectPassThrough } from 'primeng/types/select';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { SC_SELECT_TRANSLATIONS } from '@smartcontact-hub/components/internal';
+import { registerScTranslations, SC_SELECT_TRANSLATIONS } from '@smartcontact-hub/components/internal';
 import {
   createScFieldState,
   createScOptionState,
@@ -69,9 +69,7 @@ export class ScSelectComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente (los textos de lista vacía y del buscador).
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_SELECT_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_SELECT_TRANSLATIONS);
   }
 
   // ─── Chrome (mirrors sc-inputtext) ─────────────────────────────────────

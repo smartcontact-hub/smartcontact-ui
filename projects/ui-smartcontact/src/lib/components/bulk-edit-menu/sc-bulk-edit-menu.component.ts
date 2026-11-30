@@ -16,6 +16,7 @@ import { ScSelectComponent } from '@smartcontact-hub/components/select';
 
 import { SC_BULK_EDIT_MENU_TRANSLATIONS } from './i18n/sc-bulk-edit-menu.translations';
 import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 export interface BulkEditFieldOption {
   /** Stable key passed back to the caller. */
@@ -107,9 +108,7 @@ export class ScBulkEditMenuComponent {
 
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
-    for (const [language, dict] of Object.entries(SC_BULK_EDIT_MENU_TRANSLATIONS)) {
-      this.translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(this.translate, SC_BULK_EDIT_MENU_TRANSLATIONS);
 
     effect(() => {
       const first = this.fields()[0];

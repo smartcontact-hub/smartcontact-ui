@@ -25,6 +25,28 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
   lo que cambia es que el bundler de la app deja cada componente con la pantalla que lo usa. JS inicial medido en las
   apps de este repo: Supervisor 2,83 → 1,60 MB, sc-docs 2,89 → 1,29 MB, cuscare 1,57 MB → 766 kB, cuscare-ds
   2,17 → 1,19 MB. ([DD-266](docs/DECISIONS.md))
+- **`@smartcontact-hub/design-tokens`** — dos textos llegan a AA subiendo un escalón ([DD-265](docs/DECISIONS.md)): la
+  etiqueta de `sc-button` `secondary` sólido (`--sc-cmp-button-secondary-color`, slate-600 → slate-700, 3,92 → 6,40:1
+  sobre su fondo), que es el «Cancelar» de avisos y diálogos, y el texto de `sc-message` `success`
+  (`--sc-cmp-message-success-color`, `-simple-color` y `-outlined-color`, green-600 → green-700, 3,30 → 5,02:1 sobre
+  blanco). Solo en claro; el oscuro ya cumplía.
+- **`@smartcontact-hub/components`** — el título de `sc-alert-modal` va en el color del modal también en la superficie
+  teñida (`info`, `warning`, `error`), como en la blanca: el tono queda en el icono, el fondo, el borde y el botón
+  ([DD-265](docs/DECISIONS.md)). El título rojo del `error` medía 4,45:1.
+
+### Fixed
+
+- **`@smartcontact-hub/components`** — Accesibilidad sin cambio visual ni de API. `sc-chip`: el ✕ de la variante por
+  defecto ya no queda oculto al lector de pantalla y lleva el nombre de `removeAriaLabel`, que antes solo llegaba a la
+  variante `label`. `sc-gauge` sin `ariaLabel` queda oculto al lector, como decía su documentación. `sc-tabs` deja de
+  apuntar a paneles que no existen (`aria-controls`). La lista de etiquetas de `sc-inputtags` toma el nombre del campo.
+- **`@smartcontact-hub/components`** — `sc-photo-upload`: el texto de ayuda («JPG, PNG o GIF, máx 800 KB») va en el gris
+  de las ayudas de los demás campos y no en el de apagado. En claro pasa de 2,95:1 a 7,38:1; el oscuro no cambia.
+- **`@smartcontact-hub/components`** — los 22 componentes que traen sus textos (`sc-search`, `sc-select`, `sc-dialog`,
+  `sc-group-popover`…) los registran una vez por `TranslateService`, no una vez por instancia. Cada registro fusionaba el
+  diccionario entero del idioma y marcaba para revisar todos los `translate` de la app; en una lista con una cifra de
+  grupos por fila, el scroll pagaba tres registros por fila nueva. Requiere lo que ya piden las apps del repo:
+  `extend: true` si hay loader.
 
 ## [1.1.0] — 2026-11-26
 

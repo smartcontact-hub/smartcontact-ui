@@ -54,7 +54,7 @@ export interface ScTab {
     <p-tabs [value]="value()" (valueChange)="value.set($event)">
       <p-tablist [pt]="tablistPt()">
         @for (tab of tabs(); track tab.value) {
-          <p-tab [value]="tab.value" [disabled]="!!tab.disabled" [class.sc-tabs__tab--icon]="!!tab.icon">
+          <p-tab [value]="tab.value" [disabled]="!!tab.disabled" [class.sc-tabs__tab--icon]="!!tab.icon" [pt]="tabPt">
             @if (tab.icon) {
               <sc-icon class="sc-tabs__icon" [name]="tab.icon" size="inherit" [weight]="600" [opticalSize]="20" aria-hidden="true" />
             }
@@ -78,4 +78,11 @@ export class ScTabsComponent {
   readonly value = model<string | number | undefined>();
 
   protected readonly tablistPt = computed(() => ({ content: { 'aria-label': this.ariaLabel() } }));
+
+  /**
+   * Sin paneles no hay a qué apuntar: `p-tab` escribe `aria-controls` hacia un `p-tabpanel` que aquí no existe, y un
+   * lector que lo siga no llega a nada (axe `aria-valid-attr-value`, en las tres historias). Se quita por su `pt`,
+   * que PrimeNG aplica después de sus atributos.
+   */
+  protected readonly tabPt = { root: { 'aria-controls': null } };
 }

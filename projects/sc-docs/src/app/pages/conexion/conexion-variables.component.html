@@ -119,9 +119,12 @@
           <p class="cx-grupo__que sc-text-caption-regular">{{ g.que }}</p>
           <dl class="cx-grupo__lista">
             @for (v of g.veredictos; track v.nombre) {
-              <div class="cx-grupo__item" [class.is-cero]="!v.n">
+              <div class="cx-grupo__item">
                 <dt>
-                  <sc-tag [severity]="g.severidad" [value]="v.nombre" />
+                  <!-- Un veredicto sin filas se queda en la leyenda, pero apagado: define, no cuenta. Se apaga con la
+                       etiqueta en gris, no con opacidad: al 60 % el texto bajaba de 4,5:1 en oscuro (3,38 la
+                       definición, medido con axe el 2026-11-29). -->
+                  <sc-tag [severity]="v.n ? g.severidad : 'secondary'" [value]="v.nombre" />
                   <span class="cx-grupo__vn sc-text-caption-regular">{{ v.n }}</span>
                 </dt>
                 <dd class="sc-text-caption-regular">{{ v.que }}</dd>

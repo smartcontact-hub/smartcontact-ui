@@ -17,6 +17,7 @@ import { SC_GROUP_POPOVER_TRANSLATIONS } from './i18n/sc-group-popover.translati
 import { TooltipModule } from 'primeng/tooltip';
 
 import type { GroupRef, ScGroupPopoverDisplay } from './group-popover.types';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 let groupPopoverIdCounter = 0;
 
@@ -101,8 +102,6 @@ export class ScGroupPopoverComponent {
 
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
-    for (const [language, dict] of Object.entries(SC_GROUP_POPOVER_TRANSLATIONS)) {
-      this.translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(this.translate, SC_GROUP_POPOVER_TRANSLATIONS);
   }
 }

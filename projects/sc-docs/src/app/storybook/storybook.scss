@@ -46,7 +46,7 @@
   transition: background-color 150ms ease-out, color 150ms ease-out;
 
   &:hover {
-    background: var(--sc-color-slate-100, var(--sc-bg-surface));
+    background: var(--sc-bg-hover);
     color: var(--sc-text-primary);
   }
 
@@ -58,7 +58,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -84,6 +84,16 @@
   padding: var(--sc-spacing-1-75);
   background: var(--sc-bg-surface);
   color: var(--sc-text-primary);
+
+  /* En un móvil, una story más ancha que la pantalla (una tabla, unas migas largas) se desplaza en su lienzo y no
+   * empuja la página. Solo ahí: en escritorio el lienzo no recorta, por los paneles que se abren dentro. */
+  @media (max-width: 40rem) {
+    overflow-x: auto;
+
+    > * {
+      max-width: 100%;
+    }
+  }
 
   &:first-child {
     border-bottom-left-radius: calc(var(--sc-radius-lg) - 1px);
@@ -147,7 +157,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -226,7 +236,7 @@
     background: rgb(255 255 255 / 0.16);
   }
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -241,6 +251,18 @@
 }
 
 /* ── Props table ── */
+/* El marco de la tabla: a 390 la tabla de API no cabe, y en 50 fichas era lo que empujaba la página de lado (medido
+ * el 2026-11-29). Se desplaza el marco, no la página. */
+.sb-props__marco {
+  max-width: 100%;
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+}
+
 /* La tipografía de la tabla, por su clase en la plantilla (\`.sc-text-caption-regular\`, 12/18): las celdas la
  * heredan, y la cabecera solo cambia el peso. */
 .sb-props {
@@ -398,7 +420,7 @@
   color: var(--sc-text-primary);
 }
 
-.sb-props + .sb-host__section-title {
+.sb-props__marco + .sb-host__section-title {
   margin-block-start: var(--sc-spacing-2);
 }
 
@@ -488,7 +510,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 2px;
   }
 }
@@ -582,7 +604,7 @@
   font-size: var(--sc-font-size-100);
 
   &:focus-visible {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -726,7 +748,7 @@ app-story-anatomy {
   }
 
   &:focus-within {
-    outline: 2px solid var(--sc-color-sky-500);
+    outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -745,14 +767,14 @@ app-story-anatomy {
   cursor: default;
 }
 
-/* El resultado no se apaga al pasar el ratón: `.sb-seg:hover` pondría el texto en gris oscuro. */
-.sb-seg.sb-a11y-boton--fallos,
-.sb-seg.sb-a11y-boton--fallos:hover {
+/* El color del veredicto, en el icono; el texto, en el de la barra. En verde o en rojo sobre el fondo de la barra, un
+ * texto de 12 no llegaba a 4,5:1 (4,39 en claro y 4,32 en oscuro el verde, medido con axe el 2026-11-29); el icono pide
+ * 3:1 y lo pasa. */
+.sb-seg.sb-a11y-boton--fallos sc-icon {
   color: var(--sc-text-danger);
 }
 
-.sb-seg.sb-a11y-boton--ok,
-.sb-seg.sb-a11y-boton--ok:hover {
+.sb-seg.sb-a11y-boton--ok sc-icon {
   color: var(--sc-text-success);
 }
 

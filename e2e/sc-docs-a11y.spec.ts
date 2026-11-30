@@ -56,6 +56,17 @@ test('accesibilidad: ninguna story de sc-docs suma un fallo de axe que no estuvi
     // Acotada y sin `throw`: es de conveniencia (AGENTS, «networkidle sin acotar puede tumbar el CI»).
     await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
     await page.evaluate(() => document.fonts.ready);
+    // Las entradas que se animan (el fundido de `p-message`), terminadas: a medio fundido el texto aún es translúcido y
+    // axe lo cuenta como falta de contraste. Pasaba desde que axe ve dentro del lienzo: message salía con 5 fallos en
+    // una pasada y con 0 en la siguiente. Las animaciones sin fin (spinners, esqueletos) no se esperan.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    );
     await page.addScriptTag({ path: AXE });
 
     const pasar = (): Promise<Record<string, unknown[]>> => page.evaluate(async (opciones) => {
@@ -150,6 +161,32 @@ test('accesibilidad: ninguna story de sc-docs suma un fallo de axe que no estuvi
     `Hay fallos que ya NO están: baja el tope en el mismo cambio (SC_UPDATE_A11Y=1 npx playwright test sc-docs-a11y):\n` +
       arreglados.join('\n'),
   ).toEqual([]);
+});
+
+/**
+ * LA PRUEBA VE EL CONTRASTE. Hasta el 2026-11-29 la capa de la regla de medir (`app-story-medidor`: absolute, inset 0,
+ * z-index 2) estaba montada siempre encima de cada lienzo, y axe daba sus textos por «solapados»: no medía su contraste
+ * y no salía ni un fallo de `color-contrast` (sobre 1.111 textos, 1.054 solapados). El trinquete de arriba vigilaba un
+ * número que no podía subir. Un canario gris sobre gris dentro de un lienzo tiene que salir como fallo.
+ */
+test('accesibilidad: axe ve el contraste de lo que hay dentro de un lienzo', async ({ page }) => {
+  await page.goto('/#/components/button');
+  const lienzo = page.locator('section.sb-host__story[id^="historia-"] .sb-canvas__stage').first();
+  await lienzo.waitFor({ timeout: 30_000 });
+  await lienzo.evaluate((el) => {
+    const p = document.createElement('p');
+    p.textContent = 'Canario de contraste';
+    p.setAttribute('data-canario', '');
+    p.style.cssText = 'color:#555;background:#444;font-size:14px;margin:0;position:relative';
+    (el.querySelector('.sb-canvas__pane') ?? el).append(p);
+  });
+  await page.addScriptTag({ path: AXE });
+  const enCanario = await lienzo.evaluate(async (el, opciones) => {
+    const axe = (window as unknown as { axe: { run: (c: Element, o: unknown) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }> } }).axe;
+    const res = await axe.run(el, opciones);
+    return res.violations.filter((v) => v.id === 'color-contrast').flatMap((v) => v.nodes).filter((n) => n.html.includes('data-canario')).length;
+  }, OPCIONES_AXE);
+  expect(enCanario, 'axe no ve el canario: algo tapa el lienzo y sus textos salen «solapados» sin medir').toBe(1);
 });
 
 function aplanar(t: Tope): Map<string, number> {

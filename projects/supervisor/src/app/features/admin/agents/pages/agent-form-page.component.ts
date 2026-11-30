@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,7 +19,7 @@ import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 
 import { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { BreadcrumbService, ResultadoAccionService, SectionLinksService } from '@core/services';
+import { ResultadoAccionService, SectionLinksService } from '@core/services';
 import { ScConfirmService } from '@smartcontact-hub/components';
 import { EMAIL_RE } from '@core/utils/validators';
 import {
@@ -40,6 +40,7 @@ import {
   type AvisoDeFicha,
 } from '@shared/utils/alta-secciones';
 import { nombreDeCopia } from '@shared/utils/copy-name';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 import {
   ScCheckboxComponent as CheckboxComponent,
@@ -57,8 +58,6 @@ import {
   ScSlotComponent as SlotComponent,
   ScSubsectionComponent as SubsectionComponent,
   ScToggleSwitchComponent as ToggleSwitchComponent,
-  type TriState,
-  triStateOf,
 } from '@smartcontact-hub/components';
 import { LabelsStore } from '@features/admin/labels/state/labels.store';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
@@ -281,18 +280,16 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly topbarActions =
     viewChild<TemplateRef<unknown>>('topbarActions');
 
-  /**
-   * La miga de la edición dice el nombre del agente, el guardado, como la ficha de grupo («Administración › Agentes ›
-   * Tom Hanks», SISMAC-4058). Al crear o duplicar, la de la ruta.
-   */
-  private readonly breadcrumbs = inject(BreadcrumbService);
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? (this.initial()?.name ?? null) : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
-
   constructor() {
     useTopbarActions(this.topbarActions);
+    // La miga de la edición dice el nombre del agente, el guardado, como la ficha de grupo («Administración › Agentes ›
+    // Tom Hanks», SISMAC-4058). Al crear o duplicar, la de la ruta.
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardando: () => this.saving(),
+      guardar: () => void this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? (this.initial()?.name ?? null) : null),
+    });
   }
 
   protected readonly trashIcon = 'delete';
@@ -412,7 +409,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     );
   });
   protected readonly availableLanguages = AVAILABLE_LANGUAGES;
-  protected readonly availableLabels = this.labelsStore.labels;
 
   /** Roster of every group in the system, with its channels — fed to the
    * group-assignment table so it can render the correct chip cluster per row
@@ -450,11 +446,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     this.labelsStore.labels().map((l) => ({ label: l.name, value: l.id })),
   );
   protected readonly labelValue = computed(() => [...this.form().labelIds]);
-
-  protected onLabelsChange(ids: unknown[]): void {
-    if (sameValues(ids as number[], this.labelValue())) return;
-    this.form.update((f) => ({ ...f, labelIds: new Set(ids as number[]) }));
-  }
 
   /* ── Repositorios ─────────────────────────────────────────────────────────────
    *
@@ -940,22 +931,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
    */
   protected readonly destinoKeys = DESTINO_KEYS;
 
-  protected readonly columnState = computed<Record<DestinoCol, TriState>>(
-    () => {
-      const p = this.form().permissions;
-      const tally = (col: DestinoCol): TriState =>
-        triStateOf(
-          this.destinoKeys.filter((k) => matrixCell(p, k, col))
-            .length,
-          this.destinoKeys.length
-        );
-      return {
-        llamada: tally('llamada'),
-        transferencia: tally('transferencia'),
-      };
-    }
-  );
-
   /** Filas y columnas de la matriz, ya traducidas: el DS no traduce contenido. */
   protected readonly matrixRows = computed<readonly ScMatrixRow[]>(() => {
     this.currentLang();
@@ -993,10 +968,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
 
   protected onMatrixColumnToggle(e: ScMatrixColumnToggle): void {
     this.toggleColumnAll(e.columnId as DestinoCol, e.checked);
-  }
-
-  protected matrixValue(row: DestinoKey, col: DestinoCol): boolean {
-    return matrixCell(this.form().permissions, row, col);
   }
 
   protected toggleMatrix(row: DestinoKey, col: DestinoCol): void {
@@ -1224,20 +1195,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     };
   }
 
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty() && !this.saving()) event.preventDefault();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      void this.save();
-    }
-  }
-
   protected updateField<K extends keyof FormState>(
     key: K,
     value: FormState[K]
@@ -1257,20 +1214,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     ) {
       this.updateField('agentType', value as AgentType);
     }
-  }
-
-  protected onAgentTypeChange(event: Event): void {
-    this.updateField(
-      'agentType',
-      (event.target as HTMLSelectElement).value as AgentType
-    );
-  }
-
-  protected onPresenceChange(event: Event): void {
-    this.updateField(
-      'presenceStatus',
-      (event.target as HTMLSelectElement).value as PresenceStatus
-    );
   }
 
   /** Adapter para `<sc-select>` con whitelist de PresenceStatus. */
@@ -1325,10 +1268,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     if (typeof value === 'number' && Number.isFinite(value)) {
       this.updateField('maxChats', value);
     }
-  }
-
-  protected onExtensionChange(event: Event): void {
-    this.updateField('extension', (event.target as HTMLSelectElement).value);
   }
 
   /**

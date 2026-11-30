@@ -43,11 +43,6 @@ export interface GroupAgentLink {
   readonly levels?: { readonly phone?: number; readonly chat?: number; readonly email?: number };
 }
 
-/** El nivel de una familia del enlace, 1 si no lo tiene. */
-export function levelOf(link: GroupAgentLink, family: 'phone' | 'chat' | 'email'): number {
-  return link.levels?.[family] ?? 1;
-}
-
 /**
  * Deja una lista de canales en su forma canónica: sin repetidos y siempre en el
  * mismo orden (`phone` → `chat` → `email`, las familias de DD-147).

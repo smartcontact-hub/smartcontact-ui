@@ -172,7 +172,6 @@ export class ConversationsPageComponent implements OnInit, OnDestroy {
   protected onClearFilters(): void {
     this.conversationsStore.setFilters(EMPTY_FILTERS);
   }
-  protected readonly pageIcon = 'forum';
 
 
   /** S50: download modal trigger desde toolbar. NULL = no abierto. Cuando el

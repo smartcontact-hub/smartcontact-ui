@@ -25,6 +25,7 @@ import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
 import { createScFieldState, createScPanelSizing, type ScFieldSize } from '@smartcontact-hub/components/field';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_DATEPICKER_TRANSLATIONS } from './i18n/sc-datepicker.translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 /** @deprecated Usa `ScFieldSize`. Alias conservado por compatibilidad de imports. */
 export type ScDatepickerSize = ScFieldSize;
@@ -79,9 +80,7 @@ export class ScDatepickerComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_DATEPICKER_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_DATEPICKER_TRANSLATIONS);
   }
 
   // ─── Chrome ────────────────────────────────────────────────────────

@@ -6,6 +6,7 @@ import { ScCommandPaletteService } from '@smartcontact-hub/components/command-pa
 import { ScCustomModalComponent } from '@smartcontact-hub/components/custom-modal';
 import { SC_KEYBOARD_SHORTCUTS_TRANSLATIONS } from './i18n/sc-keyboard-shortcuts.translations';
 import { ScKeyboardShortcutsService } from './sc-keyboard-shortcuts.service';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 /** Un grupo de atajos del cheat-sheet. `title`/`label` se pasan por el pipe
  * `translate`: las claves de los grupos intrínsecos del DS resuelven por el dict
@@ -71,9 +72,7 @@ export class ScKeyboardShortcutsComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_KEYBOARD_SHORTCUTS_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_KEYBOARD_SHORTCUTS_TRANSLATIONS);
   }
 
   @HostListener('document:keydown', ['$event'])

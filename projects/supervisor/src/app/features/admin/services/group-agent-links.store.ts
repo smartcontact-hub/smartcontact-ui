@@ -1,10 +1,8 @@
 import { computed, Injectable, signal, Signal } from '@angular/core';
 
-import { GroupChannel } from '@features/admin/groups/data/groups-data';
-
 import { GROUP_AGENT_LINKS_SEED } from './group-agent-links.seed';
-import { Channel, GroupAgentLink } from './group-agent-links.types';
-import { familiesOf, linkWithFamilies, linkWithLevels } from './group-channels.core.mjs';
+import { GroupAgentLink } from './group-agent-links.types';
+import { linkWithFamilies, linkWithLevels } from './group-channels.core.mjs';
 import { createVersionedStorage } from '@core/services/local-store.factory';
 
 const STORAGE_KEY = 'sc-group-agent-links';
@@ -22,10 +20,10 @@ const CURRENT_VERSION = 1;
  *     both feature stores derive read-only signals (`linksForAgent`,
  *     `linksForGroup`) without coupling.
  *
- * Cascade entry points live here too (`cascadeGroupChannelRemoval`,
- * `removeAgent`, `removeGroup`) so that when a group's channels shrink
- * or an entity is deleted, link cleanup is a single call from the
- * caller — analogous to `LabelCascadeService`.
+ * Cascade entry points live here too (`removeAgent`, `removeGroup`) so that
+ * when an entity is deleted, link cleanup is a single call from the caller —
+ * analogous to `LabelCascadeService`. Recortar los canales de un enlace a los
+ * que ofrece su grupo es de `clampLinksToChannels` (`group-channels.core.mjs`).
  */
 @Injectable({ providedIn: 'root' })
 export class GroupAgentLinksStore {
@@ -79,41 +77,6 @@ export class GroupAgentLinksStore {
     return this.linksByGroupId().get(groupId) ?? [];
   }
 
-  /** Single link lookup by composite key. */
-  getLink(agentId: number, groupId: number): GroupAgentLink | undefined {
-    return this.linksByAgentId()
-      .get(agentId)
-      ?.find((l) => l.groupId === groupId);
-  }
-
-  /**
-   * Insert or replace a link. The caller is responsible for clamping
-   * channels against the group's own channel set; the store does not
-   * resolve `groupId → group.channels` (that would couple it to GroupsStore).
-   * Use `upsertLinkClamped` if you have the group at hand.
-   */
-  upsertLink(link: GroupAgentLink): void {
-    const next = [...this.state()];
-    const idx = next.findIndex((l) => l.agentId === link.agentId && l.groupId === link.groupId);
-    if (idx >= 0) next[idx] = link;
-    else next.push(link);
-    this.commit(next);
-  }
-
-  /** Convenience: upsert with the group's channel list to clamp the subset (por familia, DD-147). */
-  upsertLinkClamped(link: GroupAgentLink, groupChannels: readonly GroupChannel[]): void {
-    const allowed = new Set<Channel>(familiesOf(groupChannels));
-    this.upsertLink({
-      ...link,
-      channels: link.channels.filter((c) => allowed.has(c)),
-    });
-  }
-
-  /** Remove a single link. */
-  removeLink(agentId: number, groupId: number): void {
-    this.commit(this.state().filter((l) => !(l.agentId === agentId && l.groupId === groupId)));
-  }
-
   /** Replace all links for one agent in one go (used by agent-form save). */
   replaceLinksForAgent(agentId: number, links: readonly GroupAgentLink[]): void {
     const filtered = this.state().filter((l) => l.agentId !== agentId);
@@ -136,35 +99,8 @@ export class GroupAgentLinksStore {
     this.commit(this.state().filter((l) => l.groupId !== groupId));
   }
 
-  /**
-   * When a group stops offering one or more families (`removedFamilies`: e.g.
-   * owner unticks Chat in the group form), strip them from every link. Returns
-   * the count of affected links — caller surfaces this in a confirm dialog.
-   */
-  cascadeGroupChannelRemoval(groupId: number, removed: readonly Channel[]): number {
-    if (removed.length === 0) return 0;
-    const removedSet = new Set<Channel>(removed);
-    let affected = 0;
-    const next = this.state().map((link) => {
-      if (link.groupId !== groupId) return link;
-      const filtered = link.channels.filter((c) => !removedSet.has(c));
-      if (filtered.length === link.channels.length) return link;
-      affected++;
-      return { ...link, channels: filtered };
-    });
-    if (affected > 0) this.commit(next);
-    return affected;
-  }
-
-  /** Test/import override. */
-  setLinks(updater: (prev: readonly GroupAgentLink[]) => readonly GroupAgentLink[]): void {
-    this.commit(updater(this.state()));
-  }
-
   private commit(next: readonly GroupAgentLink[]): void {
     this.state.set(next);
     this.storage.write(next);
   }
-
-
 }

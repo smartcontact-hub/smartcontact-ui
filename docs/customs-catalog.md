@@ -478,6 +478,40 @@ inventario, incluida la laguna de los icono-solo en la sonda).
 **Cómo se cierra**: que el Kit suba `button.text.secondary.color`. Entonces la fila de `EXCLUDE` y el bloque a
 mano se borran.
 
+### 1.12 Dos textos bajo AA suben un escalón, y el título de los avisos deja el tono · 2026-11-29
+
+Medido el 2026-11-29 con axe sobre cada story de sc-docs, en los dos temas (DD-265). Los dos colores llevan el valor del
+Kit tal cual y se leen a diario en el Supervisor: el «Cancelar» de los avisos y diálogos y el «Aplicar» de la edición en
+lote, y el aviso de que algo salió bien.
+
+| Slot | Kit | Ahora | Medido |
+|---|---|---|---|
+| `button.secondary.color` (claro) | `slate-600` | **`slate-700`** | 3.92:1 → **6.40:1** sobre slate-100 |
+| `message.success.color` · `.simple.color` · `.outlined.color` (claro) | `green-600` | **`green-700`** | 3.16 / 3.30 → **4.80 / 5.02** |
+
+**Mismo mecanismo que §1.11**: los cuatro slots en `EXCLUDE` (`cmp-color-map.mjs`) y su valor a mano fuera de la zona
+`@sc-gen`, en `04-component.css`. El preset ya los leía por token; sin cambios ahí.
+
+**Solo el texto.** Fondo, borde, foco y estados siguen al Kit. El hover del secundario sigue en slate-700: lo distingue
+el fondo (slate-200), como antes.
+
+**El título del Alert modal ya no toma el tono** en la superficie teñida: va en el color del modal, como el mensaje y
+como en la superficie blanca. El tono queda en el icono, el fondo, el borde y el botón de la acción. Es un cambio del
+componente, no de un token: el maestro del Kit ataba el título al color de la variante (`custommodal/<variante>/color`),
+y el título rojo del error medía **4.45:1** (3.99 en oscuro). El Supervisor no lo notaba: todos sus avisos van en blanca
+desde DD-242, donde el título ya era neutro y el rojo solo está en «Eliminar».
+
+**Fuera, a propósito**: el summary de color del toast (la plantilla de PrimeNG lo pinta en `toast.<severidad>.color`,
+3.16 y 4.45; el Supervisor usa la suya, `_sc-toast.scss`, con el título en slate-800 y la severidad solo en el icono) y el
+texto del message `error` relleno (red-600 sobre su fondo, 4.45), que ninguna app usa: el Supervisor solo usa `error`
+`outlined`, a 4.83. Los dos siguen en los conocidos de `severities-contrast.spec.ts`.
+
+**Vigilado por**: `severities-contrast.spec.ts` (demos de `button` y `message`, los dos temas) y `theme-contrast.spec.ts`
+(rutas del Supervisor).
+
+**Cómo se cierra**: el fichero del Kit ya los sube desde el 2026-11-29; falta publicarlo y exportarlo
+(`docs/figma-pendiente.md` §73). Con el export, salen de `EXCLUDE` y el bloque a mano se borra.
+
 ## 2. Component extensions (el DS añade lo que Figma no modela)
 
 ### 2.1 Toast action button (undo pattern)

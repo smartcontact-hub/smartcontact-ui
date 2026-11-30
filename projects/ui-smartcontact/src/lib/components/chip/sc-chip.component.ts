@@ -1,4 +1,14 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+    afterRenderEffect,
+    booleanAttribute,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    ElementRef,
+    inject,
+    input,
+    output
+} from '@angular/core';
 import { ChipModule } from 'primeng/chip';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -37,7 +47,7 @@ export class ScChipComponent {
     /** Color categórico cuando `variant='label'`. */
     readonly labelColor = input<LabelColor>('gray');
 
-    /** Aria-label del botón de quitar (variante label). El consumidor lo traduce. */
+    /** Nombre del botón de quitar, en las dos variantes. El consumidor lo traduce. */
     readonly removeAriaLabel = input('Remove');
 
     /**
@@ -50,6 +60,15 @@ export class ScChipComponent {
     readonly imageError = output<unknown>();
 
     protected readonly closeIcon = 'close';
+
+    /**
+     * El nombre del ✕ en la variante por defecto. `p-chip` lo saca de su texto traducido, no del
+     * `removeAriaLabel` que pasan quienes lo usan (Panel, Conversaciones y Numeración especial). Va por su
+     * entrada `pt`, que PrimeNG escribe después de su atributo (DD-113).
+     */
+    protected readonly chipPt = computed(() => ({
+        removeIcon: { 'aria-label': this.removeAriaLabel() }
+    }));
 
     protected readonly chipIcon = computed<string | undefined>(() =>
         resolveScComponentIconClass(this.icon())
@@ -65,6 +84,20 @@ export class ScChipComponent {
             '--label-border': `var(--sc-label-${c}-border)`
         };
     });
+
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+    constructor() {
+        /* El ✕ de la variante por defecto es un `<svg role="button" tabindex="0">`, y el icono de PrimeNG 22
+         * (`@primeicons/angular`) se marca siempre `aria-hidden="true"`: el tabulador llega a él y el lector de
+         * pantalla no dice nada (axe `aria-hidden-focus`, medido en sc-docs el 2026-11-29). Por `pt` no se puede
+         * quitar: el icono escribe su atributo después. Se quita una vez pintado; el icono no lo vuelve a escribir
+         * porque su valor no cambia. Si PrimeNG lo corrige, esto sobra. */
+        afterRenderEffect(() => {
+            if (this.variant() !== 'default' || !this.removable()) return;
+            this.host.nativeElement.querySelector('[data-pc-section="removeicon"]')?.removeAttribute('aria-hidden');
+        });
+    }
 
     protected onLabelRemove(event: MouseEvent): void {
         event.stopPropagation();

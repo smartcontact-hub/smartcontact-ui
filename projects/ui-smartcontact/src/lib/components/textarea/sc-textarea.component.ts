@@ -19,6 +19,7 @@ import { createScFieldState, joinDescribedBy } from '@smartcontact-hub/component
 import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
 import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
 import { SC_TEXTAREA_TRANSLATIONS } from './i18n/sc-textarea.translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 type PrimeTextareaSize = 'small' | 'large' | undefined;
 
@@ -161,9 +162,7 @@ export class ScTextareaComponent {
     );
 
     constructor() {
-        for (const [language, dict] of Object.entries(SC_TEXTAREA_TRANSLATIONS)) {
-            this.translate.setTranslation(language, dict, true);
-        }
+        registerScTranslations(this.translate, SC_TEXTAREA_TRANSLATIONS);
     }
 
     protected copiar(): void {

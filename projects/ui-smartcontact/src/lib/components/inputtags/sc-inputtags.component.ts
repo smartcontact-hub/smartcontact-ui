@@ -115,8 +115,16 @@ export class ScInputTagsComponent {
     return s === 'sm' ? 'small' : s === 'lg' ? 'large' : undefined;
   });
 
-  /** Lo que el campo interno necesita y `p-inputtags` no le pasa: id, nombre y descripción, por su `pt`. */
+  /**
+   * Lo que el campo interno necesita y `p-inputtags` no le pasa: id, nombre y descripción, por su `pt`. La raíz es
+   * la lista de etiquetas (`role="listbox"`) y también se queda sin nombre: lleva el mismo que el campo (axe
+   * `aria-input-field-name`, en las cinco historias).
+   */
   protected readonly tagsPt = computed(() => ({
+    root: {
+      'aria-labelledby': this.label() ? this.labelId() : null,
+      'aria-label': this.label() ? null : (this.ariaLabel() ?? null),
+    },
     pcAutoComplete: {
       pcInputText: {
         root: {

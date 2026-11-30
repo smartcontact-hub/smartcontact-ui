@@ -29,7 +29,7 @@ import { MultiSelect, MultiSelectModule } from 'primeng/multiselect';
 import { Tooltip } from 'primeng/tooltip';
 import type { MultiSelectPassThroughOptions } from 'primeng/types/multiselect';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { SC_SELECT_TRANSLATIONS } from '@smartcontact-hub/components/internal';
+import { registerScTranslations, SC_SELECT_TRANSLATIONS } from '@smartcontact-hub/components/internal';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
 import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
@@ -129,9 +129,7 @@ export class ScMultiSelectComponent {
   constructor() {
     // El mismo diccionario que `sc-select`: lista vacía, filtro sin resultados, buscador y «N seleccionados».
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_SELECT_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_SELECT_TRANSLATIONS);
 
     // `fit`: se vuelve a medir al cambiar lo elegido y al cambiar el ancho del campo.
     effect(() => {

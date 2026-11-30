@@ -32,8 +32,20 @@ This configuration applies to:
 - `projects/supervisor` — the real app (Supervisor), brought in-repo 2026-06-15 (**DD-17**).
   It **consumes the DS locally** by tsconfig paths → `./dist/*` (like `sc-docs`), so a token
   change is reflected instantly. It is a **vehicle** (free to evolve); the DS lib/tokens/preset stay
-  sacred. The published `@smartcontact-hub/*` packages are now **PARKED** (dormant; run
-  `publish:packages` only before a real external release).
+  sacred.
+- The replicas (`projects/agent`, `projects/agent-mini`, `projects/cuscare`) are **not** tokenised on
+  purpose: a replica must look like its ORIGINAL, not like our DS (**DD-35**). `projects/cuscare-ds` is the
+  same tool built with the DS.
+
+**The public contract is stable since 1.0.0 (DD-58).** What DD-17 parked is the **daily**
+publish-and-install cycle, not the packages: each GitHub release publishes the three
+`@smartcontact-hub/*` packages (versions in [`CHANGELOG.md`](CHANGELOG.md)), and the public API `sc-*` and the
+`--sc-*` token contract break **only in a major**. So a public token, selector, export or input is never
+removed or renamed in place: it goes through deprecation first (its alias in the «en desuso» block of
+`05-extensions.css`, `@deprecated` in the API) and is listed under *Deprecated* in the CHANGELOG; the
+policy lives in [`docs/migration-safety.md`](docs/migration-safety.md) → *¿Qué se puede tocar?*. Two clean-ups
+skipped it and a later PR had to bring everything back: 31 tokens (#417), then 11 more and a narrowed input
+type (#648).
 
 Agents must NOT invent new architecture.
 They must extend the current repository.
@@ -69,12 +81,6 @@ Before any component or style change, analyze:
 - `sc-inputtext`
 - existing tokens (the layer files above)
 - demo implementation in `projects/sc-docs`
-
-Components are being ported incrementally. If a reference component does not
-exist yet in `projects/ui-smartcontact/src/lib/components`, fall back to:
-- the conventions in this file
-- the token layers and the preset
-- the closest component that does exist
 
 If repo and instructions conflict → repo wins.
 
@@ -432,8 +438,9 @@ proyecto, y los lee cualquiera:
   MCP con título y cuerpo. La autofusión de GitHub no deja escribirlo, así que no se usa (#268).
 - **Un lote planificado, un PR (DD-154).** Varios bloques de un mismo frente van en una rama, un commit por
   bloque con su prueba roja y su DD, y un solo PR al final: `preflight:scope` una vez sobre el árbol final y
-  las CI del PR y de `main` una vez por lote. Cada PR paga unos 30 minutos de CI sea cual sea su tamaño, y
-  seis bloques en seis PR eran seis veces ese peaje (medido el 2026-10-02). El PR conserva el commit de cada
+  las CI del PR y de `main` una vez por lote. Cada PR paga su CI y la de `main` sea cual sea su tamaño: unos
+  30 minutos cuando se decidió (medido el 2026-10-02) y unos 16 por pasada hoy (mediana de las 21 pasadas
+  completas y en verde entre las 30 últimas, 2026-11-29), y seis bloques en seis PR son seis veces ese peaje. El PR conserva el commit de cada
   bloque, que es por donde se revisa y se deshace uno. El mensaje del squash de un lote lleva la salida de
   `npm run tiempos -- <PR> --desde <HH:MM del feedback>`: así la serie de tiempos queda en `git log` y los
   lotes se comparan entre sí (2026-10-04).
@@ -521,10 +528,6 @@ Priority order:
 - The default dark mode selector is `.sc-dark` (configured by
   `provideSmartContactUi()`).
 
-If tokens do not exist:
-- do not invent
-- limit implementation
-
 ---
 
 ## Output Requirements
@@ -538,7 +541,8 @@ Every generated component MUST include:
 - its own entry point: `src/lib/components/<name>/index.ts`, `projects/ui-smartcontact/<name>/ng-package.json`
   pointing to it, and one `export * from '@smartcontact-hub/components/<name>'` line in `public-api.ts`; other
   components are imported by their entry name, never by relative path (DD-266, package README «Trozos»)
-- documentation page in `sc-docs`
+- documentation page in `sc-docs`, with its route registered and the navigation updated
+- `npm run verify` passing: no broken imports, no dead routes
 
 ---
 
@@ -561,43 +565,9 @@ mismo tope que `e2e/sc-docs-a11y.spec.ts`) y «Todas las combinaciones», y los 
 
 ---
 
-## Integration Rules
-
-After generation:
-
-- component exported
-- route registered (if needed)
-- navigation updated
-- demo working
-- `npm run verify` passes
-
-No broken imports.
-No dead routes.
-
----
-
-## Agent Usage
-
-Expected workflow:
-
-User prompt:
-```
-Create a new sc-badge component with success and error variants
-```
-
-The agent must:
-- inspect tokens
-- reuse patterns
-- generate component
-- generate docs
-- integrate into workspace
-- run verification
-
----
-
 ## Reference Components
 
-Primary references (ported incrementally; use the ones that exist):
+Primary references:
 - `sc-button`
 - `sc-toggleswitch`
 - `sc-inputtext`
@@ -621,9 +591,6 @@ declares the old API. Until
 copied depended on which file it opened first; `sc-button` is now the canonical
 example of the target era.
 
-While a reference is not yet ported, derive patterns from this file, the
-token layers, and the preset.
-
 ---
 
 ## Anti-Patterns
@@ -644,7 +611,7 @@ token layers, and the preset.
 ## Failure Conditions
 
 Stop or limit output if:
-- tokens do not exist
+- tokens do not exist (do not invent them: limit the implementation)
 - API is unclear
 - repo structure is inconsistent
 
@@ -662,7 +629,9 @@ this wrap-up routine **without asking permission first**:
    Conventional-Commits message summarising what landed (`git add -A`: `.claude/worktrees` and
    `settings.local.json` are already ignored; `.claude/settings.json` and `.claude/skills` ARE
    versioned, they carry the hooks and skills everyone runs).
-2. `git push` to `origin main`, and confirm CI is green (the gate — see Mandatory Workflow).
+2. `git push` your branch, open or update its PR and confirm CI is green by READING it
+   (`npm run ci:verdict`; the gate — see Mandatory Workflow). Nothing is pushed to `main`: it is protected
+   and everything lands through a PR, merged as *Pull requests y commits* says.
 3. **Rewrite the hand-off of YOUR frente — `docs/handoff/<frente>.md` — and ONLY that file.**
    It is volatile: it gets overwritten, not appended (current state + ordered next steps + its
    own `HEAD <sha>` seal). **Never touch another frente's hand-off**, and leave
@@ -970,16 +939,3 @@ own** — check the one you need before concluding anything (state verified 2026
 **Figma is the source of truth — never write to it without leaving a record.** Every change to
 the Figma file is logged in [`docs/guia-tokens.md`](docs/guia-tokens.md) → *Figma change-log*
 (fecha · nodo/página · qué cambió · por qué · quién).
-
----
-
-## Goal
-
-Convert prompts into:
-
-- real components
-- fully documented
-- token-driven
-- production-ready
-
-with zero manual fixes.
