@@ -85,16 +85,3 @@
     [value]="'users.status.' + user.status | translate"
   />
 </ng-template>
-
-<!-- Antes de aplicar, se enseña A QUIÉN afecta y qué se le va a poner. En un
-     cambio masivo la pregunta del usuario no es "¿seguro?" sino "¿seguro sobre
-     ESTOS?", y la lista contesta eso. Mismo diálogo que agentes y grupos. -->
-<sc-impact-preview-dialog
-  [visible]="!!pendingBulkEdit()"
-  [mode]="'bulkEdit'"
-  [title]="'users.bulk_edit_title' | translate: { count: selectedIds().size }"
-  [items]="impactItems()"
-  [badge]="impactBadge()"
-  (cancelled)="onBulkPreviewCancel()"
-  (confirm)="onBulkPreviewConfirm($event)"
-/>

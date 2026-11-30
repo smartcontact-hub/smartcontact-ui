@@ -6147,7 +6147,7 @@
       "cuando": "Para enseñar a QUÉ va a afectar un cambio masivo ANTES de aplicarlo.",
       "fuente": "projects/ui-smartcontact/src/lib/components/impact-preview-dialog/sc-impact-preview-dialog.component.ts",
       "figma": null,
-      "usosSupervisor": 1,
+      "usosSupervisor": 0,
       "relaciones": {
         "alternativas": [],
         "usa": [
