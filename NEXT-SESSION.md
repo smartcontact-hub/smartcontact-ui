@@ -68,9 +68,10 @@ antes de construir encima.
 su fichero, añade su fila aquí y nómbralo en la fila de `DOCS-INDEX`.
 
 **Un PR verde sin fundir no es trabajo entregado**: los seis sitios sirven `main`, así que hasta que entre
-no existe para nadie. Si te encuentras abierto uno que se encargó para `main`, se funde como dice
-[`docs/coordinacion.md`](docs/coordinacion.md) (paso 5: con el CI en verde y de uno en uno; antes, el sí del
-usuario si cambia tokens o componentes del DS) y se lee `npm run ci:verdict` después, que fundir cuenta como
+no existe para nadie. Todo PR a `main` con el CI en verde se funde sin preguntar, también si cambia tokens o
+componentes del DS: de uno en uno, en orden y trayendo `main` si choca, como dice
+[`docs/coordinacion.md`](docs/coordinacion.md) (paso 5). En un Project lo funde el coordinador o su hilo de
+fundir, no cada hilo. Después se lee `npm run ci:verdict`, que fundir cuenta como
 pushear. **Un borrador de una rama experimental no entra en esa regla**: es una versión para comparar, no
 trabajo a medio entregar, y no se funde sin un sí para esa rama. Los que hay abiertos y qué hacer con cada
 uno lo dice la última pasada de [`docs/AUDIT-SEMANAL.md`](docs/AUDIT-SEMANAL.md) («Trabajo sin mergear»).
