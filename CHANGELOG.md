@@ -20,6 +20,11 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Changed
 
+- **`@smartcontact-hub/components`** — El paquete se publica en un trozo por componente (más `core`, `config`, `theme`
+  e `internal`) y la raíz solo los reúne. Se sigue importando de `@smartcontact-hub/components` y la API es la misma;
+  lo que cambia es que el bundler de la app deja cada componente con la pantalla que lo usa. JS inicial medido en las
+  apps de este repo: Supervisor 2,83 → 1,60 MB, sc-docs 2,89 → 1,29 MB, cuscare 1,57 MB → 766 kB, cuscare-ds
+  2,17 → 1,19 MB. ([DD-266](docs/DECISIONS.md))
 - **`@smartcontact-hub/design-tokens`** — dos textos llegan a AA subiendo un escalón ([DD-265](docs/DECISIONS.md)): la
   etiqueta de `sc-button` `secondary` sólido (`--sc-cmp-button-secondary-color`, slate-600 → slate-700, 3,92 → 6,40:1
   sobre su fondo), que es el «Cancelar» de avisos y diálogos, y el texto de `sc-message` `success`

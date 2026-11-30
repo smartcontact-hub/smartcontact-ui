@@ -13,14 +13,14 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
-import { ScButtonComponent } from '../button/sc-button.component';
-import { ScIconTileComponent } from '../icon-tile/sc-icon-tile.component';
-import { ScToggleSwitchComponent } from '../toggleswitch/sc-toggleswitch.component';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { ScIconTileComponent } from '@smartcontact-hub/components/icon-tile';
+import { ScToggleSwitchComponent } from '@smartcontact-hub/components/toggleswitch';
 import {
   SC_BULK_TRANSCRIPTION_MODAL_TRANSLATION_KEY,
   SC_BULK_TRANSCRIPTION_MODAL_TRANSLATIONS,
 } from './i18n/sc-bulk-transcription-modal.translations';
-import { registerScTranslations } from '../../core/utils/register-translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 export type ScBulkTranscriptionModalResult = {
   includeAnalysis: boolean;

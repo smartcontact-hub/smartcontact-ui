@@ -16,12 +16,12 @@ import { PrimeNG } from 'primeng/config';
 import { InputPassword } from 'primeng/inputpassword';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
-import { ScFieldLabelComponent } from '../field/sc-field-label.component';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
-import { createScFieldState, type ScFieldSize } from '../field/sc-field';
+import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
+import { createScFieldState, type ScFieldSize } from '@smartcontact-hub/components/field';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_PASSWORD_TRANSLATIONS } from './i18n/sc-password.translations';
-import { registerScTranslations } from '../../core/utils/register-translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 /** Los patrones de PrimeNG para medir la fuerza: media y fuerte (débil es cualquier otra cosa que no esté vacía). */
 const MEDIA = /^(((?=.*[a-z])(?=.*[A-Z]))|((?=.*[a-z])(?=.*[0-9]))|((?=.*[A-Z])(?=.*[0-9])))(?=.{6,})/;

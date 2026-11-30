@@ -269,6 +269,72 @@ existen.
 
 ---
 
+## DD-266 · 2026-11-29 — El paquete de componentes viaja en un trozo por componente: cada app carga al entrar solo lo que usa
+
+**Contexto** · ng-packagr juntaba todo `@smartcontact-hub/components` en un único fichero (`fesm2022`, 1,1 MB), y
+esbuild reparte el código por ficheros: en cuanto una app importa algo del paquete al arrancar (`provideSmartContactUi`
+en `app.config.ts`), el paquete entero va a la carga inicial, con cada componente que la app use en cualquier pantalla
+y el PrimeNG que esos componentes usan. Medido con el mapa de fuentes del build de producción del Supervisor
+(2026-11-29): de los 2,35 MB de `main`, 449 KB eran del DS y 804 KB de PrimeNG; `sc-datatable` (66 KB), que no sale
+en ninguna pantalla de arranque, iba dentro. DD-40 ya lo vio en sc-docs (812 kB a `main` por un fichero eager) y subió
+su presupuesto.
+
+**Decisión** ·
+1. **Un punto de entrada secundario por carpeta de `lib/components`** (64) más `core` (tipos y utilidades públicas),
+   `config` (`provideSmartContactUi`), `theme` (`scPreset`) e `internal` (lo que se comparten los componentes sin ser
+   API: el resolutor de iconos, las traducciones de `sc-select`, que también usa `sc-multiselect`, y
+   `registerScTranslations`, que registra el copy de cada componente una vez por `TranslateService`). 67 trozos.
+2. **Las apps siguen importando de `@smartcontact-hub/components`** y la API es la misma: 199 nombres, con la misma
+   declaración cada uno, comprobado con el compilador de TypeScript contra el paquete de `main`.
+3. **`public-api.ts` es solo `export *` de cada trozo** (más el tipo `ScFieldSize`). Si la raíz lleva código propio o
+   un `export { x } from`, esbuild la da por usada desde `main` y sigue todas sus importaciones: vuelven todos los
+   trozos a la carga inicial. Medido: con la configuración y el preset dentro de la raíz, el Supervisor seguía en
+   2,82 MB; con los `export { … } from` de `core` y `sc-select` en la raíz, compilando del fuente, 2,83.
+4. **Ningún fichero cambia de sitio** salvo los dos de `internal`. El `ng-package.json` de cada trozo va en
+   `projects/ui-smartcontact/<trozo>/` (la carpeta le da el nombre) y apunta al `index.ts` de su carpeta en `src/lib`.
+   Un componente usa otro por su nombre de trozo (`@smartcontact-hub/components/button`): por ruta relativa,
+   ng-packagr se para con TS6059 (probado).
+5. **Presupuestos iniciales a la baja**, con el error por debajo de lo de antes para que el build se pare si la raíz
+   vuelve a arrastrarlo todo (probado: con `provideSmartContactUi` de vuelta en la raíz, el Supervisor da 2,82 MB y el
+   build falla): Supervisor 1,8 / 2,2 MB, sc-docs 1,5 / 2 MB, cuscare 900 kB / 1,2 MB, cuscare-ds 1,4 / 1,8 MB.
+
+**Razón** · JS inicial de cada app, build de producción, bruto y transferido (2026-11-29):
+
+| App | Antes | Después |
+| --- | --- | --- |
+| Supervisor | 2,83 MB · 472 kB | 1,60 MB · 294 kB |
+| sc-docs | 2,89 MB · 478 kB | 1,29 MB · 240 kB |
+| cuscare | 1,57 MB · 278 kB | 766 kB · 153 kB |
+| cuscare-ds | 2,17 MB · 368 kB | 1,19 MB · 215 kB |
+| agent, agent-mini | sin cambio | sin cambio |
+
+El JS total apenas se mueve (Supervisor +28 KB, sc-docs +39 KB, por los ficheros de más): lo que cambia es cuándo
+se descarga. Píxel a píxel, igual: siete pantallas del Supervisor a densidad 2, diez de sc-docs y ocho de las dos
+CusCare dan 0 píxeles distintos y ningún error de consola (la única diferencia, 11 píxeles en el selector de idioma
+de `/tema`, sale también comparando un build consigo mismo).
+
+**Descartadas** ·
+- *Que las apps compilen el DS desde su fuente* (`paths` al `src`): da lo mismo en este repo, pero no le llega a quien
+  instala el paquete, y DD-40 eligió la frontera de paquete, que TypeScript 6 exige.
+- *Mover cada componente a `projects/ui-smartcontact/<trozo>/`*, como PrimeNG: el mismo resultado con cientos de
+  ficheros movidos y 16 scripts que leen `src/lib/components`.
+- *Trozos por familias* (formularios, tablas, diálogos): fronteras a elegir y a defender; uno por carpeta sale del
+  árbol que ya hay.
+- *Lo interno dentro de `core`*, con `ɵ` o sin él: la raíz, que hace `export *` de `core`, ganaba dos nombres que no
+  son API.
+
+**Consecuencias** ·
+- Un componente nuevo lleva su `index.ts`, su `ng-package.json` y su línea `export *` en `public-api.ts` (AGENTS.md,
+  «Output Requirements», y el README del paquete, «Trozos»).
+- Los trozos aparecen en los `exports` del paquete, pero no son API: se importa de la raíz. `internal` y `field` no se
+  reexportan.
+- `tsconfig.lib.json` y `tsconfig.spec.json` llevan los trozos al fuente, para que `typecheck` y los tests vean una
+  sola copia de cada clase; la raíz del repo los lleva a `dist/`, como el paquete entero.
+- El build del paquete pasa de 7 a 14 s (un trozo detrás de otro).
+- Lo que sea interno y nuevo va en `internal`, no en `core`: así entró `registerScTranslations` (#673).
+
+---
+
 ## DD-265 · 2026-11-29 — El «Cancelar» y el verde de éxito suben un escalón hasta AA, y el título de un aviso no lleva color: el rojo va en el botón que borra
 
 **Contexto** · Medido el 2026-11-29 con axe sobre cada story de sc-docs, en los dos temas y con la capa de medir apartada

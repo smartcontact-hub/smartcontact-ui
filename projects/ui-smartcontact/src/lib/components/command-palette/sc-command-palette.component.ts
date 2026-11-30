@@ -13,10 +13,10 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
-import { isTypingTarget } from '../../core/utils/is-typing-target';
+import { isTypingTarget } from '@smartcontact-hub/components/core';
 import { SC_COMMAND_PALETTE_TRANSLATIONS } from './i18n/sc-command-palette.translations';
 import { ScCommandPaletteService, ScPaletteCommand } from './sc-command-palette.service';
-import { registerScTranslations } from '../../core/utils/register-translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 interface GroupedCommands {
   readonly category: string;

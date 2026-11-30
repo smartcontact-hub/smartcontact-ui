@@ -17,7 +17,7 @@ import { SC_GROUP_POPOVER_TRANSLATIONS } from './i18n/sc-group-popover.translati
 import { TooltipModule } from 'primeng/tooltip';
 
 import type { GroupRef, ScGroupPopoverDisplay } from './group-popover.types';
-import { registerScTranslations } from '../../core/utils/register-translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 let groupPopoverIdCounter = 0;
 

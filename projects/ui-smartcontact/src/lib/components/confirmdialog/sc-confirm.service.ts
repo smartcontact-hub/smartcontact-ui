@@ -1,7 +1,7 @@
 import { inject, Injectable, Provider } from '@angular/core';
 import { Confirmation, ConfirmationService } from 'primeng/api';
 
-import { resolveScComponentIconClass } from '../../core/icons/sc-component-icon-resolver';
+import { resolveScComponentIconClass } from '@smartcontact-hub/components/internal';
 
 export interface ScConfirmRequest {
     /** Título resuelto (traducido) mostrado en la cabecera del diálogo. */

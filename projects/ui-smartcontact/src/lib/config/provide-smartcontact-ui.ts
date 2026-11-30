@@ -1,7 +1,7 @@
 import { EnvironmentProviders } from '@angular/core';
 import { providePrimeNG } from 'primeng/config';
 
-import scPreset from '../theme/sc-preset';
+import { scPreset } from '@smartcontact-hub/components/theme';
 
 export type ScSmartContactThemeOptions = {
     darkModeSelector?: string | false;

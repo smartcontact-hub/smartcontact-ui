@@ -15,8 +15,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import { SC_STICKY_FORM_HEADER_TRANSLATIONS } from './i18n/sc-sticky-form-header.translations';
-import { ScButtonComponent } from '../button/sc-button.component';
-import { registerScTranslations } from '../../core/utils/register-translations';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 /**
  * Sticky bar at the top of every Create/Edit page (Users, Groups, Agents…).

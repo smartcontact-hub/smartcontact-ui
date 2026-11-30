@@ -10,7 +10,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslateModule, TranslateService, type TranslationObject } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { ScGroupPopoverComponent } from '../../components/group-popover/sc-group-popover.component';
+import { ScGroupPopoverComponent } from '../components/group-popover/sc-group-popover.component';
 import { registerScTranslations } from './register-translations';
 
 const DICCIONARIO: Record<string, TranslationObject> = {

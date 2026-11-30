@@ -17,10 +17,10 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DrawerModule } from 'primeng/drawer';
 
-import { ScOverlayPosition } from '../../core/types/theme-component.types';
+import { ScOverlayPosition } from '@smartcontact-hub/components/core';
 
 import { SC_DRAWER_TRANSLATIONS } from './i18n/sc-drawer.translations';
-import { registerScTranslations } from '../../core/utils/register-translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 @Component({
     selector: 'sc-drawer',

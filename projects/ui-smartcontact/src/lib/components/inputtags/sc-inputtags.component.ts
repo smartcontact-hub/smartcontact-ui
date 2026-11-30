@@ -12,9 +12,9 @@ import { FormsModule } from '@angular/forms';
 import { InputTagsModule } from 'primeng/inputtags';
 import type { InputTagsAddEvent, InputTagsRemoveEvent } from 'primeng/types/inputtags';
 
-import { ScFieldLabelComponent } from '../field/sc-field-label.component';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
-import { createScFieldState, joinDescribedBy, type ScFieldSize } from '../field/sc-field';
+import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
+import { createScFieldState, joinDescribedBy, type ScFieldSize } from '@smartcontact-hub/components/field';
 
 /**
  * Un campo de varios valores cortos: se escribe uno, Enter (o la coma) lo convierte en etiqueta, y cada etiqueta se

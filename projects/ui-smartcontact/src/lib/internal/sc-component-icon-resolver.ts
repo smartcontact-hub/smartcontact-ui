@@ -1,6 +1,6 @@
 import { resolveScIconName } from '@smartcontact-hub/icons';
 
-import type { ScButtonIconSize } from '../types/button.types';
+import type { ScButtonIconSize } from '@smartcontact-hub/components/core';
 
 // Los alias del DS (`trash` → `delete`) y los nombres heredados de PrimeIcons (`pi pi-trash`) viven en UN sitio: el
 // paquete de iconos (DD-200). Aquí había una copia de los dos mapas, idéntica el día que se quitó y sin nada que la

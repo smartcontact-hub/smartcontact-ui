@@ -3,10 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { AvatarModule } from 'primeng/avatar';
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
 
-import { resolveScComponentIconClass } from '../../core/icons/sc-component-icon-resolver';
-import { LabelColor } from '../../core/types/label.types';
-import { ScAvatarShape, ScAvatarSize, ScSeverity } from '../../core/types/theme-component.types';
-import { AvatarIllustrationPool, buildIllustrationSrc } from '../../core/avatar-illustration';
+import { resolveScComponentIconClass } from '@smartcontact-hub/components/internal';
+import { LabelColor } from '@smartcontact-hub/components/core';
+import { ScAvatarShape, ScAvatarSize, ScSeverity } from '@smartcontact-hub/components/core';
+import { AvatarIllustrationPool, buildIllustrationSrc } from '@smartcontact-hub/components/core';
 
 type PrimeBadgeSeverity = 'secondary' | 'info' | 'success' | 'warn' | 'danger' | 'contrast' | undefined;
 

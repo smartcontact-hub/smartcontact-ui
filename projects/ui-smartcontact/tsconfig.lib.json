@@ -16,6 +16,16 @@
      * mismo día. Un fichero de configuración tiene que ser válido por sí solo. */
     "sourceMap": true,
     "inlineSources": true,
+    /* Los trozos del paquete (`@smartcontact-hub/components/<trozo>`, DD-266) se importan entre sí por su nombre, como
+     * en el paquete publicado. Aquí apuntan al fuente, así `typecheck` y los tests ven una sola copia de cada clase sin
+     * depender de `dist/`. ng-packagr no usa esta línea: pone delante el `.d.ts` de cada trozo ya construido. `paths`
+     * no se hereda por partes, así que repite los tres de la raíz que el paquete usa. */
+    "paths": {
+      "@smartcontact-hub/styles": ["../../dist/design-tokens"],
+      "@smartcontact-hub/icons": ["../../dist/ui-smartcontact-icons"],
+      "@smartcontact-hub/components": ["../../dist/ui-smartcontact"],
+      "@smartcontact-hub/components/*": ["./src/lib/components/*/index.ts", "./src/lib/*/index.ts"]
+    },
     "types": []
   },
   "exclude": ["**/*.spec.ts"],

@@ -538,7 +538,9 @@ Every generated component MUST include:
 - TS (typed inputs/outputs)
 - HTML (clean structure)
 - SCSS using tokens
-- export in `public-api.ts`
+- its own entry point: `src/lib/components/<name>/index.ts`, `projects/ui-smartcontact/<name>/ng-package.json`
+  pointing to it, and one `export * from '@smartcontact-hub/components/<name>'` line in `public-api.ts`; other
+  components are imported by their entry name, never by relative path (DD-266, package README «Trozos»)
 - documentation page in `sc-docs`, with its route registered and the navigation updated
 - `npm run verify` passing: no broken imports, no dead routes
 

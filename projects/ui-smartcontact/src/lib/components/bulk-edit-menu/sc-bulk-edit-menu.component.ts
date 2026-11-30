@@ -12,11 +12,11 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 
-import { ScSelectComponent } from '../select/sc-select.component';
+import { ScSelectComponent } from '@smartcontact-hub/components/select';
 
 import { SC_BULK_EDIT_MENU_TRANSLATIONS } from './i18n/sc-bulk-edit-menu.translations';
-import { ScButtonComponent } from '../button/sc-button.component';
-import { registerScTranslations } from '../../core/utils/register-translations';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 export interface BulkEditFieldOption {
   /** Stable key passed back to the caller. */

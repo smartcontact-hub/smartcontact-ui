@@ -6,7 +6,7 @@
  * suministra el consumidor (normalmente vía `useBulkEntityI18n`).
  */
 import type { TranslateService, TranslationObject } from '@ngx-translate/core';
-import { registerScTranslations } from '../../../core/utils/register-translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 export const SC_BULK_ACTION_BAR_TRANSLATIONS: Record<string, TranslationObject> = {
   en: {

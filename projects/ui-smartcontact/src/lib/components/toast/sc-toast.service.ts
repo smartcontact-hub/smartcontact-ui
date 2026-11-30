@@ -1,7 +1,7 @@
 import { inject, Injectable, Provider } from '@angular/core';
 import { MessageService } from 'primeng/api';
 
-import { resolveScComponentIconClass } from '../../core/icons/sc-component-icon-resolver';
+import { resolveScComponentIconClass } from '@smartcontact-hub/components/internal';
 
 export type ScToastSeverity = 'success' | 'info' | 'warn' | 'error' | 'secondary' | 'contrast';
 
