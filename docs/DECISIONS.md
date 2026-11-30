@@ -185,6 +185,29 @@
 
 ---
 
+## DD-270 · 2026-11-30 — Un PR que solo toca documentación puede ir aparte de su lote
+
+**Contexto** · DD-154 §2 pide que un lote planificado vaya en un solo PR porque cada PR pagaba unos 30 minutos de CI,
+y hoy unos 16 (AGENTS.md §Pull requests y commits). Ese peaje es el de las pruebas largas. Un PR que solo toca
+documentación no las corre: el paso `changes` de `ci.yml` las salta cuando nada de lo que prueban ha cambiado. Medido
+el 2026-11-29 y el 2026-11-30 en tres PR solo de documentación (#649, #651 y #677): su CI tardó entre 1 y 2 minutos.
+
+**Decisión** · Un cambio que solo toca documentación (guías, hand-offs, registros, skills) puede ir en su propio PR,
+un tema por PR, aunque sea parte de un lote. El resto de DD-154 sigue igual: el código de un lote va en un solo PR.
+
+**Razón** · DD-154 cobra el peaje de la CI una vez por lote. Para la documentación ese peaje no existe, y un PR por tema
+se revisa y se deshace solo.
+
+**Descartadas** ·
+- *Meter la documentación en el PR de código del lote*: la deja esperando a que acabe el código, y un PR mixto es más
+  difícil de revisar.
+- *Contar los minutos en cada PR antes de separarlo*: el paso `changes` ya decide qué corre; basta con saber qué toca.
+
+**Consecuencias** · `AGENTS.md` §Pull requests y commits lo dice junto a DD-154. Si un PR de documentación toca
+también un script que alguna prueba lee, deja de ser solo de documentación y vuelve a la regla del lote.
+
+---
+
 ## DD-269 · 2026-11-29 — La miga de la ficha de usuario acaba en su nombre guardado, como las demás
 
 **Contexto** · Desde SISMAC-4058 y DD-238, al editar, la miga de las fichas acaba en el nombre guardado: Grupos, Agentes,
@@ -5432,6 +5455,8 @@ mantener. Se retoma si la mediana pasa de 10 min; los tiempos de cada lote los s
 ---
 
 ## DD-154 · 2026-10-04 — En local, solo las pruebas del bloque; un PR por lote
+
+> **Enmendada después** · §2 por DD-270 (2026-11-30). Lo vigente es lo que dice esa entrada.
 
 **Contexto.** Los bloques E2, E3, E4 y D3 del frente de fichas (2026-10-02) fueron un PR cada uno, y cada
 ciclo tardó entre 89 y 118 minutos. Escribir el código, las pruebas y la documentación ocupó 13 minutos

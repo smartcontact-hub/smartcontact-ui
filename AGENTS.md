@@ -444,6 +444,8 @@ proyecto, y los lee cualquiera:
   bloque, que es por donde se revisa y se deshace uno. El mensaje del squash de un lote lleva la salida de
   `npm run tiempos -- <PR> --desde <HH:MM del feedback>`: así la serie de tiempos queda en `git log` y los
   lotes se comparan entre sí (2026-10-04).
+  Un cambio que solo toca documentación puede ir en su propio PR, un tema por PR, aunque sea parte de un
+  lote: su CI se salta las pruebas largas y tarda uno o dos minutos (DD-270).
 - **Cada commit lleva su «Por qué»**, no solo su qué. El título dice el cambio; el cuerpo dice qué
   problema resuelve y qué se descartó. Norma de Rafa del 2026-09-16: el título envejece bien, pero
   el motivo solo lo sabe quien estuvo ahí, y dentro de un mes el `git log` es lo único que queda.
