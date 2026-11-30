@@ -184,11 +184,6 @@ export class CategoryFormModalComponent {
 
   protected readonly hasActiveRules = computed(() => this.linkedRules().some((r) => r.active));
 
-  protected readonly allRulesInactive = computed(() => {
-    const linked = this.linkedRules();
-    return linked.length > 0 && !linked.some((r) => r.active);
-  });
-
   /** Reglas disponibles para añadir (todas menos las ya vinculadas). */
   protected readonly availableRules = computed<readonly Rule[]>(() => {
     const linkedIds = new Set(this.linkedRules().map((r) => r.id));

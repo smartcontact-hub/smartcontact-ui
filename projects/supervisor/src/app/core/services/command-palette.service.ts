@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -30,8 +30,6 @@ export class CommandPaletteService {
 
   readonly visible = signal(false);
 
-  readonly commands = computed<readonly PaletteCommand[]>(() => this.buildCommands());
-
   open(): void {
     this.visible.set(true);
   }
@@ -48,8 +46,7 @@ export class CommandPaletteService {
    * Build fresco de los comandos (no cacheado), para alimentar el renderer
    * publicado `<sc-command-palette>` vía `ScCommandPaletteService.setCommands()`.
    * El consumidor lo re-llama en `onLangChange` para que los labels reflejen el
-   * idioma cargado. `commands` (computed) sigue sirviendo al componente local
-   * (ds-docs), así que este método es puramente aditivo.
+   * idioma cargado.
    */
   snapshot(): readonly PaletteCommand[] {
     return this.buildCommands();

@@ -156,10 +156,6 @@ export class LabelsPageComponent {
     this.selectedIds.set(new Set());
   }
 
-  protected requestDeleteSingle(label: Label): void {
-    this.deleteTarget.set([label]);
-  }
-
   protected requestDeleteSelection(): void {
     const ids = this.selectedIds();
     const targets = this.labels().filter((l) => ids.has(l.id));

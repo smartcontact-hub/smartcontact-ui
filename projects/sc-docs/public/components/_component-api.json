@@ -5997,7 +5997,7 @@
       "cuando": "Para asomar los grupos de algo sin salir de la fila.",
       "fuente": "projects/ui-smartcontact/src/lib/components/group-popover/sc-group-popover.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=605-37190",
-      "usosSupervisor": 6,
+      "usosSupervisor": 5,
       "relaciones": {
         "alternativas": [],
         "usa": [],

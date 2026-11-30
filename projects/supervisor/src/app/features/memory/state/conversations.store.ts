@@ -76,9 +76,6 @@ export class ConversationsStore {
     () => this._conversations().filter((c) => c.hasFailedTranscription).length,
   );
 
-  readonly processingCount = computed(() => this._processingIds().size);
-  readonly analyzingCount = computed(() => this._analyzingIds().size);
-
   readonly filteredConversations = computed(() => {
     const all = this._conversations();
     const f = this._filters();
@@ -104,10 +101,6 @@ export class ConversationsStore {
 
   setFilters(filters: MemoryConversationFilters): void {
     this._filters.set(filters);
-  }
-
-  resetFilters(): void {
-    this._filters.set(EMPTY_FILTERS);
   }
 
   /**
