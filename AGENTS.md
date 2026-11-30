@@ -804,6 +804,10 @@ Each entry: **what bites → the rule → why**. Append here when a new one is f
   devuelve basura ahí. No lo escribas: `e2e/shared/color.ts` convierte en el canvas, compone
   las capas translúcidas y se niega a una `var()`, que el canvas no resuelve.
   ↔ `LEARNINGS.md` **#2** (+ corolario B).*
+- **Cambiar solo el hash no recarga sc-docs.** Tras `page.goto('/#/ruta')` sigue pintada la página
+  anterior, con su `main h1`, hasta que llega el trozo diferido de la nueva: esperar a `main h1` no
+  espera a nada, y se mide la vieja con el nombre de la nueva. Para recorrer rutas, `irARuta` de
+  `e2e/shared/navegar.ts`. ↔ `LEARNINGS.md` **#1**.*
 - **Una regla encapsulada de componente le gana a una global.** Antes de bautizar una clase
   compartida, `grep` el nombre en los `.scss` de componente (hubo `.page__title` muerto en
   ~9 hojas con tamaños distintos).

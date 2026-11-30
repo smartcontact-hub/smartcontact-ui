@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
 import { SC_DEMO_COMPONENT_PAGES } from '../projects/sc-docs/src/app/pages/components/component-pages';
+import { irARuta } from './shared/navegar';
 
 /**
  * EL CONTRASTE DE LA PROPIA DOC, EN CLARO Y EN OSCURO.
@@ -52,8 +53,8 @@ for (const tema of ['claro', 'oscuro'] as const) {
     const vistos = new Set<string>();
 
     for (const ruta of rutas) {
-      await page.goto(`/#${ruta}`);
-      await page.locator('main h1').first().waitFor({ timeout: 30_000 });
+      // Con la página NUEVA pintada: solo con el hash, la anterior seguía en pantalla y se medía con este nombre.
+      await irARuta(page, ruta);
       await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
       await page.evaluate((oscuro) => document.documentElement.classList.toggle('sc-dark', oscuro), tema === 'oscuro');
       await page.evaluate(() => document.fonts.ready);
