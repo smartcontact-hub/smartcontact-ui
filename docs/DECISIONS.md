@@ -309,6 +309,43 @@ nueva, sí). `ci:verdict` lee la última pasada de la rama, que es la nueva.
 
 ---
 
+## DD-260 · 2026-11-29 — El andamiaje de los editores del Supervisor, en una pieza
+
+**Contexto** · Los doce editores del Supervisor (las fichas de usuario, agente y grupo; Horarios, Tipificaciones,
+Agendas, Festivos, Plantillas, los triggers y las cuentas de Email y Equipos; y Contact Center) llevaban copiadas tres
+cosas: preguntar al cerrar o recargar la pestaña con cambios sin guardar (`@HostListener('window:beforeunload')`), guardar
+con `⌘S` / `Ctrl+S` (`@HostListener('document:keydown')`) y, en diez, poner en la miga el nombre guardado (un `effect`
+con `BreadcrumbService.nombrar` y su `onDestroy`, SISMAC-4058 y DD-238). Copiadas, se separaron: el atajo está en nueve
+y falta en Triggers, Cuentas de email y Equipos, sin una decisión que lo diga.
+
+**Decisión** ·
+1. **`useAndamiajeDeEditor({ sucio, guardando?, guardar?, nombreEnMiga? })`** (`shared/utils/andamiaje-editor.ts`), que
+   se llama desde el `constructor` junto a `useTopbarActions`. Registra lo que se le pide y lo retira solo al salir.
+2. **Cada editor le pide lo que ya hacía**: no cambia nada de lo que se ve ni de lo que se hace. Lo que un editor no
+   hace se lee en su llamada (le falta `guardar`), no en la ausencia de doce líneas.
+3. **Se comporta como los `@HostListener` que sustituye**: escucha con `Renderer2`, y cada evento marca la vista del
+   editor para repintar antes de correr, dentro de la zona de Angular.
+
+**Razón** · Tres comportamientos que deben ser iguales en doce sitios se escriben una vez. La copia ya había divergido
+(el atajo) y la siguiente ficha habría elegido de cuál copiar. La pieza sigue el patrón que el Supervisor ya usa para lo
+mismo con la barra de arriba (`useTopbarActions`): una función con contexto de inyección, sin herencia.
+
+**Descartadas** ·
+- *Una clase base de editor*: herencia para tres comportamientos, y ningún editor hereda hoy de nada; el Supervisor
+  compone (`useTopbarActions`, `injectBorradoSimple`).
+- *Una directiva en la plantilla*: `beforeunload` y el atajo son de la ventana, no de un elemento, y la miga necesita la
+  ruta del editor; acababa siendo la misma función con un elemento de más.
+- *Igualar de paso el atajo y la miga*: cambia lo que la persona hace y ve, y es de producto (abajo).
+
+**Consecuencias** · `e2e/supervisor/andamiaje-editores.spec.ts` fija, editor por editor, lo que hacía antes: con
+cambios, cerrar la pestaña pregunta (el cierre de verdad, `page.close({ runBeforeUnload: true })`) y, recién guardado, no;
+`⌘S` guarda en nueve y en tres sigue siendo del navegador; al editar, la miga dice el nombre guardado, no cambia al
+teclear y sí al guardar (Usuarios dice «Editar usuario»; Contact Center, su sección). Pasa igual contra el código de
+antes y el de ahora. **Pendiente de producto**: el atajo en Triggers, Cuentas de email y Equipos (una línea en cada uno,
+`guardar`), y la miga de Usuarios con el nombre guardado, que DD-238 ya dejó pendiente.
+
+---
+
 ## DD-259 · 2026-11-29 — El Supervisor arranca con el almacenamiento del navegador bloqueado, por una única puerta
 
 **Contexto** · El Supervisor guarda en `localStorage` y `sessionStorage` sus datos de muestra, el tema, el idioma y las

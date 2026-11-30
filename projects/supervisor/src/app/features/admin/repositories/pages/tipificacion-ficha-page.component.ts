@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, Injector, input, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -13,7 +13,7 @@ import {
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { BreadcrumbService, ResultadoAccionService, SectionLinksService } from '@core/services';
+import { ResultadoAccionService, SectionLinksService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { AltaPieComponent } from '@shared/components';
 import {
@@ -26,6 +26,7 @@ import {
   seccionesDeAlta,
   type AvisoDeFicha,
 } from '@shared/utils/alta-secciones';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 import { nombreDeCopia } from '@shared/utils/copy-name';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
@@ -113,16 +114,16 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardar: () => this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? this.nombreGuardado() : null),
+    });
   }
 
   /** La miga de la edición dice el nombre de la tipificación guardada, como en Grupos y Agentes («Administración › Repositorios
    *  › Tipificaciones › Atención al cliente»): el que se teclea aún no es el suyo. Al crear, «Nueva tipificación», de la ruta. */
-  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly nombreGuardado = signal<string | null>(null);
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? this.nombreGuardado() : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
 
   protected readonly trashIcon = 'delete';
   protected readonly editingId = signal<number | null>(null);
@@ -471,19 +472,6 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
     this.dirtyState.markPristine();
     this.resultado.contar(this.texto('repositories.tipificaciones.toasts.deleted', name));
     void this.router.navigateByUrl('/admin/tipificaciones');
-  }
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty()) event.preventDefault();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      this.save();
-    }
   }
 
   /** El texto de «creado», «actualizado» o «eliminado» de esta entidad. */
