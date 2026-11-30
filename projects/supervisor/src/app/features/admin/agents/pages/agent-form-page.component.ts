@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,7 +19,7 @@ import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 
 import { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { BreadcrumbService, ResultadoAccionService, SectionLinksService } from '@core/services';
+import { ResultadoAccionService, SectionLinksService } from '@core/services';
 import { ScConfirmService } from '@smartcontact-hub/components';
 import { EMAIL_RE } from '@core/utils/validators';
 import {
@@ -40,6 +40,7 @@ import {
   type AvisoDeFicha,
 } from '@shared/utils/alta-secciones';
 import { nombreDeCopia } from '@shared/utils/copy-name';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 import {
   ScCheckboxComponent as CheckboxComponent,
@@ -281,18 +282,16 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly topbarActions =
     viewChild<TemplateRef<unknown>>('topbarActions');
 
-  /**
-   * La miga de la edición dice el nombre del agente, el guardado, como la ficha de grupo («Administración › Agentes ›
-   * Tom Hanks», SISMAC-4058). Al crear o duplicar, la de la ruta.
-   */
-  private readonly breadcrumbs = inject(BreadcrumbService);
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? (this.initial()?.name ?? null) : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
-
   constructor() {
     useTopbarActions(this.topbarActions);
+    // La miga de la edición dice el nombre del agente, el guardado, como la ficha de grupo («Administración › Agentes ›
+    // Tom Hanks», SISMAC-4058). Al crear o duplicar, la de la ruta.
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardando: () => this.saving(),
+      guardar: () => void this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? (this.initial()?.name ?? null) : null),
+    });
   }
 
   protected readonly trashIcon = 'delete';
@@ -1222,20 +1221,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       templateIds: new Set(idsVivos(agent.templates ?? [], this.templatesStore.templates())),
       teamIds: new Set(idsVivos(agent.teams ?? [], this.equipos.items())),
     };
-  }
-
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty() && !this.saving()) event.preventDefault();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      void this.save();
-    }
   }
 
   protected updateField<K extends keyof FormState>(

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, HostListener, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -12,6 +12,7 @@ import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { ResultadoAccionService, SectionLinksService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { EMAIL_RE } from '@core/utils/validators';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 import {
   ScCustomModalComponent as DialogComponent,
@@ -123,6 +124,11 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardando: () => this.saving(),
+      guardar: () => this.save(),
+    });
   }
 
   protected readonly userTypes = USER_TYPES;
@@ -512,20 +518,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
       });
       // El duplicado nace "sucio" por construcción (datos sin guardar): el
       // snapshot ya difiere del pristine vacío → el guard de salida avisa solo.
-    }
-  }
-
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty() && !this.saving()) event.preventDefault();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      this.save();
     }
   }
 

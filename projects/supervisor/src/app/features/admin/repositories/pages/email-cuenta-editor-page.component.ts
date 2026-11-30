@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScButtonComponent as ButtonComponent, ScCheckboxComponent as CheckboxComponent, ScInputNumberComponent as InputNumberComponent, ScInputTextComponent as InputTextComponent, ScMessageComponent, ScPasswordComponent as PasswordComponent, ScSectionCardComponent as SectionCardComponent, ScSelectComponent as SelectComponent } from '@smartcontact-hub/components';
@@ -7,6 +7,7 @@ import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import {
@@ -17,7 +18,7 @@ import {
   MailboxesStore,
   SERVIDOR_VACIO,
 } from '../state/emails.store';
-import { BreadcrumbService, ResultadoAccionService } from '@core/services';
+import { ResultadoAccionService } from '@core/services';
 import { llegarAAncla, ocasionDeAvisar } from '@shared/utils/alta-secciones';
 
 interface MailboxDraft {
@@ -75,18 +76,18 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    // Sin `guardar`: aquí `⌘S` / `Ctrl+S` sigue siendo del navegador, como antes de DD-260 (pendiente de decisión).
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? this.nombreGuardado() : null),
+    });
   }
 
   protected readonly mode = signal<'create' | 'edit'>('create');
 
   /** La miga de la edición dice el nombre guardado, como en Grupos y Agentes (DD-238): el que se teclea aún no es el
    *  suyo. Al crear, el de la ruta. */
-  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly nombreGuardado = signal<string | null>(null);
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? this.nombreGuardado() : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
   private mailboxId: number | null = null;
   private createdAt = '';
   private totalEmails = 0;
@@ -239,11 +240,6 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();
-  }
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty()) event.preventDefault();
   }
 
   /** El texto de «creado», «actualizado» o «eliminado» de esta entidad. */

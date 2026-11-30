@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
@@ -9,7 +9,7 @@ import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/componen
 
 import { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { BreadcrumbService, ResultadoAccionService, SectionLinksService } from '@core/services';
+import { ResultadoAccionService, SectionLinksService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import {
   AltaPieComponent,
@@ -18,6 +18,7 @@ import {
   type FaltaDelResumen,
   AudioPickerComponent,
 } from '@shared/components';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { changedKeys, createFormDirtyState } from '@shared/utils/form-dirty-state';
 import { nombreDeCopia } from '@shared/utils/copy-name';
 import {
@@ -271,22 +272,20 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   private readonly labelsStore = inject(LabelsStore);
   private readonly defaultsStore = inject(GroupDefaultsStore);
   private readonly alertModal = injectAlertModal();
-  private readonly breadcrumbs = inject(BreadcrumbService);
-
-  /**
-   * La miga de la edición dice el nombre del grupo, el guardado («Administración › Grupos › Ventas», SISMAC-4058): el
-   * que se teclea aún no es el del grupo. Al crear, «Nuevo grupo», de la ruta.
-   */
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? (this.initial()?.name ?? null) : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
 
   /** Guardar y Deshacer proyectados a la TopBar (modelo "todo arriba" S59). */
   private readonly topbarActions = viewChild<TemplateRef<unknown>>('topbarActions');
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    // La miga de la edición dice el nombre del grupo, el guardado («Administración › Grupos › Ventas», SISMAC-4058): el
+    // que se teclea aún no es el del grupo. Al crear, «Nuevo grupo», de la ruta.
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardando: () => this.saving(),
+      guardar: () => this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? (this.initial()?.name ?? null) : null),
+    });
   }
 
   /* Widening intencional a `Record<string, string>` para que el `let-p`
@@ -1066,20 +1065,6 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   private sectionSlug(id: string): string | null {
     const entry = Object.entries(GroupFormPageComponent.SECTION_SLUGS).find(([, value]) => value === id);
     return entry ? entry[0] : null;
-  }
-
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty() && !this.saving()) event.preventDefault();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      this.save();
-    }
   }
 
   protected updateField<K extends keyof FormState>(key: K, value: FormState[K]): void {

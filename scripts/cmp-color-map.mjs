@@ -32,6 +32,20 @@ export const EXCLUDE = new Set([
   //    en `04-component.css`. Se borra cuando el Kit suba `button.text.secondary.color`. Ver
   //    customs-catalog §1.11.
   'light:button.text.secondary.color',
+  // ── dos textos del Supervisor bajo AA · 2026-11-29 (DD-265) ──────────────────────
+  //    Mismo criterio que DD-128 y DD-169 (AA por delante de la jerarquía, decisión de producto
+  //    del 2026-07-19): sube UN escalón el color del texto y nada más; fondos, bordes y estados
+  //    siguen al Kit. Medido con axe en sc-docs:
+  //    · etiqueta del botón `secondary` sólido: slate-600 sobre slate-100 = 3.92 → slate-700 (6.40).
+  //      Es el «Cancelar» de los avisos y diálogos y el «Aplicar» de la edición en lote.
+  //    · texto del message `success`: green-600 = 3.30 sobre blanco (simple/outlined) y 3.16 sobre su
+  //      fondo (relleno) → green-700 (5.02 · 4.80).
+  //    Valores a mano fuera de la zona `@sc-gen`. Se borran cuando el Kit suba estos slots. Ver
+  //    customs-catalog §1.12.
+  'light:button.secondary.color',
+  'light:message.success.color',
+  'light:message.success.simple.color',
+  'light:message.success.outlined.color',
   // ── success text (dark): antes la DS curaba su green-950 de marca y aquí no se espejaba.
   //    Desde el 2026-09-14 green-950 sale del export (DD-83), así que el valor ya es el mismo;
   //    las filas se quedan excluidas para no cambiar dos cosas a la vez. Se pueden quitar.

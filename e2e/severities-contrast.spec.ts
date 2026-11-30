@@ -75,13 +75,13 @@ const CONTENEDOR_TOAST = '.p-toast';
 const CONOCIDOS: readonly string[] = [
   /* ── success · el paso del Kit no llega (light) ─────────────────────────────
    * `green-500` con texto blanco da **2.28:1** en botón y badge, y `green-600`
-   * sobre blanco da **3.30** en el texto de message y **3.16** en el summary del
-   * toast. No es nuestro: el export dice `{green.500}` para el sólido, así que
+   * da **3.16** en el summary del toast. No es nuestro: el export dice `{green.500}` para el sólido, así que
    * arreglarlo es DIVERGIR del Kit. Existe precedente exacto —`danger` se movió
    * de red-500 a red-600 el 2026-07-19 por esto mismo, como decisión de producto— pero es
-   * una decisión de marca, no un arreglo, y no se cuela dentro de otro trabajo. */
+   * una decisión de marca, no un arreglo, y no se cuela dentro de otro trabajo.
+   * El texto del MESSAGE de éxito (3.30 sobre blanco) salió de aquí el 2026-11-29: sube a green-700 (DD-265),
+   * que es el que usa el Supervisor. Medido: sin esta línea, rojo con green-600 y verde con green-700. */
   'fg=rgb(255,255,255) 2.28:1',
-  'fg=rgb(22,163,74) 3.30:1',
   'fg=rgb(22,163,74) 3.16:1',
 
   /* ── help · el morado del Kit tampoco llega (light) ───────────────────────────
@@ -97,7 +97,8 @@ const CONOCIDOS: readonly string[] = [
   'p-badge-danger p-component bg=rgb(239,68,68)',
 
   /* ── secondary · el gris de marca sobre grises claros ───────────────────────
-   * `slate-600` sobre slate-100/200 da 3.88-3.92:1 en botón, tag y badge. Es el
+   * `slate-600` sobre slate-100/200 da 3.88-3.92:1 en tag y badge (el botón sólido salió el 2026-11-29: sube a
+   * slate-700, DD-265; medido ese día, sin esta línea solo queda en rojo el badge). Es el
    * mismo límite ya aceptado a propósito en `customs-catalog` §1.5 para
    * `--sc-text-secondary`: subirlo lo pega a `text-primary` y cambia un fallo de
    * contraste por uno de jerarquía. Misma razón, mismo veredicto. */
