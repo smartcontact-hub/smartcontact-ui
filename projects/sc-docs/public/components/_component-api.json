@@ -2000,7 +2000,7 @@
           "tipo": "string",
           "porDefecto": "'Remove'",
           "requerido": false,
-          "descripcion": "Aria-label del botón de quitar (variante label). El consumidor lo traduce.",
+          "descripcion": "Nombre del botón de quitar, en las dos variantes. El consumidor lo traduce.",
           "origen": "nuestro",
           "nativo": null
         },
