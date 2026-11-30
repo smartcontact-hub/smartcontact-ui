@@ -79,9 +79,13 @@ const tipografiaAtada = (valor) => /^(var\(|calc\(var\(|inherit|normal|initial|u
 /** Un espaciado con algún px, rem o em escrito a mano, fuera de las `var(...)`. */
 const espaciadoSuelto = (valor) => /(^|[\s(,*+/-])\d*\.?\d+(px|rem|em)\b/.test(valor.replace(/var\([^)]*\)/g, ''));
 
-/** Las declaraciones de una hoja que ponen un número donde va una variable. */
+/**
+ * Las declaraciones de una hoja que ponen un número donde va una variable. Un `@font-face` no cuenta: sus
+ * `font-weight` y compañía son descriptores de la fuente (el rango de un eje variable), no estilo, y un descriptor no
+ * admite `var()`.
+ */
 export function literalesDe(scss, tipo) {
-  const css = sinComentarios(scss);
+  const css = sinComentarios(scss).replace(/@font-face\s*\{[^}]*\}/g, '');
   const patron = tipo === 'tipografia' ? TIPOGRAFIA : ESPACIADO;
   const suelto = tipo === 'tipografia' ? (v) => !tipografiaAtada(v) : espaciadoSuelto;
   const fuera = [];

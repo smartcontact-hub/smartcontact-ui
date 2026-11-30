@@ -965,7 +965,7 @@ desde el 2026-08-04 (`projects/ui-smartcontact/README.md:25`, "~55" contra 51), 
   - `for...of` + `switch`→`patch` + `updateItem`) en tres stores admin
     (`agents.store.ts:69-93`, `groups.store.ts:48-68`, `users.store.ts:62-73`)
     → `bulkUpdatePatch<T>(store, ids, patchFn)` genérico en
-    `local-store.factory.ts` que reciba el `switch` como callback. [arréglalo] — **cerrado** (medido 2026-11-29): `bulkUpdatePatch` en `core/utils/store-helpers.ts`, y los tres stores (agents, groups, users) lo consumen.
+    `local-store.factory.ts` que reciba el `switch` como callback. [arréglalo] — **cerrado** (medido 2026-11-29): `bulkUpdatePatch` en `core/utils/store-helpers.ts`. Y desde DD-267 los tres `bulkUpdate` ya no existen: nadie los llamaba desde DD-215 y DD-227.
 
 ### Deriva de docs
 

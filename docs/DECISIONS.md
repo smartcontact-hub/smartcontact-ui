@@ -185,6 +185,30 @@
 
 ---
 
+## DD-269 · 2026-11-29 — La miga de la ficha de usuario acaba en su nombre guardado, como las demás
+
+**Contexto** · Desde SISMAC-4058 y DD-238, al editar, la miga de las fichas acaba en el nombre guardado: Grupos, Agentes,
+Tipificaciones, Agendas, Plantillas, Horarios, Festivos, Equipos y las cuentas y triggers de Email. Usuarios siguió con
+«Editar usuario», anotado como pendiente de producto en DD-238 y otra vez en DD-260. Era la única ficha de entidad que no
+decía cuál se edita.
+
+**Decisión** · Al editar un usuario, la miga acaba en su nombre guardado («Administración › Usuarios › Laura
+Martínez»): no cambia al teclear y sí al guardar. Al crear o duplicar no cambia. Es una línea, `nombreEnMiga`, la misma
+que en Agentes y Grupos.
+
+**Razón** · La miga dice dónde estás. Con dos fichas de usuario abiertas en pestañas, «Editar usuario» no distingue una
+de otra, y las demás fichas ya lo resuelven así.
+
+**Descartadas** ·
+- *Seguir con «Editar usuario»*: dejaba a Usuarios fuera de la regla que siguen todas las fichas de entidad, sin un motivo
+  escrito en ninguna DD.
+
+**Consecuencias** · `andamiaje-editores.spec.ts`: el caso de Usuarios pide el nombre guardado, antes y después de
+guardar; en rojo con el código de antes. Fuera del código: Figma (página Usuarios) y el COA de Usuarios, donde aún digan
+«Editar usuario».
+
+---
+
 ## DD-268 · 2026-11-29 — `⌘S` / `Ctrl+S` guarda en los doce editores del Supervisor
 
 **Contexto** · DD-260 juntó el andamiaje de los doce editores en una pieza sin cambiar lo que hacía cada uno: en nueve,
@@ -205,6 +229,43 @@ es la incoherencia que DD-260 dejó a la vista. Cuesta una línea por editor.
 
 **Consecuencias** · `andamiaje-editores.spec.ts` pide el atajo en los doce y pierde la rama del editor que no guardaba.
 Medido en rojo: quitando `guardar` de uno de los tres, su caso falla.
+
+---
+
+## DD-267 · 2026-11-29 — Fuera la edición masiva aparcada: la de Usuarios y lo que quedaba de Grupos y Agentes
+
+**Contexto** · DD-227 quitó la barra de lote de cinco tablas, porque la edición masiva no se entregó, y dejó su código
+aparcado. Medido el 2026-11-29 en `main` (`71f1bc95`): Usuarios seguía con sus campos de edición en lote, el diálogo de
+vista previa del impacto (`sc-impact-preview-dialog`) y sus tres manejadores, pero su lista no recibe `bulkEntity`, así
+que no monta barra, y nada llama a `onBulkEditCommit`: el diálogo no se abre nunca. Etiquetas y Plantillas calculaban un
+`bulkEntity` que no pasaban. Los `bulkUpdate` que DD-215 dejó en los almacenes de Grupos y Agentes al quitar su lote
+tampoco tenían quien los llamara, ni el de Usuarios. La única prueba del resultado en la barra
+(`lote-resultado-en-la-barra.spec.ts`, DD-196) tenía sus tres casos en `test.skip`.
+
+**Decisión** · Se retira, sin cambio en pantalla:
+1. En la lista de Usuarios, los campos de edición en lote, el diálogo de vista previa y sus manejadores.
+2. `bulkUpdate` y su tipo de campos en los almacenes de Usuarios, Grupos y Agentes.
+3. El `bulkEntity` sin uso de Etiquetas y Plantillas.
+4. Las 18 claves de `i18n` por idioma que solo usaban ellos (`*.bulk_edit_title`, `groups.bulk_edit_none` y
+   `common.bulk.entity.{agent,user,group,label,template}_*`). Las de conversación se quedan.
+5. La prueba saltada.
+
+**Razón** · Es código que no corre y que ninguna prueba mira, lo mismo que DD-215 descartó guardar tras una bandera. Lo
+quitado vive en git: `git show 71f1bc95:projects/supervisor/src/app/features/admin/users/pages/users-list-page.component.ts`.
+Además contaba como usado lo que no se usa: el inventario de componentes daba `sc-impact-preview-dialog` por presente en
+el Supervisor.
+
+**Descartadas** ·
+- *Dejarlo aparcado hasta que producto decida*: cada cambio en la lista de Usuarios lo arrastraba (tipos, imports y claves
+  en cuatro idiomas) sin poder probarlo. Si la edición masiva vuelve, vuelve con su diseño, que Figma hoy no cubre
+  (DD-215, «Queda»).
+- *Quitar también `contarLote` de `sc-list-page`*: hoy no lo llama nadie, pero es la pieza con la que se cuenta un cambio
+  en lote en su barra (DD-196, AGENTS.md), y la barra sigue viva en Conversaciones.
+
+**Consecuencias** · El inventario (`component-audit`) pasa de 49 a 48 componentes del DS usados en el Supervisor:
+`sc-impact-preview-dialog` se queda sin usos. Si el DS lo conserva es cosa de su frente. Conversaciones conserva su barra
+(transcribir, descargar). En `AUDIT-SEMANAL.md`, el P2 que pedía unificar los tres `bulkUpdate` apunta que ya no
+existen.
 
 ---
 
@@ -332,6 +393,68 @@ exporte (`figma-pendiente.md` §73). `theme-contrast.spec.ts` pierde la excepci�
 
 ---
 
+## DD-264 · 2026-11-29 — El Supervisor carga la fuente de iconos recortada a los iconos que nombra
+
+**Contexto** · DD-31 eligió Material Symbols Outlined variable y dejó escrito que «el peso no se ha vuelto a medir». Medido
+el 2026-11-29: el fichero de `@fontsource-variable/material-symbols-outlined` 5.3.9 pesa 3.907 KB (woff2, ya comprimido) y
+trae unos 4.000 iconos; el Supervisor pinta 284. Con `font-display: block` (la regla de
+`material-symbols.css`, para no ver el nombre crudo del icono) nada de la app enseña un icono hasta que llega la fuente:
+en `/admin/agentes`, build de producción servido con brotli y Chromium a 10 Mbit/s, los iconos salían a los 6,8 s y la
+pintura más grande (LCP) a los 4,3 s, frenada por los iconos de la tabla. Era la mayor descarga de la primera carga, por
+encima de todo el JavaScript (959 KB).
+
+**Decisión** · El Supervisor declara, después del `@import` del paquete de iconos en `styles/main.scss`, la MISMA familia
+con los mismos descriptores apuntando a `styles/fonts/material-symbols-supervisor.woff2`: la fuente recortada a los
+iconos que nombra el código del Supervisor y del DS (236 KB), con su versión rellena y los cuatro ejes (FILL, wght,
+GRAD, opsz).
+Una familia con dos caras iguales se busca de la última a la primera (CSS Fonts 4, «composite fonts»), así que el
+navegador usa la recortada y no pide la entera mientras la recortada tenga los caracteres. La lista la saca y la vigila
+`icons:subset:check` (en `verify`):
+
+1. Necesarios: cada literal entre comillas que sea un nombre de Material, cada `sc-icon-font--NOMBRE`, y los destinos de
+   los alias del DS, de los PrimeIcons heredados y del menú lateral. Sobreinclusivo a propósito.
+2. Invariante: ningún nombre se arma a trozos (`'arrow_' + dir`). Con ella, el icono que se elige por dato en tiempo de
+   ejecución (semilla, mapa, JSON) también está escrito en el código, y el punto 1 lo ve.
+3. El recorte casa con su manifiesto (`material-symbols-supervisor.json`, sha256) y con la fuente instalada: subir
+   `@fontsource` sin recortar de nuevo pone el gate en rojo.
+
+En pantalla lo remata `e2e/supervisor/icon-glyph-scale.spec.ts`: en las 14 rutas con más iconos, cada glifo pintado mide
+un carácter de ancho; un nombre que no está en el recorte se pinta como palabra y mide uno por letra. Arreglo:
+`npm run icons:subset` (Python con fontTools; `scripts/fuente-iconos.py` recorta).
+
+**Razón** · Medido el 2026-11-29 sobre el mismo build con y sin la regla (media de dos vueltas):
+
+| `/admin/agentes`, primera carga a 10 Mbit/s | Antes | Después |
+| --- | --- | --- |
+| Fuentes descargadas (iconos, Inter y el «+») | 3.981 KB | 310 KB |
+| Iconos visibles | 6,8 s | 2,1 s |
+| LCP | 4,3 s | 1,8 s |
+| Red quieta | 7,3 s | 4,2 s |
+
+Igual que antes, medido: los 284 iconos con la fuente entera y con el recorte, en cinco combinaciones de ejes (FILL 0 y
+1, wght 300 a 700, GRAD 0 y 200, opsz 20 a 48), 0 píxeles distintos de 2,4 millones; siete pantallas del Supervisor
+(Agentes, ficha de grupo, AED, Conversaciones, Dashboard, Repositorios, editor de horario) a densidad 2, 0 píxeles
+distintos, y en todas el navegador pide solo la recortada. Las dos comparaciones enrojecen con un recorte sin `more_vert`
+ni `headphones`.
+
+**Descartadas** · **Recorte sin las versiones rellenas** (193 KB): con FILL a 1 la fuente no interpola, cambia el glifo
+(`FeatureVariations` del GSUB); sin ellas, los iconos rellenos salían huecos (5.019 píxeles distintos en la comparación).
+**Fijar GRAD a 0** (otros 75 KB menos): la app no usa el eje, pero el componente lo ofrece (`grade`); recortar ejes es
+otra decisión. **Recortar en el paquete de iconos para todas las apps**: cada app nombra iconos distintos y sc-docs
+enseña el catálogo entero; queda propuesto, app por app, con esta misma comprobación. **Una familia propia del
+Supervisor** en vez de repetir la del DS: obliga a copiar las reglas `.sc-icon` de `material-symbols.css` y a que
+diverjan. **Recortar en el build con una dependencia de Node** (harfbuzz en wasm): una dependencia nueva para algo que
+cambia cuando cambia la lista de iconos; el recorte se commitea, como el «+» de DD-240. **Recortar también el catálogo de
+clases** (`material-symbols-icons.generated.css`, 33 KB comprimido): el comentario de `main.scss` cuenta por qué entró
+entero (doce botones vacíos el 2026-09-05); con este gate se podría, pero es otro cambio.
+
+**Consecuencias** · Un icono nuevo en el Supervisor o en el DS pone `verify` en rojo hasta correr `npm run icons:subset`
+y commitear los dos ficheros. La fuente entera sigue copiándose al build del Supervisor (la referencia el CSS del paquete
+de iconos), pero ningún navegador la pide. Quien llame a `document.fonts.load` o `check` con la familia de iconos debe
+saber que cuenta las dos caras: `load` descarga también la entera.
+
+---
+
 ## DD-262 · 2026-11-29 — Los robots de capturas relanzan el CI de la rama tras subir su commit
 
 **Contexto** · `visual-baselines` y `docs-capturas` commitean sus capturas encima de la rama de un PR (o de su rama
@@ -400,6 +523,8 @@ nueva, sí). `ci:verdict` lee la última pasada de la rama, que es la nueva.
 
 ## DD-260 · 2026-11-29 — El andamiaje de los editores del Supervisor, en una pieza
 
+> **La miga de Usuarios «pendiente de producto», resuelta por DD-269** (2026-11-29): acaba en el nombre guardado.
+>
 > **El atajo «pendiente de producto», resuelto por DD-268** (2026-11-29): `⌘S` / `Ctrl+S` guarda también en Triggers,
 > Cuentas de email y Equipos.
 
@@ -1417,6 +1542,8 @@ prototipo desde DD-230; lo único que seguía diciendo lo contrario era un texto
 
 ## DD-238 · 2026-10-28 — El buscador de Tipificaciones mira también los grupos; la miga de las fichas acaba en el nombre guardado
 
+> **La miga de Usuarios, pendiente aquí, la resuelve DD-269** (2026-11-29): acaba en el nombre guardado, como las demás.
+
 **Contexto** · Al alinear COA, Figma y prototipo de Tipificaciones, diseño y producto vieron cuatro desajustes: el COA dice que el
 buscador mira «cualquier campo» y el prototipo solo miraba nombre y descripción; en la edición la miga decía «Editar tipificación»
 (Grupos y Agentes dicen el nombre); el placeholder de la descripción difería entre Figma y prototipo; y el título del alta sigue
@@ -1709,6 +1836,9 @@ icono va con él.
 **Fuera** · Las flechas de submenú (`submenu.icon.*`) siguen en gris: son la pista de «se abre más», no el icono del ítem.
 
 ## DD-227 · 2026-10-26 — Eliminar varios, en todas las tablas: el clic derecho sobre una fila marcada ofrece «Eliminar» con su cifra
+
+> **«Su código queda aparcado» enmendado por DD-267** (2026-11-29): lo que quedaba (la edición en lote de Usuarios y el
+> `bulkEntity` sin uso de Etiquetas y Plantillas) se retiró y vive en git.
 
 **Contexto** · Grupos (DD-218) y Agentes (DD-225) borran varios con el clic derecho sobre una fila marcada. Las demás
 tablas de borrado no: unas tenían la barra de lote (Usuarios, Etiquetas, Plantillas, Repositorios, Tipificaciones) y las

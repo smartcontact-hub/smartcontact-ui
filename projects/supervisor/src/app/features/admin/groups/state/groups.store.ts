@@ -1,12 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { createLocalStore, LocalStore } from '@core/services';
-import { Group, GROUPS_SEED, GroupChannel, GroupPriority, groupWithCurrentStrategies } from '../data/groups-data';
-import { bulkUpdatePatch } from '@core/utils/store-helpers';
-
-/** Fields exposed to bulk edit on the Groups list. `strategy` es la de Teléfono y `chatStrategy` la de Chat
- *  (Web Chat y WhatsApp): cada una, su campo. */
-export type GroupBulkField = 'priority' | 'strategy' | 'chatStrategy' | 'channels';
+import { Group, GROUPS_SEED, groupWithCurrentStrategies } from '../data/groups-data';
 
 function nextCode(items: readonly Group[]): string {
   const maxN = items.reduce((max, g) => {
@@ -43,29 +38,5 @@ export class GroupsStore {
 
   getGroup(id: number): Group | undefined {
     return this.store.getItem(id);
-  }
-
-  bulkUpdate(ids: readonly number[], field: GroupBulkField, value: unknown): void {
-    bulkUpdatePatch(this.store, this.groups(), ids, () => {
-      let patch: Partial<Group>;
-      switch (field) {
-        case 'priority':
-          patch = { priority: value as GroupPriority };
-          break;
-        case 'strategy':
-          patch = { strategy: value as string };
-          break;
-        case 'chatStrategy':
-          patch = { chatStrategy: value as string };
-          break;
-        case 'channels':
-          patch = { channels: value as readonly GroupChannel[] };
-          break;
-        default:
-          return null;
-      }
-
-      return patch;
-    });
   }
 }

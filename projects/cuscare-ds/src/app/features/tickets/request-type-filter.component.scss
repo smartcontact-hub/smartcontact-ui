@@ -27,26 +27,3 @@
 .rtf-origin {
   flex: 1;
 }
-
-.rtf-option {
-  display: flex;
-  flex: 1;
-  min-inline-size: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sc-spacing-0-5);
-
-  &__label {
-    min-inline-size: 0;
-  }
-
-  &__match {
-    flex: none;
-
-    /* Reservar su sitio evita que los tipos cambien de línea al alternar los orígenes. */
-    &--hidden {
-      visibility: hidden;
-    }
-  }
-}
-

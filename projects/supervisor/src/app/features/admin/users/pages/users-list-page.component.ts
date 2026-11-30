@@ -19,32 +19,19 @@ import { injectLangChange } from '@core/utils/lang-change';
 
 import { CeldaVaciaComponent, IllustratedAvatarComponent, ListPageComponent } from '@shared/components';
 import {
-  useBulkEntityI18n,
-  BulkEditCommit,
-  BulkEditFieldOption,
   ColumnDef,
   type ScColumnCellContext,
   type ScColumnDef,
   ScEmptyStateComponent as EmptyStateComponent,
-  ImpactBadge,
-  ImpactItem,
-  ScImpactPreviewDialogComponent as ImpactPreviewDialogComponent,
   ScInlineRenameCellComponent as InlineRenameCellComponent,
   ScTagComponent as TagComponent,
 } from '@smartcontact-hub/components';
 import { USER_TYPE_LABEL_KEYS, USER_TYPES, User, UserType } from '../data/users-data';
-import { UsersStore, type UserBulkField } from '../state/users.store';
+import { UsersStore } from '../state/users.store';
 import { TooltipModule } from 'primeng/tooltip';
 import { injectBorradoSimple } from '@features/admin/services/confirmar-borrado';
 
 const COLUMN_PREF_KEY = 'sc-users-columns-v1';
-
-interface PendingBulkEdit {
-  readonly field: UserBulkField;
-  readonly fieldLabel: string;
-  readonly value: unknown;
-  readonly valueLabel: string;
-}
 
 @Component({
   selector: 'sc-users-list-page',
@@ -54,7 +41,6 @@ interface PendingBulkEdit {
     ButtonComponent,
     EmptyStateComponent,
     IconComponent,
-    ImpactPreviewDialogComponent,
     InlineRenameCellComponent,
     IllustratedAvatarComponent,
     ListPageComponent,
@@ -76,7 +62,6 @@ export class UsersListPageComponent {
   /** CTA proyectado a la TopBar (modelo "todo arriba" S59): la banda de
    * page-header desaparece; identidad → breadcrumb, acción → barra. */
   private readonly topbarActions = viewChild<TemplateRef<unknown>>('topbarActions');
-  private readonly lista = viewChild.required<ListPageComponent<User>>(ListPageComponent);
 
   constructor() {
     useTopbarActions(this.topbarActions);
@@ -103,7 +88,7 @@ export class UsersListPageComponent {
     return map;
   })();
 
-  /** Selección: la lista la marca; de ella cuelgan la edición en lote, el borrado y el diálogo de impacto. */
+  /** Selección: la lista la marca; de ella cuelga el borrado de varios (DD-227). */
   protected readonly selectedIds = signal<ReadonlySet<User['id']>>(new Set());
   protected readonly deleteTarget = signal<readonly User[] | null>(null);
   private readonly borradoSimple = injectBorradoSimple<User>({
@@ -134,11 +119,6 @@ export class UsersListPageComponent {
     u.email.toLowerCase().includes(q) ||
     u.identifier.toLowerCase().includes(q) ||
     (this.translatedTypeLabels.get(u.type) ?? '').toLowerCase().includes(q);
-
-  protected readonly bulkEntity = useBulkEntityI18n({
-    singular: 'common.bulk.entity.user_singular',
-    plural: 'common.bulk.entity.user_plural',
-  });
 
   protected typeLabel(type: UserType): string {
     return this.translate.instant(this.typeLabelKeys[type]);
@@ -213,83 +193,6 @@ export class UsersListPageComponent {
 
   protected clearSelection(): void {
     this.selectedIds.set(new Set());
-  }
-
-  /* ── Edición masiva ──────────────────────────────────────────────────────
-   *
-   * Solo `type` y `status`. El resto de campos del usuario —nombre, email,
-   * identificador— son ÚNICOS por persona: ofrecerlos en lote sería ofrecer
-   * dejar a diez usuarios con el mismo email. */
-  protected readonly pendingBulkEdit = signal<PendingBulkEdit | null>(null);
-
-  protected readonly bulkEditFields = computed<readonly BulkEditFieldOption[]>(() => {
-    this.lang(); // textos al día al cambiar de idioma (ver `injectLangChange`)
-    return [
-      {
-        key: 'type',
-        label: this.translate.instant('users.table.type'),
-        values: USER_TYPES.map((t) => ({
-          value: t,
-          label: this.translate.instant(this.typeLabelKeys[t]),
-        })),
-      },
-      {
-        key: 'status',
-        label: this.translate.instant('users.table.status'),
-        values: (['active', 'inactive'] as const).map((s) => ({
-          value: s,
-          label: this.translate.instant(`users.status.${s}`),
-        })),
-      },
-    ];
-  });
-
-  protected readonly impactItems = computed<readonly ImpactItem[]>(() => {
-    const ids = this.selectedIds();
-    return this.users()
-      .filter((u) => ids.has(u.id))
-      .map((u) => ({ id: u.id, name: u.name, hint: u.email }));
-  });
-
-  protected readonly impactBadge = computed<ImpactBadge | null>(() => {
-    const op = this.pendingBulkEdit();
-    return op ? { fieldLabel: op.fieldLabel, newValueLabel: op.valueLabel } : null;
-  });
-
-  protected onBulkEditCommit(commit: BulkEditCommit): void {
-    this.pendingBulkEdit.set({
-      field: commit.fieldKey as UserBulkField,
-      fieldLabel: commit.fieldLabel,
-      value: commit.value,
-      valueLabel: commit.valueLabel,
-    });
-  }
-
-  protected onBulkPreviewCancel(): void {
-    this.pendingBulkEdit.set(null);
-  }
-
-  protected onBulkPreviewConfirm(remainingIds: readonly number[]): void {
-    const op = this.pendingBulkEdit();
-    if (!op) return;
-
-    // Foto ANTES de tocar nada: es lo que devuelve el undo. Se guarda una copia
-    // y no una referencia, o el "deshacer" restauraría el estado ya cambiado.
-    const idSet = new Set(remainingIds);
-    const snapshot = this.users()
-      .filter((u) => idSet.has(u.id))
-      .map((u) => ({ ...u }));
-
-    this.usersStore.bulkUpdate(remainingIds, op.field, op.value);
-    this.pendingBulkEdit.set(null);
-    this.clearSelection();
-
-    // El resultado, con su «Deshacer», lo cuenta la barra de lote donde se aplicó (DD-196).
-    this.lista().contarLote(remainingIds.length, () => {
-      for (const prev of snapshot) {
-        this.usersStore.updateUser(prev.id, prev);
-      }
-    });
   }
 
   protected onCreateClick(): void {

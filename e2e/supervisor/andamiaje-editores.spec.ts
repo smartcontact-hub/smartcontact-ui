@@ -11,8 +11,8 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  * - con cambios sin guardar, cerrar la pestaña pregunta; sin cambios, o recién guardado, no;
  * - `⌘S` / `Ctrl+S` guarda en los doce (DD-268: hasta entonces, Triggers, Cuentas de email y Equipos se lo dejaban al
  *   navegador);
- * - al editar, la miga acaba en el nombre GUARDADO (SISMAC-4058, DD-238): no cambia al teclear y sí al guardar. Usuarios
- *   dice «Editar usuario» y Contact Center, su sección.
+ * - al editar, la miga acaba en el nombre GUARDADO (SISMAC-4058, DD-238; Usuarios desde DD-269): no cambia al teclear y
+ *   sí al guardar. Contact Center dice su sección.
  *
  * El cierre de la pestaña es el de verdad: `page.close({ runBeforeUnload: true })` hace que Chromium lance
  * `beforeunload` y, si la página lo cancela, abra su diálogo. Para el atajo, una escucha en `window` (la última en
@@ -40,7 +40,7 @@ interface Editor {
 const porId = (id: string) => (page: Page) => page.locator(`#${id}`);
 
 const EDITORES: readonly Editor[] = [
-  { que: 'usuario', ruta: 'admin/usuarios/editar/3', campo: porId('user-name'), texto: true, miga: 'Editar usuario' },
+  { que: 'usuario', ruta: 'admin/usuarios/editar/3', campo: porId('user-name'), texto: true, miga: 'nombre' },
   { que: 'agente', ruta: 'admin/agentes/editar/1', campo: porId('agent-name'), texto: true, miga: 'nombre' },
   {
     que: 'grupo',

@@ -1,6 +1,5 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideSmartContactUi } from '@smartcontact-hub/components';
 import { provideTranslateService } from '@ngx-translate/core';
 
@@ -18,7 +17,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(appRoutes, withComponentInputBinding()),
-    provideAnimationsAsync(),
     // Frontera del tema del DS: PrimeNG + el preset publicado (--sc-*). El orden de capas
     // (`reset, primeng`) es load-bearing: ver styles/_layers.scss.
     provideSmartContactUi({
