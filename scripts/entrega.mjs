@@ -43,7 +43,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
-import { pintar } from './entrega-pagina.mjs';
+import { limpieza, pintar } from './entrega-pagina.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASE = (process.env.SC_SUPERVISOR_URL || 'http://localhost:4405').replace(/\/$/, '');
@@ -174,19 +174,24 @@ function leerPantalla({ ds, props }) {
         if (d?.constructor?.name !== 'Tooltip') continue;
         const p = leer(d, [...props.Tooltip.ver, ...props.Tooltip.varia, 'pTooltip']);
         const texto = typeof d.content === 'string' ? d.content : typeof p.pTooltip === 'string' ? p.pTooltip : (d.getOption?.('tooltipLabel') ?? '');
-        if (!texto) continue;
+        // Un tooltip con plantilla (no texto) no tiene texto que copiar: su contenido sale como piezas de la pantalla.
+        if (typeof texto !== 'string' || !texto) continue;
         piezas.push({ ds: null, clase: 'Tooltip', props: { ...p, content: texto }, caja: caja(el) });
       }
       if (tag === 'sc-icon') {
         const inst = ng.getComponent(el);
         const n = typeof inst?.name === 'function' ? inst.name() : inst?.name;
-        if (n) iconos.push({ nombre: n, caja: caja(el) });
+        if (typeof n === 'string' && n) iconos.push({ nombre: n, caja: caja(el) });
         continue;
       }
       if (!tag.startsWith('sc-') && !tag.startsWith('p-')) continue;
       if (vistos.has(el)) continue;
       // Lo de dentro de un aviso lo pone el aviso (sus botones salen de sus entradas): cuenta el aviso, no sus partes.
       if (el.parentElement?.closest('sc-alert-modal')) continue;
+      // Y lo que una pieza del DS pinta por dentro (la etiqueta de un campo) es parte de esa pieza, no otra pieza.
+      const dueño = ng.getOwningComponent?.(el);
+      const deQuien = dueño && ng.getHostElement?.(dueño)?.tagName.toLowerCase();
+      if (deQuien && deQuien !== tag && deQuien in ds) continue;
       const inst = ng.getComponent(el);
       if (!inst) continue;
       const clase = inst.constructor?.name?.replace(/\d+$/, '') ?? tag;
@@ -206,7 +211,8 @@ function leerPantalla({ ds, props }) {
         if (pClase === 'Button' && !leidas.label) {
           const ic = el.querySelector('sc-icon');
           const n = ic ? ng.getComponent(ic)?.name : null;
-          if (n) leidas.icon = typeof n === 'function' ? n() : n;
+          const icono = typeof n === 'function' ? n() : n;
+          if (typeof icono === 'string' && icono) leidas.icon = icono;
           const b = el.querySelector('button');
           if (b?.getAttribute('aria-label')) leidas.ariaLabel = b.getAttribute('aria-label');
         }
@@ -278,21 +284,59 @@ function leerPantalla({ ds, props }) {
   return { piezas, textos, iconos, alto: document.documentElement.scrollHeight };
 }
 
+/**
+ * Lo que vale cada variable del tema en la pantalla, como color o como medida en píxeles, calculado por el navegador
+ * (resuelve sus `calc()` y sus cadenas de `var()`). Una variable que no es color deja el color heredado del centinela, y
+ * una que no es medida deja el relleno a 0: así se sabe de qué tipo es cada una sin leer su nombre.
+ */
+function valoresDelTema(nombres) {
+  const CENTINELA = 'rgb(1, 2, 3)';
+  const caja = document.createElement('div');
+  caja.style.cssText = `position:absolute;visibility:hidden;color:${CENTINELA}`;
+  const p = document.createElement('div');
+  caja.append(p);
+  document.body.append(caja);
+  const out = {};
+  for (const n of nombres) {
+    p.style.color = `var(${n})`;
+    p.style.paddingLeft = `var(${n})`;
+    const cs = getComputedStyle(p);
+    const px = parseFloat(cs.paddingLeft);
+    out[n] = { color: cs.color !== CENTINELA ? cs.color : null, px: px > 0 ? px : null };
+  }
+  caja.remove();
+  return out;
+}
+
 /* ── Zonas propias: las reglas tal como están escritas, por el protocolo de DevTools ──────────────────────────────── */
+
+/** Si una regla casada cuenta: escrita por la pantalla o el tema, no la del navegador ni un reset a todo (`*`). */
+const cuenta = (r) => {
+  if (r.rule.origin !== 'regular') return false;
+  const sel = r.rule.selectorList.text;
+  if (/(^|[\s,(>])\*/.test(sel) && !/\.[\w-]/.test(sel.replace(/:where\([^)]*\)/g, ''))) return false;
+  return !/reset/.test((r.rule.layers ?? []).map((l) => l.text).join('>'));
+};
+const escritas = (r) => r.rule.style.cssProperties.filter((p) => p.text && !p.disabled && p.parsedOk !== false);
 
 /** Las declaraciones de un nodo, en orden de cascada (la última gana), sin las de reset ni las del navegador. */
 const declaraciones = (reglas = [], inline) => {
   const out = [];
-  for (const r of reglas) {
-    if (r.rule.origin !== 'regular') continue;
-    const sel = r.rule.selectorList.text;
-    if (/(^|[\s,(>])\*/.test(sel) && !/\.[\w-]/.test(sel.replace(/:where\([^)]*\)/g, ''))) continue;
-    const capas = (r.rule.layers ?? []).map((l) => l.text).join('>');
-    if (/reset/.test(capas)) continue;
-    for (const p of r.rule.style.cssProperties) if (p.text && !p.disabled && p.parsedOk !== false) out.push([p.name, p.value]);
-  }
+  for (const r of reglas) if (cuenta(r)) for (const p of escritas(r)) out.push([p.name, p.value]);
   for (const p of inline?.cssProperties ?? []) if (p.text && !p.disabled) out.push([p.name, p.value]);
   return out;
+};
+
+/** Dónde vale una variable para un nodo: en sus propias reglas y, si no, en las de sus antepasados, como la cascada. */
+const buscador = (m) => {
+  const listas = [declaraciones(m.matchedCSSRules, m.inlineStyle), ...(m.inherited ?? []).map((h) => declaraciones(h.matchedCSSRules, h.inlineStyle))];
+  return (nombre) => {
+    for (const lista of listas) {
+      const d = lista.findLast(([n]) => n === nombre);
+      if (d) return d[1];
+    }
+    return null;
+  };
 };
 
 /**
@@ -366,20 +410,129 @@ export function suelto(valor) {
   return /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(|color-mix\(/i.test(sinVar) || /(^|[\s(,])(?!0(?:\.0+)?(?:px|rem)\b)\d*\.?\d+(px|rem|em)\b/.test(sinVar);
 }
 
+/**
+ * Las familias del tema que sirven a cada propiedad, de la más semántica a la primitiva: un color de texto se busca
+ * antes entre `--sc-text-*` que en la paleta, y un radio solo entre los radios.
+ */
+const FAMILIAS = [
+  [/^color$/, ['--sc-text-', '--sc-icon-', '--sc-color-']],
+  [/^background(-color)?$/, ['--sc-bg-', '--sc-color-']],
+  [/^(border(-\w+)?-color|outline-color|border(-(top|right|bottom|left))?|outline)$/, ['--sc-border-', '--sc-color-']],
+  [/radius/, ['--sc-radius-']],
+  [/^(padding|margin|gap|row-gap|column-gap|inset)/, ['--sc-spacing-']],
+  [/^(min-|max-)?(inline-size|block-size|width|height)$/, ['--sc-spacing-', '--sc-scale-']],
+  [/^line-height$/, ['--sc-line-height-']],
+  [/^font-size$/, ['--sc-font-size-']],
+];
+
+/** Un color calculado (`rgb()`, `rgba()`, `oklch()`, `oklab()`, `color(srgb …)`) en OKLab, con su alfa; null si no es uno. */
+export function aOklab(css) {
+  const num = (v, escala = 1) => (v.endsWith('%') ? parseFloat(v) / 100 : parseFloat(v) / escala);
+  const alfa = (v) => (v === undefined ? 1 : num(v));
+  let m = css.trim().match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/);
+  let rgb = m && [num(m[1], 255), num(m[2], 255), num(m[3], 255), alfa(m[4])];
+  if (!rgb) {
+    m = css.trim().match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/);
+    rgb = m && [+m[1], +m[2], +m[3], alfa(m[4])];
+  }
+  if (rgb) {
+    const [r, g, b] = rgb.slice(0, 3).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const mm = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return {
+      L: 0.2104542553 * l + 0.793617785 * mm - 0.0040720468 * s,
+      a: 1.9779984951 * l - 2.428592205 * mm + 0.4505937099 * s,
+      b: 0.0259040371 * l + 0.7827717662 * mm - 0.808675766 * s,
+      alfa: rgb[3],
+    };
+  }
+  m = css.trim().match(/^ok(lch|lab)\(\s*([\d.]+%?)\s+(-?[\d.]+%?)\s+(-?[\d.]+|none)(?:\s*\/\s*([\d.]+%?))?\s*\)$/);
+  if (!m) return null;
+  const L = num(m[2]);
+  if (m[1] === 'lab') return { L, a: parseFloat(m[3]), b: parseFloat(m[4]), alfa: alfa(m[5]) };
+  const C = parseFloat(m[3]);
+  const h = m[4] === 'none' ? 0 : (parseFloat(m[4]) * Math.PI) / 180;
+  return { L, a: C * Math.cos(h), b: C * Math.sin(h), alfa: alfa(m[5]) };
+}
+
+/**
+ * La variable del tema que más se parece a un valor escrito a mano, para limpiarlo antes de entregar. `calculado` es lo
+ * que pinta el navegador; `valores`, lo que vale cada variable del tema en esa misma pantalla (`valoresDelTema`);
+ * `escrito`, la regla tal como está (un degradado solo se compara por el color de debajo).
+ *
+ * `igual` solo cuando vale lo mismo (ΔE OKLab < 0,002, el redondeo de un hex; o una décima de píxel): entonces el cambio
+ * es mecánico y a desarrollo se le dice esa variable. Si no hay igual, gana la más parecida, pero en los colores la
+ * familia semántica (`--sc-text-*` para un texto) se prefiere a la paleta mientras no se aleje más de 0,02 por familia:
+ * a quien limpia le sirve más `--sc-text-disabled` que el azul de la paleta que casualmente queda más cerca.
+ * Devuelve null si la propiedad no tiene familia (una sombra) y `{ variable: null }` si nada se parece.
+ */
+export function masCercana(propiedad, calculado, valores, escrito = '') {
+  const familias = FAMILIAS.find(([re]) => re.test(propiedad))?.[1];
+  if (!familias || !calculado) return null;
+  const texto = calculado.trim();
+  // Un borde abreviado se limpia por su color: el grosor y el estilo se quedan como están.
+  const colorDentro = /^(border|outline)/.test(propiedad) && !/color/.test(propiedad) ? texto.match(/(rgba?|oklch|oklab|color)\([^)]*\)/) : null;
+  if (colorDentro) {
+    const p = masCercana('border-color', colorDentro[0], valores);
+    return p?.variable ? { ...p, css: texto.replace(colorDentro[0], p.css) } : p;
+  }
+  // Varias medidas (un relleno de dos lados): cada una con la suya; el 0 se queda en 0.
+  const partes = texto.split(/\s+/);
+  if (partes.length > 1 && partes.every((x) => /^-?[\d.]+px$/.test(x))) {
+    const una = partes.map((x) => (parseFloat(x) === 0 ? { variable: '0', css: '0', igual: true, diferencia: '0px' } : masCercana(propiedad, x, valores)));
+    if (una.some((u) => !u?.variable)) return { variable: null };
+    return {
+      variable: una.map((u) => u.variable).join(' '),
+      css: una.map((u) => u.css).join(' '),
+      igual: una.every((u) => u.igual),
+      diferencia: una.map((u) => u.diferencia).join(' · '),
+    };
+  }
+  const color = aOklab(texto);
+  const px = /^-?[\d.]+px$/.test(texto) ? parseFloat(texto) : null;
+  if (!color && px === null) return null;
+  const IGUAL = color ? 0.002 : 0.1;
+  // Un radio de píldora (999px) es el mismo que cualquier otro radio enorme: los dos redondean del todo.
+  const pildora = /radius/.test(propiedad) && Math.abs(px) >= 100;
+  const familia = (n) => familias.findIndex((f) => n.startsWith(f));
+  // La clave de orden: primero las que valen lo mismo; luego la distancia, con el sesgo semántico en los colores; a igual
+  // distancia, la familia más semántica y el nombre con palabra (`--sc-radius-md`) sobre el de número (`--sc-radius-200`).
+  const clave = (n, d) => [d < IGUAL ? 0 : 1, d + (color ? 0.02 * familia(n) : 0), familia(n), /-\d[\d-]*$/.test(n) ? 1 : 0, n.length];
+  const antes = (a, b) => {
+    for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-9) return a[i] < b[i];
+    return false;
+  };
+  let mejor = null;
+  for (const [nombre, v] of Object.entries(valores)) {
+    if (familia(nombre) < 0) continue;
+    let d;
+    if (color) {
+      const c = v.color && aOklab(v.color);
+      if (!c || Math.abs(c.alfa - color.alfa) > 0.05) continue;
+      d = Math.hypot(c.L - color.L, c.a - color.a, c.b - color.b);
+    } else {
+      if (v.px == null) continue;
+      d = pildora && v.px >= 100 ? 0 : Math.abs(v.px - Math.abs(px));
+    }
+    const k = clave(nombre, d);
+    if (!mejor || antes(k, mejor.k)) mejor = { nombre, d, k };
+  }
+  // Más allá de esto ya no es «parecida»: un ancho de 480px no se arregla con uno de 350px, se decide.
+  if (!mejor || mejor.d > (color ? 0.08 : Math.max(2, Math.abs(px) * 0.1))) return { variable: null };
+  const diferencia = color ? `ΔE ${mejor.d.toFixed(3)}` : `${+mejor.d.toFixed(2)}px`;
+  const css = px < 0 ? `calc(-1 * var(${mejor.nombre}))` : `var(${mejor.nombre})`;
+  if (/gradient\(|url\(/.test(escrito)) return { variable: mejor.nombre, css, igual: false, diferencia: `${diferencia}, solo el color de debajo` };
+  return { variable: mejor.nombre, css, igual: mejor.d < IGUAL, diferencia };
+}
+
 async function medirZona(cdp, raiz, selector, tema) {
   const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: raiz, selector });
   if (!nodeIds.length) return null;
   const nodeId = nodeIds[0];
   const m = await cdp.send('CSS.getMatchedStylesForNode', { nodeId });
   const propias = declaraciones(m.matchedCSSRules, m.inlineStyle);
-  const antepasados = (m.inherited ?? []).map((h) => declaraciones(h.matchedCSSRules, h.inlineStyle));
-  const buscar = (nombre) => {
-    for (const lista of [propias, ...antepasados]) {
-      const d = lista.findLast(([n]) => n === nombre);
-      if (d) return d[1];
-    }
-    return null;
-  };
+  const buscar = buscador(m);
   const { computedStyle } = await cdp.send('CSS.getComputedStyleForNode', { nodeId });
   const calculado = Object.fromEntries(computedStyle.map((c) => [c.name, c.value]));
   const reglas = {};
@@ -396,6 +549,88 @@ async function medirZona(cdp, raiz, selector, tema) {
   const b = model?.border;
   const caja = b ? { x: Math.round(b[0]), y: Math.round(b[1]), w: Math.round(b[2] - b[0]), h: Math.round(b[5] - b[1]) } : null;
   return { reglas: out, ancho: model?.width ?? null, alto: model?.height ?? null, estiloDeTexto, caja };
+}
+
+/**
+ * El barrido: TODO valor escrito a mano en las reglas de la pantalla, no solo en las zonas del manifiesto. Recorre los
+ * elementos con clase que pinta la pantalla (no lo que pintan por dentro las piezas del DS o de PrimeNG) y, de cada
+ * regla casada, lo que tras resolver sus `var()` sigue siendo un color o una medida suelta. Los estilos en línea no
+ * cuentan: son posiciones que la pantalla calcula de los datos (dónde empieza una franja), no valores de diseño.
+ * Es para la lista de limpieza: el selector dice dónde está en el código del prototipo.
+ */
+async function barrer(cdp, page, raiz, tema, ds) {
+  await page.evaluate((etiquetas) => {
+    const piezas = new Set(etiquetas);
+    // De quién es cada elemento lo dice Angular: el componente en cuya plantilla está escrito. Lo que una pantalla
+    // proyecta dentro de una pieza del DS (el cuerpo de una tarjeta) sigue siendo de la pantalla; lo que la pieza pinta
+    // por dentro es de la librería, y lo que pinta PrimeNG, de PrimeNG.
+    const dePantalla = (el) => {
+      const dueño = window.ng.getOwningComponent(el);
+      const tag = dueño && window.ng.getHostElement(dueño)?.tagName.toLowerCase();
+      return !!tag && !piezas.has(tag) && !tag.startsWith('p-');
+    };
+    const raices = ['main', '.p-dialog', '.p-popover'].flatMap((s) => [...document.querySelectorAll(s)]).filter((el, i, a) => !a.some((o, j) => j !== i && o.contains(el)));
+    const visitar = (el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height && getComputedStyle(el).display !== 'contents') return;
+      if (el.classList.length && dePantalla(el)) el.setAttribute('data-sc-barrido', '');
+      for (const h of el.children) visitar(h);
+    };
+    raices.forEach(visitar);
+  }, Object.keys(ds));
+  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: raiz, selector: '[data-sc-barrido]' });
+  const out = [];
+  for (const nodeId of nodeIds) {
+    const m = await cdp.send('CSS.getMatchedStylesForNode', { nodeId }).catch(() => null);
+    if (!m) continue;
+    const buscar = buscador(m);
+    const reglas = (m.matchedCSSRules ?? []).filter(cuenta);
+    // Quién gana cada propiedad: la última regla que la declara, o el estilo en línea si la lleva.
+    const enLinea = new Set((m.inlineStyle?.cssProperties ?? []).filter((p) => p.text).map((p) => p.name));
+    const gana = (r, nombre) => !enLinea.has(nombre) && reglas.findLast((x) => escritas(x).some((p) => p.name === nombre)) === r;
+    let calculado = null;
+    for (const r of reglas) {
+      const selector = r.rule.selectorList.text.replace(/\[_ng(content|host)-[\w-]+\]/g, '').replace(/\s+/g, ' ').trim();
+      // Una regla que solo nombra clases del DS o de PrimeNG (o ninguna clase: estilos globales de la aplicación) es de
+      // la librería o del marco, no de esta pantalla.
+      const clases = selector.match(/\.[\w-]+/g) ?? [];
+      if (!clases.length || clases.every((c) => /^\.(sc|p)-/.test(c))) continue;
+      for (const p of escritas(r)) {
+        if (p.name.startsWith('--')) continue;
+        const valor = resolverVar(p.value, buscar, tema).replace(/\s+/g, ' ').trim();
+        if (!suelto(valor)) continue;
+        let visto = null;
+        if (gana(r, p.name)) {
+          if (!calculado) {
+            const { computedStyle } = await cdp.send('CSS.getComputedStyleForNode', { nodeId });
+            calculado = Object.fromEntries(computedStyle.map((c) => [c.name, c.value]));
+          }
+          visto = calculadoDe(p.name, calculado);
+        }
+        out.push({ selector, propiedad: p.name, valor, calculado: visto, pisada: !visto });
+      }
+    }
+  }
+  await page.evaluate(() => document.querySelectorAll('[data-sc-barrido]').forEach((el) => el.removeAttribute('data-sc-barrido')));
+  return out;
+}
+
+/**
+ * Lo que pinta un valor escrito con literales, sin preguntar al navegador: `#f0f0f3` → `rgb(240, 240, 243)`, `0.5rem 1rem`
+ * → `8px 16px`. Para las declaraciones que otra regla pisa, cuyo valor calculado es el de la otra. null si no es literal.
+ */
+export function literalCalculado(valor) {
+  const v = valor.trim();
+  const hex = v.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i)?.[1];
+  if (hex) {
+    const h = hex.length <= 4 ? [...hex].map((c) => c + c).join('') : hex;
+    const [r, g, b, a] = [0, 2, 4, 6].map((i) => parseInt(h.slice(i, i + 2) || 'ff', 16));
+    return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+  }
+  if (/^(rgba?|oklch|oklab)\([^()]*\)$/.test(v)) return v;
+  const partes = v.split(/\s+/);
+  if (partes.every((x) => /^-?[\d.]+(px|rem)$|^0$/.test(x))) return partes.map((x) => `${x.endsWith('rem') ? parseFloat(x) * 16 : parseFloat(x)}px`).join(' ');
+  return null;
 }
 
 /* ── Orquesta ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -433,9 +668,12 @@ export async function capturar(id) {
 
   const browser = await navegador();
   const estados = [];
+  let valores = null;
+  const hallazgos = new Map();
   try {
     for (const estado of m.estados) {
       const { ctx, page, errores } = await abrir(browser, m, estado, 2);
+      valores ??= await page.evaluate(valoresDelTema, [...tema]);
       const leido = await page.evaluate(leerPantalla, { ds, props: PROPIEDADES });
       for (const t of leido.textos) Object.assign(t, conDatos(t.texto, m.datosDelEjemplo ?? []));
       const sinPieza = [...new Set(leido.piezas.filter((p) => p.ds && !ds[p.ds]?.primeng && !ds[p.ds]?.nombre).map((p) => p.ds))];
@@ -449,7 +687,16 @@ export async function capturar(id) {
       for (const z of m.zonas ?? []) {
         if (z.estados && !z.estados.includes(estado.id)) continue;
         const medida = await medirZona(cdp, root.nodeId, z.selector, tema);
-        if (medida) zonas.push({ nombre: z.nombre, nota: z.nota ?? null, ...medida });
+        if (!medida) continue;
+        for (const r of medida.reglas) if (r.suelto) r.propuesta = masCercana(r.propiedad, r.calculado, valores, r.valor);
+        zonas.push({ nombre: z.nombre, nota: z.nota ?? null, ...medida });
+      }
+      for (const h of await barrer(cdp, page, root.nodeId, tema, ds)) {
+        const clave = `${h.selector}|${h.propiedad}|${h.valor}`;
+        const comoSeVe = literalCalculado(h.valor) ?? h.calculado;
+        const previo = hallazgos.get(clave);
+        // Una declaración pisada en un estado puede ganar en otro: se guarda la vez que se ve.
+        if (!previo || (previo.pisada && !h.pisada)) hallazgos.set(clave, { ...h, estado: estado.id, propuesta: masCercana(h.propiedad, comoSeVe, valores, h.valor) });
       }
       if (errores.length) throw new Error(`«${estado.id}»: la pantalla lanzó errores: ${errores.join(' | ')}`);
       estados.push({ id: estado.id, titulo: estado.titulo, cuando: estado.cuando, ruta: estado.ruta, pasos: (estado.pasos ?? []).map((p) => p.di), captura: `estados/${estado.id}.png`, ...leido, zonas });
@@ -500,11 +747,14 @@ export async function capturar(id) {
     };
     writeFileSync(join(salida, 'ficha.json'), `${JSON.stringify(ficha, null, 2)}\n`);
     pintar(ficha, salida);
+    // La lista de limpieza es nuestra, no de desarrollo: va fuera de la carpeta que se comprime.
+    const aLimpiar = join(ROOT, '.cache/entrega', `limpieza-${id}.md`);
+    writeFileSync(aLimpiar, limpieza(ficha, [...hallazgos.values()]));
     // Lo que se adjunta al ticket, como ya se adjunta el tema (DD-93): desarrollo lo abre sin acceso a nada nuestro.
     const zip = join(ROOT, '.cache/entrega', `entrega-${id}.zip`);
     rmSync(zip, { force: true });
     execFileSync('zip', ['-qr', zip, '.'], { cwd: salida });
-    return { salida, ficha, zip };
+    return { salida, ficha, zip, aLimpiar };
   } finally {
     await browser.close();
   }
@@ -517,7 +767,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(2);
   }
   capturar(id)
-    .then(({ salida, ficha, zip }) => console.log(`\n✔ Entrega «${ficha.titulo}»: ${ficha.estados.length} estados, ${ficha.reglas.length} reglas comprobadas → ${salida}\n  Para el ticket: ${zip}`))
+    .then(({ salida, ficha, zip, aLimpiar }) => {
+      console.log(`\n✔ Entrega «${ficha.titulo}»: ${ficha.estados.length} estados, ${ficha.reglas.length} reglas comprobadas → ${salida}\n  Para el ticket: ${zip}`);
+      console.log(`  Antes de entregar: ${readFileSync(aLimpiar, 'utf8').match(/^\*\*(.+?)\*\*/m)?.[1] ?? 'sin valores escritos a mano'} → ${aLimpiar}`);
+    })
     .catch((e) => {
       console.error(`\n✖ ${e.message}`);
       process.exit(1);

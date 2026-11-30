@@ -91,6 +91,12 @@ export function textosJuntos(ficha) {
   return [...out.values()];
 }
 
+/** Un valor escrito a mano que tiene en el tema una variable con el mismo valor: para desarrollo ya es esa variable. */
+export const conVariableIgual = (r) => !!(r.suelto && r.propuesta?.igual);
+
+/** Lo que desarrollo copiaría fuera del tema: escrito a mano y sin una variable que valga lo mismo. */
+export const sinVariable = (r) => !!r.suelto && !conVariableIgual(r);
+
 /** Cada zona propia, medida en el primer estado en que sale. */
 export function zonasJuntas(ficha) {
   const out = new Map();
@@ -121,7 +127,7 @@ export function hoja(ficha) {
   if (!ficha.congelada) L.push('> **Piloto.** El enlace del prototipo es una vista previa que todavía cambia. En una entrega real es la versión congelada del ticket.', '');
   L.push('## Cómo usar esta hoja', '');
   L.push('1. Monta la pantalla con vuestra librería: **PrimeNG con el tema `smartcontact-tema`**. Cada pieza dice qué componente es y qué propiedades lleva.');
-  L.push('2. Las variables `--sc-*` y las clases `.sc-text-*` vienen en el tema (`smartcontact-tokens.css` y `smartcontact-typography.css`). No inventes valores: usa la variable que dice cada medida. Si una medida sale **sin variable**, es un valor suelto: cópialo tal cual.');
+  L.push('2. Las variables `--sc-*` y las clases `.sc-text-*` vienen en el tema (`smartcontact-tokens.css` y `smartcontact-typography.css`). No inventes valores: usa la variable que dice cada medida. Si una medida sale **sin variable**, es un valor suelto: cópialo tal cual. Si dice «es `var(…)`», usa eso: vale lo mismo.');
   L.push(`3. Antes de dar la pantalla por buena, llega a cada estado por sus pasos, en una ventana de ${ficha.ventana.ancho}×${ficha.ventana.alto}, y compárala con su captura de \`estados/\`. Lo que no coincida, se arregla o se pregunta en el ticket.`);
   L.push('4. Las reglas de «Reglas que no cambian» se comprobaron una a una en el prototipo. Tienen que cumplirse igual.', '');
   L.push('## Qué es', '', ficha.queEs, '');
@@ -178,7 +184,7 @@ export function hoja(ficha) {
     L.push(`### ${z.nombre}${z.ancho ? ` · ${Math.round(z.ancho)} × ${Math.round(z.alto)} px` : ''}`, '');
     if (z.nota) L.push(z.nota, '');
     if (z.estiloDeTexto) L.push(`- Estilo de texto: \`.${z.estiloDeTexto}\``);
-    for (const r of z.reglas) L.push(`- \`${r.propiedad}: ${r.valor}\`${r.calculado && r.calculado !== r.valor ? ` (${r.calculado})` : ''}${r.suelto ? ' · **sin variable**' : ''}`);
+    for (const r of z.reglas) L.push(`- \`${r.propiedad}: ${r.valor}\`${r.calculado && r.calculado !== r.valor ? ` (${r.calculado})` : ''}${conVariableIgual(r) ? ` · es \`${r.propuesta.css}\`` : sinVariable(r) ? ' · **sin variable**' : ''}`);
     L.push('');
   }
 
@@ -200,7 +206,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 export function pagina(ficha) {
   const eq = ficha.equivalencias;
   const piezas = piezasJuntas(ficha);
-  const sueltos = zonasJuntas(ficha).reduce((n, z) => n + z.reglas.filter((r) => r.suelto).length, 0);
+  const sueltos = zonasJuntas(ficha).reduce((n, z) => n + z.reglas.filter(sinVariable).length, 0);
   // Lo que la página necesita, ya traducido a palabras de desarrollo: así el script del navegador solo pinta.
   const datos = {
     ventana: ficha.ventana,
@@ -301,6 +307,7 @@ h2{font-size:20px;letter-spacing:-.01em;margin:0 0 12px;font-weight:600}
 .fila .t{font-size:14px}
 .regla{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--muted)}
 .regla em{font-style:normal;color:var(--warn);font-family:Inter,system-ui,sans-serif;font-weight:500}
+.regla .es{color:var(--ok)}
 .dos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px}
 .reglas{margin:0;padding:0;list-style:none;counter-reset:r}
 .reglas li{position:relative;padding:10px 0 10px 34px;border-top:1px solid var(--line);counter-increment:r}
@@ -420,7 +427,7 @@ td code{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
     if (tab === 'textos') html = e.textos.map((t, i) => '<div class="fila" data-i="' + i + '"><span class="t">' + esc(t.texto) + '</span><i>' + esc(t.tipo) + '</i></div>').join('');
     if (tab === 'zonas')
       html = e.zonas
-        .map((z, i) => '<div class="fila" data-i="' + i + '"><b>' + esc(z.nombre) + '</b><i>' + Math.round(z.ancho) + ' × ' + Math.round(z.alto) + ' px</i>' + (z.estilo ? '<div class="regla">texto: .' + esc(z.estilo) + '</div>' : '') + z.reglas.map((r) => '<div class="regla">' + esc(r.propiedad) + ': ' + esc(r.valor) + (r.suelto ? ' <em>sin variable</em>' : '') + '</div>').join('') + '</div>')
+        .map((z, i) => '<div class="fila" data-i="' + i + '"><b>' + esc(z.nombre) + '</b><i>' + Math.round(z.ancho) + ' × ' + Math.round(z.alto) + ' px</i>' + (z.estilo ? '<div class="regla">texto: .' + esc(z.estilo) + '</div>' : '') + z.reglas.map((r) => '<div class="regla">' + esc(r.propiedad) + ': ' + esc(r.valor) + (r.suelto && r.propuesta && r.propuesta.igual ? ' <span class="es">es ' + esc(r.propuesta.css) + '</span>' : r.suelto ? ' <em>sin variable</em>' : '') + '</div>').join('') + '</div>')
         .join('');
     $('lista').innerHTML = html || '<div class="fila">Nada en este estado.</div>';
   };
@@ -478,6 +485,49 @@ td code{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
 </body>
 </html>
 `;
+}
+
+/* ── La lista de limpieza (nuestra, no va en el zip) ──────────────────────────────────────────────────────────────── */
+
+/**
+ * Cada valor escrito a mano en las reglas de la pantalla (el barrido de `scripts/entrega.mjs`), una vez, con lo que lo
+ * sustituye: el cambio mecánico (vale lo mismo), el que hay que decidir (lo más parecido no es igual) y lo que no tiene
+ * lo que no tiene sustituto en el tema (variable nueva en el Kit, o se queda a sabiendas). Agrupado por regla, que es donde se
+ * arregla en el código del prototipo.
+ */
+export function limpieza(ficha, hallazgos = []) {
+  const iguales = hallazgos.filter((h) => h.propuesta?.igual);
+  const parecidos = hallazgos.filter((h) => h.propuesta?.variable && !h.propuesta.igual);
+  const ninguno = hallazgos.filter((h) => !h.propuesta?.variable);
+  const fila = (...c) => `| ${c.map(celda).join(' | ')} |`;
+  const cod = (x) => `\`${x}\``;
+  const porRegla = (lista) => [...lista].sort((a, b) => a.selector.localeCompare(b.selector) || a.propiedad.localeCompare(b.propiedad));
+  const L = [`# Limpieza antes de entregar · ${ficha.titulo}`, ''];
+  L.push(
+    `Valores escritos a mano en las reglas de la pantalla (versión ${cod(ficha.commit)}, ${fecha(ficha.generada)}), en los ${ficha.estados.length} estados de la entrega. ` +
+      'Desarrollo los copiaría fuera del tema. Esta lista es para quien trabaja la pantalla: no va en el zip.',
+    '',
+  );
+  L.push(`**${hallazgos.length} valores**: ${iguales.length} con la variable ya en el tema, ${parecidos.length} con una parecida y ${ninguno.length} sin sustituto.`, '');
+  if (iguales.length) {
+    L.push(`## Ya existe la variable: cambio mecánico (${iguales.length})`, '');
+    L.push(fila('Regla', 'Propiedad', 'Escrito', 'Cámbialo por'), fila('---', '---', '---', '---'));
+    for (const h of porRegla(iguales)) L.push(fila(cod(h.selector), h.propiedad, cod(h.valor), cod(h.propuesta.css)));
+    L.push('');
+  }
+  if (parecidos.length) {
+    L.push(`## Hay una parecida: decide si vale (${parecidos.length})`, '');
+    L.push(fila('Regla', 'Propiedad', 'Escrito', 'Se ve', 'Lo más cercano', 'Diferencia'), fila('---', '---', '---', '---', '---', '---'));
+    for (const h of porRegla(parecidos)) L.push(fila(cod(h.selector), h.propiedad, cod(h.valor), h.calculado ? cod(h.calculado) : 'la pisa otra regla', cod(h.propuesta.css), h.propuesta.diferencia));
+    L.push('');
+  }
+  if (ninguno.length) {
+    L.push(`## Sin sustituto en el tema: variable nueva en el Kit, o se queda a sabiendas (${ninguno.length})`, '');
+    L.push(fila('Regla', 'Propiedad', 'Escrito'), fila('---', '---', '---'));
+    for (const h of porRegla(ninguno)) L.push(fila(cod(h.selector), h.propiedad, cod(h.valor)));
+    L.push('');
+  }
+  return `${L.join('\n').trim()}\n`;
 }
 
 export function pintar(ficha, salida) {

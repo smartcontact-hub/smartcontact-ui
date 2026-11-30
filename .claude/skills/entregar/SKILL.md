@@ -36,9 +36,11 @@ prototipo funcionando, así que no puede ir por detrás del código. Desarrollo 
    - `datosDelEjemplo`: nombres de la semilla y patrones que en los textos son datos (salen entre ‹ ›).
    - `ahora`, `fueraDeAlcance`, `queEs`.
 3. **Genera**: `SC_CHROMIUM=… npm run entrega -- <pantalla>` (en la nube, `SC_CHROMIUM=/opt/pw-browsers/chromium`).
-4. **Lee la cifra «valores sin variable»** antes de nada. Cada uno es un color o una medida escrita a mano que
-   desarrollo copiaría fuera del tema. Lo normal es llevarlo a una variable antes de entregar; si se queda, que sea a
-   sabiendas.
+4. **Lee la lista de limpieza** antes de nada: `.cache/entrega/limpieza-<pantalla>.md` (no va en el zip). El generador
+   barre TODAS las reglas de la pantalla, no solo las zonas, y saca cada color o medida escrita a mano que desarrollo
+   copiaría fuera del tema, con la variable que la sustituye: si vale lo mismo, el cambio es mecánico (y la hoja ya le
+   dice a desarrollo esa variable); si solo se parece, se decide; si no hay nada, variable nueva en el Kit o se queda a
+   sabiendas. Lo normal es limpiarla en el prototipo y volver a generar.
 5. **Congela el prototipo** con el trabajo ya en `main` (`npm run proto`, docs/PROTOTIPOS.md), pon su URL en `prototipo`
    con `congelada: true` y vuelve a generar: la entrega apunta a un build que no cambia.
 6. **Entrega**: el zip `.cache/entrega/entrega-<pantalla>.zip` va adjunto al ticket, como ya va el tema, y el enlace del

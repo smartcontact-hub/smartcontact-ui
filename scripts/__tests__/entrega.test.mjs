@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { calculadoDe, conDatos, resolverVar, suelto, variablesDelTema } from '../entrega.mjs';
-import { fragmento, piezasJuntas, textosJuntos } from '../entrega-pagina.mjs';
+import { aOklab, calculadoDe, conDatos, literalCalculado, masCercana, resolverVar, suelto, variablesDelTema } from '../entrega.mjs';
+import { fragmento, limpieza, piezasJuntas, sinVariable, textosJuntos } from '../entrega-pagina.mjs';
 
 const tema = new Set(['--sc-spacing-1', '--sc-border-default', '--sc-radius-400']);
 
@@ -73,4 +73,70 @@ test('piezasJuntas y textosJuntos: una fila por pieza igual y un texto una vez, 
   assert.equal(g[0].maximo, 2);
   const t = textosJuntos(ficha);
   assert.deepEqual(t, [{ texto: 'Guardar', tipo: 'botón', estados: ['a', 'b'] }]);
+});
+
+test('aOklab: rgb, oklch y color(srgb) caen en el mismo sitio; lo que no es un color, null', () => {
+  const blanco = aOklab('rgb(255, 255, 255)');
+  assert.ok(Math.abs(blanco.L - 1) < 1e-3 && Math.abs(blanco.a) < 1e-3);
+  const verde = aOklab('rgb(22, 131, 74)');
+  const mismo = aOklab('color(srgb 0.0862745 0.513725 0.290196)');
+  assert.ok(Math.hypot(verde.L - mismo.L, verde.a - mismo.a, verde.b - mismo.b) < 1e-3);
+  assert.equal(aOklab('oklch(0.5 0.1 150 / 0.4)').alfa, 0.4);
+  assert.equal(aOklab('12px'), null);
+});
+
+test('masCercana: la variable igual, la parecida o ninguna; la familia semántica y el nombre con palabra ganan', () => {
+  const valores = {
+    '--sc-radius-sm': { color: null, px: 6 },
+    '--sc-radius-200': { color: null, px: 6 },
+    '--sc-spacing-0-5': { color: null, px: 7 },
+    '--sc-color-green-700': { color: 'rgb(22, 131, 74)', px: null },
+    '--sc-bg-success': { color: 'rgb(22, 131, 74)', px: null },
+    '--sc-bg-subtle': { color: 'rgb(242, 242, 245)', px: null },
+    '--sc-text-subtle': { color: 'rgb(110, 115, 135)', px: null },
+  };
+  assert.deepEqual(masCercana('border-radius', '6px', valores), { variable: '--sc-radius-sm', css: 'var(--sc-radius-sm)', igual: true, diferencia: '0px' });
+  assert.deepEqual(masCercana('background', 'rgb(22, 131, 74)', valores), { variable: '--sc-bg-success', css: 'var(--sc-bg-success)', igual: true, diferencia: 'ΔE 0.000' });
+  const gris = masCercana('background', 'rgb(240, 240, 243)', valores);
+  assert.equal(gris.variable, '--sc-bg-subtle');
+  assert.equal(gris.igual, false);
+  assert.match(masCercana('background', 'rgb(22, 131, 74)', valores, 'repeating-linear-gradient(135deg, red 0 1px), #16834a').diferencia, /solo el color de debajo/);
+  // Un texto gris: la paleta queda más cerca, pero el texto semántico gana mientras no se aleje más de 0,02 por familia.
+  const masValores = { ...valores, '--sc-color-blue-300': { color: 'rgb(121, 142, 171)', px: null }, '--sc-text-disabled': { color: 'rgb(143, 151, 163)', px: null } };
+  assert.equal(masCercana('color', 'rgb(133, 138, 158)', masValores).variable, '--sc-text-disabled');
+  // …salvo que la paleta valga exactamente lo mismo: eso es un cambio mecánico.
+  assert.equal(masCercana('color', 'rgb(121, 142, 171)', masValores).variable, '--sc-color-blue-300');
+  assert.deepEqual(masCercana('color', 'rgb(255, 0, 0)', valores), { variable: null });
+  assert.equal(masCercana('padding', '6px', valores).variable, '--sc-spacing-0-5');
+  assert.equal(masCercana('box-shadow', 'rgb(0, 0, 0) 0px 1px 2px', valores), null);
+});
+
+test('limpieza: cada valor en su grupo, por regla; sinVariable deja fuera el que ya tiene su variable igual', () => {
+  const h1 = { selector: '.marca', propiedad: 'border-radius', valor: '0.375rem', calculado: '6px', propuesta: { variable: '--sc-radius-md', css: 'var(--sc-radius-md)', igual: true } };
+  const h2 = { selector: '.pista', propiedad: 'background', valor: '#f0f0f3', calculado: 'rgb(240, 240, 243)', propuesta: { variable: '--sc-bg-subtle', css: 'var(--sc-bg-subtle)', igual: false, diferencia: 'ΔE 0.006' } };
+  const h3 = { selector: '.cerrado', propiedad: 'color', valor: '#858a9e', calculado: 'rgb(133, 138, 158)', propuesta: { variable: null } };
+  const md = limpieza({ titulo: 'Editor', commit: 'abc', generada: '2026-11-30T10:00:00Z', estados: [{}, {}] }, [h1, h2, h3]);
+  assert.match(md, /\*\*3 valores\*\*: 1 con la variable ya en el tema, 1 con una parecida y 1 sin sustituto/);
+  assert.match(md, /\| `\.marca` \| border-radius \| `0\.375rem` \| `var\(--sc-radius-md\)` \|/);
+  const r = (propuesta) => ({ suelto: true, propuesta });
+  assert.deepEqual([r(h1.propuesta), r(h2.propuesta), r(h3.propuesta)].map(sinVariable), [false, true, true]);
+});
+
+test('masCercana: dos medidas, cada una con la suya; un borde abreviado, por su color', () => {
+  const valores = { '--sc-spacing-0-5': { px: 7 }, '--sc-spacing-1': { px: 14 }, '--sc-border-default': { color: 'rgb(229, 231, 235)' } };
+  assert.deepEqual(masCercana('padding', '7px 14px', valores), { variable: '--sc-spacing-0-5 --sc-spacing-1', css: 'var(--sc-spacing-0-5) var(--sc-spacing-1)', igual: true, diferencia: '0px · 0px' });
+  assert.equal(masCercana('padding', '0px 14px', valores).css, '0 var(--sc-spacing-1)');
+  assert.equal(masCercana('border-bottom', '1px solid rgb(229, 231, 235)', valores).css, '1px solid var(--sc-border-default)');
+  // Un cuarto de píxel no es el mismo valor; una píldora sí es la píldora del tema.
+  assert.equal(masCercana('inline-size', '2px', { '--sc-spacing-0-125': { px: 1.75 } }).igual, false);
+  assert.equal(masCercana('border-radius', '999px', { '--sc-radius-full': { px: 9999 } }).igual, true);
+  assert.deepEqual(masCercana('max-width', '480px', { '--sc-spacing-25': { px: 350 } }), { variable: null });
+});
+
+test('literalCalculado: hex, rem y px como los pinta el navegador; lo demás, null', () => {
+  assert.equal(literalCalculado('#f0f0f3'), 'rgb(240, 240, 243)');
+  assert.equal(literalCalculado('#fff'), 'rgb(255, 255, 255)');
+  assert.equal(literalCalculado('0.5rem 1rem'), '8px 16px');
+  assert.equal(literalCalculado('color-mix(in oklch, #8b5cf6 15%, #ffffff)'), null);
+  assert.equal(literalCalculado('1 1 18rem'), null);
 });
