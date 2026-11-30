@@ -130,14 +130,14 @@ export class HorarioSemanaVistaComponent {
     const destinos = sug.laborables.length > 0 ? sug.laborables : sug.todos;
     const celdas = this.host.nativeElement.querySelectorAll('.fila__franjas');
     const clave = sug.laborables.length > 0 ? 'repeat_prompt_weekdays' : 'repeat_prompt';
-    const objetivo = celdas[sug.origen]?.querySelector('.franjas__fila') ?? celdas[sug.origen] ?? null;
+    // Pegado al tramo recién puesto en el mapa; si no se encuentra, a la fila de horas de ese día.
+    const objetivo = this.host.nativeElement.querySelector(`.pista[data-dia="${sug.origen}"] .barra`) ?? celdas[sug.origen]?.querySelector('.franjas__fila') ?? celdas[sug.origen] ?? null;
     const respuesta = this.confirm.request({
       title: this.translate.instant('repositories.horarios.sv.repeat_title') as string,
       body: this.translate.instant(`repositories.horarios.sv.${clave}`, { day: sug.nombre.charAt(0).toUpperCase() + sug.nombre.slice(1) }) as string,
       acceptLabel: this.translate.instant('repositories.horarios.sv.repeat_yes') as string,
       rejectLabel: this.translate.instant('repositories.horarios.sv.repeat_no') as string,
       icon: 'content_copy',
-      // Pegado a la franja recién puesta (su fila de horas), no a toda la celda, que es mucho más ancha.
       target: objetivo,
     });
     this.colocarGlobo(objetivo);
@@ -170,10 +170,17 @@ export class HorarioSemanaVistaComponent {
     const margen = 8;
     const izquierda = Math.min(Math.max(t.left + t.width / 2 - ancho / 2, margen), window.innerWidth - ancho - margen);
     globo.style.left = `${izquierda + window.scrollX}px`;
-    globo.style.top = `${t.top - alto - margen + window.scrollY}px`;
+    // Encima del tramo, o debajo si arriba no cabe.
+    const cabeArriba = t.top - alto - margen >= margen;
+    globo.style.top = `${(cabeArriba ? t.top - alto - margen : t.bottom + margen) + window.scrollY}px`;
     globo.style.setProperty('--p-confirmpopup-arrow-left', `${t.left + t.width / 2 - izquierda - 18}px`);
-    globo.setAttribute('data-p-confirmpopup-flipped', 'true');
-    globo.classList.add('p-confirmpopup-flipped');
+    if (cabeArriba) {
+      globo.setAttribute('data-p-confirmpopup-flipped', 'true');
+      globo.classList.add('p-confirmpopup-flipped');
+    } else {
+      globo.removeAttribute('data-p-confirmpopup-flipped');
+      globo.classList.remove('p-confirmpopup-flipped');
+    }
   }
 
   /** Repite las franjas de un día en los días indicados. */
