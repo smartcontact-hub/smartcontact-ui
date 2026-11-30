@@ -185,6 +185,64 @@
 
 ---
 
+## DD-265 · 2026-11-29 — El «Cancelar» y el verde de éxito suben un escalón hasta AA, y el título de un aviso no lleva color: el rojo va en el botón que borra
+
+**Contexto** · Medido el 2026-11-29 con axe sobre cada story de sc-docs, en los dos temas y con la capa de medir apartada
+(tapa el lienzo y axe no decide). Quedaban tres textos bajo 4,5:1 con el valor del Kit tal cual:
+- la etiqueta de `sc-button` `secondary` sólido, slate-600 sobre slate-100: **3,92:1**. Es el «Cancelar» de los avisos
+  y diálogos (`sc-alert-modal` en blanca, `sc-dialog`, `sc-delete-entity-dialog`, los modales de Conversaciones) y el
+  «Aplicar» de `sc-bulk-edit-menu`. `theme-contrast.spec.ts` perdona slate-600 sobre slate-100 desde el 2026-10-17
+  («falta decidir su color», `figma-pendiente.md` paso 6) y `severities-contrast.spec.ts` lo lleva en sus conocidos.
+- el texto de `sc-message` `success`: green-600, **3,30:1** sobre blanco (`simple`, `outlined`: los que usa el
+  Supervisor) y **3,16** sobre su fondo (relleno). `severities-contrast.spec.ts` lo tenía como conocido: «una decisión de
+  marca, no un arreglo».
+- el título de `sc-alert-modal` teñido en `error`: red-600 sobre su fondo, **4,45:1**; en oscuro, red-500, **3,99**. El
+  Supervisor no lo enseña (todos sus avisos van en la superficie blanca desde DD-242, con el título neutro y el rojo
+  solo en «Eliminar»), pero sí sc-docs y el maestro del Kit, que ata el título al color de la variante.
+
+**Decisión** (de producto, el 2026-11-29) ·
+1. **Sube UN escalón el color del texto**, y nada más (fondo, borde, foco y estados siguen al Kit):
+
+   | Slot | Kit | Ahora | Medido |
+   |---|---|---|---|
+   | `button.secondary.color` (claro) | slate-600 | slate-700 | 3,92 → 6,40 |
+   | `message.success.color` · `.simple.color` · `.outlined.color` (claro) | green-600 | green-700 | 3,16 / 3,30 → 4,80 / 5,02 |
+
+   Mismo mecanismo que DD-169: los cuatro slots a `EXCLUDE` (`scripts/cmp-color-map.mjs`) y su valor a mano fuera de la
+   zona `@sc-gen` (`04-component.css`). customs-catalog §1.12.
+2. **El título de un aviso va en el color del modal, en las dos superficies.** En la teñida, `info`, `warning` y `error`
+   dejan de pasarle su tono al título; el tono queda en el icono, el fondo, el borde y el botón de la acción
+   (`sc-alert-modal.component.scss`). La blanca ya era así.
+
+**Razón** · El contraste de texto es legibilidad, y AA es el suelo: la regla ya está decidida, AA por delante de la
+jerarquía (decisión de producto del 2026-07-19, customs-catalog §1.7), aplicada con este mismo mecanismo a `danger`
+(DD-128) y a `secondary text` (DD-169). Un supervisor lee estas pantallas la jornada entera, y un «Cancelar» lavado se
+lee peor justo cuando duda. El secundario se distingue del primario por el relleno, no por un gris que casi no se lee.
+Y el color de peligro va donde está la acción peligrosa: el título pregunta, el botón borra. Es como lo hacen Linear,
+Zendesk o Material, y como ya lo hacía la superficie blanca.
+
+**Descartadas** ·
+- *Subir el título rojo a red-700 (5,96) en vez de quitarle el color*: llega a AA, pero deja el rojo en la pregunta y la
+  teñida diciendo distinto que la blanca. Era la primera propuesta; se cambió al decidirlo.
+- *Quitar el tono solo al título del `error`*: el componente quedaba con tres reglas (azul, ámbar, neutro). Una regla
+  para las cuatro variantes y las dos superficies es más fácil de mantener y de dibujar.
+- *Aclarar el fondo en vez de oscurecer el texto*: cambia el peso del botón y del aviso, que es lo que el Kit dibuja.
+- *Subir también el hover y el pulsado del secundario (slate-800 · 900)*: el hover ya se distingue por el fondo
+  (slate-200). Dos slots más fuera del Kit para una escalera de texto que nadie lee.
+- *Texto oscuro con el icono en verde en el message de éxito*: es lo habitual, pero cambia el componente entero (y su
+  hermano el toast); subir un tono el verde llega a AA sin tocar la forma.
+
+**Consecuencias** · Cambia el color de esos textos en el Supervisor y en sc-docs; ninguna otra app usa estas variantes
+(CusCare DS solo usa `secondary` `outlined` y `text`; CusCare pinta su propio toast). `severities-contrast.spec.ts`
+pierde el conocido del message `success` sobre blanco. Siguen fuera, a propósito: `success` y `help` sólidos (blanco sobre
+green-500 y purple-500) y el message `secondary` y `error` relleno, sin uso en las apps; y el summary de color del toast
+de PrimeNG, que el Supervisor no usa (`_sc-toast.scss` pinta el título en slate-800). En Figma: las variables del Kit y
+el título del «❖ Alert modal», cambiados el mismo día; las filas de `EXCLUDE` salen cuando el Kit se publique y se
+exporte (`figma-pendiente.md` §73). `theme-contrast.spec.ts` pierde la excepción de slate-600 sobre slate-100: era el
+«Cancelar» del constructor de reglas (medido: rojo a 3,92 sin el cambio, verde con él).
+
+---
+
 ## DD-262 · 2026-11-29 — Los robots de capturas relanzan el CI de la rama tras subir su commit
 
 **Contexto** · `visual-baselines` y `docs-capturas` commitean sus capturas encima de la rama de un PR (o de su rama

@@ -855,7 +855,7 @@
       "font-size": "14px",
       "font-weight": "500",
       "line-height": "20px",
-      "color": "rgb(111, 119, 132)",
+      "color": "rgb(79, 86, 99)",
       "background-color": "rgb(236, 239, 243)"
     },
     "sc-btn-crear-sm": {
@@ -887,7 +887,7 @@
       "font-size": "12px",
       "font-weight": "500",
       "line-height": "18px",
-      "color": "rgb(111, 119, 132)",
+      "color": "rgb(79, 86, 99)",
       "background-color": "rgb(236, 239, 243)"
     },
     "sc-btn-icononly": {

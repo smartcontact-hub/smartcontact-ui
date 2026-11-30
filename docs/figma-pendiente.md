@@ -185,7 +185,9 @@ del mismo día (ficha 19). Lo decidido el 2026-09-28 para `sc-dialog` y la etiqu
 **Las dos excepciones de `theme-contrast` NO salen** (medido el 2026-10-17): sin ellas aparecen otros textos en
 slate-600 que no son el secundario. Dos etiquetas de botón de 12 px en `admin/agendas/editar/1` (4,25:1 sobre el
 lienzo) y un texto de 14 px en `conversaciones/reglas/nueva?seccion=alcance` (3,92:1 sobre slate-100). Falta decidir su
-color; hasta entonces el par se queda, con su motivo escrito en el spec.
+color; hasta entonces el par se queda, con su motivo escrito en el spec. **El de slate-100 salió el 2026-11-29**
+(DD-265): era el «Cancelar» del constructor de reglas, el botón `secondary` sólido, que sube a slate-700. Queda el del
+lienzo.
 
 - **Tras el PR del paso 1:** quitar de `PENDIENTE_FIGMA` (`scripts/sizing-map.mjs`) las filas que señale
   `token-parity`. En las tres separadas, la fila pasa a leer `…padding.y` y `…padding.x`.
@@ -1053,6 +1055,25 @@ sobre las 29 pantallas de la página, el 2026-11-24:
 - **Retoques sobre piezas del DS**: los radios de los `togglebutton` del `selectbutton` del filtro (15 filtros), el text
   style de 56 cabeceras de tabla (`datatable-header-cell › Header`) y el de 4 filas de menú (`menu-item › Menu Item`).
 - **Un vacío de tabla** (`4591:91568`) con padding 28 y 504 sin variable; el 504 no está en el Kit.
+
+## 73 · El «Cancelar» y el verde de éxito, un tono más; el título del Alert modal, neutro (DD-265; 2026-11-29)
+
+**Estado:** abierta, falta publicar y exportar · **Dónde:** fichero del DS (`khNq9dJKNi13pNllrqm6dx`) · **Cómo se
+comprueba:** el export dice `surface.700` en `button.secondary.color` y `green.700` en los tres `message.success.*color`
+del claro; entonces `token-gen-cmp-color` los escribe solo y sus filas salen de `EXCLUDE`.
+
+Hecho en el fichero el 2026-11-29, con el conector de Figma (solo repuntes a variables que ya existen):
+- `Component Color Scheme` › Light: `button/secondary/color` de `surface/600` a `surface/700`; `message/success/color`,
+  `…/simple/color` y `…/outlined/color` de `green/600` a `green/700`. El oscuro no cambia.
+- «❖ Alert modal» (`15876:698`): el título (`Header`) de `Surface=Tinted` en `Info`, `Warning` y `Error` pasa de
+  `component/custommodal/<variante>/color` a `component/custommodal/color`, como en `Plain`. El icono, el fondo, el
+  borde y el botón siguen con el tono.
+
+Falta, y es de una persona: **publicar la librería** (para que el fichero del Supervisor reciba el cambio) y **empujar
+el export** con el plugin del tema; el PR del robot trae los valores y la sesión de código quita las cuatro filas de
+`EXCLUDE` y el bloque a mano de `04-component.css` (customs-catalog §1.12).
+
+---
 
 ## Lo de estas semanas que NO va a Figma, y por qué
 
