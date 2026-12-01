@@ -71,10 +71,6 @@
                 }
               </span>
             }
-            <!-- Un día sin franjas lo dice dentro de su línea (con la semana vacía, no: ahí lo explica la frase de debajo). -->
-            @if (d.barras.length === 0 && !d.seleccion && !d.fantasma && !vacia()) {
-              <span class="pista__nota sc-text-caption-regular" aria-hidden="true">{{ 'repositories.horarios.closed' | translate }}</span>
-            }
             @if (d.fantasma; as f) {
               <span class="barra barra--fantasma sc-text-caption-semibold" [style.left.%]="f.izq" [style.width.%]="f.ancho">{{ f.texto }}</span>
             }

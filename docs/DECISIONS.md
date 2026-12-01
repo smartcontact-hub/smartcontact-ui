@@ -276,9 +276,8 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
   vacía o sin ratón, siempre. Su sitio queda reservado: al aparecer, nada salta. Cada día sigue ofreciendo lo mismo.
 - **«¿Los cambias también?» sale pegado a la franja que se acaba de tocar** (la nueva, la movida o la de las horas
   escritas), encima o debajo de ella: ahí está mirando quien la cambió. Antes iba junto a las acciones de la derecha.
-- **Fuera de hora, sin relleno** (cambia el punto 5): la línea del día queda con su contorno y la rejilla, y un día sin
-  franjas dice «Cerrado» dentro. El rojo suave cubría un tercio de la pantalla y tiñaba lo que no informa; así solo tienen
-  color las franjas y la raya de ahora.
+- **Fuera de hora sigue en rojo muy suave** (punto 5): se probó sin relleno, con «Cerrado» escrito en los días sin franjas,
+  y producto se quedó con el rojo, que dice «aquí no se atiende» de un vistazo.
 - **Al pasar el ratón por un hueco, una raya con su hora** marca dónde empezaría la franja si se aprieta ahí (redondeada a
   la media hora, como el arrastre). No sale sobre las franjas, al arrastrar ni con el dedo.
 - **«Añadir pausa» en el globo de las horas**: parte la franja en dos con una hora libre en medio, en punto si se puede

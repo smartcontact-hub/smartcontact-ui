@@ -193,8 +193,8 @@
   }
 }
 
-/* La línea del día: sin relleno, solo su contorno y las rayas de cada hora (`.pista__raya`). Lo único con color es lo que informa:
- * las franjas (azul) y la raya de ahora (roja); un día sin franjas dice «Cerrado» dentro. */
+/* La línea del día: lo que queda fuera de hora, en un rojo muy suave (el de fondo de peligro del DS), para que se lea «aquí no se
+ * atiende» sin gritar; las rayas de cada hora van encima (`.pista__raya`). */
 .pista {
   position: relative;
   /* Se arrastra sobre ella: sin gestos del navegador (desplazar, seleccionar texto) mientras se aprieta. */
@@ -203,7 +203,7 @@
   user-select: none;
   block-size: var(--pista-alto);
   border-radius: calc(var(--barra-radio) + var(--hueco));
-  box-shadow: inset 0 0 0 1px var(--sc-border-default);
+  background-color: var(--sc-bg-danger-subtle);
   overflow: hidden;
 }
 
@@ -234,11 +234,10 @@
   white-space: nowrap;
 }
 
-/* «Cerrado» dentro de la línea de un día sin franjas. No se interpone: apretar encima abre un tramo como en cualquier hueco. */
+/* Dice por qué está cerrado si no es por la semana: «Cerrado» o el nombre del festivo. */
 .pista__nota {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   display: flex;
   align-items: center;
   gap: var(--sc-spacing-0-5);
