@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | La barra de guardar de los editores: con cambios, «Descartar cambios» y «Guardar», sin «Cambios sin guardar» · descartar vuelve a lo guardado sin preguntar · el resultado de guardar, solo en el toast de éxito, también en Numeración especial (enmienda DD-100 §6, DD-122 §6 y DD-211 §7) | DD-273 |
 > | El nombre de las fichas de grupo y agente se cambia en su campo de General: el título es texto en el alta, al duplicar y al editar, como en Usuarios · fuera `sc-name-inplace` (enmienda DD-170 y DD-176) | DD-258 |
 > | El globo de columnas de las listas: candado en la columna fija, el asa de seis puntos del DS (`drag_indicator`) y «Restablecer» al pie con su icono, apagado mientras todo está como de partida; la cabecera, solo el título (enmienda DD-176) | DD-257 |
 > | Variables sale de «Próximamente» en el hub de Repositorios: abre su panel, una entrada por variable que abre la lista buscando su clave (`?buscar=`), y «Abrir repositorio» lleva a su página · quedan seis «Próximamente» (enmienda DD-245 §4 y DD-251 §6) | DD-255 |
@@ -182,6 +183,52 @@
 > | Siete divergencias deliberadas entre flujos, que NO se unifican | DD-36 |
 > | `--sc-bg-default` es el suelo del shell, nunca una superficie | DD-34 |
 > | El título de página vive en el cuerpo; la identidad, en el breadcrumb | DD-33 |
+
+---
+
+## DD-273 · 2026-12-01 — La barra de guardar de los editores: «Descartar cambios» en vez de «Deshacer», sin «Cambios sin guardar», y el resultado en el toast
+
+**Contexto** · Los doce editores del Supervisor (las fichas de grupo, agente y usuario; Horarios, Festivos, Agendas,
+Tipificaciones, Triggers, Cuentas de email, Equipos y Plantillas; y Contact Center) llevaban en la barra de arriba, con
+cambios, «Deshacer» (DD-100 §6) y, al editar, el texto «Cambios sin guardar» junto a los botones (DD-122 §6; en Contact
+Center, DD-211 §7). El resultado de guardar ya lo decía el toast de éxito en los doce (DD-211 §5). Producto decidió el
+2026-11-24 que el botón se llama «Descartar cambios», y el 2026-12-01 que el texto sobra y el resultado va solo en el
+toast, como en el resto de flujos. Numeración especial (Sistema), que guarda por su cuenta, seguía con «Deshacer», con su
+resultado en un aviso junto a los botones (el de DD-191, que DD-211 §5 sustituyó), y su «Deshacer» vaciaba la lista en
+vez de volver a lo guardado. El editor de Horarios ya lo hacía desde DD-272, con su propia clave
+(`repositories.horarios.discard_changes`), que pasa a la común.
+
+**Decisión** ·
+1. **Con cambios, «Descartar cambios» y «Guardar»; sin cambios, solo «Guardar».** El botón está donde estaba «Deshacer»
+   y hace lo mismo: vuelve a lo último guardado (en un alta o una copia, a su punto de partida), sin preguntar y sin
+   toast. Clave `common.discard_changes`. `common.undo` se queda para el «Deshacer» del toast y de la barra de lote
+   (DD-196): esos deshacen una acción ya hecha, no descartan una edición.
+2. **Fuera «Cambios sin guardar»** (`.form-save-reason` y `common.unsaved_changes`) en los doce y en el constructor de
+   reglas. Que hay cambios lo dicen «Descartar cambios», que solo sale entonces, y en las fichas con secciones el punto
+   del índice (DD-122 §6). Salir o cerrar la pestaña con cambios sigue preguntando (DD-260).
+3. **El resultado de guardar, solo en el toast de éxito** (DD-211 §5), también en Numeración especial; y allí
+   «Descartar cambios» vuelve a lo guardado.
+4. **Los botones de la barra, de la talla de siempre en los doce**: Equipos los llevaba pequeños (27 px de alto frente a
+   32,5 en los otros once, medido a 1440).
+
+**Razón** · «Descartar cambios» dice qué pasa con lo tecleado. «Deshacer» se lee como deshacer el último paso, que es lo
+que hacen `⌘Z` y el «Deshacer» del toast: dos gestos distintos con un mismo nombre. Con el botón nombrando los cambios,
+«Cambios sin guardar» a su lado decía lo mismo dos veces. Y un resultado contado en tres sitios (el toast, un texto en la
+barra, un aviso junto a los botones) no es un patrón.
+
+**Descartadas** ·
+- *Dejar «Cambios sin guardar» solo para el lector de pantalla*: el botón que aparece y el punto del índice ya lo dicen,
+  y anunciarlo en cada primer cambio es ruido.
+- *Preguntar antes de descartar* («¿Descartar cambios?»): el botón lo dice con todas sus letras, y «Deshacer» tampoco
+  preguntaba. La pregunta se queda para salir con cambios, donde el gesto (la miga, el menú) no lo nombra.
+- *Un toast «Cambios descartados»*: lo descartado se ve en su sitio (los campos vuelven y el botón se va); el toast
+  cuenta lo que no se ve.
+
+**Consecuencias** · `andamiaje-editores.spec.ts` mide la barra en los doce: con cambios, «Descartar cambios» sin
+«Deshacer» ni «Cambios sin guardar»; descartar vuelve a lo guardado sin preguntar ni toast; guardar saca el toast de
+éxito. Las pruebas que pulsaban «Deshacer» en la barra pulsan «Descartar cambios», y las que miraban `.form-save-reason`
+miran el botón. Fuera del código: Figma (la barra de las fichas) y los COA que aún digan «Deshacer» o «Cambios sin
+guardar».
 
 ---
 
@@ -2863,7 +2910,8 @@ nativos que el DS adopta tal cual (`NATIVOS_ADOPTADOS`): su API es la de la vers
 > **§6 precisado por DD-217** (2026-10-20): el ✓ va en la sección que se dejó TAL COMO ESTÁ y completa; si otra le
 > cambia el contenido (los canales), se va sin ponerse en rojo.
 >
-> **Enmendada después** · §1 por DD-230 (2026-10-26). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §1 por DD-230 (2026-10-26) · §7 por DD-273 (2026-12-01). Lo vigente es lo que dicen esas
+> entradas.
 
 **Contexto** · Revisión de producto del 2026-10-16 de los flujos de grupos y agentes, sobre lo fundido el 2026-10-15
 (DD-206, DD-209 y DD-210). Una agenda se asignaba a agentes uno a uno (una tabla plana de 500) y los grupos la llevaban
@@ -7610,7 +7658,7 @@ figma-pendiente. La prueba corre en el CI con el resto de la suite del Superviso
 
 ## DD-122 · 2026-09-27 — Un solo índice, y que funcione de una sola forma: cada sección es un enlace
 
-> **Enmendada después** · §8 por DD-213 (2026-10-19) · §8 por DD-187 (2026-10-09) · §8 por DD-144 (2026-10-01) · §1 y
+> **Enmendada después** · §6 por DD-273 (2026-12-01) · §8 por DD-213 (2026-10-19) · §8 por DD-187 (2026-10-09) · §8 por DD-144 (2026-10-01) · §1 y
 > §4 por DD-143 (2026-10-01) · §8 por DD-130 (2026-09-27) · §8 por DD-126 (2026-09-27). Lo vigente es lo que dicen
 > esas entradas.
 
@@ -8702,6 +8750,9 @@ medir la tabla de Plantillas, que ya no existe, y `audit:datatables` reconoce ru
 ---
 
 ## DD-100 · 2026-09-14 — Las fichas de agente, grupo y usuario usan el molde de Contact Center
+
+> **Enmendada después** · §6 por DD-273 (2026-12-01): el botón se llama «Descartar cambios». Lo vigente es lo que dice esa
+> entrada.
 
 **Contexto** · Rafa señaló un problema en los flujos de agentes, grupos y usuarios: estaban hechos a mano y no
 eran consistentes con Contact Center. Medido en capturas a 1440: índice con iconos en cajitas grises dentro de un

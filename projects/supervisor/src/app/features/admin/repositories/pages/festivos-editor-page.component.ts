@@ -203,7 +203,7 @@ export class FestivosEditorPageComponent implements DirtyAware, OnInit {
     if (dia) this.diaDialog.set({ dia: { ...dia, slots: [] } });
   }
 
-  /** Desde el «⋮», como un contacto de la agenda: pregunta y quita; Deshacer lo devuelve hasta que se guarda. */
+  /** Desde el «⋮», como un contacto de la agenda: pregunta y quita; «Descartar cambios» lo devuelve hasta que se guarda. */
   protected async eliminarDia(id: number): Promise<void> {
     const dia = this.form().days.find((d) => d.id === id);
     if (!dia) return;

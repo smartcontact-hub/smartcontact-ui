@@ -65,7 +65,6 @@ test('crear de email: HTML saneado; «Crear plantilla» apagado mientras falte e
   await expect(guardar(page)).toBeDisabled();
   await expect(page.getByText('El título es obligatorio.')).toBeVisible();
   await expect(page.getByText('El contenido es obligatorio')).toBeVisible();
-  await expect(page.locator('.form-save-reason')).toHaveCount(0);
   // Dejar el título vacío lo pone en rojo (el aviso gris se vuelve el de siempre, sin punto).
   await page.locator('#template-title').focus();
   await page.locator('#template-title').blur();

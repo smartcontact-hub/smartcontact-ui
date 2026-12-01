@@ -4632,7 +4632,7 @@
       "cuando": "Para separar visualmente dos bloques cuando el espacio no basta.",
       "fuente": "projects/ui-smartcontact/src/lib/components/divider/sc-divider.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=302-11810",
-      "usosSupervisor": 23,
+      "usosSupervisor": 22,
       "relaciones": {
         "alternativas": [],
         "usa": [],
@@ -7224,7 +7224,7 @@
       "cuando": "Para un aviso EN LA PÁGINA, junto a lo que explica. Si es el resultado de una acción y puede desaparecer, `sc-toast`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/message/sc-message.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=393-39252",
-      "usosSupervisor": 7,
+      "usosSupervisor": 6,
       "relaciones": {
         "alternativas": [
           "sc-toast"

@@ -59,7 +59,7 @@
 | `sc-datepicker` | EXTENDED | ready | primeng/datepicker | 29 inputs | sc-field-label sc-button sc-field-msg | ✓ | 8 |
 | `sc-delete-entity-dialog` | STANDARD | experimental (sin maestro en el Kit) | primeng/tooltip | 2 inputs | sc-custom-modal sc-message sc-button | ✓ | 1 |
 | `sc-dialog` | EXTENDED | deprecated | primeng/dialog | 14 inputs | — | ✓ | — |
-| `sc-divider` | STANDARD | ready | primeng/divider | 3 inputs | — | ✓ | 23 |
+| `sc-divider` | STANDARD | ready | primeng/divider | 3 inputs | — | ✓ | 22 |
 | `sc-drawer` | EXTENDED | ready | primeng/drawer | 11 inputs | — | ✓ | 3 |
 | `sc-empty-state` | CUSTOM | experimental (sin maestro en el Kit) | — | 4 inputs | sc-button | ✓ | 25 |
 | `div[scFactRow]` | CUSTOM | ready | — | 5 inputs | — | ✓ | — |
@@ -78,7 +78,7 @@
 | `sc-inputtags` | EXTENDED | experimental (sin maestro en el Kit) | primeng/inputtags | 18 inputs | sc-field-label sc-field-msg | ✓ | 2 |
 | `sc-inputtext` | EXTENDED | ready | primeng/inputtext | 20 inputs | sc-field-label sc-field-msg | ✓ | 50 |
 | `sc-keyboard-shortcuts` | CUSTOM | experimental (sin maestro en el Kit) | — | 1 inputs | sc-custom-modal | ✓ | 2 |
-| `sc-message` | EXTENDED | ready | primeng/message | 6 inputs | — | ✓ | 7 |
+| `sc-message` | EXTENDED | ready | primeng/message | 6 inputs | — | ✓ | 6 |
 | `sc-multiselect` | EXTENDED | ready | primeng/chip, primeng/multiselect, primeng/tooltip | 38 inputs | sc-field-label sc-field-msg | ✓ | 16 |
 | `sc-option-cards` | EXTENDED | experimental (sin maestro en el Kit ni demo) | primeng/radiobutton | 5 inputs | — | — | 3 |
 | `sc-panel` | EXTENDED | ready | primeng/panel | 6 inputs | — | ✓ | 1 |

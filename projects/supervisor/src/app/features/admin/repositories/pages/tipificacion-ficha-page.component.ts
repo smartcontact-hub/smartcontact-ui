@@ -370,7 +370,7 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
       }
       // DUPLICAR es un alta rellena, como en Grupos y Agentes: «Atención al cliente (1)» con la descripción y el árbol
       // del original. La tipificación no existe hasta «Crear tipificación»; la copia es el punto de partida
-      // («Deshacer» vuelve a ella y salir sin tocar nada no pregunta).
+      // («Descartar cambios» vuelve a ella y salir sin tocar nada no pregunta).
       const seedFromId = this.route.snapshot.queryParamMap.get('seedFromId');
       if (seedFromId) {
         const source = this.store.items().find((x) => x.id === Number(seedFromId));

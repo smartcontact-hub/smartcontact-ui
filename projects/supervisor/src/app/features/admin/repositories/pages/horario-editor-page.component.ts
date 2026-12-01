@@ -78,7 +78,7 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
 /**
  * El editor de un horario: cuándo se atiende. A la izquierda, sus reglas (la semana habitual, los periodos y las
  * fechas especiales y festivos); a la derecha, el año resultante, que se repinta con cada cambio y dice de cada día sus
- * horas y quién las decide. Va en su ruta, como las fichas: Guardar y Deshacer suben a la barra de arriba.
+ * horas y quién las decide. Va en su ruta, como las fichas: Guardar y «Descartar cambios» suben a la barra de arriba.
  */
 @Component({
   selector: 'sc-horario-editor-page',

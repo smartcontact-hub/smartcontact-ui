@@ -1075,6 +1075,19 @@ el export** con el plugin del tema; el PR del robot trae los valores y la sesió
 
 ---
 
+## 74 · La barra de guardar de los editores: «Descartar cambios» y sin «Cambios sin guardar» (DD-273; 2026-12-01)
+
+**Estado:** abierta · **Dónde:** fichero del Supervisor, las pantallas de edición con cambios (grupo, agente, usuario,
+Repositorios, Plantillas y Contact Center) · **Cómo se comprueba:** ninguna barra con cambios dice «Deshacer» ni lleva el
+texto «Cambios sin guardar» a la izquierda de los botones.
+
+- El botón secundario con borde de la barra de arriba se llama **«Descartar cambios»** (antes «Deshacer»). Mismo sitio,
+  misma instancia de `sc-button`; solo cambia su `Label`.
+- Fuera el texto «Cambios sin guardar» (caption, gris) que iba a su izquierda.
+- En Equipos, los dos botones de la barra en la talla normal, como en las demás (iban en pequeña).
+
+---
+
 ## Lo de estas semanas que NO va a Figma, y por qué
 
 - **El juego de datos** (Demo · Editorial · Tortura, en Configuración → Sistema → Datos; DD-124): es una herramienta de

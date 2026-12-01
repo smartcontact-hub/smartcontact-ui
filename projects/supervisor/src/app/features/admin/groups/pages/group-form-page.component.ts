@@ -211,7 +211,7 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   private readonly defaultsStore = inject(GroupDefaultsStore);
   private readonly alertModal = injectAlertModal();
 
-  /** Guardar y Deshacer proyectados a la TopBar (modelo "todo arriba" S59). */
+  /** Guardar y «Descartar cambios» proyectados a la TopBar (modelo "todo arriba" S59). */
   private readonly topbarActions = viewChild<TemplateRef<unknown>>('topbarActions');
 
   constructor() {
@@ -764,7 +764,7 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
       }
       // DUPLICAR es un alta rellena (SISMAC-4056), como la de un agente: «Online Support (1)» y todo lo del original,
       // agentes incluidos, salvo lo que no se copia (`duplicateGroupDraft`). El grupo no existe hasta «Crear grupo»; la
-      // copia es el punto de partida: «Deshacer» vuelve a ella y salir sin tocar nada no pregunta.
+      // copia es el punto de partida: «Descartar cambios» vuelve a ella y salir sin tocar nada no pregunta.
       const seedFromId = this.route.snapshot.queryParamMap.get('seedFromId');
       if (seedFromId) {
         const source = this.groupsStore.getGroup(Number(seedFromId));
@@ -1190,7 +1190,7 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   }
 
   /** Vuelve al último estado guardado (o al formulario vacío, en un alta). Es el
-   *  «Deshacer» de Contact Center: vuelve atrás, no navega. */
+   *  «Descartar cambios» de Contact Center: vuelve atrás, no navega. */
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();

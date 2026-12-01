@@ -90,7 +90,7 @@ test('lo borrado en Repositorios no se guarda en el grupo, y la ficha no abre co
     );
   });
   await goto(page, 'admin/grupos/editar/11?seccion=general');
-  await expect(page.locator('sc-top-bar').getByRole('button', { name: 'Deshacer' })).toHaveCount(0);
+  await expect(page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios' })).toHaveCount(0);
 
   // Un cambio cualquiera para poder guardar: las agendas que quedan son las vivas, sin la borrada.
   await page.locator('#group-wrapup-comments').click();

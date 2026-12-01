@@ -10,7 +10,7 @@ import { disableAnimations, forceLightTheme, goto, irASeccion } from './helpers'
  *      asignados «Sin revisar», y «Revisada» al dejarlas (no tienen nada obligatorio).
  *   2. Dejar Identidad sin lo obligatorio la pone en rojo, y al volver sus campos lo dicen en rojo.
  *   3. Sin «Falta: …» ni «Listo para crear» sobre el resumen; el tooltip de «Crear usuario» sigue diciendo qué falta.
- *   4. «Deshacer» deja el índice como al empezar.
+ *   4. «Descartar cambios» deja el índice como al empezar.
  *   5. Al editar, sin marcadores.
  */
 
@@ -29,7 +29,7 @@ const marcador = (page: Page, etiqueta: string, estado: string) =>
 const siguiente = (page: Page) => page.getByRole('button', { name: 'Siguiente', exact: true });
 const barra = (page: Page) => page.locator('sc-top-bar');
 
-test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobre el resumen; «Deshacer» lo deja como al empezar', async ({ page }) => {
+test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobre el resumen; «Descartar cambios» lo deja como al empezar', async ({ page }) => {
   await goto(page, 'admin/usuarios/crear');
   await expect(page.locator('.resumen__status')).toHaveCount(0);
   await expect(marcador(page, 'Identidad', 'actual')).toBeVisible();
@@ -62,8 +62,8 @@ test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobr
   await irASeccion(page, 'Acceso');
   await expect(linea(page, 'Identidad')).toHaveText('Completa');
 
-  // «Deshacer»: el formulario vacío y el índice como al empezar; la sección abierta sigue abierta.
-  await barra(page).getByRole('button', { name: 'Deshacer' }).click();
+  // «Descartar cambios»: el formulario vacío y el índice como al empezar; la sección abierta sigue abierta.
+  await barra(page).getByRole('button', { name: 'Descartar cambios' }).click();
   await expect(page.locator('#user-section-access')).toBeVisible();
   await expect(marcador(page, 'Acceso', 'actual')).toBeVisible();
   await expect(marcador(page, 'Identidad', 'pendiente')).toBeVisible();

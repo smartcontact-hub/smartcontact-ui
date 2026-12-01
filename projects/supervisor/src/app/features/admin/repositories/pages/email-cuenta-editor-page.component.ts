@@ -42,7 +42,7 @@ const VACIO: MailboxDraft = {
 /**
  * El editor de una cuenta de correo (repositorio de Email, DD-185), con las secciones de Voice: la cuenta, los datos del
  * correo entrante y del saliente (cada uno con su prueba), los triggers que se le aplican y la acción por defecto. Va en
- * su propia ruta, como las agendas: Guardar y Deshacer suben a la barra de arriba y la guarda avisa de lo no guardado.
+ * su propia ruta, como las agendas: Guardar y «Descartar cambios» suben a la barra de arriba y la guarda avisa de lo no guardado.
  */
 @Component({
   selector: 'sc-email-cuenta-editor-page',

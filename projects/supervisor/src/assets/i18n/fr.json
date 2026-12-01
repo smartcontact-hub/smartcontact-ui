@@ -965,6 +965,7 @@
     "discard_body": "Les modifications non sauvegardées seront perdues.",
     "discard_confirm": "Annuler",
     "discard_keep": "Continuer l'édition",
+    "discard_changes": "Annuler les modifications",
     "undo": "Annuler",
     "change_reverted": "Modification annulée",
     "empty_cell": "Aucune donnée",
@@ -996,7 +997,6 @@
     },
     "delete_gate": "Supprimer…",
     "no_changes": "Aucune modification à enregistrer",
-    "unsaved_changes": "Modifications non enregistrées",
     "summary": "Résumé",
     "summary_missing": "Manquant : {{items}}",
     "summary_missing_label": "Manquant :",
@@ -1724,7 +1724,6 @@
         "body": "Pour aller à Jours fériés, sauvegardez d'abord l'horaire."
       },
       "applied_in": "Appliqué dans",
-      "discard_changes": "Annuler les modifications",
       "discard_hint": "Pour annuler seulement la dernière modification : {{key}}",
       "save_in_use": {
         "title": "Le modifier aux {{count}} endroits ?",

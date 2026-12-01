@@ -54,7 +54,7 @@ const VACIA: AgendaDraft = { name: '', description: '', contacts: [], agentIds: 
 
 /**
  * El editor de una agenda (DD-163): su nombre, su estado y sus contactos. Va en su propia ruta, como las fichas, para que
- * Atrás vuelva a donde se estaba y la guarda avise de lo que no se ha guardado; Guardar y Deshacer suben a la barra de
+ * Atrás vuelva a donde se estaba y la guarda avise de lo que no se ha guardado; Guardar y «Descartar cambios» suben a la barra de
  * arriba. Los contactos son una tabla dentro de su sección (DD-160), en su propio componente.
  */
 @Component({
@@ -171,7 +171,7 @@ export class AgendaEditorPageComponent implements DirtyAware, OnInit {
   /**
    * Duplicar es un alta (DD-234, como un grupo o un agente): `?seedFromId` abre «Nueva agenda» con los datos de la
    * original y su nombre «X (1)». No copia a qué agentes se asigna (lo dicen ellos). La agenda no existe hasta «Crear»,
-   * y la copia es el punto de partida: «Deshacer» vuelve a ella y salir sin tocar nada no pregunta.
+   * y la copia es el punto de partida: «Descartar cambios» vuelve a ella y salir sin tocar nada no pregunta.
    */
   private seedFromDuplicate(): void {
     const seed = this.route.snapshot.queryParamMap.get('seedFromId');
@@ -417,7 +417,7 @@ export class AgendaEditorPageComponent implements DirtyAware, OnInit {
     this.importPreview.set(parsearContactosCsv(texto, this.form().contacts));
   }
 
-  /** Lo importado entra en el formulario, arriba y sin guardar, como un contacto añadido a mano: Guardar y Deshacer. */
+  /** Lo importado entra en el formulario, arriba y sin guardar, como un contacto añadido a mano: Guardar y «Descartar cambios». */
   protected confirmarImportar(): void {
     const vista = this.importPreview();
     if (!vista || vista.nuevos.length === 0) return;
