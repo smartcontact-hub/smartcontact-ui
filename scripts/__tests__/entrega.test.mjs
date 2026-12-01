@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { aOklab, calculadoDe, conDatos, fisica, literalCalculado, masCercana, resolverVar, suelto, variablesDelTema } from '../entrega.mjs';
-import { fragmento, limpieza, piezasJuntas, sinVariable, textosJuntos } from '../entrega-pagina.mjs';
+import { aOklab, calculadoDe, conDatos, enDesarrollo, fisica, literalCalculado, masCercana, resolverVar, suelto, variablesDelTema } from '../entrega.mjs';
+import { enSuTema, fragmento, hoja, limpieza, piezasJuntas, textosJuntos } from '../entrega-pagina.mjs';
 
 const tema = new Set(['--sc-spacing-1', '--sc-border-default', '--sc-radius-400']);
 
@@ -111,15 +111,54 @@ test('masCercana: la variable igual, la parecida o ninguna; la familia semántic
   assert.equal(masCercana('box-shadow', 'rgb(0, 0, 0) 0px 1px 2px', valores), null);
 });
 
-test('limpieza: cada valor en su grupo, por regla; sinVariable deja fuera el que ya tiene su variable igual', () => {
+test('limpieza: cada valor en su grupo, por regla', () => {
   const h1 = { selector: '.marca', propiedad: 'border-radius', valor: '0.375rem', calculado: '6px', propuesta: { variable: '--sc-radius-md', css: 'var(--sc-radius-md)', igual: true } };
   const h2 = { selector: '.pista', propiedad: 'background', valor: '#f0f0f3', calculado: 'rgb(240, 240, 243)', propuesta: { variable: '--sc-bg-subtle', css: 'var(--sc-bg-subtle)', igual: false, diferencia: 'ΔE 0.006' } };
   const h3 = { selector: '.cerrado', propiedad: 'color', valor: '#858a9e', calculado: 'rgb(133, 138, 158)', propuesta: { variable: null } };
   const md = limpieza({ titulo: 'Editor', commit: 'abc', generada: '2026-11-30T10:00:00Z', estados: [{}, {}] }, [h1, h2, h3]);
   assert.match(md, /\*\*3 valores\*\*: 1 con la variable ya en el tema, 1 con una parecida y 1 sin sustituto/);
   assert.match(md, /\| `\.marca` \| border-radius \| `0\.375rem` \| `var\(--sc-radius-md\)` \|/);
-  const r = (propuesta) => ({ suelto: true, propuesta });
-  assert.deepEqual([r(h1.propuesta), r(h2.propuesta), r(h3.propuesta)].map(sinVariable), [false, true, true]);
+});
+
+test('enDesarrollo: la --p-* de su tema que vale lo mismo, o el valor tal como se ve; lo que no es medida, tal cual', () => {
+  const dev = {
+    '--p-text-muted-color': { color: 'rgb(79, 86, 99)', px: null },
+    '--p-gray-600': { color: 'rgb(79, 86, 99)', px: null },
+    '--p-border-radius-md': { color: null, px: 6 },
+    '--p-typography-font-size-100': { color: null, px: 12 },
+    '--p-focus-ring-width': { color: null, px: 2 },
+    '--p-content-border-color': { color: 'rgb(229, 231, 235)', px: null },
+  };
+  // Igual en el semántico y en la paleta: gana el semántico.
+  assert.deepEqual(enDesarrollo('color', 'var(--sc-text-secondary)', 'rgb(79, 86, 99)', dev), { css: 'var(--p-text-muted-color)', variable: true });
+  assert.deepEqual(enDesarrollo('border-radius', 'var(--sc-radius-md)', '6px', dev), { css: 'var(--p-border-radius-md)', variable: true });
+  assert.deepEqual(enDesarrollo('font-size', 'var(--sc-font-size-caption)', '12px', dev), { css: 'var(--p-typography-font-size-100)', variable: true });
+  assert.deepEqual(enDesarrollo('border-bottom', '1px solid var(--sc-border-default)', '1px solid rgb(229, 231, 235)', dev), { css: '1px solid var(--p-content-border-color)', variable: true });
+  // Sin escala de espaciado en su tema: el valor. Uno parecido no vale: el valor.
+  assert.deepEqual(enDesarrollo('gap', 'var(--sc-spacing-0-25)', '3.5px', dev), { css: '3.5px', variable: false });
+  assert.deepEqual(enDesarrollo('padding', '0 var(--sc-spacing-0-25)', '0px 3.5px', dev), { css: '0px 3.5px', variable: false });
+  assert.deepEqual(enDesarrollo('border-radius', 'var(--sc-radius-sm)', '5.25px', dev), { css: '5.25px', variable: false });
+  assert.deepEqual(enDesarrollo('max-height', 'var(--sc-spacing-25)', '349.9999998px', dev), { css: '350px', variable: false });
+  assert.deepEqual(enDesarrollo('inline-size', 'calc(100% / 3)', '398.6666667px', dev), { css: 'calc(100% / 3)', variable: false });
+  assert.deepEqual(enDesarrollo('display', 'flex', 'flex', dev), { css: 'flex', variable: false });
+});
+
+test('hoja: habla en su tema (--p-* o valores), nunca en --sc-* ni en clases .sc-text-*', () => {
+  const regla = (valor, desarrollo) => ({ propiedad: 'color', valor, calculado: 'rgb(79, 86, 99)', suelto: false, desarrollo });
+  const ficha = {
+    titulo: 'Editor', commit: 'abc', generada: '2026-12-01T10:00:00Z', congelada: false, prototipo: 'https://x', queEs: 'Una ficha.',
+    ventana: { ancho: 1440, alto: 900 }, ahora: null, zona: 'Europe/Madrid', equivalencias: {}, reglas: [], fueraDeAlcance: [],
+    temaDesarrollo: { origen: 'el zip del plugin', raizTema: 14, raizPagina: 14 },
+    estados: [{ id: 'a', titulo: 'A', cuando: 'Siempre.', ruta: '/a', pasos: [], captura: 'estados/a.png', piezas: [], textos: [], iconos: [],
+      zonas: [{ nombre: 'Caja', nota: null, estiloDeTexto: 'sc-text-caption-semibold', ancho: 10, alto: 10, caja: null,
+        reglas: [regla('var(--sc-text-secondary)', { css: 'var(--p-text-muted-color)', variable: true }), { ...regla('var(--sc-spacing-1)', { css: '14px', variable: false }), propiedad: 'gap' }] }] }],
+  };
+  const md = hoja(ficha);
+  assert.doesNotMatch(md, /--sc-|\.sc-text-|smartcontact-tema/);
+  assert.match(md, /`color: var\(--p-text-muted-color\)`/);
+  assert.match(md, /`gap: 14px`/);
+  assert.match(md, /Estilo de texto del Kit: caption semibold/);
+  assert.deepEqual(enSuTema(ficha), { conVariable: 1, total: 2 });
 });
 
 test('masCercana: dos medidas, cada una con la suya; un borde abreviado, por su color', () => {

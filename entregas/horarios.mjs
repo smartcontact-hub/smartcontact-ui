@@ -10,8 +10,8 @@
  * Cada paso va dos veces a propósito: `di` es lo que lee desarrollo y `haz` lo que ejecuta la máquina. Si la pantalla
  * cambia y el paso ya no llega, la entrega no sale: así el texto no puede quedarse viejo.
  *
- * Mientras la rama de la solución no esté en main, se genera sirviendo esa rama (SC_PROTOTIPO_REPO, skill /entregar). En
- * la entrega de verdad, `prototipo` es la URL congelada del ticket (`npm run proto`, docs/PROTOTIPOS.md) y `congelada: true`.
+ * Se genera desde main. En la entrega de verdad, `prototipo` es la URL congelada del ticket (`npm run proto`,
+ * docs/PROTOTIPOS.md) y `congelada: true`.
  */
 import { expect } from '@playwright/test';
 
@@ -33,7 +33,9 @@ export default {
   id: 'horarios',
   titulo: 'Horarios · editor de un horario',
   ticket: 'SISMAC-4455',
-  // Vista previa de la rama de la solución (Cloudflare acorta el alias de la rama a 28 letras).
+  // Hasta que se congele el prototipo de SISMAC-4455 (desde main, con la solución ya fundida), la vista previa de la rama
+  // de la solución, que es el mismo editor. Al congelarlo: `https://proto-sismac-4455.sc-supervisor.pages.dev` y
+  // `congelada: true`.
   prototipo: 'https://claude-horarios-hibrido-loca.sc-supervisor.pages.dev',
   congelada: false,
   // Martes 1 de diciembre de 2026, 10:30 en Madrid: la raya de «ahora» sale en el martes y las capturas no dependen de

@@ -5,8 +5,8 @@
  *   node scripts/entrega.mjs <pantalla>            p. ej. `node scripts/entrega.mjs horarios`
  *   SC_SUPERVISOR_URL=http://localhost:4405 …     dónde sirve el prototipo (por defecto, el de los e2e)
  *
- * Por qué existe: desarrollo monta las pantallas con su librería (PrimeNG con el tema `smartcontact-tema`, DD-93), y hasta
- * hoy lo que recibía era el COA, la maqueta de Figma y el prototipo. La maqueta es una copia a mano del prototipo, se
+ * Por qué existe: desarrollo monta las pantallas con su librería (PrimeNG con el tema que exporta el plugin de Figma, el
+ * Theme Designer: DD-88), y hasta hoy lo que recibía era el COA, la maqueta de Figma y el prototipo. La maqueta es una copia a mano del prototipo, se
  * desfasa y cuesta rehacerla en cada vuelta. Esto saca lo que la maqueta le daba (cómo se ve cada estado, qué pieza es
  * cada cosa, con qué propiedades, sus textos exactos y sus medidas en variables del tema) DIRECTAMENTE de la pantalla
  * funcionando, así que no puede ir por detrás del código: si un paso del manifiesto ya no llega a su estado, o una regla
@@ -18,13 +18,15 @@
  *                                  y lo que queda fuera
  *   entregas/equivalencias.mjs     cómo se llama en la librería de desarrollo cada pieza del DS que no es un PrimeNG directo
  *   projects/sc-docs/public/components/_component-api.json   qué PrimeNG lleva dentro cada pieza del DS (generado)
- *   las seis capas de tokens       qué variables `--sc-*` tiene desarrollo (van en `smartcontact-tokens.css` del tema)
+ *   las seis capas de tokens       las variables `--sc-*` de nuestra pantalla (para la lista de limpieza, que es nuestra)
+ *   `tema-plugin.zip` (rama tema-zip)  el tema de desarrollo: sus `--p-*`. Cada medida de la hoja va en la que vale lo
+ *                                  mismo o, si no hay, con su valor (`SC_TEMA_DESARROLLO` para leer otro zip o carpeta)
  *
  * Qué hace, por estado: abre la ruta con el reloj fijo del manifiesto (lo de «ahora» sale igual siempre), da sus pasos, hace
  * la captura de aceptación a 1440×900 y lee de la pantalla viva, con las herramientas de depuración de Angular (por eso
  * necesita `ng serve`, no un build de producción): cada componente de PrimeNG con las propiedades que lleva puestas, cada
  * texto visible (y los que no se ven: tooltips y nombres para el lector), cada icono, y de cada zona propia las reglas CSS
- * tal como están escritas, con sus `var()` resueltas hasta una variable del tema.
+ * tal como están escritas, con sus `var()` resueltas hasta una variable del tema y dichas con las del tema de desarrollo.
  *
  * Qué escribe (no se commitea): `.cache/entrega/<pantalla>/` con `ficha.json`, las capturas en `estados/`, y lo que pintan
  * `scripts/entrega-pagina.mjs` (la página para personas) y su `ENTREGA.md` (la hoja para el agente de desarrollo); y
@@ -37,13 +39,14 @@
  */
 /* global window, document, getComputedStyle, DOMRect, scrollX, scrollY, NodeFilter -- `leerPantalla` corre en la página */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
 import { limpieza, pintar } from './entrega-pagina.mjs';
+import { cssDe, elegirTema, empaquetar } from './tema-plugin-zip.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASE = (process.env.SC_SUPERVISOR_URL || 'http://localhost:4405').replace(/\/$/, '');
@@ -289,21 +292,30 @@ function leerPantalla({ ds, props }) {
  * (resuelve sus `calc()` y sus cadenas de `var()`). Una variable que no es color deja el color heredado del centinela, y
  * una que no es medida deja el relleno a 0: así se sabe de qué tipo es cada una sin leer su nombre.
  */
-function valoresDelTema(nombres) {
+function valoresDelTema({ nombres, pares = null, raiz = null }) {
   const CENTINELA = 'rgb(1, 2, 3)';
   const caja = document.createElement('div');
   caja.style.cssText = `position:absolute;visibility:hidden;color:${CENTINELA}`;
+  // Las variables de otro tema (el de desarrollo) se cuelgan de la caja con otro nombre: las `--p-*` de esta página son
+  // las nuestras y no se pueden mezclar.
+  const otro = (s) => s.replace(/--p-/g, '--otro-p-');
+  if (pares) for (const [n, v] of pares) caja.style.setProperty(otro(n), otro(v));
+  // Y a la raíz para la que está pensado ese tema: sus rem son de otra raíz que la de esta página.
+  const raizAntes = document.documentElement.style.fontSize;
+  if (raiz) document.documentElement.style.fontSize = `${raiz}px`;
   const p = document.createElement('div');
   caja.append(p);
   document.body.append(caja);
   const out = {};
   for (const n of nombres) {
-    p.style.color = `var(${n})`;
-    p.style.paddingLeft = `var(${n})`;
+    const leer = pares ? otro(n) : n;
+    p.style.color = `var(${leer})`;
+    p.style.paddingLeft = `var(${leer})`;
     const cs = getComputedStyle(p);
     const px = parseFloat(cs.paddingLeft);
     out[n] = { color: cs.color !== CENTINELA ? cs.color : null, px: px > 0 ? px : null };
   }
+  document.documentElement.style.fontSize = raizAntes;
   caja.remove();
   return out;
 }
@@ -423,7 +435,25 @@ const FAMILIAS = [
   [/^(min-|max-)?(inline-size|block-size|width|height)$/, ['--sc-spacing-', '--sc-scale-']],
   [/^line-height$/, ['--sc-line-height-']],
   [/^font-size$/, ['--sc-font-size-']],
+  [/^outline-width$/, ['--sc-focus-ring-width']],
+  [/^border(-\w+)?-width$/, ['--sc-border-width']],
 ];
+
+/**
+ * Las mismas familias en el tema de desarrollo, que es el export del plugin de Figma (DD-88): solo variables `--p-*` de
+ * PrimeNG, semánticas antes que la paleta. No tiene escala de espaciado ni de tamaños: esas medidas van con su valor.
+ */
+const PALETA = /^--p-[a-z]+-(?:0|50|[1-9]00|950)$/;
+export const FAMILIAS_DESARROLLO = [
+  [/^color$/, ['--p-text-', '--p-primary-', PALETA]],
+  [/^background(-color)?$/, ['--p-content-background', '--p-surface-', '--p-primary-', '--p-highlight-', PALETA]],
+  [/^(border(-\w+)?-color|outline-color|border(-(top|right|bottom|left))?|outline)$/, ['--p-content-border-color', '--p-form-field-border-color', '--p-focus-ring-color', '--p-surface-', '--p-primary-', PALETA]],
+  [/radius/, ['--p-border-radius-', '--p-content-border-radius']],
+  [/^line-height$/, ['--p-typography-line-height-']],
+  [/^font-size$/, ['--p-typography-font-size-']],
+  [/^outline-width$/, ['--p-focus-ring-width']],
+];
+const enFamilia = (familias, n) => familias.findIndex((f) => (typeof f === 'string' ? n.startsWith(f) : f.test(n)));
 
 /** Un color calculado (`rgb()`, `rgba()`, `oklch()`, `oklab()`, `color(srgb …)`) en OKLab, con su alfa; null si no es uno. */
 export function aOklab(css) {
@@ -482,16 +512,16 @@ export function fisica(nombre) {
   return nombre;
 }
 
-export function masCercana(propiedad, calculado, valores, escrito = '') {
-  const familias = FAMILIAS.find(([re]) => re.test(propiedad))?.[1];
+export function masCercana(propiedad, calculado, valores, escrito = '', tabla = FAMILIAS) {
+  const familias = tabla.find(([re]) => re.test(propiedad))?.[1];
   if (!familias) return null;
   // Un borde abreviado con el color ya en variable: lo único suelto es el grosor, y se busca entre los grosores del tema (el
   // del anillo de foco, en `outline`). Se lee de lo escrito: una regla de `:focus` no se ve en la captura.
   const grosor = /^(border(-(top|right|bottom|left))?|outline)$/.test(propiedad) && /var\(--sc-[\w-]+\)/.test(escrito) ? escrito.match(/(?:^|\s)([\d.]+px)(?=\s|$)/) : null;
   if (grosor) {
     const px = parseFloat(grosor[1]);
-    const prefijo = propiedad === 'outline' ? '--sc-focus-ring-width' : '--sc-border-width';
-    const igual = Object.entries(valores).find(([n, v]) => n.startsWith(prefijo) && v.px != null && Math.abs(v.px - px) < 0.1);
+    const anchos = tabla.find(([re]) => re.test(propiedad === 'outline' ? 'outline-width' : 'border-width'))?.[1] ?? [];
+    const igual = Object.entries(valores).find(([n, v]) => enFamilia(anchos, n) >= 0 && v.px != null && Math.abs(v.px - px) < 0.1);
     if (!igual) return { variable: null };
     return { variable: igual[0], css: escrito.replace(grosor[1], `var(${igual[0]})`), igual: true, diferencia: '0px' };
   }
@@ -500,13 +530,13 @@ export function masCercana(propiedad, calculado, valores, escrito = '') {
   // Un borde abreviado se limpia por su color: el grosor y el estilo se quedan como están.
   const colorDentro = /^(border|outline)/.test(propiedad) && !/color/.test(propiedad) ? texto.match(/(rgba?|oklch|oklab|color)\([^)]*\)/) : null;
   if (colorDentro) {
-    const p = masCercana('border-color', colorDentro[0], valores);
+    const p = masCercana('border-color', colorDentro[0], valores, '', tabla);
     return p?.variable ? { ...p, css: texto.replace(colorDentro[0], p.css) } : p;
   }
   // Varias medidas (un relleno de dos lados): cada una con la suya; el 0 se queda en 0.
   const partes = texto.split(/\s+/);
   if (partes.length > 1 && partes.every((x) => /^-?[\d.]+px$/.test(x))) {
-    const una = partes.map((x) => (parseFloat(x) === 0 ? { variable: '0', css: '0', igual: true, diferencia: '0px' } : masCercana(propiedad, x, valores)));
+    const una = partes.map((x) => (parseFloat(x) === 0 ? { variable: '0', css: '0', igual: true, diferencia: '0px' } : masCercana(propiedad, x, valores, '', tabla)));
     if (una.some((u) => !u?.variable)) return { variable: null };
     return {
       variable: una.map((u) => u.variable).join(' '),
@@ -521,7 +551,7 @@ export function masCercana(propiedad, calculado, valores, escrito = '') {
   const IGUAL = color ? 0.002 : 0.1;
   // Un radio de píldora (999px) es el mismo que cualquier otro radio enorme: los dos redondean del todo.
   const pildora = /radius/.test(propiedad) && Math.abs(px) >= 100;
-  const familia = (n) => familias.findIndex((f) => n.startsWith(f));
+  const familia = (n) => enFamilia(familias, n);
   // La clave de orden: primero las que valen lo mismo; luego la distancia, con el sesgo semántico en los colores; a igual
   // distancia, la familia más semántica y el nombre con palabra (`--sc-radius-md`) sobre el de número (`--sc-radius-200`).
   const clave = (n, d) => [d < IGUAL ? 0 : 1, d + (color ? 0.02 * familia(n) : 0), familia(n), /-\d[\d-]*$/.test(n) ? 1 : 0, n.length];
@@ -550,6 +580,55 @@ export function masCercana(propiedad, calculado, valores, escrito = '') {
   const css = px < 0 ? `calc(-1 * var(${mejor.nombre}))` : `var(${mejor.nombre})`;
   if (/gradient\(|url\(/.test(escrito)) return { variable: mejor.nombre, css, igual: false, diferencia: `${diferencia}, solo el color de debajo` };
   return { variable: mejor.nombre, css, igual: mejor.d < IGUAL, diferencia };
+}
+
+/**
+ * Una regla de una zona, dicha con lo que tiene desarrollo: la variable `--p-*` de su tema que vale exactamente lo mismo
+ * o, si no hay, el valor tal como se ve en la pantalla. Lo que no es una medida ni un color (`flex`, `center`, `0`) se
+ * queda como está escrito: es igual en cualquier tema.
+ */
+export function enDesarrollo(propiedad, valor, calculado, valoresDev) {
+  if (!/var\(--/.test(valor) && !suelto(valor)) return { css: valor, variable: false };
+  const p = calculado ? masCercana(propiedad, calculado, valoresDev, '', FAMILIAS_DESARROLLO) : null;
+  if (p?.variable && p.igual) return { css: p.css, variable: true };
+  return { css: String(calculado ?? valor).replace(/(\d+\.\d{3,})px/g, (_, x) => `${+Number(x).toFixed(2)}px`), variable: false };
+}
+
+/**
+ * EL TEMA DE DESARROLLO: el export del plugin de Figma (Theme Designer) que reciben en el zip (DD-88), no nuestro tema.
+ * Sale de `tema-plugin.zip` en la rama `tema-zip` (o de `SC_TEMA_DESARROLLO`: ese zip o una carpeta con `ts/index.ts`).
+ * Devuelve sus variables en claro tal como las genera PrimeNG (`pares`, para resolverlas en la página) y las que sirven
+ * para nombrar una medida (`candidatas`: las comunes, no las de un componente concreto).
+ */
+export async function temaDeDesarrollo() {
+  const dir = join(ROOT, '.cache/entrega/tema-desarrollo');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  let origen = process.env.SC_TEMA_DESARROLLO ?? null;
+  let carpeta = origen && statSync(origen).isDirectory() ? origen : dir;
+  if (carpeta === dir) {
+    let zip = origen;
+    if (!zip) {
+      try {
+        execFileSync('git', ['fetch', '-q', 'origin', '+refs/heads/tema-zip:refs/remotes/origin/tema-zip'], { cwd: ROOT, stdio: 'ignore' });
+      } catch {
+        /* sin red: vale la copia que ya haya */
+      }
+      zip = join(dir, 'tema-plugin.zip');
+      writeFileSync(zip, execFileSync('git', ['show', 'origin/tema-zip:tema-plugin.zip'], { cwd: ROOT, maxBuffer: 1 << 28 }));
+      origen = '`tema-plugin.zip` de la rama `tema-zip`';
+    }
+    execFileSync('unzip', ['-qo', zip, '-d', dir]);
+  }
+  const m = existsSync(join(carpeta, 'manifiesto.json')) ? JSON.parse(readFileSync(join(carpeta, 'manifiesto.json'), 'utf8')) : {};
+  const { comun, componentes } = await cssDe(await empaquetar(join(carpeta, 'ts/index.ts')));
+  const claro = (mapa) => [...mapa].filter(([k]) => k.startsWith('claro|')).map(([k, v]) => [k.slice('claro|'.length), elegirTema(v, 'claro')]);
+  return {
+    origen: m.plugin ? `${origen}, export ${m.plugin} del plugin` : origen,
+    raiz: m.comprobaciones?.raizPx ?? null,
+    pares: [...claro(comun), ...claro(componentes)],
+    candidatas: claro(comun).map(([n]) => n),
+  };
 }
 
 async function medirZona(cdp, raiz, selector, tema) {
@@ -696,11 +775,16 @@ export async function capturar(id) {
   const browser = await navegador();
   const estados = [];
   let valores = null;
+  let valoresDev = null;
+  let raizPx = null;
+  const dev = await temaDeDesarrollo();
   const hallazgos = new Map();
   try {
     for (const estado of m.estados) {
       const { ctx, page, errores } = await abrir(browser, m, estado, 2);
-      valores ??= await page.evaluate(valoresDelTema, [...tema]);
+      valores ??= await page.evaluate(valoresDelTema, { nombres: [...tema] });
+      valoresDev ??= await page.evaluate(valoresDelTema, { nombres: dev.candidatas, pares: dev.pares, raiz: dev.raiz });
+      raizPx ??= await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
       const leido = await page.evaluate(leerPantalla, { ds, props: PROPIEDADES });
       for (const t of leido.textos) Object.assign(t, conDatos(t.texto, m.datosDelEjemplo ?? []));
       const sinPieza = [...new Set(leido.piezas.filter((p) => p.ds && !ds[p.ds]?.primeng && !ds[p.ds]?.nombre).map((p) => p.ds))];
@@ -715,7 +799,10 @@ export async function capturar(id) {
         if (z.estados && !z.estados.includes(estado.id)) continue;
         const medida = await medirZona(cdp, root.nodeId, z.selector, tema);
         if (!medida) continue;
-        for (const r of medida.reglas) if (r.suelto) r.propuesta = masCercana(r.propiedad, r.calculado, valores, r.valor);
+        for (const r of medida.reglas) {
+          if (r.suelto) r.propuesta = masCercana(r.propiedad, r.calculado, valores, r.valor);
+          r.desarrollo = enDesarrollo(r.propiedad, r.valor, r.calculado, valoresDev);
+        }
         zonas.push({ nombre: z.nombre, nota: z.nota ?? null, ...medida });
       }
       for (const h of await barrer(cdp, page, root.nodeId, tema, ds)) {
@@ -765,6 +852,8 @@ export async function capturar(id) {
       generada: new Date().toISOString(),
       commit,
       ventana: { ancho: ANCHO, alto: ALTO },
+      // Con qué tema de desarrollo se tradujeron las medidas, y la raíz de la página y la del tema (rem → px).
+      temaDesarrollo: { origen: dev.origen, raizTema: dev.raiz, raizPagina: raizPx },
       fueraDeAlcance: m.fueraDeAlcance ?? [],
       equivalencias: Object.fromEntries(
         [...new Set(estados.flatMap((e) => e.piezas.map((p) => p.ds).filter(Boolean)))].sort().map((s) => [s, ds[s]]),
@@ -777,7 +866,7 @@ export async function capturar(id) {
     // La lista de limpieza es nuestra, no de desarrollo: va fuera de la carpeta que se comprime.
     const aLimpiar = join(ROOT, '.cache/entrega', `limpieza-${id}.md`);
     writeFileSync(aLimpiar, limpieza(ficha, [...hallazgos.values()]));
-    // Lo que se adjunta al ticket, como ya se adjunta el tema (DD-93): desarrollo lo abre sin acceso a nada nuestro.
+    // Lo que se adjunta al ticket, como ya se adjunta su tema: desarrollo lo abre sin acceso a nada nuestro.
     const zip = join(ROOT, '.cache/entrega', `entrega-${id}.zip`);
     rmSync(zip, { force: true });
     execFileSync('zip', ['-qr', zip, '.'], { cwd: salida });

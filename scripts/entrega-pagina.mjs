@@ -2,13 +2,14 @@
  * PINTA UNA ENTREGA: de `ficha.json` (lo que `scripts/entrega.mjs` leyó del prototipo) salen dos cosas.
  *
  *   ENTREGA.md   la hoja para el agente de desarrollo: piezas en PrimeNG con sus propiedades, textos exactos, medidas de
- *                las zonas propias en variables del tema, reglas comprobadas y cómo aceptar la pantalla contra las capturas
+ *                las zonas propias en las variables de SU tema (el export del plugin de Figma) o con su valor, reglas
+ *                comprobadas y cómo aceptar la pantalla contra las capturas
  *   index.html   la misma entrega para personas: cada estado con su captura, y al pasar por una pieza, un texto o una
  *                zona, se señala en la captura (lo que daba el modo de inspección de Figma)
  *
  * Va aparte de la captura para poder repintar sin volver a abrir el navegador: `node scripts/entrega-pagina.mjs <carpeta>`.
- * Todo lo que nombra es de PrimeNG, del tema `smartcontact-tema` o del Kit: nada que solo exista en este repo (AGENTS.md
- * §«Voz del código»), porque lo lee quien no ve nuestro código.
+ * Todo lo que nombra es de PrimeNG, de su tema o del Kit: nada que solo exista en este repo (AGENTS.md §«Voz del código»),
+ * porque lo lee quien no ve nuestro código. Por eso la hoja no dice `--sc-*` ni `.sc-text-*`: su tema no los trae.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -91,13 +92,16 @@ export function textosJuntos(ficha) {
   return [...out.values()];
 }
 
-/** Un valor escrito a mano que tiene en el tema una variable con el mismo valor: para desarrollo ya es esa variable. */
-export const conVariableIgual = (r) => !!(r.suelto && r.propuesta?.igual);
-
-/** Lo que desarrollo copiaría fuera del tema: escrito a mano y sin una variable que valga lo mismo. */
-export const sinVariable = (r) => !!r.suelto && !conVariableIgual(r);
-
 /** Cada zona propia, medida en el primer estado en que sale. */
+/** El estilo de texto por su nombre en el Kit (`sc-text-caption-semibold` → «caption semibold»). */
+export const estiloDelKit = (clase) => clase.replace(/^sc-text-/, '').replace(/-/g, ' ');
+
+/** Cuántas medidas de las zonas van en una variable del tema de desarrollo, de cuántas que son medida o color. */
+export function enSuTema(ficha) {
+  const medidas = zonasJuntas(ficha).flatMap((z) => z.reglas).filter((r) => r.desarrollo && (r.suelto || /var\(--/.test(r.valor)));
+  return { conVariable: medidas.filter((r) => r.desarrollo.variable).length, total: medidas.length };
+}
+
 export function zonasJuntas(ficha) {
   const out = new Map();
   for (const e of ficha.estados) for (const z of e.zonas) if (!out.has(z.nombre)) out.set(z.nombre, { ...z, estado: e.id });
@@ -126,8 +130,12 @@ export function hoja(ficha) {
   );
   if (!ficha.congelada) L.push('> **Piloto.** El enlace del prototipo es una vista previa que todavía cambia. En una entrega real es la versión congelada del ticket.', '');
   L.push('## Cómo usar esta hoja', '');
-  L.push('1. Monta la pantalla con vuestra librería: **PrimeNG con el tema `smartcontact-tema`**. Cada pieza dice qué componente es y qué propiedades lleva.');
-  L.push('2. Las variables `--sc-*` y las clases `.sc-text-*` vienen en el tema (`smartcontact-tokens.css` y `smartcontact-typography.css`). No inventes valores: usa la variable que dice cada medida. Si una medida sale **sin variable**, es un valor suelto: cópialo tal cual. Si dice «es `var(…)`», usa eso: vale lo mismo.');
+  const td = ficha.temaDesarrollo ?? {};
+  L.push('1. Monta la pantalla con vuestra librería: **PrimeNG con vuestro tema, el que exporta el plugin de Figma (Theme Designer)**. Cada pieza dice qué componente es y qué propiedades lleva.');
+  L.push(
+    `2. Las medidas de las zonas propias van con la variable \`--p-*\` de vuestro tema que vale exactamente lo mismo; si no hay ninguna, con su valor, tal cual. No inventes ni redondees.${td.origen ? ` (Comparado con ${td.origen}.)` : ''}` +
+      (td.raizTema ? ` Los px son los del Kit. Vuestro tema está pensado para una raíz de ${td.raizTema} px: con otra raíz, sus variables en rem cambian de tamaño y los px de esta hoja no.` : ''),
+  );
   L.push(`3. Antes de dar la pantalla por buena, llega a cada estado por sus pasos, en una ventana de ${ficha.ventana.ancho}×${ficha.ventana.alto}, y compárala con su captura de \`estados/\`. Lo que no coincida, se arregla o se pregunta en el ticket.`);
   L.push('4. Las reglas de «Reglas que no cambian» se comprobaron una a una en el prototipo. Tienen que cumplirse igual.', '');
   L.push('## Qué es', '', ficha.queEs, '');
@@ -179,12 +187,12 @@ export function hoja(ficha) {
   }
 
   L.push('## Medidas de las zonas propias', '');
-  L.push('Lo que no hace ninguna pieza de PrimeNG y hay que montar a mano. Cada regla, tal como está escrita en el prototipo, con sus variables del tema; entre paréntesis, lo que mide en la pantalla.', '');
+  L.push('Lo que no hace ninguna pieza de PrimeNG y hay que montar a mano. Cada regla, con la variable de vuestro tema que vale lo mismo o con su valor.', '');
   for (const z of zonas) {
     L.push(`### ${z.nombre}${z.ancho ? ` · ${Math.round(z.ancho)} × ${Math.round(z.alto)} px` : ''}`, '');
     if (z.nota) L.push(z.nota, '');
-    if (z.estiloDeTexto) L.push(`- Estilo de texto: \`.${z.estiloDeTexto}\``);
-    for (const r of z.reglas) L.push(`- \`${r.propiedad}: ${r.valor}\`${r.calculado && r.calculado !== r.valor ? ` (${r.calculado})` : ''}${conVariableIgual(r) ? ` · es \`${r.propuesta.css}\`` : sinVariable(r) ? ' · **sin variable**' : ''}`);
+    if (z.estiloDeTexto) L.push(`- Estilo de texto del Kit: ${estiloDelKit(z.estiloDeTexto)}`);
+    for (const r of z.reglas) L.push(`- \`${r.propiedad}: ${(r.desarrollo ?? { css: r.valor }).css}\``);
     L.push('');
   }
 
@@ -206,7 +214,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 export function pagina(ficha) {
   const eq = ficha.equivalencias;
   const piezas = piezasJuntas(ficha);
-  const sueltos = zonasJuntas(ficha).reduce((n, z) => n + z.reglas.filter(sinVariable).length, 0);
+  const suTema = enSuTema(ficha);
   // Lo que la página necesita, ya traducido a palabras de desarrollo: así el script del navegador solo pinta.
   const datos = {
     ventana: ficha.ventana,
@@ -220,7 +228,15 @@ export function pagina(ficha) {
       alto: e.alto,
       piezas: e.piezas.map((p) => ({ nombre: nombreDe(p, eq), frag: fragmento(p, eq, p.props), caja: p.caja })),
       textos: e.textos.filter((t) => t.tipo !== 'dato').map((t) => ({ texto: t.plantilla ?? t.texto, tipo: t.tipo, caja: t.caja })),
-      zonas: e.zonas.map((z) => ({ nombre: z.nombre, nota: z.nota, estilo: z.estiloDeTexto, ancho: z.ancho, alto: z.alto, reglas: z.reglas, caja: z.caja })),
+      zonas: e.zonas.map((z) => ({
+        nombre: z.nombre,
+        nota: z.nota,
+        estilo: z.estiloDeTexto ? estiloDelKit(z.estiloDeTexto) : null,
+        ancho: z.ancho,
+        alto: z.alto,
+        reglas: z.reglas.map((r) => ({ propiedad: r.propiedad, css: (r.desarrollo ?? { css: r.valor }).css, variable: !!r.desarrollo?.variable })),
+        caja: z.caja,
+      })),
     })),
   };
   const meta = [
@@ -234,7 +250,7 @@ export function pagina(ficha) {
     [piezas.length, 'piezas distintas'],
     [textosJuntos(ficha).length, 'textos exactos'],
     [ficha.reglas.length, 'reglas comprobadas'],
-    [sueltos, 'valores sin variable en la hoja'],
+    [suTema.conVariable, `de ${suTema.total} medidas propias, en variables de su tema`],
   ];
   return `<!doctype html>
 <html lang="es">
@@ -427,7 +443,7 @@ td code{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
     if (tab === 'textos') html = e.textos.map((t, i) => '<div class="fila" data-i="' + i + '"><span class="t">' + esc(t.texto) + '</span><i>' + esc(t.tipo) + '</i></div>').join('');
     if (tab === 'zonas')
       html = e.zonas
-        .map((z, i) => '<div class="fila" data-i="' + i + '"><b>' + esc(z.nombre) + '</b><i>' + Math.round(z.ancho) + ' × ' + Math.round(z.alto) + ' px</i>' + (z.estilo ? '<div class="regla">texto: .' + esc(z.estilo) + '</div>' : '') + z.reglas.map((r) => '<div class="regla">' + esc(r.propiedad) + ': ' + esc(r.valor) + (r.suelto && r.propuesta && r.propuesta.igual ? ' <span class="es">es ' + esc(r.propuesta.css) + '</span>' : r.suelto ? ' <em>sin variable</em>' : '') + '</div>').join('') + '</div>')
+        .map((z, i) => '<div class="fila" data-i="' + i + '"><b>' + esc(z.nombre) + '</b><i>' + Math.round(z.ancho) + ' × ' + Math.round(z.alto) + ' px</i>' + (z.estilo ? '<div class="regla">texto del Kit: ' + esc(z.estilo) + '</div>' : '') + z.reglas.map((r) => '<div class="regla">' + esc(r.propiedad) + ': ' + (r.variable ? '<span class="es">' + esc(r.css) + '</span>' : esc(r.css)) + '</div>').join('') + '</div>')
         .join('');
     $('lista').innerHTML = html || '<div class="fila">Nada en este estado.</div>';
   };
@@ -505,7 +521,7 @@ export function limpieza(ficha, hallazgos = []) {
   const L = [`# Limpieza antes de entregar · ${ficha.titulo}`, ''];
   L.push(
     `Valores escritos a mano en las reglas de la pantalla (versión ${cod(ficha.commit)}, ${fecha(ficha.generada)}), en los ${ficha.estados.length} estados de la entrega. ` +
-      'Desarrollo los copiaría fuera del tema. Esta lista es para quien trabaja la pantalla: no va en el zip.',
+      'No salen del Kit: ni nuestro tema ni el de desarrollo los tienen, y a desarrollo le llegan como valores sueltos. Esta lista es para quien trabaja la pantalla: no va en el zip.',
     '',
   );
   L.push(`**${hallazgos.length} valores**: ${iguales.length} con la variable ya en el tema, ${parecidos.length} con una parecida y ${ninguno.length} sin sustituto.`, '');
