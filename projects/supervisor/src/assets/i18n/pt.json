@@ -1550,7 +1550,8 @@
         "overlap": "Sobrepõe-se a outra faixa do dia",
         "how_to": "Arrasta sobre um dia para adicionar uma faixa e clica nela para escrever o horário.",
         "add_break": "Adicionar pausa",
-        "add_break_short": "Curta demais para dividir: precisa de uma hora e meia"
+        "add_break_short": "Curta demais para dividir: precisa de uma hora e meia",
+        "add_break_at": "Dividir às {{time}}"
       },
       "col_schedule": "Horário",
       "uses": {

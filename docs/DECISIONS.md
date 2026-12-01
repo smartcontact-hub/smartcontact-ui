@@ -278,11 +278,17 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
   escritas), encima o debajo de ella: ahí está mirando quien la cambió. Antes iba junto a las acciones de la derecha.
 - **Fuera de hora sigue en rojo muy suave** (punto 5): se probó sin relleno, con «Cerrado» escrito en los días sin franjas,
   y producto se quedó con el rojo, que dice «aquí no se atiende» de un vistazo.
-- **Al pasar el ratón por un hueco, una raya con su hora** marca dónde empezaría la franja si se aprieta ahí (redondeada a
-  la media hora, como el arrastre). No sale sobre las franjas, al arrastrar ni con el dedo.
-- **«Añadir pausa» en el globo de las horas**: parte la franja en dos con una hora libre en medio, en punto si se puede
-  (9–18 → 9–13 y 14–18), y las horas siguen abiertas en la primera. Partir con un clic sobre la barra, no: el clic ya
-  abre las horas y arrastrar ya la mueve.
+- **Al pasar el ratón, una raya con su hora.** En un hueco marca dónde empezaría la franja si se aprieta ahí (redondeada a
+  la media hora, como el arrastre). Sobre el cuerpo de una franja es blanca, con tijeras, y marca por dónde se partiría; el
+  texto de la franja se aparta mientras. No sale en sus bordes, al arrastrar ni con el dedo. Los bordes enseñan su muesca al
+  pasar el ratón: se ve que se estiran.
+- **Partir una franja, desde su globo de horas.** Un clic en la franja abre sus horas pegadas al punto del clic, con
+  «Partir a las …» de ese punto: la primera parte acaba ahí y la segunda empieza una hora después (media si no cabe).
+  Abierto con el «+» o con Intro, «Añadir pausa» la parte por la mitad (9–18 → 9–13 y 14–18). Partir con el clic mismo,
+  no: el clic ya abre las horas y arrastrar ya la mueve.
+- **Una franja estrecha no lleva ×** (por debajo de 4 rem): la × no se ve hasta pasar el ratón y caía en el centro, así que
+  un clic para abrir las horas de una franja de una hora la borraba. Se quita desde su globo o con Supr. Sus bordes miden
+  como mucho un cuarto de ella, para que quede cuerpo que apretar.
 
 ---
 

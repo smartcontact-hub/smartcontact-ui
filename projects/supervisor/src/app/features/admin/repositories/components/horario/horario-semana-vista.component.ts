@@ -23,6 +23,11 @@ import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, MINUTOS_DEL_DIA, 
  */
 const RESERVA_CON_QUITAR = 1.75;
 const RESERVA_JUSTA = 0.375;
+/**
+ * Desde qué ancho (en rem) un tramo lleva su ×: más estrecho, la × (que no se ve hasta pasar el ratón) caía en el centro y un clic
+ * para abrir las horas lo borraba. Sin ella, se quita desde el globo de sus horas o con Supr.
+ */
+const QUITAR_DESDE = 4;
 /** Lo que se ajusta al mover el borde de un tramo, en minutos. */
 const PASO = 15;
 /** El hueco que se elige al apretar (como en un calendario de equipo): media hora. */
@@ -52,6 +57,16 @@ const pausaEn = ([a, b]: Franja): Franja | null => {
   if (b - a < PAUSA + 2 * HUECO) return null;
   const ini = limitar(Math.round(((a + b) / 2 - PAUSA / 2) / 60) * 60, a + HUECO, b - HUECO - PAUSA);
   return [ini, ini + PAUSA];
+};
+
+/**
+ * La pausa al partir una franja en un punto (la raya que sale al pasar el ratón por ella): la primera parte acaba ahí y la
+ * segunda empieza una hora después (media si no cabe), con al menos media hora a cada lado. `null` si ahí no se puede partir.
+ */
+const corteEn = ([a, b]: Franja, punto: number): Franja | null => {
+  if (punto - a < HUECO) return null;
+  for (const pausa of [PAUSA, HUECO]) if (b - (punto + pausa) >= HUECO) return [punto, punto + pausa];
+  return null;
 };
 
 /** Lo que dura una franja nueva del «+», lo que se separa de la de al lado y lo mínimo que se crea, en minutos. */
@@ -420,15 +435,30 @@ export class HorarioSemanaVistaComponent {
       const d = this.escritas[extremo];
       return d && d.getHours() * 60 + d.getMinutes() === m ? d : aHora(m);
     };
-    return { titulo: mayuscula(nombre), dia: nombre, inicio: hora(0), fin: hora(1), pausa: pausaEn(e.franja) !== null };
+    // Abierta con un clic en la franja: se ofrece partirla donde se hizo el clic (la raya que se veía); si no, una pausa en medio.
+    const punto = this.corteAlAbrir();
+    const corte = punto === null ? null : corteEn(e.franja, punto);
+    return {
+      titulo: mayuscula(nombre),
+      dia: nombre,
+      inicio: hora(0),
+      fin: hora(1),
+      pausa: corte ?? pausaEn(e.franja),
+      partirA: corte ? horaTexto(corte[0]) : null,
+    };
   });
+
+  /** Dónde se hizo el clic que abrió las horas de una franja (redondeado a la media hora): ahí se ofrece partirla. */
+  private readonly corteAlAbrir = signal<number | null>(null);
 
   private barraDe(dia: number, franja: Franja): HTMLElement | null {
     const idx = this.propios(dia).findIndex((x) => iguales(x, franja));
     return idx < 0 ? null : this.host.nativeElement.querySelector<HTMLElement>(`.pista[data-dia="${dia}"] .barra[data-idx="${idx}"]`);
   }
 
-  private abrirEditor(dia: number, franja: Franja, barra: HTMLElement, antes?: readonly Franja[]): void {
+  private abrirEditor(dia: number, franja: Franja, barra: HTMLElement, antes?: readonly Franja[], punto?: number): void {
+    this.corteAlAbrir.set(punto ?? null);
+    this.ancla.set(punto === undefined ? null : { dia, minuto: punto });
     this.cerrarGlobo();
     this.copiar()?.hide();
     this.diaAlAbrir = { dia, franjas: antes ?? this.semana()[dia] ?? [] };
@@ -438,8 +468,17 @@ export class HorarioSemanaVistaComponent {
     const editor = this.editor();
     if (!editor) return;
     editor.hide();
-    setTimeout(() => editor.show(null, barra), 0);
+    // Abierto con un clic, el globo sale donde se hizo el clic (la ancla, una raya invisible en ese punto), no en el borde de la
+    // franja: en una franja larga, el ojo está donde se pulsó.
+    setTimeout(() => editor.show(null, this.host.nativeElement.querySelector(`.pista[data-dia="${dia}"] .ancla`) ?? barra), 0);
   }
+
+  /** Dónde se pegan las horas abiertas con un clic: el punto del clic, en su día. */
+  private readonly ancla = signal<{ readonly dia: number; readonly minuto: number } | null>(null);
+  protected readonly anclaVista = computed(() => {
+    const a = this.ancla();
+    return a ? { dia: a.dia, izq: this.pct(a.minuto) } : null;
+  });
 
   /** Una hora escrita: se aplica si el tramo sigue dentro del día y no pisa otro; si no, se dice debajo y no se aplica. */
   protected cambiarHora(extremo: 0 | 1, hora: Date | null): void {
@@ -476,7 +515,7 @@ export class HorarioSemanaVistaComponent {
   /** Parte la franja abierta en dos con una hora libre en medio (el turno partido de un clic); las horas siguen abiertas, en la primera. */
   protected anadirPausa(): void {
     const e = this.editada();
-    const pausa = e && pausaEn(e.franja);
+    const pausa = this.editadaVista()?.pausa;
     if (!e || !pausa) return;
     const primera: Franja = [e.franja[0], pausa[0]];
     const segunda: Franja = [pausa[1], e.franja[1]];
@@ -485,6 +524,7 @@ export class HorarioSemanaVistaComponent {
       .sort((x, y) => x[0] - y[0]);
     this.escritas = [null, null];
     this.avisoEditor.set(null);
+    this.corteAlAbrir.set(null);
     // Antes de ponerla, como al escribir una hora: `poner` cierra las horas si la franja abierta ya no está.
     this.editada.set({ dia: e.dia, franja: primera });
     this.poner(e.dia, franjas);
@@ -729,6 +769,7 @@ export class HorarioSemanaVistaComponent {
             ancho,
             texto: rangoTexto(t.a, t.b),
             ...this.etiquetaQueCabe(t.a, t.b, (ancho / 100) * this.anchoPista()),
+            quitable: t.editable && (ancho / 100) * this.anchoPista() >= QUITAR_DESDE * this.rem,
             nueva: !!recien && recien.dia === i && t.editable && t.a === recien.franja[0] && t.b === recien.franja[1],
             abierta: this.editada()?.dia === i && t.editable && t.a === this.editada()?.franja[0] && t.b === this.editada()?.franja[1],
           };
@@ -890,7 +931,7 @@ export class HorarioSemanaVistaComponent {
     if (!f || !a.vivo || a.fuera) {
       if (f) this.enfocar(a.dia, f);
       const barra = f && !a.vivo && !a.fuera && a.modo === 'mover' ? this.barraDe(a.dia, f) : null;
-      if (f && barra) this.abrirEditor(a.dia, f, barra);
+      if (f && barra) this.abrirEditor(a.dia, f, barra, undefined, Math.round(a.actual / HUECO) * HUECO);
       return;
     }
     if (a.modo === 'mover') {
@@ -963,23 +1004,38 @@ export class HorarioSemanaVistaComponent {
    * Con el ratón sobre un hueco de un día (sin apretar), una raya donde empezaría la franja si se aprieta ahí, con su hora: el
    * mapa enseña que se dibuja en él antes de probarlo. Sobre una franja, apretando o con el dedo, no hay raya.
    */
-  protected readonly guia = signal<{ readonly dia: number; readonly minuto: number } | null>(null);
+  protected readonly guia = signal<{ readonly dia: number; readonly minuto: number; readonly corte: number | null } | null>(null);
   protected readonly guiaVista = computed(() => {
     const g = this.guia();
     if (!g) return null;
     // Cerca del final del día, la hora va a la izquierda de la raya (a la derecha se saldría de la línea).
-    return { dia: g.dia, izq: this.pct(g.minuto), texto: horaTexto(g.minuto), alReves: g.minuto > this.maxVisto() - 2 * 60 };
+    return { ...g, izq: this.pct(g.minuto), texto: horaTexto(g.minuto), alReves: g.minuto > this.maxVisto() - 2 * 60 };
   });
 
+  /**
+   * La raya bajo el ratón. En un hueco, dónde empezaría la franja al apretar. Sobre el cuerpo de una franja (no en sus bordes ni
+   * en su ×), por dónde se partiría, con unas tijeras: un clic abre sus horas con «Partir a las …» de ahí.
+   */
   protected apuntar(event: PointerEvent, dia: number): void {
-    if (this.arrastre() || event.pointerType === 'touch' || (event.target as HTMLElement).closest('.barra')) {
+    const sobre = event.target as HTMLElement;
+    const quitar = (): void => {
       if (this.guia()) this.guia.set(null);
-      return;
-    }
+    };
+    if (this.arrastre() || event.pointerType === 'touch') return quitar();
     const m = this.minutoDe(event, event.currentTarget as HTMLElement);
-    const minuto = limitar(Math.floor(m / HUECO) * HUECO, this.minVisto(), this.maxVisto() - HUECO);
+    const barra = sobre.closest<HTMLElement>('.barra');
+    let nueva: { dia: number; minuto: number; corte: number | null } | null = null;
+    if (!barra) {
+      nueva = { dia, minuto: limitar(Math.floor(m / HUECO) * HUECO, this.minVisto(), this.maxVisto() - HUECO), corte: null };
+    } else if (barra.classList.contains('barra--movible') && !sobre.closest('.asa, .barra__quitar')) {
+      const idx = Number(barra.dataset['idx']);
+      const f = this.propios(dia)[idx];
+      const punto = Math.round(m / HUECO) * HUECO;
+      if (f && corteEn(f, punto)) nueva = { dia, minuto: punto, corte: idx };
+    }
+    if (!nueva) return quitar();
     const g = this.guia();
-    if (!g || g.dia !== dia || g.minuto !== minuto) this.guia.set({ dia, minuto });
+    if (!g || g.dia !== nueva.dia || g.minuto !== nueva.minuto || g.corte !== nueva.corte) this.guia.set(nueva);
   }
 
   /** El tramo elegido: el que tiene el foco (un clic lo elige; con el ratón encima sin más, no). */

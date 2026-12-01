@@ -179,6 +179,9 @@
 
 .guia__hora {
   position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
   inset-block-start: 50%;
   inset-inline-start: 100%;
   margin-inline-start: var(--sc-spacing-0-375);
@@ -191,6 +194,28 @@
     inset-inline: auto 100%;
     margin-inline: 0 var(--sc-spacing-0-375);
   }
+}
+
+/* Donde se pega el globo de las horas abierto con un clic: una raya invisible en el punto del clic. */
+.ancla {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 0;
+  pointer-events: none;
+}
+
+/* Sobre una franja, la raya es por dónde se partiría: blanca, con tijeras y la hora; el texto de la franja se aparta mientras. */
+.guia--corte {
+  z-index: 2;
+  background: var(--sc-text-on-info);
+
+  .guia__hora {
+    color: var(--sc-text-on-info);
+  }
+}
+
+.barra--cortando .barra__texto {
+  opacity: 0;
 }
 
 /* La línea del día: lo que queda fuera de hora, en un rojo muy suave (el de fondo de peligro del DS), para que se lea «aquí no se
@@ -300,11 +325,32 @@
   white-space: nowrap;
 }
 
+/* Los bordes que se agarran: como mucho un cuarto del tramo cada uno, para que en uno estrecho quede cuerpo que apretar (abrir sus
+   horas o moverlo). */
 .asa {
   position: absolute;
   inset-block: 0;
-  inline-size: var(--sc-spacing-0-75);
+  inline-size: min(var(--sc-spacing-0-75), 25%);
   cursor: ew-resize;
+
+  /* Al pasar el ratón por la franja (o con el foco), cada borde enseña su muesca: se ve que se puede estirar. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-start: 50%;
+    inline-size: var(--sc-spacing-0-25);
+    translate: -50% 0;
+    border-radius: var(--sc-radius-full);
+    background: var(--sc-text-on-info);
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+
+  .barra--movible:hover &::after,
+  .barra--movible:focus-visible &::after {
+    opacity: 1;
+  }
 
   &--ini {
     inset-inline-start: 0;

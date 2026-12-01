@@ -1550,7 +1550,8 @@
         "overlap": "Se pisa con otra franja del día",
         "how_to": "Arrastra sobre un día para añadir una franja y haz clic en ella para escribir sus horas.",
         "add_break": "Añadir pausa",
-        "add_break_short": "Muy corta para partirla: hace falta una hora y media"
+        "add_break_short": "Muy corta para partirla: hace falta una hora y media",
+        "add_break_at": "Partir a las {{time}}"
       },
       "col_schedule": "Horario",
       "uses": {

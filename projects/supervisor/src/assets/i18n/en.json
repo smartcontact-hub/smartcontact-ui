@@ -1550,7 +1550,8 @@
         "overlap": "It overlaps another slot that day",
         "how_to": "Drag across a day to add a time slot, then click it to type its hours.",
         "add_break": "Add break",
-        "add_break_short": "Too short to split: it needs an hour and a half"
+        "add_break_short": "Too short to split: it needs an hour and a half",
+        "add_break_at": "Split at {{time}}"
       },
       "col_schedule": "Schedule",
       "uses": {

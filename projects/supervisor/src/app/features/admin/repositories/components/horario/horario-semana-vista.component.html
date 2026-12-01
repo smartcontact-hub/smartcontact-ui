@@ -31,11 +31,17 @@
             @for (r of rayas(); track r.izq) {
               <span class="pista__raya" [class.pista__raya--mayor]="r.mayor" [style.left.%]="r.izq" aria-hidden="true"></span>
             }
-            <!-- pieza nueva: DD-271, la raya de dónde empezaría una franja (al pasar el ratón por un hueco), con su hora. -->
+            <!-- pieza nueva: DD-271, la raya bajo el ratón con su hora: en un hueco, dónde empezaría una franja; sobre una franja, con
+                 tijeras, por dónde se partiría (un clic abre sus horas con «Partir a las …»). -->
             @if (guiaVista(); as g) {
               @if (g.dia === d.indice) {
-                <span class="guia" [class.guia--al-reves]="g.alReves" [style.left.%]="g.izq" aria-hidden="true">
-                  <span class="guia__hora sc-text-caption-semibold">{{ g.texto }}</span>
+                <span class="guia" [class.guia--corte]="g.corte !== null" [class.guia--al-reves]="g.alReves" [style.left.%]="g.izq" aria-hidden="true">
+                  <span class="guia__hora sc-text-caption-semibold">
+                    @if (g.corte !== null) {
+                      <sc-icon name="content_cut" [size]="12" />
+                    }
+                    {{ g.texto }}
+                  </span>
                 </span>
               }
             }
@@ -46,6 +52,7 @@
                 [class.barra--nueva]="b.nueva"
                 [class.barra--abierta]="b.abierta"
                 [class.barra--justa]="b.justa"
+                [class.barra--cortando]="guiaVista()?.dia === d.indice && guiaVista()?.corte === b.idx"
                 [pTooltip]="b.justa ? b.texto : ''"
                 tooltipPosition="top"
                 [style.left.%]="b.izq"
@@ -63,13 +70,21 @@
                 @if (b.etiqueta) {
                   <span class="barra__texto" aria-hidden="true">{{ b.etiqueta }}</span>
                 }
-                @if (b.editable) {
+                <!-- Solo en un tramo con sitio: en uno estrecho, la × invisible caía donde se hace clic para abrir sus horas. -->
+                @if (b.quitable) {
                   <button type="button" class="barra__quitar" [attr.aria-label]="'repositories.horarios.sv.remove' | translate" (pointerdown)="$event.stopPropagation()" (click)="quitar(d.indice, b.idx)">
                     <sc-icon name="close" [size]="12" aria-hidden="true" />
                   </button>
+                }
+                @if (b.editable) {
                   <span class="asa asa--fin" aria-hidden="true" (pointerdown)="empezarBorde($event, d.indice, b.idx, 'fin')"></span>
                 }
               </span>
+            }
+            @if (anclaVista(); as an) {
+              @if (an.dia === d.indice) {
+                <span class="ancla" [style.left.%]="an.izq" aria-hidden="true"></span>
+              }
             }
             @if (d.fantasma; as f) {
               <span class="barra barra--fantasma sc-text-caption-semibold" [style.left.%]="f.izq" [style.width.%]="f.ancho">{{ f.texto }}</span>
@@ -168,7 +183,8 @@
         variant="secondary"
         appearance="text"
         size="sm"
-        [label]="'repositories.horarios.sv.add_break' | translate"
+        icon="content_cut"
+        [label]="e.partirA ? ('repositories.horarios.sv.add_break_at' | translate: { time: e.partirA }) : ('repositories.horarios.sv.add_break' | translate)"
         [disabled]="!e.pausa"
         [pTooltip]="e.pausa ? '' : ('repositories.horarios.sv.add_break_short' | translate)"
         tooltipPosition="top"

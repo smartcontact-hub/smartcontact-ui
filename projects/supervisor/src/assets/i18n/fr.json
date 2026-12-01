@@ -1550,7 +1550,8 @@
         "overlap": "Chevauche une autre plage du jour",
         "how_to": "Faites glisser sur un jour pour ajouter une plage, puis cliquez dessus pour saisir ses horaires.",
         "add_break": "Ajouter une pause",
-        "add_break_short": "Trop courte pour la couper : il faut une heure et demie"
+        "add_break_short": "Trop courte pour la couper : il faut une heure et demie",
+        "add_break_at": "Couper à {{time}}"
       },
       "col_schedule": "Horaire",
       "uses": {
