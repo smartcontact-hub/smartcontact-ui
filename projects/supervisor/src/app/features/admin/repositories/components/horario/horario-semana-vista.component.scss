@@ -444,6 +444,12 @@
   list-style: none;
 }
 
+/* «De lunes a viernes» encima de los días, separado por una raya: marca un grupo, no un día. */
+.copia__grupo {
+  padding-block-end: var(--sc-spacing-0-5);
+  border-block-end: 1px solid var(--sc-border-subtle);
+}
+
 .copia__nota {
   margin: 0;
   max-inline-size: calc(var(--sc-spacing-5) * 4);

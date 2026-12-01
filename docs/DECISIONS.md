@@ -201,7 +201,8 @@ y duplicar un día con dos turnos los fundía en uno en el destino (de 4:00 a 22
 3. **Las horas exactas se escriben en un globo pegado a la propia barra** (clic o Intro sobre ella): los dos
    `sc-datepicker` de hora y la papelera. Si la hora pisa otra franja o no deja tramo, lo dice debajo y no se aplica.
 4. **«Copiar a…» y ⌘D copian el día tal cual**, sus huecos incluidos: las horas del destino se cambian por las del
-   origen. Nada se funde.
+   origen. Nada se funde. «Copiar a…» lleva encima de los días «De lunes a viernes», una casilla de grupo que los marca
+   de un clic.
 5. **Fuera de hora, en rojo muy suave** (`--sc-bg-danger-subtle`): se lee «aquí no se trabaja» sin competir con el azul
    de las franjas. **La escala, un `sc-selectbutton` «Ajustada | 24 h»** en vez de un enlace con las horas dentro.
    **Las marcas del eje, todas al mismo paso.**

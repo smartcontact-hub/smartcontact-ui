@@ -177,6 +177,9 @@
     <div class="copia" #copiaCaja tabindex="-1">
       <p class="copia__titulo sc-text-caption-semibold">{{ c.titulo }}</p>
       <ul class="copia__dias" role="list">
+        <li class="copia__grupo">
+          <sc-checkbox size="sm" [state]="c.laborables" (cycle)="marcarLaborables($event)">{{ 'repositories.horarios.sv.repeat_weekdays' | translate }}</sc-checkbox>
+        </li>
         @for (d of c.dias; track d.i) {
           <li><sc-checkbox size="sm" [state]="d.marcado ? 'all' : 'none'" (cycle)="marcarDestino(d.i, $event)">{{ d.nombre }}</sc-checkbox></li>
         }

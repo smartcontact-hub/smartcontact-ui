@@ -8,6 +8,7 @@ import {
   ScConfirmService,
   ScDatepickerComponent,
   ScSelectButtonComponent,
+  triStateOf,
 } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
@@ -39,6 +40,9 @@ const iguales = (a: Franja, b: Franja): boolean => a[0] === b[0] && a[1] === b[1
 const NUEVA_DURA = 120;
 const NUEVA_SEPARA = 60;
 const NUEVA_MINIMO = 30;
+
+/** De lunes (0) a viernes (4), sin el día dado: los destinos de «De lunes a viernes» al copiar ese día. */
+const laborablesSin = (dia: number): number[] => [0, 1, 2, 3, 4].filter((i) => i !== dia);
 
 /**
  * Dónde va una franja nueva del «+», dado lo que ya ocupa el día: un día vacío, de 09:00 a 18:00; si no, una hora después de la
@@ -350,9 +354,19 @@ export class HorarioSemanaVistaComponent {
       dias: Array.from({ length: 7 }, (_, i) => i)
         .filter((i) => i !== c.dia)
         .map((i) => ({ i, nombre: mayuscula(this.nombreDelDia(i)), marcado: c.destinos.includes(i) })),
+      laborables: triStateOf(laborablesSin(c.dia).filter((i) => c.destinos.includes(i)).length, laborablesSin(c.dia).length),
       listo: c.destinos.length > 0,
     };
   });
+
+  /** «De lunes a viernes», de un clic: marca (o desmarca) los laborables que no son el día copiado; los demás, como estén. */
+  protected marcarLaborables(marcar: boolean): void {
+    const c = this.copia();
+    if (!c) return;
+    const laborables = laborablesSin(c.dia);
+    const resto = c.destinos.filter((d) => !laborables.includes(d));
+    this.copia.set({ ...c, destinos: marcar ? [...resto, ...laborables] : resto });
+  }
 
   protected abrirCopiar(dia: number, event: Event): void {
     this.cerrarGlobo();
