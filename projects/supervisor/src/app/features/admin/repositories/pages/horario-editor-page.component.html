@@ -69,12 +69,14 @@
               }
             </span>
           }
+          <!-- El aviso del nombre, en la misma línea del título: debajo empujaría el mapa media línea justo cuando se está
+               dibujando (salta al primer clic de un horario nuevo, que es cuando el nombre se deja vacío). -->
+          @if (nameError(); as error) {
+            <p id="horario-name-error" class="cabecera__error sc-text-caption-regular">
+              <sc-icon name="error" [size]="14" aria-hidden="true" />{{ error }}
+            </p>
+          }
         </div>
-        @if (nameError(); as error) {
-          <p id="horario-name-error" class="cabecera__error sc-text-caption-regular">
-            <sc-icon name="error" [size]="14" aria-hidden="true" />{{ error }}
-          </p>
-        }
         <span class="editable editable--sub sc-text-body-regular" [attr.data-valor]="form().description || ('repositories.horarios.description_add' | translate)">
           <input
             id="horario-description"

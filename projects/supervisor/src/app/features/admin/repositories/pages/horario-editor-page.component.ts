@@ -35,9 +35,11 @@ import {
   estadoEn,
   type Horario,
   normalizarHorario,
+  partirMedianoche,
   resumenDeLaSemana,
   type Semana,
   sumarDias,
+  unirMedianoche,
   validarSemana,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
@@ -75,6 +77,9 @@ const ES_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(naviga
 const dosCifras = (n: number): string => String(n).padStart(2, '0');
 const textoDeHora = (minutos: number): string => `${Math.floor(minutos / 60)}:${dosCifras(minutos % 60)}`;
 const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
+/** Lo que se edita: las noches en sus dos trozos (`partirMedianoche`). Lo que se guarda: las noches enteras otra vez. */
+const paraEditar = (b: Borrador): Borrador => ({ ...b, week: partirMedianoche(b.week) });
+const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.week) });
 
 /**
  * El editor de un horario: cuándo se atiende. A la izquierda, sus reglas (la semana habitual, los periodos y las
@@ -454,7 +459,8 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     this.horarioId = horario.id;
     this.nombreGuardado.set(horario.name);
     const { id: _id, ...datos } = normalizarHorario(horario as unknown as Record<string, unknown>) as Horario;
-    this.form.set(datos);
+    // En el mapa, una noche (23–7) se edita en sus dos trozos; al guardar vuelve a ser una (`paraEditar`, `paraGuardar`).
+    this.form.set(paraEditar(datos));
     this.guardado.set(datos);
     this.dirtyState.markPristine();
   }
@@ -469,7 +475,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       return;
     }
     const { id: _id, ...datos } = normalizarHorario(origen as unknown as Record<string, unknown>) as Horario;
-    this.form.set({ ...datos, name: nombreDeCopia(origen.name, this.store.items().map((h) => h.name)) });
+    this.form.set(paraEditar({ ...datos, name: nombreDeCopia(origen.name, this.store.items().map((h) => h.name)) }));
   }
 
   protected update<K extends keyof Borrador>(key: K, value: Borrador[K]): void {
@@ -521,7 +527,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private guardarComoCopia(): void {
     const f = this.form();
     const nombre = nombreDeCopia(f.name.trim(), this.store.items().map((h) => h.name));
-    const created = this.store.addItem({ ...f, name: nombre, description: f.description.trim() });
+    const created = this.store.addItem(paraGuardar({ ...f, name: nombre, description: f.description.trim() }));
     this.form.set(this.dirtyState.pristineValue());
     this.olvidarPasos();
     const creado = this.translate.instant('repositories.horarios.toasts.created', { name: created.name });
@@ -532,7 +538,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     this.ocasion.olvidar();
     this.olvidarPasos();
     const f = this.form();
-    const draft: Borrador = { ...f, name: f.name.trim(), description: f.description.trim() };
+    const draft: Borrador = paraGuardar({ ...f, name: f.name.trim(), description: f.description.trim() });
     if (this.mode() === 'create') {
       const created = this.store.addItem(draft);
       this.dirtyState.markPristine();
@@ -546,7 +552,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     this.store.updateItem(this.horarioId!, draft);
     this.nombreGuardado.set(draft.name);
     this.guardado.set(draft);
-    this.form.set(draft);
+    this.form.set(paraEditar(draft));
     this.dirtyState.markPristine();
     this.resultado.contar(this.translate.instant('repositories.horarios.toasts.updated', { name: draft.name }));
     if (this.destinoTrasGuardar) {

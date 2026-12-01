@@ -130,6 +130,10 @@ export function coberturaAnual(
 
 export function validarFranjas(franjas: readonly Franja[]): CodigoDeFranjas | null;
 export function validarSemana(semana: Semana): { dia: number; codigo: CodigoDeSemana } | null;
+/** Una franja que cruza la medianoche, en sus dos trozos (hasta las 24:00 y desde las 0:00 del día siguiente), para editarla. */
+export function partirMedianoche(semana: Semana): Franja[][];
+/** Los dos trozos de una noche, otra vez en una franja que cruza la medianoche (al guardar). */
+export function unirMedianoche(semana: Semana): Franja[][];
 export function periodosSeSolapan(a: Pick<Periodo, 'from' | 'to' | 'year'>, b: Pick<Periodo, 'from' | 'to' | 'year'>): boolean;
 export function validarPeriodo(horario: Pick<Horario, 'periods'>, periodo: Periodo): FaltaDePeriodo | null;
 export function diaRepetido<T extends { id: number; date: string; yearly: boolean }>(dias: readonly T[], dia: T): T | null;

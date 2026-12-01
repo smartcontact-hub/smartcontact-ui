@@ -15,11 +15,13 @@ import {
   horaDe,
   minutosDe,
   normalizarHorario,
+  partirMedianoche,
   periodosSeSolapan,
   rejillaDelAnio,
   resolverDia,
   resumenDeLaSemana,
   semanaDeTexto,
+  unirMedianoche,
   validarFranjas,
   validarPeriodo,
   validarSemana,
@@ -269,6 +271,40 @@ test('un horario guardado como texto pasa a semana sin perder lo demás', () => 
   assert.deepEqual(nuevo.week[0], [[900, 1380]]);
   assert.deepEqual(nuevo.periods, []);
   assert.deepEqual(nuevo.holidayCalendarIds, []);
-  // Uno ya con la forma de ahora no cambia.
-  assert.deepEqual(normalizarHorario(postventa), postventa);
+  // Uno ya con la forma de ahora no cambia (sin `closedDays`, de los de antes, se deducen de los días sin franjas).
+  const ahora = { ...postventa, closedDays: [5, 6] };
+  assert.deepEqual(normalizarHorario(ahora), ahora);
+  assert.deepEqual(normalizarHorario(postventa).closedDays, postventa.week.flatMap((f, i) => (f.length === 0 ? [i] : [])));
+});
+
+/* ── La noche en el mapa: partir al abrir, unir al guardar ──────────────────────────────────────────────────────── */
+
+test('al abrir, una noche se enseña en dos trozos que se editan como cualquier franja', () => {
+  const partida = partirMedianoche(noche.week);
+  assert.equal(validarSemana(partida), null);
+  assert.ok(partida.every((dia) => dia.every((f) => f[1] > f[0])), 'ningún trozo cruza la medianoche');
+  const d = noche.week.findIndex((dia) => dia.some((f) => f[1] <= f[0]));
+  const f = noche.week[d].find((x) => x[1] <= x[0]);
+  assert.ok(partida[d].some((x) => x[0] === f[0] && x[1] === 1440));
+  if (f[1] > 0) assert.ok(partida[(d + 1) % 7].some((x) => x[0] === 0 && x[1] === f[1]));
+});
+
+test('partir y unir devuelve la misma semana en todos los horarios de la semilla', () => {
+  const orden = (s) => s.map((dia) => [...dia].map((f) => [f[0], f[1]]).sort((a, b) => a[0] - b[0]));
+  for (const h of HORARIOS_SEMILLA) assert.deepEqual(unirMedianoche(partirMedianoche(h.week)), orden(h.week), h.name);
+});
+
+test('una noche que acaba a las 0:00 deja un solo trozo y vuelve igual', () => {
+  const semana = [[[1320, 0]], [], [], [], [], [], []];
+  assert.deepEqual(partirMedianoche(semana)[0], [[1320, 1440]]);
+  assert.deepEqual(unirMedianoche(partirMedianoche(semana)), [[[1320, 1440]], [], [], [], [], [], []]);
+});
+
+test('no se unen un día entero ni dos trozos que pasarían de 24 horas', () => {
+  assert.deepEqual(unirMedianoche([[[0, 1440]], [[0, 600]], [], [], [], [], []]), [[[0, 1440]], [[0, 600]], [], [], [], [], []]);
+  assert.deepEqual(unirMedianoche([[[600, 1440]], [[0, 700]], [], [], [], [], []]), [[[600, 1440]], [[0, 700]], [], [], [], [], []]);
+});
+
+test('el domingo por la noche se guarda en el domingo aunque acabe el lunes', () => {
+  assert.deepEqual(unirMedianoche([[[0, 360]], [], [], [], [], [], [[1320, 1440]]]), [[], [], [], [], [], [], [[1320, 360]]]);
 });

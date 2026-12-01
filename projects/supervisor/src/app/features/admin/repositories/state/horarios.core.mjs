@@ -279,6 +279,43 @@ export function validarSemana(semana) {
   return null;
 }
 
+/**
+ * PARA EDITAR UNA SEMANA EN EL MAPA (0–24 h de cada día), una franja que cruza la medianoche se enseña en sus dos trozos: de
+ * su inicio a las 24:00 de ese día y de las 0:00 a su fin del día siguiente. Lo que significa no cambia (las mismas horas
+ * abiertas) y cada trozo se puede estirar, mover o borrar como cualquier otra franja. `unirMedianoche` lo deshace al guardar.
+ */
+export function partirMedianoche(semana) {
+  const dias = Array.from({ length: 7 }, (_, d) => (semana?.[d] ?? []).filter((f) => !cruzaMedianoche(f)).map((f) => [f[0], f[1]]));
+  for (let d = 0; d < 7; d++) {
+    for (const f of semana?.[d] ?? []) {
+      if (!cruzaMedianoche(f)) continue;
+      dias[d].push([f[0], MINUTOS_DEL_DIA]);
+      if (f[1] > 0) dias[(d + 1) % 7].push([0, f[1]]);
+    }
+  }
+  return dias.map((fr) => fr.sort((a, b) => a[0] - b[0]));
+}
+
+/**
+ * Al revés que `partirMedianoche`: una franja que acaba a las 24:00 y la que empieza a las 0:00 del día siguiente vuelven a
+ * ser una que cruza la medianoche (la guarda el día en que empieza). No se unen un día entero (0–24) ni dos trozos que juntos
+ * pasarían de 24 horas, ni en un día que ya tiene una que cruza.
+ */
+export function unirMedianoche(semana) {
+  const dias = Array.from({ length: 7 }, (_, d) => [...(semana?.[d] ?? [])].map((f) => [f[0], f[1]]).sort((a, b) => a[0] - b[0]));
+  for (let d = 0; d < 7; d++) {
+    const hoy = dias[d];
+    const siguiente = dias[(d + 1) % 7];
+    const ultima = hoy[hoy.length - 1];
+    const primera = siguiente[0];
+    if (!ultima || !primera || hoy === siguiente || hoy.some(cruzaMedianoche)) continue;
+    if (ultima[1] !== MINUTOS_DEL_DIA || ultima[0] === 0 || primera[0] !== 0 || primera[1] >= ultima[0]) continue;
+    hoy[hoy.length - 1] = [ultima[0], primera[1]];
+    siguiente.shift();
+  }
+  return dias;
+}
+
 const MES_DIA = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 /** ¿Comparten alguna fecha dos periodos? Se mira día a día en el año que toque (uno bisiesto si los dos se repiten). */

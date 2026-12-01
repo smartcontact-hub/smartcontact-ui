@@ -302,6 +302,15 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
 - **Las franjas del mapa no llevan ×.** En una estrecha caía en el centro (un clic para abrir sus horas la borraba) y en
   una ancha quedaba pegada al borde que se estira (quedarse corto al agarrarlo la borraba). Se borra desde su globo de
   horas, con la papelera el doble de separada de la hora de fin que el resto (14 px), o con Supr con el foco en ella.
+- **Un clic en un hueco pone su media hora y abre sus horas**, como el «+»: una franja callada de 30 minutos no es lo que
+  se quiere casi nunca. Pegada a otra, se funde con ella y se abren las de la que queda.
+- **Un turno de noche se edita como dos franjas**: al abrir, 22:00–06:00 del lunes se ve como 22:00–24:00 del lunes y
+  00:00–06:00 del martes (en el mapa, cada parte en su día); al guardar se vuelve a unir. Si no, la franja que cruza la
+  medianoche quedaba fija, sin bordes ni horas que tocar.
+- **Cada error de hora, con su motivo**: empezar y acabar a la misma hora dice que la franja no dura nada; acabar antes de
+  empezar explica cómo seguir de madrugada (otra franja al día siguiente desde las 00:00).
+- **El aviso del nombre va en la línea del título**: debajo empujaba el mapa media línea en el primer clic de un horario
+  nuevo (el nombre, vacío, se marca al salir de él), y el siguiente gesto caía en otro sitio.
 
 ---
 

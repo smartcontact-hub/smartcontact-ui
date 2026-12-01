@@ -491,7 +491,12 @@ export class HorarioSemanaVistaComponent {
     // El fin a las 00:00 es el final del día, no su principio.
     const nueva: Franja = extremo === 0 ? [m, e.franja[1]] : [e.franja[0], m === 0 ? MINUTOS_DEL_DIA : m];
     if (iguales(nueva, e.franja)) return;
-    if (nueva[1] <= nueva[0]) {
+    // Empezar y acabar a la vez no es pasar de la medianoche: cada caso, con su motivo.
+    if (nueva[1] === nueva[0]) {
+      this.avisoEditor.set('repositories.horarios.errors.week_vacia');
+      return;
+    }
+    if (nueva[1] < nueva[0]) {
       this.avisoEditor.set('repositories.horarios.slot_midnight');
       return;
     }
@@ -927,7 +932,24 @@ export class HorarioSemanaVistaComponent {
     const franjas = this.semana()[a.dia] ?? [];
     if (a.modo === 'nuevo') {
       const r = this.rangoElegido(a);
-      if (r) this.poner(a.dia, unir([...franjas, r]), true);
+      if (!r) return;
+      if (Math.abs(event.clientX - a.x0) >= UMBRAL) {
+        this.poner(a.dia, unir([...franjas, r]), true);
+        return;
+      }
+      // Un clic en un hueco: su media hora, con sus horas abiertas para escribirlas (como el «+»), no una franja callada.
+      // Pegada a otra, se funde con ella y se abren las de la franja que queda.
+      const juntas = unir([...franjas, r]);
+      const queda = juntas.find((f) => f[0] <= r[0] && f[1] >= r[1]) ?? r;
+      this.editada.set({ dia: a.dia, franja: queda });
+      this.poner(a.dia, juntas);
+      this.nueva.set({ dia: a.dia, franja: queda });
+      setTimeout(() => this.nueva.set(null), 600);
+      setTimeout(() => {
+        const barra = this.barraDe(a.dia, queda);
+        if (barra) this.abrirEditor(a.dia, queda, barra, franjas);
+        else this.editorCerrado();
+      }, 30);
       return;
     }
     const f = this.propios(a.dia)[a.idx];
