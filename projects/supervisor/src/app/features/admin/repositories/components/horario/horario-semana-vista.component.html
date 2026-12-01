@@ -1,4 +1,4 @@
-<div class="sv">
+<div class="sv" [class.sv--vacia]="vacia()">
   <span #sonda class="sv__sonda sc-text-caption-semibold" aria-hidden="true"></span>
   <div class="sv__rejilla">
     <div class="sv__ejes" aria-hidden="true">
@@ -9,7 +9,7 @@
 
     <ul class="sv__filas">
       @for (d of dias(); track d.fecha) {
-        <li class="fila" [class.fila--hoy]="d.esHoy" [class.fila--copiada]="d.copiado">
+        <li class="fila" [class.fila--hoy]="d.esHoy" [class.fila--copiada]="d.copiado" [class.fila--activa]="(copiaAbierta() && copia()?.dia === d.indice) || editada()?.dia === d.indice">
           <span class="fila__dia">
             <span class="fila__letra sc-text-body-semibold" [pTooltip]="d.esHoy ? ('repositories.horarios.sv.today' | translate) : ''" tooltipPosition="top">{{ d.letra }}</span>
           </span>
@@ -80,7 +80,8 @@
             }
           </span>
           <!-- Lo mismo en todos los días, tengan las franjas que tengan: «+» y «Repetir en…», en la misma columna. Las horas exactas
-               se escriben en la propia barra (un clic la abre). -->
+               se escriben en la propia barra (un clic la abre). Se ven en la fila bajo el ratón o con el foco (su sitio, reservado:
+               nada salta); con la semana vacía, siempre. -->
           <span class="fila__acciones">
             <!-- pieza nueva: DD-271, el «+» de solo icono en cada día. Su nombre es su tooltip (también apagado): sin hueco,
                  dice por qué. -->
@@ -111,14 +112,11 @@
       }
     </ul>
 
-    <!-- Debajo del mapa: a la izquierda, cómo se usa (arrastrar no se ve hasta que se prueba); a la derecha, la leyenda. -->
-    <div class="sv__pie">
-      <p class="sv__ayuda sc-text-caption-regular">{{ 'repositories.horarios.sv.how_to' | translate }}</p>
-      <ul class="sv__leyenda" role="list">
-        <li class="leyenda sc-text-caption-semibold"><span class="leyenda__muestra leyenda__muestra--abierto" aria-hidden="true"></span>{{ 'repositories.horarios.sv.open' | translate }}</li>
-        <li class="leyenda sc-text-caption-semibold"><span class="leyenda__muestra leyenda__muestra--fuera" aria-hidden="true"></span>{{ 'repositories.horarios.sv.closed' | translate }}</li>
-      </ul>
-    </div>
+    <!-- Debajo del mapa, cómo se usa (arrastrar no se ve hasta que se prueba), solo con la semana vacía: con franjas, el mapa ya
+         se explica solo (azul, abierto; lo demás, fuera de hora). -->
+    @if (vacia()) {
+      <p class="sv__pie sv__ayuda sc-text-caption-regular">{{ 'repositories.horarios.sv.how_to' | translate }}</p>
+    }
   </div>
 </div>
 
@@ -164,7 +162,7 @@
 </p-popover>
 
 <!-- «Repetir en…»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. -->
-<p-popover #copiar (onShow)="globoAbierto(copiaCaja())" (onHide)="devolverFoco()">
+<p-popover #copiar (onShow)="globoAbierto(copiaCaja())" (onHide)="copiaCerrada()">
   @if (copiaVista(); as c) {
     <div class="copia" #copiaCaja tabindex="-1">
       <p class="copia__titulo sc-text-caption-semibold">{{ c.titulo }}</p>

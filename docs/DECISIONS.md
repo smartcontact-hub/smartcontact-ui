@@ -268,6 +268,13 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
   Chicago también.
 - **El tooltip del DS mide `max-content`**: pegado al borde derecho, PrimeNG lo encogía a una palabra por línea.
 - **Festivos y fechas especiales no van en este editor**: los llevará Calendarios (decisión de producto del mismo día).
+- **Cada dato, una vez** (pasada del mismo día, DD-272 punto 4): fuera la leyenda bajo el mapa (azul, abierto; lo demás,
+  fuera de hora: el mapa se explica solo) y la columna de horas de cada día (la dice la barra); «Arrastra sobre un día…»
+  solo con la semana vacía, que es cuando enseña algo.
+- **«+» y «Repetir en…» se ven en la fila bajo el ratón**, con el foco dentro o con su globo abierto; con la semana
+  vacía o sin ratón, siempre. Su sitio queda reservado: al aparecer, nada salta. Cada día sigue ofreciendo lo mismo.
+- **«¿Los cambias también?» sale pegado a la franja que se acaba de tocar** (la nueva, la movida o la de las horas
+  escritas), encima o debajo de ella: ahí está mirando quien la cambió. Antes iba junto a las acciones de la derecha.
 
 ---
 

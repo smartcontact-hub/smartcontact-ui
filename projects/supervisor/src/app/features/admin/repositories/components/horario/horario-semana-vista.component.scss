@@ -85,13 +85,27 @@
   align-items: center;
 }
 
-/* «+» y «Repetir en…», iguales en todos los días y en la misma columna. */
+/* «+» y «Repetir en…», iguales en todos los días y en la misma columna. Se ven en la fila bajo el ratón, con el foco dentro o
+   con uno de sus globos abierto; con la semana vacía (o sin ratón), siempre. Su sitio está reservado: al aparecer, nada salta. */
 .fila__acciones {
   grid-column: 3;
   grid-row: 1;
   display: flex;
   align-items: center;
   gap: var(--sc-spacing-0-25);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+
+  .fila:hover &,
+  .fila:focus-within &,
+  .fila--activa &,
+  .sv--vacia & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
 }
 
 .fila__error {
@@ -202,57 +216,16 @@
   color: var(--sc-text-secondary);
 }
 
-/* La leyenda, en etiquetas: borde fino, esquina redonda y una muestra de cada cosa. */
-/* Debajo del mapa (tras el eje y los siete días): a la izquierda, cómo se usa; a la derecha, la leyenda. */
+/* Debajo del mapa (tras el eje y los siete días), solo con la semana vacía: cómo se usa. */
 .sv__pie {
   grid-column: 2;
   grid-row: 9;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
   margin-block-start: var(--sc-spacing-0-5);
 }
 
 .sv__ayuda {
   margin: 0;
   color: var(--sc-text-secondary);
-}
-
-.sv__leyenda {
-  margin-inline-start: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sc-spacing-0-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.leyenda {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sc-spacing-0-5);
-  padding: var(--sc-spacing-0-25) var(--sc-spacing-0-75);
-  border-radius: var(--sc-radius-full);
-  background: var(--sc-bg-surface);
-  color: var(--sc-text-primary);
-}
-
-.leyenda__muestra {
-  inline-size: var(--sc-spacing-1-5);
-  block-size: var(--sc-spacing-0-75);
-  border-radius: var(--barra-radio);
-
-  &--abierto {
-    background: var(--sc-bg-info);
-  }
-
-  &--fuera {
-    background: var(--sc-bg-danger-subtle);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-border-default) 55%, transparent);
-  }
 }
 
 /* Un tramo: sus bordes se agarran (cursor de redimensionar) y su × lo quita al pasar el ratón o llegar con el foco. */

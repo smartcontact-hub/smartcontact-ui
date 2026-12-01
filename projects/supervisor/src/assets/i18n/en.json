@@ -1535,8 +1535,6 @@
         "prev": "Previous week",
         "next": "Next week",
         "today": "Today",
-        "open": "In hours",
-        "closed": "Out of hours",
         "now_at": "Current time: {{time}}",
         "days_range": "{{from}} to {{to}}",
         "also_title": "Change {{days}} too?",

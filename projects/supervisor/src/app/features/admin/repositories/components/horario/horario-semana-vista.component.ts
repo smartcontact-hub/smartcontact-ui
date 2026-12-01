@@ -280,6 +280,9 @@ export class HorarioSemanaVistaComponent {
   /** Los días que acaban de recibir una copia, encendidos un momento. */
   protected readonly copiados = signal<readonly number[]>([]);
 
+  /** La semana sin ninguna franja: entonces se enseña cómo se usa y las acciones de cada día se ven siempre. */
+  protected readonly vacia = computed(() => this.semana().every((f) => (f ?? []).length === 0));
+
   /** El «+» de un día: una franja nueva en su primer hueco libre, que se abre para escribir sus horas. */
   protected anadir(dia: number): void {
     const antes = this.semana()[dia] ?? [];
@@ -321,6 +324,8 @@ export class HorarioSemanaVistaComponent {
   private readonly copiar = viewChild<Popover>('copiar');
   /** «Repetir en…» abierto: de qué día y en cuáles. */
   protected readonly copia = signal<{ readonly dia: number; readonly destinos: readonly number[] } | null>(null);
+  /** Si «Repetir en…» está abierto (`copia` guarda su día hasta el próximo, para que el globo no se vacíe al cerrarse). */
+  protected readonly copiaAbierta = signal(false);
   protected readonly copiaVista = computed(() => {
     this.lang();
     const c = this.copia();
@@ -350,7 +355,14 @@ export class HorarioSemanaVistaComponent {
     this.cerrarGlobo();
     this.editor()?.hide();
     this.copia.set({ dia, destinos: [] });
+    this.copiaAbierta.set(true);
     this.copiar()?.toggle(event);
+  }
+
+  /** Al cerrar «Repetir en…»: el foco vuelve a su botón y la fila deja de tener un globo abierto. */
+  protected copiaCerrada(): void {
+    this.devolverFoco();
+    this.copiaAbierta.set(false);
   }
 
   protected marcarDestino(i: number, marcado: boolean): void {
@@ -460,6 +472,7 @@ export class HorarioSemanaVistaComponent {
   protected editorCerrado(): void {
     this.devolverFoco();
     const a = this.diaAlAbrir;
+    const tocada = this.editada()?.franja;
     this.editada.set(null);
     this.diaAlAbrir = null;
     this.avisoEditor.set(null);
@@ -474,7 +487,7 @@ export class HorarioSemanaVistaComponent {
     const otros = this.semana()
       .map((f, i) => (i !== a.dia && mismas(f, a.franjas) ? i : -1))
       .filter((i) => i >= 0);
-    if (otros.length > 0) setTimeout(() => void this.preguntarTambien(a.dia, otros, ahora), 0);
+    if (otros.length > 0) setTimeout(() => void this.preguntarTambien(a.dia, otros, ahora, tocada), 0);
   }
 
   private nombreDelDia(i: number, formato: 'long' | 'short' = 'long'): string {
@@ -531,10 +544,10 @@ export class HorarioSemanaVistaComponent {
    * El día cambiado tenía el mismo horario que otros: ¿se cambian también? Así, pasar el lunes de 9–18 a 9–19 deja a mano
    * hacer lo mismo de martes a viernes con un clic, sin preguntar nada si no había otros iguales.
    */
-  private async preguntarTambien(dia: number, otros: readonly number[], franjas: readonly Franja[]): Promise<void> {
-    // Pegado a las acciones de ese día (a la derecha), no al mapa: el día cambiado puede estar en medio de la semana y el globo
-    // taparía las líneas de los días de al lado, que es justo donde se sigue trabajando.
-    const objetivo = this.host.nativeElement.querySelectorAll('.fila__acciones')[dia] ?? this.objetivoDelDia(dia);
+  private async preguntarTambien(dia: number, otros: readonly number[], franjas: readonly Franja[], tocada?: Franja): Promise<void> {
+    // Pegado a la franja que se acaba de tocar, que es donde está mirando quien la cambió (no en el borde del mapa); sin ella
+    // (ya no está), al día.
+    const objetivo = (tocada && this.barraDe(dia, tocada)) || this.objetivoDelDia(dia);
     const nombre = this.nombreDelDia(dia);
     const respuesta = this.confirm.request({
       title: this.translate.instant('repositories.horarios.sv.also_title', { days: this.diasTexto(otros) }) as string,
@@ -719,7 +732,7 @@ export class HorarioSemanaVistaComponent {
         seleccion,
         franjas,
         nombre: largo.format(aFecha(fecha)),
-        // Un día cerrado no lo dice aquí: ya lo dicen su línea (fuera de hora) y la leyenda. El lector sí lo oye (`aria`).
+        // Un día cerrado no lo dice aquí: ya lo dice su línea (fuera de hora). El lector sí lo oye (`aria`).
         hueco: sitioParaOtra(this.obstaculos(i, -1)) !== null,
         copiado: this.copiados().includes(i),
         minutos,
@@ -1041,6 +1054,8 @@ export class HorarioSemanaVistaComponent {
     // cierra: no se queda colgado sobre un hueco con unas horas que ya no existen.
     const abierta = this.editada();
     if (abierta && abierta.dia === dia && !franjas.some((f) => iguales(f, abierta.franja))) this.editor()?.hide();
-    if (otros.length > 0) setTimeout(() => void this.preguntarTambien(dia, otros, franjas), 0);
+    // La franja tocada: la que no estaba antes (la nueva, la movida o la estirada).
+    const tocada = franjas.find((f) => !antes.some((x) => iguales(x, f)));
+    if (otros.length > 0) setTimeout(() => void this.preguntarTambien(dia, otros, franjas, tocada), 0);
   }
 }
