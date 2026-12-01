@@ -73,7 +73,13 @@ async function abrirFranja(page: Page, dia: number, n = 0): Promise<void> {
   await expect(globoHoras(page)).toBeVisible();
 }
 
+/**
+ * Cierra el globo de horas con Esc, como quien lo deja. Primero espera a que esté abierto: un Esc que llega antes de que el
+ * globo se abra no tiene nada que cerrar y el globo sale después (medido con la CPU a 1/6, como un runner del CI: 3 de 4
+ * globos se quedaban abiertos; esperando, ninguno).
+ */
 async function cerrarGlobo(page: Page): Promise<void> {
+  await expect(globoHoras(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(globoHoras(page)).toHaveCount(0);
 }

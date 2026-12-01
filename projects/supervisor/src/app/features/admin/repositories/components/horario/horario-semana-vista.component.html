@@ -13,6 +13,7 @@
       @for (d of dias(); track d.fecha) {
         <li class="fila" [class.fila--hoy]="d.esHoy" [class.fila--copiada]="d.copiado" [class.fila--activa]="(copiaAbierta() && copia()?.dia === d.indice) || editada()?.dia === d.indice">
           <span class="fila__dia">
+            <!-- pieza nueva: DD-271, la letra del día; la de hoy, en un círculo del primario (como en los calendarios). -->
             <span class="fila__letra sc-text-body-semibold" [pTooltip]="d.esHoy ? ('repositories.horarios.sv.today' | translate) : ''" tooltipPosition="top">{{ d.letra }}</span>
           </span>
           <!-- La línea del día: se aprieta en un hueco y se arrastra, sin soltar, hasta donde se quiera; al soltar queda un tramo. -->
