@@ -33,6 +33,9 @@
  * Y (b) un TRINQUETE: cuántos inputs públicos no aparecen en ningún ejemplo ni knob de su página.
  * AMPLIADO EL 2026-10-05 con (e): una story SIN snippet enseña lo que el motor serializa, que describe la plantilla del
  * Playground; si pinta otra, tiene que llevar el suyo (`historiasSinSuCodigo`).
+ * AMPLIADO EL 2026-11-29 con (f): el `meta.tag` de cada página es un selector del contrato (`_component-api.json`). Con
+ * él la página busca su tabla de API y su «cuándo» y escribe el código del Playground; la de FactRow decía
+ * `sc-fact-row`, que no existe (el selector es `div[scFactRow]`), y enseñaba un código que no compila y una API vacía.
  *
  * Dos cosas por snippet:
  *   1. Todo tag `sc-*` que aparezca tiene que ser el selector de un componente del DS.
@@ -453,6 +456,21 @@ export function inputsSinEjemplo(tag, codigos, knobs, inputs) {
   return [...declara].filter((p) => !INPUT_FONTANERIA.test(p) && !enSnippets.has(p) && !knobs.has(p)).sort();
 }
 
+/** (f) El `tag:` del `meta` de una demo, o `null` si no lo declara. Acepta selectores sobre un elemento (`div[scFactRow]`). */
+export function tagDe(ts) {
+  return ts.match(/\btag:\s*'([^']+)'/)?.[1] ?? null;
+}
+
+/** (f) ¿Es el tag un selector del contrato que lee la página? Devuelve el problema, o `null`. */
+export function revisarTag(ruta, tag, selectores) {
+  if (!tag) return [`${ruta}: su \`meta\` no declara \`tag\`.`, '      → sin él la página no encuentra su API ni su «cuándo».'];
+  if (selectores.has(tag)) return null;
+  return [
+    `${ruta}: su \`meta.tag\` es \`${tag}\`, que no es el selector de ningún componente del contrato.`,
+    '      → pon el selector tal como lo declara el componente (`sc-button`, `div[scFactRow]`): sin él la tabla de API sale vacía y el código del Playground no compila.',
+  ];
+}
+
 /**
  * Divergencias snippet↔demo aceptadas, con su motivo escrito. Solo mengua, y una entrada que ya
  * pasa en verde también pone rojo: una excepción caducada miente sobre lo que falta.
@@ -506,6 +524,10 @@ if (process.argv[1] && process.argv[1].endsWith('audit-doc-snippets.mjs')) {
   }
 
   const api = apiDeComponentes(componentes);
+  // El contrato que lee cada página para su tabla de API (lo genera `audit:components`, que corre antes en `verify`).
+  const selectoresDelContrato = new Set(
+    JSON.parse(readFileSync('projects/sc-docs/public/components/_component-api.json', 'utf8')).components.map((c) => c.selector),
+  );
   const slots = slotsDeComponentes(componentes);
   const inputs = inputsDeComponentes(componentes);
   const problemas = [];
@@ -560,8 +582,12 @@ if (process.argv[1] && process.argv[1].endsWith('audit-doc-snippets.mjs')) {
       problemas.push(...revisarProyeccion(corta, h.nombre ?? h.story, h.codigo, plantilla, slots));
     }
 
+    // ── (f) el tag de la página es un selector del contrato ────────────────
+    const tag = tagDe(ts);
+    const malTag = revisarTag(corta, tag, selectoresDelContrato);
+    if (malTag) problemas.push(malTag);
+
     // ── (b) trinquete de inputs sin ejemplo ────────────────────────────────
-    const tag = ts.match(/tag:\s*'([\w-]+)'/)?.[1];
     if (tag) {
       /* Los códigos salen de las HISTORIAS, no de `snippetsDe`: hay snippets escritos EN LÍNEA en
        * la story (`snippet: \`…\``) que no son constantes, y contarlos fuera hacía que el gate

@@ -1,6 +1,6 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import type { ScGaugeSegment, ScGaugeSize } from '../../core/types/gauge.types';
+import type { ScGaugeSegment, ScGaugeSize } from '@smartcontact-hub/components/core';
 
 /**
  * Anillo radial (gauge/donut) determinista. Pinta uno o más arcos a partir de

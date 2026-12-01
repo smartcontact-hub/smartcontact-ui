@@ -24,7 +24,6 @@ import { AgentsStore } from '@features/admin/agents/state/agents.store';
 
 import { CeldaVaciaComponent, ImportDialogComponent, ListPageComponent } from '@shared/components';
 import {
-  useBulkEntityI18n,
   type ColumnDef,
   type ScColumnCellContext,
   type ScColumnDef,
@@ -215,13 +214,6 @@ export class TemplatesPageComponent {
         cellTemplate: this.updatedTpl(),
       },
     ];
-  });
-
-  protected readonly bulkEntity = useBulkEntityI18n({
-    singular: 'common.bulk.entity.template_singular',
-    plural: 'common.bulk.entity.template_plural',
-    selectedOne: 'common.bulk.entity.template_selected_one',
-    selectedOther: 'common.bulk.entity.template_selected_other',
   });
 
   /** «Nueva plantilla» y el vacío llevan al editor (el canal nace en Chat). */

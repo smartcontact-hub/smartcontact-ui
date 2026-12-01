@@ -34,7 +34,7 @@ import vm from 'node:vm';
 
 import ts from 'typescript';
 
-import { serializeArgs } from '../projects/sc-docs/src/app/storybook/serialize-args.core.mjs';
+import { etiquetaDe, serializeArgs } from '../projects/sc-docs/src/app/storybook/serialize-args.core.mjs';
 import { slugHistoria, urlDeHistoria } from '../projects/sc-docs/src/app/storybook/story-url.core.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -194,7 +194,7 @@ export function clasesPorSelector(dir = join(root, 'projects/ui-smartcontact/src
       if (e.isDirectory()) recorrer(ruta);
       else if (e.name.endsWith('.component.ts') || e.name.endsWith('.ts')) {
         const t = readFileSync(ruta, 'utf8');
-        for (const [, sel, clase] of t.matchAll(/selector:\s*'([\w-]+)'[\s\S]*?export class (\w+)/g)) if (!mapa.has(sel)) mapa.set(sel, clase);
+        for (const [, sel, clase] of t.matchAll(/selector:\s*'([^']+)'[\s\S]*?export class (\w+)/g)) if (!mapa.has(sel)) mapa.set(sel, clase);
       }
     }
   };
@@ -227,7 +227,7 @@ export function fichaMd({ pagina, meta, historias, componente, clase, usos, capt
   const titulo = meta.title ?? meta.tag;
   const enlace = (h, solo = false) => `${SITIO}/${urlDeHistoria({ pagina, historia: slugHistoria(h.name), solo })}`;
 
-  l.push(`# ${titulo} (\`<${meta.tag}>\`)`, '');
+  l.push(`# ${titulo} (\`<${etiquetaDe(meta.tag)}>\`)`, '');
   l.push(
     `> Ficha para agentes, generada de sc-docs por \`scripts/docs-ia.mjs\` el ${fecha}: no se edita a mano. ` +
       `La página para personas, con el Playground y las herramientas: ${SITIO}/#/components/${pagina}`,
@@ -245,7 +245,7 @@ export function fichaMd({ pagina, meta, historias, componente, clase, usos, capt
   if (componente?.cuando) l.push('## Cuándo se usa', '', componente.cuando, '');
   if (meta.description) l.push('## Qué es', '', meta.description, '');
 
-  l.push('## Importar', '', '```ts', clase ? `import { ${clase} } from '${PAQUETE}';` : `// <${meta.tag}>: su clase no se encontró en el DS`, '```', '');
+  l.push('## Importar', '', '```ts', clase ? `import { ${clase} } from '${PAQUETE}';` : `// <${etiquetaDe(meta.tag)}>: su clase no se encontró en el DS`, '```', '');
 
   const contrato = componente?.contrato ?? [];
   if (contrato.length) {
@@ -291,7 +291,7 @@ export function fichaMd({ pagina, meta, historias, componente, clase, usos, capt
 
   if (capturas?.anatomia?.length) {
     l.push('## Anatomía', '');
-    l.push(`Lo que se escribe es \`<${meta.tag}>\`; esto es lo que el navegador pinta de verdad (leído del DOM el ${capturas.fecha}). Sirve para escribir un selector o depurar CSS.`, '');
+    l.push(`Lo que se escribe es \`<${etiquetaDe(meta.tag)}>\`; esto es lo que el navegador pinta de verdad (leído del DOM el ${capturas.fecha}). Sirve para escribir un selector o depurar CSS.`, '');
     l.push('```', ...capturas.anatomia, '```', '');
   }
 
@@ -318,7 +318,7 @@ export function llmsTxt(fichas, fecha, fundamentos = []) {
     '## Componentes',
     '',
   ];
-  for (const f of fichas) l.push(`- [${f.titulo} (\`<${f.tag}>\`)](ia/${f.pagina}.md)${f.cuando ? `: ${f.cuando}` : ''}`);
+  for (const f of fichas) l.push(`- [${f.titulo} (\`<${etiquetaDe(f.tag)}>\`)](ia/${f.pagina}.md)${f.cuando ? `: ${f.cuando}` : ''}`);
   if (fundamentos.length) {
     l.push('', '## Fundamentos', '');
     for (const f of fundamentos) l.push(`- [${f.titulo}](ia/${f.pagina}.md): ${f.resumen}`);

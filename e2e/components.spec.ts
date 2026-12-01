@@ -1074,20 +1074,25 @@ test.describe('sc-alert-modal', () => {
       [token, prop] as const,
     );
 
-  test('las cuatro variantes pintan el tono del Kit: default el del modal, info, warning y error el de Message', async ({ page }) => {
+  test('las cuatro variantes pintan el tono del Kit en fondo, borde e icono; el título, en el color del modal (DD-265)', async ({ page }) => {
     await gotoPage(page, 'alertmodal');
     const superficie = (v: string) => page.getByTestId(`alert-${v}`).locator('.sc-custom-modal');
     const fondoBase = await colorDe(page, '--sc-dialog-bg', 'background-color');
     expect((await styleOf(superficie('default'), ['background-color']))['background-color']).toBe(fondoBase);
+    const tituloBase = (await styleOf(superficie('default').locator('h2'), ['color']))['color'];
     for (const [v, kit] of [['info', 'info'], ['warning', 'warn'], ['error', 'error']] as const) {
       const fondo = await colorDe(page, `--sc-cmp-message-${kit}-background`, 'background-color');
       const borde = await colorDe(page, `--sc-cmp-message-${kit}-border-color`, 'border-top-color');
       const tinta = await colorDe(page, `--sc-cmp-message-${kit}-color`, 'color');
-      // Sin esto la sonda no prueba nada: el tono de la variante tiene que ser OTRO que el del modal neutro.
+      // Sin esto la sonda no prueba nada: el tono de la variante tiene que ser OTRO que el del modal neutro, también en
+      // la tinta, o un título teñido pasaría por neutro.
       expect(fondo).not.toBe(fondoBase);
+      expect(tinta, v).not.toBe(tituloBase);
       const s = await styleOf(superficie(v), ['background-color', 'border-top-color']);
       expect(s, v).toEqual({ 'background-color': fondo, 'border-top-color': borde });
-      expect((await styleOf(superficie(v).locator('h2'), ['color']))['color'], v).toBe(tinta);
+      expect((await styleOf(superficie(v).locator('.sc-custom-modal__header .sc-custom-modal__icon'), ['color']))['color'], v).toBe(tinta);
+      // El tono lo dicen el fondo, el borde, el icono y el botón; el título va en el color del modal (DD-265).
+      expect((await styleOf(superficie(v).locator('h2'), ['color']))['color'], v).toBe(tituloBase);
     }
   });
 
@@ -1961,11 +1966,15 @@ test.describe('sc-inline-rename-cell', () => {
     await gotoPage(page, 'inlinerenamecell');
     await expect(page.getByTestId('rename-value')).toHaveText('Valor: Equipo de Soporte');
 
-    // entra a modo edición → autofocus en el input con el valor sembrado.
+    // entra a modo edición → autofocus en el input con el valor sembrado y seleccionado entero: lo que se
+    // teclea lo sustituye. Con teclas de verdad y no con `fill()`, que vacía el campo antes de escribir y por
+    // eso no veía que la selección se perdía (lo tecleado se pegaba detrás del nombre).
     await page.getByTestId('start-edit').click();
     const input = page.getByTestId('sc-inline-rename').locator('input');
     await expect(input).toBeFocused();
     await expect(input).toHaveValue('Equipo de Soporte');
+    await page.keyboard.type('Soporte VIP');
+    await expect(input).toHaveValue('Soporte VIP');
 
     // vacío / solo-espacios deshabilita el commit.
     await input.fill('   ');

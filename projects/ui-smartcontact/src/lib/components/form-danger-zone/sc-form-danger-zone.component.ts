@@ -4,7 +4,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_ICON_SIZE_DEFAULT, ScIconComponent } from '@smartcontact-hub/icons';
 
 import { SC_FORM_DANGER_ZONE_TRANSLATIONS } from './i18n/sc-form-danger-zone.translations';
-import { ScButtonComponent } from '../button/sc-button.component';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 /**
  * End-of-form section that hosts irreversible / sensitive actions
@@ -51,8 +52,6 @@ export class ScFormDangerZoneComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_FORM_DANGER_ZONE_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_FORM_DANGER_ZONE_TRANSLATIONS);
   }
 }

@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | El nombre de las fichas de grupo y agente se cambia en su campo de General: el título es texto en el alta, al duplicar y al editar, como en Usuarios · fuera `sc-name-inplace` (enmienda DD-170 y DD-176) | DD-258 |
 > | El globo de columnas de las listas: candado en la columna fija, el asa de seis puntos del DS (`drag_indicator`) y «Restablecer» al pie con su icono, apagado mientras todo está como de partida; la cabecera, solo el título (enmienda DD-176) | DD-257 |
 > | Variables sale de «Próximamente» en el hub de Repositorios: abre su panel, una entrada por variable que abre la lista buscando su clave (`?buscar=`), y «Abrir repositorio» lleva a su página · quedan seis «Próximamente» (enmienda DD-245 §4 y DD-251 §6) | DD-255 |
 > | Las dos tablas de asignación enseñan solo los canales marcados (el agente en General; el grupo, los de sus agentes), sin candado ni enlace (enmienda DD-217 §13 y DD-187 §2) | DD-250 |
@@ -184,6 +185,488 @@
 
 ---
 
+## DD-270 · 2026-11-30 — Un PR que solo toca documentación puede ir aparte de su lote
+
+**Contexto** · DD-154 §2 pide que un lote planificado vaya en un solo PR porque cada PR pagaba unos 30 minutos de CI,
+y hoy unos 16 (AGENTS.md §Pull requests y commits). Ese peaje es el de las pruebas largas. Un PR que solo toca
+documentación no las corre: el paso `changes` de `ci.yml` las salta cuando nada de lo que prueban ha cambiado. Medido
+el 2026-11-29 y el 2026-11-30 en tres PR solo de documentación (#649, #651 y #677): su CI tardó entre 1 y 2 minutos.
+
+**Decisión** · Un cambio que solo toca documentación (guías, hand-offs, registros, skills) puede ir en su propio PR,
+un tema por PR, aunque sea parte de un lote. El resto de DD-154 sigue igual: el código de un lote va en un solo PR.
+
+**Razón** · DD-154 cobra el peaje de la CI una vez por lote. Para la documentación ese peaje no existe, y un PR por tema
+se revisa y se deshace solo.
+
+**Descartadas** ·
+- *Meter la documentación en el PR de código del lote*: la deja esperando a que acabe el código, y un PR mixto es más
+  difícil de revisar.
+- *Contar los minutos en cada PR antes de separarlo*: el paso `changes` ya decide qué corre; basta con saber qué toca.
+
+**Consecuencias** · `AGENTS.md` §Pull requests y commits lo dice junto a DD-154. Si un PR de documentación toca
+también un script que alguna prueba lee, deja de ser solo de documentación y vuelve a la regla del lote.
+
+---
+
+## DD-269 · 2026-11-29 — La miga de la ficha de usuario acaba en su nombre guardado, como las demás
+
+**Contexto** · Desde SISMAC-4058 y DD-238, al editar, la miga de las fichas acaba en el nombre guardado: Grupos, Agentes,
+Tipificaciones, Agendas, Plantillas, Horarios, Festivos, Equipos y las cuentas y triggers de Email. Usuarios siguió con
+«Editar usuario», anotado como pendiente de producto en DD-238 y otra vez en DD-260. Era la única ficha de entidad que no
+decía cuál se edita.
+
+**Decisión** · Al editar un usuario, la miga acaba en su nombre guardado («Administración › Usuarios › Laura
+Martínez»): no cambia al teclear y sí al guardar. Al crear o duplicar no cambia. Es una línea, `nombreEnMiga`, la misma
+que en Agentes y Grupos.
+
+**Razón** · La miga dice dónde estás. Con dos fichas de usuario abiertas en pestañas, «Editar usuario» no distingue una
+de otra, y las demás fichas ya lo resuelven así.
+
+**Descartadas** ·
+- *Seguir con «Editar usuario»*: dejaba a Usuarios fuera de la regla que siguen todas las fichas de entidad, sin un motivo
+  escrito en ninguna DD.
+
+**Consecuencias** · `andamiaje-editores.spec.ts`: el caso de Usuarios pide el nombre guardado, antes y después de
+guardar; en rojo con el código de antes. Fuera del código: Figma (página Usuarios) y el COA de Usuarios, donde aún digan
+«Editar usuario».
+
+---
+
+## DD-268 · 2026-11-29 — `⌘S` / `Ctrl+S` guarda en los doce editores del Supervisor
+
+**Contexto** · DD-260 juntó el andamiaje de los doce editores en una pieza sin cambiar lo que hacía cada uno: en nueve,
+`⌘S` / `Ctrl+S` guarda; en Triggers, Cuentas de email y Equipos la tecla seguía siendo del navegador, que abre su
+«Guardar página como…». Quedó pendiente de producto.
+
+**Decisión** · Los tres le pasan `guardar` a la pieza, como los otros nueve: la tecla llama a la misma función que el
+botón «Guardar» de la barra, con sus mismas comprobaciones (`save()` empieza por `canSave()`, lo que enciende el botón; con
+un obligatorio vacío, lleva al campo).
+
+**Razón** · Desde fuera no hay nada que distinga esos tres editores de los otros nueve: la misma barra, el mismo
+«Guardar», la misma pregunta al cerrar la pestaña. Una tecla que guarda en nueve y en tres abre un diálogo del navegador
+es la incoherencia que DD-260 dejó a la vista. Cuesta una línea por editor.
+
+**Descartadas** ·
+- *Dejar la tecla al navegador en los doce*: quitaba un atajo que nueve editores ya tienen, y «Guardar página como…» no
+  le sirve a nadie en una ficha.
+
+**Consecuencias** · `andamiaje-editores.spec.ts` pide el atajo en los doce y pierde la rama del editor que no guardaba.
+Medido en rojo: quitando `guardar` de uno de los tres, su caso falla.
+
+---
+
+## DD-267 · 2026-11-29 — Fuera la edición masiva aparcada: la de Usuarios y lo que quedaba de Grupos y Agentes
+
+**Contexto** · DD-227 quitó la barra de lote de cinco tablas, porque la edición masiva no se entregó, y dejó su código
+aparcado. Medido el 2026-11-29 en `main` (`71f1bc95`): Usuarios seguía con sus campos de edición en lote, el diálogo de
+vista previa del impacto (`sc-impact-preview-dialog`) y sus tres manejadores, pero su lista no recibe `bulkEntity`, así
+que no monta barra, y nada llama a `onBulkEditCommit`: el diálogo no se abre nunca. Etiquetas y Plantillas calculaban un
+`bulkEntity` que no pasaban. Los `bulkUpdate` que DD-215 dejó en los almacenes de Grupos y Agentes al quitar su lote
+tampoco tenían quien los llamara, ni el de Usuarios. La única prueba del resultado en la barra
+(`lote-resultado-en-la-barra.spec.ts`, DD-196) tenía sus tres casos en `test.skip`.
+
+**Decisión** · Se retira, sin cambio en pantalla:
+1. En la lista de Usuarios, los campos de edición en lote, el diálogo de vista previa y sus manejadores.
+2. `bulkUpdate` y su tipo de campos en los almacenes de Usuarios, Grupos y Agentes.
+3. El `bulkEntity` sin uso de Etiquetas y Plantillas.
+4. Las 18 claves de `i18n` por idioma que solo usaban ellos (`*.bulk_edit_title`, `groups.bulk_edit_none` y
+   `common.bulk.entity.{agent,user,group,label,template}_*`). Las de conversación se quedan.
+5. La prueba saltada.
+
+**Razón** · Es código que no corre y que ninguna prueba mira, lo mismo que DD-215 descartó guardar tras una bandera. Lo
+quitado vive en git: `git show 71f1bc95:projects/supervisor/src/app/features/admin/users/pages/users-list-page.component.ts`.
+Además contaba como usado lo que no se usa: el inventario de componentes daba `sc-impact-preview-dialog` por presente en
+el Supervisor.
+
+**Descartadas** ·
+- *Dejarlo aparcado hasta que producto decida*: cada cambio en la lista de Usuarios lo arrastraba (tipos, imports y claves
+  en cuatro idiomas) sin poder probarlo. Si la edición masiva vuelve, vuelve con su diseño, que Figma hoy no cubre
+  (DD-215, «Queda»).
+- *Quitar también `contarLote` de `sc-list-page`*: hoy no lo llama nadie, pero es la pieza con la que se cuenta un cambio
+  en lote en su barra (DD-196, AGENTS.md), y la barra sigue viva en Conversaciones.
+
+**Consecuencias** · El inventario (`component-audit`) pasa de 49 a 48 componentes del DS usados en el Supervisor:
+`sc-impact-preview-dialog` se queda sin usos. Si el DS lo conserva es cosa de su frente. Conversaciones conserva su barra
+(transcribir, descargar). En `AUDIT-SEMANAL.md`, el P2 que pedía unificar los tres `bulkUpdate` apunta que ya no
+existen.
+
+---
+
+## DD-266 · 2026-11-29 — El paquete de componentes viaja en un trozo por componente: cada app carga al entrar solo lo que usa
+
+**Contexto** · ng-packagr juntaba todo `@smartcontact-hub/components` en un único fichero (`fesm2022`, 1,1 MB), y
+esbuild reparte el código por ficheros: en cuanto una app importa algo del paquete al arrancar (`provideSmartContactUi`
+en `app.config.ts`), el paquete entero va a la carga inicial, con cada componente que la app use en cualquier pantalla
+y el PrimeNG que esos componentes usan. Medido con el mapa de fuentes del build de producción del Supervisor
+(2026-11-29): de los 2,35 MB de `main`, 449 KB eran del DS y 804 KB de PrimeNG; `sc-datatable` (66 KB), que no sale
+en ninguna pantalla de arranque, iba dentro. DD-40 ya lo vio en sc-docs (812 kB a `main` por un fichero eager) y subió
+su presupuesto.
+
+**Decisión** ·
+1. **Un punto de entrada secundario por carpeta de `lib/components`** (64) más `core` (tipos y utilidades públicas),
+   `config` (`provideSmartContactUi`), `theme` (`scPreset`) e `internal` (lo que se comparten los componentes sin ser
+   API: el resolutor de iconos, las traducciones de `sc-select`, que también usa `sc-multiselect`, y
+   `registerScTranslations`, que registra el copy de cada componente una vez por `TranslateService`). 67 trozos.
+2. **Las apps siguen importando de `@smartcontact-hub/components`** y la API es la misma: 199 nombres, con la misma
+   declaración cada uno, comprobado con el compilador de TypeScript contra el paquete de `main`.
+3. **`public-api.ts` es solo `export *` de cada trozo** (más el tipo `ScFieldSize`). Si la raíz lleva código propio o
+   un `export { x } from`, esbuild la da por usada desde `main` y sigue todas sus importaciones: vuelven todos los
+   trozos a la carga inicial. Medido: con la configuración y el preset dentro de la raíz, el Supervisor seguía en
+   2,82 MB; con los `export { … } from` de `core` y `sc-select` en la raíz, compilando del fuente, 2,83.
+4. **Ningún fichero cambia de sitio** salvo los dos de `internal`. El `ng-package.json` de cada trozo va en
+   `projects/ui-smartcontact/<trozo>/` (la carpeta le da el nombre) y apunta al `index.ts` de su carpeta en `src/lib`.
+   Un componente usa otro por su nombre de trozo (`@smartcontact-hub/components/button`): por ruta relativa,
+   ng-packagr se para con TS6059 (probado).
+5. **Presupuestos iniciales a la baja**, con el error por debajo de lo de antes para que el build se pare si la raíz
+   vuelve a arrastrarlo todo (probado: con `provideSmartContactUi` de vuelta en la raíz, el Supervisor da 2,82 MB y el
+   build falla): Supervisor 1,8 / 2,2 MB, sc-docs 1,5 / 2 MB, cuscare 900 kB / 1,2 MB, cuscare-ds 1,4 / 1,8 MB.
+
+**Razón** · JS inicial de cada app, build de producción, bruto y transferido (2026-11-29):
+
+| App | Antes | Después |
+| --- | --- | --- |
+| Supervisor | 2,83 MB · 472 kB | 1,60 MB · 294 kB |
+| sc-docs | 2,89 MB · 478 kB | 1,29 MB · 240 kB |
+| cuscare | 1,57 MB · 278 kB | 766 kB · 153 kB |
+| cuscare-ds | 2,17 MB · 368 kB | 1,19 MB · 215 kB |
+| agent, agent-mini | sin cambio | sin cambio |
+
+El JS total apenas se mueve (Supervisor +28 KB, sc-docs +39 KB, por los ficheros de más): lo que cambia es cuándo
+se descarga. Píxel a píxel, igual: siete pantallas del Supervisor a densidad 2, diez de sc-docs y ocho de las dos
+CusCare dan 0 píxeles distintos y ningún error de consola (la única diferencia, 11 píxeles en el selector de idioma
+de `/tema`, sale también comparando un build consigo mismo).
+
+**Descartadas** ·
+- *Que las apps compilen el DS desde su fuente* (`paths` al `src`): da lo mismo en este repo, pero no le llega a quien
+  instala el paquete, y DD-40 eligió la frontera de paquete, que TypeScript 6 exige.
+- *Mover cada componente a `projects/ui-smartcontact/<trozo>/`*, como PrimeNG: el mismo resultado con cientos de
+  ficheros movidos y 16 scripts que leen `src/lib/components`.
+- *Trozos por familias* (formularios, tablas, diálogos): fronteras a elegir y a defender; uno por carpeta sale del
+  árbol que ya hay.
+- *Lo interno dentro de `core`*, con `ɵ` o sin él: la raíz, que hace `export *` de `core`, ganaba dos nombres que no
+  son API.
+
+**Consecuencias** ·
+- Un componente nuevo lleva su `index.ts`, su `ng-package.json` y su línea `export *` en `public-api.ts` (AGENTS.md,
+  «Output Requirements», y el README del paquete, «Trozos»).
+- Los trozos aparecen en los `exports` del paquete, pero no son API: se importa de la raíz. `internal` y `field` no se
+  reexportan.
+- `tsconfig.lib.json` y `tsconfig.spec.json` llevan los trozos al fuente, para que `typecheck` y los tests vean una
+  sola copia de cada clase; la raíz del repo los lleva a `dist/`, como el paquete entero.
+- El build del paquete pasa de 7 a 14 s (un trozo detrás de otro).
+- Lo que sea interno y nuevo va en `internal`, no en `core`: así entró `registerScTranslations` (#673).
+
+---
+
+## DD-265 · 2026-11-29 — El «Cancelar» y el verde de éxito suben un escalón hasta AA, y el título de un aviso no lleva color: el rojo va en el botón que borra
+
+**Contexto** · Medido el 2026-11-29 con axe sobre cada story de sc-docs, en los dos temas y con la capa de medir apartada
+(tapa el lienzo y axe no decide). Quedaban tres textos bajo 4,5:1 con el valor del Kit tal cual:
+- la etiqueta de `sc-button` `secondary` sólido, slate-600 sobre slate-100: **3,92:1**. Es el «Cancelar» de los avisos
+  y diálogos (`sc-alert-modal` en blanca, `sc-dialog`, `sc-delete-entity-dialog`, los modales de Conversaciones) y el
+  «Aplicar» de `sc-bulk-edit-menu`. `theme-contrast.spec.ts` perdona slate-600 sobre slate-100 desde el 2026-10-17
+  («falta decidir su color», `figma-pendiente.md` paso 6) y `severities-contrast.spec.ts` lo lleva en sus conocidos.
+- el texto de `sc-message` `success`: green-600, **3,30:1** sobre blanco (`simple`, `outlined`: los que usa el
+  Supervisor) y **3,16** sobre su fondo (relleno). `severities-contrast.spec.ts` lo tenía como conocido: «una decisión de
+  marca, no un arreglo».
+- el título de `sc-alert-modal` teñido en `error`: red-600 sobre su fondo, **4,45:1**; en oscuro, red-500, **3,99**. El
+  Supervisor no lo enseña (todos sus avisos van en la superficie blanca desde DD-242, con el título neutro y el rojo
+  solo en «Eliminar»), pero sí sc-docs y el maestro del Kit, que ata el título al color de la variante.
+
+**Decisión** (de producto, el 2026-11-29) ·
+1. **Sube UN escalón el color del texto**, y nada más (fondo, borde, foco y estados siguen al Kit):
+
+   | Slot | Kit | Ahora | Medido |
+   |---|---|---|---|
+   | `button.secondary.color` (claro) | slate-600 | slate-700 | 3,92 → 6,40 |
+   | `message.success.color` · `.simple.color` · `.outlined.color` (claro) | green-600 | green-700 | 3,16 / 3,30 → 4,80 / 5,02 |
+
+   Mismo mecanismo que DD-169: los cuatro slots a `EXCLUDE` (`scripts/cmp-color-map.mjs`) y su valor a mano fuera de la
+   zona `@sc-gen` (`04-component.css`). customs-catalog §1.12.
+2. **El título de un aviso va en el color del modal, en las dos superficies.** En la teñida, `info`, `warning` y `error`
+   dejan de pasarle su tono al título; el tono queda en el icono, el fondo, el borde y el botón de la acción
+   (`sc-alert-modal.component.scss`). La blanca ya era así.
+
+**Razón** · El contraste de texto es legibilidad, y AA es el suelo: la regla ya está decidida, AA por delante de la
+jerarquía (decisión de producto del 2026-07-19, customs-catalog §1.7), aplicada con este mismo mecanismo a `danger`
+(DD-128) y a `secondary text` (DD-169). Un supervisor lee estas pantallas la jornada entera, y un «Cancelar» lavado se
+lee peor justo cuando duda. El secundario se distingue del primario por el relleno, no por un gris que casi no se lee.
+Y el color de peligro va donde está la acción peligrosa: el título pregunta, el botón borra. Es como lo hacen Linear,
+Zendesk o Material, y como ya lo hacía la superficie blanca.
+
+**Descartadas** ·
+- *Subir el título rojo a red-700 (5,96) en vez de quitarle el color*: llega a AA, pero deja el rojo en la pregunta y la
+  teñida diciendo distinto que la blanca. Era la primera propuesta; se cambió al decidirlo.
+- *Quitar el tono solo al título del `error`*: el componente quedaba con tres reglas (azul, ámbar, neutro). Una regla
+  para las cuatro variantes y las dos superficies es más fácil de mantener y de dibujar.
+- *Aclarar el fondo en vez de oscurecer el texto*: cambia el peso del botón y del aviso, que es lo que el Kit dibuja.
+- *Subir también el hover y el pulsado del secundario (slate-800 · 900)*: el hover ya se distingue por el fondo
+  (slate-200). Dos slots más fuera del Kit para una escalera de texto que nadie lee.
+- *Texto oscuro con el icono en verde en el message de éxito*: es lo habitual, pero cambia el componente entero (y su
+  hermano el toast); subir un tono el verde llega a AA sin tocar la forma.
+
+**Consecuencias** · Cambia el color de esos textos en el Supervisor y en sc-docs; ninguna otra app usa estas variantes
+(CusCare DS solo usa `secondary` `outlined` y `text`; CusCare pinta su propio toast). `severities-contrast.spec.ts`
+pierde el conocido del message `success` sobre blanco. Siguen fuera, a propósito: `success` y `help` sólidos (blanco sobre
+green-500 y purple-500) y el message `secondary` y `error` relleno, sin uso en las apps; y el summary de color del toast
+de PrimeNG, que el Supervisor no usa (`_sc-toast.scss` pinta el título en slate-800). En Figma: las variables del Kit y
+el título del «❖ Alert modal», cambiados el mismo día; las filas de `EXCLUDE` salen cuando el Kit se publique y se
+exporte (`figma-pendiente.md` §73). `theme-contrast.spec.ts` pierde la excepción de slate-600 sobre slate-100: era el
+«Cancelar» del constructor de reglas (medido: rojo a 3,92 sin el cambio, verde con él).
+
+---
+
+## DD-264 · 2026-11-29 — El Supervisor carga la fuente de iconos recortada a los iconos que nombra
+
+**Contexto** · DD-31 eligió Material Symbols Outlined variable y dejó escrito que «el peso no se ha vuelto a medir». Medido
+el 2026-11-29: el fichero de `@fontsource-variable/material-symbols-outlined` 5.3.9 pesa 3.907 KB (woff2, ya comprimido) y
+trae unos 4.000 iconos; el Supervisor pinta 284. Con `font-display: block` (la regla de
+`material-symbols.css`, para no ver el nombre crudo del icono) nada de la app enseña un icono hasta que llega la fuente:
+en `/admin/agentes`, build de producción servido con brotli y Chromium a 10 Mbit/s, los iconos salían a los 6,8 s y la
+pintura más grande (LCP) a los 4,3 s, frenada por los iconos de la tabla. Era la mayor descarga de la primera carga, por
+encima de todo el JavaScript (959 KB).
+
+**Decisión** · El Supervisor declara, después del `@import` del paquete de iconos en `styles/main.scss`, la MISMA familia
+con los mismos descriptores apuntando a `styles/fonts/material-symbols-supervisor.woff2`: la fuente recortada a los
+iconos que nombra el código del Supervisor y del DS (236 KB), con su versión rellena y los cuatro ejes (FILL, wght,
+GRAD, opsz).
+Una familia con dos caras iguales se busca de la última a la primera (CSS Fonts 4, «composite fonts»), así que el
+navegador usa la recortada y no pide la entera mientras la recortada tenga los caracteres. La lista la saca y la vigila
+`icons:subset:check` (en `verify`):
+
+1. Necesarios: cada literal entre comillas que sea un nombre de Material, cada `sc-icon-font--NOMBRE`, y los destinos de
+   los alias del DS, de los PrimeIcons heredados y del menú lateral. Sobreinclusivo a propósito.
+2. Invariante: ningún nombre se arma a trozos (`'arrow_' + dir`). Con ella, el icono que se elige por dato en tiempo de
+   ejecución (semilla, mapa, JSON) también está escrito en el código, y el punto 1 lo ve.
+3. El recorte casa con su manifiesto (`material-symbols-supervisor.json`, sha256) y con la fuente instalada: subir
+   `@fontsource` sin recortar de nuevo pone el gate en rojo.
+
+En pantalla lo remata `e2e/supervisor/icon-glyph-scale.spec.ts`: en las 14 rutas con más iconos, cada glifo pintado mide
+un carácter de ancho; un nombre que no está en el recorte se pinta como palabra y mide uno por letra. Arreglo:
+`npm run icons:subset` (Python con fontTools; `scripts/fuente-iconos.py` recorta).
+
+**Razón** · Medido el 2026-11-29 sobre el mismo build con y sin la regla (media de dos vueltas):
+
+| `/admin/agentes`, primera carga a 10 Mbit/s | Antes | Después |
+| --- | --- | --- |
+| Fuentes descargadas (iconos, Inter y el «+») | 3.981 KB | 310 KB |
+| Iconos visibles | 6,8 s | 2,1 s |
+| LCP | 4,3 s | 1,8 s |
+| Red quieta | 7,3 s | 4,2 s |
+
+Igual que antes, medido: los 284 iconos con la fuente entera y con el recorte, en cinco combinaciones de ejes (FILL 0 y
+1, wght 300 a 700, GRAD 0 y 200, opsz 20 a 48), 0 píxeles distintos de 2,4 millones; siete pantallas del Supervisor
+(Agentes, ficha de grupo, AED, Conversaciones, Dashboard, Repositorios, editor de horario) a densidad 2, 0 píxeles
+distintos, y en todas el navegador pide solo la recortada. Las dos comparaciones enrojecen con un recorte sin `more_vert`
+ni `headphones`.
+
+**Descartadas** · **Recorte sin las versiones rellenas** (193 KB): con FILL a 1 la fuente no interpola, cambia el glifo
+(`FeatureVariations` del GSUB); sin ellas, los iconos rellenos salían huecos (5.019 píxeles distintos en la comparación).
+**Fijar GRAD a 0** (otros 75 KB menos): la app no usa el eje, pero el componente lo ofrece (`grade`); recortar ejes es
+otra decisión. **Recortar en el paquete de iconos para todas las apps**: cada app nombra iconos distintos y sc-docs
+enseña el catálogo entero; queda propuesto, app por app, con esta misma comprobación. **Una familia propia del
+Supervisor** en vez de repetir la del DS: obliga a copiar las reglas `.sc-icon` de `material-symbols.css` y a que
+diverjan. **Recortar en el build con una dependencia de Node** (harfbuzz en wasm): una dependencia nueva para algo que
+cambia cuando cambia la lista de iconos; el recorte se commitea, como el «+» de DD-240. **Recortar también el catálogo de
+clases** (`material-symbols-icons.generated.css`, 33 KB comprimido): el comentario de `main.scss` cuenta por qué entró
+entero (doce botones vacíos el 2026-09-05); con este gate se podría, pero es otro cambio.
+
+**Consecuencias** · Un icono nuevo en el Supervisor o en el DS pone `verify` en rojo hasta correr `npm run icons:subset`
+y commitear los dos ficheros. La fuente entera sigue copiándose al build del Supervisor (la referencia el CSS del paquete
+de iconos), pero ningún navegador la pide. Quien llame a `document.fonts.load` o `check` con la familia de iconos debe
+saber que cuenta las dos caras: `load` descarga también la entera.
+
+---
+
+## DD-262 · 2026-11-29 — Los robots de capturas relanzan el CI de la rama tras subir su commit
+
+**Contexto** · `visual-baselines` y `docs-capturas` commitean sus capturas encima de la rama de un PR (o de su rama
+`-sync`) con el token del workflow. GitHub no arranca workflows por un push hecho con ese token: en `ci` aparece una
+pasada en rojo sin un solo job, y el PR se queda sin checks. Del 2026-10-01 al 2026-11-26 pasó con 27 commits de los
+robots: 8 se relanzaron a mano, y los demás esperaron al siguiente push de alguien. `ci:verdict` ya lo nombraba («la
+ejecución no arrancó ningún job»), pero no lo evitaba.
+
+**Decisión** ·
+1. `ci.yml` acepta `workflow_dispatch`.
+2. Los dos robots piden `actions: write` y, tras cada `git push`, lanzan `gh workflow run ci.yml --ref <rama>`: la
+   excepción que GitHub deja al token del workflow. Si falla (una rama anterior a esta decisión, cuyo `ci.yml` no acepta
+   el relanzado), avisa y el job sigue verde: las capturas ya están subidas.
+3. `ci:verdict`: si la última pasada del commit es la vacía del push y hay otra sobre el mismo commit, cuenta la otra.
+   Llegan en cualquier orden: la vacía tarda unos 7 s tras el push (run 45870887870), más que el relanzado.
+
+Lo vigilan `scripts/__tests__/workflow-robot-relanza.test.mjs` y un caso nuevo de `ci-verdict.test.mjs`.
+
+**Razón** ·
+- Sin bucle posible: los dos robots solo arrancan a mano (`workflow_dispatch`) o por calendario (`schedule`), y `ci` no
+  lanza ningún workflow. El test exige las dos cosas.
+- Los checks que pide la protección de `main` se casan por nombre sobre el commit de la cabeza, venga de un
+  `pull_request` o de un `workflow_dispatch`.
+
+**Descartadas** ·
+- Empujar con un token personal o de una GitHub App, que sí arranca workflows: pide un secreto nuevo y una credencial
+  con permiso de escritura que gestionar, para lo mismo que ya da `workflow_dispatch`.
+- Relanzar la pasada vacía (`gh run rerun`) desde el robot: que GitHub la arranque con el token del workflow no está
+  documentado, y la vacía tarda en aparecer, así que habría que esperarla.
+
+**Consecuencias** · La pasada relanzada corre las tres suites (`ci-cambios --todo`): sin un PR no hay base contra la
+que comparar. La vacía sigue apareciendo en la lista de ejecuciones; la que cuenta es la relanzada.
+
+---
+
+## DD-261 · 2026-11-29 — Un push nuevo a un PR cancela la pasada del CI que aún corría sobre su commit anterior
+
+**Contexto** · En las 325 pasadas de `ci` sobre PR del 2026-10-20 al 2026-11-26, 38 seguían corriendo cuando ya había
+otra sobre un commit más nuevo del mismo PR. Siguieron, en mediana, 8 minutos más (hasta 122), con hasta 14 jobs cada
+una, y 25 acabaron en rojo sobre un commit que ya nadie miraba: un aviso de fallo que no era de nadie. Mientras tanto
+ocupaban runners que la pasada buena esperaba.
+
+**Decisión** · `ci.yml` declara
+`concurrency: { group: ci-${{ github.event.pull_request.number || github.sha }}, cancel-in-progress: ${{ github.event_name == 'pull_request' }} }`.
+En un PR, el grupo es su número y la pasada nueva cancela la vieja. En `main`, el grupo es el commit: cada push tiene
+el suyo, nada se cancela y nada espera. El agregador `e2e-supervisor` pasa de `always()` a `!cancelled()`, como los
+demás jobs: con `always()` corría también en la pasada cancelada y dejaba su rojo en el commit viejo. Lo vigila
+`scripts/__tests__/workflow-ci-concurrencia.test.mjs`.
+
+**Razón** ·
+- Solo en PR, nunca en `main` ni en los despliegues: la pasada de cada commit de `main` es
+  su veredicto, y los despliegues no son de este workflow (`deploy-record` tiene su propia cola).
+- Ninguna pasada cancelada era información: su commit ya no era la cabeza del PR, y GitHub solo enseña en el PR los
+  checks de la cabeza.
+
+**Descartadas** ·
+- `cancel-in-progress: true` a secas: cancelaría la pasada de un push a `main` al llegar el siguiente, y ese commit
+  se quedaría sin veredicto.
+- Grupo por rama (`github.ref`) también en `main`, sin cancelar: GitHub deja como mucho una pasada EN ESPERA por
+  grupo, así que con tres pushes seguidos descarta la del medio. Con el commit como grupo no pasa.
+
+**Consecuencias** · `audit-automerge` no cambia: escucha `ci` con `success`, y una pasada cancelada no lo dispara (la
+nueva, sí). `ci:verdict` lee la última pasada de la rama, que es la nueva.
+
+---
+
+## DD-260 · 2026-11-29 — El andamiaje de los editores del Supervisor, en una pieza
+
+> **La miga de Usuarios «pendiente de producto», resuelta por DD-269** (2026-11-29): acaba en el nombre guardado.
+>
+> **El atajo «pendiente de producto», resuelto por DD-268** (2026-11-29): `⌘S` / `Ctrl+S` guarda también en Triggers,
+> Cuentas de email y Equipos.
+
+**Contexto** · Los doce editores del Supervisor (las fichas de usuario, agente y grupo; Horarios, Tipificaciones,
+Agendas, Festivos, Plantillas, los triggers y las cuentas de Email y Equipos; y Contact Center) llevaban copiadas tres
+cosas: preguntar al cerrar o recargar la pestaña con cambios sin guardar (`@HostListener('window:beforeunload')`), guardar
+con `⌘S` / `Ctrl+S` (`@HostListener('document:keydown')`) y, en diez, poner en la miga el nombre guardado (un `effect`
+con `BreadcrumbService.nombrar` y su `onDestroy`, SISMAC-4058 y DD-238). Copiadas, se separaron: el atajo está en nueve
+y falta en Triggers, Cuentas de email y Equipos, sin una decisión que lo diga.
+
+**Decisión** ·
+1. **`useAndamiajeDeEditor({ sucio, guardando?, guardar?, nombreEnMiga? })`** (`shared/utils/andamiaje-editor.ts`), que
+   se llama desde el `constructor` junto a `useTopbarActions`. Registra lo que se le pide y lo retira solo al salir.
+2. **Cada editor le pide lo que ya hacía**: no cambia nada de lo que se ve ni de lo que se hace. Lo que un editor no
+   hace se lee en su llamada (le falta `guardar`), no en la ausencia de doce líneas.
+3. **Se comporta como los `@HostListener` que sustituye**: escucha con `Renderer2`, y cada evento marca la vista del
+   editor para repintar antes de correr, dentro de la zona de Angular.
+
+**Razón** · Tres comportamientos que deben ser iguales en doce sitios se escriben una vez. La copia ya había divergido
+(el atajo) y la siguiente ficha habría elegido de cuál copiar. La pieza sigue el patrón que el Supervisor ya usa para lo
+mismo con la barra de arriba (`useTopbarActions`): una función con contexto de inyección, sin herencia.
+
+**Descartadas** ·
+- *Una clase base de editor*: herencia para tres comportamientos, y ningún editor hereda hoy de nada; el Supervisor
+  compone (`useTopbarActions`, `injectBorradoSimple`).
+- *Una directiva en la plantilla*: `beforeunload` y el atajo son de la ventana, no de un elemento, y la miga necesita la
+  ruta del editor; acababa siendo la misma función con un elemento de más.
+- *Igualar de paso el atajo y la miga*: cambia lo que la persona hace y ve, y es de producto (abajo).
+
+**Consecuencias** · `e2e/supervisor/andamiaje-editores.spec.ts` fija, editor por editor, lo que hacía antes: con
+cambios, cerrar la pestaña pregunta (el cierre de verdad, `page.close({ runBeforeUnload: true })`) y, recién guardado, no;
+`⌘S` guarda en nueve y en tres sigue siendo del navegador; al editar, la miga dice el nombre guardado, no cambia al
+teclear y sí al guardar (Usuarios dice «Editar usuario»; Contact Center, su sección). Pasa igual contra el código de
+antes y el de ahora. **Pendiente de producto**: el atajo en Triggers, Cuentas de email y Equipos (una línea en cada uno,
+`guardar`), y la miga de Usuarios con el nombre guardado, que DD-238 ya dejó pendiente.
+
+---
+
+## DD-259 · 2026-11-29 — El Supervisor arranca con el almacenamiento del navegador bloqueado, por una única puerta
+
+**Contexto** · El Supervisor guarda en `localStorage` y `sessionStorage` sus datos de muestra, el tema, el idioma y las
+columnas de cada lista, y promete degradar si no puede: 22 `catch` lo dicen («la sesión vive solo en memoria», «el cambio
+vale mientras dure la página»). Medido el 2026-11-29 en Chromium con «Bloquear todas las cookies»
+(`profile.default_content_setting_values.cookies = 2`): el navegador no devuelve un almacén vacío, LEER
+`window.localStorage` lanza `SecurityError`, y también `typeof localStorage`. Las guardas iban FUERA de su `try`
+(`if (!window.localStorage)` en `storage-migration.ts`, que corre en `main.ts` antes de arrancar Angular, y en
+`language.service.ts`; `typeof localStorage === 'undefined'` en `local-store.factory.ts`) y había accesos sin `try` en
+`app.routes.ts`, en el laboratorio del Sidebar y en Sistema. Resultado: página en blanco en todas las rutas, con el mismo
+perfil sin el ajuste arrancando bien. Lo mismo pasa en Firefox con las cookies apagadas y en un `iframe` con `sandbox` sin
+`allow-same-origin`.
+
+**Decisión** ·
+1. **Una única puerta**: `almacenLocal()` y `almacenDeSesion()` (`core/utils/almacen.ts`) devuelven el almacén o `null`
+   si el navegador lo niega. Los 12 ficheros que tocaban el almacenamiento pasan por ella.
+2. **Lo vigila ESLint**, solo en `projects/supervisor/src`: `no-restricted-globals` y `no-restricted-syntax` ponen en rojo
+   `localStorage`, `window.localStorage`, `doc.defaultView?.localStorage`, `window['localStorage']` y el `typeof`, fuera
+   de `almacen.ts`.
+3. **Sin almacenamiento, la app vive en memoria**: los almacenes salen con sus datos de fábrica, lo que se cambia vale
+   mientras dure la página, y «Restablecer datos» (Sistema) recarga, que es lo que devuelve los de fábrica.
+4. **Lo guardado que no es una lista se trata como roto**: `createVersionedStorage.read()` comprueba `Array.isArray`
+   antes de devolverlo. Un JSON válido con otra forma llegaba tal cual a los almacenes sin `normalize` (Labels) y la
+   pantalla se quedaba sin pintar al recorrerlo.
+
+**Razón** · El fallo no era la falta de un `try`, era que cada fichero decidía por su cuenta cómo preguntar si hay
+almacén, y las tres maneras que había de preguntarlo (`!window.localStorage`, `typeof localStorage` y
+`defaultView?.localStorage`) lanzan. Con una puerta, la pregunta se hace una vez y bien; con la
+regla de lint, el acceso número 13 no puede volver a hacerla mal. `getItem` y `setItem` conservan su `try` donde lo
+tenían: la cuota llena sigue lanzando y eso no es asunto de la puerta.
+
+**Descartadas** ·
+- *Meter cada guarda dentro de su `try`*: arregla los sitios de hoy y deja el siguiente a la suerte; el fallo nació
+  justo así, con los `catch` bien puestos y las guardas fuera.
+- *Una envoltura que nunca lanza (`leer(clave)`, `escribir(clave, valor)`)*: cambiaba la forma de las 33 llamadas y
+  escondía la cuota llena detrás de la misma respuesta que «no hay almacén». Más superficie para el mismo efecto.
+- *Un almacén de mentira en memoria que haga de `Storage`*: los almacenes ya viven en señales; un segundo sitio en
+  memoria duplicaba el dato y hacía creer a «Restablecer datos» que había algo que borrar.
+- *El ajuste real del perfil dentro de la batería*: exige un contexto persistente por prueba, fuera de la configuración
+  común. La prueba pone un getter que lanza el mismo `SecurityError` y su primera aserción comprueba que está puesto; el
+  ajuste real se midió a mano antes y después.
+
+**Consecuencias** · `e2e/supervisor/arranque-sin-almacenamiento.spec.ts`: con el almacenamiento bloqueado, nueve
+pantallas (una por zona) arrancan y pintan su contenido sin fallos sin capturar; una label creada sigue en la lista al
+navegar; y un dato guardado que no es una lista no tumba Labels. Las tres, rojas contra el código de antes. Pendiente,
+fuera de aquí: las réplicas y sc-docs no tienen la puerta y la regla no las cubre.
+
+---
+
+## DD-258 · 2026-11-23 — El nombre de las fichas de grupo y agente se cambia en su campo, no en el título
+
+**Contexto** · Al editar un grupo o un agente, el título de la ficha se pulsaba para escribir el nombre en su sitio
+(`sc-name-inplace`, el `p-inplace` nativo; DD-170 y DD-176), y los COA de SISMAC-4058 y SISMAC-4062 lo describían. Al
+construirlo, desarrollo preguntó si iba en más fichas y también en el alta (2026-11-20): solo estaba en esas dos, y solo al
+editar. Producto decidió quitarlo (2026-11-23).
+
+**Decisión** ·
+1. **El título de las fichas de grupo y de agente es texto en los tres modos** (alta, duplicar y editar), como el de
+   Usuarios y Tipificaciones: dice el nombre, o «Nuevo …» / «Duplicar …» mientras está vacío, y sigue lo que se escribe en
+   Nombre, en General.
+2. **Se retira `sc-name-inplace`** (`shared/components` del Supervisor), su mapeo de Code Connect y su prueba. Inplace y
+   AutoFocus pasan a «sin uso» en el catálogo de PrimeNG (`docs/AUDIT-PRIMENG-CATALOGO.md`).
+3. **La miga no cambia**: sigue diciendo el nombre guardado (SISMAC-4058).
+
+**Razón** · Era un segundo sitio para el mismo dato, que ya está a la vista: la ficha abre en General, con Nombre en su
+primera fila. Solo dos de las siete fichas lo tenían, y solo al editar; y cerrar el campo no guardaba, cosa que el título
+no decía. Una sola manera de cambiar el nombre se aprende antes y se construye una vez.
+
+**Descartadas** ·
+- *Llevarlo a todas las fichas*: multiplicaba lo que hay que construir para un gesto que ya cubre el campo de General.
+- *Dejarlo en una sola de las dos*: grupo y agente son fichas gemelas (DD-143) y se comportarían distinto.
+
+**Consecuencias** · Enmienda DD-170 y DD-176 en lo del nombre editable. El hueco de 7 entre el nombre y su línea de datos
+se queda, para que el índice no se mueva. Pruebas: se borra `name-inplace.spec.ts`; `fichas-tres-columnas.spec.ts` pierde
+las dos del campo; `fichas-alineacion.spec.ts` mide que el título no tiene campo y que su tooltip solo sale si el nombre se
+corta; `breadcrumb-current.spec.ts` y `panel-agentes-monitor.spec.ts` cambian el nombre en General. Fuera del repo: los COA
+de SISMAC-4058 y SISMAC-4062, las hojas «Cómo se comporta» de la edición y los mapas de componentes del Figma Supervisor
+(registro en `docs/guia-tokens.md`), y el mapeo ya publicado de Code Connect (`figma connect unpublish`, con token).
+
+---
+
 ## DD-257 · 2026-11-17 — El globo de columnas: candado en la fija, asa de seis puntos y «Restablecer» al pie, apagado sin cambios
 
 **Contexto** · El globo de columnas de las listas (`sc-column-toggle`, el «Column Toggle» de primeng.dev, DD-176) ponía
@@ -266,6 +749,19 @@ estrenarlo con Horarios A y B.
    bien y sin ayuda y su barra), un punto por persona que copia su enlace y se enciende al llegar su código, la caja que
    coge los códigos al pegarlos y los tres accionables más graves. Las métricas, persona a persona, cómo acompañar la
    sesión, la tarea y la regla van plegadas en «Todo el detalle». Sirve igual para cualquier prueba del plan.
+10. **Una sola versión: comprobar en vez de comparar** (enmienda, 2026-11-19). Un plan con una versión no tiene rival:
+    cada tarea lleva una sola misión, de la más sencilla a la más difícil, y **cumple** si sale bien y sin ayuda al menos
+    la `meta` del plan (el 80 % si no dice otra: con 6 personas, 5). El veredicto dice qué tareas no llegan y con qué
+    cifra; el marcador pasa a ser una tarjeta por tarea con «Cumple», y el accionable de TSR se lee contra la meta.
+    La estrena el cierre de Horarios (`horarios-cierre`: hora de cierre, viernes con otro horario y jornada partida).
+11. **El nombre, si la persona quiere** (enmienda, 2026-11-19). La puerta pide un nombre opcional; si lo escribe, la sala
+    la llama «Ana (P1)» y el CSV lo lleva en su columna. Se queda en la sesión de la pestaña de sc-docs mientras va y
+    vuelve (el Supervisor no lo ve) y viaja solo dentro de su código, hasta el navegador de quien modera. El repo sigue
+    sin nombres: la regla, las pruebas y el informe en Markdown cuentan personas, no las nombran.
+12. **Los gestos que cuenta la rama** (enmienda, 2026-11-19). `comprobar` puede devolver `usos` (`{ copiar: 2, pegar: 2 }`,
+    contados desde que empezó la misión) y la sala, el informe en Markdown y el CSV dicen cuántos intentos usaron cada
+    gesto al menos una vez. Responde si un atajo se descubre sin explicarlo; explica, no decide. El cierre de Horarios
+    cuenta elegir, copiar, pegar, cortar, borrar, pintar, arrastrar, deshacer y rehacer (`tp-usos.ts`).
 
 **Razón** · Con 5 a 10 personas lo que separa versiones es si la tarea sale o no sin ayuda; lo demás explica por qué. El
 umbral se fija para que la herramienta diga «empate» cuando los datos no alcanzan, en vez de dar ganadora con 4 a 2. Los
@@ -389,6 +885,8 @@ toca a mano.
 
 ## DD-253 · 2026-11-13 — El año sin trazos y con su cabecera fija, el editor a lo ancho, y un diálogo de fecha que no salta
 
+> **Enmendada después** · §2 por DD-254 (2026-11-13). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · Tras fundir #609, mirando la versión publicada: cada día del año llevaba un trazo (365 cajas que competían
 con lo que significa algo); a la derecha sobraban 300–500 px; y en «Nueva fecha especial» el diálogo se movía entero al
 tocar algo, y pinchar el título del mes llevaba a una rejilla de meses sin forma visible de volver. Revisión con
@@ -444,6 +942,8 @@ del botón apagado parte «El nombre es obligatorio» en dos líneas: el tope de
 175).
 
 ## DD-252 · 2026-11-12 — Horarios con las piezas de las fichas, en uso sin ids muertos, y un arnés que no deja colar piezas
+
+> **Enmendada después** · §2 por DD-253 (2026-11-13). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Sobre DD-251. La primera versión pintó tres sublistas (periodos, fechas especiales y días festivos) a
 mano, con un lápiz por fila que ninguna otra ficha usa (DD-217 §9 lo retiró). Ningún gate lo vio: tokens, espaciado e
@@ -516,6 +1016,9 @@ pieza con precedente pero mal elegida para su sitio. Pendiente: las líneas base
 el Figma de las pantallas, y el nodo de horario del diseñador VUI.
 
 ## DD-251 · 2026-11-12 — Un horario es su semana, sus periodos y sus fechas especiales; los festivos, un calendario aparte que se aplica
+
+> **Enmendada después** · §6 por DD-255 (2026-11-16) · §2 por DD-253 (2026-11-13). Lo vigente es lo que dicen esas
+> entradas.
 
 **Contexto** · Un horario era un texto libre («L-V 09:00–18:00») en una lista con panel, y su tarjeta del hub estaba en
 «Próximamente» (DD-245 §4). No sabía de festivos, de verano ni de vísperas: postventa lo lleva en una hoja de colores con cinco
@@ -731,6 +1234,9 @@ y la nota, `figma-pendiente.md` §64.
 
 ## DD-245 · 2026-10-31 — Repositorios como sus páginas de COA: Equipos, Agendas, Plantillas y el hub
 
+> **Enmendada después** · §4 por DD-255 (2026-11-16) · §4 por DD-251 (2026-11-12) · §4 por DD-249 (2026-11-06) · §4
+> por DD-246 (2026-11-03). Lo vigente es lo que dicen esas entradas.
+
 **Contexto** · El empate de los flujos del AED entre COA, prototipo y Figma (primero el prototipo; Figma, al final). Medido el
 2026-10-31 leyendo cada página de COA en vivo contra el código: SISMAC-4453 (Equipos, v6), 4440 (Agendas, v10), 4438 (Plantillas,
 v11) y 4064 (el hub de Repositorios, v2). Lo que el COA pide y el prototipo no hacía se arregla aquí; lo que el prototipo ya decidió
@@ -912,6 +1418,8 @@ en la salida segura.
 
 ## DD-241 · 2026-10-29 — `sc-custom-modal` y `sc-alert-modal`, como los de ui.smart-contact.com; se retiran `sc-dialog` y el confirm centrado
 
+> **Enmendada después** · §6 por DD-242 (2026-10-31). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · El DS de los devs (ui.smart-contact.com) tiene dos componentes propios que hicieron para los errores del Agent (sin
 micrófono, conexión caída, sesión caducada) y que ya usan en toda la plataforma: `sc-custom-modal`, una carcasa con cabecera, cuerpo
 y pie, y `sc-alert-modal`, un aviso sobre ella con variante `default`, `info`, `warning` o `error`. Nosotros confirmábamos con
@@ -1058,6 +1566,8 @@ prototipo desde DD-230; lo único que seguía diciendo lo contrario era un texto
 ---
 
 ## DD-238 · 2026-10-28 — El buscador de Tipificaciones mira también los grupos; la miga de las fichas acaba en el nombre guardado
+
+> **La miga de Usuarios, pendiente aquí, la resuelve DD-269** (2026-11-29): acaba en el nombre guardado, como las demás.
 
 **Contexto** · Al alinear COA, Figma y prototipo de Tipificaciones, diseño y producto vieron cuatro desajustes: el COA dice que el
 buscador mira «cualquier campo» y el prototipo solo miraba nombre y descripción; en la edición la miga decía «Editar tipificación»
@@ -1269,6 +1779,9 @@ cambiarlo es una decisión de producto aparte.
 
 ## DD-230 · 2026-10-26 — Agendas y Plantillas como sus COA: se asignan solo a agentes, en una tabla con sus grupos; Plantillas sin pestañas
 
+> **Enmendada después** · §1 por DD-243 (2026-10-31) · DD-236 (2026-10-27) · DD-234 (2026-10-26). Lo vigente es lo que
+> dicen esas entradas.
+
 **Contexto** · Revisión con producto del 2026-10-26 de «SOLUCIÓN SISMAC-4440 Agendas» y «SOLUCIÓN SISMAC-4438 Plantillas»
 (v0.1, 2026-10-22). Una agenda se asignaba con un árbol Grupo → Agentes con grupos enteros dinámicos (DD-211 §1) y una
 plantilla, con un multiselect de grupos que se guardaban en el grupo (`Group.templates`). Los COA piden asignar SOLO a
@@ -1348,6 +1861,9 @@ icono va con él.
 **Fuera** · Las flechas de submenú (`submenu.icon.*`) siguen en gris: son la pista de «se abre más», no el icono del ítem.
 
 ## DD-227 · 2026-10-26 — Eliminar varios, en todas las tablas: el clic derecho sobre una fila marcada ofrece «Eliminar» con su cifra
+
+> **«Su código queda aparcado» enmendado por DD-267** (2026-11-29): lo que quedaba (la edición en lote de Usuarios y el
+> `bulkEntity` sin uso de Etiquetas y Plantillas) se retiró y vive en git.
 
 **Contexto** · Grupos (DD-218) y Agentes (DD-225) borran varios con el clic derecho sobre una fila marcada. Las demás
 tablas de borrado no: unas tenían la barra de lote (Usuarios, Etiquetas, Plantillas, Repositorios, Tipificaciones) y las
@@ -1566,6 +2082,9 @@ congelada 4058 avanza con esto cuando se funda (`docs/PROTOTIPOS.md`).
 
 ## DD-222 · 2026-10-22 — El índice del alta lleva un marcador de paso en cada fila: sin ver, completa o con algo por hacer, y un número de WhatsApp obligatorio
 
+> **Enmendada después** · §4 por DD-235 (2026-10-27). Lo vigente es lo que dice esa entrada. **La deuda de §5 la
+> cierra DD-248** (2026-11-04).
+
 **Contexto** · Hasta DD-143 el índice de un alta ponía un ✓ en la sección que se dejaba completa, y nada más. Medido el
 2026-10-21 en el alta de grupo: el ✓ salía en la fila que se DEJABA, no en la que se pulsaba; Recursos y Agentes lo ganaban
 solo por pasar (no tienen nada obligatorio) y General y Distribución no; y el ✓ aparecía de un hueco vacío, así que parecía
@@ -1712,6 +2231,8 @@ los rótulos del índice en una columna de 108 con el hueco de la marca reservad
 ---
 
 ## DD-219 · 2026-10-21 — Lo que falta, como SISMAC-4058: el botón apagado, «Falta: …» en el resumen y el aviso en gris hasta dejar el campo vacío
+
+> **Enmendada después** · DD-235 (2026-10-27). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · DD-217 dejó «Crear …» siempre activo y lo que falta dicho al pulsar. La página de COA que lee desarrollo
 («SOLUCIÓN SISMAC-4058 Creación/Edición Grupos», 2026-10-19) pide lo contrario: el botón deshabilitado hasta tener lo
@@ -1871,6 +2392,9 @@ bloqueado (`agente-grupos-asignados`) y, en el DS, `defaultSortOrder` y `headerT
 >
 > **§8 enmendado por DD-218** (2026-10-20): duplicar un grupo abre «Nuevo grupo» con la copia, y el grupo existe al
 > pulsar «Crear grupo» (como SISMAC-4056); lo que se copia y lo que no, igual.
+>
+> **Enmendada después** · §13 por DD-250 (2026-11-10) · §1 por DD-237 (2026-10-27) · §1 por DD-235 (2026-10-27). Lo
+> vigente es lo que dicen esas entradas.
 
 **Contexto** · Revisión de producto del 2026-10-20 de las fichas de grupo y agente, y una prueba de uso del mismo día
 medida en sc-supervisor.pages.dev. Dos recorridos confundían el índice:
@@ -2181,6 +2705,8 @@ nativos que el DS adopta tal cual (`NATIVOS_ADOPTADOS`): su API es la de la vers
 
 > **§6 precisado por DD-217** (2026-10-20): el ✓ va en la sección que se dejó TAL COMO ESTÁ y completa; si otra le
 > cambia el contenido (los canales), se va sin ponerse en rojo.
+>
+> **Enmendada después** · §1 por DD-230 (2026-10-26). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Revisión de producto del 2026-10-16 de los flujos de grupos y agentes, sobre lo fundido el 2026-10-15
 (DD-206, DD-209 y DD-210). Una agenda se asignaba a agentes uno a uno (una tabla plana de 500) y los grupos la llevaban
@@ -2381,6 +2907,8 @@ Email; `agenda-agentes.spec.ts` espera a que la búsqueda filtre antes de leer l
 ---
 
 ## DD-209 · 2026-10-15 — Revisión de la ficha de agente: el grupo de sus salientes en un desplegable, y el resumen y la cabecera con los iconos de la lista
+
+> **Enmendada después** · §4 por DD-217 (2026-10-20). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Revisión de producto del 2026-10-15 sobre la ficha de agente. La columna Salientes de «Grupos asignados»
 ponía un radio en cada fila con teléfono: una columna entera de controles iguales para una sola elección, que se leía
@@ -2631,6 +3159,8 @@ a «Hecho» y TieredMenu a la sección 3. Las fases 2 y 3 no tienen fecha: cada 
 
 > **§6 revertido por DD-218** (2026-10-20): con «Activación por grupo», Habilitado se ve pero no se toca, y la casilla
 > de «todos» lo salta (SISMAC-4058).
+>
+> **Enmendada después** · DD-217 (2026-10-20). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Revisión de producto del 2026-10-14, a 1440 (un MacBook Air), sobre las fichas de grupo y de agente y el
 listado de agentes. Lo que se vio: «Desconectado» pesaba lo mismo que un estado atendible; la tarjeta de datos del
@@ -3025,6 +3555,8 @@ quitó.
 
 ## DD-196 · 2026-10-11 — Un cambio en lote se cuenta en su barra, con «Deshacer», y no en un toast
 
+> **Enmendada después** · DD-211 (2026-10-16). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · DD-191 dejó el aviso con «Deshacer» como toast hasta decidir su sitio. Sale en dos casos: tras aplicar
 un cambio en lote en Agentes, Grupos y Usuarios, y al quitar un monitor o un widget del inicio. Medido en Grupos a 1440:
 el toast salía abajo a la derecha, a 30 px de donde estaba el «Aplicar» de la barra de lote, pero tapaba la última
@@ -3219,6 +3751,8 @@ y su nota de decisión se quitó.
 
 ## DD-191 · 2026-10-11 — El toast, solo para lo que manda el sistema: lo que hace el usuario se cuenta junto a su contexto
 
+> **Enmendada después** · DD-211 (2026-10-16). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · DD-188 §7 decidió, siguiendo a Primer, que el toast quedara para los eventos del sistema. El Supervisor
 lanzaba 58 toasts, casi todos del resultado de una acción del usuario (51 de éxito), y el de error se cerraba solo a
 los 6 s. Primer los desaconseja: se van solos, quedan lejos de lo que los causó, tapan botones y la gente aprende a
@@ -3359,6 +3893,9 @@ y el esqueleto de página comunes con la escalera en la cabecera, y las etiqueta
 
 > **§4 enmendado por DD-218** (2026-10-20): la tabla de agentes del grupo ya no filtra por equipos ni por estado
 > (queda para otra fase).
+>
+> **Enmendada después** · §2 por DD-250 (2026-11-10) · §12 por DD-244 (2026-10-31) · DD-217 (2026-10-20) · §2 por
+> DD-204 (2026-10-14). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · El primer design review de agentes y tipificaciones (2026-10-09), el pptx de producto con lo que pide la
 ficha de agente, la propuesta dibujada de producto para la tipificación en el grupo y el chat del equipo. La ficha de
@@ -3461,6 +3998,8 @@ el filtro: con el nombre puesto siempre, al entrar desde el menú se pintaban en
 
 ## DD-186 · 2026-10-07 — La baldosa y la fila de datos del resumen pasan al DS, y la píldora a 14
 
+> **Enmendada después** · §4 por DD-187 (2026-10-09). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · DD-185 midió el widget de resumen de la ficha de grupo sobre la maqueta (baldosa de icono en relieve,
 clave y valor en una fila, píldora verde) y lo dejó en la hoja de la ficha, a la espera de ver si convencía. Convenció, y
 las fichas de agente y usuario pintaban sus datos sueltos, cada uno en su tarjeta, con otra gramática.
@@ -3494,6 +4033,8 @@ del DS. Pendiente: el nodo de los dos componentes en Figma (`figma-pendiente`).
 
 > **§7 y §8 retirados por DD-218** (2026-10-20): «Agentes asignados» va sin el punto de estado en el avatar y sin el
 > filtro de estado (queda para otra fase).
+>
+> **Enmendada después** · DD-187 (2026-10-09). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Con DD-184 fundida, el equipo corrigió lo que se había entendido al revés y pidió más: el rótulo largo de
 los tiempos era la ayuda, no el nombre; el aviso de Ring All parecía de todo el bloque; «Elegir .wav» y su texto de
@@ -3700,6 +4241,9 @@ rojo contra `main`.
 
 ## DD-179 · 2026-10-06 — Repositorios en tarjetas por grupo, con un tono por grupo y un panel con lo que hay dentro
 
+> **Enmendada después** · §4 por DD-249 (2026-11-06) · §2 por DD-246 (2026-11-03) · §4 y §6 por DD-245 (2026-10-31) ·
+> DD-243 (2026-10-31). Lo vigente es lo que dicen esas entradas.
+
 **Contexto** · El hub de Repositorios era el `Menu` del DS en línea (DD-78), con cifras y buscador (DD-165): once
 destinos en una lista larga y gris que, a 1440, dejaba media pantalla vacía. La revisión de producto del 2026-10-06
 trajo una maqueta de Figma Make («Premium Repository Hub», hecha sobre una captura de esta pantalla): tarjetas por
@@ -3829,6 +4373,9 @@ interpretación suya.
 ---
 
 ## DD-176 · 2026-10-05 — El pulido de las fichas tras DD-170: textos cortos, el nombre editable, el índice, la tabla de agentes, las columnas y la selección
+
+> **Enmendada después** · DD-258 (2026-11-23) · DD-257 (2026-11-17) · §4 por DD-243 (2026-10-31). Lo vigente es lo que
+> dicen esas entradas.
 
 **Contexto** · La revisión de DD-170 en local trajo una lista: textos de ayuda largos, a veces con una sola palabra
 en la última línea, «Tiempo de transferencia» que es el tiempo que suena en un agente, el punto del índice
@@ -3980,6 +4527,8 @@ no cambia nada.
 
 ## DD-174 · 2026-10-05 — La ficha de una tipificación, sin saltos: el índice, los niveles como columnas y cada aviso en su línea
 
+> **Enmendada después** · DD-187 (2026-10-09). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · La primera versión de la ficha (índice, un selector 1 · 2 · 3 de niveles, columnas que aparecían y
 desaparecían con él, un aviso que entraba encima del árbol y errores bajo los campos) saltaba al usarla: medido, un
 aviso de rama a medias bajaba las columnas 40 px y quitar un nivel cambiaba el ancho de las demás. La revisión del
@@ -4022,6 +4571,8 @@ el medidor, con un salto puesto a propósito, lo caza (la columna baja de 137 a 
 ---
 
 ## DD-173 · 2026-10-05 — Una tipificación es una ficha propia: su árbol de hasta tres niveles, su dirección, su comentario y sus grupos por canal
+
+> **Enmendada después** · §2 y §5 por DD-187 (2026-10-09). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · La propuesta de producto «Tipificaciones» (2026-10-05) la trata como una entidad: un listado (nombre,
 descripción, dirección, comentarios, niveles, grupos e ID, todas ordenables, con importar y exportar «como en Voice») y
@@ -4169,6 +4720,8 @@ mismo. Cierra el hueco que dejó abierto DD-168 §Consecuencias: «es una tarea 
 ---
 
 ## DD-170 · 2026-10-05 — Las fichas en tres columnas sin cabecera: el nombre encima del índice, y los canales en las columnas de los campos
+
+> **Enmendada después** · DD-258 (2026-11-23). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El marco de la ficha de grupo en Figma (fichero «Landing page», `cLO8JZfPuC3EMx6EgCjmsU`, nodo
 2467:7078) quita los contenedores que la captura traía del DOM y deja la página en una rejilla de tres columnas: a la
@@ -4430,6 +4983,8 @@ sabe qué líneas corregir antes de que entren.
 
 ## DD-165 · 2026-10-04 — Repositorios dice cuántos hay de cada uno, y tiene buscador
 
+> **Enmendada después** · §1 por DD-179 (2026-10-06). Lo vigente es lo que dice esa entrada.
+
 **Contexto.** La revisión de producto del 2026-10-04, sobre el hub de Repositorios: se queda como está (DD-77, DD-78),
 con un dato más (cuántas agendas hay, que de horarios no hay ninguno) y un buscador.
 
@@ -4458,6 +5013,9 @@ recorrerlos. Lo que oye el lector tiene que decir lo mismo que se ve.
 la esquina de su tarjeta. Lo que oye el lector, el buscador y los almacenes no cambian.
 
 ## DD-164 · 2026-10-04 — El resumen de cada recurso, con «Editar»: una fila por agenda, plantilla o tipificación
+
+> **Enmendada después** · §1 por DD-204 (2026-10-14) · §1 por DD-173 (2026-10-05). Lo vigente es lo que dicen esas
+> entradas.
 
 **Contexto.** La revisión de producto del 2026-10-04, sobre Recursos de las fichas de grupo y de agente: cada recurso
 asignado era un chip con su nombre (DD-105 §2), sin nada que dijera qué es (una agenda de 3 contactos y otra de 1.250
@@ -4697,6 +5255,8 @@ listado); dejar las dos columnas.
 
 > **La puerta del teléfono saliente, retirada por DD-217** (2026-10-20): se sale de Distribución y colas sin él, sin ✓
 > ni rojo, y se dice al pulsar «Crear grupo».
+>
+> **Enmendada después** · DD-211 (2026-10-16). Lo vigente es lo que dice esa entrada.
 
 **Contexto.** La revisión de producto del 2026-10-04, sobre las tres altas (DD-143):
 - el ✓ del índice salía en Recursos o en Agentes solo por pasar por ellas: no comprobaba nada. Medido el 2026-10-04:
@@ -4896,6 +5456,8 @@ mantener. Se retoma si la mediana pasa de 10 min; los tiempos de cada lote los s
 
 ## DD-154 · 2026-10-04 — En local, solo las pruebas del bloque; un PR por lote
 
+> **Enmendada después** · §2 por DD-270 (2026-11-30). Lo vigente es lo que dice esa entrada.
+
 **Contexto.** Los bloques E2, E3, E4 y D3 del frente de fichas (2026-10-02) fueron un PR cada uno, y cada
 ciclo tardó entre 89 y 118 minutos. Escribir el código, las pruebas y la documentación ocupó 13 minutos
 de media. El resto del ciclo, medido sobre el registro de la sesión y las CI:
@@ -5055,6 +5617,8 @@ resultados sin modificar. Retirar el último canal o inventar permisos rompería
 TreeTable ni la tabla de grupos de la ficha del agente.
 
 ## DD-150 · 2026-10-02 — Canales permitidos del agente (E3)
+
+> **Enmendada después** · DD-187 (2026-10-09). Lo vigente es lo que dice esa entrada.
 
 **Contexto.** Un enlace con un grupo no concede a la persona todos sus canales. La tabla, el panel, el listado y
 el resumen deben expresar el mismo conjunto efectivo: enlace ∩ familias del grupo ∩ permisos del agente.
@@ -5292,6 +5856,8 @@ borrar un grupo pida escribir su nombre. Medido en el código, ya lo pide: las t
 
 > **§2 y §5 enmendados por DD-170** (2026-10-05): el nombre va arriba de la columna del índice, no en la del
 > contenido, y por debajo de 1340 se queda ahí; el resumen pasa a una franja encima de la sección.
+>
+> **Enmendada después** · DD-145 (2026-10-01). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Pedido el 2026-10-01, tras la segunda revisión con el equipo: que el contenido suba arriba y el resumen
 se alinee con el índice, en una rejilla de tres columnas, sin el rótulo «Resumen». Hasta hoy la cabecera de la ficha
@@ -5531,6 +6097,9 @@ para un formulario tan largo, y una ficha que cambia de forma entre crear y edit
 ---
 
 ## DD-141 · 2026-10-01 — La ficha de grupo con las palabras de la revisión de producto: las estrategias reparten conversaciones, y sale «Desbordar sesión»
+
+> **Enmendada después** · §7 por DD-173 (2026-10-05) · §4 por DD-142 (2026-10-01). Lo vigente es lo que dicen esas
+> entradas.
 
 **Contexto** · La revisión de producto del 2026-10-01 dio el flujo de grupos por bueno para que desarrollo empiece,
 con ajustes. Estos son los de texto y de campos de la ficha de grupo, que se repiten en Contact Center › Grupos:
@@ -5903,6 +6472,8 @@ contra el código:
 >
 > **Sustituida por DD-217 §4** (2026-10-20): fuera «Falta: …» y «Listo para crear» (`sc-summary-status`); lo que falta
 > lo dicen los campos y el índice al pulsar Crear, y el resultado, el toast.
+>
+> **Enmendada después** · DD-143 (2026-10-01) · §2 por DD-142 (2026-10-01). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · Producto pidió (2026-09-29) llevar a los formularios el efecto de gradiente de meta: que nazcan con
 valores por defecto y el usuario solo cambie lo que necesite. DD-135 hizo que las altas nazcan con los de Contact
@@ -5963,6 +6534,8 @@ mide 3,96:1 en claro. Las altas de agente y usuario entran en `RUTAS` de `theme-
 ---
 
 ## DD-135 · 2026-09-29 — Contact Center fija con qué nace un grupo o un agente, con los valores del documento de producto
+
+> **Enmendada después** · §3 por DD-141 (2026-10-01). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Con qué nacía un grupo se fijaba en «Valores por defecto», un botón del listado de grupos
 (`/admin/grupos/valores-por-defecto`, decisión de producto del 2026-09-18). Contact Center › Grupos y › Agentes eran
@@ -6111,6 +6684,8 @@ editar el aviso del entorno, que se regenera en cada contenedor y no es de este 
 herramienta, que es lo que esta decisión descarta.
 
 ## DD-133 · 2026-09-28 — Las ayudas bajo los campos salen de las fuentes y se anuncian con su campo
+
+> **Enmendada después** · §1 por DD-141 (2026-10-01). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Revisión de las ayudas de las fichas de administración con dos fuentes:
 - **el manual de usuario de Voice**, que explica campo a campo el nodo AED y el agente;
@@ -6366,6 +6941,8 @@ Con cuatro canales, 636 px y todas las cabeceras en una línea, en los dos temas
 
 ## DD-130 · 2026-09-27 — El pase de diseño de las fichas: la franja, las altas, Guardar, el usuario nuevo y los saltos por canal
 
+> **Enmendada después** · §2 por DD-143 (2026-10-01). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · Con el resumen ya como widget (DD-126), se revisó el flujo rehecho de administración con las guías de
 maquetación y de pulido: listados, panel rápido, las tres fichas por sección, las altas, los valores por defecto y
 Contact Center, a 1440 y 1280 y en los dos temas. Salieron siete hallazgos, que se enseñaron con capturas y con lo
@@ -6435,6 +7012,8 @@ propuesto ensayado en la página real (inyectando el CSS, sin tocar el código).
 
 ## DD-129 · 2026-09-27 — El panel de grupos deja de inventar sus conectados: agentes reales, no una cifra por cola
 
+> **Enmendada después** · DD-139 (2026-10-01). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · DD-127 cerró la tabla y el anillo de «Monitor x», y dejó anotado sin tocar que el panel de grupos
 (`buildWidget`, case `group-panel`) seguía inventando «conectados»: `int(3,4) * n` (n = colas del panel), sin
 relación con los agentes reales de la demo. En «Colas y agentes» (4 colas) esto daba 12 o 16 conectados con solo 10
@@ -6498,6 +7077,8 @@ de la cabecera; oscuro no cambia (ya usaba `red-400`, sin fallo). `theme-contras
 
 ## DD-127 · 2026-09-27 — Los datos de demostración del Dashboard cuadran entre widgets: un solo estado por agente
 
+> **Enmendada después** · §1 por DD-139 (2026-10-01) · DD-129 (2026-09-27). Lo vigente es lo que dicen esas entradas.
+
 **Contexto** · Al medir el monitor (DD-125) quedó sin verificar que la cabecera de la tabla de agentes de «Monitor x»
 nombraba 10 agentes y la tabla enseñaba 8. Medido el 2026-09-27 en el build de producción: las filas estaban escritas a
 mano y faltaban Keanu Reeves y Viola Davis. La misma pantalla se contradecía en dos cosas más:
@@ -6540,6 +7121,8 @@ toca aquí.
 ---
 
 ## DD-126 · 2026-09-27 — El resumen de las fichas, como widget: la cifra cuenta y el anillo nativo se llena
+
+> **Enmendada después** · §5 por DD-146 (2026-10-02). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Revisión de producto: el resumen de la derecha de las fichas de grupo, agente y usuario (DD-121 §3,
 DD-122 §8) enseñaba cifras sueltas en tarjetas blancas, y se pide que se lea como un widget: la cifra grande, un anillo
@@ -6870,6 +7453,10 @@ figma-pendiente. La prueba corre en el CI con el resto de la suite del Superviso
 
 ## DD-122 · 2026-09-27 — Un solo índice, y que funcione de una sola forma: cada sección es un enlace
 
+> **Enmendada después** · §8 por DD-213 (2026-10-19) · §8 por DD-187 (2026-10-09) · §8 por DD-144 (2026-10-01) · §1 y
+> §4 por DD-143 (2026-10-01) · §8 por DD-130 (2026-09-27) · §8 por DD-126 (2026-09-27). Lo vigente es lo que dicen
+> esas entradas.
+
 **Contexto** · Respuestas de producto del 2026-09-27 a la visión de grupos: el índice debe ser uno y funcionar de
 una sola forma; las pestañas ya se habían visto y no gustaron (la maqueta de la visión partió de una captura de
 ellas); y el 90 % del trabajo, asignar agentes, lo hace el supervisor. Medido ese día, la app tenía tres formas de
@@ -6972,6 +7559,10 @@ Rojo primero: 12 de 16 casos de la unitaria del índice contra el componente ant
 
 > **Enmendada por DD-217** (2026-10-20): General deja de ser la puerta del alta, los canales del grupo son opcionales
 > (sin canales, se pertenece sin canal) y «Crear grupo» está siempre activo.
+>
+> **Enmendada después** · DD-218 (2026-10-20) · §2 por DD-144 (2026-10-01) · §11 por DD-143 (2026-10-01) · §11 por
+> DD-142 (2026-10-01) · §5 por DD-141 (2026-10-01) · §3 por DD-126 (2026-09-27) · §2 por DD-122 (2026-09-27). Lo
+> vigente es lo que dicen esas entradas.
 
 **Contexto** · Llega la visión de producto de grupos (2026-09-25): un documento que separa lo DICHO por producto de lo
 que una IA RELLENÓ en una maqueta HTML y de lo INFERIDO, más esa maqueta. Pide una interfaz mucho más sencilla; menú
@@ -7172,6 +7763,8 @@ Los hand-offs de otros frentes los limpia su propia sesión al reescribirlos. Si
 
 ## DD-119 · 2026-09-23 — Los grupos no llevan cara, y se crean con un diálogo corto
 
+> **Enmendada después** · §2 por DD-121 (2026-09-26). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · Del equipo: «las fotos en grupo no deberían existir». En WhatsApp, Telegram o Teams la foto distingue un
 grupo de una persona porque van en la misma lista; aquí están separados. Medido en local: la foto que se subía en la
 ficha no salía en ningún otro sitio (la lista y la tabla de grupos del agente pintaban un avatar sacado del nombre), y
@@ -7209,6 +7802,8 @@ porque la visión de producto de grupos pide que al crear queden definidos canal
 `newGroupDraft` ya no existe. Duplicar (§3) conserva su diálogo, que pide nombre, teléfono saliente y prioridad.
 
 ## DD-118 · 2026-09-23 — En producción, el sidebar de «abrir no cierra las demás»; «no se cierra nada» espera a primeng.dev
+
+> **Enmendada después** · §2 y §5 por DD-137 (2026-10-01). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · SISMAC-4340. El 2026-09-16 se compararon tres comportamientos en la rama `comparar/sidebar` (tipo Apollo,
 abrir no cierra las demás y no se cierra nada) y quedó como oficial «no se cierra nada», pero no llegó a `main`: producción
@@ -7384,6 +7979,9 @@ y el carrusel a 20 s, la rotación fue Monitor x → Colas y agentes → Monitor
 
 ## DD-113 · 2026-09-15 — Pestañas, botones segmentados, separadores, grupos de campo y barras: los de primeng.dev, bien puestos
 
+> **Enmendada después** · DD-140 (2026-10-01) · DD-122 (2026-09-27) · §6 por DD-114 (2026-09-15). Lo vigente es lo que
+> dicen esas entradas.
+
 **Contexto** · Rafa pidió estudiar Tabs, Toolbar, InputGroup, Divider y SelectButton de primeng.dev porque sospechaba
 que los teníamos hechos a mano o mal usados. Se leyó el código de los ejemplos de primeng.dev (GitHub,
 `apps/showcase/doc/<componente>`), la hoja de cada componente (`@primeuix/styles`) y `tools/aura-diff.mjs`, y cinco
@@ -7485,6 +8083,8 @@ no llegaba; sale, y la «o» lleva el color del separador del DS, que se lee (AA
 ---
 
 ## DD-112 · 2026-09-15 — El sidebar del Supervisor se pliega a 80px, marca un solo padre y abre y cierra sin saltos
+
+> **Enmendada después** · §3 por DD-118 (2026-09-23). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · SISMAC-4340. Rafa y Carlos acordaron volver al ancho plegado de 80px (el del Supervisor en producción,
 4,1667vw a 1920), dar icono a los items que no estaban en la v1 (Intenciones, Monitor y Agentic AI dentro de Nodo IA,
@@ -7759,6 +8359,8 @@ Figma no alcanza hoy (`ROADMAP.md`). El color del botón principal queda sin dec
 
 ## DD-105 · 2026-09-14 — Un campo que acumula es un multiselect, su casilla de «todos» también quita, y la sección del agente se llama «Recursos»
 
+> **Enmendada después** · §2 por DD-164 (2026-10-04). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · Rafa, probando la ficha de agente tras #174: buscó la sección «Repositorios» en la página del
 menú del mismo nombre; en «Plantillas de email», la casilla de «todos» marcaba pero no quitaba; y pidió que
 un campo que permite acumular chips sea un multiselect. Medido: 2 elegidas → clic → 6 → clic → 6, igual en la
@@ -7901,6 +8503,9 @@ dato más largo que los medidos (un apellido compuesto real), la celda recorta c
 ---
 
 ## DD-101 · 2026-09-14 — Los editores agente↔grupo se leen por columnas, y cada sección responde una sola pregunta
+
+> **Enmendada después** · §2 por DD-165 (2026-10-04) · §2 y §4 por DD-164 (2026-10-04). Lo vigente es lo que dicen
+> esas entradas.
 
 **Contexto** · Tras DD-100, Rafa pidió quitar el relleno de las fichas (datos redundantes como «12 asignados · 0
 sin canales») y aprovechar el espacio de cada sección; después, poder seleccionar varios agentes a la vez en
@@ -8964,6 +9569,8 @@ deshabilitado se pinta a 2,73:1 (ya pasaba con el gris de marca; es DD-40, no es
 ---
 
 ## DD-78 · 2026-09-13 — El hub de Repositorios es el `Menu` del DS, y en lo que dude el código manda Aura y Figma se alinea
+
+> **Enmendada después** · DD-179 (2026-10-06). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · DD-77 dejó el hub de Repositorios como la última pieza del inventario y la justificó mal.
 Criterio de Rafa: todo tiene que salir del DS, y el agente decide por su cuenta con tres principios

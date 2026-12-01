@@ -12,3 +12,5 @@ export interface MiembroDelContrato {
 
 /** El tag con lo requerido y los args que no sobran. Sin `contrato` (aún cargando), omite `false` y lo vacío. */
 export function serializeArgs(meta: StoryMeta, args: ScArgs, contrato?: readonly MiembroDelContrato[] | null): string;
+/** Cómo se nombra el selector en la cabecera de la ficha: `sc-button`, o `div scFactRow` si va sobre un elemento. */
+export function etiquetaDe(tag: string): string;

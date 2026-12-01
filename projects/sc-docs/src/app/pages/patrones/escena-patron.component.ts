@@ -388,7 +388,7 @@ export const PATRONES_CON_ESCENA: ReadonlySet<string> = new Set([
       margin-top: var(--sc-spacing-0-25);
     }
 
-    /* El «evita»: un tamaño que no es de ninguna de las 12 clases, y que vuelca la jerarquía. */
+    /* El «evita»: un tamaño puesto a mano, sin su clase, que deja el párrafo más grande que el título. */
     .a-mano {
       font-size: var(--sc-font-size-450);
     }

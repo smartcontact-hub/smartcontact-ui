@@ -76,14 +76,6 @@ export const PRESENCE_SORT_RANK: Readonly<Record<PresenceStatus, number>> = {
   desconectado: 6,
 };
 
-/**
- * Channel type alias kept on the Agents feature for callers that still
- * type a single channel value (icon picker, list-page chip cell). The
- * canonical type lives in `@features/admin/services/group-agent-links.types`
- * — both unions are structurally identical.
- */
-export type AgentChannel = 'phone' | 'chat' | 'whatsapp' | 'email';
-
 export type AgentType = 'normal' | 'cuscare' | 'cuscare_carrier' | 'admin_cuscare';
 export const AGENT_TYPES: readonly AgentType[] = [
   'normal',

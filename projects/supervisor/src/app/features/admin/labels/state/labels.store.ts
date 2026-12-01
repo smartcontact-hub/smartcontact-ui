@@ -29,8 +29,4 @@ export class LabelsStore {
   deleteLabels(ids: readonly number[]): void {
     this.store.deleteItems(ids);
   }
-
-  getLabel(id: number): Label | undefined {
-    return this.store.getItem(id);
-  }
 }

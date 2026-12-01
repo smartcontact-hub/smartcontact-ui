@@ -12,9 +12,9 @@ import { FormsModule } from '@angular/forms';
 import { InputTagsModule } from 'primeng/inputtags';
 import type { InputTagsAddEvent, InputTagsRemoveEvent } from 'primeng/types/inputtags';
 
-import { ScFieldLabelComponent } from '../field/sc-field-label.component';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
-import { createScFieldState, joinDescribedBy, type ScFieldSize } from '../field/sc-field';
+import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
+import { createScFieldState, joinDescribedBy, type ScFieldSize } from '@smartcontact-hub/components/field';
 
 /**
  * Un campo de varios valores cortos: se escribe uno, Enter (o la coma) lo convierte en etiqueta, y cada etiqueta se
@@ -115,8 +115,16 @@ export class ScInputTagsComponent {
     return s === 'sm' ? 'small' : s === 'lg' ? 'large' : undefined;
   });
 
-  /** Lo que el campo interno necesita y `p-inputtags` no le pasa: id, nombre y descripción, por su `pt`. */
+  /**
+   * Lo que el campo interno necesita y `p-inputtags` no le pasa: id, nombre y descripción, por su `pt`. La raíz es
+   * la lista de etiquetas (`role="listbox"`) y también se queda sin nombre: lleva el mismo que el campo (axe
+   * `aria-input-field-name`, en las cinco historias).
+   */
   protected readonly tagsPt = computed(() => ({
+    root: {
+      'aria-labelledby': this.label() ? this.labelId() : null,
+      'aria-label': this.label() ? null : (this.ariaLabel() ?? null),
+    },
     pcAutoComplete: {
       pcInputText: {
         root: {

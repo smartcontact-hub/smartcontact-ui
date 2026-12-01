@@ -66,21 +66,9 @@
       ariaLabel="Request type"
       emptyFilterMessage="No types match"
       [scrollHeight]="listHeight"
+      [disabled]="!state().origins.length"
       [ngModel]="state().types"
       (ngModelChange)="onTypes($event)"
-    >
-      <ng-template #item let-option>
-        <span class="rtf-option">
-          <span class="rtf-option__label">{{ option.label }}</span>
-          <sc-tag
-            class="rtf-option__match"
-            [class.rtf-option__match--hidden]="!both() || !state().types.includes(option.value)"
-            [attr.aria-hidden]="!both() || !state().types.includes(option.value)"
-            value="Match"
-            severity="secondary"
-          />
-        </span>
-      </ng-template>
-    </p-listbox>
+    />
   </div>
 </p-popover>

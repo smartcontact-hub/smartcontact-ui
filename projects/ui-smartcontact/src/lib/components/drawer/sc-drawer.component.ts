@@ -17,9 +17,10 @@ import {
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { DrawerModule } from 'primeng/drawer';
 
-import { ScOverlayPosition } from '../../core/types/theme-component.types';
+import { ScOverlayPosition } from '@smartcontact-hub/components/core';
 
 import { SC_DRAWER_TRANSLATIONS } from './i18n/sc-drawer.translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 @Component({
     selector: 'sc-drawer',
@@ -171,9 +172,7 @@ export class ScDrawerComponent {
     constructor() {
         // Copy fijo colocado: registra solo el diccionario del componente (el nombre de la X).
         const translate = inject(TranslateService);
-        for (const [language, dict] of Object.entries(SC_DRAWER_TRANSLATIONS)) {
-            translate.setTranslation(language, dict, true);
-        }
+        registerScTranslations(translate, SC_DRAWER_TRANSLATIONS);
         // Al abrirse, quién tenía el foco (todavía no se ha movido); al cerrarse, se le devuelve.
         effect(() => {
             const abierto = this.visible();

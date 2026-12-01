@@ -15,19 +15,19 @@ import {
 // `FormsModule` sigue haciendo falta: la plantilla usa `[ngModel]` como puente
 // INTERNO hacia `<p-select>` (no es el CVA exterior, que se retiró).
 import { FormsModule } from '@angular/forms';
-import { ScFieldLabelComponent } from '../field/sc-field-label.component';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
+import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
 import { SelectModule } from 'primeng/select';
 import type { SelectPassThrough } from 'primeng/types/select';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { SC_SELECT_TRANSLATIONS } from './i18n/sc-select.translations';
+import { registerScTranslations, SC_SELECT_TRANSLATIONS } from '@smartcontact-hub/components/internal';
 import {
   createScFieldState,
   createScOptionState,
   createScPanelSizing,
   joinDescribedBy,
   type ScFieldSize,
-} from '../field/sc-field';
+} from '@smartcontact-hub/components/field';
 
 /** @deprecated Usa `ScFieldSize`. Alias conservado por compatibilidad de imports. */
 export type ScSelectSize = ScFieldSize;
@@ -69,9 +69,7 @@ export class ScSelectComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente (los textos de lista vacía y del buscador).
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_SELECT_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_SELECT_TRANSLATIONS);
   }
 
   // ─── Chrome (mirrors sc-inputtext) ─────────────────────────────────────
@@ -167,8 +165,13 @@ export class ScSelectComponent {
    * Va aquí y no en `overlayAppendTo` de `provideSmartContactUi`: esa opción la
    * leen TODOS los flotantes de PrimeNG, diálogos incluidos, y sacar `sc-dialog` de
    * su componente dejaba sin efecto sus reglas `:host ::ng-deep` (doble marco).
+   *
+   * `null` era el valor por defecto en 1.0.0 y sigue admitido: `p-select` lo resuelve con
+   * `overlayAppendTo` de la configuración de PrimeNG, que sin fijar deja la lista dentro.
+   * Retirar un valor público es de un major (docs/migration-safety.md).
+   * @deprecated `null`: usa `'self'`. Se retira en 2.0.0.
    */
-  readonly appendTo = input<'body' | 'self'>('body');
+  readonly appendTo = input<'body' | 'self' | null>('body');
   /** Key del flag de opción deshabilitada (passthrough de p-select). */
   readonly optionDisabled = input<string>();
   /** Spinner de carga (passthrough de p-select). */

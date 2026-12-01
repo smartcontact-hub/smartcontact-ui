@@ -57,26 +57,38 @@ antes de construir encima.
 
 | Frente                                                                | Hand-off                                                         |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Agent** — réplica medida del Comunicador (SISMAC-3780)              | [`docs/handoff/agent.md`](docs/handoff/agent.md)                 |
-| **CusCare** — réplica de la herramienta de tickets                    | [`docs/handoff/cuscare.md`](docs/handoff/cuscare.md)             |
-| **CusCare con el DS** — la misma herramienta, hecha con `sc-*` (app `cuscare-ds`) | [`docs/handoff/cuscare-ds.md`](docs/handoff/cuscare-ds.md)       |
 | **Design System + herramienta** — tokens, componentes, Figma, tooling | [`docs/handoff/design-system.md`](docs/handoff/design-system.md) |
-| **Agent Mini** — dialpad standalone (réplica del mini aed)            | [`docs/handoff/agent-mini.md`](docs/handoff/agent-mini.md)       |
 | **Supervisor Dashboard** — adaptación del Monitor del Supervisor      | [`docs/handoff/supervisor-dashboard.md`](docs/handoff/supervisor-dashboard.md) |
 | **Sidebar del Supervisor** — plegado a 80px y apertura de categorías (SISMAC-4340) | [`docs/handoff/supervisor-sidebar.md`](docs/handoff/supervisor-sidebar.md) |
-| **Fichas de administración y Configuración del AED** — agente, grupo, usuario (grupo: DD-121; un solo índice y las tres fichas en un molde: DD-122; el resumen como widget: DD-126; el pase de diseño: DD-130; el panel rápido compacto: DD-131; los tipos de usuario con su plantilla: DD-132; las ayudas de las fuentes: DD-133; Contact Center fija con qué nacen grupos y agentes: DD-135; las altas dicen lo que falta: DD-136; las altas fueron en pasos, DD-138, y vuelven al índice con ✓ y «Siguiente»: DD-143; la revisión de producto del 2026-10-01, en PRs pequeños de H a F; sus palabras de la ficha: DD-141; el teléfono saliente: DD-142; la maqueta en tres columnas: DD-144; el nombre fijo al bajar: DD-145; el resumen enlazado: DD-146; los canales por familia y los niveles por canal: DD-147 y DD-148; «Habilitado» y la presencia: DD-149; los canales permitidos: DD-150; asignar desde la lista entera: DD-151; tiempos, horarios y música: DD-152; las columnas en un icono y las acciones fijas del listado: DD-153; después, en un PR, la lista virtual con «reducir movimiento» y el estado en su columna: DD-156; la revisión del 2026-10-04, en un lote: Distribución y colas con el árbol del DS (DD-157), el alta (DD-158), la cifra que lleva a su sitio (DD-159), la tabla al pie (DD-160), el resumen con color (DD-161) y las columnas en un Listbox (DD-162); Recursos, en un lote: la agenda con sus contactos y su editor (DD-163), el resumen de cada recurso con «Editar» (DD-164), Repositorios con cifras y buscador (DD-165), importar contactos (DD-166) y el «+» de crear como el botón de solo icono de primeng.dev (DD-167); sc-docs y el peso de los iconos, en un lote: el código de los ejemplos sale del contrato, «Solo icono» en Button y el icono del índice y de la subsección a su peso (DD-130 §6); la accesibilidad pendiente, en un lote: cada desplegable con nombre y su regla en `audit:screen-hygiene`, las ayudas que se anuncian con su campo (`ariaDescribedBy` en el DS), el marcador de la foto a 3:1, el enlace del resumen pulsable en 24, ordenar columnas sin arrastrar y los subtítulos sin relleno (actualizaciones de DD-133, DD-135, DD-136, DD-146 y DD-162); supervisión y limpieza, en un lote: el panel rápido de agentes también en el Monitor (DD-168), la columna de 240 de agente y usuario medida y con su guarda (actualización de DD-144) y fuera `/lab/admin`, archivado en el Lab de sc-docs (actualización de DD-132); las fichas en tres columnas sin cabecera, con el nombre encima del índice y los canales en las columnas de los campos (DD-170, que retira el nombre fijo de DD-145); el pulido tras su revisión, en un lote: ayudas cortas y «Tiempo de ringing», el nombre editable al salir, las marcas del índice, la tabla de agentes compacta y sin páginas, «2/14 seleccionados», el «Column Toggle» de primeng.dev y «Administrativo» en marrón (DD-176); las tipificaciones, en un lote: ficha propia con su árbol y sus grupos por canal (DD-173), sin saltos (DD-174) y lo que verá el agente, su teléfono (DD-177); Repositorios en tarjetas por grupo, con un tono por grupo y su panel (DD-179); los listados, por cualquier columna salvo Estado, y «Columnas» a la altura del buscador (DD-180); cada columna de la tabla de agentes del grupo, con su casilla de «todos» (DD-181); la revisión a 1440: secciones con nombre, Recursos con lápiz en la opción, tarjetas de cola y tablas que miden sus filas (DD-204); la del 2026-10-15 en la ficha de grupo: resumen sin selector, Ring All a dos, tipificación con su descripción, audios en el uploader de primeng.dev, Email y la rejilla de dos columnas (DD-206), la de la ficha de agente (DD-209) y la de las tablas y Repositorios (DD-210); la del 2026-10-16: agendas en árbol por persona, PIN del sistema, el resultado en un toast y Contact Center con un solo Guardar (DD-211); su pase a Figma para desarrollo: listado de grupos, altas y ediciones de grupo y agente, con su hand-off (2026-10-18); y la del 2026-10-20: lo que falta se dice al pulsar Crear, con su texto en el índice, grupos sin canales, duplicar sin diálogo y Recursos en chips (DD-217)) | [`docs/handoff/supervisor-fichas.md`](docs/handoff/supervisor-fichas.md) |
+| **Fichas de administración y Configuración del AED** — las fichas de agente, grupo y usuario, sus listados y asignaciones, Contact Center, Tipificaciones, Recursos, y Repositorios con sus horarios (las decisiones de cada tramo, en su hand-off y en el índice temático de `docs/DECISIONS.md`) | [`docs/handoff/supervisor-fichas.md`](docs/handoff/supervisor-fichas.md) |
 | **Pruebas con personas** — el modo prueba común para desempatar versiones, la sala de control del Lab y la skill `probar-prototipos` (DD-256) | [`docs/handoff/pruebas-usuarios.md`](docs/handoff/pruebas-usuarios.md) |
 | **Calidad visual** — agrupación medida, revisión previa a enseñar, datos de tortura y editorial, caja de sección compacta, monitor coherente, `figma-pendiente` con el plan de la sesión en Figma, referencias (DD-123 a DD-125, DD-127) | [`docs/handoff/calidad-visual.md`](docs/handoff/calidad-visual.md) |
 
 **Al cerrar, reescribe SOLO el fichero de tu frente.** Si abres una línea de trabajo nueva, crea
 su fichero, añade su fila aquí y nómbralo en la fila de `DOCS-INDEX`.
 
-La tabla de «trabajo terminado que no aterriza» se fue el 2026-09-05, que era lo que ella misma
-pedía al quedarse vacía: el PR #36 lleva mergeado desde el 2026-09-04 y `gh pr list --state open`
-sale sin nada. La regla que la justificaba **no** se va con ella, así que queda dicha aquí: un PR
-verde sin mergear no es trabajo entregado — los seis sitios sirven `main`, así que hasta que entre
-no existe para nadie. Si te encuentras uno abierto, mergéalo y lee `npm run ci:verdict` después,
-que mergear cuenta como pushear.
+**Un PR verde sin fundir no es trabajo entregado**: los seis sitios sirven `main`, así que hasta que entre
+no existe para nadie. Todo PR a `main` con el CI en verde se funde sin preguntar, también si cambia tokens o
+componentes del DS: de uno en uno, en orden y trayendo `main` si choca, como dice
+[`docs/coordinacion.md`](docs/coordinacion.md) (paso 5). En un Project lo funde el coordinador o su hilo de
+fundir, no cada hilo. Después se lee `npm run ci:verdict`, que fundir cuenta como
+pushear. **Un borrador de una rama experimental no entra en esa regla**: es una versión para comparar, no
+trabajo a medio entregar, y no se funde sin un sí para esa rama. Los que hay abiertos y qué hacer con cada
+uno lo dice la última pasada de [`docs/AUDIT-SEMANAL.md`](docs/AUDIT-SEMANAL.md) («Trabajo sin mergear»).
+
+## 💤 Frentes en reposo
+
+Las tres réplicas (Agent, Agent Mini y CusCare) y CusCare con el DS. Están publicadas y se reconstruyen con cada
+fusión, pero nadie trabaja en ellas. **De aquí no se coge nada sin que se pida**, aunque su hand-off conserve una
+sección «SIGUIENTE» o «Pendiente»: en una réplica, lo que quede lo pide alguien señalándolo en el original, no una
+lista. Para retomar uno, mueve su fila a la tabla de arriba en el mismo PR que lo toque.
+
+| Frente | Hand-off |
+| --- | --- |
+| **Agent** — réplica medida del Comunicador (SISMAC-3780) | [`docs/handoff/agent.md`](docs/handoff/agent.md) |
+| **Agent Mini** — dialpad standalone (réplica del mini aed) | [`docs/handoff/agent-mini.md`](docs/handoff/agent-mini.md) |
+| **CusCare** — réplica de la herramienta de tickets | [`docs/handoff/cuscare.md`](docs/handoff/cuscare.md) |
+| **CusCare con el DS** — la misma herramienta, hecha con `sc-*` (app `cuscare-ds`) | [`docs/handoff/cuscare-ds.md`](docs/handoff/cuscare-ds.md) |
 
 ---
 
@@ -112,9 +124,9 @@ Trampas de trabajo: [`AGENTS.md`](AGENTS.md) → _Known Traps_.
 
 | Item                                            | Por qué                                            |
 | ----------------------------------------------- | -------------------------------------------------- |
-| Soltar `primeicons`                             | PrimeNG 21 usa `pi pi-*` 631 veces por dentro      |
+| Soltar `primeicons`                             | PrimeNG lo sigue usando por dentro: 316 `pi pi-*` en sus `.mjs` (22.1.5, medido el 2026-11-29) |
 | `line-height` sin unidad                        | Sin token destino en el Kit                        |
 | Storybook fases 2/3 (DD-29)                     | Proyecto propio, no deuda                          |
 | `group-assignment-table`, `agent-channel-table` | Formularios disfrazados de tabla, NO migran        |
-| Paginación de tablas                            | Valor ≈ 0 hoy (6-84 filas)                         |
-| Los paquetes `@smartcontact-hub/*`              | APARCADOS (DD-17): las apps consumen el DS in-repo |
+| Paginación de tablas                            | Valor ≈ 0 hoy (6-84 filas); la tabla de agentes del grupo la quitó a propósito (DD-176 §5) |
+| El ciclo diario de publicar e instalar los paquetes `@smartcontact-hub/*` | Aparcado (DD-17): las apps consumen el DS in-repo. Los paquetes sí se publican, con cada release, y su contrato es estable desde 1.0.0 (DD-58) |

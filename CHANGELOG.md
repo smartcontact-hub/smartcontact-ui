@@ -18,13 +18,49 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ## [Unreleased]
 
-- **`@smartcontact-hub/components` · preparada 1.1.0, sin publicar** — `sc-multiselect` gana
-  `iconOnly` e `icon` para elegir columnas con nombre accesible. `ScColumnDef` publica `frozen`
-  y `alignFrozen`: posiciones nativas y sombra solo cuando hay contenido oculto. Las tablas con
-  scroll encogen dentro de flex, con fondos opacos en los estados de fila. ([DD-153](docs/DECISIONS.md))
+### Changed
 
+- **`@smartcontact-hub/components`** — El paquete se publica en un trozo por componente (más `core`, `config`, `theme`
+  e `internal`) y la raíz solo los reúne. Se sigue importando de `@smartcontact-hub/components` y la API es la misma;
+  lo que cambia es que el bundler de la app deja cada componente con la pantalla que lo usa. JS inicial medido en las
+  apps de este repo: Supervisor 2,83 → 1,60 MB, sc-docs 2,89 → 1,29 MB, cuscare 1,57 MB → 766 kB, cuscare-ds
+  2,17 → 1,19 MB. ([DD-266](docs/DECISIONS.md))
+- **`@smartcontact-hub/design-tokens`** — dos textos llegan a AA subiendo un escalón ([DD-265](docs/DECISIONS.md)): la
+  etiqueta de `sc-button` `secondary` sólido (`--sc-cmp-button-secondary-color`, slate-600 → slate-700, 3,92 → 6,40:1
+  sobre su fondo), que es el «Cancelar» de avisos y diálogos, y el texto de `sc-message` `success`
+  (`--sc-cmp-message-success-color`, `-simple-color` y `-outlined-color`, green-600 → green-700, 3,30 → 5,02:1 sobre
+  blanco). Solo en claro; el oscuro ya cumplía.
+- **`@smartcontact-hub/components`** — el título de `sc-alert-modal` va en el color del modal también en la superficie
+  teñida (`info`, `warning`, `error`), como en la blanca: el tono queda en el icono, el fondo, el borde y el botón
+  ([DD-265](docs/DECISIONS.md)). El título rojo del `error` medía 4,45:1.
+
+### Fixed
+
+- **`@smartcontact-hub/components`** — Accesibilidad sin cambio visual ni de API. `sc-chip`: el ✕ de la variante por
+  defecto ya no queda oculto al lector de pantalla y lleva el nombre de `removeAriaLabel`, que antes solo llegaba a la
+  variante `label`. `sc-gauge` sin `ariaLabel` queda oculto al lector, como decía su documentación. `sc-tabs` deja de
+  apuntar a paneles que no existen (`aria-controls`). La lista de etiquetas de `sc-inputtags` toma el nombre del campo.
+- **`@smartcontact-hub/components`** — `sc-photo-upload`: el texto de ayuda («JPG, PNG o GIF, máx 800 KB») va en el gris
+  de las ayudas de los demás campos y no en el de apagado. En claro pasa de 2,95:1 a 7,38:1; el oscuro no cambia.
+- **`@smartcontact-hub/components`** — los 22 componentes que traen sus textos (`sc-search`, `sc-select`, `sc-dialog`,
+  `sc-group-popover`…) los registran una vez por `TranslateService`, no una vez por instancia. Cada registro fusionaba el
+  diccionario entero del idioma y marcaba para revisar todos los `translate` de la app; en una lista con una cifra de
+  grupos por fila, el scroll pagaba tres registros por fila nueva. Requiere lo que ya piden las apps del repo:
+  `extend: true` si hay loader.
+
+## [1.1.0] — 2026-11-26
+
+Versión menor: lo nuevo se suma sin romper nada de 1.0.0. Lo que se quitó por el camino (31 tokens, la familia
+`azure` y el `null` de `appendTo` en `sc-select`) vuelve a funcionar igual que en 1.0.0 y queda en desuso hasta
+2.0.0. El único cambio de comportamiento que conviene mirar al actualizar es dónde se pinta la lista de `sc-select`
+(*Changed*, abajo).
 
 ### Added
+
+- **`@smartcontact-hub/components`** — `sc-multiselect` gana `iconOnly` e `icon` para elegir columnas con nombre
+  accesible. `ScColumnDef` publica `frozen` y `alignFrozen`: posiciones nativas y sombra solo cuando hay contenido
+  oculto. Las tablas con scroll encogen dentro de flex, con fondos opacos en los estados de fila.
+  ([DD-153](docs/DECISIONS.md))
 
 - **`@smartcontact-hub/components`** — `sc-datepicker` gana `defaultDate`: el mes que enseña al abrir mientras no hay
   nada elegido, sin marcar ningún día. ([DD-254](docs/DECISIONS.md))
@@ -102,10 +138,11 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 - **`@smartcontact-hub/components`** — `sc-alert-modal` con `variant="warning"` y `surface="plain"` lleva los botones de
   `error`: la salida segura gris a la izquierda y la acción roja rellena a la derecha. Antes la salida segura iba rellena
   en el primario y la acción con borde rojo, y el relleno cambiaba de lado entre un aviso y otro (enmienda de DD-242).
-- **`@smartcontact-hub/components`** — `appendTo` de `sc-select` y `sc-multiselect` pasa de `'body' | null` (por defecto
-  `null`, el panel dentro del componente) a `'body' | 'self'` (por defecto `'body'`, el panel en el `<body>`, donde no
-  lo recorta una tarjeta o un diálogo con `overflow: hidden`). Quien dependía de que el panel se quedara dentro, que
-  pase `appendTo="self"`; `null` ya no es un valor admitido. Cambió después de 1.0.0 (`d2459189`) sin esta nota.
+- **`@smartcontact-hub/components`** — `appendTo` de `sc-select` pasa de `'body' | null` (por defecto `null`, el panel
+  dentro del componente) a `'body' | 'self' | null` (por defecto `'body'`, el panel en el `<body>`, donde no lo recorta
+  una tarjeta o un diálogo con `overflow: hidden`). `sc-multiselect` estrena `appendTo` con el mismo valor por defecto.
+  Quien dependía de que el panel se quedara dentro, que pase `appendTo="self"`. `null` sigue admitido (*Deprecated*).
+  Cambió después de 1.0.0 (`d2459189`) sin esta nota.
 
 - **`@smartcontact-hub/components`** — `sc-drawer` modal es un diálogo (WCAG 2.4.3 y 4.1.2): se anuncia con
   `role="dialog"`, `aria-modal` y su título por nombre; al abrirse lleva el foco al primer control de su contenido, y
@@ -151,6 +188,10 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Fixed
 
+- **`@smartcontact-hub/components`** — `sc-inline-rename-cell` llega con el nombre entero seleccionado, como promete:
+  lo que se teclea lo sustituye. Seleccionaba antes de que el campo tuviera el nombre, que entraba después con el
+  cursor al final, y en una lista tras duplicar lo tecleado se pegaba detrás de la copia («Horario (copia)Mañanas»).
+  Ahora el campo nace con el nombre y la selección se hace después de pintarlo. Afecta a toda celda de renombrar.
 - **`@smartcontact-hub/components`** — `sc-datatable` pinta todas las filas seleccionadas, también las que añade un
   tramo con Mayúsculas: cada una lleva `sc-row--selected`, que sale de la selección. p-table solo resaltaba las que
   marcaba él, y en las listas un tramo de cuatro pintaba dos (la barra decía cuatro). Antes lo tenía que pintar cada
@@ -203,6 +244,13 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
   `--sc-font-size-caption-bold`), lo que rompía la promesa de esta cabecera (`--sc-*` solo rompe en un major). Siguen
   definidos con el valor de antes, en un bloque propio fuera de las zonas generadas. Quien los use, que los cambie
   por el token de su rol (la guía del tema los nombra).
+- **`@smartcontact-hub/styles`** — la familia `azure` (`--sc-color-azure-50` a `--sc-color-azure-950`, 11 tokens) queda
+  **en desuso y se retira en 2.0.0**. Salió de la paleta con DD-247 (la etiqueta azul y los avisos de información
+  toman `sky`) sin pasar por aquí; sigue definida con los mismos valores que en 1.0.0, en el bloque en desuso. Quien la
+  use, que pase a `sky`. ([DD-247](docs/DECISIONS.md))
+- **`@smartcontact-hub/components`** — `[appendTo]="null"` en `sc-select`: compila y se comporta como en 1.0.0 (la
+  lista la coloca el `overlayAppendTo` de PrimeNG, que sin fijar la deja dentro). Usa `appendTo="self"`; se retira en
+  2.0.0.
 
 ## [1.0.0] — 2026-09-09
 

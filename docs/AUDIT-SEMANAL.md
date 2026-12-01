@@ -13,6 +13,150 @@
 
 ---
 
+## 2026-11-30
+
+> Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
+> los cuatro idiomas) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel
+> de Cloudflare). Contra AGENTS.md/.impeccable.md/customs-catalog.md/DOCS-INDEX.md.
+> Fuentes comparadas: `git log` desde la pasada del 2026-11-23 (#640 a #667 en `main`, 23 commits:
+> DD-258, el toast al Kit, la release 1.1.0, DD-259, el CI); claves i18n: una nueva
+> (`sidebar.ley_sac`, «Ley SAC» en los cuatro idiomas: nombre propio de la ley, se queda); los
+> accesos a `localStorage`/`sessionStorage` de la librería y de sc-docs contra la puerta de DD-259;
+> `.sc-toast__icon` del Supervisor contra `customs-catalog.md` §1.2 y §2.2 y los tokens
+> `--sc-toast-*-icon-bg` buscados en todo `projects/`, `e2e/` y `scripts/`; el script `verify` de
+> `package.json` partido por `&&` (52, como dicen los docs); la release `v1.1.0` publicada contra el
+> comando de instalación del README; Angular 22.3.0 y PrimeNG 22.1.5 instalados contra lo que citan
+> los docs; los hand-offs de `docs/handoff/` contra `NEXT-SESSION.md` (10 y 10); PRs abiertos por la
+> API de GitHub; `npm run audit:cf-config` con token. Las casillas abiertas del 2026-11-23 y del
+> 2026-11-16 siguen abiertas (medido hoy: `es.json:2192`, `:2193`, `:2668` y
+> `agents-list-page.component.ts:184` sin cambios).
+
+### Deuda de código
+
+- [ ] **P1** La librería publicada tiene el mismo fallo que DD-259 arregló en el Supervisor, y la
+      regla de lint de DD-259 no la cubre (`eslint.config.js:67`, solo `projects/supervisor/src`).
+      `sc-column-selector` pregunta `typeof localStorage` FUERA de su `try`
+      (`projects/ui-smartcontact/src/lib/components/column-selector/sc-column-selector.component.ts:239`
+      y `:252`), que es justo la guarda que DD-259 midió lanzando `SecurityError` con las cookies
+      bloqueadas; y `sc-datatable` escribe en el almacén sin `try` ninguno
+      (`projects/ui-smartcontact/src/lib/components/datatable/sc-datatable.component.ts:1093-1094`,
+      con `stateKey` y un filtro de fila apartado). DD-259 deja fuera las réplicas y sc-docs, pero no
+      nombra la librería, que va en la release a equipos de fuera. Según DD-259, sin medir en estos
+      dos componentes. → meter las dos guardas dentro de su `try` (o una puerta como la del
+      Supervisor dentro de la librería). [gate-able: la misma regla de lint de DD-259, extendida a
+      `projects/ui-smartcontact/src`]
+
+### Deriva de docs
+
+- [ ] `customs-catalog.md:495-500` (§2.2) declara como divergencia vigente el icono del toast dentro
+      de un cuadrado de color con glifo blanco, y `:73` y `:106-108` se apoyan en él. Desde el
+      2026-11-25 (`36ea50d7`) el icono es solo el glifo con el color de su severidad, como el Kit
+      (`projects/supervisor/src/styles/_sc-toast.scss:64`). Los seis `--sc-toast-*-icon-bg`
+      (`projects/design-tokens/src/lib/styles/tokens/layers/04-component.css:190-218`, fuera de la zona
+      `@sc-gen`) se quedaron sin consumidor: no los usa nada en `projects/`, `e2e/` ni `scripts/`.
+      → marcar §2.2 como RETIRADA (como §1.3), ajustar la fila de `:73` y el párrafo de `:106`, y
+      retirar los seis tokens o decir para qué se quedan. [arréglalo; gate-able en parte: un guard
+      que liste los `--sc-*` de la capa de componente escritos a mano sin ningún consumidor]
+
+### Trabajo sin mergear
+
+Todos son borradores de ramas experimentales de Horarios, con el CI verde. No se funden sin un sí
+para esa rama (`docs/coordinacion.md`, paso 5). Los cinco primeros siguen de la pasada anterior.
+
+- [ ] PR #614 «Lab de Horarios: estado en una columna, semana por tramos, calendario fijo y festivos
+      precargados» — abierto hace 17 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+- [ ] PR #616 «Horarios, la presentación: la propuesta de referencia y el rediseño lado a lado» —
+      abierto hace 17 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+- [ ] PR #617 «feat(lab): Calendarios, la propuesta de referencia acoplada al DS» — abierto hace 17 d,
+      con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+- [ ] PR #618 «Lab Tiempo premium: horarios y festivos con aspecto propio, en una pantalla» —
+      abierto hace 17 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+- [ ] PR #619 «Lab de Horarios: la tabla de la versión premium, hecha con sc-datatable y el DS» —
+      abierto hace 16 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+- [ ] PR #626 «Discovery de Horarios: prototipos A y B con modo prueba (experimental)» — abierto
+      hace 14 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+- [ ] PR #635 «Horarios, para cerrar: solo la semana, dónde se aplica y aviso al guardar» — abierto
+      hace 11 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+
+### Panel de Cloudflare
+
+sin hallazgos: `npm run audit:cf-config`, con token, da ✓ en los seis proyectos (medido hoy).
+
+---
+
+## 2026-11-23
+
+> Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
+> los cuatro idiomas) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel
+> de Cloudflare). Contra AGENTS.md/.impeccable.md/customs-catalog.md/DOCS-INDEX.md.
+> Fuentes comparadas: `git log` desde la pasada del 2026-11-16 (#620 a #637, 15 commits: el modo
+> prueba común, el globo de columnas, el Lab de Horarios, la página de Conexión, la mascota);
+> claves i18n: ninguna nueva en la semana; las claves del `es.json` del Supervisor buscadas en
+> sus plantillas y su código; `sc-column-toggle` del Supervisor contra `sc-column-selector` de la
+> librería; la tabla de bifurcaciones de `AGENTS.md` contra DD-153, DD-162, DD-176 y DD-257; el
+> script `verify` de `package.json` partido por `&&` (52, como dicen los docs); los hand-offs de
+> `docs/handoff/` contra `NEXT-SESSION.md` (10 y 10); PRs abiertos por la API de GitHub;
+> `npm run audit:cf-config` con token. El códec repetido entre `prueba.core.mjs` (sc-docs) y
+> `prueba-enlace.core.mjs` (Supervisor) no se marca: está escrito a propósito y una prueba los cruza.
+> Las casillas abiertas del 2026-11-16 siguen abiertas (medido hoy: `pt.json:1538`, `en.json:1646`,
+> `inventory.md:109`, `traspaso.md:56-62` sin cambios).
+
+### Deuda de código
+
+- [ ] **P2** Dos globos de columnas y solo uno se mantiene. Las listas del Supervisor usan el suyo,
+      `sc-column-toggle` (`projects/supervisor/src/app/shared/components/column-toggle/column-toggle.component.ts`,
+      en `list-page.component.html:61` y `agenda-contacts-table.component.html:13`), y DD-257 lo
+      cambió solo a él; la librería publica `sc-column-selector`
+      (`projects/ui-smartcontact/src/lib/components/column-selector/sc-column-selector.component.ts`),
+      que es el que enseña sc-docs y usan CusCare DS y el laboratorio de tablas. Ninguno de los dos
+      docs que llevan los huecos lo apunta: `docs/inventory.md:109` cuenta 2 copias locales y esta no
+      está. Y el listado de agentes aún habla del de la librería en dos comentarios
+      (`projects/supervisor/src/app/features/admin/agents/pages/agents-list-page.component.ts:49`, `:184`).
+      → decidir si el globo del Supervisor sube al DS (y `sc-column-selector` se retira) o se apunta
+      como hueco con su disparador en el roadmap; y quitar la mención de los dos comentarios. [arréglalo]
+- [ ] **P3** Tres textos sin uso en los cuatro idiomas que DD-250 dejó por retirar
+      (`docs/DECISIONS.md:601`, «Pendiente: retirar de `i18n` las claves…»):
+      `groups.form.assigned.not_allowed_hint` y `groups.form.assigned.permissions_link`
+      (`projects/supervisor/src/assets/i18n/es.json:2191`, `:2192`) y
+      `agents.form.assigned.not_allowed_hint` (`es.json:2667`), y sus pares en `en.json`, `fr.json`
+      y `pt.json`. Ninguna plantilla ni fichero `.ts` del Supervisor los nombra.
+      → borrarlos de los cuatro ficheros. [arréglalo; gate-able solo en parte: buscar las claves
+      sin uso da hoy 107 candidatas, casi todas compuestas en código (el catálogo del panel, los
+      fallos de Conversaciones), así que un guard necesitaría su lista de prefijos dinámicos]
+
+### Deriva de docs
+
+- [x] La tabla de bifurcaciones de `AGENTS.md:326` mandaba elegir columnas con `sc-multiselect
+      iconOnly` (DD-153) y ponía «un selector propio» como lo que no se hace. Desde DD-162 y DD-176
+      es el globo «Column Toggle» de primeng.dev (`sc-column-toggle`: botón, Popover, casilla nativa
+      y asa), y DD-257 lo rehízo esta semana; ninguna lista usa ya un multiselect para las columnas.
+      Quien construyera una lista nueva siguiendo la guía haría la versión retirada. Corregido en
+      esta pasada (fila con DD-153 · DD-176 · DD-257).
+
+### Trabajo sin mergear
+
+Los cinco son borradores del Lab de Horarios, con el CI verde. Otras versiones del Lab de Horarios
+ya entraron en `main` (#621, #625, #630, #636); no comprobado si estos las repiten.
+Son ramas experimentales: no se funden sin un sí para esa rama (`docs/coordinacion.md`, paso 5), así que
+«mergear» no es su fix (corregido el 2026-11-29; la pasada C del skill ya lo distingue).
+
+- [ ] PR #614 «Lab de Horarios: estado en una columna, semana por tramos, calendario fijo y festivos
+      precargados» — abierto hace 9 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+- [ ] PR #616 «Horarios, la presentación: la propuesta de referencia y el rediseño lado a lado» —
+      abierto hace 9 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+- [ ] PR #617 «feat(lab): Calendarios, la propuesta de referencia acoplada al DS» — abierto hace 9 d,
+      con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
+- [ ] PR #618 «Lab Tiempo premium: horarios y festivos con aspecto propio, en una pantalla» —
+      abierto hace 9 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+- [ ] PR #619 «Lab de Horarios: la tabla de la versión premium, hecha con sc-datatable y el DS» —
+      abierto hace 8 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
+
+### Panel de Cloudflare
+
+sin hallazgos: `npm run audit:cf-config`, con token, da ✓ en los seis proyectos (medido hoy).
+
+---
+
 ## 2026-11-16
 
 > Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
@@ -279,13 +423,13 @@ no comprobado (sin `CLOUDFLARE_API_TOKEN` en este entorno).
 
 ### Deuda de código
 
-- [ ] **P2** La clave `skills_unavailable` (grupos → ficha → distribución, nueva esta semana)
+- [x] **P2** La clave `skills_unavailable` (grupos → ficha → distribución, nueva esta semana)
       deja «skills» sin traducir en ES y PT mientras FR sí tradujo el mismo concepto —prueba de
       que no es jerga de dominio fijada en el repo, es una traducción a medias—:
       `projects/supervisor/src/assets/i18n/es.json:1540` ("Necesita skills en los agentes") y
       `pt.json:1537` ("Precisa de skills nos agentes") vs `fr.json:1537` ("Nécessite des
       compétences par agent") → es: `'Necesita habilidades en los agentes'`, pt: `'Precisa de
-      habilidades nos agentes'`. [arréglalo]
+      habilidades nos agentes'`. [arréglalo] — **cerrado** (medido 2026-11-29): la clave ya no existe (`skills_unavailable` en `projects/`: 0 resultados).
 
 ### Deriva de docs
 
@@ -460,7 +604,7 @@ no comprobado (sin `CLOUDFLARE_API_TOKEN` en este entorno).
       `buildRowMenuItems(entity, handlers)` y un `confirmEntityDelete(...)` compartidos, o dejar
       escrito por qué estos dos quedan fuera del criterio de DD-43. [arréglalo]
 
-- [ ] **P1** Dos formas de emitir toasts sin criterio escrito de cuál es la vigente: el DS expone
+- [x] **P1** Dos formas de emitir toasts sin criterio escrito de cuál es la vigente: el DS expone
       `ScToastService` (`projects/ui-smartcontact/src/lib/components/toast/sc-toast.service.ts`,
       exportado en `public-api.ts:31`, con `.success()/.info()/.warn()/.error()` +
       `provideScToast()`) pero **0 ficheros de `projects/supervisor`** lo importan — solo lo usa la
@@ -470,11 +614,11 @@ no comprobado (sin `CLOUDFLARE_API_TOKEN` en este entorno).
       `docs/customs-catalog.md` ni `docs/DECISIONS.md` explican por qué la app real bypasea el
       wrapper que el propio DS construyó para ella → o se documenta como decisión consciente de no
       adoptarlo, o se migra supervisor a `ScToastService` y se borran ~25 repeticiones de
-      `severity`/`life`. [arréglalo]
+      `severity`/`life`. [arréglalo] — **cerrado** (medido 2026-11-29): el criterio está escrito en DD-211 §5 y vive en `ResultadoAccionService` (`core/services/resultado-accion.service.ts`), que usan 32 ficheros. Queda `conversations-page.component.ts` armando 7 toasts a mano: hallazgo aparte del frente del Supervisor.
 
 ### Deriva de docs
 
-- [ ] El propio skill de esta rutina se contradice sobre cuántos gates tiene `verify`:
+- [x] El propio skill de esta rutina se contradice sobre cuántos gates tiene `verify`:
       `.claude/skills/auditoria-semanal/SKILL.md:23` dice "25 pasos" y el mismo fichero,
       `SKILL.md:92`, dice "26 gates" — dos cifras distintas en el mismo doc. `docs/AUDIT-SEMANAL.md:5`
       y `docs/DOCS-INDEX.md:38` dicen 27; solo `CLAUDE.md:41` acierta con **29** (medido partiendo
@@ -483,7 +627,7 @@ no comprobado (sin `CLOUDFLARE_API_TOKEN` en este entorno).
       ninguno la gatea" — la predicción se cumplió, siguió divergiendo → actualizar las 3 cifras
       atrasadas a 29. [gate-able — un guard que cuente los pasos de `verify` en `package.json` y
       compare esa cifra contra la que citan estos ficheros cerraría la clase entera, como ya hace
-      CHECK J con los pasos con nombre de `ci.yml`]
+      CHECK J con los pasos con nombre de `ci.yml`] — **cerrado** (medido 2026-11-29): el skill ya no da cifra (`SKILL.md:23`: «los pasos de su script en `package.json`, sin cifra aquí»).
 
 - [x] `docs/DOCS-INDEX.md:31` describe `docs/inventory.md` como "cada componente + wrapper/pure +
       **los 4 gaps abiertos**", pero `docs/inventory.md:86` dice explícitamente "Quedan **2**" (con
@@ -491,7 +635,7 @@ no comprobado (sin `CLOUDFLARE_API_TOKEN` en este entorno).
       se corrigió a "2" ese mismo día. El puntero de `DOCS-INDEX.md` es el único que se quedó en 4,
       casi un mes después → cambiar "4" por "2". [arréglalo]
 
-- [ ] `agent-mini` (5º sitio en producción, `NEXT-SESSION.md:59`, `agent-mini.pages.dev`) no
+- [x] `agent-mini` (5º sitio en producción, `NEXT-SESSION.md:59`, `agent-mini.pages.dev`) no
       existe para los dos docs que gobiernan alcance/continuidad: `.impeccable.md:11` sigue
       diciendo "cuatro apps" y su tabla de qué se puede pulir (líneas 73-78) no lo lista, y
       `docs/traspaso.md:24` dice "las 4 apps en producción siguen vivas". Tampoco está en la cadena
@@ -500,7 +644,7 @@ no comprobado (sin `CLOUDFLARE_API_TOKEN` en este entorno).
       (`docs/handoff/agent-mini.md`, listado en `docs/DOCS-INDEX.md:40`), así que no es un frente
       dormant-by-design que deba quedar fuera — es un 5º sitio real sin cobertura en el
       guardarraíl de alcance ni en `verify` → añadir su fila a `.impeccable.md`, corregir "4" a "5"
-      en `traspaso.md`, y valorar sumarlo a `typecheck`. [arréglalo]
+      en `traspaso.md`, y valorar sumarlo a `typecheck`. [arréglalo] — **cerrado** (medido 2026-11-29): `.impeccable.md` y `docs/traspaso.md:24` ya cuentan seis apps, y `typecheck` incluye `projects/agent-mini/tsconfig.app.json`.
 
 ### Trabajo sin mergear
 
@@ -614,7 +758,7 @@ sin hallazgos.
 
 ### Deuda de código
 
-- [ ] **P1** El wiring de `TopBarSlotService` (viewChild del `TemplateRef` + `afterNextRender` +
+- [x] **P1** El wiring de `TopBarSlotService` (viewChild del `TemplateRef` + `afterNextRender` +
       `setActions` + limpieza) se repite carácter a carácter en **16 páginas** —
       `projects/supervisor/src/app/features/admin/users/pages/users-list-page.component.ts:93-101`
       y, con el mismo cuerpo, `agents-list-page.component.ts:121-129`,
@@ -628,22 +772,22 @@ sin hallazgos.
       docstring del servicio (`top-bar-slot.service.ts:19-20`: "la página registra en
       `ngOnInit`/`afterNextRender` y limpia en `ngOnDestroy`") solo documenta uno de los dos →
       extraer un helper (`useTopbarActions(tplRef)`) que encapsule el wiring + un único idioma de
-      limpieza, y hacer que las 16 páginas lo consuman. [arréglalo]
-- [ ] **P2** `isNameTaken()` está duplicado carácter a carácter entre los dos stores de Memory:
+      limpieza, y hacer que las 16 páginas lo consuman. [arréglalo] — **cerrado** (medido 2026-11-29): el wiring vive en `core/layout/top-bar/use-topbar-actions.ts`; lo usan 24 ficheros y ninguna página llama a `setActions` a mano.
+- [x] **P2** `isNameTaken()` está duplicado carácter a carácter entre los dos stores de Memory:
       `categories.store.ts:50-54` (`this._categories().some(c => c.id !== exceptId && c.name...)`) y
       `entities.store.ts:69-73` (idéntico salvo el nombre del signal). Es distinto del hallazgo ya
       trackeado sobre "criterio de nombre-duplicado inconsistente en los form panels" (ese mira el
       lado consumidor; este es la implementación clonada en los stores) → extraer un
       `isNameTaken<T extends { id: string; name: string }>(list, name, exceptId?)` genérico y hacer
-      que ambos stores lo consuman. [arréglalo]
-- [ ] **P2** `onSearchKey()` (vaciar el buscador con Escape, o `blur()` si ya está vacío) se
+      que ambos stores lo consuman. [arréglalo] — **cerrado** (medido 2026-11-29): `isNameTaken` genérico en `core/utils/store-helpers.ts:21`, y los dos stores lo consumen.
+- [x] **P2** `onSearchKey()` (vaciar el buscador con Escape, o `blur()` si ya está vacío) se
       repite en 6 list-pages admin con una variante que diverge en forma sin motivo documentado:
       guard clause `if (event.key !== 'Escape') return;` en
       `users-list-page.component.ts:569-575`, `agents-list-page.component.ts:746-752`,
       `repo-list-page.component.ts:355-361`, `templates-page.component.ts:355-361`,
       `groups-list-page.component.ts:674-680`, frente al mismo cuerpo anidado en
       `if (event.key === 'Escape') { … }` en `labels-page.component.ts:331-338` → mover a un util/
-      directiva de búsqueda compartido que las 6 páginas consuman igual. [arréglalo]
+      directiva de búsqueda compartido que las 6 páginas consuman igual. [arréglalo] — **cerrado** (medido 2026-11-29): `escapeSearch` compartido (`core/utils/escape-search.ts`); las tres `onSearchKey` que quedan delegan en él.
 
 ### Deriva de docs
 
@@ -776,13 +920,13 @@ desde el 2026-08-04 (`projects/ui-smartcontact/README.md:25`, "~55" contra 51), 
 - [x] ~~**P1** `sc-illustrated-avatar` local del supervisor duplica un componente que el propio DS ya retiró y consolidó en `sc-avatar`~~ → **reclasificado 2026-08-13, no es deuda**: `.impeccable.md:75-76` y `docs/inventory.md:93` (actualizados ese mismo día) documentan que es uno de los **2 gaps abiertos** del DS — `sc-avatar` solo expone buckets de tamaño (`illustrationName`/`illustrationPool`/`illustrationBase`), no **píxeles exactos**, que es justo lo que `illustrated-avatar` necesita. El hallazgo original no distinguió "expone el mismo contenido" de "expone el mismo control de tamaño". Es override **intencional** hasta que el DS resuelva el gap de tamaño; no reemplazar sin eso. [intencional]
 - [ ] **P1** `AgentChannelTableComponent` y `GroupAssignmentTableComponent` se documentan a sí mismos como "contraparte simétrica" (comentario en `group-assignment-table.component.ts:25`) pero divergen en UX (selección múltiple + bulk pause/unassign vs picker simple) sobre el mismo modelo `GroupAgentLink[]`, y comparten un helper `canonicalize()` copiado verbatim (`agent-channel-table.component.ts:269` = `group-assignment-table.component.ts:168`, idéntico carácter a carácter) → extraer un editor compartido de links agente↔canal/grupo (o al menos mover `canonicalize()` a un util común) y decidir una única UX para añadir/quitar un link. [arréglalo]
 - [ ] **P1** El patrón "form panel de alta/edición" se reimplementa 5 veces (signal por campo, sync `initial`→signals, autofocus vía `ViewChild`+`queueMicrotask`, `onSave` create-vs-update) con **dos criterios distintos** de nombre-duplicado sin documentar: `existingNames`/`.some()` en `label-form-panel.component.ts:56,127` y `template-form-panel.component.ts:40` vs `store.isNameTaken()` en `category-form-modal.component.ts:155` y `entity-form-modal.component.ts:122` — mientras `repo-form-panel.component.ts:46` ya es genérico (`RepoFormPanelComponent<T>`, sirve 7 tipos de entidad) y no se reusa → generalizar `RepoFormPanelComponent` (o extraer el estado a un helper compartido) y unificar el criterio de nombre-duplicado. [arréglalo]
-- [ ] **P2** `ClipboardService` del supervisor es una copia carácter-a-carácter de `ScClipboardService` del DS (`projects/supervisor/src/app/core/services/clipboard.service.ts:12` vs `projects/ui-smartcontact/src/lib/core/services/sc-clipboard.service.ts:14`) y no la inyecta nadie (0 usos fuera de su propio fichero y del barrel `core/services/index.ts:4`) → borrar el fichero y su export; usar `ScClipboardService` del DS si hace falta. [gate-able — un guard que barra exports sin ningún import en el resto del árbol (dead-export sweep) habría cazado esto solo]
-- [ ] **P2** Dos utils de `supervisor/shared/utils/` bifurcan (fork) su equivalente ya publicado por el DS en vez de importarlo, y una de las dos copias está además muerta: `icon-size.ts:24-38` es copia byte-a-byte de `sc-icon-sizes.ts` del paquete `@smartcontact-hub/icons` (usado solo en `label-chip.component.ts`) y `is-typing-target.ts:7` es copia byte-a-byte de `projects/ui-smartcontact/src/lib/core/utils/is-typing-target.ts` (0 usos en supervisor) → borrar `is-typing-target.ts` local; en `icon-size.ts`, importar de `@smartcontact-hub/icons` en vez de re-declarar. [gate-able — mismo dead-export sweep que el punto anterior]
+- [x] **P2** `ClipboardService` del supervisor es una copia carácter-a-carácter de `ScClipboardService` del DS (`projects/supervisor/src/app/core/services/clipboard.service.ts:12` vs `projects/ui-smartcontact/src/lib/core/services/sc-clipboard.service.ts:14`) y no la inyecta nadie (0 usos fuera de su propio fichero y del barrel `core/services/index.ts:4`) → borrar el fichero y su export; usar `ScClipboardService` del DS si hace falta. [gate-able — un guard que barra exports sin ningún import en el resto del árbol (dead-export sweep) habría cazado esto solo] — **cerrado** (medido 2026-11-29): `clipboard.service.ts` ya no existe en `core/services/`.
+- [x] **P2** Dos utils de `supervisor/shared/utils/` bifurcan (fork) su equivalente ya publicado por el DS en vez de importarlo, y una de las dos copias está además muerta: `icon-size.ts:24-38` es copia byte-a-byte de `sc-icon-sizes.ts` del paquete `@smartcontact-hub/icons` (usado solo en `label-chip.component.ts`) y `is-typing-target.ts:7` es copia byte-a-byte de `projects/ui-smartcontact/src/lib/core/utils/is-typing-target.ts` (0 usos en supervisor) → borrar `is-typing-target.ts` local; en `icon-size.ts`, importar de `@smartcontact-hub/icons` en vez de re-declarar. [gate-able — mismo dead-export sweep que el punto anterior] — **cerrado** (medido 2026-11-29): `icon-size.ts` e `is-typing-target.ts` ya no existen en `shared/utils/`.
 
 ### Deriva de docs
 
 - [x] ~~`README.md:19` (raíz del repo) dice "**49** wrappers/customs `sc-*`" pero `docs/inventory.md:28` (auto-generado por `component-audit`) dice "**51 componentes**"~~ — **cerrado**: `README.md:19` ya dice 51 (arreglado en `1674bf1`, "feat(gates): la doc ya no puede mentir sobre cifras..."), cuadra con `docs/inventory.md:28` y con `node scripts/component-audit.mjs check` (verificado 2026-08-13).
-- [ ] `docs/customs-catalog.md:52` documenta el primary de marca como `#344a70` ("navy-500") vía `semantic.primary.color = var(--sc-bg-primary)`, pero `--sc-bg-primary` resuelve hoy a `--sc-color-blue-700` = `#1b273d` (`02-semantic.css:22`, `01-primitive.css:24`) — el código está bien y pasa `tokens:parity` (`sc-bg-primary` es `enforce` contra `primary.color` del export en `scripts/color-map.mjs:42`), pero el hex de ejemplo del catálogo quedó desactualizado (distinto del pie de página ya señalado en la sección 2026-08-04: aquí el valor en sí es incorrecto, no solo la fecha) → actualizar el hex de la fila a `#1b273d`/blue-700. [arréglalo]
+- [x] `docs/customs-catalog.md:52` documenta el primary de marca como `#344a70` ("navy-500") vía `semantic.primary.color = var(--sc-bg-primary)`, pero `--sc-bg-primary` resuelve hoy a `--sc-color-blue-700` = `#1b273d` (`02-semantic.css:22`, `01-primitive.css:24`) — el código está bien y pasa `tokens:parity` (`sc-bg-primary` es `enforce` contra `primary.color` del export en `scripts/color-map.mjs:42`), pero el hex de ejemplo del catálogo quedó desactualizado (distinto del pie de página ya señalado en la sección 2026-08-04: aquí el valor en sí es incorrecto, no solo la fecha) → actualizar el hex de la fila a `#1b273d`/blue-700. [arréglalo] — **cerrado** (medido 2026-11-29): `customs-catalog.md:52` ya dice `blue-700` (`#1b273d`).
 
 ## 2026-08-04
 
@@ -791,7 +935,7 @@ desde el 2026-08-04 (`projects/ui-smartcontact/README.md:25`, "~55" contra 51), 
 
 ### Deuda de código
 
-- [ ] **P1** Patrón de selección fragmentado en 3 formas sin decisión escrita:
+- [x] **P1** Patrón de selección fragmentado en 3 formas sin decisión escrita:
       la clase `SelectionState` (`groups-list-page.component.ts:144`,
       `users-list-page.component.ts:131`) vs un `selectedIds` signal nativo con
       opt-out ya documentado (`agents-list-page.component.ts:175-186`: migró fuera
@@ -802,7 +946,7 @@ desde el 2026-08-04 (`projects/ui-smartcontact/README.md:25`, "~55" contra 51), 
       `selection-state.ts:7-8` sigue listando agents/labels/repositories como si
       compartieran el patrón que resuelve, y ya no es así → escribir la decisión
       (retirar `SelectionState` a favor del patrón de agents, o al revés) y migrar
-      los rezagados, o corregir el docstring. [arréglalo]
+      los rezagados, o corregir el docstring. [arréglalo] — **cerrado** (medido 2026-11-29): `selection-state.ts` ya no existe y `SelectionState` tiene 0 usos.
 - [ ] **P1** `labels` monta un 4º diálogo de confirmación desde cero
       (`delete-labels-dialog.component.ts:18-24`: stack de chips + conteo de
       agentes afectados) en vez de componer `sc-impact-preview-dialog`, que ya
@@ -810,18 +954,18 @@ desde el 2026-08-04 (`projects/ui-smartcontact/README.md:25`, "~55" contra 51), 
       removibles) y está en uso en agents/groups/users para el bulk-edit → extender
       `sc-impact-preview-dialog` (o `sc-delete-entity-dialog`) para cubrir borrado
       con conteo de impacto en vez de un componente nuevo. [arréglalo]
-- [ ] **P2** `GroupAgentLinksStore.readFromStorage`/`writeToStorage`
+- [x] **P2** `GroupAgentLinksStore.readFromStorage`/`writeToStorage`
       (`group-agent-links.store.ts:152-176`) duplican casi verbatim —mismos
       comentarios incluidos— la lógica de storage versionado de `createLocalStore`
       (`local-store.factory.ts:51-75`); no puede reusar el factory tal cual porque
       su entidad tiene clave compuesta (`agentId`+`groupId`), pero el storage no
       depende de la clave → extraer un `createVersionedStorage` que no asuma
-      `id: number` y que ambos lo consuman. [arréglalo]
-- [ ] **P2** `bulkUpdate` repite la misma forma exacta (guard de vacío + `Set`
+      `id: number` y que ambos lo consuman. [arréglalo] — **cerrado** (medido 2026-11-29): el store usa `createVersionedStorage` de `local-store.factory.ts`.
+- [x] **P2** `bulkUpdate` repite la misma forma exacta (guard de vacío + `Set`
   - `for...of` + `switch`→`patch` + `updateItem`) en tres stores admin
     (`agents.store.ts:69-93`, `groups.store.ts:48-68`, `users.store.ts:62-73`)
     → `bulkUpdatePatch<T>(store, ids, patchFn)` genérico en
-    `local-store.factory.ts` que reciba el `switch` como callback. [arréglalo]
+    `local-store.factory.ts` que reciba el `switch` como callback. [arréglalo] — **cerrado** (medido 2026-11-29): `bulkUpdatePatch` en `core/utils/store-helpers.ts`. Y desde DD-267 los tres `bulkUpdate` ya no existen: nadie los llamaba desde DD-215 y DD-227.
 
 ### Deriva de docs
 

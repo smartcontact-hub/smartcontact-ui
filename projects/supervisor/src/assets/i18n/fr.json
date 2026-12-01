@@ -383,8 +383,6 @@
       }
     },
     "player": {
-      "label_call": "Appel",
-      "label_chat": "Chat",
       "close": "Fermer",
       "audio": {
         "play": "Lecture",
@@ -914,20 +912,6 @@
       "selected_one_f": "sélectionnée",
       "selected_other_f": "sélectionnées",
       "entity": {
-        "agent_singular": "agent",
-        "agent_plural": "agents",
-        "user_singular": "utilisateur",
-        "user_plural": "utilisateurs",
-        "group_singular": "groupe",
-        "group_plural": "groupes",
-        "label_singular": "étiquette",
-        "label_plural": "étiquettes",
-        "template_singular": "modèle",
-        "template_plural": "modèles",
-        "template_selected_one": "sélectionné",
-        "template_selected_other": "sélectionnés",
-        "label_selected_one": "sélectionnée",
-        "label_selected_other": "sélectionnées",
         "conversation_singular": "conversation",
         "conversation_plural": "conversations"
       },
@@ -1065,6 +1049,7 @@
     "estadisticas": "Statistiques",
     "informes": "Rapports de données",
     "analizador": "Analyse de flux",
+    "ley_sac": "Ley SAC",
     "scc": "SCC",
     "vui_designer": "VUI Designer",
     "centro_control": "Centre de contrôle",
@@ -2180,8 +2165,7 @@
       "sheet": "Utilisateurs"
     },
     "rename_placeholder": "Nom de l'utilisateur",
-    "rename_aria": "Renommer {{name}}",
-    "bulk_edit_title": "Appliquer la modification à {{count}} utilisateur(s)"
+    "rename_aria": "Renommer {{name}}"
   },
   "resources": {
     "templates_chat": "Modèles de chat",
@@ -2542,14 +2526,12 @@
       "strategy_phone": "Stratégie téléphone",
       "strategy_chat": "Stratégie chat"
     },
-    "bulk_edit_title": "Appliquer la modification à {{count}} groupe(s)",
     "agents_panel": {
       "title": "Agents : {{name}}",
       "unsaved": "Non enregistrés : {{count}}",
       "save_count": "Sauvegarder ({{count}})",
       "saved": "Agents de \"{{name}}\" mis à jour"
-    },
-    "bulk_edit_none": "{{field}} : aucun des groupes sélectionnés n'a ce canal"
+    }
   },
   "agents": {
     "page_title": "Agents",
@@ -2843,8 +2825,7 @@
       "groups": "Groupes",
       "sheet": "Agents",
       "channels": "Canaux"
-    },
-    "bulk_edit_title": "Appliquer la modification à {{count}} agent(s)"
+    }
   },
   "config": {
     "sidebar": {

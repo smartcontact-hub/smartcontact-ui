@@ -191,7 +191,11 @@ const ALTO_MIN_IFRAME = 240;
               <ng-container [ngTemplateOutlet]="template()" [ngTemplateOutletContext]="ctx()" />
             </div>
           }
-          <app-story-medidor [raiz]="stage" [activo]="medir()" />
+          <!-- Solo con «medir» puesto: su capa cubre el lienzo entero (absolute, inset 0, z-index 2) y, montada siempre,
+               tapaba cada texto para axe, que los daba por «solapados» y no medía su contraste. -->
+          @if (medir()) {
+            <app-story-medidor [raiz]="stage" [activo]="true" />
+          }
         } @else {
           @for (src of iframes(); track $index) {
             <div class="sb-canvas__marco">

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
@@ -17,6 +17,7 @@ import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
 import { ImportDialogComponent } from '@shared/components';
 import { nombreDeCopia } from '@shared/utils/copy-name';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import { AgentAssignmentTableComponent } from '../components/agent-assignment-table/agent-assignment-table.component';
@@ -38,7 +39,7 @@ import {
 import { hoy } from '@shared/utils/today';
 import { AgentsStore } from '@features/admin/agents/state/agents.store';
 import { AgendasStore, type AgendaContact } from '../state/agendas.store';
-import { BreadcrumbService, ResultadoAccionService } from '@core/services';
+import { ResultadoAccionService } from '@core/services';
 import { ayudaDeObligatorio, dejoElCampo, ocasionDeAvisar } from '@shared/utils/alta-secciones';
 
 interface AgendaDraft {
@@ -89,18 +90,18 @@ export class AgendaEditorPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardar: () => this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? this.nombreGuardado() : null),
+    });
   }
 
   protected readonly mode = signal<'create' | 'edit'>('create');
 
   /** La miga de la edición dice el nombre guardado, como en Grupos y Agentes (DD-238): el que se teclea aún no es el
    *  suyo. Al crear, el de la ruta. */
-  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly nombreGuardado = signal<string | null>(null);
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? this.nombreGuardado() : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
   private agendaId: number | null = null;
 
   protected readonly form = signal<AgendaDraft>(VACIA);
@@ -426,21 +427,6 @@ export class AgendaEditorPageComponent implements DirtyAware, OnInit {
       return { ...f, contacts: [...nuevos, ...f.contacts] };
     });
     this.cerrarImportar();
-  }
-
-  /* ── Teclado y pestaña ────────────────────────────────────────────────── */
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty()) event.preventDefault();
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      this.save();
-    }
   }
 
   /** El texto de «creado», «actualizado» o «eliminado» de esta entidad. */

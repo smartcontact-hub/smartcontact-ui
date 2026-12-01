@@ -9,9 +9,9 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { InputTextModule } from 'primeng/inputtext';
-import { ScFieldLabelComponent } from '../field/sc-field-label.component';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
-import { createScFieldState, joinDescribedBy, type ScFieldSize } from '../field/sc-field';
+import { ScFieldLabelComponent } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
+import { createScFieldState, joinDescribedBy, type ScFieldSize } from '@smartcontact-hub/components/field';
 
 /** @deprecated Usa `ScFieldSize`. Alias conservado por compatibilidad de imports. */
 export type ScInputNumberSize = ScFieldSize;

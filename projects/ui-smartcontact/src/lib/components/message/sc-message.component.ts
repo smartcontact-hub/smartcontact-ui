@@ -1,8 +1,8 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MessageModule } from 'primeng/message';
 
-import { resolveScComponentIconClass } from '../../core/icons/sc-component-icon-resolver';
-import { ScComponentSize, ScSeverity } from '../../core/types/theme-component.types';
+import { resolveScComponentIconClass } from '@smartcontact-hub/components/internal';
+import { ScComponentSize, ScSeverity } from '@smartcontact-hub/components/core';
 
 /* Sin `undefined` desde PrimeNG 22: allí `severity` es obligatorio (`input('info')`).
  * Antes, `undefined` significaba "sin modificador de severidad" y `primary` caía ahí. */

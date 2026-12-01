@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BadgeModule } from 'primeng/badge';
 
-import { ScBadgeSize, ScBadgeVariant } from '../../core/types/badge.types';
+import { ScBadgeSize, ScBadgeVariant } from '@smartcontact-hub/components/core';
 
 type PrimeBadgeSeverity = 'secondary' | 'info' | 'success' | 'warn' | 'danger' | 'contrast' | undefined;
 type PrimeBadgeSize = 'small' | 'large' | 'xlarge' | undefined;

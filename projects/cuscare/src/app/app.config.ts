@@ -1,5 +1,4 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter, withHashLocation } from '@angular/router';
 import { provideSmartContactUi } from '@smartcontact-hub/components';
 
@@ -31,7 +30,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(appRoutes, withHashLocation()),
-    provideAnimationsAsync(),
     provideSmartContactUi({
       license: PRIMEUI_LICENSE,
       ripple: true,

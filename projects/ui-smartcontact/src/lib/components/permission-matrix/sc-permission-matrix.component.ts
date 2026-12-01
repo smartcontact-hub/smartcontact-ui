@@ -6,7 +6,7 @@ import {
   output,
 } from '@angular/core';
 
-import { ScCheckboxComponent, TriState } from '../checkbox/sc-checkbox.component';
+import { ScCheckboxComponent, TriState } from '@smartcontact-hub/components/checkbox';
 
 /** Una fila de la matriz. El `label` va YA traducido por el consumidor. */
 export interface ScMatrixRow {

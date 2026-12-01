@@ -1,6 +1,13 @@
 # Smart Contact Design System
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0-0B2C5C)](https://github.com/smartcontact-hub/smartcontact-ui/releases/latest)
+<a href="https://sc-doc.pages.dev">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/cover-dark.png">
+    <img src="docs/readme/cover-light.png" alt="SmartContact Design System: Angular components on top of PrimeNG, with a theme where every value comes from the Figma Kit. Packages @smartcontact-hub/components, /styles and /icons." width="100%">
+  </picture>
+</a>
+
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.0-0B2C5C)](https://github.com/smartcontact-hub/smartcontact-ui/releases/latest)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![PrimeNG](https://img.shields.io/badge/PrimeNG-22-10B981)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
@@ -25,7 +32,7 @@ Every version ships as a [GitHub release](https://github.com/smartcontact-hub/sm
 with the three packages attached as tarballs. No need to clone or compile:
 
 ```bash
-npm i https://github.com/smartcontact-hub/smartcontact-ui/releases/download/v1.0.0/smartcontact-hub-styles-1.0.0.tgz
+npm i https://github.com/smartcontact-hub/smartcontact-ui/releases/download/v1.1.0/smartcontact-hub-styles-1.1.0.tgz
 ```
 
 If you already have access to the `smartcontact-hub` org, those same three packages are on
@@ -84,7 +91,7 @@ npm run export:all     # npm tarballs into dist/archives/
 <!--sc:sec=verify-->
 
 ```bash
-npm run verify         # the 52 chained static checks (~40s)
+npm run verify         # the 53 chained static checks (~40s)
 npm run e2e            # browser smoke test (Playwright)
 npm run preflight      # gates + AOT builds (~8 min), before pushing; screenshots are compared in CI
 ```
@@ -97,7 +104,7 @@ three e2e nets and the other workflows.
 | Family | Commands | What it guarantees |
 | ------ | -------- | ------------------ |
 | Tokens | `tokens:gen` · `tokens:gen-component` · `tokens:gen-color` · `tokens:gen-cmp-color` · `tokens:gen-effects` · `tokens:parity` · `tokens:guard` · `tokens:export-clean` · `tokens:cmp-rewire` · `tokens:effects-rewire` · `tokens:type-parity` | Every theme value reproduces the Kit export, and `--p-*` never leaves the preset |
-| Screens | `audit:theme-scale` · `audit:border-surfaces` · `audit:screen-hygiene` · `audit:icons` · `audit:interpunct` · `audit:modales` · `audit:tooltips` · `audit:page-anatomy` · `audit:screen-vocabulary` · `audit:text-styles` · `audit:css-literals` · `audit:titulo-contenido` · `audit:query-order` · `audit:base-href` | Screens measure by token, with one shared vocabulary, no layout shifts and no `@media` or `@container` rule that source order leaves without effect |
+| Screens | `audit:theme-scale` · `audit:border-surfaces` · `audit:screen-hygiene` · `audit:icons` · `icons:subset:check` · `audit:interpunct` · `audit:modales` · `audit:tooltips` · `audit:page-anatomy` · `audit:screen-vocabulary` · `audit:text-styles` · `audit:css-literals` · `audit:titulo-contenido` · `audit:query-order` · `audit:base-href` | Screens measure by token, with one shared vocabulary, no layout shifts and no `@media` or `@container` rule that source order leaves without effect |
 | Components | `audit:components` · `audit:api-era` · `audit:datatables` · `audit:datatable-slots` · `audit:primeng-coupling` · `audit:primeng-catalog` · `audit:doc-snippets` · `test:components` | The public API, the coupling to PrimeNG, the table of its catalog and what the docs show all match the code |
 | Content and docs | `i18n:check` · `novedades:check` · `usage:check` · `variables:check` · `audit:seed-pii` · `audit:personal-names` · `docs:guard` · `docs:coherence` · `docs:readme-parity` | Genuinely multilingual, zero real contact data in demos, no personal names in the code, and no doc that lies |
 | Repo | `proto:check` · `explorations:check` · `audit:commit-attribution` · `audit:e2e-citas` · `audit:code-connect` · `guard:backticks` · `test:unit` · `typecheck` · `lint` · `build` | Frozen versions stay findable, no commit carries the tool's signature, no e2e quotes what the change removed, every Code Connect mapping points at a component that exists, types stay clean and the libs keep building |

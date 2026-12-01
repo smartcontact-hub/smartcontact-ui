@@ -524,7 +524,7 @@ for (const { tag, entrada, f, linea } of inertes) {
  * sc-docs 1 (2026-11-04, DELIBERADA): «Pregunta a la IA» pinta su propia cabecera con acciones (historial, nueva,
  * cerrar), que `sc-drawer` no ofrece, y oculta la de PrimeNG, que sin título ni cerrar era una franja vacía
  * (`projects/sc-docs/src/styles.scss`, acotada con `:has(.ask)`). Si el DS gana una cabecera con acciones, se retira. */
-const TOPE_SIN_CAPA = { supervisor: 1, agent: 0, cuscare: 0, 'sc-docs': 1, 'agent-mini': 0 };
+const TOPE_SIN_CAPA = { supervisor: 1, agent: 0, cuscare: 0, 'cuscare-ds': 0, 'sc-docs': 1, 'agent-mini': 0 };
 
 const bloquesConP = (scss) => {
   const s = sinComentarios(scss);
@@ -673,8 +673,12 @@ const reachInsDeApp = (app) => {
 
 /* supervisor + sc-docs son las apps que beben del DS con estándar ESTRICTO
  * (agent/agent-mini/cuscare exentas por decisión de producto, 2026-09-07). En
- * las estrictas el reach-in a un componente del DS es rojo directo (tope 0). */
-const APPS_ESTRICTAS = ['supervisor', 'sc-docs', 'agent', 'agent-mini'];
+ * las estrictas el reach-in a un componente del DS es rojo directo (tope 0).
+ *
+ * `cuscare-ds` entra el 2026-11-29. Está hecha con los `sc-*` (13 componentes del DS), pero nació el
+ * 2026-10-13, después de esta lista, y no figuraba ni como estricta ni como exenta: nadie la miraba.
+ * No era una exención. Medida ese día: 0 reach-ins, así que entra con el tope de las demás. */
+const APPS_ESTRICTAS = ['supervisor', 'sc-docs', 'agent', 'agent-mini', 'cuscare-ds'];
 const reachInsDS = [];
 for (const app of APPS_ESTRICTAS) {
   for (const h of reachInsDeApp(app)) reachInsDS.push(`${app} · ${h}`);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, Injector, linkedSignal, type OnInit, signal, type TemplateRef, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, linkedSignal, type OnInit, signal, type TemplateRef, untracked, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -19,13 +19,14 @@ import { LlegaAlPieDirective } from '@core/directives';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { AssignBarComponent, type AssignFilter, PresenceAvatarComponent } from '@shared/components';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 import { nombreDeCopia } from '@shared/utils/copy-name';
 import { AgentsStore } from '@features/admin/agents/state/agents.store';
 import type { Agent } from '@features/admin/agents/data/agents-data';
 
 import { EquiposStore } from '../state/equipos.store';
-import { BreadcrumbService, ResultadoAccionService } from '@core/services';
+import { ResultadoAccionService } from '@core/services';
 import { TooltipModule } from 'primeng/tooltip';
 import { ayudaDeObligatorio, dejoElCampo, llegarAAncla, ocasionDeAvisar } from '@shared/utils/alta-secciones';
 
@@ -234,6 +235,11 @@ export class EquipoEditorPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardar: () => this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? this.nombreGuardado() : null),
+    });
   }
 
   protected readonly mode = signal<'create' | 'edit'>('create');
@@ -369,12 +375,7 @@ export class EquipoEditorPageComponent implements DirtyAware, OnInit {
   });
 
   /** La miga de la edición dice el nombre del equipo guardado, como en Grupos y Agentes («Administración › Repositorios › Equipos › Francés»). */
-  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly nombreGuardado = signal<string | null>(null);
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? this.nombreGuardado() : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
 
   ngOnInit(): void {
     const raw = this.route.snapshot.paramMap.get('id');
@@ -412,12 +413,6 @@ export class EquipoEditorPageComponent implements DirtyAware, OnInit {
     this.dirtyState.markPristine();
     // Desde la cifra de agentes del listado se llega ya a «Agentes» (COA SISMAC-4453).
     if (this.route.snapshot.queryParamMap.get('seccion') === 'agentes') llegarAAncla('equipo-agentes', this.injector);
-  }
-
-
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty()) event.preventDefault();
   }
 
   protected update(key: 'name' | 'description', value: string | null): void {

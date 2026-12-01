@@ -32,8 +32,20 @@ This configuration applies to:
 - `projects/supervisor` — the real app (Supervisor), brought in-repo 2026-06-15 (**DD-17**).
   It **consumes the DS locally** by tsconfig paths → `./dist/*` (like `sc-docs`), so a token
   change is reflected instantly. It is a **vehicle** (free to evolve); the DS lib/tokens/preset stay
-  sacred. The published `@smartcontact-hub/*` packages are now **PARKED** (dormant; run
-  `publish:packages` only before a real external release).
+  sacred.
+- The replicas (`projects/agent`, `projects/agent-mini`, `projects/cuscare`) are **not** tokenised on
+  purpose: a replica must look like its ORIGINAL, not like our DS (**DD-35**). `projects/cuscare-ds` is the
+  same tool built with the DS.
+
+**The public contract is stable since 1.0.0 (DD-58).** What DD-17 parked is the **daily**
+publish-and-install cycle, not the packages: each GitHub release publishes the three
+`@smartcontact-hub/*` packages (versions in [`CHANGELOG.md`](CHANGELOG.md)), and the public API `sc-*` and the
+`--sc-*` token contract break **only in a major**. So a public token, selector, export or input is never
+removed or renamed in place: it goes through deprecation first (its alias in the «en desuso» block of
+`05-extensions.css`, `@deprecated` in the API) and is listed under *Deprecated* in the CHANGELOG; the
+policy lives in [`docs/migration-safety.md`](docs/migration-safety.md) → *¿Qué se puede tocar?*. Two clean-ups
+skipped it and a later PR had to bring everything back: 31 tokens (#417), then 11 more and a narrowed input
+type (#648).
 
 Agents must NOT invent new architecture.
 They must extend the current repository.
@@ -69,12 +81,6 @@ Before any component or style change, analyze:
 - `sc-inputtext`
 - existing tokens (the layer files above)
 - demo implementation in `projects/sc-docs`
-
-Components are being ported incrementally. If a reference component does not
-exist yet in `projects/ui-smartcontact/src/lib/components`, fall back to:
-- the conventions in this file
-- the token layers and the preset
-- the closest component that does exist
 
 If repo and instructions conflict → repo wins.
 
@@ -323,7 +329,7 @@ no la otra. Cada fila apunta a la decisión o al gate que la sostiene; no hay fi
 | Buscar dentro de una lista | `sc-search` | `sc-inputgroup` o `sc-inputtext` con un icono a mano | `customs-catalog.md` §5 |
 | Cambiar de colección en la misma pantalla (se vacían búsqueda y selección) | Pestañas `p-tabs` de primeng.dev con texto, como su ejemplo básico; el nombre de la tira por `[pt]="{ content: { 'aria-label': … } }"` | Botones con `role="tab"` a mano; `sc-selectbutton`; contador o icono que repiten lo que ya se ve | DD-113 |
 | Filtrar la misma lista o elegir un valor de un grupo corto que se ve entero | `sc-selectbutton` con `ariaLabelledBy` y opciones traducidas | Un `radiogroup` o botones con estado a mano; `p-tabs` | DD-113 |
-| Elegir columnas o mantener acciones visibles en una tabla ancha | `sc-multiselect iconOnly` con nombre accesible y conteo; `ScColumnDef.frozen` / `alignFrozen` nativos | Un selector propio u offsets sticky calculados en la página | DD-153 |
+| Elegir columnas o mantener acciones visibles en una tabla ancha | El globo de columnas de las listas (`sc-column-toggle`, el «Column Toggle» de primeng.dev: botón `view_column`, Popover, casilla nativa, asa para ordenar y «Restablecer» al pie); `ScColumnDef.frozen` / `alignFrozen` nativos | Un `sc-multiselect` o un Listbox para las columnas; otro globo hecho en la página; offsets sticky calculados en la página | DD-153 · DD-176 · DD-257 |
 | La ayuda de un campo | Debajo de su control, con el `helperText` del campo (también `sc-selectbutton` y `sc-textarea`): rótulo y control, juntos · lo que abre la opción elegida, después de la ayuda · solo una lista que crece la lleva bajo su título · lo que se lee y se copia, `sc-textarea copyable` | La ayuda entre el rótulo y el control (alarga cada campo y desalinea la rejilla); un botón «Copiar» con texto debajo del campo | DD-198, DD-133, `audit:screen-hygiene` |
 | Una celda sin dato | `<sc-celda-vacia />`: «—» en gris suave, oculto al lector, que oye «Sin dato» (`[texto]` si tiene su porqué: «No aplica») · si el vacío significa algo («Nunca», «Sin asignar») o es una cifra (0), se escribe | La celda en blanco (parece que no ha cargado); un «—» escrito a mano (el lector lo lee «guion») | DD-197, `audit:screen-hygiene` |
 | El estado de una persona en una tabla | Su propia columna, «Estado», con la `sc-tag` del listado de agentes y el ancho de su etiqueta más larga en los cuatro idiomas | La etiqueta pegada al nombre: no se alinea de una fila a otra y le quita sitio al email | DD-156 |
@@ -432,11 +438,14 @@ proyecto, y los lee cualquiera:
   MCP con título y cuerpo. La autofusión de GitHub no deja escribirlo, así que no se usa (#268).
 - **Un lote planificado, un PR (DD-154).** Varios bloques de un mismo frente van en una rama, un commit por
   bloque con su prueba roja y su DD, y un solo PR al final: `preflight:scope` una vez sobre el árbol final y
-  las CI del PR y de `main` una vez por lote. Cada PR paga unos 30 minutos de CI sea cual sea su tamaño, y
-  seis bloques en seis PR eran seis veces ese peaje (medido el 2026-10-02). El PR conserva el commit de cada
+  las CI del PR y de `main` una vez por lote. Cada PR paga su CI y la de `main` sea cual sea su tamaño: unos
+  30 minutos cuando se decidió (medido el 2026-10-02) y unos 16 por pasada hoy (mediana de las 21 pasadas
+  completas y en verde entre las 30 últimas, 2026-11-29), y seis bloques en seis PR son seis veces ese peaje. El PR conserva el commit de cada
   bloque, que es por donde se revisa y se deshace uno. El mensaje del squash de un lote lleva la salida de
   `npm run tiempos -- <PR> --desde <HH:MM del feedback>`: así la serie de tiempos queda en `git log` y los
   lotes se comparan entre sí (2026-10-04).
+  Un cambio que solo toca documentación puede ir en su propio PR, un tema por PR, aunque sea parte de un
+  lote: su CI se salta las pruebas largas y tarda uno o dos minutos (DD-270).
 - **Cada commit lleva su «Por qué»**, no solo su qué. El título dice el cambio; el cuerpo dice qué
   problema resuelve y qué se descartó. Norma de Rafa del 2026-09-16: el título envejece bien, pero
   el motivo solo lo sabe quien estuvo ahí, y dentro de un mes el `git log` es lo único que queda.
@@ -468,7 +477,8 @@ DesignOps en un repo que lee cualquiera:
   Figma (limitaciones del Kit, «componente local», «Por decidir») no va en la entrega, se comprueba y se apunta en
   `figma-pendiente` (ficha 53). **Antes de dar por entregada una página del Supervisor**, `node tools/figma-revision.mjs
   "<página>"` y se ejecuta lo que imprime: costuras, textos sin text style y filas de menú apretadas tienen que salir
-  vacíos (se limpiaron el 2026-11-04; tres de las cinco limitaciones anotadas ya eran falsas).
+  vacíos (se limpiaron el 2026-11-04; tres de las cinco limitaciones anotadas ya eran falsas). Desde el 2026-11-24 la
+  misma revisión mira también cómo está montada cada pantalla: §«Maquetar en Figma desde el código».
 - **Los hooks, al hablarle al agente**, dicen «el usuario».
 - **La excepción es el nombre como DATO**, nunca como firma: el agente de demo con el nombre del
   autor está puesto a propósito (`audit-seed-pii.mjs`). Cada caso va declarado con su motivo en
@@ -520,10 +530,6 @@ Priority order:
 - The default dark mode selector is `.sc-dark` (configured by
   `provideSmartContactUi()`).
 
-If tokens do not exist:
-- do not invent
-- limit implementation
-
 ---
 
 ## Output Requirements
@@ -534,8 +540,11 @@ Every generated component MUST include:
 - TS (typed inputs/outputs)
 - HTML (clean structure)
 - SCSS using tokens
-- export in `public-api.ts`
-- documentation page in `sc-docs`
+- its own entry point: `src/lib/components/<name>/index.ts`, `projects/ui-smartcontact/<name>/ng-package.json`
+  pointing to it, and one `export * from '@smartcontact-hub/components/<name>'` line in `public-api.ts`; other
+  components are imported by their entry name, never by relative path (DD-266, package README «Trozos»)
+- documentation page in `sc-docs`, with its route registered and the navigation updated
+- `npm run verify` passing: no broken imports, no dead routes
 
 ---
 
@@ -558,43 +567,9 @@ mismo tope que `e2e/sc-docs-a11y.spec.ts`) y «Todas las combinaciones», y los 
 
 ---
 
-## Integration Rules
-
-After generation:
-
-- component exported
-- route registered (if needed)
-- navigation updated
-- demo working
-- `npm run verify` passes
-
-No broken imports.
-No dead routes.
-
----
-
-## Agent Usage
-
-Expected workflow:
-
-User prompt:
-```
-Create a new sc-badge component with success and error variants
-```
-
-The agent must:
-- inspect tokens
-- reuse patterns
-- generate component
-- generate docs
-- integrate into workspace
-- run verification
-
----
-
 ## Reference Components
 
-Primary references (ported incrementally; use the ones that exist):
+Primary references:
 - `sc-button`
 - `sc-toggleswitch`
 - `sc-inputtext`
@@ -618,9 +593,6 @@ declares the old API. Until
 copied depended on which file it opened first; `sc-button` is now the canonical
 example of the target era.
 
-While a reference is not yet ported, derive patterns from this file, the
-token layers, and the preset.
-
 ---
 
 ## Anti-Patterns
@@ -641,7 +613,7 @@ token layers, and the preset.
 ## Failure Conditions
 
 Stop or limit output if:
-- tokens do not exist
+- tokens do not exist (do not invent them: limit the implementation)
 - API is unclear
 - repo structure is inconsistent
 
@@ -659,7 +631,9 @@ this wrap-up routine **without asking permission first**:
    Conventional-Commits message summarising what landed (`git add -A`: `.claude/worktrees` and
    `settings.local.json` are already ignored; `.claude/settings.json` and `.claude/skills` ARE
    versioned, they carry the hooks and skills everyone runs).
-2. `git push` to `origin main`, and confirm CI is green (the gate — see Mandatory Workflow).
+2. `git push` your branch, open or update its PR and confirm CI is green by READING it
+   (`npm run ci:verdict`; the gate — see Mandatory Workflow). Nothing is pushed to `main`: it is protected
+   and everything lands through a PR, merged as *Pull requests y commits* says.
 3. **Rewrite the hand-off of YOUR frente — `docs/handoff/<frente>.md` — and ONLY that file.**
    It is volatile: it gets overwritten, not appended (current state + ordered next steps + its
    own `HEAD <sha>` seal). **Never touch another frente's hand-off**, and leave
@@ -834,6 +808,10 @@ Each entry: **what bites → the rule → why**. Append here when a new one is f
   devuelve basura ahí. No lo escribas: `e2e/shared/color.ts` convierte en el canvas, compone
   las capas translúcidas y se niega a una `var()`, que el canvas no resuelve.
   ↔ `LEARNINGS.md` **#2** (+ corolario B).*
+- **Cambiar solo el hash no recarga sc-docs.** Tras `page.goto('/#/ruta')` sigue pintada la página
+  anterior, con su `main h1`, hasta que llega el trozo diferido de la nueva: esperar a `main h1` no
+  espera a nada, y se mide la vieja con el nombre de la nueva. Para recorrer rutas, `irARuta` de
+  `e2e/shared/navegar.ts`. ↔ `LEARNINGS.md` **#1**.*
 - **Una regla encapsulada de componente le gana a una global.** Antes de bautizar una clase
   compartida, `grep` el nombre en los `.scss` de componente (hubo `.page__title` muerto en
   ~9 hojas con tamaños distintos).
@@ -888,6 +866,45 @@ Each entry: **what bites → the rule → why**. Append here when a new one is f
 
 ---
 
+## Maquetar en Figma desde el código
+
+Vale para cada pantalla que un agente pasa del prototipo a un fichero de Figma (el del Supervisor,
+`Hjyy41SYKqcRuIzCGggfYH`, o cualquier otro), con `figma_execute` o `use_figma`. La maqueta la lee desarrollo, que
+construye lo que ve: montada a mano, enseña valores que el Kit no tiene y que luego no cuadran con la app. Nace de la
+página Equipos (SISMAC-4453), medida el 2026-11-24: las etiquetas iban en textos sueltos con la propiedad del input
+apagada, el estado inválido se pintaba a mano y el input traía letra que el Kit no tiene (ficha 72 de
+`docs/figma-pendiente.md`).
+
+1. **Una pieza del DS es una instancia con sus propiedades, nunca un marco al lado.** Antes de montar un campo, lee
+   `componentProperties` de la instancia y enciende lo que la app enseña: la etiqueta en `Show Label` + `Label`, la ayuda
+   o el error en `Show Helper` + `Helper Text`, el tamaño en `Size`, el estado en su variante (`Invalid`, `Disabled`,
+   `Filled`, `State`). Un texto suelto encima o debajo de un campo con su etiqueta o su ayuda apagada es un fallo.
+   Antes de cambiar cualquier valor de una instancia, se busca la variante o la propiedad que ya lo hace: para eso
+   están. Retocar la instancia es el último recurso y lleva ficha en `figma-pendiente`.
+2. **Nada a mano: todo valor sale de un estilo o de una variable.** Cada texto lleva uno de los 14 text styles. Color,
+   padding, separación y radio van atados a una variable del Kit (`setBoundVariable`, `setBoundVariableForPaint`). No se
+   escribe `fontSize`, un `fills` con hex ni un `paddingLeft` sin variable, tampoco «para que se parezca».
+3. **Solo valores del Kit**, y el Kit es `projects/design-tokens/scripts/kit-export-dtcg.json`, no lo que trae un
+   componente ni otra maqueta: letra 12 · 14 · 16 (la base es 14; en `sm`, 12: `form.field.sm.font.size`,
+   `inputtext.sm.font.size`, `iftalabel.font.size`), interlineado 18 · 20 · 24, espacios de la escala 14-base.
+4. **El componente manda sobre la maqueta, y lo que está mal en el componente lo corrige diseño en el Kit.** Si una
+   instancia trae un valor fuera del Kit (hoy, el `inputtext`: etiqueta 15/21, placeholder 13,25 en `Small`), no se
+   retoca la instancia: se deja como viene y se apunta en `docs/figma-pendiente.md`, con la capa, el valor de hoy, el del
+   Kit y la variable a la que atarlo.
+5. **El estado lo pone la variante, no un color.** Un campo inválido es `Invalid=True`. No se pinta a mano el
+   placeholder ni la ayuda de rojo, ni se añade un texto rojo debajo. Si la variante no pinta lo que pinta la app (hoy la
+   ayuda no se pone roja con `Invalid=True`), se usa tal cual y va a `figma-pendiente`.
+6. **Una captura de la web no es una pantalla.** Lo que sale de `generate_figma_design` sirve de referencia al lado; la
+   pantalla se monta con instancias del DS publicadas en la librería.
+7. **Antes de dar la pantalla por montada**, `node tools/figma-revision.mjs <nodo>` (o `"<página>"`) y se ejecuta lo que
+   imprime (con `figma_execute` y el `fileKey` del fichero, o con `use_figma`). Con el nodo no cambia de página; con la
+   página, las listas de montaje miran solo las pantallas (los marcos que llevan la `sidebar`), no los tableros. Tienen
+   que salir vacías `costuras`, `sinEstilo`, `menusApretados`, `camposAMano`, `sinVariable` y `fueraDelKit`;
+   `retoques`, vacía o cada línea con su ficha en `figma-pendiente`. `componentesFueraDelKit` no se arregla en la
+   pantalla: cada línea nueva va a `figma-pendiente` para diseño. El resultado va en el parte de cierre.
+
+---
+
 ## Figma MCP Bridge (recorded)
 
 The Figma source-of-truth file is **"Smart-Contact Design System"** (file key
@@ -928,16 +945,3 @@ own** — check the one you need before concluding anything (state verified 2026
 **Figma is the source of truth — never write to it without leaving a record.** Every change to
 the Figma file is logged in [`docs/guia-tokens.md`](docs/guia-tokens.md) → *Figma change-log*
 (fecha · nodo/página · qué cambió · por qué · quién).
-
----
-
-## Goal
-
-Convert prompts into:
-
-- real components
-- fully documented
-- token-driven
-- production-ready
-
-with zero manual fixes.

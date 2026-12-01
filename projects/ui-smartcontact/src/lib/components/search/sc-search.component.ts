@@ -15,9 +15,10 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
-import { createScFieldState, type ScFieldSize } from '../field/sc-field';
+import { createScFieldState, type ScFieldSize } from '@smartcontact-hub/components/field';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SC_SEARCH_TRANSLATIONS } from './i18n/sc-search.translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 /** @deprecated Usa `ScFieldSize`. Alias conservado por compatibilidad de imports. */
 export type ScSearchSize = ScFieldSize;
@@ -60,9 +61,7 @@ export class ScSearchComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_SEARCH_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_SEARCH_TRANSLATIONS);
   }
 
   // ─── Chrome inputs ─────────────────────────────────────────────────

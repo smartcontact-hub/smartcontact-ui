@@ -57,9 +57,11 @@
     display: none;
   }
 
+  /* La ayuda no está apagada: se lee. Va en el gris de las ayudas de los demás campos (`sc-field-msg`), que llega a AA;
+   * con el de apagado medía 2,95:1 en claro (axe en sc-docs, 2026-11-29). */
   &__hint {
     font-size: var(--sc-font-size-75);
-    color: var(--sc-text-disabled);
+    color: var(--sc-text-subtle);
     min-height: 14px;
   }
 

@@ -29,10 +29,11 @@ import {
   type ScIconTalla,
 } from '@smartcontact-hub/icons';
 
-import { ScButtonComponent } from '../button/sc-button.component';
-import type { ScButtonIconSize, ScButtonVariant } from '../../core/types/button.types';
-import type { ScDynamicDialogConfig } from '../dynamic-dialog/sc-dynamic-dialog.service';
+import { ScButtonComponent } from '@smartcontact-hub/components/button';
+import type { ScButtonIconSize, ScButtonVariant } from '@smartcontact-hub/components/core';
+import type { ScDynamicDialogConfig } from '@smartcontact-hub/components/dynamic-dialog';
 import { SC_CUSTOM_MODAL_TRANSLATIONS } from './i18n/sc-custom-modal.translations';
+import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 export type ScCustomModalIconSize = 'sm' | 'md' | 'lg';
 export type ScCustomModalRole = 'dialog' | 'alertdialog';
@@ -47,7 +48,8 @@ export const SC_CUSTOM_MODAL_DYNAMIC_DIALOG_DEFAULTS: ScDynamicDialogConfig = {
   showHeader: false,
   focusOnShow: false,
   styleClass: 'sc-custom-modal-dialog',
-  style: { overflow: 'hidden', border: '0', background: 'transparent' },
+  // Sin sombra: la lleva la tarjeta. En el contenedor, con un título largo, se veía una banda más ancha que ella.
+  style: { overflow: 'hidden', border: '0', background: 'transparent', boxShadow: 'none' },
   contentStyle: { padding: '0', overflow: 'hidden', background: 'transparent' },
 };
 
@@ -195,9 +197,7 @@ export class ScCustomModalComponent {
 
   constructor() {
     const translate = inject(TranslateService);
-    for (const [language, dict] of Object.entries(SC_CUSTOM_MODAL_TRANSLATIONS)) {
-      translate.setTranslation(language, dict, true);
-    }
+    registerScTranslations(translate, SC_CUSTOM_MODAL_TRANSLATIONS);
 
     afterNextRender(() => {
       const dialog = this.host.nativeElement.parentElement?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]');

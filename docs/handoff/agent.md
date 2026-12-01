@@ -8,6 +8,17 @@
 > ⚠️ Este fichero estuvo sellado en `020928a` mientras entraban **12 commits más** (7 tocando
 > `projects/agent`). Si vuelve a pasar, la lista de abajo es la que miente primero.
 
+## 💤 2026-11-29 · En reposo
+
+**Sello:** medido en `main` (HEAD `1902dd66`). El último cambio propio de la réplica es del 2026-08-31
+(`9d09d6bb`). Los siete commits que han tocado `projects/agent` después son barridos de todo el repo (el último,
+del 2026-10-15), y la app se reconstruye con cada fusión. El frente pasa a «en reposo» en
+[`NEXT-SESSION.md`](../../NEXT-SESSION.md): está publicado y nadie trabaja en él.
+
+**Qué significa.** De «SIGUIENTE» no se coge nada sin que se pida: lo que quede sale de quien señale algo del
+original, como ya dice esa sección. Para retomarlo, mueve su fila a «Frentes abiertos» en el mismo PR que lo
+toque. Todo lo de abajo se conserva como estaba.
+
 ## ✅ s37 · El censo del original SE HIZO (sin login arriesgado), y salió fino
 
 **El "Bloqueado → login" ya NO aplica.** Se midió el original SIN segunda sesión de telefonía:

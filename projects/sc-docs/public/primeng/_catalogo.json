@@ -1141,8 +1141,8 @@
           "enlace": "https://primeng.dev/inplace",
           "sirve": "Un dato que al pulsarlo se vuelve editable.",
           "cuando": "Editar un dato suelto sin abrir un formulario.",
-          "aqui": "Sin wrapper: <code>sc-name-inplace</code> del supervisor (sección 2)",
-          "estado": "directo",
+          "aqui": "Sin caso hoy (sección 4)",
+          "estado": "sin-uso",
           "obsoleto": false
         }
       ]
@@ -1515,7 +1515,7 @@
           "enlace": "https://primeng.dev/autofocus",
           "sirve": "Pone el foco en un elemento al cargar.",
           "cuando": null,
-          "aqui": "Directo en supervisor (sección 3)",
+          "aqui": "Sin uso (sección 5)",
           "estado": "ds",
           "obsoleto": false
         },
@@ -1600,6 +1600,34 @@
           "sirve": "Una consola de texto.",
           "cuando": null,
           "aqui": "Sin caso hoy (sección 4)",
+          "estado": "sin-uso",
+          "obsoleto": false
+        },
+        {
+          "nombres": [
+            "Isolation"
+          ],
+          "modulos": [
+            "isolation"
+          ],
+          "enlace": "https://primeng.dev/isolation",
+          "sirve": "Encierra el tema y los estilos de PrimeNG de una app en su propio ámbito (<code>withIsolation</code>, experimental).",
+          "cuando": null,
+          "aqui": "Sin uso (sección 5)",
+          "estado": "sin-uso",
+          "obsoleto": false
+        },
+        {
+          "nombres": [
+            "UseId"
+          ],
+          "modulos": [
+            "useid"
+          ],
+          "enlace": "https://primeng.dev/useid",
+          "sirve": "Numera los ids de los componentes de una app.",
+          "cuando": null,
+          "aqui": "Sin uso (sección 5)",
           "estado": "sin-uso",
           "obsoleto": false
         }

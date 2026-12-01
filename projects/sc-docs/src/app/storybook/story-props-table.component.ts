@@ -31,6 +31,8 @@ import { ContratoMiembro } from './component-api.service';
     } @else {
       @for (grupo of grupos(); track grupo.titulo) {
         <p class="sb-host__section-title sc-text-caption-semibold">{{ grupo.titulo }}</p>
+        <!-- En un móvil la tabla no cabe: se desplaza ella, no la página. Se enfoca para poder desplazarla con teclado. -->
+        <div class="sb-props__marco" tabindex="0" role="region" [attr.aria-label]="grupo.titulo">
         <table class="sb-props sc-text-caption-regular">
           <thead>
             <tr>
@@ -70,6 +72,7 @@ import { ContratoMiembro } from './component-api.service';
             }
           </tbody>
         </table>
+        </div>
       }
     }
   `,

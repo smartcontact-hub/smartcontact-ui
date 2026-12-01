@@ -383,8 +383,6 @@
       }
     },
     "player": {
-      "label_call": "Call",
-      "label_chat": "Chat",
       "close": "Close",
       "audio": {
         "play": "Play",
@@ -922,20 +920,6 @@
       "selected_one_f": "selected",
       "selected_other_f": "selected",
       "entity": {
-        "agent_singular": "agent",
-        "agent_plural": "agents",
-        "user_singular": "user",
-        "user_plural": "users",
-        "group_singular": "group",
-        "group_plural": "groups",
-        "label_singular": "label",
-        "label_plural": "labels",
-        "template_singular": "template",
-        "template_plural": "templates",
-        "template_selected_one": "selected",
-        "template_selected_other": "selected",
-        "label_selected_one": "selected",
-        "label_selected_other": "selected",
         "conversation_singular": "conversation",
         "conversation_plural": "conversations"
       },
@@ -1065,6 +1049,7 @@
     "estadisticas": "Statistics",
     "informes": "Data Reports",
     "analizador": "Flow Analysis",
+    "ley_sac": "Ley SAC",
     "scc": "SCC",
     "vui_designer": "VUI Designer",
     "centro_control": "Control center",
@@ -2180,8 +2165,7 @@
       "sheet": "Users"
     },
     "rename_placeholder": "User name",
-    "rename_aria": "Rename {{name}}",
-    "bulk_edit_title": "Apply change to {{count}} user(s)"
+    "rename_aria": "Rename {{name}}"
   },
   "resources": {
     "templates_chat": "Chat templates",
@@ -2542,14 +2526,12 @@
       "strategy_phone": "Phone strategy",
       "strategy_chat": "Chat strategy"
     },
-    "bulk_edit_title": "Apply change to {{count}} group(s)",
     "agents_panel": {
       "title": "Agents: {{name}}",
       "unsaved": "Unsaved: {{count}}",
       "save_count": "Save ({{count}})",
       "saved": "Agents of \"{{name}}\" updated"
-    },
-    "bulk_edit_none": "{{field}}: none of the selected groups has that channel"
+    }
   },
   "agents": {
     "page_title": "Agents",
@@ -2843,8 +2825,7 @@
       "groups": "Groups",
       "sheet": "Agents",
       "channels": "Channels"
-    },
-    "bulk_edit_title": "Apply change to {{count}} agent(s)"
+    }
   },
   "config": {
     "sidebar": {

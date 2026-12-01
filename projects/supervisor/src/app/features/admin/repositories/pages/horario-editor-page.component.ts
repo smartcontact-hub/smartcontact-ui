@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, HostListener, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -19,12 +19,13 @@ import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { BreadcrumbService, injectAlertModal, injectAlertModalConTercero, ResultadoAccionService } from '@core/services';
+import { injectAlertModal, injectAlertModalConTercero, ResultadoAccionService } from '@core/services';
 import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
 import { ayudaDeObligatorio, dejoElCampo, ocasionDeAvisar } from '@shared/utils/alta-secciones';
 import { nombreDeCopia } from '@shared/utils/copy-name';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import { HorarioSemanaVistaComponent } from '../components/horario/horario-semana-vista.component';
@@ -121,6 +122,11 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    useAndamiajeDeEditor({
+      sucio: () => this.formDirty(),
+      guardar: () => this.save(),
+      nombreEnMiga: () => (this.mode() === 'edit' ? this.nombreGuardado() : null),
+    });
     const reloj = setInterval(() => this.reloj.set(Date.now()), 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(reloj));
   }
@@ -129,12 +135,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private horarioId: number | null = null;
 
   /** La miga de la edición dice el nombre guardado (DD-238); al crear, el de la ruta. */
-  private readonly breadcrumbs = inject(BreadcrumbService);
   private readonly nombreGuardado = signal<string | null>(null);
-  private readonly migaConNombre = effect(() =>
-    this.breadcrumbs.nombrar(this.route, this.mode() === 'edit' ? this.nombreGuardado() : null),
-  );
-  private readonly sinMiga = inject(DestroyRef).onDestroy(() => this.breadcrumbs.nombrar(this.route, null));
 
   protected readonly form = signal<Borrador>(VACIO);
   private readonly dirtyState = createFormDirtyState(() => this.form());
@@ -449,21 +450,11 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     this.olvidarPasos();
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.formDirty()) event.preventDefault();
-  }
-
+  /** ⌘Z / Ctrl+Z deshace el último gesto y ⇧⌘Z (o Ctrl+Y) lo rehace, fuera de los campos de texto, que tienen el suyo. ⌘S va por el andamiaje. */
   @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     const mod = event.metaKey || event.ctrlKey;
     const tecla = event.key.toLowerCase();
-    if (mod && tecla === 's') {
-      event.preventDefault();
-      this.save();
-      return;
-    }
-    // Ctrl/Cmd + Z (y Mayús, o Ctrl + Y, para rehacer) fuera de los campos de texto, que tienen el suyo.
     const objetivo = event.target as HTMLElement | null;
     if (!mod || objetivo?.closest('input, textarea, select, [contenteditable="true"], .p-overlay, .p-popover, .p-dialog')) return;
     if (tecla === 'z' && !event.shiftKey) {

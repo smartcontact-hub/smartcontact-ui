@@ -13,8 +13,8 @@ import { FileUpload, FileUploadModule } from 'primeng/fileupload';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
-import { createScFieldState } from '../field/sc-field';
-import { ScFieldMsgComponent } from '../field/sc-field-msg.component';
+import { createScFieldState } from '@smartcontact-hub/components/field';
+import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
 
 /**
  * Subir archivos: elegir con el botón o soltarlos en la zona, con su lista, su validación de tipo y tamaño y su

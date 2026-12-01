@@ -63,7 +63,7 @@ read-only** (sin `--write`) y compara su salida con lo que afirman los docs:
 
 ### Pasada C — Trabajo TERMINADO que no cruzó la última puerta
 
-Corta, mecánica, y la que más valor dio el día que se descubrió el patrón. El repo tiene 25
+Corta, mecánica, y la que más valor dio el día que se descubrió el patrón. El repo tiene
 gates para lo que ENTRA y **ninguno para lo que se queda fuera**: un PR abierto no molesta a
 nadie, así que se pudre en silencio. `verify` no puede vigilarlo —corre offline y determinista,
 y consultar GitHub lo volvería flaky—, pero tú sí: corres en la nube, y allí `gh` solo tiene `api`.
@@ -77,7 +77,14 @@ De cada PR, `created_at` da su edad. Lo mergeable sale de `gh api repos/{owner}/
 las herramientas MCP de GitHub.
 
 Marca como hallazgo **todo PR abierto con más de 7 días** — uno por PR, con su edad, si es
-mergeable y si su CI está verde. El fix es siempre el mismo y es de Rafa: mergear o cerrar.
+mergeable y si su CI está verde. El fix depende de qué es:
+
+- **Un PR a `main` terminado** (no borrador): fundir o cerrar.
+- **Un borrador de una rama experimental** (una versión de una pantalla para comparar, un prototipo):
+  no se funde sin un sí para esa rama ([`docs/coordinacion.md`](../../../docs/coordinacion.md), paso 5),
+  así que «mergear» no es su fix. Es conservarlo abierto como versión, archivarlo (etiqueta
+  `archive/<nombre>` y cerrar) o cerrarlo sin más. Las tres las decide el usuario.
+
 Nada de "revisar el backlog de PRs" como hallazgo genérico: un PR, una línea, su edad.
 
 *Por qué existe esta pasada (2026-08-13)*: `docs/AUDIT-SEMANAL.md` en `main` decía "aún no ha
@@ -146,7 +153,9 @@ Entrega vía PR:
 2. Escribe la sección nueva en `docs/AUDIT-SEMANAL.md`.
 3. **Corre `npm run docs:guard && npm run docs:coherence` localmente** — (con el gate como ÚLTIMO comando y su salida a un fichero, sin `| tail` detrás: el hook de Bash lo deniega) si rojo, lo más probable es que hayas tecleado un `scripts/*.mjs`/`npm run` inexistente (§3); quítalo y re-corre. No abras el PR en rojo.
 4. Abre el PR con la herramienta MCP de GitHub (`create_pull_request`): en la nube `gh` solo tiene `api`, así que `gh pr create` no existe. Título `chore(audit): auditoría semanal <YYYY-MM-DD>` y cuerpo = resumen de los hallazgos; el servidor le añade un pie que hay que quitar (`pr-footer-guard`): tras crearlo, lee el PR y reenvía el cuerpo sin la raya y la línea de atribución con `update_pull_request`. El push exige antes `npm run preflight:scope -- --run`. Si ya hay un PR de auditoría abierto sin mergear, **actualízalo** en vez de abrir otro.
-5. Rafa revisa, mergea (= aceptar en el backlog) o marca cajas.
+5. Fundirlo es aceptar el backlog. Si solo toca `docs/AUDIT-SEMANAL.md`, lo funde `audit-automerge.yml` con el CI
+   en verde; si toca más, se funde como cualquier PR a `main` ([`docs/coordinacion.md`](../../../docs/coordinacion.md),
+   paso 5). Las casillas se marcan después, en `main`.
 
 **Cabecera de cada sección: qué miraste.** Añade una línea «Fuentes comparadas» con lo que de verdad
 contrastaste (generadores corridos, docs leídos, rango de commits y de claves i18n revisadas). Una

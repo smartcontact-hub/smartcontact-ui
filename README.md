@@ -1,6 +1,13 @@
 # Smart Contact Design System
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.0.0-0B2C5C)](https://github.com/smartcontact-hub/smartcontact-ui/releases/latest)
+<a href="https://sc-doc.pages.dev">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/portada-oscuro.png">
+    <img src="docs/readme/portada-claro.png" alt="SmartContact Design System: componentes Angular sobre PrimeNG, con un tema en el que cada valor sale del Kit de Figma. Paquetes @smartcontact-hub/components, /styles e /icons." width="100%">
+  </picture>
+</a>
+
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.0-0B2C5C)](https://github.com/smartcontact-hub/smartcontact-ui/releases/latest)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![PrimeNG](https://img.shields.io/badge/PrimeNG-22-10B981)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
@@ -25,7 +32,7 @@ Cada versión es una [release de GitHub](https://github.com/smartcontact-hub/sma
 con los tres paquetes adjuntos como tarball. No hace falta clonar ni compilar:
 
 ```bash
-npm i https://github.com/smartcontact-hub/smartcontact-ui/releases/download/v1.0.0/smartcontact-hub-styles-1.0.0.tgz
+npm i https://github.com/smartcontact-hub/smartcontact-ui/releases/download/v1.1.0/smartcontact-hub-styles-1.1.0.tgz
 ```
 
 Si ya tienes acceso a la org `smartcontact-hub`, los mismos tres paquetes están en **GitHub
@@ -83,7 +90,7 @@ npm run export:all     # tarballs npm en dist/archives/
 <!--sc:sec=verify-->
 
 ```bash
-npm run verify         # los 52 checks estáticos encadenados (~40s)
+npm run verify         # los 53 checks estáticos encadenados (~40s)
 npm run e2e            # smoke en navegador (Playwright)
 npm run preflight      # gates + builds AOT (~8 min), antes de pushear; las capturas las compara el CI
 ```
@@ -96,7 +103,7 @@ y los otros workflows.
 | Familia | Comandos | Qué garantiza |
 | ------- | -------- | ------------- |
 | Tokens | `tokens:gen` · `tokens:gen-component` · `tokens:gen-color` · `tokens:gen-cmp-color` · `tokens:gen-effects` · `tokens:parity` · `tokens:guard` · `tokens:export-clean` · `tokens:cmp-rewire` · `tokens:effects-rewire` · `tokens:type-parity` | Cada valor del tema reproduce el export del Kit, y `--p-*` no sale del preset |
-| Pantalla | `audit:theme-scale` · `audit:border-surfaces` · `audit:screen-hygiene` · `audit:icons` · `audit:interpunct` · `audit:modales` · `audit:tooltips` · `audit:page-anatomy` · `audit:screen-vocabulary` · `audit:text-styles` · `audit:css-literals` · `audit:titulo-contenido` · `audit:query-order` · `audit:base-href` | Las pantallas miden por token, con un solo vocabulario, sin saltos de layout y sin un `@media` o `@container` que el orden deja sin efecto |
+| Pantalla | `audit:theme-scale` · `audit:border-surfaces` · `audit:screen-hygiene` · `audit:icons` · `icons:subset:check` · `audit:interpunct` · `audit:modales` · `audit:tooltips` · `audit:page-anatomy` · `audit:screen-vocabulary` · `audit:text-styles` · `audit:css-literals` · `audit:titulo-contenido` · `audit:query-order` · `audit:base-href` | Las pantallas miden por token, con un solo vocabulario, sin saltos de layout y sin un `@media` o `@container` que el orden deja sin efecto |
 | Componentes | `audit:components` · `audit:api-era` · `audit:datatables` · `audit:datatable-slots` · `audit:primeng-coupling` · `audit:primeng-catalog` · `audit:doc-snippets` · `test:components` | La API pública, el acoplamiento a PrimeNG, la tabla de su catálogo y lo que la doc enseña cuadran con el código |
 | Contenido y docs | `i18n:check` · `novedades:check` · `usage:check` · `variables:check` · `audit:seed-pii` · `audit:personal-names` · `docs:guard` · `docs:coherence` · `docs:readme-parity` | Multiidioma de verdad, cero datos de contacto reales en demos, ningún nombre de persona en el código, y ninguna doc que mienta |
 | Repo | `proto:check` · `explorations:check` · `audit:commit-attribution` · `audit:e2e-citas` · `audit:code-connect` · `guard:backticks` · `test:unit` · `typecheck` · `lint` · `build` | Versiones congeladas localizables, ningún commit con la firma de la herramienta, ninguna e2e que cite lo que el cambio retiró, cada mapeo de Code Connect apuntando a un componente que existe, tipos limpios y las libs construyendo |

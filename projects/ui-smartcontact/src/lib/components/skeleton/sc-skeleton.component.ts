@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { SkeletonModule } from 'primeng/skeleton';
 
-import { ScSkeletonAnimation, ScSkeletonShape } from '../../core/types/theme-component.types';
+import { ScSkeletonAnimation, ScSkeletonShape } from '@smartcontact-hub/components/core';
 
 @Component({
     selector: 'sc-skeleton',

@@ -10,6 +10,7 @@
  * (`@defer` en `app.component.html`).
  */
 import { CLAVE_ENLACE, decodificar, pruebaPermitida } from './prueba-enlace.core.mjs';
+import { almacenDeSesion } from '../utils/almacen';
 
 /** La clave de la pestaña donde vive la sesión en curso. */
 export const CLAVE_SESION_PRUEBA = 'sc-prueba';
@@ -34,7 +35,12 @@ export interface ResultadoDePaso {
   readonly enVacio: readonly string[];
   readonly pantallas: readonly string[];
   readonly ayudas: readonly { readonly ms: number; readonly pantalla: string }[];
-  readonly comprobacion: { readonly bien: number; readonly total: number; readonly titular?: string } | null;
+  readonly comprobacion: {
+    readonly bien: number;
+    readonly total: number;
+    readonly titular?: string;
+    readonly usos?: Readonly<Record<string, number>>;
+  } | null;
   readonly moderador: 'si' | 'medias' | 'no' | null;
   readonly facilidad: number | null;
 }
@@ -74,7 +80,7 @@ const esSesion = (s: unknown): s is SesionDePrueba => {
 /** La sesión guardada en la pestaña, si la hay. */
 export function sesionGuardada(): SesionDePrueba | null {
   try {
-    const crudo = window.sessionStorage.getItem(CLAVE_SESION_PRUEBA);
+    const crudo = almacenDeSesion()?.getItem(CLAVE_SESION_PRUEBA);
     const s: unknown = crudo ? JSON.parse(crudo) : null;
     return esSesion(s) ? s : null;
   } catch {
@@ -84,8 +90,8 @@ export function sesionGuardada(): SesionDePrueba | null {
 
 export function guardarSesion(s: SesionDePrueba | null): void {
   try {
-    if (s) window.sessionStorage.setItem(CLAVE_SESION_PRUEBA, JSON.stringify(s));
-    else window.sessionStorage.removeItem(CLAVE_SESION_PRUEBA);
+    if (s) almacenDeSesion()?.setItem(CLAVE_SESION_PRUEBA, JSON.stringify(s));
+    else almacenDeSesion()?.removeItem(CLAVE_SESION_PRUEBA);
   } catch {
     // almacenamiento bloqueado: la prueba sigue en memoria hasta recargar
   }

@@ -47,6 +47,8 @@
  *      en una lista que solo puede ENCOGER: si un legado gana test, sale de la lista en el mismo commit.
  *   H. Un doc que declara "caduca el YYYY-MM-DD" y ya venció → hay que decidir, no ignorarlo.
  *   I. `DECISIONS.md` cumple el "newest first" que promete su propia cabecera.
+ *   R. Cada decisión que el índice o un título declara enmendada lo avisa bajo su propio título
+ *      (`scripts/decisions-enmiendas.mjs`): quien llega a ella por un enlace lee la vieja, no el índice.
  *   J. "el CI son N pasos" cuadra con los pasos con `name:` de `ci.yml`. Esa cifra vive en 5
  *      sitios y ya caducó una vez (decía 5 cuando eran 8).
  *   M. "N gates" cuadra con los eslabones de la cadena `verify` en package.json. Hermano de J
@@ -68,6 +70,7 @@ import { resolve } from 'node:path';
 import { compararPatrones } from './patrones-parity.mjs';
 import { revisarLearnings } from './learnings-shape.mjs';
 import { revisarHandoff } from './handoff-shape.mjs';
+import { enmiendasSinAviso, explicar } from './decisions-enmiendas.mjs';
 import { localizarMemoria, leerMemoria, revisarMemoria } from './memory-shape.mjs';
 import { BASE, TAGS_PERMANENTES, faltaBase, revisarSello } from './handoff-seal.mjs';
 
@@ -358,6 +361,15 @@ for (const { path, lines } of files) {
     fail(
       `docs/DECISIONS.md — DD-${repetido} está dos veces: dos decisiones no comparten número. Renumera la que entró después al siguiente libre, con todas sus citas.`,
     );
+}
+
+// ── CHECK R — cada decisión enmendada lo avisa bajo su título ─────────────────────
+// El índice temático dice qué entrada enmienda a cuál, pero quien llega a una decisión desde un
+// enlace o una búsqueda lee la vieja. El 2026-11-29 había 31 enmendadas sin aviso, y 29 más que solo
+// lo decían en el cuerpo. Las reglas y el motivo viven en `scripts/decisions-enmiendas.mjs`.
+{
+  const dec = readFileSync(resolve(root, 'docs/DECISIONS.md'), 'utf8');
+  for (const r of enmiendasSinAviso(dec)) fail(explicar(r));
 }
 
 // ── CHECK H — un doc que declara su propia CADUCIDAD y ya venció ───────────────────

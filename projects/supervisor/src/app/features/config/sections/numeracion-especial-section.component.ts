@@ -12,7 +12,6 @@ import {
 
 
 import { COUNTRY_PREFIXES, type CountryPrefix } from '../data/country-prefixes';
-import { ResultadoAccionService } from '@core/services';
 
 /**
  * Numeración especial section — country-prefix multiselect with
@@ -45,7 +44,6 @@ import { ResultadoAccionService } from '@core/services';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NumeracionEspecialSectionComponent {
-  private readonly resultado = inject(ResultadoAccionService);
   private readonly translate = inject(TranslateService);
 
   protected readonly hashIcon = 'tag';

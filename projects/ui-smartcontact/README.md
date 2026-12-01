@@ -28,12 +28,30 @@ formularios, command-palette…).
   `sc-datatable`, `sc-dialog`, `sc-select`, `sc-inputtext`, `sc-multiselect`…) +
   custom de dominio (`sc-empty-state`, `sc-command-palette`,
   `sc-bulk-action-bar`, `sc-keyboard-shortcuts`…). Lista completa y estable en
-  [`src/public-api.ts`](src/public-api.ts).
+  [`src/public-api.ts`](src/public-api.ts), un trozo por línea (ver «Trozos», abajo).
 - **Servicios** — `ScToastService`, `sc-confirm.service` (`ScConfirmRequest`),
   `ScDynamicDialogService`, `ScCommandPaletteService`, `ScKeyboardShortcutsService`,
   `ScClipboardService`.
 - **Tipos** — `button.types`, `badge.types`, `label.types`, `datatable.types`,
   `theme-component.types`.
+
+## Trozos: cada app carga solo lo que usa al entrar
+
+El paquete se publica en un trozo por componente (`@smartcontact-hub/components/button`,
+`…/datatable`…), más `core` (tipos y utilidades), `config` (`provideSmartContactUi`), `theme` (`scPreset`)
+e `internal` (lo que se comparten los componentes sin ser API). La raíz solo los reúne con `export *`.
+Así el bundler deja en la carga inicial lo que la app usa al arrancar, y cada componente viaja con la
+pantalla que lo pinta: el JS inicial del Supervisor pasó de 2,83 a 1,60 MB ([DD-266](../../docs/DECISIONS.md)).
+
+- **Se importa de la raíz**, como siempre: `import { ScButtonComponent } from '@smartcontact-hub/components'`.
+  Los trozos son cómo viaja el código, no API: `internal` y `field` no están en la raíz.
+- **La raíz no lleva código ni `export { x } from`**: con una sola línea así, el bundler la da por usada y
+  vuelve a meter todos los trozos en la carga inicial (medido). Lo vigilan los presupuestos de `angular.json`.
+- **Un componente nuevo**: su carpeta en `src/lib/components/<nombre>/` con un `index.ts`, un
+  `ng-package.json` en `projects/ui-smartcontact/<nombre>/` que apunta a ese `index.ts` (copia el de
+  cualquier otro) y su línea `export * from '@smartcontact-hub/components/<nombre>'` en `public-api.ts`.
+  Lo que use de otro componente lo importa por su nombre de trozo, nunca por ruta relativa: ng-packagr no
+  compila un fichero de otro trozo.
 
 ## Setup (en una app consumidora)
 

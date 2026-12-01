@@ -17,23 +17,6 @@
  * Plantillas son un `sc-multiselect` cada una, las pastillas de presencia con su latido y dos bloques que ya no pintaba
  * nadie (`.channel-pills`, `.header-meta__chunk`). */
 
-/* Una ACCIÓN con su explicación: el texto y, pegado detrás, su botón. Mismo motivo que
- * el interruptor delante de su etiqueta: lo que ejecuta va junto a lo que lo explica,
- * no a 500px en el otro extremo de la tarjeta. Solo lo usa «Expirar contraseña». */
-.action-field {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--sc-spacing-1-143);
-}
-
-/* El texto de la acción: medida de lectura, y en `secondary` porque explica, no titula. */
-.action-field__copy {
-  margin: 0;
-  max-width: 60ch;
-  color: var(--sc-text-secondary);
-}
-
 /* Enlace a donde se crean y editan las cosas que aquí solo se asignan. Alineado al principio:
  * es una salida, no una acción del formulario. */
 .repo-link {

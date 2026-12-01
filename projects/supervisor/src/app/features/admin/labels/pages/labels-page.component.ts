@@ -19,7 +19,6 @@ import { ResultadoAccionService, XlsxExportService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { LabelChipComponent, ListPageComponent } from '@shared/components';
 import {
-  useBulkEntityI18n,
   type ScColumnCellContext,
   type ScColumnDef,
   ScEmptyStateComponent as EmptyStateComponent,
@@ -120,13 +119,6 @@ export class LabelsPageComponent {
     ];
   });
 
-  protected readonly bulkEntity = useBulkEntityI18n({
-    singular: 'common.bulk.entity.label_singular',
-    plural: 'common.bulk.entity.label_plural',
-    selectedOne: 'common.bulk.entity.label_selected_one',
-    selectedOther: 'common.bulk.entity.label_selected_other',
-  });
-
   protected onCreateClick(): void {
     this.editingId.set(null);
     this.creating.update((c) => !c);
@@ -154,10 +146,6 @@ export class LabelsPageComponent {
 
   protected clearSelection(): void {
     this.selectedIds.set(new Set());
-  }
-
-  protected requestDeleteSingle(label: Label): void {
-    this.deleteTarget.set([label]);
   }
 
   protected requestDeleteSelection(): void {

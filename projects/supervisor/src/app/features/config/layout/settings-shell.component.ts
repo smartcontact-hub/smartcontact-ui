@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, HostListener, inject, type TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, type TemplateRef, viewChild } from '@angular/core';
 import { Router, RouterOutlet, isActive } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -9,6 +9,7 @@ import {
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
+import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { ResultadoAccionService, SectionLinksService } from '@core/services';
 import { ContactCenterBorradorService } from '../aed/contact-center-borrador.service';
 
@@ -61,6 +62,11 @@ export class SettingsShellComponent implements DirtyAware {
 
   constructor() {
     useTopbarActions(this.topbarActions);
+    useAndamiajeDeEditor({
+      sucio: () => this.borrador.dirty(),
+      guardando: () => this.borrador.saving(),
+      guardar: () => this.save(),
+    });
   }
 
   private readonly arboles = SECCIONES.map((s) => this.router.parseUrl(s.path));
@@ -94,20 +100,5 @@ export class SettingsShellComponent implements DirtyAware {
 
   protected discard(): void {
     this.borrador.deshacer();
-  }
-
-  /** `⌘S` / `Ctrl+S` guarda, como en las fichas. */
-  @HostListener('document:keydown', ['$event'])
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
-      event.preventDefault();
-      this.save();
-    }
-  }
-
-  /** Cerrar la pestaña con cambios sin guardar, avisa. */
-  @HostListener('window:beforeunload', ['$event'])
-  protected onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.borrador.dirty() && !this.borrador.saving()) event.preventDefault();
   }
 }

@@ -47,7 +47,10 @@ export interface ArgType {
 
 /** Meta del componente: identidad + knobs por defecto + tabla de props. */
 export interface StoryMeta {
-  /** Selector del componente DS, p.ej. `sc-button`. Se usa como tag del snippet del Playground. */
+  /**
+   * Selector del componente DS tal como lo declara (`sc-button`, `div[scFactRow]`): con él se buscan su contrato y su
+   * «cuándo», y se escribe el código del Playground. `audit:doc-snippets` exige que sea un selector del contrato.
+   */
   readonly tag: string;
   /** Título legible (default: `tag`). */
   readonly title?: string;
