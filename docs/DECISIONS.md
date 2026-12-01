@@ -222,6 +222,21 @@ trae el DS (sin regla sobre `.p-inputtext`: el acoplamiento de app vuelve a 6/6)
 la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono por día y la cifra de usos de la lista en
 `sc-badge`. Pendiente antes de llevarlo a `main`: `e2e/supervisor/horarios-estres.spec.ts` aún mira el editor anterior.
 
+**Enmienda (2026-12-01, revisión del mismo día)** ·
+- **«Copiar a…» pasa a «Repetir en…»**, con el icono de repetir en el calendario: el de copiar se leía «al portapapeles».
+- **La escala es siempre de 0 a 24 h**: fuera «Ajustada | 24 h». Con la escala fija, un turno se compara con otro de un
+  vistazo y nada se mueve al cambiar de horario. Fuera también «Cerrado» a la derecha del día: la leyenda ya dice
+  «Fuera de hora».
+- **El texto de una franja se decide por lo que mide en píxeles**, no por un porcentaje de la escala (el 13 % escondía
+  las franjas de 3 h en la de 24): entero con sitio para la ×; si va justo, al pasar el ratón cede su sitio a la × y las
+  horas salen en el globo; si tampoco, «15–18»; y solo si ni eso cabe, nada más que el globo.
+- **La zona horaria se lee como lugar y desfase** («Ciudad de México (UTC-6)»), con las de la cuenta primero, la hora
+  de allí y de aquí bajo el campo, y **el estado dice de qué reloj habla** cuando no es el de quien mira («abre 14:00
+  en Ciudad de México (21:00 aquí)»). El nombre largo del navegador no sirve: para México dice «hora central», la de
+  Chicago también.
+- **El tooltip del DS mide `max-content`**: pegado al borde derecho, PrimeNG lo encogía a una palabra por línea.
+- **Festivos y fechas especiales no van en este editor**: los llevará Calendarios (decisión de producto del mismo día).
+
 ---
 
 ## DD-270 · 2026-11-30 — Un PR que solo toca documentación puede ir aparte de su lote
