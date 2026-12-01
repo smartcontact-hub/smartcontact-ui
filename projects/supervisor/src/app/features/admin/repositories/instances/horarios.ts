@@ -1,68 +1,55 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import type { GroupRef } from '@smartcontact-hub/components';
 
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
 
 import { DIAS_DE_LA_SEMANA } from '../components/horario/horario-semana.component';
 import { RepoListPageComponent } from '../components/repo-list-page.component';
-import { RepoColumnDef, RepoPageConfig } from '../components/repo-types';
-import { HorarioUsoService, subcanalesConHorario } from '../state/horario-uso.service';
+import { RepoColumnDef, RepoPageConfig, ScheduleCell, UseEntry } from '../components/repo-types';
+import { HorarioUsoService } from '../state/horario-uso.service';
+import { CLAVE_DE_USO, usosDelHorario } from '../state/horario-usos';
 import { FestivosStore } from '../state/festivos.store';
-import { ahoraEn, estadoEn, resumenDeLaSemana } from '../state/horarios.core.mjs';
+import { ahoraEn, estadoEn, gruposDeLaSemana, MINUTOS_DEL_DIA, resumenDeLaSemana, textoDeFranja } from '../state/horarios.core.mjs';
 import { type Horario, HorariosStore } from '../state/horarios.store';
+import { lugarDeZona } from '../state/zonas-horarias';
 
 interface Datos {
   readonly resumen: (h: Horario) => string;
+  readonly celda: (h: Horario) => ScheduleCell;
   readonly ahora: (h: Horario) => string;
-  readonly grupos: (h: Horario) => readonly GroupRef[];
+  readonly uso: (h: Horario) => string;
+  readonly usos: (h: Horario) => readonly UseEntry[];
+  readonly zona: (h: Horario) => string;
 }
 
 /**
- * Nombre, la semana habitual en una línea, si ahora mismo se atiende, cuántos periodos y fechas especiales lleva,
- * qué grupos lo usan (sus nombres al pasar, como en Tipificaciones: DD-254), su zona y su estado. Lo demás, en su editor.
+ * Nombre, descripción, horario (la semana en texto), estado y uso (qué grupos lo usan, sus nombres al pasar,
+ * como en Tipificaciones: DD-254). Lo demás, en su editor.
  */
 const columnas = (d: Datos): readonly RepoColumnDef<Horario>[] => [
   // Sin ancho: es la columna que crece.
   { key: 'name', labelKey: 'repositories.columns.name', kind: 'text', accessor: (i) => i.name, emphasis: true, sortable: true },
-  { key: 'week', labelKey: 'repositories.horarios.col_week', kind: 'truncate', accessor: d.resumen },
+  { key: 'description', labelKey: 'repositories.columns.description', kind: 'truncate', accessor: (i) => i.description, sortable: true, hideBelow: 1000 },
   {
-    key: 'now',
-    labelKey: 'repositories.horarios.col_now',
-    kind: 'status',
-    width: '112px',
-    accessor: d.ahora,
-    statusMap: {
-      open: { labelKey: 'repositories.horarios.open', tone: 'success' },
-      closed: { labelKey: 'repositories.horarios.closed', tone: 'secondary' },
-    },
-  },
-  { key: 'periods', labelKey: 'repositories.horarios.col_periods', kind: 'count', width: '104px', accessor: (i) => String(i.periods.length), emptyDash: true, sortable: true },
-  { key: 'specials', labelKey: 'repositories.horarios.col_specials', kind: 'count', width: '144px', accessor: (i) => String(i.specials.length), emptyDash: true, sortable: true },
-  {
-    key: 'groups',
-    labelKey: 'repositories.horarios.col_groups',
-    kind: 'groups',
-    width: '104px',
-    // La cifra ordena y se exporta; la celda enseña el nombre si es uno y la cifra con los nombres al pasar si son más.
-    accessor: (i) => String(d.grupos(i).length),
-    groups: d.grupos,
-    groupsDisplay: 'adaptive',
+    key: 'timezone',
+    labelKey: 'repositories.horarios.timezone',
+    kind: 'text',
+    width: '160px',
+    // El lugar, no el nombre técnico: «Ciudad de México», no «America/Mexico_City».
+    accessor: d.zona,
     sortable: true,
+    hideBelow: 900,
   },
-  { key: 'timezone', labelKey: 'repositories.horarios.timezone', kind: 'text', accessor: (i) => i.timezone, width: '176px', sortable: true },
   {
-    key: 'status',
-    labelKey: 'repositories.columns.status',
-    kind: 'status',
-    width: '96px',
-    accessor: (i) => i.status,
-    statusMap: {
-      // En masculino: un horario y un calendario (la clave compartida, «Activa», es de regla y categoría).
-      active: { labelKey: 'repositories.horarios.active', tone: 'success' },
-      inactive: { labelKey: 'repositories.horarios.inactive', tone: 'secondary' },
-    },
+    key: 'week',
+    // El horario dibujado: grupos de días con su franja y su barra de 24 h; el detalle por día, en el tooltip.
+    labelKey: 'repositories.horarios.col_schedule',
+    kind: 'schedule',
+    width: '360px',
+    accessor: d.resumen,
+    schedule: d.celda,
+    scheduleMax: 2,
   },
 ];
 
@@ -80,21 +67,19 @@ export class HorariosPageComponent {
   private readonly translate = inject(TranslateService);
   private readonly lang = injectLangChange();
 
-  /** Los grupos que atienden con cada horario (DD-152): los que lo tienen en un subcanal que lo usa de verdad (DD-252). */
-  private readonly gruposPorHorario = computed(() => {
-    const grupos = new Map<number, GroupRef[]>();
-    for (const g of this.groupsStore.groups()) {
-      for (const id of new Set(subcanalesConHorario(g).map((s) => s.id))) {
-        grupos.set(id, [...(grupos.get(id) ?? []), { id: g.id, name: g.name, active: true }]);
-      }
-    }
-    return grupos;
-  });
+  /** Los sitios donde se usa un horario, en una línea: «Grupos, VUI, Buzones de email». */
+  private usoTexto(id: number): string {
+    this.lang();
+    return usosDelHorario(id, this.groupsStore.groups())
+      .map((u) => this.translate.instant(`repositories.horarios.uses.${CLAVE_DE_USO[u.tipo]}`) as string)
+      .join(', ');
+  }
 
   private readonly textos = computed(() => {
     this.lang();
     return {
       dias: DIAS_DE_LA_SEMANA.map((d) => this.translate.instant(`repositories.horarios.days_short.${d}`) as string),
+      diasLargos: DIAS_DE_LA_SEMANA.map((d) => this.translate.instant(`repositories.horarios.days.${d}`) as string),
       cerrado: this.translate.instant('repositories.horarios.closed') as string,
       siempre: this.translate.instant('repositories.horarios.all_day') as string,
     };
@@ -110,13 +95,44 @@ export class HorariosPageComponent {
     icon: 'schedule',
     breadcrumbExtraKey: 'repositories.horarios.title',
     columns: columnas({
+      celda: (h) => {
+        const { dias, diasLargos, siempre } = this.textos();
+        const grupos = gruposDeLaSemana(h.week).map((g) => {
+          const todoElDia = g.desde === 0 && g.hasta === 6 && g.franjas.length === 1 && g.franjas[0][0] === 0 && g.franjas[0][1] === MINUTOS_DEL_DIA;
+          return {
+            label: todoElDia ? siempre : g.desde === g.hasta ? dias[g.desde] : `${dias[g.desde]}–${dias[g.hasta]}`,
+            text: todoElDia ? '' : g.franjas.map(textoDeFranja).join(', '),
+          };
+        });
+        return {
+          groups: grupos,
+          days: diasLargos.map((name, i) => {
+            const fr = h.week[i] ?? [];
+            return fr.length > 0
+              ? { name, lines: fr.map(textoDeFranja), closed: false }
+              : { name, lines: ['—'], closed: false };
+          }),
+        };
+      },
       resumen: (h) => resumenDeLaSemana(h.week, this.textos().dias, this.textos().cerrado, this.textos().siempre),
       // Se pregunta en la zona del horario: «ahora» en México no es «ahora» en Madrid.
       ahora: (h) => {
         const { fecha, minutos } = ahoraEn(h.timezone);
         return estadoEn(h, fecha, minutos, this.festivos.items()).abierto ? 'open' : 'closed';
       },
-      grupos: (h) => this.gruposPorHorario().get(h.id) ?? [],
+      uso: (h) => this.usoTexto(h.id),
+      zona: (h) => {
+        this.lang();
+        return lugarDeZona(h.timezone, (clave) => this.translate.instant(clave) as string);
+      },
+      usos: (h) => {
+        this.lang();
+        return usosDelHorario(h.id, this.groupsStore.groups()).map((u) => ({
+          label: this.translate.instant(`repositories.horarios.uses.${CLAVE_DE_USO[u.tipo]}`) as string,
+          tone: u.tipo === 'grupos' ? ('info' as const) : ('warning' as const),
+          names: u.items.map((i) => i.nombre),
+        }));
+      },
     }),
     fields: [{ key: 'name', labelKey: 'repositories.columns.name', type: 'text', required: true, placeholderKey: 'repositories.horarios.name_placeholder' }],
     searchKeys: ['name', 'timezone', 'description'],

@@ -195,7 +195,8 @@ Center, DD-211 §7). El resultado de guardar ya lo decía el toast de éxito en 
 2026-11-24 que el botón se llama «Descartar cambios», y el 2026-12-01 que el texto sobra y el resultado va solo en el
 toast, como en el resto de flujos. Numeración especial (Sistema), que guarda por su cuenta, seguía con «Deshacer», con su
 resultado en un aviso junto a los botones (el de DD-191, que DD-211 §5 sustituyó), y su «Deshacer» vaciaba la lista en
-vez de volver a lo guardado.
+vez de volver a lo guardado. El editor de Horarios ya lo hacía desde DD-272, con su propia clave
+(`repositories.horarios.discard_changes`), que pasa a la común.
 
 **Decisión** ·
 1. **Con cambios, «Descartar cambios» y «Guardar»; sin cambios, solo «Guardar».** El botón está donde estaba «Deshacer»
@@ -228,6 +229,163 @@ barra, un aviso junto a los botones) no es un patrón.
 éxito. Las pruebas que pulsaban «Deshacer» en la barra pulsan «Descartar cambios», y las que miraban `.form-save-reason`
 miran el botón. Fuera del código: Figma (la barra de las fichas) y los COA que aún digan «Deshacer» o «Cambios sin
 guardar».
+
+---
+
+## DD-272 · 2026-12-01 — En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo
+
+**Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
+un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de
+disponibilidad de las agendas en línea (Cal.com, por ejemplo) el nombre es el título, con un lápiz al lado, y el resumen va
+debajo. Nació como prueba en la rama experimental del editor híbrido; el mismo día producto lo dio por la solución de
+Horarios y pasa a `main` con el editor (DD-271).
+
+**Decisión** ·
+1. **El título es el campo del nombre**: se lee como título y, al pasar el ratón, el nombre y su lápiz se marcan juntos
+   con un fondo suave; al entrar, un anillo de foco los rodea. El lápiz es la etiqueta del campo (lleva a escribir sin ser
+   otra parada del tabulador). Intro o salir guardan en el borrador; Esc lo deja como estaba al entrar.
+2. **La descripción es el subtítulo**, igual de editable, con «Añade una descripción» de ejemplo.
+3. **Al crear, el cursor empieza en el título**, con «Nombre del horario» de ejemplo; si falta, el error sale justo debajo.
+4. **La zona horaria va a la derecha del título, a su altura, y «Aplicado en» debajo de ella** (a la altura del
+   subtítulo), sin ayuda bajo el campo: la hora de ahora la dice la raya del mapa (y el estado del punto 10 ya no está). Sin usos (un horario nuevo), «Aplicado en» no sale. Cada dato sale una
+   vez: fuera «en Ciudad de México» del estado (lo dice el campo), la frase «Si lo cambias, cambia en los N sitios» (lo
+   dicen los chips y el aviso al guardar), la frase del horario de verano y la columna de horas por día del mapa (lo dice
+   la barra), que deja su ancho a la línea.
+5. **«Aplicado en» aguanta cualquier número de sitios** (probado de 1 a 5.000 y con nombres de 100 letras): cada sitio es
+   un botón con su chip («40 grupos»; si es uno solo, su nombre, acortado a 32 letras con «…» y entero en el tooltip). Al
+   pasar el ratón, los 15 primeros nombres (cada uno en una línea, acortado a 30 letras) y «y N más», como
+   `sc-group-popover`: un tooltip no se desplaza (con 50 nombres medía 1.082 px y se salía de la pantalla). Al pulsarlo, o
+   con Intro, la lista entera en un globo pegado al chip: se desplaza dentro (como mucho `scale/25`), lleva buscador con
+   más de 12 (con o sin tildes, como el globo de Columnas) y cada grupo lleva a su ficha; Esc lo cierra y el foco vuelve
+   al chip. Con el teclado, Intro es el camino: el tooltip no sale con el foco (PrimeNG lo engancha al chip de dentro, que
+   no se enfoca), y antes no había ninguno. Los grupos son los de verdad, con las mismas cifras que el aviso de borrar; los
+   calendarios, de ejemplo hasta que guarden su horario.
+6. **La barra de arriba no dice «Cambios sin guardar»**: «Descartar cambios», que solo sale con cambios, ya lo dice, y el
+   resultado de guardar va en el toast de éxito, como en el resto de flujos.
+7. **Zona horaria y «Aplicado en» son una ficha de dos líneas**: rótulo y valor en dos columnas, los rótulos alineados a la
+   derecha y los valores empezando en el mismo sitio; el campo de la zona, ceñido a lo que dice (en vez de un ancho fijo).
+8. **Límites** (decisión de producto del mismo día, medidos a 1280 px): el nombre, 60 caracteres, y la descripción, 100 (lo
+   que cabe entero en el título y el subtítulo; pasado eso se cortaba con «…» y no se veía en ningún sitio). Los de las
+   franjas están en DD-271. Los cuatro viven en `horarios.core.mjs`, junto a la validación.
+9. **Cada texto del flujo, con su estilo de texto del DS** (barrido en el navegador de la lista, el editor y sus globos): los
+   títulos de los globos del mapa en body semibold, como el de Columnas y el de «Aplicado en»; los tooltips de la lista con
+   el estilo del tooltip del DS (body), como los del editor; el guion entre las horas, como ellas. Lo que queda fuera de los
+   14 estilos es del propio DS (el peso 500 de los botones y del título del toast, el chip a 12/20, el título del diálogo a
+   18/20) y se arregla allí, no en esta pantalla.
+10. **Fuera el estado junto al título** («Cerrado · abre mañana 8:00», decisión de producto del mismo día): hablaba del
+   horario guardado, no del que se edita (cambiar el lunes no lo movía), y contaba los festivos de los calendarios, que
+   este editor no enseña: podía decir «Cerrado» con la raya de ahora dentro de una franja. Qué día es hoy y qué hora es lo
+   dicen la marca del día y la raya roja del mapa.
+
+**Razón** · Un solo sitio para el nombre, y ese sitio es donde se lee. El motivo de DD-258 (dos sitios que escriben el
+mismo dato en las fichas con pestañas) aquí no aparece: el campo de abajo desaparece.
+
+**Descartadas** ·
+- *El título que se pulsa y se convierte en otra caja* (`sc-name-inplace`, retirado por DD-258): cambia de forma al
+  editar y salta.
+- *Un campo «Nombre» y un título que lo repite*: dos veces lo mismo a la vista.
+
+**Consecuencias** · Piezas nuevas declaradas con esta DD en `horario-editor-page.component.html`. Ya en `main`, conviene
+que sea la regla de los editores de una sola vista (Horarios, Festivos…), no una excepción.
+
+---
+
+## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
+
+**Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus
+franjas: dos visibles, el resto tras un «+N», y el «+» desaparecía con dos franjas. Una prueba de estrés lo midió: la
+columna cambiaba de ancho y de contenido según el día (0, 1 o 4 franjas), un día con dos franjas solo crecía
+arrastrando en el mapa, el «+» creaba franjas que se pisaban y se salían de la columna, el eje saltaba una hora («19 · 21»)
+y duplicar un día con dos turnos los fundía en uno en el destino (de 4:00 a 22:00, pausa incluida).
+
+**Decisión** ·
+1. **Cada día lleva a la derecha lo mismo, tenga las franjas que tenga**: sus horas totales (o «Cerrado»), un «+» y
+   «Copiar a…», en la misma columna y del mismo ancho. Sin campos vacíos en los días cerrados.
+2. **El «+» pone una franja en el primer hueco libre** (tras la última, separada una hora y de hasta dos; si no cabe, el
+   hueco más largo; en un día cerrado, de 9:00 a 18:00) y abre sus horas. Sin hueco, se apaga y dice por qué.
+3. **Las horas exactas se escriben en un globo pegado a la propia barra** (clic o Intro sobre ella): los dos
+   `sc-datepicker` de hora y la papelera. Si la hora pisa otra franja o no deja tramo, lo dice debajo y no se aplica.
+4. **«Copiar a…» y ⌘D copian el día tal cual**, sus huecos incluidos: las horas del destino se cambian por las del
+   origen. Nada se funde. «Copiar a…» lleva encima de los días «De lunes a viernes», una casilla de grupo que los marca
+   de un clic.
+5. **Fuera de hora, en rojo muy suave** (`--sc-bg-danger-subtle`): se lee «aquí no se trabaja» sin competir con el azul
+   de las franjas. **La escala, un `sc-selectbutton` «Ajustada | 24 h»** en vez de un enlace con las horas dentro.
+   **Las marcas del eje, todas al mismo paso.**
+
+**Razón** · Ley de semejanza: lo que hace lo mismo se ve igual y en el mismo sitio, así que la fila de un día con
+cuatro franjas mide y ofrece lo mismo que la de uno cerrado. Las horas se escriben donde se ven (la barra), no en una
+lista paralela que hay que casar con el mapa. Copiar es reproducir: un turno partido copiado tiene que seguir partido.
+Es también el patrón de los editores de disponibilidad de las agendas en línea («+» por día y «copiar a» con casillas).
+
+**Descartadas** ·
+- *Los campos de hora a la derecha con «+N»*: anchos distintos por día y sin forma de añadir con dos franjas.
+- *Duplicar fundiendo con lo que hubiera*: une los turnos partidos y cubre la pausa.
+- *Un interruptor por día*: un día vacío ya es un día cerrado.
+
+**Consecuencias** · `horario-franjas` queda solo en el diálogo de fechas especiales, con el campo de hora tal como lo
+trae el DS (sin regla sobre `.p-inputtext`: el acoplamiento de app vuelve a 6/6). Piezas nuevas declaradas con esta DD:
+la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono por día y la cifra de usos de la lista en
+`sc-badge`. `e2e/supervisor/horarios-estres.spec.ts` se reescribe para el mapa (dibujar, escribir las horas, límites, turno
+de noche, «Repetir en…», «Aplicado en» y guardar); sus pruebas de periodos, fechas especiales y el año salen con ellos.
+
+**Enmienda (2026-12-01, revisión del mismo día)** ·
+- **«Copiar a…» pasa a «Repetir en…»**, con el icono de repetir en el calendario: el de copiar se leía «al portapapeles».
+- **La escala es siempre de 0 a 24 h**: fuera «Ajustada | 24 h». Con la escala fija, un turno se compara con otro de un
+  vistazo y nada se mueve al cambiar de horario. Fuera también «Cerrado» a la derecha del día: la leyenda ya dice
+  «Fuera de hora».
+- **El texto de una franja se decide por lo que mide en píxeles**, no por un porcentaje de la escala (el 13 % escondía
+  las franjas de 3 h en la de 24): entero con sitio para la ×; si va justo, al pasar el ratón cede su sitio a la × y las
+  horas salen en el globo; si tampoco, «15–18»; y solo si ni eso cabe, nada más que el globo.
+- **La zona horaria se lee como lugar y desfase** («Ciudad de México (UTC-6)»), con las de la cuenta primero, la hora
+  de allí y de aquí bajo el campo, y **el estado dice de qué reloj habla** cuando no es el de quien mira («abre 14:00
+  en Ciudad de México (21:00 aquí)»). El nombre largo del navegador no sirve: para México dice «hora central», la de
+  Chicago también.
+- **El tooltip del DS mide `max-content`**: pegado al borde derecho, PrimeNG lo encogía a una palabra por línea.
+- **Festivos y fechas especiales no van en este editor**: los llevará Calendarios (decisión de producto del mismo día).
+- **Cada dato, una vez** (pasada del mismo día, DD-272 punto 4): fuera la leyenda bajo el mapa (azul, abierto; lo demás,
+  fuera de hora: el mapa se explica solo) y la columna de horas de cada día (la dice la barra); «Arrastra sobre un día…»
+  solo con la semana vacía, que es cuando enseña algo.
+- **«+» y «Repetir en…» se ven en la fila bajo el ratón**, con el foco dentro o con su globo abierto; con la semana
+  vacía o sin ratón, siempre. Su sitio queda reservado: al aparecer, nada salta. Cada día sigue ofreciendo lo mismo.
+- **«¿Los cambias también?» sale pegado a la franja que se acaba de tocar** (la nueva, la movida o la de las horas
+  escritas), encima o debajo de ella: ahí está mirando quien la cambió. Antes iba junto a las acciones de la derecha.
+- **Fuera de hora sigue en rojo muy suave** (punto 5): se probó sin relleno, con «Cerrado» escrito en los días sin franjas,
+  y producto se quedó con el rojo, que dice «aquí no se atiende» de un vistazo.
+- **Al pasar el ratón, una raya con su hora.** En un hueco marca dónde empezaría la franja si se aprieta ahí (redondeada a
+  la media hora, como el arrastre). Sobre el cuerpo de una franja es blanca, con tijeras, y marca por dónde se partiría; el
+  texto de la franja se aparta mientras. No sale en sus bordes, al arrastrar ni con el dedo.
+- **Los bordes que se estiran se ven antes de intentarlo**, como en la propuesta de referencia: al pasar el ratón por la
+  fila (o con el foco en la franja), cada borde enseña una píldora blanca con el contorno del azul oscuro, centrada en él,
+  medio dentro y medio fuera. Se agarra en una zona de 0,875 rem alrededor del borde, como mucho la mitad de la franja.
+- **Partir una franja, desde su globo de horas.** Un clic en la franja abre sus horas pegadas al punto del clic, con
+  «Partir a las …» de ese punto: la primera parte acaba ahí y la segunda empieza una hora después (media si no cabe).
+  Abierto con el «+» o con Intro, «Añadir pausa» la parte por la mitad (9–18 → 9–13 y 14–18). Partir con el clic mismo,
+  no: el clic ya abre las horas y arrastrar ya la mueve.
+- **Las franjas del mapa no llevan ×.** En una estrecha caía en el centro (un clic para abrir sus horas la borraba) y en
+  una ancha quedaba pegada al borde que se estira (quedarse corto al agarrarlo la borraba). Se borra desde su globo de
+  horas, con la papelera el doble de separada de la hora de fin que el resto (14 px), o con Supr con el foco en ella.
+- **Un clic en un hueco pone su media hora y abre sus horas**, como el «+»: una franja callada de 30 minutos no es lo que
+  se quiere casi nunca. Pegada a otra, se funde con ella y se abren las de la que queda.
+- **Un turno de noche se edita como dos franjas**: al abrir, 22:00–06:00 del lunes se ve como 22:00–24:00 del lunes y
+  00:00–06:00 del martes (en el mapa, cada parte en su día); al guardar se vuelve a unir. Si no, la franja que cruza la
+  medianoche quedaba fija, sin bordes ni horas que tocar.
+- **Cada error de hora, con su motivo**: empezar y acabar a la misma hora dice que la franja no dura nada; acabar antes de
+  empezar dice que el fin va después y cómo seguir de madrugada (otra franja al día siguiente desde las 00:00).
+- **Las dos horas escritas se miran juntas**: de 9–18 a 19–23 empezando por el inicio pasa por 19–18, que se rechaza con
+  su motivo, y al escribir el fin queda 19–23. Antes cada campo se miraba suelto y quedaba 9–23.
+- **Llevar una franja a otro día no la funde con lo que pise** (arrastrada, con ↑ ↓ o pegada): si pisa otra pero su
+  centro cae en un hueco donde cabe, se frena en ese hueco, como dentro de su día; si no, la sombra dice «No cabe» en
+  blanco con contorno rojo, la franja sigue en su sitio y al soltar vuelve. Antes se fundían y la pausa del otro día
+  desaparecía sin aviso. Pegada a otra (sin pisarla) sí se une, como al dibujar.
+- **Límites de las franjas** (decisión de producto del mismo día): **media hora como poco** (una de 15 minutos mide 11 px a
+  1280 px y sus dos bordes la tapan): ni estirando, ni con ⇧ ← →, ni escribiendo la hora (lo dice debajo); **cuatro por
+  día** (con ocho ya solo se leía la hora de la primera): con cuatro, el «+» se apaga y lo dice, al dibujar la quinta la
+  sombra dice «Máximo 4» y no se crea, llevar o pegar otra ahí no cabe y «Añadir pausa» no sale. Pegada a una de las cuatro
+  sí se dibuja (se une a ella). Al guardar se cuenta el turno de noche entero, no sus dos trozos del mapa.
+- **«Añadir pausa» solo sale si se puede**: en una franja que no da para partirla (le hace falta hora y media) no sale; antes
+  salía apagado, enseñando algo que ahí no se puede hacer. La raya con tijeras, igual.
+- **El aviso del nombre va en la línea del título**: debajo empujaba el mapa media línea en el primer clic de un horario
+  nuevo (el nombre, vacío, se marca al salir de él), y el siguiente gesto caía en otro sitio.
 
 ---
 

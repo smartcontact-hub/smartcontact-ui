@@ -1,0 +1,528 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+/* Los radios, concéntricos: el de la pista es el de la barra más el hueco que deja alrededor (2 px arriba y abajo). */
+.sv {
+  --barra-radio: var(--sc-radius-sm);
+  --hueco: var(--sc-spacing-0-125);
+  --pista-alto: var(--sc-spacing-2-5);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+}
+
+.sv__total {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Una rejilla de tres columnas (día · línea · «+» y «Repetir en…»): la línea mide siempre lo mismo, tenga cada día las franjas
+ * que tenga (sus horas van escritas en la propia barra: sin una columna que las repita). El eje y las filas la comparten. */
+.sv__rejilla {
+  --col-dia: var(--sc-spacing-2-5);
+
+  display: grid;
+  grid-template-columns: var(--col-dia) minmax(0, 1fr) max-content;
+  column-gap: var(--sc-spacing-0-5);
+  row-gap: var(--sc-spacing-0-25);
+}
+
+.sv__ejes {
+  position: relative;
+  align-self: center;
+  block-size: var(--sc-spacing-1-5);
+  grid-column: 2;
+  color: var(--sc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Una marca por hora; las de cada seis horas, más fuertes. Con poco ancho, solo las pares. */
+.sv__marca {
+  position: absolute;
+  inset-block-start: 0;
+  translate: -50% 0;
+  opacity: 0.8;
+
+  /* Las horas mayores (0, 6, 12, 18, 24) van en caption semibold desde la plantilla; aquí solo su color. */
+  &--mayor {
+    color: var(--sc-text-primary);
+    opacity: 1;
+  }
+
+  &--ini {
+    translate: 0 0;
+  }
+
+  &--fin {
+    translate: -100% 0;
+  }
+}
+
+@container (max-width: 60rem) {
+  .sv__marca--impar {
+    display: none;
+  }
+}
+
+.sv__filas {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: grid;
+  grid-column: 1 / -1;
+  /* Las columnas son las de la rejilla de arriba: así las filas se alinean entre sí y con el eje. */
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+/* «+» y «Repetir en…», iguales en todos los días y en la misma columna. Se ven en la fila bajo el ratón, con el foco dentro o
+   con uno de sus globos abierto; con la semana vacía (o sin ratón), siempre. Su sitio está reservado: al aparecer, nada salta. */
+.fila__acciones {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+
+  .fila:hover &,
+  .fila:focus-within &,
+  .fila--activa &,
+  .sv--vacia & {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.fila__error {
+  grid-column: 2 / -1;
+  margin: 0;
+}
+
+.fila__dia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: var(--sc-line-height-100);
+  color: var(--sc-text-secondary);
+}
+
+/* Todas las letras ocupan el mismo círculo (invisible salvo hoy), así la de hoy no desplaza a las demás. */
+.fila__letra {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sc-spacing-2);
+  block-size: var(--sc-spacing-2);
+  border-radius: var(--sc-radius-full);
+}
+
+/* Hoy: la letra dentro de un círculo de acción. */
+.fila--hoy .fila__letra {
+  background: var(--sc-bg-primary);
+  color: var(--sc-text-on-primary);
+}
+
+/* El momento actual sobre la línea de hoy: una raya vertical que atraviesa la pista. No recibe el ratón (apretar encima abre un
+ * tramo como en cualquier sitio); solo su punto, arriba, para enseñar la hora. */
+.ahora {
+  position: absolute;
+  inset-block: 0;
+  inline-size: var(--sc-spacing-0-125);
+  translate: -50% 0;
+  background: var(--sc-text-danger);
+  pointer-events: none;
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    /* Dentro de la pista (que recorta lo que se sale): arriba del todo y más pequeño, para que no se corte. */
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    inline-size: var(--sc-spacing-0-5);
+    block-size: var(--sc-spacing-0-5);
+    translate: -50% 0;
+    border-radius: var(--sc-radius-full);
+    background: inherit;
+    cursor: help;
+    pointer-events: auto;
+  }
+}
+
+/* Dónde empezaría una franja si se aprieta ahí: una raya del azul de la selección en el inicio del hueco bajo el ratón, y su hora al
+ * lado (a la izquierda cerca del final del día). No se interpone: apretar encima es apretar en la línea. */
+.guia {
+  position: absolute;
+  inset-block: var(--hueco);
+  inline-size: var(--sc-spacing-0-125);
+  translate: -50% 0;
+  border-radius: var(--sc-radius-full);
+  background: var(--sc-bg-info);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.guia__hora {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  inset-block-start: 50%;
+  inset-inline-start: 100%;
+  margin-inline-start: var(--sc-spacing-0-375);
+  translate: 0 -50%;
+  color: var(--sc-text-info);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .guia--al-reves & {
+    inset-inline: auto 100%;
+    margin-inline: 0 var(--sc-spacing-0-375);
+  }
+}
+
+/* Donde se pega el globo de las horas abierto con un clic: una raya invisible en el punto del clic. */
+.ancla {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 0;
+  pointer-events: none;
+}
+
+/* Sobre una franja, la raya es por dónde se partiría: blanca, con tijeras y la hora; el texto de la franja se aparta mientras. */
+.guia--corte {
+  z-index: 2;
+  background: var(--sc-text-on-info);
+
+  .guia__hora {
+    color: var(--sc-text-on-info);
+  }
+}
+
+.barra--cortando .barra__texto {
+  opacity: 0;
+}
+
+/* La línea del día: lo que queda fuera de hora, en un rojo muy suave (el de fondo de peligro del DS), para que se lea «aquí no se
+ * atiende» sin gritar; las rayas de cada hora van encima (`.pista__raya`). */
+.pista {
+  position: relative;
+  /* Se arrastra sobre ella: sin gestos del navegador (desplazar, seleccionar texto) mientras se aprieta. */
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  block-size: var(--pista-alto);
+  border-radius: calc(var(--barra-radio) + var(--hueco));
+  background-color: var(--sc-bg-danger-subtle);
+  overflow: hidden;
+}
+
+/* Una raya por hora sobre la línea (la escala decide cuántas); las de cada seis horas, más marcadas. */
+.pista__raya {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background: color-mix(in srgb, var(--sc-border-default) 55%, transparent);
+  pointer-events: none;
+
+  &--mayor {
+    background: var(--sc-border-default);
+  }
+}
+
+/* Lo que se atiende: el color de acción del producto. */
+.barra {
+  position: absolute;
+  inset-block: var(--hueco);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--barra-radio);
+  background: var(--sc-bg-info);
+  color: var(--sc-text-on-info);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Dice por qué está cerrado si no es por la semana: «Cerrado» o el nombre del festivo. */
+.pista__nota {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+  padding-inline: var(--sc-spacing-0-75);
+  color: var(--sc-text-secondary);
+}
+
+/* Debajo del mapa (tras el eje y los siete días), solo con la semana vacía: cómo se usa. */
+.sv__pie {
+  grid-column: 2;
+  grid-row: 9;
+  margin-block-start: var(--sc-spacing-0-5);
+}
+
+.sv__ayuda {
+  margin: 0;
+  color: var(--sc-text-secondary);
+}
+
+/* Un tramo: sus bordes se agarran (cursor de redimensionar) y su × lo quita al pasar el ratón o llegar con el foco. */
+.barra {
+  cursor: default;
+  touch-action: none;
+
+  /* El tramo elegido (con un clic o con el teclado): sobre él actúan los atajos. */
+  &:focus {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.barra--fija {
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.barra__texto {
+  pointer-events: none;
+  transition-property: opacity;
+  transition-duration: 150ms;
+}
+
+/* Mide el texto de los tramos con su misma letra (`etiquetaQueCabe`), sin verse ni ocupar sitio. */
+.sv__sonda {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Los bordes que se agarran, como en la propuesta de referencia: una píldora blanca con el contorno del azul oscuro del tramo,
+   centrada en el borde. Salen al pasar el ratón por la fila, con el foco en el tramo y sobre el propio borde: se ve que se puede
+   estirar antes de intentarlo. La zona que se agarra sale poco del tramo (un 30 %, unos 3 px): centrada, como en la referencia,
+   apretar a 6 px de su final para abrir una franja nueva estiraba esta. En un tramo estrecho, cada zona mide como mucho la mitad
+   del tramo, para que quede cuerpo que apretar (abrir sus horas o moverlo). */
+.asa {
+  position: absolute;
+  inset-block: 0;
+  inline-size: min(var(--sc-spacing-0-875), 50%);
+  cursor: ew-resize;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: var(--sc-spacing-0-375);
+    inset-inline-start: 50%;
+    inline-size: var(--sc-spacing-0-25);
+    translate: -50% 0;
+    border-radius: var(--sc-radius-full);
+    background: var(--sc-bg-surface);
+    box-shadow: 0 0 0 1px var(--sc-bg-info-active);
+    opacity: 0;
+    transition: opacity 120ms ease-out;
+  }
+
+  .fila:hover .barra--movible &::after,
+  .barra--movible:focus-visible &::after,
+  &:hover::after {
+    opacity: 1;
+  }
+
+  &--ini {
+    inset-inline-start: 0;
+    translate: -30% 0;
+
+    &::after {
+      inset-inline-start: 30%;
+    }
+  }
+
+  &--fin {
+    inset-inline-end: 0;
+    translate: 30% 0;
+
+    &::after {
+      inset-inline-start: 70%;
+    }
+  }
+}
+
+/* El tramo que se está abriendo mientras se arrastra: contorno de acción y su rango escrito. */
+.seleccion {
+  position: absolute;
+  inset-block: var(--hueco);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--sc-bg-info);
+  border-radius: var(--barra-radio);
+  background: color-mix(in srgb, var(--sc-bg-info) 15%, transparent);
+  color: var(--sc-text-info);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Un tramo se agarra por el cuerpo (manita) y se mueve entero; sus bordes (`.asa`) siguen con el cursor de redimensionar. */
+.barra--movible {
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+
+/* La sombra del tramo que se lleva a otro día mientras se arrastra: del mismo azul, a medias, y sin recibir el ratón. */
+.barra--fantasma {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* La sombra de un tramo que no cabe en ese día (pisaría otro, o el día ya tiene sus cuatro): en blanco con el contorno rojo y
+   el motivo, donde está el ratón. Al soltar, no pasa nada. Lo mismo al dibujar una quinta franja. */
+.barra--no-cabe,
+.seleccion--no-cabe {
+  background: var(--sc-bg-surface);
+  color: var(--sc-text-danger);
+  box-shadow: inset 0 0 0 1px var(--sc-border-danger);
+  opacity: 1;
+}
+
+/* Lo que se dibuja ya lleva su borde discontinuo: en rojo, sin el contorno de más. */
+.seleccion--no-cabe {
+  border-color: var(--sc-border-danger);
+  box-shadow: none;
+}
+
+/* El tramo con sus horas abiertas: un tono más oscuro, para ver de cuál son las horas del globo. */
+.barra--abierta {
+  background: var(--sc-bg-info-hover);
+}
+
+/* El tramo que acaba de crear el «+»: aparece con un gesto breve, para que se vea dónde ha caído. */
+.barra--nueva {
+  animation: barra-aparece 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes barra-aparece {
+  from {
+    opacity: 0;
+    scale: 0.96 1;
+  }
+}
+
+/* El día que acaba de recibir una copia: su línea se enciende un momento. */
+.fila--copiada .pista {
+  animation: pista-copiada 900ms ease-out;
+}
+
+@keyframes pista-copiada {
+  from {
+    box-shadow: 0 0 0 2px var(--sc-border-info);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra--nueva,
+  .fila--copiada .pista {
+    animation: none;
+  }
+}
+
+/* El globo con las horas de un tramo. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+}
+
+/* El título de cada globo del mapa, como el de los demás globos de la app (Columnas, «Aplicado en»): body semibold, color de título. */
+.editor__titulo,
+.copia__titulo {
+  margin: 0;
+  color: var(--sc-text-heading);
+}
+
+.editor__horas {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+}
+
+.editor__hora {
+  inline-size: calc(var(--sc-spacing-4) + var(--sc-spacing-1));
+}
+
+/* La papelera, el doble de lejos de la hora de fin que lo demás entre sí (7 + 7): no se pulsa al ir a la hora. */
+.editor__quitar {
+  margin-inline-start: var(--sc-spacing-0-5);
+}
+
+.editor__guion {
+  color: var(--sc-text-secondary);
+}
+
+/* «Añadir pausa», bajo las horas y alineado con ellas. */
+.editor__pausa {
+  align-self: flex-start;
+}
+
+.editor__aviso {
+  margin: 0;
+  color: var(--sc-text-danger);
+}
+
+/* «Copiar a…»: los días en una columna, la nota y el botón al pie. */
+.copia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-75);
+  min-inline-size: calc(var(--sc-spacing-5) * 3);
+}
+
+.copia__dias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* «De lunes a viernes» encima de los días, separado por una raya: marca un grupo, no un día. */
+.copia__grupo {
+  padding-block-end: var(--sc-spacing-0-5);
+  border-block-end: 1px solid var(--sc-border-subtle);
+}
+
+.copia__nota {
+  margin: 0;
+  max-inline-size: calc(var(--sc-spacing-5) * 4);
+  color: var(--sc-text-secondary);
+}
+
+.copia__aplicar {
+  align-self: flex-end;
+}
+
+/* Los globos reciben el foco al abrirse (para que el tabulador siga dentro), pero la caja no es un control: sin anillo. */
+.editor:focus,
+.copia:focus {
+  outline: none;
+}

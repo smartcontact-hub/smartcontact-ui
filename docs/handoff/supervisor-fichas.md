@@ -113,8 +113,8 @@ El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; 
 - **Hecho**: en los doce editores, «Descartar cambios» donde estaba «Deshacer» (`common.discard_changes`) y fuera
   «Cambios sin guardar» (también en el constructor de reglas); Equipos, con los botones de la talla de los demás.
   Numeración especial cuenta su guardado en el toast y descarta a lo guardado. `andamiaje-editores.spec.ts` mide la barra.
-- **No hecho**: Figma (la barra de las fichas) y los COA que digan «Deshacer». El editor de la rama experimental de
-  Horarios lleva su propia clave (`repositories.horarios.discard_changes`); al traer `main`, pasarla a la común.
+- **No hecho**: Figma (la barra de las fichas) y los COA que digan «Deshacer». El editor de Horarios (DD-272) ya lo
+  hacía; su clave propia pasa a la común.
 
 ## ✅ 2026-11-23 · El nombre de grupo y agente se cambia en General, no en el título (DD-258)
 

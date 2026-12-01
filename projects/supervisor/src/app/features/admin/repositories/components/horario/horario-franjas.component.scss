@@ -1,4 +1,5 @@
 :host {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -11,25 +12,60 @@
   gap: var(--sc-spacing-0-5);
 }
 
+/* Cada tramo (las dos horas y su ✕) sobre un fondito, para que se vea que son una sola unidad y no cuatro campos sueltos. */
+:host(.semana__franjas) .franjas__fila {
+  padding: 0;
+}
+
+/* El campo de hora, tal como lo trae el DS (el mismo que en las horas de la semana): solo se fija su ancho. */
 .franjas__hora {
-  inline-size: var(--sc-spacing-5);
+  inline-size: calc(var(--sc-spacing-4) + var(--sc-spacing-1));
 }
 
 .franjas__guion {
   color: var(--sc-text-secondary);
 }
 
-/* Dentro de la semana, sus filas entran en la rejilla del día (nombre · interruptor · franjas): cada una, en la tercera
- * columna. Fuera (la fecha especial), una columna como siempre. */
+/* Dentro de la semana, a la derecha del nombre del día: las franjas en la misma línea (pasan a la siguiente si no caben) y
+ * «Añadir franja» al final, para que cada día ocupe una sola línea. Fuera (la fecha especial), una columna como siempre. */
 :host(.semana__franjas) {
-  display: contents;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-1-5);
+}
 
-  .franjas__fila,
-  .franjas__mas {
-    grid-column: 3;
-  }
+/* El hueco de la papelera en la fila que no se puede quitar: ocupa lo mismo y no se ve ni se alcanza. */
+.franjas__hueco {
+  visibility: hidden;
+}
 
-  .franjas__mas {
-    justify-self: start;
+.franjas__extra {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--sc-radius-full);
   }
+}
+
+.franjas__resto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+}
+
+/* El aviso de una franja que pasa de las 00:00: justo bajo ella, sin mover las filas de al lado. */
+.franjas__aviso {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 2;
+  margin: 0;
+  white-space: nowrap;
+  color: var(--sc-text-danger);
 }

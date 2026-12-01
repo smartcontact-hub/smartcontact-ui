@@ -139,6 +139,18 @@ export const HORARIOS: readonly HorariosAutoria[] = [
             tarjeta: 'lab-horarios-cierre',
           },
           {
+            id: 'hibrido',
+            title: 'Horarios, la solución',
+            summary:
+              'La elegida para producción: la tabla con lo mejor del cierre. El editor es solo la semana, dibujada en un mapa de 24 h, y dónde se aplica va junto al título.',
+            origin: 'Sale de la tabla y del cierre',
+            source: PR(689),
+            links: [
+              { label: 'Lista', href: 'https://sc-supervisor.pages.dev/admin/horarios' },
+              { label: 'Editor', href: 'https://sc-supervisor.pages.dev/admin/horarios/editar/1' },
+            ],
+          },
+          {
             id: 'referencia',
             title: 'Propuesta de referencia',
             summary: 'Calendarios montado tal cual con las piezas del DS, sin rediseñar. Una versión con tres pantallas.',
@@ -206,13 +218,6 @@ export const HORARIOS: readonly HorariosAutoria[] = [
               },
             ],
             tarjeta: 'lab-horarios-presentacion',
-          },
-          {
-            id: 'produccion',
-            title: 'Horarios, hoy en producción',
-            summary: 'La pantalla que hay en main, el punto de partida de todas.',
-            source: PR(611),
-            links: [{ label: 'Abrir', href: 'https://sc-supervisor.pages.dev/admin/horarios' }],
           },
         ],
       },

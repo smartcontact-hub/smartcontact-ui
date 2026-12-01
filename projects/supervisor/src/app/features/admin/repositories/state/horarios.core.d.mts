@@ -34,6 +34,8 @@ export interface Horario {
   readonly description: string;
   readonly status: string;
   readonly week: Semana;
+  /** Los días (0 = lunes) marcados como cerrados. Un día sin franjas y sin marcar está sin configurar. */
+  readonly closedDays?: readonly number[];
   readonly periods: readonly Periodo[];
   readonly specials: readonly FechaEspecial[];
   /** Los calendarios de festivos que aplica. */
@@ -85,7 +87,7 @@ export interface Momento {
 }
 
 export type CodigoDeFranjas = 'hora' | 'vacia' | 'solape' | 'noche';
-export type CodigoDeSemana = CodigoDeFranjas | 'pisa_siguiente';
+export type CodigoDeSemana = CodigoDeFranjas | 'pisa_siguiente' | 'muchas' | 'corta';
 
 export type FaltaDePeriodo =
   | { readonly codigo: 'nombre' | 'fechas' | 'cruza_anio' }
@@ -128,6 +130,10 @@ export function coberturaAnual(
 
 export function validarFranjas(franjas: readonly Franja[]): CodigoDeFranjas | null;
 export function validarSemana(semana: Semana): { dia: number; codigo: CodigoDeSemana } | null;
+/** Una franja que cruza la medianoche, en sus dos trozos (hasta las 24:00 y desde las 0:00 del día siguiente), para editarla. */
+export function partirMedianoche(semana: Semana): Franja[][];
+/** Los dos trozos de una noche, otra vez en una franja que cruza la medianoche (al guardar). */
+export function unirMedianoche(semana: Semana): Franja[][];
 export function periodosSeSolapan(a: Pick<Periodo, 'from' | 'to' | 'year'>, b: Pick<Periodo, 'from' | 'to' | 'year'>): boolean;
 export function validarPeriodo(horario: Pick<Horario, 'periods'>, periodo: Periodo): FaltaDePeriodo | null;
 export function diaRepetido<T extends { id: number; date: string; yearly: boolean }>(dias: readonly T[], dia: T): T | null;
@@ -135,3 +141,8 @@ export function diaRepetido<T extends { id: number; date: string; yearly: boolea
 export function semanaDeTexto(texto: string | null | undefined): Franja[][];
 export function normalizarHorario(crudo: Record<string, unknown>): Horario;
 export function siguienteId(lista: readonly { id: number }[]): number;
+export declare const FRANJA_MINIMA: number;
+export declare const FRANJAS_POR_DIA: number;
+export declare const NOMBRE_MAXIMO: number;
+export declare const DESCRIPCION_MAXIMA: number;
+export declare function duracionDe(franja: Franja): number;
