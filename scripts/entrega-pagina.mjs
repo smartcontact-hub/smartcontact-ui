@@ -250,7 +250,7 @@ export function pagina(ficha) {
     [piezas.length, 'piezas distintas'],
     [textosJuntos(ficha).length, 'textos exactos'],
     [ficha.reglas.length, 'reglas comprobadas'],
-    [suTema.conVariable, `de ${suTema.total} medidas propias, en variables de su tema`],
+    [`${suTema.conVariable}/${suTema.total}`, 'medidas con variable de su tema'],
   ];
   return `<!doctype html>
 <html lang="es">
@@ -287,9 +287,8 @@ h2{font-size:20px;letter-spacing:-.01em;margin:0 0 12px;font-weight:600}
 .btn--p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cifras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:18px}
 .cifra{background:var(--bg);padding:10px 16px;display:flex;align-items:baseline;gap:8px}
-.cifra b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cifra b{flex:none;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .cifra span{color:var(--muted);font-size:13px}
-.cifra--warn b{color:var(--warn)}
 .piloto{margin-top:14px;padding:8px 14px;border-radius:10px;background:var(--accent-soft);font-size:14px}
 .tira{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 12px}
 .est{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 6px;border:1px solid var(--line);background:var(--bg);border-radius:18px;cursor:pointer;color:var(--ink);font:inherit;font-size:14px;font-weight:500;white-space:nowrap;transition-property:border-color,background-color;transition-duration:150ms}
@@ -322,7 +321,6 @@ h2{font-size:20px;letter-spacing:-.01em;margin:0 0 12px;font-weight:600}
 .fila code{display:block;margin-top:3px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);overflow-wrap:anywhere}
 .fila .t{font-size:14px}
 .regla{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;color:var(--muted)}
-.regla em{font-style:normal;color:var(--warn);font-family:Inter,system-ui,sans-serif;font-weight:500}
 .regla .es{color:var(--ok)}
 .dos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 40px}
 .reglas{margin:0;padding:0;list-style:none;counter-reset:r}
@@ -354,7 +352,7 @@ td code{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap
     </div>
   </div>
   ${ficha.congelada ? '' : '<p class="piloto"><b>Piloto.</b> El prototipo enlazado es una vista previa que todavía cambia. En una entrega real, el enlace es la versión congelada del ticket.</p>'}
-  <div class="cifras">${cifras.map(([n, t]) => `<div class="cifra${t.includes('sin variable') && n ? ' cifra--warn' : ''}"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
+  <div class="cifras">${cifras.map(([n, t]) => `<div class="cifra"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
 </div></header>
 
 <main class="band" style="padding-top:0"><div class="wrap">

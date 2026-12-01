@@ -39,7 +39,8 @@
  */
 /* global window, document, getComputedStyle, DOMRect, scrollX, scrollY, NodeFilter -- `leerPantalla` corre en la página */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -601,9 +602,8 @@ export function enDesarrollo(propiedad, valor, calculado, valoresDev) {
  * para nombrar una medida (`candidatas`: las comunes, no las de un componente concreto).
  */
 export async function temaDeDesarrollo() {
-  const dir = join(ROOT, '.cache/entrega/tema-desarrollo');
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
+  // Fuera del repo: sus `.ts` dentro del árbol los tomaría por código nuestro sin type-checkear (gate de cobertura).
+  const dir = mkdtempSync(join(tmpdir(), 'tema-desarrollo-'));
   let origen = process.env.SC_TEMA_DESARROLLO ?? null;
   let carpeta = origen && statSync(origen).isDirectory() ? origen : dir;
   if (carpeta === dir) {
@@ -622,6 +622,7 @@ export async function temaDeDesarrollo() {
   }
   const m = existsSync(join(carpeta, 'manifiesto.json')) ? JSON.parse(readFileSync(join(carpeta, 'manifiesto.json'), 'utf8')) : {};
   const { comun, componentes } = await cssDe(await empaquetar(join(carpeta, 'ts/index.ts')));
+  rmSync(dir, { recursive: true, force: true });
   const claro = (mapa) => [...mapa].filter(([k]) => k.startsWith('claro|')).map(([k, v]) => [k.slice('claro|'.length), elegirTema(v, 'claro')]);
   return {
     origen: m.plugin ? `${origen}, export ${m.plugin} del plugin` : origen,
