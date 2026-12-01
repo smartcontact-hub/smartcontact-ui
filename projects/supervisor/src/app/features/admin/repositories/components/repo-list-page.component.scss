@@ -48,3 +48,110 @@
 /* El panel de fila y el menú contextual propios murieron en la Ola 2: ambos
  * los sustituye el <p-menu> compartido, y el botón usa `.rules-kebab-btn`,
  * el kebab global de `main.scss`. */
+
+/* Columna de horario: los grupos de días en línea, cada uno con su franja y una barra de 24 h; el «+N» abre el resto. */
+.sched {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-1-143);
+  white-space: nowrap;
+}
+
+.sched__grupo {
+  display: flex;
+  align-items: center;
+}
+
+.sched__linea {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+}
+
+.sched__texto {
+  color: var(--sc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sched__mas {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--sc-radius-full);
+  }
+}
+
+.sched__resto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* El detalle por día, en el tooltip del DS: el día y sus horas, y «Cerrado» atenuado. */
+/* Sin tamaño propio: el del tooltip del DS (body regular), el mismo que los tooltips del editor de Horarios. */
+.sched-tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-25);
+  font-variant-numeric: tabular-nums;
+}
+
+.sched-tip__fila {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sc-spacing-0-75);
+  white-space: nowrap;
+}
+
+.sched-tip__fila {
+  align-items: baseline;
+}
+
+.sched-tip__horas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.sched-tip__cerrado {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+/* Columna de uso: un sitio por etiqueta con su icono y su cifra; el tooltip lista cuáles. */
+.usos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-1);
+}
+
+.uso {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+  color: var(--sc-text-primary);
+  cursor: default;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--sc-radius-sm);
+  }
+}
+
+.uso-tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-25);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

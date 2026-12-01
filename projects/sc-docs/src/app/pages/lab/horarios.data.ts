@@ -140,17 +140,14 @@ export const HORARIOS: readonly HorariosAutoria[] = [
           },
           {
             id: 'hibrido',
-            title: 'Horarios, híbrido',
+            title: 'Horarios, la solución',
             summary:
-              'La tabla sobre la pantalla de producción con lo mejor del cierre: la escala no se mueve al arrastrar, dónde se aplica antes de tocar y los días iguales se cambian juntos.',
+              'La elegida para producción: la tabla con lo mejor del cierre. El editor es solo la semana, dibujada en un mapa de 24 h, y dónde se aplica va junto al título.',
             origin: 'Sale de la tabla y del cierre',
-            source: {
-              label: 'Su rama, sin PR',
-              href: 'https://github.com/smartcontact-hub/smartcontact-ui/tree/claude/horarios-hibrido',
-            },
+            source: PR(689),
             links: [
-              { label: 'Lista', href: 'https://claude-horarios-hibrido.sc-supervisor.pages.dev/admin/horarios' },
-              { label: 'Editor', href: 'https://claude-horarios-hibrido.sc-supervisor.pages.dev/admin/horarios/editar/1' },
+              { label: 'Lista', href: 'https://sc-supervisor.pages.dev/admin/horarios' },
+              { label: 'Editor', href: 'https://sc-supervisor.pages.dev/admin/horarios/editar/1' },
             ],
           },
           {
@@ -221,13 +218,6 @@ export const HORARIOS: readonly HorariosAutoria[] = [
               },
             ],
             tarjeta: 'lab-horarios-presentacion',
-          },
-          {
-            id: 'produccion',
-            title: 'Horarios, hoy en producción',
-            summary: 'La pantalla que hay en main, el punto de partida de todas.',
-            source: PR(611),
-            links: [{ label: 'Abrir', href: 'https://sc-supervisor.pages.dev/admin/horarios' }],
           },
         ],
       },

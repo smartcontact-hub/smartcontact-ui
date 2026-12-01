@@ -1,11 +1,16 @@
-<!-- Guardar y Deshacer suben a la barra de arriba, como en las fichas: apagado mientras falte algo, con el motivo en su
-     tooltip (DD-219); «Deshacer», solo si hay algo que deshacer. -->
+<!-- Guardar y «Descartar cambios» suben a la barra de arriba, como en las fichas: apagado mientras falte algo, con el motivo
+     en su tooltip (DD-219); «Descartar cambios», solo si hay algo que descartar (todo de una vez; paso a paso, Ctrl/Cmd + Z, que
+     dice su tooltip). Sin «Cambios sin guardar» al lado: ya lo dice «Descartar cambios» al aparecer, y el resultado de guardar
+     va en el toast de éxito, como en el resto de flujos (DD-272). -->
 <ng-template #topbarActions>
-  @if (mode() === 'edit' && formDirty()) {
-    <span class="form-save-reason sc-text-caption-regular" role="status">{{ 'common.unsaved_changes' | translate }}</span>
-  }
   @if (formDirty()) {
-    <sc-button variant="secondary" appearance="outlined" [label]="'common.undo' | translate" (clicked)="discard()" />
+    <sc-button
+      variant="secondary"
+      appearance="outlined"
+      [label]="'repositories.horarios.discard_changes' | translate"
+      [pTooltip]="ayudaDescartar()" tooltipPosition="bottom" tooltipEvent="both"
+      (clicked)="discard()"
+    />
   }
   <sc-button
     variant="primary"
@@ -17,204 +22,157 @@
 </ng-template>
 
 <div class="page">
-  <!-- Arquetipo de editor con su resultado al lado (`page__inner--resultado`: 1600 desde 1340, como las fichas con
-       resumen). Las reglas y el año lado a lado: el año se repinta con cada cambio; por debajo de 1340 va debajo. -->
+  <!-- El molde ancho de los editores con resumen (`page__inner--resultado`: hasta 1600 desde 1340): el editor es solo la
+       semana, y el mapa gana con el ancho cada media hora que se puede apretar. -->
   <div class="page__inner page__inner--resultado">
-    <h1 class="page__heading sc-text-title-semibold">{{ form().name.trim() || ('repositories.horarios.create_title' | translate) }}</h1>
-
-    <div class="horario">
-      <!-- Las reglas: de la más general (la semana) a la más concreta (una fecha). Mandan al revés: fecha especial,
-           festivo, periodo y semana. -->
-      <div class="horario__reglas">
-        <sc-section-card titleKey="repositories.horarios.section_general" surface="subtle" icon="tune">
-          <sc-subsection>
-            <div class="bloque">
-              <div class="field">
-                <sc-inputtext
-                  inputId="horario-name"
-                  fluid
+    <!-- pieza nueva: DD-272, el nombre y la descripción se escriben en el título y el subtítulo (como en los editores de
+         disponibilidad de las agendas en línea), sin un campo «Nombre» que repita el título. -->
+    <div class="cabecera">
+      <div class="cabecera__texto">
+        <div class="titulo">
+          <!-- El nombre y su lápiz, una sola pieza: al pasar el ratón se marcan juntos y el lápiz lleva al campo. -->
+          <div class="titulo__nombre">
+            <h1 class="page__heading sc-text-title-semibold">
+              <span class="editable" [attr.data-valor]="form().name || ('repositories.horarios.name_title_placeholder' | translate)">
+                <input
+                  id="horario-name"
+                  class="editable__campo"
+                  type="text"
+                  size="1"
+                  autocomplete="off"
+                  spellcheck="false"
                   required
-                  [label]="'repositories.columns.name' | translate"
-                  [placeholder]="'repositories.horarios.name_placeholder' | translate"
+                  [attr.maxlength]="nombreMaximo"
+                  [attr.aria-label]="'repositories.columns.name' | translate"
+                  [attr.aria-invalid]="nameError() ? true : null"
+                  [attr.aria-describedby]="nameError() ? 'horario-name-error' : null"
+                  [placeholder]="'repositories.horarios.name_title_placeholder' | translate"
                   [value]="form().name"
-                  [helperText]="nameHint()"
-                  [error]="nameError()"
-                  (valueChange)="update('name', $event)"
+                  (input)="update('name', $any($event.target).value)"
+                  (focus)="recordarAlEntrar($event)"
+                  (keydown.enter)="$any($event.target).blur()"
+                  (keydown.escape)="volverAlSalir($event, 'name')"
                   (focusout)="dejarNombre($event)"
                 />
-              </div>
-              <div class="field">
-                <sc-select
-                  inputId="horario-zona"
-                  filter
-                  [label]="'repositories.horarios.timezone' | translate"
-                  [helperText]="'repositories.horarios.timezone_help' | translate"
-                  [options]="zonas()"
-                  optionLabel="label"
-                  optionValue="value"
-                  [value]="form().timezone"
-                  (valueChange)="update('timezone', $any($event))"
-                />
-              </div>
-              <div class="field">
-                <sc-inputtext
-                  inputId="horario-description"
-                  fluid
-                  [label]="'repositories.columns.description' | translate"
-                  [placeholder]="'repositories.placeholders.description' | translate"
-                  [value]="form().description"
-                  (valueChange)="update('description', $event)"
-                />
-              </div>
-            </div>
-          </sc-subsection>
-
-          <!-- «Activo», en su propio bloque y con su ayuda siempre, como en la ficha de usuario. La ayuda dice quién lo usa
-               y qué les pasa al apagarlo (DD-152): es el único sitio donde se dice. -->
-          <sc-divider />
-          <section class="sub-section">
-            <div class="switch-field switch-field--top">
-              <sc-toggleswitch
-                inputId="horario-activo"
-                ariaDescribedBy="horario-activo-ayuda"
-                [ariaLabel]="'repositories.horarios.active' | translate"
-                [checked]="form().status === 'active'"
-                (checkedChange)="update('status', $event ? 'active' : 'inactive')"
-              />
-              <div class="switch-field__copy">
-                <label class="switch-field__label sc-text-body-regular" for="horario-activo">{{ 'repositories.horarios.active' | translate }}</label>
-                <p id="horario-activo-ayuda" class="switch-field__hint sc-text-caption-regular">{{ ayudaDeActivo() }}</p>
-              </div>
-            </div>
-          </section>
-        </sc-section-card>
-
-        <sc-section-card anchorId="horario-semana" titleKey="repositories.horarios.section_week" hintKey="repositories.horarios.section_week_hint" surface="subtle" icon="schedule">
-          <sc-subsection>
-            <div class="bloque">
-              <sc-horario-semana [semana]="form().week" [falta]="faltaDeSemana()" (semanaChange)="update('week', $event)" />
-            </div>
-          </sc-subsection>
-        </sc-section-card>
-
-        <sc-section-card titleKey="repositories.horarios.section_periods" hintKey="repositories.horarios.section_periods_hint" surface="subtle" icon="date_range">
-          <sc-subsection>
-            <div class="bloque">
-              <sc-horario-filas-table
-                [filas]="periodos()"
-                [columnas]="columnasDePeriodos()"
-                anadirKey="repositories.horarios.period_add"
-                vacioKey="repositories.horarios.periods_empty"
-                vacioCuerpoKey="repositories.horarios.periods_empty_body"
-                vacioIcono="date_range"
-                (abrir)="abrirPeriodo($event)"
-                (eliminar)="eliminarPeriodo($event)"
-                (anadir)="periodoDialog.set({ periodo: null })"
-              />
-            </div>
-          </sc-subsection>
-        </sc-section-card>
-
-        <!-- Dos grupos en la misma tarjeta, a 28 (UX 9): los festivos compartidos que aplica y sus fechas propias. -->
-        <sc-section-card titleKey="repositories.horarios.section_specials" hintKey="repositories.horarios.section_specials_hint" surface="subtle" icon="event_busy">
-          <sc-subsection titleKey="repositories.horarios.holiday_calendars">
-            <div class="bloque">
-              <!-- Como Recursos en la ficha de grupo: media columna, con buscador y tantos chips como caben. -->
-              <div class="grid grid--2">
-                <div class="field">
-                  <sc-multiselect
-                    inputId="horario-festivos"
-                    display="chip"
-                    chipOverflow="fit"
-                    [filter]="true"
-                    [ariaLabel]="'repositories.horarios.holiday_calendars' | translate"
-                    [placeholder]="'repositories.horarios.holiday_calendars_placeholder' | translate"
-                    [helperText]="'repositories.horarios.holiday_calendars_help' | translate"
-                    [options]="opcionesDeFestivos()"
-                    optionLabel="label"
-                    optionValue="value"
-                    [value]="$any(form().holidayCalendarIds)"
-                    (valueChange)="ponerFestivos($event)"
-                  />
-                </div>
-              </div>
-              <!-- Sale del horario: con cambios, pide guardar antes, como «Gestionar en Repositorios» del grupo. -->
-              <a class="repo-link sc-text-caption-semibold" [href]="festivosHref" (click)="irAFestivos($event)">{{ 'repositories.horarios.manage_holidays' | translate }}</a>
-            </div>
-          </sc-subsection>
-
-          <sc-subsection titleKey="repositories.horarios.specials_own">
-            <div class="bloque">
-              <sc-horario-filas-table
-                [filas]="especiales()"
-                [columnas]="columnasDeEspeciales()"
-                anadirKey="repositories.horarios.special_add"
-                [vacioKey]="verPasadas() ? 'repositories.horarios.specials_past_empty' : 'repositories.horarios.specials_empty'"
-                [vacioCuerpoKey]="verPasadas() ? null : 'repositories.horarios.specials_empty_body'"
-                vacioIcono="event_busy"
-                (abrir)="abrirEspecial($event)"
-                (eliminar)="eliminarEspecial($event)"
-                (anadir)="especialDialog.set({ especial: null, fecha: null, mes: diaDelAnio() })"
-              >
-                <!-- Las de años pasados no estorban: «Próximas» por defecto, siempre a la vista, como el filtro de la barra
-                     de asignar (DD-243). -->
-                <sc-selectbutton
-                  filasBarra
-                  size="sm"
-                  [ariaLabel]="'repositories.horarios.specials_filter' | translate"
-                  [options]="filtroDeEspeciales()"
-                  optionLabel="label"
-                  optionValue="value"
-                  [allowEmpty]="false"
-                  [value]="verPasadas() ? 'pasadas' : 'proximas'"
-                  (valueChange)="verPasadas.set($event === 'pasadas')"
-                />
-              </sc-horario-filas-table>
-            </div>
-          </sc-subsection>
-        </sc-section-card>
+              </span>
+            </h1>
+            <!-- El lápiz es la etiqueta del nombre: lleva al campo sin ser una parada más del tabulador. -->
+            <label class="editable__lapiz" for="horario-name" [pTooltip]="'repositories.horarios.rename' | translate" tooltipPosition="top">
+              <sc-icon name="edit" [size]="14" aria-hidden="true" />
+              <span class="visually-hidden">{{ 'repositories.horarios.rename' | translate }}</span>
+            </label>
+          </div>
+          <!-- El aviso del nombre, en la misma línea del título: debajo empujaría el mapa media línea justo cuando se está
+               dibujando (salta al primer clic de un horario nuevo, que es cuando el nombre se deja vacío). -->
+          @if (nameError(); as error) {
+            <p id="horario-name-error" class="cabecera__error sc-text-caption-regular">
+              <sc-icon name="error" [size]="14" aria-hidden="true" />{{ error }}
+            </p>
+          }
+        </div>
+        <span class="editable editable--sub sc-text-body-regular" [attr.data-valor]="form().description || ('repositories.horarios.description_add' | translate)">
+          <input
+            id="horario-description"
+            class="editable__campo"
+            type="text"
+            size="1"
+            autocomplete="off"
+            [attr.maxlength]="descripcionMaxima"
+            [attr.aria-label]="'repositories.columns.description' | translate"
+            [placeholder]="'repositories.horarios.description_add' | translate"
+            [value]="form().description"
+            (input)="update('description', $any($event.target).value)"
+            (focus)="recordarAlEntrar($event)"
+            (keydown.enter)="$any($event.target).blur()"
+            (keydown.escape)="volverAlSalir($event, 'description')"
+          />
+        </span>
       </div>
-
-      <!-- El resultado: el año, que se repinta con cada cambio de la izquierda. -->
-      <div class="horario__resultado">
-        <sc-section-card titleKey="repositories.horarios.section_calendar" hintKey="repositories.horarios.section_calendar_hint" surface="subtle" icon="calendar_month">
-          <sc-subsection>
-            <div class="bloque">
-              <sc-horario-calendario
-                [reglas]="reglas()"
-                [calendarios]="calendarios()"
-                [zona]="form().timezone"
-                [(diaElegido)]="diaDelAnio"
-                (cambiarDia)="cambiarDia($event)"
-                (editarPeriodo)="abrirPeriodo($event)"
-                (editarSemana)="editarSemana()"
-                (editarFestivos)="editarFestivos($event)"
-              />
-            </div>
-          </sc-subsection>
-        </sc-section-card>
+      <!-- A la derecha del título, lo que dice cómo leer el mapa y a quién afecta: la zona de sus horas (arriba, a la altura del
+           título) y dónde se aplica (cada sitio con su icono y su número; al pasar el ratón o llegar con el teclado, sus nombres).
+           Rótulo y valor en dos columnas: los dos rótulos alineados y los dos valores empezando en el mismo sitio, ceñidos a
+           lo que dicen. Sin usos, nada: en un horario nuevo es lo esperado. Con poco ancho, debajo del título. -->
+      <div class="cabecera__lado">
+        <span id="horario-zona-rotulo" class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.timezone' | translate }}</span>
+        <sc-select
+          class="zona__campo"
+          inputId="horario-zona"
+          size="sm"
+          filled
+          filter
+          filterBy="busca"
+          ariaLabelledBy="horario-zona-rotulo"
+          [options]="zonas()"
+          optionLabel="label"
+          optionValue="value"
+          [value]="form().timezone"
+          (valueChange)="update('timezone', $any($event))"
+        />
+        @if (chipsDeUso().length > 0) {
+          <span class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
+          <div class="aplicado">
+            <!-- pieza nueva: DD-272, cada sitio es un botón con su chip: al pasar el ratón, sus primeros nombres; al pulsarlo (o
+                 con Intro), la lista entera en un globo pegado a él. Con el teclado, la lista es el camino: el tooltip de PrimeNG
+                 no sale con el foco cuando hay un componente suyo dentro (engancha el foco al chip, que no se enfoca). -->
+            @for (c of chipsDeUso(); track c.tipo) {
+              <button
+                type="button"
+                class="aplicado__uso"
+                [pTooltip]="c.tip"
+                [tooltipDisabled]="!c.tip"
+                tooltipPosition="bottom"
+                tooltipEvent="both"
+                aria-haspopup="dialog"
+                [attr.aria-expanded]="listaVisible() && usoAbierto() === c.tipo"
+                [attr.aria-label]="c.aria"
+                (click)="abrirUsos(c.tipo, $event)"
+              >
+                <sc-chip [icon]="c.icono" [label]="c.etiqueta" />
+              </button>
+            }
+          </div>
+        }
       </div>
     </div>
+
+    <!-- El mapa de la semana (se arrastra sobre las horas) y, a su lado, las franjas de cada día para escribir las horas. Sin tarjeta. -->
+    <sc-horario-semana-vista
+      [semana]="form().week"
+      [zona]="form().timezone"
+      [falta]="faltaDeSemana()"
+      (semanaChange)="update('week', $event)"
+    />
+
+    <!-- Dónde se aplica, entero: el título con la cifra, el buscador si son muchos y la lista, que se desplaza dentro del globo. -->
+    <p-popover #listaDeUsos [style]="estiloListaDeUsos" [pt]="ptListaDeUsos" [focusOnShow]="false" (onShow)="usosAbiertos()" (onHide)="usosCerrados()">
+      @if (listaVista(); as v) {
+        <div class="usos" #cajaDeUsos tabindex="-1" role="group" [attr.aria-label]="v.titulo">
+          <p class="usos__titulo sc-text-body-semibold">{{ v.titulo }}</p>
+          @if (v.buscable) {
+            <sc-search
+              class="usos__buscar"
+              size="sm"
+              [placeholder]="v.buscar"
+              [clearAriaLabel]="'labels.clear_search' | translate"
+              [value]="buscarUso()"
+              (valueChange)="buscarUso.set($event)"
+            />
+          }
+          <ul class="usos__lista" role="list">
+            @for (i of v.items; track $index) {
+              <li class="usos__item sc-text-body-regular">
+                @if (i.grupoId !== undefined) {
+                  <a class="usos__enlace" [routerLink]="['/admin/grupos/editar', i.grupoId]">{{ i.nombre }}</a>
+                } @else {
+                  {{ i.nombre }}
+                }
+              </li>
+            } @empty {
+              <li class="usos__vacio sc-text-body-regular">{{ 'repositories.horarios.usage_no_match' | translate: { query: v.consulta } }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </p-popover>
   </div>
 </div>
-
-@if (periodoDialog(); as dialog) {
-  <sc-horario-periodo-modal
-    [periodo]="dialog.periodo"
-    [horario]="form()"
-    [anio]="anioDeTrabajo"
-    (guardar)="guardarPeriodo($event)"
-    (cerrado)="periodoDialog.set(null)"
-  />
-}
-
-@if (especialDialog(); as dialog) {
-  <sc-horario-especial-modal
-    [especial]="dialog.especial"
-    [fechaInicial]="dialog.fecha"
-    [mesInicial]="dialog.mes ?? null"
-    [existentes]="form().specials"
-    (guardar)="guardarEspeciales($event)"
-    (cerrado)="especialDialog.set(null)"
-  />
-}
