@@ -17,10 +17,12 @@ import { injectLangChange } from '@core/utils/lang-change';
 import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, MINUTOS_DEL_DIA, type Semana, sumarDias } from '../../state/horarios.core.mjs';
 
 /**
- * Lo que se deja libre a cada lado del texto de un tramo, en rem: la × que sale al pasar el ratón (con su margen al borde)
- * no lo pisa. Si el texto entero no cabe, va el corto («15–18»); si tampoco, ninguno y se lee en su globo y en la fila.
+ * Lo que se deja a cada lado del texto de un tramo, en rem. Con sitio, el de la × que sale al pasar el ratón (su ancho y su
+ * margen al borde): no lo pisa. Si no, un respiro: el texto va «justo» y, al pasar el ratón, deja su sitio a la × y sus horas
+ * salen en el globo. Primero el texto entero; si no cabe, el corto («15–18»); si tampoco, ninguno (solo el globo).
  */
-const RESERVA_DEL_TEXTO = 1.875;
+const RESERVA_CON_QUITAR = 1.75;
+const RESERVA_JUSTA = 0.375;
 /** Lo que se ajusta al mover el borde de un tramo, en minutos. */
 const PASO = 15;
 /** El hueco que se elige al apretar (como en un calendario de equipo): media hora. */
@@ -183,10 +185,6 @@ export class HorarioSemanaVistaComponent {
       const pista = this.host.nativeElement.querySelector<HTMLElement>('.pista');
       if (!pista || typeof ResizeObserver === 'undefined') return;
       const medir = (): void => {
-        const muestra = this.host.nativeElement.querySelector<HTMLElement>('.fila__horas');
-        // Por partes: con las cifras de ancho fijo, el atajo `font` sale vacío.
-        const letra = muestra ? getComputedStyle(muestra) : null;
-        if (letra) this.fuente = `${letra.fontWeight} ${letra.fontSize} ${letra.fontFamily}`;
         this.rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || this.rem;
         this.anchoPista.set(pista.getBoundingClientRect().width);
       };
@@ -194,6 +192,7 @@ export class HorarioSemanaVistaComponent {
       observador.observe(pista);
       // Hasta que carga la letra, el texto mide distinto: se vuelve a medir entonces.
       void document.fonts?.ready.then(() => {
+        this.medidas.clear();
         this.anchoPista.set(0);
         medir();
       });
@@ -211,10 +210,11 @@ export class HorarioSemanaVistaComponent {
   private readonly ahora = signal(Date.now());
   /** Lo que mide la línea de un día, en px: decide si el texto de cada tramo cabe dentro (con la escala fija de 24 h, 3 h son poco). */
   private readonly anchoPista = signal(0);
-  /** La letra del texto de los tramos (la de las horas de la fila), para medirlo; y lo que mide 1 rem. */
-  private fuente = '';
-  private rem = 14;
-  private lienzo: CanvasRenderingContext2D | null = null;
+  /** Lo que mide 1 rem, en px. */
+  private rem = 16;
+  /** Un texto oculto con la letra de los tramos (cifras de ancho fijo incluidas) para medirlos; lo medido se guarda. */
+  private readonly sonda = viewChild<ElementRef<HTMLElement>>('sonda');
+  private readonly medidas = new Map<string, number>();
   private readonly momento = computed(() => ahoraEn(this.zona(), new Date(this.ahora())));
   private readonly hoy = computed(() => this.momento().fecha);
   private readonly lunes = computed(() => sumarDias(this.hoy(), -diaDeLaSemana(this.hoy())));
@@ -230,22 +230,27 @@ export class HorarioSemanaVistaComponent {
     return ((m - this.minVisto()) / (this.maxVisto() - this.minVisto())) * 100;
   }
 
-  /** El texto de un tramo que cabe en `px` dejando sitio a la × a cada lado: el entero, el corto o ninguno (`''`). */
-  private etiquetaQueCabe(a: number, b: number, px: number): string {
-    const libre = px - 2 * RESERVA_DEL_TEXTO * this.rem;
-    if (libre <= 0) return '';
+  /** El texto de un tramo que cabe en `px` (ver `RESERVA_CON_QUITAR`): cuál va (`''` si ninguno) y si va justo. */
+  private etiquetaQueCabe(a: number, b: number, px: number): { etiqueta: string; justa: boolean } {
     const entero = rangoTexto(a, b);
-    if (this.anchoDeTexto(entero) <= libre) return entero;
     const corto = rangoCorto(a, b);
-    return this.anchoDeTexto(corto) <= libre ? corto : '';
+    const cabe = (texto: string, reserva: number): boolean => this.anchoDeTexto(texto) + 2 * reserva * this.rem <= px;
+    if (px <= 0) return { etiqueta: '', justa: true };
+    if (cabe(entero, RESERVA_CON_QUITAR)) return { etiqueta: entero, justa: false };
+    if (cabe(entero, RESERVA_JUSTA)) return { etiqueta: entero, justa: true };
+    return { etiqueta: cabe(corto, RESERVA_JUSTA) ? corto : '', justa: true };
   }
 
-  /** Lo que mide un texto con la letra de los tramos. Las cifras van con ancho fijo y el lienzo no lo sabe: se le da un 10 % de margen. */
+  /** Lo que mide un texto con la letra de los tramos, en px (con la sonda; sin ella, una cuenta por letra). */
   private anchoDeTexto(texto: string): number {
-    this.lienzo ??= document.createElement('canvas').getContext('2d');
-    if (!this.lienzo || !this.fuente) return texto.length * 0.6 * this.rem;
-    this.lienzo.font = this.fuente;
-    return this.lienzo.measureText(texto).width * 1.1;
+    const guardado = this.medidas.get(texto);
+    if (guardado !== undefined) return guardado;
+    const sonda = this.sonda()?.nativeElement;
+    if (!sonda) return texto.length * 0.65 * this.rem;
+    sonda.textContent = texto;
+    const ancho = sonda.getBoundingClientRect().width;
+    this.medidas.set(texto, ancho);
+    return ancho;
   }
 
   /**
@@ -683,7 +688,7 @@ export class HorarioSemanaVistaComponent {
             izq: this.pct(t.va),
             ancho,
             texto: rangoTexto(t.a, t.b),
-            etiqueta: this.etiquetaQueCabe(t.a, t.b, (ancho / 100) * this.anchoPista()),
+            ...this.etiquetaQueCabe(t.a, t.b, (ancho / 100) * this.anchoPista()),
             nueva: !!recien && recien.dia === i && t.editable && t.a === recien.franja[0] && t.b === recien.franja[1],
             abierta: this.editada()?.dia === i && t.editable && t.a === this.editada()?.franja[0] && t.b === this.editada()?.franja[1],
           };

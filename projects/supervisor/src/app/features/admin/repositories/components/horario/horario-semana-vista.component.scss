@@ -287,6 +287,28 @@
 
 .barra__texto {
   pointer-events: none;
+  transition-property: opacity;
+  transition-duration: 150ms;
+}
+
+/* Con el texto justo, la × lo pisaría: al pasar el ratón (o al llegar a la × con el teclado) el texto le deja sitio y las horas
+   salen en el globo. Con el foco en el tramo, el texto se queda y la × no sale (se quita con Supr). */
+.barra--justa:hover .barra__texto,
+.barra--justa:has(.barra__quitar:focus-visible) .barra__texto {
+  opacity: 0;
+}
+
+.barra--justa:focus:not(:hover) .barra__quitar {
+  opacity: 0;
+}
+
+/* Mide el texto de los tramos con su misma letra (`etiquetaQueCabe`), sin verse ni ocupar sitio. */
+.sv__sonda {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .asa {
