@@ -108,9 +108,9 @@ const sh = (cmd) => {
 // DD-228: `preset` 72 → 76 por `.p-menu-item`, `.p-tieredmenu-item`, `.p-disabled` y `.p-focus`: el icono del «Eliminar» se
 // quedaba gris con el ratón encima porque la regla del tema para ese estado (seis clases) ganaba a la de `sc-menu-item--danger`
 // (cuatro); no hay token que cubra «peligro» en un ítem de menú, así que se repite su cadena entera.
-// DD-271: `preset` 76 → 77 por `.p-tooltip`: PrimeNG le pone `width: fit-content` en línea y, junto al borde derecho de la
-// ventana, el tooltip se encogía hasta salir en vertical; su ancho de verdad (`max-content`, con el tope del token) lo hace
-// pasar al lado que cabe. No hay token de ancho mínimo ni entrada que lo evite.
+// `preset` 76 → 77 por `.p-tooltip`: PrimeNG le pone `width: fit-content` en línea y, junto al borde derecho de la ventana,
+// el tooltip se encogía hasta salir en vertical; su ancho de verdad (`max-content`, con el tope del token) lo hace pasar al
+// lado que cabe. No hay token de ancho mínimo ni entrada que lo evite.
 const TOPE = { app: 6, ds: 15, preset: 77 };
 
 /* Cuenta las clases `.p-*` que aparecen en SELECTORES, no en comentarios. Un
