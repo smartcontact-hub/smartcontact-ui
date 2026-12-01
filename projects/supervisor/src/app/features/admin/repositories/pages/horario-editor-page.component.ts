@@ -7,12 +7,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent,
   ScChipComponent,
-  ScDividerComponent,
   ScInputTextComponent,
-  ScMultiSelectComponent,
-  ScSectionCardComponent,
   ScSelectComponent,
-  ScSubsectionComponent,
   ScTagComponent,
 } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -29,26 +25,18 @@ import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import { HorarioSemanaVistaComponent } from '../components/horario/horario-semana-vista.component';
-import { type ColumnaDeHorario, type FilaDeHorario, HorarioFilasTableComponent } from '../components/horario/horario-filas-table.component';
-import { type FechaEspecialNueva, HorarioEspecialModalComponent } from '../components/horario/horario-especial-modal.component';
-import { HorarioPeriodoModalComponent } from '../components/horario/horario-periodo-modal.component';
 import { DIAS_DE_LA_SEMANA } from '../components/horario/horario-semana.component';
 import { FestivosStore } from '../state/festivos.store';
 import { subcanalesConHorario } from '../state/horario-uso.service';
-import { CLAVE_DE_USO, ICONO_DE_USO, TIPOS_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
+import { ICONO_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
 import {
   ahoraEn,
-  duenoDe,
   estadoEn,
-  type FechaEspecial,
   type Horario,
   normalizarHorario,
-  type Periodo,
   resumenDeLaSemana,
   type Semana,
-  siguienteId,
   sumarDias,
-  textoDeFranja,
   validarSemana,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
@@ -69,6 +57,18 @@ const VACIO: Borrador = {
 
 const FALTA_NOMBRE = 'repositories.horarios.errors.name_required';
 /** Lo que cambia CUÁNDO se atiende (no el nombre ni la descripción): si el horario se usa, guardar lo avisa. */
+/** La diferencia de una zona con UTC en un momento dado («UTC+1», «UTC-3:30», «UTC»): cambia con el horario de verano. */
+function desfase(zona: string, cuando: Date): string {
+  try {
+    const parte = new Intl.DateTimeFormat('en-US', { timeZone: zona, timeZoneName: 'shortOffset' })
+      .formatToParts(cuando)
+      .find((p) => p.type === 'timeZoneName')?.value;
+    return parte ? parte.replace('GMT', 'UTC') : '';
+  } catch {
+    return '';
+  }
+}
+
 const CAMPOS_DE_HORAS: ReadonlySet<string> = new Set(['week', 'timezone', 'periods', 'specials', 'holidayCalendarIds']);
 /** Cuántos pasos se pueden deshacer con Ctrl/Cmd + Z. */
 const MAX_PASOS = 50;
@@ -85,17 +85,10 @@ const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
   selector: 'sc-horario-editor-page',
   imports: [
     HorarioSemanaVistaComponent,
-    HorarioEspecialModalComponent,
-    HorarioFilasTableComponent,
-    HorarioPeriodoModalComponent,
     ScButtonComponent,
     ScChipComponent,
-    ScDividerComponent,
     ScInputTextComponent,
-    ScMultiSelectComponent,
-    ScSectionCardComponent,
-          ScSelectComponent,
-    ScSubsectionComponent,
+    ScSelectComponent,
     ScIconComponent,
     ScTagComponent,
     TooltipModule,
@@ -200,10 +193,26 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     return resumenDeLaSemana(semana, this.diasCortos(), this.translate.instant('repositories.horarios.closed'), this.translate.instant('repositories.horarios.all_day'));
   }
 
-  /** Las zonas horarias que conoce el navegador; la del horario siempre está, aunque no la conozca. */
+  /**
+   * Las zonas horarias que conoce el navegador; la del horario siempre está, aunque no la conozca. Cada una con su diferencia con
+   * UTC de hoy («Europe/Madrid (UTC+1)»): el nombre solo no dice qué hora es allí, y con dos zonas parecidas hay que poder
+   * distinguirlas sin saberse el mapa.
+   */
   protected readonly zonas = computed(() => {
     const conocidas = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
-    return [...new Set([this.form().timezone, 'UTC', ...conocidas])].sort().map((z) => ({ value: z, label: z }));
+    const hoy = new Date();
+    return [...new Set([this.form().timezone, 'UTC', ...conocidas])].sort().map((z) => {
+      const d = desfase(z, hoy);
+      return { value: z, label: z === 'UTC' || !d ? z.replace(/_/g, ' ') : `${z.replace(/_/g, ' ')} (${d})` };
+    });
+  });
+
+  /** Debajo de la zona, la hora que es allí ahora (se refresca cada minuto) y que el cambio de hora de verano va solo. */
+  protected readonly ayudaZona = computed(() => {
+    this.lang();
+    const { minutos } = ahoraEn(this.form().timezone, new Date(this.reloj()));
+    const hora = `${Math.floor(minutos / 60)}:${dosCifras(minutos % 60)}`;
+    return this.translate.instant('repositories.horarios.timezone_now', { time: hora }) as string;
   });
 
   /** Las cabeceras de las dos tablas, en el idioma de la app. */

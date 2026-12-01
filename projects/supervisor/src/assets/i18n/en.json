@@ -1543,16 +1543,14 @@
         "also_body": "{{days}} had the same hours. Change them too?",
         "also_yes": "Yes, those too",
         "also_no": "Only {{day}}",
-        "scale_fit_short": "Fitted",
-        "scale_full_short": "24 h",
-        "scale_aria": "Hours shown on the map",
         "add": "Add a time slot on {{day}}",
         "add_full": "{{day}} has no free time left",
-        "copy_day": "Copy {{day}} to other days",
-        "copy_title": "Copy {{day}} to",
+        "copy_day": "Repeat {{day}} on other days",
+        "copy_title": "Repeat {{day}} on",
         "copy_note": "Their hours are replaced with {{day}}'s, exactly.",
-        "copy_apply": "Copy",
-        "overlap": "It overlaps another slot that day"
+        "copy_apply": "Repeat",
+        "overlap": "It overlaps another slot that day",
+        "how_to": "Drag across a day to add a time slot, then click it to type its hours."
       },
       "col_schedule": "Schedule",
       "uses": {
@@ -1709,7 +1707,7 @@
       "inactive_hint": "{{count}} groups use it: turned off, they keep it, but it can't be chosen elsewhere.",
       "inactive_hint_one": "1 group uses it: turned off, it keeps it, but it can't be chosen elsewhere.",
       "inactive": "Inactive",
-      "copy_disabled": "Choose which days to copy to first",
+      "copy_disabled": "Choose which days to repeat it on first",
       "time_placeholder": "--:--",
       "specials_own": "Special dates of this schedule",
       "periods_empty_body": "The regular week applies all year.",
@@ -1735,7 +1733,8 @@
         "title_one": "Change it where it's used?",
         "body": "It's used by {{uses}}. If you just want to try other hours, save it as a copy: nothing changes.",
         "copy": "Save as copy"
-      }
+      },
+      "timezone_now": "Local time now: {{time}}. Daylight saving time changes on its own."
     },
     "festivos": {
       "title": "Holidays",

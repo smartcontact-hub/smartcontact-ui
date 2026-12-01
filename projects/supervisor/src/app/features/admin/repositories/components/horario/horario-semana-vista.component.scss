@@ -43,14 +43,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* El botón de la escala, en la fila del eje, a la derecha de la línea. */
-.sv__escala {
-  grid-column: 3 / -1;
-  grid-row: 1;
-  align-self: center;
-  justify-self: start;
-}
-
 /* Una marca por hora; las de cada seis horas, más fuertes. Con poco ancho, solo las pares. */
 .sv__marca {
   position: absolute;
@@ -223,18 +215,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fila__horas--cerrado {
+/* La leyenda, en etiquetas: borde fino, esquina redonda y una muestra de cada cosa. */
+/* Debajo del mapa (tras el eje y los siete días): a la izquierda, cómo se usa; a la derecha, la leyenda. */
+.sv__pie {
+  grid-column: 2;
+  grid-row: 9;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
+  margin-block-start: var(--sc-spacing-0-5);
+}
+
+.sv__ayuda {
+  margin: 0;
   color: var(--sc-text-secondary);
 }
 
-/* La leyenda, en etiquetas: borde fino, esquina redonda y una muestra de cada cosa. */
 .sv__leyenda {
-  /* Debajo del mapa (tras el eje y los siete días), pegada al borde derecho de la línea. */
-  grid-column: 2;
-  grid-row: 9;
-  align-self: center;
-  justify-self: end;
-  margin-block-start: var(--sc-spacing-0-5);
+  margin-inline-start: auto;
   display: flex;
   flex-wrap: wrap;
   gap: var(--sc-spacing-0-5);

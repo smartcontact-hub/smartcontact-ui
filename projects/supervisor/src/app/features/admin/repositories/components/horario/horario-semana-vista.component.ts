@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -7,7 +7,6 @@ import {
   ScCheckboxComponent,
   ScConfirmService,
   ScDatepickerComponent,
-  ScSelectButtonComponent,
   triStateOf,
 } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -17,20 +16,24 @@ import { injectLangChange } from '@core/utils/lang-change';
 
 import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, MINUTOS_DEL_DIA, type Semana, sumarDias } from '../../state/horarios.core.mjs';
 
-/** Los tramos más cortos que esto no llevan su texto dentro de la barra (no cabría): se lee en la fila. */
-const MIN_ANCHO_PARA_TEXTO = 13;
+/**
+ * Lo que se deja libre a cada lado del texto de un tramo, en rem: la × que sale al pasar el ratón (con su margen al borde)
+ * no lo pisa. Si el texto entero no cabe, va el corto («15–18»); si tampoco, ninguno y se lee en su globo y en la fila.
+ */
+const RESERVA_DEL_TEXTO = 1.875;
 /** Lo que se ajusta al mover el borde de un tramo, en minutos. */
 const PASO = 15;
 /** El hueco que se elige al apretar (como en un calendario de equipo): media hora. */
 const HUECO = 30;
 /** Lo que tiene que moverse el ratón (en px) para que apretar un tramo pase a arrastrarlo: menos es un clic que lo elige. */
 const UMBRAL = 4;
-/** La escala ajustada enseña como poco estas horas: con menos, una franja corta se vería enorme. */
-const MIN_HORAS_VISTAS = 12;
 const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
 const dosCifras = (n: number): string => String(n).padStart(2, '0');
 const horaTexto = (m: number): string => `${Math.floor(m / 60)}:${dosCifras(m % 60)}`;
 const rangoTexto = (a: number, b: number): string => `${horaTexto(a)}–${horaTexto(b)}`;
+/** La hora sin «:00» cuando es en punto («15», «15:30»): lo que cabe en un tramo estrecho. */
+const horaCorta = (m: number): string => (m % 60 === 0 ? String(Math.floor(m / 60)) : horaTexto(m));
+const rangoCorto = (a: number, b: number): string => `${horaCorta(a)}–${horaCorta(b)}`;
 const limitar = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
 const mayuscula = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 const aHora = (m: number): Date => new Date(2000, 0, 1, Math.floor((m % MINUTOS_DEL_DIA) / 60), m % 60);
@@ -96,39 +99,6 @@ function mismas(a: readonly Franja[], b: readonly Franja[]): boolean {
   return x.every((f, i) => f[0] === y[i][0] && f[1] === y[i][1]);
 }
 
-/** Las horas que enseña el mapa (de `ini` a `fin`, en horas enteras). */
-interface Ventana {
-  readonly ini: number;
-  readonly fin: number;
-}
-const VENTANA_ENTERA: Ventana = { ini: 0, fin: 24 };
-
-/** De dónde a dónde llega la semana (en minutos); `null` si no tiene franjas. Lo que cruza la medianoche ocupa el día entero. */
-function extension(semana: Semana): readonly [number, number] | null {
-  let min = Infinity;
-  let max = -Infinity;
-  for (const dia of semana) {
-    for (const f of dia) {
-      if (cruzaMedianoche(f)) return [0, MINUTOS_DEL_DIA];
-      min = Math.min(min, f[0]);
-      max = Math.max(max, f[1]);
-    }
-  }
-  return min === Infinity ? null : [min, max];
-}
-
-/** La escala ajustada a lo que hay: una hora de margen a cada lado y doce horas como poco. Sin franjas, el día entero. */
-function ajustada(semana: Semana): Ventana {
-  const e = extension(semana);
-  if (!e) return VENTANA_ENTERA;
-  let ini = Math.max(0, Math.floor(e[0] / 60) - 1);
-  let fin = Math.min(24, Math.ceil(e[1] / 60) + 1);
-  while (fin - ini < MIN_HORAS_VISTAS) {
-    if (ini > 0) ini--;
-    if (fin - ini < MIN_HORAS_VISTAS && fin < 24) fin++;
-  }
-  return { ini, fin };
-}
 
 /** Lo que se hace con el ratón apretado: abrir un tramo nuevo, o mover el principio o el final de uno que ya está. */
 interface Arrastre {
@@ -160,10 +130,10 @@ interface Arrastre {
  * elige y abre sus horas para escribirlas (los atajos de teclado actúan sobre el elegido).
  *
  * A la derecha de cada línea, lo mismo en todos los días (tengan cero franjas o cinco): sus horas, «+» (una franja nueva en el primer
- * hueco libre, abierta para escribir) y «Copiar a…» (el día tal cual, en los días que se marquen).
+ * hueco libre, abierta para escribir) y «Repetir en…» (el día tal cual, en los días que se marquen).
  *
- * La escala se ajusta a lo que hay al abrir (una hora de margen, doce como poco) y NO se mueve mientras se edita: solo crece si una
- * franja escrita o movida con el teclado se sale, y nunca a media pulsación. «Ajustada» y «24 h» la cambian a mano.
+ * La escala es SIEMPRE el día entero, de 0 a 24, en todos los horarios: no se mueve al editar ni cambia de un horario a otro, y lo
+ * que no es horario se ve como fuera de hora. La precisión, al escribir las horas en la barra.
  *
  * Al cambiar un día que tenía el mismo horario que otros, un globo pregunta si se cambian también («¿Cambias también de martes a
  * viernes?»); al poner la primera franja de una semana vacía, si se repite de lunes a viernes.
@@ -176,7 +146,6 @@ interface Arrastre {
     ScCheckboxComponent,
     ScDatepickerComponent,
     ScIconComponent,
-    ScSelectButtonComponent,
     TooltipModule,
     TranslateModule,
   ],
@@ -207,25 +176,29 @@ export class HorarioSemanaVistaComponent {
         });
       }
     });
-    // La escala: ajustada al abrir; luego solo crece, si algo se sale, y nunca a media pulsación.
-    effect(() => {
-      const semana = this.semana();
-      if (this.arrastre()) return;
-      untracked(() => {
-        const v = this.ventana();
-        if (!v) {
-          this.ventana.set(ajustada(semana));
-          return;
-        }
-        const e = extension(semana);
-        if (e && (e[0] < v.ini * 60 || e[1] > v.fin * 60)) {
-          const a = ajustada(semana);
-          this.ventana.set({ ini: Math.min(v.ini, a.ini), fin: Math.max(v.fin, a.fin) });
-        }
-      });
-    });
     const id = setInterval(() => this.ahora.set(Date.now()), 60_000);
-    inject(DestroyRef).onDestroy(() => clearInterval(id));
+    const destroy = inject(DestroyRef);
+    destroy.onDestroy(() => clearInterval(id));
+    afterNextRender(() => {
+      const pista = this.host.nativeElement.querySelector<HTMLElement>('.pista');
+      if (!pista || typeof ResizeObserver === 'undefined') return;
+      const medir = (): void => {
+        const muestra = this.host.nativeElement.querySelector<HTMLElement>('.fila__horas');
+        // Por partes: con las cifras de ancho fijo, el atajo `font` sale vacío.
+        const letra = muestra ? getComputedStyle(muestra) : null;
+        if (letra) this.fuente = `${letra.fontWeight} ${letra.fontSize} ${letra.fontFamily}`;
+        this.rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || this.rem;
+        this.anchoPista.set(pista.getBoundingClientRect().width);
+      };
+      const observador = new ResizeObserver(medir);
+      observador.observe(pista);
+      // Hasta que carga la letra, el texto mide distinto: se vuelve a medir entonces.
+      void document.fonts?.ready.then(() => {
+        this.anchoPista.set(0);
+        medir();
+      });
+      destroy.onDestroy(() => observador.disconnect());
+    });
   }
 
   readonly semana = input.required<Semana>();
@@ -236,15 +209,20 @@ export class HorarioSemanaVistaComponent {
 
   /** El instante de ahora en la zona del horario; se refresca cada minuto. */
   private readonly ahora = signal(Date.now());
+  /** Lo que mide la línea de un día, en px: decide si el texto de cada tramo cabe dentro (con la escala fija de 24 h, 3 h son poco). */
+  private readonly anchoPista = signal(0);
+  /** La letra del texto de los tramos (la de las horas de la fila), para medirlo; y lo que mide 1 rem. */
+  private fuente = '';
+  private rem = 14;
+  private lienzo: CanvasRenderingContext2D | null = null;
   private readonly momento = computed(() => ahoraEn(this.zona(), new Date(this.ahora())));
   private readonly hoy = computed(() => this.momento().fecha);
   private readonly lunes = computed(() => sumarDias(this.hoy(), -diaDeLaSemana(this.hoy())));
 
   /* ── La escala ────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-  /** Las horas que se ven; `null` hasta leer la semana por primera vez. */
-  private readonly ventana = signal<Ventana | null>(null);
-  private readonly rango = computed(() => this.ventana() ?? ajustada(this.semana()));
+  /** Las horas que se ven: el día entero, siempre (ver la cabecera de la clase). */
+  private readonly rango = computed(() => ({ ini: 0, fin: 24 }));
   private readonly minVisto = computed(() => this.rango().ini * 60);
   private readonly maxVisto = computed(() => this.rango().fin * 60);
   /** Dónde cae un minuto en la línea, en % de su ancho. */
@@ -252,38 +230,33 @@ export class HorarioSemanaVistaComponent {
     return ((m - this.minVisto()) / (this.maxVisto() - this.minVisto())) * 100;
   }
 
-  /**
-   * La escala, con dos opciones que no cambian de nombre: «Ajustada» (lo que hay, con una hora de margen) y «24 h». Si lo que hay
-   * ya ocupa el día entero no hay nada que ajustar, y no se enseña.
-   */
-  protected readonly escala = computed(() => {
-    this.lang();
-    if (ajustada(this.semana()).fin - ajustada(this.semana()).ini >= 24) return null;
-    const r = this.rango();
-    return {
-      valor: r.fin - r.ini >= 24 ? 'entera' : 'ajustada',
-      opciones: [
-        { label: this.translate.instant('repositories.horarios.sv.scale_fit_short') as string, value: 'ajustada' },
-        { label: this.translate.instant('repositories.horarios.sv.scale_full_short') as string, value: 'entera' },
-      ],
-    };
-  });
+  /** El texto de un tramo que cabe en `px` dejando sitio a la × a cada lado: el entero, el corto o ninguno (`''`). */
+  private etiquetaQueCabe(a: number, b: number, px: number): string {
+    const libre = px - 2 * RESERVA_DEL_TEXTO * this.rem;
+    if (libre <= 0) return '';
+    const entero = rangoTexto(a, b);
+    if (this.anchoDeTexto(entero) <= libre) return entero;
+    const corto = rangoCorto(a, b);
+    return this.anchoDeTexto(corto) <= libre ? corto : '';
+  }
 
-  protected cambiarEscala(valor: unknown): void {
-    if (valor !== 'ajustada' && valor !== 'entera') return;
-    this.ventana.set(valor === 'entera' ? VENTANA_ENTERA : ajustada(this.semana()));
+  /** Lo que mide un texto con la letra de los tramos. Las cifras van con ancho fijo y el lienzo no lo sabe: se le da un 10 % de margen. */
+  private anchoDeTexto(texto: string): number {
+    this.lienzo ??= document.createElement('canvas').getContext('2d');
+    if (!this.lienzo || !this.fuente) return texto.length * 0.6 * this.rem;
+    this.lienzo.font = this.fuente;
+    return this.lienzo.measureText(texto).width * 1.1;
   }
 
   /**
-   * Las marcas de horas del eje: una por hora, todas al mismo paso (con poco ancho y muchas horas, solo las pares). Ni con
-   * 24 horas en el ancho más estrecho llegan a pisarse la penúltima y la última, así que no se salta ninguna: un hueco en
-   * la serie se lee como una hora que falta.
+   * Las marcas de horas del eje: una por hora, todas al mismo paso (con poco ancho, solo las pares). Ni en el ancho más estrecho
+   * llegan a pisarse la penúltima y la última, así que no se salta ninguna: un hueco en la serie se lee como una hora que falta.
    */
   protected readonly marcas = computed(() => {
     const { ini, fin } = this.rango();
     const horas = fin - ini;
     return Array.from({ length: horas + 1 }, (_, k) => ini + k)
-      .map((h) => ({ h, izq: ((h - ini) / horas) * 100, ini: h === ini, fin: h === fin, mayor: h % 6 === 0, impar: horas > MIN_HORAS_VISTAS && h % 2 === 1 }));
+      .map((h) => ({ h, izq: ((h - ini) / horas) * 100, ini: h === ini, fin: h === fin, mayor: h % 6 === 0, impar: h % 2 === 1 }));
   });
 
   /** Las rayas de cada hora sobre las líneas (las de cada seis, más marcadas). */
@@ -295,7 +268,7 @@ export class HorarioSemanaVistaComponent {
 
   /* ── Los días ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-  /* ── Lo de la derecha de cada día: «+» y «Copiar a…» ────────────────────────────────────────────────────────────── */
+  /* ── Lo de la derecha de cada día: «+» y «Repetir en…» ──────────────────────────────────────────────────────────── */
 
   /** El tramo recién añadido o pegado, que aparece con un gesto breve para que se vea dónde ha caído. */
   protected readonly nueva = signal<{ readonly dia: number; readonly franja: Franja } | null>(null);
@@ -320,7 +293,7 @@ export class HorarioSemanaVistaComponent {
     }, 30);
   }
 
-  /* ── Los dos globos (horas y «Copiar a…»): se abren con el foco dentro, para que el tabulador llegue a sus campos, y al
+  /* ── Los dos globos (horas y «Repetir en…»): se abren con el foco dentro, para que el tabulador llegue a sus campos, y al
      cerrarse se lo devuelven a quien los abrió (la barra o el botón), salvo que el foco ya esté en otra parte. ── */
   protected readonly editorCaja = viewChild<ElementRef<HTMLElement>>('editorCaja');
   protected readonly copiaCaja = viewChild<ElementRef<HTMLElement>>('copiaCaja');
@@ -341,7 +314,7 @@ export class HorarioSemanaVistaComponent {
   }
 
   private readonly copiar = viewChild<Popover>('copiar');
-  /** «Copiar a…» abierto: de qué día y a cuáles. */
+  /** «Repetir en…» abierto: de qué día y en cuáles. */
   protected readonly copia = signal<{ readonly dia: number; readonly destinos: readonly number[] } | null>(null);
   protected readonly copiaVista = computed(() => {
     this.lang();
@@ -710,7 +683,7 @@ export class HorarioSemanaVistaComponent {
             izq: this.pct(t.va),
             ancho,
             texto: rangoTexto(t.a, t.b),
-            conTexto: ancho >= MIN_ANCHO_PARA_TEXTO,
+            etiqueta: this.etiquetaQueCabe(t.a, t.b, (ancho / 100) * this.anchoPista()),
             nueva: !!recien && recien.dia === i && t.editable && t.a === recien.franja[0] && t.b === recien.franja[1],
             abierta: this.editada()?.dia === i && t.editable && t.a === this.editada()?.franja[0] && t.b === this.editada()?.franja[1],
           };
@@ -744,7 +717,8 @@ export class HorarioSemanaVistaComponent {
         seleccion,
         franjas,
         nombre: largo.format(aFecha(fecha)),
-        horas: minutos > 0 ? this.formatoHoras(minutos) : cerrado,
+        // Un día cerrado no lo dice aquí: ya lo dicen su línea (fuera de hora) y la leyenda. El lector sí lo oye (`aria`).
+        horas: minutos > 0 ? this.formatoHoras(minutos) : '',
         hueco: sitioParaOtra(this.obstaculos(i, -1)) !== null,
         copiado: this.copiados().includes(i),
         minutos,
@@ -1012,7 +986,7 @@ export class HorarioSemanaVistaComponent {
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       const paso = event.key === 'ArrowRight' ? PASO : -PASO;
-      // Se frena en el tramo de al lado, como con el ratón; con el teclado sí se puede salir de la escala (y la escala crece).
+      // Se frena en el tramo de al lado, como con el ratón, y en los bordes del día.
       const [lo, hi] = this.huecoLibre(t.dia, t.idx, f[0], f[1], 0, MINUTOS_DEL_DIA);
       const nueva: Franja = event.shiftKey
         ? [f[0], limitar(f[1] + paso, f[0] + PASO, hi)]

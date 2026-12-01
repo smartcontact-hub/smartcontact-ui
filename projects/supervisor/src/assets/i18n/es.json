@@ -1543,16 +1543,14 @@
         "also_body": "{{days}} tenían el mismo horario. ¿Los cambias también?",
         "also_yes": "Sí, también",
         "also_no": "Solo el {{day}}",
-        "scale_fit_short": "Ajustada",
-        "scale_full_short": "24 h",
-        "scale_aria": "Horas que se ven en el mapa",
         "add": "Añadir franja el {{day}}",
         "add_full": "El {{day}} ya no tiene hueco libre",
-        "copy_day": "Copiar el {{day}} a otros días",
-        "copy_title": "Copiar el {{day}} a",
+        "copy_day": "Repetir el {{day}} en otros días",
+        "copy_title": "Repetir el {{day}} en",
         "copy_note": "Sus horas se cambian por las del {{day}}, tal cual.",
-        "copy_apply": "Copiar",
-        "overlap": "Se pisa con otra franja del día"
+        "copy_apply": "Repetir",
+        "overlap": "Se pisa con otra franja del día",
+        "how_to": "Arrastra sobre un día para añadir una franja y haz clic en ella para escribir sus horas."
       },
       "col_schedule": "Horario",
       "uses": {
@@ -1709,7 +1707,7 @@
       "inactive_hint": "Lo usan {{count}} grupos: apagado, lo conservan, pero no se podrá elegir en otros.",
       "inactive_hint_one": "Lo usa 1 grupo: apagado, lo conserva, pero no se podrá elegir en otros.",
       "inactive": "Inactivo",
-      "copy_disabled": "Elige antes a qué días copiar",
+      "copy_disabled": "Elige antes en qué días repetirlo",
       "time_placeholder": "--:--",
       "specials_own": "Fechas especiales de este horario",
       "periods_empty_body": "Todo el año vale la semana habitual.",
@@ -1735,7 +1733,8 @@
         "title_one": "¿Lo cambias donde se usa?",
         "body": "Lo usan {{uses}}. Si solo quieres probar otro horario, guárdalo como copia: no cambia nada.",
         "copy": "Guardar como copia"
-      }
+      },
+      "timezone_now": "Hora local ahora: {{time}}. El cambio al horario de verano va solo."
     },
     "festivos": {
       "title": "Festivos",

@@ -1543,16 +1543,14 @@
         "also_body": "{{days}} avaient les mêmes horaires. Les modifier aussi ?",
         "also_yes": "Oui, aussi",
         "also_no": "Seulement le {{day}}",
-        "scale_fit_short": "Ajustée",
-        "scale_full_short": "24 h",
-        "scale_aria": "Heures affichées sur la carte",
         "add": "Ajouter une plage le {{day}}",
         "add_full": "Le {{day}} n'a plus de créneau libre",
-        "copy_day": "Copier le {{day}} vers d'autres jours",
-        "copy_title": "Copier le {{day}} vers",
+        "copy_day": "Répéter le {{day}} sur d’autres jours",
+        "copy_title": "Répéter le {{day}} sur",
         "copy_note": "Leurs horaires sont remplacés par ceux du {{day}}, à l'identique.",
-        "copy_apply": "Copier",
-        "overlap": "Chevauche une autre plage du jour"
+        "copy_apply": "Répéter",
+        "overlap": "Chevauche une autre plage du jour",
+        "how_to": "Faites glisser sur un jour pour ajouter une plage, puis cliquez dessus pour saisir ses horaires."
       },
       "col_schedule": "Horaire",
       "uses": {
@@ -1709,7 +1707,7 @@
       "inactive_hint": "{{count}} groupes l’utilisent\u00a0: désactivé, ils le gardent, mais il ne pourra pas être choisi ailleurs.",
       "inactive_hint_one": "1 groupe l’utilise\u00a0: désactivé, il le garde, mais il ne pourra pas être choisi ailleurs.",
       "inactive": "Inactif",
-      "copy_disabled": "Choisissez d’abord vers quels jours copier",
+      "copy_disabled": "Choisissez d’abord les jours où le répéter",
       "time_placeholder": "--:--",
       "specials_own": "Dates spéciales de cet horaire",
       "periods_empty_body": "La semaine habituelle s’applique toute l’année.",
@@ -1735,7 +1733,8 @@
         "title_one": "Le modifier là où il est utilisé ?",
         "body": "Il est utilisé par {{uses}}. Pour simplement essayer d'autres horaires, enregistrez-le comme copie : rien ne change.",
         "copy": "Enregistrer comme copie"
-      }
+      },
+      "timezone_now": "Heure locale : {{time}}. Le passage à l’heure d’été est automatique."
     },
     "festivos": {
       "title": "Jours fériés",
