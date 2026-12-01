@@ -159,7 +159,7 @@ interface Arrastre {
  * La semana de un horario, y donde se edita: una fila por día con su línea de horas. Se aprieta en un hueco y queda elegido en
  * el acto (media hora); sin soltar, se ARRASTRA hasta donde se quiera, como en un calendario de equipo: al soltar queda un tramo
  * abierto. Un tramo se agarra por el cuerpo y se mueve entero (se frena al llegar a otro; con Alt/Opción se copia; llevado a otro día,
- * pasa a ese día; soltado fuera del mapa, vuelve a su sitio); sus bordes se arrastran para cambiarlo y su × lo quita. Un clic lo
+ * pasa a ese día; soltado fuera del mapa, vuelve a su sitio); sus bordes se arrastran para cambiarlo. Un clic lo
  * elige y abre sus horas para escribirlas (los atajos de teclado actúan sobre el elegido).
  *
  * A la derecha de cada línea, lo mismo en todos los días (tengan cero franjas o cinco): «+» (una franja nueva en el primer
@@ -1112,8 +1112,8 @@ export class HorarioSemanaVistaComponent {
   });
 
   /**
-   * La raya bajo el ratón. En un hueco, dónde empezaría la franja al apretar. Sobre el cuerpo de una franja (no en sus bordes ni
-   * en su ×), por dónde se partiría, con unas tijeras: un clic abre sus horas con «Partir a las …» de ahí.
+   * La raya bajo el ratón. En un hueco, dónde empezaría la franja al apretar. Sobre el cuerpo de una franja (no en sus bordes),
+   * por dónde se partiría, con unas tijeras: un clic abre sus horas con «Partir a las …» de ahí.
    */
   protected apuntar(event: PointerEvent, dia: number): void {
     const sobre = event.target as HTMLElement;
@@ -1243,7 +1243,7 @@ export class HorarioSemanaVistaComponent {
     }, 30);
   }
 
-  /** Quitar un tramo (su ×, o Suprimir con él elegido). */
+  /** Quitar un tramo (la papelera de su globo, o Suprimir con él elegido). */
   protected quitar(dia: number, idx: number): void {
     const franjas = this.semana()[dia] ?? [];
     const f = this.propios(dia)[idx];
@@ -1262,7 +1262,7 @@ export class HorarioSemanaVistaComponent {
         ? semana.map((f, i) => (i !== dia && mismas(f, antes) ? i : -1)).filter((i) => i >= 0)
         : [];
     this.semanaChange.emit(semana.map((f, i) => (i === dia ? franjas : f)));
-    // Si la franja con las horas abiertas ya no está (quitada con su ×, con Supr, cortada, fundida al arrastrar…), el globo se
+    // Si la franja con las horas abiertas ya no está (quitada con la papelera, con Supr, cortada, fundida al arrastrar…), el globo se
     // cierra: no se queda colgado sobre un hueco con unas horas que ya no existen.
     const abierta = this.editada();
     if (abierta && abierta.dia === dia && !franjas.some((f) => iguales(f, abierta.franja))) this.editor()?.hide();
