@@ -139,6 +139,21 @@ export const HORARIOS: readonly HorariosAutoria[] = [
             tarjeta: 'lab-horarios-cierre',
           },
           {
+            id: 'hibrido',
+            title: 'Horarios, híbrido',
+            summary:
+              'La tabla sobre la pantalla de producción con lo mejor del cierre: la escala no se mueve al arrastrar, dónde se aplica antes de tocar y los días iguales se cambian juntos.',
+            origin: 'Sale de la tabla y del cierre',
+            source: {
+              label: 'Su rama, sin PR',
+              href: 'https://github.com/smartcontact-hub/smartcontact-ui/tree/claude/horarios-hibrido',
+            },
+            links: [
+              { label: 'Lista', href: 'https://claude-horarios-hibrido.sc-supervisor.pages.dev/admin/horarios' },
+              { label: 'Editor', href: 'https://claude-horarios-hibrido.sc-supervisor.pages.dev/admin/horarios/editar/1' },
+            ],
+          },
+          {
             id: 'referencia',
             title: 'Propuesta de referencia',
             summary: 'Calendarios montado tal cual con las piezas del DS, sin rediseñar. Una versión con tres pantallas.',

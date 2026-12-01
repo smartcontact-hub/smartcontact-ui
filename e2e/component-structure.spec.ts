@@ -142,6 +142,12 @@ test.describe('estructura de los componentes del DS', () => {
         ? (JSON.parse(readFileSync(BASELINE, 'utf8')) as Record<string, string[]>)
         : null;
 
+    // El reloj, fijo en un mes de 30 días. El calendario en línea del datepicker abre en el mes de hoy y luego salta
+    // al de sus fechas (diciembre de 2025): si hoy cae en un mes de 31 días, la casilla del 31 ya existe y se reutiliza,
+    // y sus atributos salen en otro orden que el del baseline. Medido: falla en octubre y diciembre, pasa en febrero y
+    // noviembre. Sin esto, el baseline dependería del día en que corre la prueba.
+    await page.clock.setFixedTime(new Date('2026-11-15T10:00:00'));
+
     const actual: Record<string, string[]> = {};
     for (const { route, tag } of COMPONENTS) {
       actual[tag] = await structureOf(page, route, tag, previo?.[tag]?.length);
