@@ -14,7 +14,7 @@ import { ScIconComponent } from '@smartcontact-hub/icons';
 import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
 
-import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, MINUTOS_DEL_DIA, type Semana, sumarDias } from '../../state/horarios.core.mjs';
+import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, FRANJA_MINIMA, FRANJAS_POR_DIA, MINUTOS_DEL_DIA, type Semana, sumarDias } from '../../state/horarios.core.mjs';
 
 /**
  * Lo que se deja a cada lado del texto de un tramo, en rem: el medio borde que se agarra (su muesca) y un respiro. Primero el texto
@@ -438,14 +438,16 @@ export class HorarioSemanaVistaComponent {
       return d && d.getHours() * 60 + d.getMinutes() === m ? d : aHora(m);
     };
     // Abierta con un clic en la franja: se ofrece partirla donde se hizo el clic (la raya que se veía); si no, una pausa en medio.
+    // Con el día lleno (cuatro franjas), partir haría una quinta: no se ofrece.
+    const lleno = this.propios(e.dia).length >= FRANJAS_POR_DIA;
     const punto = this.corteAlAbrir();
-    const corte = punto === null ? null : corteEn(e.franja, punto);
+    const corte = punto === null || lleno ? null : corteEn(e.franja, punto);
     return {
       titulo: mayuscula(nombre),
       dia: nombre,
       inicio: hora(0),
       fin: hora(1),
-      pausa: corte ?? pausaEn(e.franja),
+      pausa: lleno ? null : (corte ?? pausaEn(e.franja)),
       partirA: corte ? horaTexto(corte[0]) : null,
     };
   });
@@ -498,6 +500,10 @@ export class HorarioSemanaVistaComponent {
     }
     if (nueva[1] < nueva[0]) {
       this.avisoEditor.set('repositories.horarios.slot_midnight');
+      return;
+    }
+    if (nueva[1] - nueva[0] < FRANJA_MINIMA) {
+      this.avisoEditor.set('repositories.horarios.errors.week_corta');
       return;
     }
     const idx = this.propios(e.dia).findIndex((x) => iguales(x, e.franja));
@@ -732,6 +738,12 @@ export class HorarioSemanaVistaComponent {
    * y no se funde con lo que hay (fundirlo tapaba la pausa del otro día sin decir nada).
    */
   private sitioEn(dia: number, f: Franja): Franja | null {
+    const sitio = this.sitioLibre(dia, f);
+    // Con el día lleno, tampoco: sería la quinta (salvo que se una a una que toca).
+    return sitio && unir([...this.propios(dia), sitio]).length <= FRANJAS_POR_DIA ? sitio : null;
+  }
+
+  private sitioLibre(dia: number, f: Franja): Franja | null {
     const obstaculos = this.obstaculos(dia, -1);
     if (!obstaculos.some(([x, y]) => x < f[1] && y > f[0])) return [f[0], f[1]];
     const centro = (f[0] + f[1]) / 2;
@@ -759,7 +771,8 @@ export class HorarioSemanaVistaComponent {
 
   private noCabe(dia: number): void {
     // Vaciado antes: el mismo aviso dos veces seguidas también se oye las dos.
-    const texto = this.translate.instant('repositories.horarios.sv.no_fit', { day: this.nombreDelDia(dia) }) as string;
+    const clave = this.propios(dia).length >= FRANJAS_POR_DIA ? 'max_full' : 'no_fit';
+    const texto = this.translate.instant(`repositories.horarios.sv.${clave}`, { day: this.nombreDelDia(dia) }) as string;
     this.anuncio.set('');
     setTimeout(() => this.anuncio.set(texto), 50);
   }
@@ -825,13 +838,19 @@ export class HorarioSemanaVistaComponent {
       const llevada = this.llevada();
       if (llevada?.destino === i) {
         const [a, b] = llevada.sitio ?? llevada.bruta;
-        const texto = llevada.sitio ? rangoTexto(a, b) : (this.translate.instant('repositories.horarios.sv.no_fit_short') as string);
+        const corto = this.propios(i).length >= FRANJAS_POR_DIA ? 'max_short' : 'no_fit_short';
+        const texto = llevada.sitio ? rangoTexto(a, b) : (this.translate.instant(`repositories.horarios.sv.${corto}`) as string);
         fantasma = { izq: this.pct(a), ancho: this.pct(b) - this.pct(a), texto, cabe: !!llevada.sitio };
       }
-      let seleccion: { izq: number; ancho: number; texto: string } | null = null;
+      // Lo que se va eligiendo; si el día ya tiene sus cuatro franjas (y esta no se une a otra), lo dice ahí mismo y no se crea.
+      let seleccion: { izq: number; ancho: number; texto: string; cabe: boolean } | null = null;
       if (drag && drag.dia === i && drag.modo === 'nuevo') {
         const r = this.rangoElegido(drag);
-        if (r) seleccion = { izq: this.pct(r[0]), ancho: this.pct(r[1]) - this.pct(r[0]), texto: rangoTexto(r[0], r[1]) };
+        if (r) {
+          const cabe = unir([...propios, r]).length <= FRANJAS_POR_DIA;
+          const texto = cabe ? rangoTexto(r[0], r[1]) : (this.translate.instant('repositories.horarios.sv.max_short') as string);
+          seleccion = { izq: this.pct(r[0]), ancho: this.pct(r[1]) - this.pct(r[0]), texto, cabe };
+        }
       }
       const minutos = todos.reduce((s, t) => s + (t.b - t.a), 0);
       const ahoraMin = this.momento().minutos;
@@ -849,7 +868,8 @@ export class HorarioSemanaVistaComponent {
         franjas,
         nombre: largo.format(aFecha(fecha)),
         // Un día cerrado no lo dice aquí: ya lo dice su línea (fuera de hora). El lector sí lo oye (`aria`).
-        hueco: sitioParaOtra(this.obstaculos(i, -1)) !== null,
+        hueco: propios.length < FRANJAS_POR_DIA && sitioParaOtra(this.obstaculos(i, -1)) !== null,
+        lleno: propios.length >= FRANJAS_POR_DIA,
         copiado: this.copiados().includes(i),
         minutos,
         aria: `${largo.format(aFecha(fecha))}: ${barras.length > 0 ? barras.map((b) => b.texto).join(', ') : cerrado}`,
@@ -879,7 +899,7 @@ export class HorarioSemanaVistaComponent {
     const [lo, hi] = this.huecoLibre(a.dia, -1, a.ancla, a.ancla, min, max);
     const ini = Math.max(Math.min(x, y), lo);
     const fin = Math.min(Math.max(x, y) + HUECO, hi);
-    return fin - ini >= PASO ? [ini, fin] : null;
+    return fin - ini >= FRANJA_MINIMA ? [ini, fin] : null;
   }
 
   /** Apretar en un hueco: queda elegido en el acto (media hora) y se amplía arrastrando sin soltar. Apretar sobre un tramo ya abierto no elige nada. */
@@ -906,7 +926,8 @@ export class HorarioSemanaVistaComponent {
   private bordeMovido(a: Arrastre, ini: number, fin: number): [number, number] {
     const [lo, hi] = this.huecoLibre(a.dia, a.idx, ini, fin, this.minVisto(), this.maxVisto());
     const m = Math.round(a.actual / PASO) * PASO;
-    return a.modo === 'ini' ? [limitar(m, lo, fin - PASO), fin] : [ini, limitar(m, ini + PASO, hi)];
+    // Nunca por debajo de la duración mínima; una que ya fuera más corta (un trozo de un turno de noche) solo puede crecer.
+    return a.modo === 'ini' ? [limitar(m, lo, Math.max(lo, fin - FRANJA_MINIMA)), fin] : [ini, limitar(m, Math.min(hi, ini + FRANJA_MINIMA), hi)];
   }
 
   /** Apretar en el cuerpo de un tramo ya abierto: queda elegido y, si se arrastra, se mueve entero. */
@@ -972,6 +993,7 @@ export class HorarioSemanaVistaComponent {
     if (a.modo === 'nuevo') {
       const r = this.rangoElegido(a);
       if (!r) return;
+      if (unir([...franjas, r]).length > FRANJAS_POR_DIA) return this.noCabe(a.dia);
       if (Math.abs(event.clientX - a.x0) >= UMBRAL) {
         this.poner(a.dia, unir([...franjas, r]), true);
         return;
@@ -1102,7 +1124,7 @@ export class HorarioSemanaVistaComponent {
       const idx = Number(barra.dataset['idx']);
       const f = this.propios(dia)[idx];
       const punto = Math.round(m / HUECO) * HUECO;
-      if (f && corteEn(f, punto)) nueva = { dia, minuto: punto, corte: idx };
+      if (f && corteEn(f, punto) && this.propios(dia).length < FRANJAS_POR_DIA) nueva = { dia, minuto: punto, corte: idx };
     }
     if (!nueva) return quitar();
     const g = this.guia();
@@ -1186,7 +1208,7 @@ export class HorarioSemanaVistaComponent {
       // Se frena en el tramo de al lado, como con el ratón, y en los bordes del día.
       const [lo, hi] = this.huecoLibre(t.dia, t.idx, f[0], f[1], 0, MINUTOS_DEL_DIA);
       const nueva: Franja = event.shiftKey
-        ? [f[0], limitar(f[1] + paso, f[0] + PASO, hi)]
+        ? [f[0], limitar(f[1] + paso, Math.min(hi, f[0] + FRANJA_MINIMA), hi)]
         : (() => {
             const s = limitar(paso, lo - f[0], hi - f[1]);
             return [f[0] + s, f[1] + s] as Franja;

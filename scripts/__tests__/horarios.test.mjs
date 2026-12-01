@@ -10,6 +10,7 @@ import {
   coberturaAnual,
   diaDeLaSemana,
   diaRepetido,
+  duracionDe,
   estadoEn,
   fechasEntre,
   horaDe,
@@ -307,4 +308,23 @@ test('no se unen un día entero ni dos trozos que pasarían de 24 horas', () => 
 
 test('el domingo por la noche se guarda en el domingo aunque acabe el lunes', () => {
   assert.deepEqual(unirMedianoche([[[0, 360]], [], [], [], [], [], [[1320, 1440]]]), [[], [], [], [], [], [], [[1320, 360]]]);
+});
+
+test('límites del horario: media hora como poco y cuatro franjas por día, contando el turno de noche entero', () => {
+  const vacia = () => Array.from({ length: 7 }, () => []);
+  const corta = vacia();
+  corta[2] = [[540, 555]];
+  assert.deepEqual(validarSemana(corta), { dia: 2, codigo: 'corta' });
+  const cuatro = vacia();
+  cuatro[0] = [[0, 60], [120, 180], [240, 300], [360, 420]];
+  assert.equal(validarSemana(cuatro), null);
+  const cinco = vacia();
+  cinco[0] = [...cuatro[0], [480, 540]];
+  assert.deepEqual(validarSemana(cinco), { dia: 0, codigo: 'muchas' });
+  // 23:45–00:30: 45 minutos en total, aunque en el mapa el lunes solo tenga un cuarto de hora.
+  const noche = vacia();
+  noche[0] = [[1425, 30]];
+  assert.equal(validarSemana(noche), null);
+  assert.equal(duracionDe([1425, 30]), 45);
+  for (const h of HORARIOS_SEMILLA) assert.equal(validarSemana(h.week), null, h.name);
 });

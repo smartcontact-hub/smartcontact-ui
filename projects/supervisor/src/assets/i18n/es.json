@@ -1549,10 +1549,11 @@
         "overlap": "Se pisa con otra franja del día",
         "how_to": "Arrastra sobre un día para añadir una franja y haz clic en ella para escribir sus horas.",
         "add_break": "Añadir pausa",
-        "add_break_short": "Muy corta para partirla: hace falta una hora y media",
         "add_break_at": "Partir a las {{time}}",
         "no_fit_short": "No cabe",
-        "no_fit": "No cabe el {{day}}: pisaría otra franja"
+        "no_fit": "No cabe el {{day}}: pisaría otra franja",
+        "max_short": "Máximo 4",
+        "max_full": "El {{day}} ya tiene 4 franjas, el máximo"
       },
       "col_schedule": "Horario",
       "uses": {
@@ -1686,7 +1687,9 @@
         "slots_hora": "Falta una hora",
         "slots_vacia": "Una franja empieza y acaba a la misma hora",
         "slots_solape": "Dos franjas se pisan",
-        "slots_noche": "Solo la última franja puede acabar al día siguiente"
+        "slots_noche": "Solo la última franja puede acabar al día siguiente",
+        "week_muchas": "Como mucho 4 franjas por día",
+        "week_corta": "Una franja dura al menos 30 minutos"
       },
       "cols": {
         "period": "Periodo",

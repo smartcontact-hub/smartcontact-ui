@@ -1549,10 +1549,11 @@
         "overlap": "Chevauche une autre plage du jour",
         "how_to": "Faites glisser sur un jour pour ajouter une plage, puis cliquez dessus pour saisir ses horaires.",
         "add_break": "Ajouter une pause",
-        "add_break_short": "Trop courte pour la couper : il faut une heure et demie",
         "add_break_at": "Couper à {{time}}",
         "no_fit_short": "Pas de place",
-        "no_fit": "Pas de place le {{day}} : elle chevaucherait une autre plage"
+        "no_fit": "Pas de place le {{day}} : elle chevaucherait une autre plage",
+        "max_short": "4 max",
+        "max_full": "Le {{day}} a déjà 4 plages, le maximum"
       },
       "col_schedule": "Horaire",
       "uses": {
@@ -1686,7 +1687,9 @@
         "slots_hora": "Il manque une heure",
         "slots_vacia": "Une plage commence et finit à la même heure",
         "slots_solape": "Deux plages se chevauchent",
-        "slots_noche": "Seule la dernière plage peut finir le lendemain"
+        "slots_noche": "Seule la dernière plage peut finir le lendemain",
+        "week_muchas": "4 plages par jour au maximum",
+        "week_corta": "Une plage dure au moins 30 minutes"
       },
       "cols": {
         "period": "Période",

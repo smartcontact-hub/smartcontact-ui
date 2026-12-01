@@ -215,6 +215,16 @@ debajo. Es una prueba en la rama experimental del editor híbrido; no está en `
    calendarios, de ejemplo hasta que guarden su horario.
 6. **La barra de arriba no dice «Cambios sin guardar»**: «Descartar cambios», que solo sale con cambios, ya lo dice, y el
    resultado de guardar va en el toast de éxito, como en el resto de flujos.
+7. **Zona horaria y «Aplicado en» son una ficha de dos líneas**: rótulo y valor en dos columnas, los rótulos alineados a la
+   derecha y los valores empezando en el mismo sitio; el campo de la zona, ceñido a lo que dice (en vez de un ancho fijo).
+8. **Límites** (decisión de producto del mismo día, medidos a 1280 px): el nombre, 60 caracteres, y la descripción, 100 (lo
+   que cabe entero en el título y el subtítulo; pasado eso se cortaba con «…» y no se veía en ningún sitio). Los de las
+   franjas están en DD-271. Los cuatro viven en `horarios.core.mjs`, junto a la validación.
+9. **Cada texto del flujo, con su estilo de texto del DS** (barrido en el navegador de la lista, el editor y sus globos): los
+   títulos de los globos del mapa en body semibold, como el de Columnas y el de «Aplicado en»; los tooltips de la lista con
+   el estilo del tooltip del DS (body), como los del editor; el guion entre las horas, como ellas. Lo que queda fuera de los
+   14 estilos es del propio DS (el peso 500 de los botones y del título del toast, el chip a 12/20, el título del diálogo a
+   18/20) y se arregla allí, no en esta pantalla.
 
 **Razón** · Un solo sitio para el nombre, y ese sitio es donde se lee. El motivo de DD-258 (dos sitios que escriben el
 mismo dato en las fichas con pestañas) aquí no aparece: el campo de abajo desaparece.
@@ -313,6 +323,13 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
   centro cae en un hueco donde cabe, se frena en ese hueco, como dentro de su día; si no, la sombra dice «No cabe» en
   blanco con contorno rojo, la franja sigue en su sitio y al soltar vuelve. Antes se fundían y la pausa del otro día
   desaparecía sin aviso. Pegada a otra (sin pisarla) sí se une, como al dibujar.
+- **Límites de las franjas** (decisión de producto del mismo día): **media hora como poco** (una de 15 minutos mide 11 px a
+  1280 px y sus dos bordes la tapan): ni estirando, ni con ⇧ ← →, ni escribiendo la hora (lo dice debajo); **cuatro por
+  día** (con ocho ya solo se leía la hora de la primera): con cuatro, el «+» se apaga y lo dice, al dibujar la quinta la
+  sombra dice «Máximo 4» y no se crea, llevar o pegar otra ahí no cabe y «Añadir pausa» no sale. Pegada a una de las cuatro
+  sí se dibuja (se une a ella). Al guardar se cuenta el turno de noche entero, no sus dos trozos del mapa.
+- **«Añadir pausa» solo sale si se puede**: en una franja que no da para partirla (le hace falta hora y media) no sale; antes
+  salía apagado, enseñando algo que ahí no se puede hacer. La raya con tijeras, igual.
 - **El aviso del nombre va en la línea del título**: debajo empujaba el mapa media línea en el primer clic de un horario
   nuevo (el nombre, vacío, se marca al salir de él), y el siguiente gesto caía en otro sitio.
 

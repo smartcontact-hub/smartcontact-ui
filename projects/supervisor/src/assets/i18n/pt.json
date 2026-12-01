@@ -1549,10 +1549,11 @@
         "overlap": "Sobrepõe-se a outra faixa do dia",
         "how_to": "Arrasta sobre um dia para adicionar uma faixa e clica nela para escrever o horário.",
         "add_break": "Adicionar pausa",
-        "add_break_short": "Curta demais para dividir: precisa de uma hora e meia",
         "add_break_at": "Dividir às {{time}}",
         "no_fit_short": "Não cabe",
-        "no_fit": "Não cabe em {{day}}: sobreporia outra faixa"
+        "no_fit": "Não cabe em {{day}}: sobreporia outra faixa",
+        "max_short": "Máximo 4",
+        "max_full": "{{day}} já tem 4 faixas, o máximo"
       },
       "col_schedule": "Horário",
       "uses": {
@@ -1686,7 +1687,9 @@
         "slots_hora": "Falta uma hora",
         "slots_vacia": "Uma faixa começa e acaba à mesma hora",
         "slots_solape": "Duas faixas sobrepõem-se",
-        "slots_noche": "Só a última faixa pode acabar no dia seguinte"
+        "slots_noche": "Só a última faixa pode acabar no dia seguinte",
+        "week_muchas": "No máximo 4 faixas por dia",
+        "week_corta": "Uma faixa dura pelo menos 30 minutos"
       },
       "cols": {
         "period": "Período",

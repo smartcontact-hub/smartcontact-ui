@@ -87,7 +87,7 @@ export interface Momento {
 }
 
 export type CodigoDeFranjas = 'hora' | 'vacia' | 'solape' | 'noche';
-export type CodigoDeSemana = CodigoDeFranjas | 'pisa_siguiente';
+export type CodigoDeSemana = CodigoDeFranjas | 'pisa_siguiente' | 'muchas' | 'corta';
 
 export type FaltaDePeriodo =
   | { readonly codigo: 'nombre' | 'fechas' | 'cruza_anio' }
@@ -141,3 +141,8 @@ export function diaRepetido<T extends { id: number; date: string; yearly: boolea
 export function semanaDeTexto(texto: string | null | undefined): Franja[][];
 export function normalizarHorario(crudo: Record<string, unknown>): Horario;
 export function siguienteId(lista: readonly { id: number }[]): number;
+export declare const FRANJA_MINIMA: number;
+export declare const FRANJAS_POR_DIA: number;
+export declare const NOMBRE_MAXIMO: number;
+export declare const DESCRIPCION_MAXIMA: number;
+export declare function duracionDe(franja: Franja): number;

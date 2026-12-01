@@ -244,6 +244,21 @@ export function coberturaAnual(horario, anio, calendarios = []) {
 /* ── Lo que le falta ────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /**
+ * LÍMITES DE UN HORARIO (decisión de producto del 2026-12-01, medidos en el editor a 1280 px): una franja dura al menos media
+ * hora (una de 15 minutos mide 11 px en el mapa y sus dos bordes la tapan), un día tiene como mucho cuatro (con más no se lee
+ * ninguna hora) y el nombre y la descripción caben enteros en el título y el subtítulo (60 y 100 caracteres).
+ */
+export const FRANJA_MINIMA = 30;
+export const FRANJAS_POR_DIA = 4;
+export const NOMBRE_MAXIMO = 60;
+export const DESCRIPCION_MAXIMA = 100;
+
+/** Lo que dura una franja, en minutos; si acaba al día siguiente, contando lo de los dos días. */
+export function duracionDe(f) {
+  return cruzaMedianoche(f) ? MINUTOS_DEL_DIA - f[0] + f[1] : f[1] - f[0];
+}
+
+/**
  * Qué le pasa a las franjas de un día: `null` si valen, o el código de lo primero que falla.
  * 'hora' (falta una hora o no lo es) · 'vacia' (empieza y acaba a la vez) · 'solape' (dos se pisan) ·
  * 'noche' (más de una cruza la medianoche, o la que cruza no es la última).
@@ -270,6 +285,8 @@ export function validarSemana(semana) {
     const franjas = semana?.[dia] ?? [];
     const codigo = validarFranjas(franjas);
     if (codigo) return { dia, codigo };
+    if (franjas.length > FRANJAS_POR_DIA) return { dia, codigo: 'muchas' };
+    if (franjas.some((f) => duracionDe(f) < FRANJA_MINIMA)) return { dia, codigo: 'corta' };
     const nocturna = franjas.find(cruzaMedianoche);
     if (nocturna) {
       const siguiente = semana?.[(dia + 1) % 7] ?? [];

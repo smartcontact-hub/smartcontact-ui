@@ -42,6 +42,7 @@
                   autocomplete="off"
                   spellcheck="false"
                   required
+                  [attr.maxlength]="nombreMaximo"
                   [attr.aria-label]="'repositories.columns.name' | translate"
                   [attr.aria-invalid]="nameError() ? true : null"
                   [attr.aria-describedby]="nameError() ? 'horario-name-error' : null"
@@ -84,6 +85,7 @@
             type="text"
             size="1"
             autocomplete="off"
+            [attr.maxlength]="descripcionMaxima"
             [attr.aria-label]="'repositories.columns.description' | translate"
             [placeholder]="'repositories.horarios.description_add' | translate"
             [value]="form().description"
@@ -96,27 +98,26 @@
       </div>
       <!-- A la derecha del título, lo que dice cómo leer el mapa y a quién afecta: la zona de sus horas (arriba, a la altura del
            título) y dónde se aplica (cada sitio con su icono y su número; al pasar el ratón o llegar con el teclado, sus nombres).
-           Sin usos, nada: en un horario nuevo es lo esperado. Con poco ancho, debajo del título. -->
+           Rótulo y valor en dos columnas: los dos rótulos alineados y los dos valores empezando en el mismo sitio, ceñidos a
+           lo que dicen. Sin usos, nada: en un horario nuevo es lo esperado. Con poco ancho, debajo del título. -->
       <div class="cabecera__lado">
-        <div class="zona">
-          <span id="horario-zona-rotulo" class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.timezone' | translate }}</span>
-          <sc-select
-            class="zona__campo"
-            inputId="horario-zona"
-            size="sm"
-            filter
-            filterBy="busca"
-            ariaLabelledBy="horario-zona-rotulo"
-            [options]="zonas()"
-            optionLabel="label"
-            optionValue="value"
-            [value]="form().timezone"
-            (valueChange)="update('timezone', $any($event))"
-          />
-        </div>
+        <span id="horario-zona-rotulo" class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.timezone' | translate }}</span>
+        <sc-select
+          class="zona__campo"
+          inputId="horario-zona"
+          size="sm"
+          filter
+          filterBy="busca"
+          ariaLabelledBy="horario-zona-rotulo"
+          [options]="zonas()"
+          optionLabel="label"
+          optionValue="value"
+          [value]="form().timezone"
+          (valueChange)="update('timezone', $any($event))"
+        />
         @if (chipsDeUso().length > 0) {
+          <span class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
           <div class="aplicado">
-            <span class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
             <!-- pieza nueva: DD-272, cada sitio es un botón con su chip: al pasar el ratón, sus primeros nombres; al pulsarlo (o
                  con Intro), la lista entera en un globo pegado a él. Con el teclado, la lista es el camino: el tooltip de PrimeNG
                  no sale con el foco cuando hay un componente suyo dentro (engancha el foco al chip, que no se enfoca). -->

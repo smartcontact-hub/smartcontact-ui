@@ -37,8 +37,6 @@
   block-size: var(--sc-spacing-1-5);
   grid-column: 2;
   color: var(--sc-text-secondary);
-  font-size: var(--sc-font-size-caption);
-  line-height: var(--sc-line-height-100);
   font-variant-numeric: tabular-nums;
 }
 
@@ -49,9 +47,9 @@
   translate: -50% 0;
   opacity: 0.8;
 
+  /* Las horas mayores (0, 6, 12, 18, 24) van en caption semibold desde la plantilla; aquí solo su color. */
   &--mayor {
     color: var(--sc-text-primary);
-    font-weight: var(--sc-font-weight-semibold);
     opacity: 1;
   }
 
@@ -396,13 +394,20 @@
   pointer-events: none;
 }
 
-/* La sombra de un tramo que no cabe en ese día (pisaría otro): en blanco con el contorno rojo y «No cabe», encima de lo que
-   pisaría. Al soltar, vuelve a su sitio. */
-.barra--no-cabe {
+/* La sombra de un tramo que no cabe en ese día (pisaría otro, o el día ya tiene sus cuatro): en blanco con el contorno rojo y
+   el motivo, donde está el ratón. Al soltar, no pasa nada. Lo mismo al dibujar una quinta franja. */
+.barra--no-cabe,
+.seleccion--no-cabe {
   background: var(--sc-bg-surface);
   color: var(--sc-text-danger);
   box-shadow: inset 0 0 0 1px var(--sc-border-danger);
   opacity: 1;
+}
+
+/* Lo que se dibuja ya lleva su borde discontinuo: en rojo, sin el contorno de más. */
+.seleccion--no-cabe {
+  border-color: var(--sc-border-danger);
+  box-shadow: none;
 }
 
 /* El tramo con sus horas abiertas: un tono más oscuro, para ver de cuál son las horas del globo. */
@@ -447,10 +452,11 @@
   gap: var(--sc-spacing-0-5);
 }
 
+/* El título de cada globo del mapa, como el de los demás globos de la app (Columnas, «Aplicado en»): body semibold, color de título. */
 .editor__titulo,
 .copia__titulo {
   margin: 0;
-  color: var(--sc-text-secondary);
+  color: var(--sc-text-heading);
 }
 
 .editor__horas {

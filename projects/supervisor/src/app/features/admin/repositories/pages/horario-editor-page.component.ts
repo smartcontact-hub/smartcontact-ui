@@ -32,8 +32,10 @@ import { subcanalesConHorario } from '../state/horario-uso.service';
 import { CLAVE_DE_USO, ICONO_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
 import {
   ahoraEn,
+  DESCRIPCION_MAXIMA,
   estadoEn,
   type Horario,
+  NOMBRE_MAXIMO,
   normalizarHorario,
   partirMedianoche,
   resumenDeLaSemana,
@@ -158,7 +160,11 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
 
   /* ── Lo que falta (DD-219): el nombre y una semana que valga ──────────────────────────────────────────────────── */
 
-  protected readonly faltaDeSemana = computed(() => validarSemana(this.form().week));
+  /** Se valida la semana tal como se guarda: un turno de noche, entero (en el mapa va partido en dos días). */
+  protected readonly faltaDeSemana = computed(() => validarSemana(unirMedianoche(this.form().week)));
+  /** Lo que cabe en el título y el subtítulo sin cortarse (límites del horario, `horarios.core`). */
+  protected readonly nombreMaximo = NOMBRE_MAXIMO;
+  protected readonly descripcionMaxima = DESCRIPCION_MAXIMA;
   private readonly faltas = computed<readonly string[]>(() => {
     const semana = this.faltaDeSemana();
     return [...(this.form().name.trim() ? [] : [FALTA_NOMBRE]), ...(semana ? [`repositories.horarios.errors.week_${semana.codigo}`] : [])];

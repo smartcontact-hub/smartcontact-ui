@@ -67,14 +67,17 @@
   margin-block-end: var(--sc-spacing-1-5);
 }
 
+/* Dos columnas, rótulo y valor: los rótulos alineados a la derecha, pegados a su valor, y los valores empezando en el mismo
+   sitio (la zona y los usos se leen como una ficha de dos líneas, no como dos piezas sueltas). */
 .cabecera__lado {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: start;
   gap: var(--sc-spacing-0-5);
 
-  @media (max-width: 899px) {
-    align-items: flex-start;
+  > .contexto__rotulo {
+    justify-self: end;
   }
 }
 
@@ -313,16 +316,11 @@
   color: var(--sc-text-secondary);
 }
 
-.aplicado,
-.zona {
+.aplicado {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sc-spacing-0-5);
-}
-
-.zona__campo {
-  inline-size: var(--sc-spacing-18);
 }
 
 /* Cada sitio es un botón sin caja propia: lo que se ve es su chip. Al pasar el ratón, con el foco o con su lista abierta, un

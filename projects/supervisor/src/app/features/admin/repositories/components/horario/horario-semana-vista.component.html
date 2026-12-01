@@ -5,7 +5,7 @@
   <div class="sv__rejilla">
     <div class="sv__ejes" aria-hidden="true">
       @for (m of marcas(); track m.h) {
-        <span class="sv__marca sc-text-caption-regular" [style.left.%]="m.izq" [class.sv__marca--ini]="m.ini" [class.sv__marca--fin]="m.fin" [class.sv__marca--mayor]="m.mayor" [class.sv__marca--impar]="m.impar">{{ m.h }}</span>
+        <span class="sv__marca" [class.sc-text-caption-regular]="!m.mayor" [class.sc-text-caption-semibold]="m.mayor" [style.left.%]="m.izq" [class.sv__marca--ini]="m.ini" [class.sv__marca--fin]="m.fin" [class.sv__marca--mayor]="m.mayor" [class.sv__marca--impar]="m.impar">{{ m.h }}</span>
       }
     </div>
 
@@ -86,7 +86,7 @@
               <span class="barra barra--fantasma sc-text-caption-semibold" [class.barra--no-cabe]="!f.cabe" [style.left.%]="f.izq" [style.width.%]="f.ancho">{{ f.texto }}</span>
             }
             @if (d.seleccion; as s) {
-              <span class="seleccion sc-text-caption-semibold" [style.left.%]="s.izq" [style.width.%]="s.ancho">{{ s.texto }}</span>
+              <span class="seleccion sc-text-caption-semibold" [class.seleccion--no-cabe]="!s.cabe" [style.left.%]="s.izq" [style.width.%]="s.ancho">{{ s.texto }}</span>
             }
             @if (d.ahora !== null) {
               <!-- La raya de ahora no se interpone: apretar encima abre un tramo como en cualquier otro sitio; su punto lleva la hora. -->
@@ -110,7 +110,7 @@
               size="sm"
               icon="add"
               [disabled]="!d.hueco"
-              [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre }"
+              [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : d.lleno ? 'repositories.horarios.sv.max_full' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre }"
               (clicked)="anadir(d.indice)"
             />
             <!-- pieza nueva: DD-271, «Repetir en…» de solo icono en cada día: abre las casillas de los otros días. El icono es el
@@ -143,7 +143,7 @@
 <p-popover #editor (onShow)="globoAbierto(editorCaja())" (onHide)="editorCerrado()">
   @if (editadaVista(); as e) {
     <div class="editor" #editorCaja tabindex="-1">
-      <p class="editor__titulo sc-text-caption-semibold">{{ e.titulo }}</p>
+      <p class="editor__titulo sc-text-body-semibold">{{ e.titulo }}</p>
       <div class="editor__horas">
         <sc-datepicker
           class="editor__hora"
@@ -154,7 +154,7 @@
           [value]="e.inicio"
           (valueChange)="cambiarHora(0, $event)"
         />
-        <span class="editor__guion" aria-hidden="true">–</span>
+        <span class="editor__guion sc-text-caption-regular" aria-hidden="true">–</span>
         <sc-datepicker
           class="editor__hora"
           timeOnly
@@ -176,20 +176,19 @@
           (clicked)="quitarEditada()"
         />
       </div>
-      <!-- pieza nueva: DD-271, «Añadir pausa»: el turno partido de un clic, donde ya se está mirando. Sin sitio, dice por qué. -->
-      <sc-button
-        class="editor__pausa"
-        variant="secondary"
-        appearance="text"
-        size="sm"
-        icon="content_cut"
-        [label]="e.partirA ? ('repositories.horarios.sv.add_break_at' | translate: { time: e.partirA }) : ('repositories.horarios.sv.add_break' | translate)"
-        [disabled]="!e.pausa"
-        [pTooltip]="e.pausa ? '' : ('repositories.horarios.sv.add_break_short' | translate)"
-        tooltipPosition="top"
-        tooltipEvent="both"
-        (clicked)="anadirPausa()"
-      />
+      <!-- pieza nueva: DD-271, «Añadir pausa»: el turno partido de un clic, donde ya se está mirando. En una franja que no se
+           puede partir (no le caben dos trozos y la pausa), no sale: un botón apagado enseñaba algo que ahí no se puede hacer. -->
+      @if (e.pausa) {
+        <sc-button
+          class="editor__pausa"
+          variant="secondary"
+          appearance="text"
+          size="sm"
+          icon="content_cut"
+          [label]="e.partirA ? ('repositories.horarios.sv.add_break_at' | translate: { time: e.partirA }) : ('repositories.horarios.sv.add_break' | translate)"
+          (clicked)="anadirPausa()"
+        />
+      }
       @if (avisoEditor(); as aviso) {
         <p class="editor__aviso sc-text-caption-regular" role="alert">{{ aviso | translate }}</p>
       }
@@ -201,7 +200,7 @@
 <p-popover #copiar (onShow)="globoAbierto(copiaCaja())" (onHide)="copiaCerrada()">
   @if (copiaVista(); as c) {
     <div class="copia" #copiaCaja tabindex="-1">
-      <p class="copia__titulo sc-text-caption-semibold">{{ c.titulo }}</p>
+      <p class="copia__titulo sc-text-body-semibold">{{ c.titulo }}</p>
       <ul class="copia__dias" role="list">
         <li class="copia__grupo">
           <sc-checkbox size="sm" [state]="c.laborables" (cycle)="marcarLaborables($event)">{{ 'repositories.horarios.sv.repeat_weekdays' | translate }}</sc-checkbox>

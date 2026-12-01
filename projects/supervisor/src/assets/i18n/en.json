@@ -1549,10 +1549,11 @@
         "overlap": "It overlaps another slot that day",
         "how_to": "Drag across a day to add a time slot, then click it to type its hours.",
         "add_break": "Add break",
-        "add_break_short": "Too short to split: it needs an hour and a half",
         "add_break_at": "Split at {{time}}",
         "no_fit_short": "Doesn't fit",
-        "no_fit": "Doesn't fit on {{day}}: it would overlap another slot"
+        "no_fit": "Doesn't fit on {{day}}: it would overlap another slot",
+        "max_short": "Max 4",
+        "max_full": "{{day}} already has 4 slots, the maximum"
       },
       "col_schedule": "Schedule",
       "uses": {
@@ -1686,7 +1687,9 @@
         "slots_hora": "A time is missing",
         "slots_vacia": "A time slot starts and ends at the same time",
         "slots_solape": "Two time slots overlap",
-        "slots_noche": "Only the last time slot can end the next day"
+        "slots_noche": "Only the last time slot can end the next day",
+        "week_muchas": "No more than 4 slots per day",
+        "week_corta": "A slot lasts at least 30 minutes"
       },
       "cols": {
         "period": "Period",
