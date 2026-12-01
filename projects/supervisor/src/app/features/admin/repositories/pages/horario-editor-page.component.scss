@@ -56,12 +56,30 @@
   color: var(--sc-text-secondary);
 }
 
-/* La cabecera (DD-272): el nombre (título), si está abierto ahora y la descripción (subtítulo), que se escriben ahí mismo. */
+/* La cabecera (DD-272): a la izquierda, el nombre (título), si está abierto ahora y la descripción (subtítulo), que se escriben ahí
+   mismo; a la derecha, la zona horaria (a la altura del título) y dónde se aplica. Con poco ancho, uno debajo del otro. */
 .cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sc-spacing-1) var(--sc-spacing-2);
   margin-block-end: var(--sc-spacing-1-5);
 }
 
+.cabecera__lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sc-spacing-0-5);
+
+  @media (max-width: 899px) {
+    align-items: flex-start;
+  }
+}
+
 .cabecera__texto {
+  flex: 1 1 var(--sc-spacing-25);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -291,17 +309,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Encima del mapa, en una línea: dónde se aplica (a la izquierda) y en qué zona se leen sus horas (a la derecha). Con poco
-   ancho, una debajo de la otra. */
-.contexto {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sc-spacing-1) var(--sc-spacing-2);
-  margin-block-end: var(--sc-spacing-1);
-}
-
 .contexto__rotulo {
   color: var(--sc-text-secondary);
 }
@@ -331,13 +338,6 @@
     outline: 2px solid var(--sc-border-focus);
     outline-offset: 2px;
   }
-}
-
-.aplicado__nota {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sc-spacing-0-5);
-  color: var(--sc-text-secondary);
 }
 
 /* El texto de dónde se usa, bajo el mapa; sus cifras se subrayan a puntos para avisar de que dicen más al pasar el ratón. */

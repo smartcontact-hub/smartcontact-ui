@@ -1548,7 +1548,9 @@
         "copy_note": "Os horários deles passam a ser os de {{day}}, tal e qual.",
         "copy_apply": "Repetir",
         "overlap": "Sobrepõe-se a outra faixa do dia",
-        "how_to": "Arrasta sobre um dia para adicionar uma faixa e clica nela para escrever o horário."
+        "how_to": "Arrasta sobre um dia para adicionar uma faixa e clica nela para escrever o horário.",
+        "add_break": "Adicionar pausa",
+        "add_break_short": "Curta demais para dividir: precisa de uma hora e meia"
       },
       "col_schedule": "Horário",
       "uses": {
@@ -1721,7 +1723,6 @@
       "status_closes": "fecha {{when}}",
       "status_tomorrow": "amanhã {{time}}",
       "applied_in": "Aplicado em",
-      "applied_none": "Nenhum lugar ainda",
       "discard_changes": "Descartar alterações",
       "discard_hint": "Para desfazer só a última alteração: {{key}}",
       "save_in_use": {

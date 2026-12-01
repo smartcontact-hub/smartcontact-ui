@@ -41,6 +41,19 @@ const mayuscula = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 const aHora = (m: number): Date => new Date(2000, 0, 1, Math.floor((m % MINUTOS_DEL_DIA) / 60), m % 60);
 const iguales = (a: Franja, b: Franja): boolean => a[0] === b[0] && a[1] === b[1];
 
+/** La pausa de «Añadir pausa»: una hora. */
+const PAUSA = 60;
+
+/**
+ * Dónde cae la pausa de una franja: una hora en medio, en punto si se puede (9–18 → libre de 13 a 14), dejando al menos media hora
+ * a cada lado. `null` si la franja no da para tanto.
+ */
+const pausaEn = ([a, b]: Franja): Franja | null => {
+  if (b - a < PAUSA + 2 * HUECO) return null;
+  const ini = limitar(Math.round(((a + b) / 2 - PAUSA / 2) / 60) * 60, a + HUECO, b - HUECO - PAUSA);
+  return [ini, ini + PAUSA];
+};
+
 /** Lo que dura una franja nueva del «+», lo que se separa de la de al lado y lo mínimo que se crea, en minutos. */
 const NUEVA_DURA = 120;
 const NUEVA_SEPARA = 60;
@@ -407,7 +420,7 @@ export class HorarioSemanaVistaComponent {
       const d = this.escritas[extremo];
       return d && d.getHours() * 60 + d.getMinutes() === m ? d : aHora(m);
     };
-    return { titulo: mayuscula(nombre), dia: nombre, inicio: hora(0), fin: hora(1) };
+    return { titulo: mayuscula(nombre), dia: nombre, inicio: hora(0), fin: hora(1), pausa: pausaEn(e.franja) !== null };
   });
 
   private barraDe(dia: number, franja: Franja): HTMLElement | null {
@@ -457,6 +470,23 @@ export class HorarioSemanaVistaComponent {
       .sort((x, y) => x[0] - y[0]);
     // Antes de ponerla: `poner` cierra las horas si la franja abierta deja de estar en su día.
     this.editada.set({ dia: e.dia, franja: nueva });
+    this.poner(e.dia, franjas);
+  }
+
+  /** Parte la franja abierta en dos con una hora libre en medio (el turno partido de un clic); las horas siguen abiertas, en la primera. */
+  protected anadirPausa(): void {
+    const e = this.editada();
+    const pausa = e && pausaEn(e.franja);
+    if (!e || !pausa) return;
+    const primera: Franja = [e.franja[0], pausa[0]];
+    const segunda: Franja = [pausa[1], e.franja[1]];
+    const franjas = (this.semana()[e.dia] ?? [])
+      .flatMap((f): Franja[] => (iguales(f, e.franja) ? [primera, segunda] : [f]))
+      .sort((x, y) => x[0] - y[0]);
+    this.escritas = [null, null];
+    this.avisoEditor.set(null);
+    // Antes de ponerla, como al escribir una hora: `poner` cierra las horas si la franja abierta ya no está.
+    this.editada.set({ dia: e.dia, franja: primera });
     this.poner(e.dia, franjas);
   }
 
@@ -926,6 +956,30 @@ export class HorarioSemanaVistaComponent {
 
   protected ratonEnDia(dia: number | null): void {
     this.diaBajoRaton = dia;
+    if (dia === null) this.guia.set(null);
+  }
+
+  /**
+   * Con el ratón sobre un hueco de un día (sin apretar), una raya donde empezaría la franja si se aprieta ahí, con su hora: el
+   * mapa enseña que se dibuja en él antes de probarlo. Sobre una franja, apretando o con el dedo, no hay raya.
+   */
+  protected readonly guia = signal<{ readonly dia: number; readonly minuto: number } | null>(null);
+  protected readonly guiaVista = computed(() => {
+    const g = this.guia();
+    if (!g) return null;
+    // Cerca del final del día, la hora va a la izquierda de la raya (a la derecha se saldría de la línea).
+    return { dia: g.dia, izq: this.pct(g.minuto), texto: horaTexto(g.minuto), alReves: g.minuto > this.maxVisto() - 2 * 60 };
+  });
+
+  protected apuntar(event: PointerEvent, dia: number): void {
+    if (this.arrastre() || event.pointerType === 'touch' || (event.target as HTMLElement).closest('.barra')) {
+      if (this.guia()) this.guia.set(null);
+      return;
+    }
+    const m = this.minutoDe(event, event.currentTarget as HTMLElement);
+    const minuto = limitar(Math.floor(m / HUECO) * HUECO, this.minVisto(), this.maxVisto() - HUECO);
+    const g = this.guia();
+    if (!g || g.dia !== dia || g.minuto !== minuto) this.guia.set({ dia, minuto });
   }
 
   /** El tramo elegido: el que tiene el foco (un clic lo elige; con el ratón encima sin más, no). */

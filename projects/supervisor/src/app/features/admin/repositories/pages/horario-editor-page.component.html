@@ -94,44 +94,41 @@
           />
         </span>
       </div>
-    </div>
-
-    <!-- Encima del mapa, en una línea, lo que hay que saber antes de tocarlo: dónde se aplica (cada sitio con su icono y su
-         número; al pasar el ratón o llegar con el teclado, sus nombres) y en qué zona se leen sus horas. Guardar un horario en
-         uso ya avisa de a cuántos sitios cambia. -->
-    <div class="contexto">
-      <div class="aplicado">
-        <span class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
-        @if (totalUsos() === 0) {
-          <span class="aplicado__nota sc-text-body-regular">{{ 'repositories.horarios.applied_none' | translate }}</span>
-        } @else {
-          @if (nGrupos() > 0) {
-            <span class="aplicado__uso" tabindex="0" [pTooltip]="tipGrupos" tooltipPosition="bottom" tooltipEvent="both">
-              <sc-chip [icon]="iconoDeUso.grupos" [label]="nGrupos() === 1 ? nombresGrupos()[0] : ('repositories.horarios.usage_groups' | translate: { count: nGrupos() })" />
-            </span>
-          }
-          @if (nCalendarios() > 0) {
-            <span class="aplicado__uso" tabindex="0" [pTooltip]="tipCalendarios" tooltipPosition="bottom" tooltipEvent="both">
-              <sc-chip [icon]="iconoDeUso.calendarios" [label]="nCalendarios() === 1 ? nombresCalendarios()[0] : ('repositories.horarios.usage_calendars' | translate: { count: nCalendarios() })" />
-            </span>
-          }
+      <!-- A la derecha del título, lo que dice cómo leer el mapa y a quién afecta: la zona de sus horas (arriba, a la altura del
+           título) y dónde se aplica (cada sitio con su icono y su número; al pasar el ratón o llegar con el teclado, sus nombres).
+           Sin usos, nada: en un horario nuevo es lo esperado. Con poco ancho, debajo del título. -->
+      <div class="cabecera__lado">
+        <div class="zona">
+          <span id="horario-zona-rotulo" class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.timezone' | translate }}</span>
+          <sc-select
+            class="zona__campo"
+            inputId="horario-zona"
+            size="sm"
+            filter
+            filterBy="busca"
+            ariaLabelledBy="horario-zona-rotulo"
+            [options]="zonas()"
+            optionLabel="label"
+            optionValue="value"
+            [value]="form().timezone"
+            (valueChange)="update('timezone', $any($event))"
+          />
+        </div>
+        @if (totalUsos() > 0) {
+          <div class="aplicado">
+            <span class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
+            @if (nGrupos() > 0) {
+              <span class="aplicado__uso" tabindex="0" [pTooltip]="tipGrupos" tooltipPosition="bottom" tooltipEvent="both">
+                <sc-chip [icon]="iconoDeUso.grupos" [label]="nGrupos() === 1 ? nombresGrupos()[0] : ('repositories.horarios.usage_groups' | translate: { count: nGrupos() })" />
+              </span>
+            }
+            @if (nCalendarios() > 0) {
+              <span class="aplicado__uso" tabindex="0" [pTooltip]="tipCalendarios" tooltipPosition="bottom" tooltipEvent="both">
+                <sc-chip [icon]="iconoDeUso.calendarios" [label]="nCalendarios() === 1 ? nombresCalendarios()[0] : ('repositories.horarios.usage_calendars' | translate: { count: nCalendarios() })" />
+              </span>
+            }
+          </div>
         }
-      </div>
-      <div class="zona">
-        <span id="horario-zona-rotulo" class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.timezone' | translate }}</span>
-        <sc-select
-          class="zona__campo"
-          inputId="horario-zona"
-          size="sm"
-          filter
-          filterBy="busca"
-          ariaLabelledBy="horario-zona-rotulo"
-          [options]="zonas()"
-          optionLabel="label"
-          optionValue="value"
-          [value]="form().timezone"
-          (valueChange)="update('timezone', $any($event))"
-        />
       </div>
     </div>
 

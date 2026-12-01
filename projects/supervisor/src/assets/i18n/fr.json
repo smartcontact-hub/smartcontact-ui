@@ -1548,7 +1548,9 @@
         "copy_note": "Leurs horaires sont remplacés par ceux du {{day}}, à l'identique.",
         "copy_apply": "Répéter",
         "overlap": "Chevauche une autre plage du jour",
-        "how_to": "Faites glisser sur un jour pour ajouter une plage, puis cliquez dessus pour saisir ses horaires."
+        "how_to": "Faites glisser sur un jour pour ajouter une plage, puis cliquez dessus pour saisir ses horaires.",
+        "add_break": "Ajouter une pause",
+        "add_break_short": "Trop courte pour la couper : il faut une heure et demie"
       },
       "col_schedule": "Horaire",
       "uses": {
@@ -1721,7 +1723,6 @@
       "status_closes": "ferme {{when}}",
       "status_tomorrow": "demain {{time}}",
       "applied_in": "Appliqué dans",
-      "applied_none": "Nulle part pour l’instant",
       "discard_changes": "Annuler les modifications",
       "discard_hint": "Pour annuler seulement la dernière modification : {{key}}",
       "save_in_use": {

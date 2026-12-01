@@ -1548,7 +1548,9 @@
         "copy_note": "Sus horas se cambian por las del {{day}}, tal cual.",
         "copy_apply": "Repetir",
         "overlap": "Se pisa con otra franja del día",
-        "how_to": "Arrastra sobre un día para añadir una franja y haz clic en ella para escribir sus horas."
+        "how_to": "Arrastra sobre un día para añadir una franja y haz clic en ella para escribir sus horas.",
+        "add_break": "Añadir pausa",
+        "add_break_short": "Muy corta para partirla: hace falta una hora y media"
       },
       "col_schedule": "Horario",
       "uses": {
@@ -1721,7 +1723,6 @@
       "status_closes": "cierra {{when}}",
       "status_tomorrow": "mañana {{time}}",
       "applied_in": "Aplicado en",
-      "applied_none": "Ningún sitio todavía",
       "discard_changes": "Descartar cambios",
       "discard_hint": "Para deshacer solo el último cambio: {{key}}",
       "save_in_use": {

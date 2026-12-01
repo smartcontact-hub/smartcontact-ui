@@ -164,8 +164,37 @@
   }
 }
 
-/* La línea del día: lo que queda fuera de hora, en un rojo muy suave (el de fondo de peligro del DS), para que se lea «aquí no se
- * atiende» sin gritar; las rayas de cada hora van encima (`.pista__raya`). */
+/* Dónde empezaría una franja si se aprieta ahí: una raya del azul de la selección en el inicio del hueco bajo el ratón, y su hora al
+ * lado (a la izquierda cerca del final del día). No se interpone: apretar encima es apretar en la línea. */
+.guia {
+  position: absolute;
+  inset-block: var(--hueco);
+  inline-size: var(--sc-spacing-0-125);
+  translate: -50% 0;
+  border-radius: var(--sc-radius-full);
+  background: var(--sc-bg-info);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.guia__hora {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 100%;
+  margin-inline-start: var(--sc-spacing-0-375);
+  translate: 0 -50%;
+  color: var(--sc-text-info);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .guia--al-reves & {
+    inset-inline: auto 100%;
+    margin-inline: 0 var(--sc-spacing-0-375);
+  }
+}
+
+/* La línea del día: sin relleno, solo su contorno y las rayas de cada hora (`.pista__raya`). Lo único con color es lo que informa:
+ * las franjas (azul) y la raya de ahora (roja); un día sin franjas dice «Cerrado» dentro. */
 .pista {
   position: relative;
   /* Se arrastra sobre ella: sin gestos del navegador (desplazar, seleccionar texto) mientras se aprieta. */
@@ -174,7 +203,7 @@
   user-select: none;
   block-size: var(--pista-alto);
   border-radius: calc(var(--barra-radio) + var(--hueco));
-  background-color: var(--sc-bg-danger-subtle);
+  box-shadow: inset 0 0 0 1px var(--sc-border-default);
   overflow: hidden;
 }
 
@@ -205,10 +234,11 @@
   white-space: nowrap;
 }
 
-/* Dice por qué está cerrado si no es por la semana: «Cerrado» o el nombre del festivo. */
+/* «Cerrado» dentro de la línea de un día sin franjas. No se interpone: apretar encima abre un tramo como en cualquier hueco. */
 .pista__nota {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   display: flex;
   align-items: center;
   gap: var(--sc-spacing-0-5);
@@ -402,6 +432,11 @@
 
 .editor__guion {
   color: var(--sc-text-secondary);
+}
+
+/* «Añadir pausa», bajo las horas y alineado con ellas. */
+.editor__pausa {
+  align-self: flex-start;
 }
 
 .editor__aviso {

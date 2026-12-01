@@ -1548,7 +1548,9 @@
         "copy_note": "Their hours are replaced with {{day}}'s, exactly.",
         "copy_apply": "Repeat",
         "overlap": "It overlaps another slot that day",
-        "how_to": "Drag across a day to add a time slot, then click it to type its hours."
+        "how_to": "Drag across a day to add a time slot, then click it to type its hours.",
+        "add_break": "Add break",
+        "add_break_short": "Too short to split: it needs an hour and a half"
       },
       "col_schedule": "Schedule",
       "uses": {
@@ -1721,7 +1723,6 @@
       "status_closes": "closes {{when}}",
       "status_tomorrow": "tomorrow {{time}}",
       "applied_in": "Applied in",
-      "applied_none": "Nowhere yet",
       "discard_changes": "Discard changes",
       "discard_hint": "To undo just the last change: {{key}}",
       "save_in_use": {

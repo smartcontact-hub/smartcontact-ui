@@ -198,11 +198,12 @@ debajo. Es una prueba en la rama experimental del editor híbrido; no está en `
    otra parada del tabulador). Intro o salir guardan en el borrador; Esc lo deja como estaba al entrar.
 2. **La descripción es el subtítulo**, igual de editable, con «Añade una descripción» de ejemplo.
 3. **Al crear, el cursor empieza en el título**, con «Nombre del horario» de ejemplo; si falta, el error sale justo debajo.
-4. **La zona horaria va encima del mapa, en la misma línea que «Aplicado en»** (dónde se aplica a la izquierda, la zona a
-   la derecha), sin ayuda debajo: la hora de allí y de aquí ya la dice el estado junto al título («abre 14:00 (21:00
-   aquí)») y la raya de ahora en el mapa. Cada dato sale una vez: fuera «en Ciudad de México» del estado (lo dice el
-   campo), la frase «Si lo cambias, cambia en los N sitios» (lo dicen los chips y el aviso al guardar), la frase del
-   horario de verano y la columna de horas por día del mapa (lo dice la barra), que deja su ancho a la línea.
+4. **La zona horaria va a la derecha del título, a su altura, y «Aplicado en» debajo de ella** (a la altura del
+   subtítulo), sin ayuda bajo el campo: la hora de allí y de aquí ya la dice el estado junto al título («abre 14:00
+   (21:00 aquí)») y la raya de ahora en el mapa. Sin usos (un horario nuevo), «Aplicado en» no sale. Cada dato sale una
+   vez: fuera «en Ciudad de México» del estado (lo dice el campo), la frase «Si lo cambias, cambia en los N sitios» (lo
+   dicen los chips y el aviso al guardar), la frase del horario de verano y la columna de horas por día del mapa (lo dice
+   la barra), que deja su ancho a la línea.
 
 **Razón** · Un solo sitio para el nombre, y ese sitio es donde se lee. El motivo de DD-258 (dos sitios que escriben el
 mismo dato en las fichas con pestañas) aquí no aparece: el campo de abajo desaparece.
@@ -275,6 +276,14 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
   vacía o sin ratón, siempre. Su sitio queda reservado: al aparecer, nada salta. Cada día sigue ofreciendo lo mismo.
 - **«¿Los cambias también?» sale pegado a la franja que se acaba de tocar** (la nueva, la movida o la de las horas
   escritas), encima o debajo de ella: ahí está mirando quien la cambió. Antes iba junto a las acciones de la derecha.
+- **Fuera de hora, sin relleno** (cambia el punto 5): la línea del día queda con su contorno y la rejilla, y un día sin
+  franjas dice «Cerrado» dentro. El rojo suave cubría un tercio de la pantalla y tiñaba lo que no informa; así solo tienen
+  color las franjas y la raya de ahora.
+- **Al pasar el ratón por un hueco, una raya con su hora** marca dónde empezaría la franja si se aprieta ahí (redondeada a
+  la media hora, como el arrastre). No sale sobre las franjas, al arrastrar ni con el dedo.
+- **«Añadir pausa» en el globo de las horas**: parte la franja en dos con una hora libre en medio, en punto si se puede
+  (9–18 → 9–13 y 14–18), y las horas siguen abiertas en la primera. Partir con un clic sobre la barra, no: el clic ya
+  abre las horas y arrastrar ya la mueve.
 
 ---
 
