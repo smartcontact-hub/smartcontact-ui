@@ -443,8 +443,9 @@ export class HorarioSemanaVistaComponent {
         return nueva;
       })
       .sort((x, y) => x[0] - y[0]);
-    this.poner(e.dia, franjas);
+    // Antes de ponerla: `poner` cierra las horas si la franja abierta deja de estar en su día.
     this.editada.set({ dia: e.dia, franja: nueva });
+    this.poner(e.dia, franjas);
   }
 
   protected quitarEditada(): void {
@@ -1041,6 +1042,10 @@ export class HorarioSemanaVistaComponent {
         ? semana.map((f, i) => (i !== dia && mismas(f, antes) ? i : -1)).filter((i) => i >= 0)
         : [];
     this.semanaChange.emit(semana.map((f, i) => (i === dia ? franjas : f)));
+    // Si la franja con las horas abiertas ya no está (quitada con su ×, con Supr, cortada, fundida al arrastrar…), el globo se
+    // cierra: no se queda colgado sobre un hueco con unas horas que ya no existen.
+    const abierta = this.editada();
+    if (abierta && abierta.dia === dia && !franjas.some((f) => iguales(f, abierta.franja))) this.editor()?.hide();
     if (otros.length > 0) setTimeout(() => void this.preguntarTambien(dia, otros, franjas), 0);
   }
 }
