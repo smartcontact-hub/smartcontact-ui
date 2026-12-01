@@ -1,16 +1,20 @@
 <div class="sv">
-    <div class="sv__rejilla">
+  <div class="sv__rejilla">
     <div class="sv__ejes" aria-hidden="true">
-      @for (m of marcas; track m) {
-        <span class="sv__marca sc-text-caption-regular" [style.left.%]="(m / 24) * 100" [class.sv__marca--ini]="m === 0" [class.sv__marca--fin]="m === 24" [class.sv__marca--mayor]="m % 6 === 0" [class.sv__marca--impar]="m % 2 === 1">{{ m }}</span>
+      @for (m of marcas(); track m.h) {
+        <span class="sv__marca sc-text-caption-regular" [style.left.%]="m.izq" [class.sv__marca--ini]="m.ini" [class.sv__marca--fin]="m.fin" [class.sv__marca--mayor]="m.mayor" [class.sv__marca--impar]="m.impar">{{ m.h }}</span>
       }
     </div>
+    <!-- La escala no se mueve sola mientras se edita: se cambia aquí, a mano. -->
+    @if (cambioDeEscala(); as c) {
+      <sc-button class="sv__escala" variant="primary" appearance="link" size="sm" [label]="c.etiqueta" (clicked)="cambiarEscala(c.ventana)" />
+    }
 
     <ul class="sv__filas">
       @for (d of dias(); track d.fecha) {
         <li class="fila" [class.fila--hoy]="d.esHoy">
           <span class="fila__dia">
-            <span class="fila__letra sc-text-body-semibold" [attr.title]="d.esHoy ? ('repositories.horarios.sv.today' | translate) : null">{{ d.letra }}</span>
+            <span class="fila__letra sc-text-body-semibold" [pTooltip]="d.esHoy ? ('repositories.horarios.sv.today' | translate) : ''" tooltipPosition="left">{{ d.letra }}</span>
           </span>
           <!-- La línea del día: se aprieta en un hueco y se arrastra, sin soltar, hasta donde se quiera; al soltar queda un tramo. -->
           <span
@@ -22,9 +26,13 @@
             (pointermove)="mover($event)"
             (pointerup)="soltar($event)"
             (pointercancel)="cancelar()"
+            (lostpointercapture)="cancelar()"
             (pointerenter)="ratonEnDia(d.indice)"
             (pointerleave)="ratonEnDia(null)"
           >
+            @for (r of rayas(); track r.izq) {
+              <span class="pista__raya" [class.pista__raya--mayor]="r.mayor" [style.left.%]="r.izq" aria-hidden="true"></span>
+            }
             @for (b of d.barras; track $index) {
               <span
                 class="barra sc-text-caption-semibold"
@@ -33,16 +41,16 @@
                 [style.width.%]="b.ancho"
                 [class.barra--movible]="b.editable"
                 [attr.tabindex]="b.editable ? 0 : null"
+                [attr.role]="b.editable ? 'button' : null"
                 [attr.data-idx]="b.editable ? b.idx : null"
+                [attr.aria-label]="b.editable ? b.texto : null"
                 (pointerdown)="b.editable && empezarMover($event, d.indice, b.idx)"
-                (pointerenter)="b.editable && ratonEnTramo({ dia: d.indice, idx: b.idx })"
-                (pointerleave)="ratonEnTramo(null)"
               >
                 @if (b.editable) {
                   <span class="asa asa--ini" aria-hidden="true" (pointerdown)="empezarBorde($event, d.indice, b.idx, 'ini')"></span>
                 }
                 @if (b.conTexto) {
-                  <span class="barra__texto">{{ b.texto }}</span>
+                  <span class="barra__texto" aria-hidden="true">{{ b.texto }}</span>
                 }
                 @if (b.editable) {
                   <button type="button" class="barra__quitar" [attr.aria-label]="'repositories.horarios.sv.remove' | translate" (pointerdown)="$event.stopPropagation()" (click)="quitar(d.indice, b.idx)">
@@ -59,17 +67,17 @@
               <span class="seleccion sc-text-caption-semibold" [style.left.%]="s.izq" [style.width.%]="s.ancho">{{ s.texto }}</span>
             }
             @if (d.ahora !== null) {
+              <!-- La raya de ahora no se interpone: apretar encima abre un tramo como en cualquier otro sitio; su punto lleva la hora. -->
               <span
                 class="ahora"
                 [style.left.%]="d.ahora"
-                [pTooltip]="('repositories.horarios.sv.now' | translate) + ' · ' + d.ahoraTexto"
+                [pTooltip]="('repositories.horarios.sv.now_at' | translate: { time: d.ahoraTexto })"
                 tooltipPosition="top"
-                (pointerdown)="$event.stopPropagation()"
               ></span>
             }
           </span>
-          <span class="fila__horas sc-text-caption-semibold">{{ d.minutos > 0 ? d.horas : '' }}</span>
-          <!-- Las franjas al lado del mapa (con poco ancho, debajo). -->
+          <span class="fila__horas" [class.sc-text-caption-semibold]="d.minutos > 0" [class.sc-text-caption-regular]="d.minutos === 0" [class.fila__horas--cerrado]="d.minutos === 0">{{ d.horas }}</span>
+          <!-- Las franjas al lado del mapa (con poco ancho, debajo), en casillas fijas: la primera franja y el «+» caen en la misma columna en todos los días. -->
           <span class="fila__franjas">
             <sc-horario-franjas class="semana__franjas" [franjas]="d.franjas" [conVacia]="true" [maxVisibles]="2" [etiqueta]="d.nombre" (franjasChange)="ponerDia(d.indice, $event)" />
           </span>
@@ -85,6 +93,5 @@
       <li class="leyenda sc-text-caption-semibold"><span class="leyenda__muestra leyenda__muestra--abierto" aria-hidden="true"></span>{{ 'repositories.horarios.sv.open' | translate }}</li>
       <li class="leyenda sc-text-caption-semibold"><span class="leyenda__muestra leyenda__muestra--fuera" aria-hidden="true"></span>{{ 'repositories.horarios.sv.closed' | translate }}</li>
     </ul>
-
   </div>
 </div>

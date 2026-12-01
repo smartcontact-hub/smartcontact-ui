@@ -11,7 +11,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 0.8fr);
   gap: var(--sc-spacing-1);
-  margin-block-end: calc(var(--sc-spacing-1-5) + 0.75rem);
+  margin-block-end: var(--sc-spacing-1-5);
 
   @media (max-width: 899px) {
     grid-template-columns: minmax(0, 1fr);
@@ -56,12 +56,12 @@
   color: var(--sc-text-secondary);
 }
 
-/* El título y, a su lado, «Activo». */
+/* El título y, a su lado, si está abierto ahora. */
 .titulo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
   margin-block-end: var(--sc-spacing-1);
 
@@ -161,6 +161,49 @@
   margin-block-end: var(--sc-spacing-1);
 }
 
+/* Abierto o cerrado ahora, al lado del título: la etiqueta y cuándo cambia. */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+}
+
+.estado__cambio {
+  color: var(--sc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* «Aplicado en», entre los datos y la semana: el rótulo, un chip por sitio y la nota de lo que significa. */
+.aplicado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-0-75);
+  margin-block-end: var(--sc-spacing-1-5);
+}
+
+.aplicado__titulo {
+  color: var(--sc-text-secondary);
+}
+
+.aplicado__uso {
+  display: inline-flex;
+  border-radius: var(--sc-radius-full);
+  cursor: help;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.aplicado__nota {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+  color: var(--sc-text-secondary);
+}
+
 /* El texto de dónde se usa, bajo el mapa; sus cifras se subrayan a puntos para avisar de que dicen más al pasar el ratón. */
 .usos-texto {
   margin: var(--sc-spacing-1) 0 0;
@@ -189,4 +232,5 @@
   padding: 0;
   list-style: none;
   font-size: var(--sc-font-size-caption);
+  line-height: var(--sc-line-height-100);
 }

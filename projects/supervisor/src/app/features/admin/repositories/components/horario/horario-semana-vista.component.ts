@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, input, output, signal, untracked } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
-import { ScConfirmService } from '@smartcontact-hub/components';
+import { ScButtonComponent, ScConfirmService } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import { LanguageService } from '@core/services/language.service';
@@ -16,11 +16,16 @@ const MIN_ANCHO_PARA_TEXTO = 13;
 const PASO = 15;
 /** El hueco que se elige al apretar (como en un calendario de equipo): media hora. */
 const HUECO = 30;
+/** Lo que tiene que moverse el ratón (en px) para que apretar un tramo pase a arrastrarlo: menos es un clic que lo elige. */
+const UMBRAL = 4;
+/** La escala ajustada enseña como poco estas horas: con menos, una franja corta se vería enorme. */
+const MIN_HORAS_VISTAS = 12;
 const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
 const dosCifras = (n: number): string => String(n).padStart(2, '0');
 const horaTexto = (m: number): string => `${Math.floor(m / 60)}:${dosCifras(m % 60)}`;
 const rangoTexto = (a: number, b: number): string => `${horaTexto(a)}–${horaTexto(b)}`;
 const limitar = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
+const mayuscula = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Une los tramos que se tocan o se pisan; los devuelve ordenados. */
 function unir(franjas: readonly Franja[]): Franja[] {
@@ -32,6 +37,48 @@ function unir(franjas: readonly Franja[]): Franja[] {
     else out.push(f);
   }
   return out;
+}
+
+/** ¿Las mismas franjas (en cualquier orden)? */
+function mismas(a: readonly Franja[], b: readonly Franja[]): boolean {
+  if (a.length !== b.length) return false;
+  const x = [...a].sort((p, q) => p[0] - q[0]);
+  const y = [...b].sort((p, q) => p[0] - q[0]);
+  return x.every((f, i) => f[0] === y[i][0] && f[1] === y[i][1]);
+}
+
+/** Las horas que enseña el mapa (de `ini` a `fin`, en horas enteras). */
+interface Ventana {
+  readonly ini: number;
+  readonly fin: number;
+}
+const VENTANA_ENTERA: Ventana = { ini: 0, fin: 24 };
+
+/** De dónde a dónde llega la semana (en minutos); `null` si no tiene franjas. Lo que cruza la medianoche ocupa el día entero. */
+function extension(semana: Semana): readonly [number, number] | null {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const dia of semana) {
+    for (const f of dia) {
+      if (cruzaMedianoche(f)) return [0, MINUTOS_DEL_DIA];
+      min = Math.min(min, f[0]);
+      max = Math.max(max, f[1]);
+    }
+  }
+  return min === Infinity ? null : [min, max];
+}
+
+/** La escala ajustada a lo que hay: una hora de margen a cada lado y doce horas como poco. Sin franjas, el día entero. */
+function ajustada(semana: Semana): Ventana {
+  const e = extension(semana);
+  if (!e) return VENTANA_ENTERA;
+  let ini = Math.max(0, Math.floor(e[0] / 60) - 1);
+  let fin = Math.min(24, Math.ceil(e[1] / 60) + 1);
+  while (fin - ini < MIN_HORAS_VISTAS) {
+    if (ini > 0) ini--;
+    if (fin - ini < MIN_HORAS_VISTAS && fin < 24) fin++;
+  }
+  return { ini, fin };
 }
 
 /** Lo que se hace con el ratón apretado: abrir un tramo nuevo, o mover el principio o el final de uno que ya está. */
@@ -48,19 +95,30 @@ interface Arrastre {
   readonly destino: number;
   /** Con Alt/Opción, el tramo se copia en vez de moverse. */
   readonly copiar: boolean;
+  /** Dónde se apretó (en px), para no tomar por arrastre el temblor de un clic. */
+  readonly x0: number;
+  /** Ya pasó del umbral: es un arrastre de verdad. Hasta entonces, el tramo no se mueve. */
+  readonly vivo: boolean;
+  /** Un tramo llevado fuera del mapa: al soltar ahí no pasa nada. */
+  readonly fuera: boolean;
 }
 
 /**
- * La semana de un horario, y donde se edita: una fila por día con la línea de las 24 horas. Se aprieta en un hueco y queda elegido en
+ * La semana de un horario, y donde se edita: una fila por día con su línea de horas. Se aprieta en un hueco y queda elegido en
  * el acto (media hora); sin soltar, se ARRASTRA hasta donde se quiera, como en un calendario de equipo: al soltar queda un tramo
- * abierto. Pasada la pulsación ya no hay nada elegido: el siguiente clic elige otro hueco. Un tramo se agarra por el cuerpo y se mueve
- * entero dentro del día (de 8–12 a 12–14, por ejemplo); sus bordes se arrastran para cambiarlo y su × lo quita. Un día sin
- * tramos se ve deshabilitado (letra tachada, línea rayada y «Cerrado»). El día de hoy lleva la letra subrayada. Pieza propia del
- * experimento; el ajuste con teclado y al minuto está en el editor de franjas de al lado.
+ * abierto. Un tramo se agarra por el cuerpo y se mueve entero (se frena al llegar a otro; con Alt/Opción se copia; llevado a otro día,
+ * pasa a ese día; soltado fuera del mapa, vuelve a su sitio); sus bordes se arrastran para cambiarlo y su × lo quita. Un clic lo
+ * elige (y los atajos de teclado actúan sobre el elegido).
+ *
+ * La escala se ajusta a lo que hay al abrir (una hora de margen, doce como poco) y NO se mueve mientras se edita: solo crece si una
+ * franja escrita o movida con el teclado se sale, y nunca a media pulsación. «Ver 24 h» y «Ver de 7 a 19» la cambian a mano.
+ *
+ * Al cambiar un día que tenía el mismo horario que otros, un globo pregunta si se cambian también («¿Cambias también de martes a
+ * viernes?»); al poner la primera franja de una semana vacía, si se repite de lunes a viernes.
  */
 @Component({
   selector: 'sc-horario-semana-vista',
-  imports: [HorarioFranjasComponent, ScIconComponent, TooltipModule, TranslateModule],
+  imports: [HorarioFranjasComponent, ScButtonComponent, ScIconComponent, TooltipModule, TranslateModule],
   templateUrl: './horario-semana-vista.component.html',
   styleUrl: './horario-semana-vista.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,6 +140,23 @@ export class HorarioSemanaVistaComponent {
       this.teniaFranjas = tiene;
       if (antes === false && tiene) untracked(() => setTimeout(() => void this.preguntarRepetir(), 0));
     });
+    // La escala: ajustada al abrir; luego solo crece, si algo se sale, y nunca a media pulsación.
+    effect(() => {
+      const semana = this.semana();
+      if (this.arrastre()) return;
+      untracked(() => {
+        const v = this.ventana();
+        if (!v) {
+          this.ventana.set(ajustada(semana));
+          return;
+        }
+        const e = extension(semana);
+        if (e && (e[0] < v.ini * 60 || e[1] > v.fin * 60)) {
+          const a = ajustada(semana);
+          this.ventana.set({ ini: Math.min(v.ini, a.ini), fin: Math.max(v.fin, a.fin) });
+        }
+      });
+    });
     const id = setInterval(() => this.ahora.set(Date.now()), 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(id));
   }
@@ -98,12 +173,67 @@ export class HorarioSemanaVistaComponent {
   private readonly hoy = computed(() => this.momento().fecha);
   private readonly lunes = computed(() => sumarDias(this.hoy(), -diaDeLaSemana(this.hoy())));
 
-  /** Las marcas de horas del eje: una por hora (con poco ancho se esconden las impares); la 23 se omite para que no pise al 24. */
-  protected readonly marcas = Array.from({ length: 25 }, (_, i) => i).filter((m) => m !== 23);
+  /* ── La escala ────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+  /** Las horas que se ven; `null` hasta leer la semana por primera vez. */
+  private readonly ventana = signal<Ventana | null>(null);
+  private readonly rango = computed(() => this.ventana() ?? ajustada(this.semana()));
+  private readonly minVisto = computed(() => this.rango().ini * 60);
+  private readonly maxVisto = computed(() => this.rango().fin * 60);
+  /** Dónde cae un minuto en la línea, en % de su ancho. */
+  private pct(m: number): number {
+    return ((m - this.minVisto()) / (this.maxVisto() - this.minVisto())) * 100;
+  }
+
+  /** El botón de la escala: «Ver 24 h» si se ve un trozo; «Ver de 7 a 19» si se ve el día entero y lo que hay cabe en menos. */
+  protected readonly cambioDeEscala = computed<{ readonly etiqueta: string; readonly ventana: Ventana } | null>(() => {
+    this.lang();
+    const r = this.rango();
+    if (r.fin - r.ini < 24) return { etiqueta: this.translate.instant('repositories.horarios.sv.scale_full') as string, ventana: VENTANA_ENTERA };
+    const a = ajustada(this.semana());
+    if (a.fin - a.ini >= 24) return null;
+    return { etiqueta: this.translate.instant('repositories.horarios.sv.scale_fit', { from: a.ini, to: a.fin }) as string, ventana: a };
+  });
+
+  protected cambiarEscala(v: Ventana): void {
+    this.ventana.set(v);
+  }
+
+  /** Las marcas de horas del eje: una por hora (con poco ancho y muchas horas, solo las pares); con muchas, la penúltima se omite para que no pise a la última. */
+  protected readonly marcas = computed(() => {
+    const { ini, fin } = this.rango();
+    const horas = fin - ini;
+    return Array.from({ length: horas + 1 }, (_, k) => ini + k)
+      .filter((h) => !(horas > MIN_HORAS_VISTAS && h === fin - 1))
+      .map((h) => ({ h, izq: ((h - ini) / horas) * 100, ini: h === ini, fin: h === fin, mayor: h % 6 === 0, impar: horas > MIN_HORAS_VISTAS && h % 2 === 1 }));
+  });
+
+  /** Las rayas de cada hora sobre las líneas (las de cada seis, más marcadas). */
+  protected readonly rayas = computed(() => {
+    const { ini, fin } = this.rango();
+    const horas = fin - ini;
+    return Array.from({ length: horas - 1 }, (_, k) => ini + k + 1).map((h) => ({ izq: ((h - ini) / horas) * 100, mayor: h % 6 === 0 }));
+  });
+
+  /* ── Los días ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
   /** Las franjas de un día, escritas a mano en sus campos. */
   protected ponerDia(dia: number, franjas: readonly Franja[]): void {
-    this.semanaChange.emit(this.semana().map((f, i) => (i === dia ? franjas : f)));
+    this.poner(dia, franjas, true);
+  }
+
+  private nombreDelDia(i: number, formato: 'long' | 'short' = 'long'): string {
+    return new Intl.DateTimeFormat(this.language.locale(), { weekday: formato }).format(aFecha(sumarDias(this.lunes(), i)));
+  }
+
+  /** Unos días dichos de corrido: «de martes a viernes» si van seguidos (tres o más), «martes y jueves» si no. */
+  private diasTexto(dias: readonly number[]): string {
+    const orden = [...dias].sort((a, b) => a - b);
+    const seguidos = orden.length >= 3 && orden.every((d, k) => k === 0 || d === orden[k - 1] + 1);
+    if (seguidos) {
+      return this.translate.instant('repositories.horarios.sv.days_range', { from: this.nombreDelDia(orden[0]), to: this.nombreDelDia(orden[orden.length - 1]) }) as string;
+    }
+    return new Intl.ListFormat(this.language.locale(), { type: 'conjunction' }).format(orden.map((d) => this.nombreDelDia(d)));
   }
 
   /** El primer día con franjas y los días que siguen sin configurar (ni cerrados): a ellos se puede repetir su horario. */
@@ -114,10 +244,9 @@ export class HorarioSemanaVistaComponent {
     if (origen < 0) return null;
     const vacios = semana.map((f, i) => (i !== origen && f.length === 0 ? i : -1)).filter((i) => i >= 0);
     if (vacios.length === 0) return null;
-    const largo = new Intl.DateTimeFormat(this.language.locale(), { weekday: 'long' });
     return {
       origen,
-      nombre: largo.format(aFecha(sumarDias(this.lunes(), origen))),
+      nombre: this.nombreDelDia(origen),
       todos: vacios,
       laborables: vacios.filter((i) => i <= 4),
     };
@@ -128,13 +257,11 @@ export class HorarioSemanaVistaComponent {
     const sug = this.sugerencia();
     if (!sug) return;
     const destinos = sug.laborables.length > 0 ? sug.laborables : sug.todos;
-    const celdas = this.host.nativeElement.querySelectorAll('.fila__franjas');
     const clave = sug.laborables.length > 0 ? 'repeat_prompt_weekdays' : 'repeat_prompt';
-    // Pegado al tramo recién puesto en el mapa; si no se encuentra, a la fila de horas de ese día.
-    const objetivo = this.host.nativeElement.querySelector(`.pista[data-dia="${sug.origen}"] .barra`) ?? celdas[sug.origen]?.querySelector('.franjas__fila') ?? celdas[sug.origen] ?? null;
+    const objetivo = this.objetivoDelDia(sug.origen);
     const respuesta = this.confirm.request({
       title: this.translate.instant('repositories.horarios.sv.repeat_title') as string,
-      body: this.translate.instant(`repositories.horarios.sv.${clave}`, { day: sug.nombre.charAt(0).toUpperCase() + sug.nombre.slice(1) }) as string,
+      body: this.translate.instant(`repositories.horarios.sv.${clave}`, { day: mayuscula(sug.nombre) }) as string,
       acceptLabel: this.translate.instant('repositories.horarios.sv.repeat_yes') as string,
       rejectLabel: this.translate.instant('repositories.horarios.sv.repeat_no') as string,
       icon: 'content_copy',
@@ -146,9 +273,37 @@ export class HorarioSemanaVistaComponent {
   }
 
   /**
+   * El día cambiado tenía el mismo horario que otros: ¿se cambian también? Así, pasar el lunes de 9–18 a 9–19 deja a mano
+   * hacer lo mismo de martes a viernes con un clic, sin preguntar nada si no había otros iguales.
+   */
+  private async preguntarTambien(dia: number, otros: readonly number[], franjas: readonly Franja[]): Promise<void> {
+    // Pegado a las horas escritas de ese día (a la derecha), no al mapa: el día cambiado puede estar en medio de la semana y el globo
+    // taparía las líneas de los días de al lado, que es justo donde se sigue trabajando.
+    const objetivo = this.host.nativeElement.querySelectorAll('.fila__franjas')[dia]?.querySelector('.franjas__fila') ?? this.objetivoDelDia(dia);
+    const nombre = this.nombreDelDia(dia);
+    const respuesta = this.confirm.request({
+      title: this.translate.instant('repositories.horarios.sv.also_title', { days: this.diasTexto(otros) }) as string,
+      body: this.translate.instant('repositories.horarios.sv.also_body', { days: mayuscula(this.diasTexto(otros)) }) as string,
+      acceptLabel: this.translate.instant('repositories.horarios.sv.also_yes') as string,
+      rejectLabel: this.translate.instant('repositories.horarios.sv.also_no', { day: nombre }) as string,
+      icon: 'content_copy',
+      target: objetivo,
+    });
+    this.colocarGlobo(objetivo);
+    if (!(await respuesta)) return;
+    this.semanaChange.emit(this.semana().map((f, i) => (otros.includes(i) ? franjas.map((x): Franja => [x[0], x[1]]) : f)));
+  }
+
+  /** Dónde se pega el globo de un día: su tramo en el mapa o, si no lo hay, su línea. */
+  private objetivoDelDia(dia: number): Element | null {
+    const el = this.host.nativeElement;
+    return el.querySelector(`.pista[data-dia="${dia}"] .barra`) ?? el.querySelector(`.pista[data-dia="${dia}"]`);
+  }
+
+  /**
    * PrimeNG pega el globo al borde izquierdo del botón y lo abre hacia abajo: con una franja estrecha queda corrido a la derecha y
-   * tapa los días de debajo. Se recoloca encima de la franja recién puesta y centrado sobre ella, con la flecha apuntando hacia
-   * abajo (la variante «flipped» del propio componente).
+   * tapa los días de debajo. Se recoloca encima de la franja y centrado sobre ella, con la flecha apuntando hacia abajo (la variante
+   * «flipped» del propio componente).
    */
   private colocarGlobo(objetivo: Element | null, intentos = 12): void {
     if (!objetivo) return;
@@ -189,11 +344,37 @@ export class HorarioSemanaVistaComponent {
     this.semanaChange.emit(this.semana().map((f, i) => (destinos.includes(i) ? franjas.map((x): Franja => [x[0], x[1]]) : f)));
   }
 
-
   private readonly arrastre = signal<Arrastre | null>(null);
 
   private formatoHoras(minutos: number): string {
     return `${new Intl.NumberFormat(this.language.locale(), { maximumFractionDigits: 1 }).format(minutos / 60)} h`;
+  }
+
+  /** Los tramos de un día que se pueden editar (no cruzan la medianoche), en su orden. */
+  private propios(dia: number): Franja[] {
+    return (this.semana()[dia] ?? []).filter((f) => !cruzaMedianoche(f));
+  }
+
+  /** Lo que ocupa un día y no se puede pisar: sus tramos (menos el que se edita) y lo que llega de la víspera. */
+  private obstaculos(dia: number, salvo: number): [number, number][] {
+    const semana = this.semana();
+    const previa = semana[(dia + 6) % 7] ?? [];
+    return [
+      ...this.propios(dia).filter((_, i) => i !== salvo).map((f): [number, number] => [f[0], f[1]]),
+      ...(semana[dia] ?? []).filter((f) => cruzaMedianoche(f)).map((f): [number, number] => [f[0], MINUTOS_DEL_DIA]),
+      ...previa.filter((f) => cruzaMedianoche(f) && f[1] > 0).map((f): [number, number] => [0, f[1]]),
+    ];
+  }
+
+  /** El hueco libre alrededor de un trozo del día (entre el tramo de antes y el de después), sin salir de `[min, max]`. */
+  private huecoLibre(dia: number, salvo: number, a: number, b: number, min: number, max: number): [number, number] {
+    let lo = min;
+    let hi = max;
+    for (const [x, y] of this.obstaculos(dia, salvo)) {
+      if (y <= a) lo = Math.max(lo, y);
+      if (x >= b) hi = Math.min(hi, x);
+    }
+    return [lo, hi];
   }
 
   protected readonly dias = computed(() => {
@@ -201,6 +382,8 @@ export class HorarioSemanaVistaComponent {
     const hoy = this.hoy();
     const drag = this.arrastre();
     const semana = this.semana();
+    const min = this.minVisto();
+    const max = this.maxVisto();
     const letra = new Intl.DateTimeFormat(this.language.locale(), { weekday: 'narrow' });
     const largo = new Intl.DateTimeFormat(this.language.locale(), { weekday: 'long' });
     const cerrado = this.translate.instant('repositories.horarios.closed') as string;
@@ -208,66 +391,67 @@ export class HorarioSemanaVistaComponent {
       const fecha = sumarDias(this.lunes(), i);
       const franjas = semana[i] ?? [];
       const previa = semana[(i + 6) % 7] ?? [];
-      // Los tramos que se pueden editar (no cruzan la medianoche), con su posición entre ellos.
       const propios = franjas.filter((f) => !cruzaMedianoche(f)).map((f) => [f[0], f[1]] as [number, number]);
-      const editables = propios.map(([a, b], idx) => {
-        if (drag && drag.dia === i && drag.modo === 'mover' && drag.idx === idx) {
-          // Llevado a otro día: aquí queda el tramo (copia) o se va (mover); en el otro día se ve su sombra.
-          if (drag.destino !== i) return [a, b] as [number, number];
-          const s = this.desplazamiento(drag, a, b);
-          return [a + s, b + s] as [number, number];
+      const editables = propios.map(([a, b], idx): [number, number] => {
+        if (drag?.vivo && drag.dia === i && drag.idx === idx && !drag.fuera) {
+          if (drag.modo === 'mover') {
+            // Llevado a otro día: aquí queda el tramo (copia) o se va (mover); en el otro día se ve su sombra.
+            if (drag.destino !== i) return [a, b];
+            const s = this.desplazamiento(drag, a, b);
+            return [a + s, b + s];
+          }
+          if (drag.modo === 'ini' || drag.modo === 'fin') return this.bordeMovido(drag, a, b);
         }
-        if (drag && drag.dia === i && (drag.modo === 'ini' || drag.modo === 'fin') && drag.idx === idx) {
-          const m = limitar(Math.round(drag.actual / PASO) * PASO, 0, MINUTOS_DEL_DIA);
-          return drag.modo === 'ini' ? ([Math.min(m, b - PASO), b] as [number, number]) : ([a, Math.max(m, a + PASO)] as [number, number]);
-        }
-        return [a, b] as [number, number];
+        return [a, b];
       });
       // Lo que cruza la medianoche se enseña partido (hasta las 24 h y desde las 0 h del día siguiente), sin poderse arrastrar.
       const fijos: [number, number][] = [
         ...franjas.filter((f) => cruzaMedianoche(f)).map((f) => [f[0], MINUTOS_DEL_DIA] as [number, number]),
         ...previa.filter((f) => cruzaMedianoche(f) && f[1] > 0).map((f) => [0, f[1]] as [number, number]),
       ];
-      const quitado = drag && drag.modo === 'mover' && drag.dia === i && drag.destino !== i && !drag.copiar ? drag.idx : -1;
+      const quitado = drag?.vivo && !drag.fuera && drag.modo === 'mover' && drag.dia === i && drag.destino !== i && !drag.copiar ? drag.idx : -1;
       const todos = [
         ...editables.map(([a, b], idx) => ({ a, b, idx, editable: true })).filter((t) => t.idx !== quitado),
         ...fijos.map(([a, b]) => ({ a, b, idx: -1, editable: false })),
       ];
-      const barras = todos.map((t) => ({
-        ...t,
-        izq: (t.a / MINUTOS_DEL_DIA) * 100,
-        ancho: ((t.b - t.a) / MINUTOS_DEL_DIA) * 100,
-        texto: rangoTexto(t.a, t.b),
-        conTexto: ((t.b - t.a) / MINUTOS_DEL_DIA) * 100 >= MIN_ANCHO_PARA_TEXTO,
-      }));
+      // Solo lo que cae en la escala (un trozo que se salga se recorta).
+      const barras = todos
+        .map((t) => ({ ...t, va: Math.max(t.a, min), vb: Math.min(t.b, max) }))
+        .filter((t) => t.vb > t.va)
+        .map((t) => {
+          const ancho = this.pct(t.vb) - this.pct(t.va);
+          return { ...t, izq: this.pct(t.va), ancho, texto: rangoTexto(t.a, t.b), conTexto: ancho >= MIN_ANCHO_PARA_TEXTO };
+        });
       // La sombra del tramo que se lleva a este día.
       let fantasma: { izq: number; ancho: number; texto: string } | null = null;
-      if (drag && drag.modo === 'mover' && drag.destino === i && drag.dia !== i) {
+      if (drag?.vivo && !drag.fuera && drag.modo === 'mover' && drag.destino === i && drag.dia !== i) {
         const f = (semana[drag.dia] ?? []).filter((x) => !cruzaMedianoche(x))[drag.idx];
         if (f) {
           const sh = this.desplazamiento(drag, f[0], f[1]);
-          fantasma = { izq: ((f[0] + sh) / MINUTOS_DEL_DIA) * 100, ancho: ((f[1] - f[0]) / MINUTOS_DEL_DIA) * 100, texto: rangoTexto(f[0] + sh, f[1] + sh) };
+          fantasma = { izq: this.pct(f[0] + sh), ancho: this.pct(f[1]) - this.pct(f[0]), texto: rangoTexto(f[0] + sh, f[1] + sh) };
         }
       }
       let seleccion: { izq: number; ancho: number; texto: string } | null = null;
       if (drag && drag.dia === i && drag.modo === 'nuevo') {
-        const [a, b] = this.rangoElegido(drag);
-        seleccion = { izq: (a / MINUTOS_DEL_DIA) * 100, ancho: ((b - a) / MINUTOS_DEL_DIA) * 100, texto: rangoTexto(a, b) };
+        const r = this.rangoElegido(drag);
+        if (r) seleccion = { izq: this.pct(r[0]), ancho: this.pct(r[1]) - this.pct(r[0]), texto: rangoTexto(r[0], r[1]) };
       }
       const minutos = todos.reduce((s, t) => s + (t.b - t.a), 0);
+      const ahoraMin = this.momento().minutos;
+      const ahoraVisible = fecha === hoy && ahoraMin >= min && ahoraMin <= max;
       return {
         indice: i,
         fecha,
         letra: letra.format(aFecha(fecha)),
         esHoy: fecha === hoy,
-        ahora: fecha === hoy ? (this.momento().minutos / MINUTOS_DEL_DIA) * 100 : null,
-        ahoraTexto: fecha === hoy ? horaTexto(this.momento().minutos) : '',
+        ahora: ahoraVisible ? this.pct(ahoraMin) : null,
+        ahoraTexto: fecha === hoy ? horaTexto(ahoraMin) : '',
         barras,
         fantasma,
         seleccion,
         franjas,
         nombre: largo.format(aFecha(fecha)),
-        horas: minutos > 0 ? this.formatoHoras(minutos) : '—',
+        horas: minutos > 0 ? this.formatoHoras(minutos) : cerrado,
         minutos,
         aria: `${largo.format(aFecha(fecha))}: ${barras.length > 0 ? barras.map((b) => b.texto).join(', ') : cerrado}`,
       };
@@ -278,49 +462,75 @@ export class HorarioSemanaVistaComponent {
 
   private minutoDe(event: PointerEvent, pista: HTMLElement): number {
     const r = pista.getBoundingClientRect();
-    return limitar(((event.clientX - r.left) / r.width) * MINUTOS_DEL_DIA, 0, MINUTOS_DEL_DIA);
+    const min = this.minVisto();
+    const max = this.maxVisto();
+    return limitar(min + ((event.clientX - r.left) / r.width) * (max - min), min, max);
   }
 
-  /** El rango de un hueco elegido: el hueco apretado y, si se arrastra, todos los de en medio hasta el hueco donde está el ratón. */
-  private rangoElegido(a: Arrastre): [number, number] {
-    const hueco = (m: number): number => limitar(Math.floor(m / HUECO) * HUECO, 0, MINUTOS_DEL_DIA - HUECO);
+  /**
+   * El rango de un hueco elegido: el hueco apretado y, si se arrastra, todos los de en medio hasta el hueco donde está el ratón.
+   * Se frena en los tramos que ya hay (no se abre uno encima de otro); `null` si no queda sitio.
+   */
+  private rangoElegido(a: Arrastre): [number, number] | null {
+    const min = this.minVisto();
+    const max = this.maxVisto();
+    const hueco = (m: number): number => limitar(Math.floor(m / HUECO) * HUECO, min, max - HUECO);
     const x = hueco(a.ancla);
     const y = hueco(a.actual);
-    return [Math.min(x, y), Math.max(x, y) + HUECO];
+    const [lo, hi] = this.huecoLibre(a.dia, -1, a.ancla, a.ancla, min, max);
+    const ini = Math.max(Math.min(x, y), lo);
+    const fin = Math.min(Math.max(x, y) + HUECO, hi);
+    return fin - ini >= PASO ? [ini, fin] : null;
   }
 
   /** Apretar en un hueco: queda elegido en el acto (media hora) y se amplía arrastrando sin soltar. Apretar sobre un tramo ya abierto no elige nada. */
   protected empezar(event: PointerEvent, dia: number): void {
     if (event.button !== 0 || (event.target as HTMLElement).closest('.barra')) return;
+    // Apretar aquí empieza un gesto, no una selección de texto (arrastrando fuera de la línea se seleccionaría lo de alrededor).
+    event.preventDefault();
     const pista = event.currentTarget as HTMLElement;
     pista.setPointerCapture(event.pointerId);
     const m = this.minutoDe(event, pista);
-    this.arrastre.set({ dia, modo: 'nuevo', idx: -1, ancla: m, actual: m, destino: dia, copiar: false });
+    this.arrastre.set({ dia, modo: 'nuevo', idx: -1, ancla: m, actual: m, destino: dia, copiar: false, x0: event.clientX, vivo: true, fuera: false });
   }
 
-  /** Cuánto se ha movido un tramo entero (en minutos, de 15 en 15), sin salirse del día. */
+  /** Cuánto se ha movido un tramo entero (en minutos, de 15 en 15): en su día se frena al llegar a otro tramo; en otro, sin salirse de la escala. */
   private desplazamiento(a: Arrastre, ini: number, fin: number): number {
-    return limitar(Math.round((a.actual - a.ancla) / PASO) * PASO, -ini, MINUTOS_DEL_DIA - fin);
+    const min = this.minVisto();
+    const max = this.maxVisto();
+    const [lo, hi] = a.destino === a.dia ? this.huecoLibre(a.dia, a.idx, ini, fin, min, max) : [min, max];
+    return limitar(Math.round((a.actual - a.ancla) / PASO) * PASO, lo - ini, hi - fin);
   }
 
-  /** Apretar en el cuerpo de un tramo ya abierto: se agarra entero y se mueve dentro del mismo día. */
+  /** El tramo con un borde arrastrado: de 15 en 15, de un cuarto de hora como poco y frenado en los tramos de al lado. */
+  private bordeMovido(a: Arrastre, ini: number, fin: number): [number, number] {
+    const [lo, hi] = this.huecoLibre(a.dia, a.idx, ini, fin, this.minVisto(), this.maxVisto());
+    const m = Math.round(a.actual / PASO) * PASO;
+    return a.modo === 'ini' ? [limitar(m, lo, fin - PASO), fin] : [ini, limitar(m, ini + PASO, hi)];
+  }
+
+  /** Apretar en el cuerpo de un tramo ya abierto: queda elegido y, si se arrastra, se mueve entero. */
   protected empezarMover(event: PointerEvent, dia: number, idx: number): void {
     if (event.button !== 0) return;
     event.stopPropagation();
-    const pista = (event.currentTarget as HTMLElement).closest('.pista') as HTMLElement;
+    event.preventDefault();
+    const barra = event.currentTarget as HTMLElement;
+    barra.focus({ preventScroll: true });
+    const pista = barra.closest('.pista') as HTMLElement;
     pista.setPointerCapture(event.pointerId);
     const m = this.minutoDe(event, pista);
-    this.arrastre.set({ dia, modo: 'mover', idx, ancla: m, actual: m, destino: dia, copiar: event.altKey });
+    this.arrastre.set({ dia, modo: 'mover', idx, ancla: m, actual: m, destino: dia, copiar: event.altKey, x0: event.clientX, vivo: false, fuera: false });
   }
 
   /** Apretar en el borde de un tramo: mueve su principio o su final. */
   protected empezarBorde(event: PointerEvent, dia: number, idx: number, modo: 'ini' | 'fin'): void {
     if (event.button !== 0) return;
     event.stopPropagation();
+    event.preventDefault();
     const pista = (event.currentTarget as HTMLElement).closest('.pista') as HTMLElement;
     pista.setPointerCapture(event.pointerId);
     const m = this.minutoDe(event, pista);
-    this.arrastre.set({ dia, modo, idx, ancla: m, actual: m, destino: dia, copiar: false });
+    this.arrastre.set({ dia, modo, idx, ancla: m, actual: m, destino: dia, copiar: false, x0: event.clientX, vivo: false, fuera: false });
   }
 
   protected mover(event: PointerEvent): void {
@@ -328,32 +538,46 @@ export class HorarioSemanaVistaComponent {
     if (!a) return;
     // El día sobre el que está el ratón: con el puntero capturado, los eventos llegan a la pista de origen, así que se mira qué hay debajo.
     let destino = a.destino;
+    let fuera = false;
     if (a.modo === 'mover') {
       const pista = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('.pista');
       const dia = pista ? Number(pista.dataset['dia']) : NaN;
       if (!Number.isNaN(dia)) destino = dia;
+      // Lejos de las líneas del mapa (más de un hueco por arriba, por abajo o a los lados): al soltar, el tramo vuelve a su sitio.
+      const pistas = this.host.nativeElement.querySelectorAll<HTMLElement>('.pista');
+      const arriba = pistas[0]?.getBoundingClientRect();
+      const abajo = pistas[pistas.length - 1]?.getBoundingClientRect();
+      if (arriba && abajo) {
+        const margen = arriba.height;
+        fuera = event.clientY < arriba.top - margen || event.clientY > abajo.bottom + margen || event.clientX < arriba.left - margen * 2 || event.clientX > arriba.right + margen * 2;
+      }
     }
-    this.arrastre.set({ ...a, actual: this.minutoDe(event, event.currentTarget as HTMLElement), destino, copiar: event.altKey });
+    // Hasta pasar el umbral es un clic (el temblor de la mano no mueve el tramo), salvo que ya se haya cambiado de día.
+    const vivo = a.vivo || Math.abs(event.clientX - a.x0) >= UMBRAL || destino !== a.dia;
+    this.arrastre.set({ ...a, actual: this.minutoDe(event, event.currentTarget as HTMLElement), destino, copiar: event.altKey, vivo, fuera });
   }
 
-  /** Soltar: el hueco elegido (o el rango arrastrado) queda como tramo abierto. */
+  /** Soltar: el hueco elegido (o el rango arrastrado) queda como tramo abierto; un tramo movido, en su sitio nuevo. */
   protected soltar(event: PointerEvent): void {
-    const a = this.arrastre();
-    if (!a) return;
+    const previo = this.arrastre();
+    if (!previo) return;
     this.arrastre.set(null);
     (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
-    const m = limitar(Math.round(this.minutoDe(event, event.currentTarget as HTMLElement) / PASO) * PASO, 0, MINUTOS_DEL_DIA);
+    const a: Arrastre = { ...previo, actual: this.minutoDe(event, event.currentTarget as HTMLElement) };
     const franjas = this.semana()[a.dia] ?? [];
     if (a.modo === 'nuevo') {
-      const [x, y] = this.rangoElegido({ ...a, actual: this.minutoDe(event, event.currentTarget as HTMLElement) });
-      this.poner(a.dia, unir([...franjas, [x, y]]));
+      const r = this.rangoElegido(a);
+      if (r) this.poner(a.dia, unir([...franjas, r]), true);
       return;
     }
-    const propios = franjas.filter((f) => !cruzaMedianoche(f));
-    const f = propios[a.idx];
-    if (!f) return;
+    const f = this.propios(a.dia)[a.idx];
+    // Un clic (sin pasar del umbral) o soltar fuera del mapa: no cambia nada; el tramo queda elegido.
+    if (!f || !a.vivo || a.fuera) {
+      if (f) this.enfocar(a.dia, f);
+      return;
+    }
     if (a.modo === 'mover') {
-      const s = this.desplazamiento({ ...a, actual: this.minutoDe(event, event.currentTarget as HTMLElement) }, f[0], f[1]);
+      const s = this.desplazamiento(a, f[0], f[1]);
       const nueva: Franja = [f[0] + s, f[1] + s];
       if (a.destino !== a.dia) {
         // A otro día: se añade allí (y se quita de aquí, salvo que se copie con Alt/Opción). Un solo cambio.
@@ -365,61 +589,70 @@ export class HorarioSemanaVistaComponent {
         this.semanaChange.emit(semana);
         this.enfocar(a.destino, nueva);
       } else if (s !== 0) {
-        this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nueva]));
+        this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nueva]), true);
+        this.enfocar(a.dia, nueva);
       }
       return;
     }
-    const nuevo: Franja = a.modo === 'ini' ? [Math.min(m, f[1] - PASO), f[1]] : [f[0], Math.max(m, f[0] + PASO)];
-    this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nuevo]));
+    const nuevo = this.bordeMovido(a, f[0], f[1]);
+    if (nuevo[0] !== f[0] || nuevo[1] !== f[1]) this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nuevo]), true);
   }
 
   protected cancelar(): void {
     this.arrastre.set(null);
   }
 
+  /** Si la ventana pierde el foco con el ratón apretado (otra app, un diálogo del sistema), el arrastre se olvida. */
+  @HostListener('window:blur')
+  protected alPerderLaVentana(): void {
+    this.arrastre.set(null);
+  }
+
+  /** Alt/Opción copia en vez de mover desde el momento en que se aprieta o se suelta, sin esperar a mover el ratón. */
+  @HostListener('document:keyup', ['$event'])
+  protected soltarTecla(event: KeyboardEvent): void {
+    this.copiarConAlt(event);
+  }
+
+  private copiarConAlt(event: KeyboardEvent): boolean {
+    const a = this.arrastre();
+    if (event.key !== 'Alt' || !a || a.modo !== 'mover') return false;
+    this.arrastre.set({ ...a, copiar: event.type === 'keydown' });
+    return true;
+  }
+
   /* ── Con el teclado ───────────────────────────────────────────────────────────────────────────────────────────── */
 
   /** El tramo copiado o cortado (Ctrl/Cmd + C o X), para pegarlo en otro día. */
   private portapapeles: Franja | null = null;
-  /** Lo que hay bajo el ratón: el día de la línea y el tramo (si lo hay). */
+  /** El día de la línea que está bajo el ratón (donde se pega). */
   private diaBajoRaton: number | null = null;
-  private tramoBajoRaton: { dia: number; idx: number } | null = null;
 
   protected ratonEnDia(dia: number | null): void {
     this.diaBajoRaton = dia;
   }
 
-  /** Quién manda al elegir el tramo: el foco (tras duplicar o mover con el teclado) o el ratón (al pasar por otro tramo). */
-  private preferirFoco = false;
-
-  protected ratonEnTramo(tramo: { dia: number; idx: number } | null): void {
-    this.tramoBajoRaton = tramo;
-    if (tramo) this.preferirFoco = false;
-  }
-
-  /** El tramo sobre el que se actúa: el que tiene el foco o, si no, el que está bajo el ratón. */
-  private tramoActivo(): { dia: number; idx: number } | null {
+  /** El tramo elegido: el que tiene el foco (un clic lo elige; con el ratón encima sin más, no). */
+  private tramoElegido(): { dia: number; idx: number } | null {
     const foco = document.activeElement as HTMLElement | null;
-    if (!this.preferirFoco && this.tramoBajoRaton) return this.tramoBajoRaton;
-    if (foco && this.host.nativeElement.contains(foco) && foco.classList.contains('barra') && foco.dataset['idx'] !== undefined) {
-      const dia = Number(foco.closest<HTMLElement>('.pista')?.dataset['dia']);
-      const idx = Number(foco.dataset['idx']);
-      if (!Number.isNaN(dia) && idx >= 0) return { dia, idx };
-    }
-    return this.tramoBajoRaton;
+    if (!foco || !this.host.nativeElement.contains(foco) || !foco.classList.contains('barra') || foco.dataset['idx'] === undefined) return null;
+    const dia = Number(foco.closest<HTMLElement>('.pista')?.dataset['dia']);
+    const idx = Number(foco.dataset['idx']);
+    return !Number.isNaN(dia) && idx >= 0 ? { dia, idx } : null;
   }
 
   private franjaDe(t: { dia: number; idx: number }): Franja | null {
-    return (this.semana()[t.dia] ?? []).filter((f) => !cruzaMedianoche(f))[t.idx] ?? null;
+    return this.propios(t.dia)[t.idx] ?? null;
   }
 
   /**
-   * Atajos sobre un tramo (con el foco en él o con el ratón encima): Ctrl/Cmd + D lo duplica en el día de abajo (y el duplicado
-   * queda elegido: repetirlo baja día a día); Ctrl/Cmd + C / X / V, copiar, cortar y pegar (en el día bajo el ratón o en el de
-   * abajo); Suprimir lo borra; las flechas lo mueven (← → de 15 en 15 minutos, ↑ ↓ de día) y con Mayús ← → cambian su final.
+   * Atajos sobre el tramo elegido (un clic lo elige): Ctrl/Cmd + D lo duplica en el día de abajo (y el duplicado queda elegido:
+   * repetirlo baja día a día; el domingo, al lunes); Ctrl/Cmd + C / X / V, copiar, cortar y pegar (en el día bajo el ratón o en el
+   * de abajo); Suprimir lo borra; las flechas lo mueven (← → de 15 en 15 minutos, ↑ ↓ de día) y con Mayús ← → cambian su final.
    */
   @HostListener('document:keydown', ['$event'])
   protected teclas(event: KeyboardEvent): void {
+    if (this.copiarConAlt(event)) return;
     const objetivo = event.target as HTMLElement | null;
     // Escribiendo en un campo (las horas de las franjas, el nombre…), las teclas son del campo.
     if (objetivo && (objetivo.closest('input, textarea, select, [contenteditable="true"]') || objetivo.closest('.p-popover, .p-confirmpopup'))) return;
@@ -427,12 +660,12 @@ export class HorarioSemanaVistaComponent {
       this.arrastre.set(null);
       return;
     }
-    const t = this.tramoActivo();
+    const t = this.tramoElegido();
     const mod = event.metaKey || event.ctrlKey;
     const tecla = event.key.toLowerCase();
     if (mod && tecla === 'v' && this.portapapeles && (t || this.diaBajoRaton !== null)) {
       event.preventDefault();
-      const dia = this.diaBajoRaton ?? Math.min((t?.dia ?? 0) + 1, 6);
+      const dia = this.diaBajoRaton ?? ((t?.dia ?? 0) + 1) % 7;
       this.insertar(dia, this.portapapeles);
       return;
     }
@@ -444,7 +677,7 @@ export class HorarioSemanaVistaComponent {
       this.quitar(t.dia, t.idx);
     } else if (mod && tecla === 'd') {
       event.preventDefault();
-      if (t.dia < 6) this.insertar(t.dia + 1, f);
+      this.insertar((t.dia + 1) % 7, f);
     } else if (mod && tecla === 'c') {
       event.preventDefault();
       this.portapapeles = [f[0], f[1]];
@@ -462,9 +695,15 @@ export class HorarioSemanaVistaComponent {
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       const paso = event.key === 'ArrowRight' ? PASO : -PASO;
+      // Se frena en el tramo de al lado, como con el ratón; con el teclado sí se puede salir de la escala (y la escala crece).
+      const [lo, hi] = this.huecoLibre(t.dia, t.idx, f[0], f[1], 0, MINUTOS_DEL_DIA);
       const nueva: Franja = event.shiftKey
-        ? [f[0], limitar(f[1] + paso, f[0] + PASO, MINUTOS_DEL_DIA)]
-        : [limitar(f[0] + paso, 0, MINUTOS_DEL_DIA - (f[1] - f[0])), limitar(f[1] + paso, f[1] - f[0], MINUTOS_DEL_DIA)];
+        ? [f[0], limitar(f[1] + paso, f[0] + PASO, hi)]
+        : (() => {
+            const s = limitar(paso, lo - f[0], hi - f[1]);
+            return [f[0] + s, f[1] + s] as Franja;
+          })();
+      if (nueva[0] === f[0] && nueva[1] === f[1]) return;
       const resto = (this.semana()[t.dia] ?? []).filter((x) => x !== f);
       this.poner(t.dia, unir([...resto, nueva]));
       this.enfocar(t.dia, nueva);
@@ -480,24 +719,32 @@ export class HorarioSemanaVistaComponent {
 
   /** Pasa el foco al tramo que contiene a esta franja, cuando ya se ha pintado. */
   private enfocar(dia: number, franja: Franja): void {
-    this.preferirFoco = true;
     setTimeout(() => {
-      const propios = (this.semana()[dia] ?? []).filter((x) => !cruzaMedianoche(x));
-      const idx = propios.findIndex((x) => x[0] <= franja[0] && x[1] >= franja[1]);
+      const idx = this.propios(dia).findIndex((x) => x[0] <= franja[0] && x[1] >= franja[1]);
       if (idx < 0) return;
-      this.host.nativeElement.querySelector<HTMLElement>(`.pista[data-dia="${dia}"] .barra[data-idx="${idx}"]`)?.focus();
+      this.host.nativeElement.querySelector<HTMLElement>(`.pista[data-dia="${dia}"] .barra[data-idx="${idx}"]`)?.focus({ preventScroll: true });
     }, 30);
   }
 
-  /** Quitar un tramo (su ×, o Suprimir con el foco en él). */
+  /** Quitar un tramo (su ×, o Suprimir con él elegido). */
   protected quitar(dia: number, idx: number): void {
     const franjas = this.semana()[dia] ?? [];
-    const propios = franjas.filter((f) => !cruzaMedianoche(f));
-    const f = propios[idx];
+    const f = this.propios(dia)[idx];
     if (f) this.poner(dia, franjas.filter((x) => x !== f));
   }
 
-  private poner(dia: number, franjas: readonly Franja[]): void {
-    this.semanaChange.emit(this.semana().map((f, i) => (i === dia ? franjas : f)));
+  /**
+   * Cambia las franjas de un día. Con `preguntar`, si otros días tenían el mismo horario que este antes del cambio, el globo
+   * ofrece cambiarlos también (no al vaciar el día ni con los atajos de teclado, que se repiten seguidos).
+   */
+  private poner(dia: number, franjas: readonly Franja[], preguntar = false): void {
+    const semana = this.semana();
+    const antes = semana[dia] ?? [];
+    const otros =
+      preguntar && antes.length > 0 && franjas.length > 0 && !mismas(antes, franjas)
+        ? semana.map((f, i) => (i !== dia && mismas(f, antes) ? i : -1)).filter((i) => i >= 0)
+        : [];
+    this.semanaChange.emit(semana.map((f, i) => (i === dia ? franjas : f)));
+    if (otros.length > 0) setTimeout(() => void this.preguntarTambien(dia, otros, franjas), 0);
   }
 }

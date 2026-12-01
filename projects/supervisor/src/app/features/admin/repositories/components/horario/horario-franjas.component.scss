@@ -41,6 +41,11 @@
   gap: var(--sc-spacing-0-5) var(--sc-spacing-1-5);
 }
 
+/* El hueco de la papelera en la fila que no se puede quitar: ocupa lo mismo y no se ve ni se alcanza. */
+.franjas__hueco {
+  visibility: hidden;
+}
+
 .franjas__extra {
   padding: 0;
   border: 0;

@@ -1533,8 +1533,6 @@
       "days_open": "Days served",
       "no_days_open": "No day is served yet.",
       "sv": {
-        "shortcuts_label": "Shortcuts",
-        "shortcuts": "Drag a slot to move it, even to another day · {{alt}} + drag copies it · {{mod}} + D duplicates it on the day below · {{mod}} + C, X and V copy, cut and paste · Del removes it · Arrows move it (Shift + ← → changes its end)",
         "repeat_title": "Repeat hours",
         "repeat_prompt_weekdays": "{{day}} already has hours. Repeat them from Monday to Friday?",
         "repeat_yes": "Repeat",
@@ -1553,7 +1551,15 @@
         "next": "Next week",
         "today": "Today",
         "open": "In hours",
-        "closed": "Out of hours"
+        "closed": "Out of hours",
+        "scale_full": "Show 24 h",
+        "scale_fit": "Show {{from}} to {{to}}",
+        "now_at": "Current time: {{time}}",
+        "days_range": "{{from}} to {{to}}",
+        "also_title": "Change {{days}} too?",
+        "also_body": "{{days}} had the same hours. Change them too?",
+        "also_yes": "Yes, those too",
+        "also_no": "Only {{day}}"
       },
       "col_schedule": "Schedule",
       "uses": {
@@ -1619,7 +1625,7 @@
       },
       "slot_start_aria": "Start, {{day}}",
       "slot_end_aria": "End, {{day}}",
-      "slot_remove_aria": "Remove time slot, {{day}}",
+      "slot_remove_aria": "Delete time slot, {{day}}",
       "slot_midnight": "A slot cannot go past 00:00: it can end at that time at the latest.",
       "slot_add": "Add time slot",
       "copy_from": "Copy the time slots from",
@@ -1723,6 +1729,21 @@
       "festivos_leave": {
         "title": "Save the changes?",
         "body": "To go to Holidays, save the schedule first."
+      },
+      "status_opens": "opens {{when}}",
+      "status_closes": "closes {{when}}",
+      "status_tomorrow": "tomorrow {{time}}",
+      "applied_in": "Applied in",
+      "applied_note": "If you change it, it changes in all {{count}} places.",
+      "applied_note_one": "If you change it, it changes there too.",
+      "applied_none": "Not applied anywhere yet: you can change it without affecting anyone.",
+      "discard_changes": "Discard changes",
+      "discard_hint": "To undo just the last change: {{key}}",
+      "save_in_use": {
+        "title": "Change it in all {{count}} places?",
+        "title_one": "Change it where it's used?",
+        "body": "It's used by {{uses}}. If you just want to try other hours, save it as a copy: nothing changes.",
+        "copy": "Save as copy"
       }
     },
     "festivos": {

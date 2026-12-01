@@ -1533,8 +1533,6 @@
       "days_open": "Jours assurés",
       "no_days_open": "Aucun jour n'est encore assuré.",
       "sv": {
-        "shortcuts_label": "Raccourcis",
-        "shortcuts": "Glissez une plage pour la déplacer, même vers un autre jour · {{alt}} + glisser la copie · {{mod}} + D la duplique sur le jour du dessous · {{mod}} + C, X et V copient, coupent et collent · Suppr la supprime · Les flèches la déplacent (Maj + ← → change sa fin)",
         "repeat_title": "Répéter les horaires",
         "repeat_prompt_weekdays": "{{day}} a déjà des horaires. Les répéter du lundi au vendredi ?",
         "repeat_yes": "Répéter",
@@ -1553,7 +1551,15 @@
         "next": "Semaine suivante",
         "today": "Aujourd'hui",
         "open": "En horaire",
-        "closed": "Hors horaire"
+        "closed": "Hors horaire",
+        "scale_full": "Voir 24 h",
+        "scale_fit": "Voir de {{from}} à {{to}}",
+        "now_at": "Heure actuelle : {{time}}",
+        "days_range": "du {{from}} au {{to}}",
+        "also_title": "Modifier aussi {{days}} ?",
+        "also_body": "{{days}} avaient les mêmes horaires. Les modifier aussi ?",
+        "also_yes": "Oui, aussi",
+        "also_no": "Seulement le {{day}}"
       },
       "col_schedule": "Horaire",
       "uses": {
@@ -1619,7 +1625,7 @@
       },
       "slot_start_aria": "Début, {{day}}",
       "slot_end_aria": "Fin, {{day}}",
-      "slot_remove_aria": "Retirer la plage, {{day}}",
+      "slot_remove_aria": "Supprimer la plage, {{day}}",
       "slot_midnight": "Une plage ne peut pas dépasser 00:00 : elle finit au plus tard à cette heure.",
       "slot_add": "Ajouter une plage",
       "copy_from": "Copier les plages de",
@@ -1723,6 +1729,21 @@
       "festivos_leave": {
         "title": "Sauvegarder les modifications ?",
         "body": "Pour aller à Jours fériés, sauvegardez d'abord l'horaire."
+      },
+      "status_opens": "ouvre {{when}}",
+      "status_closes": "ferme {{when}}",
+      "status_tomorrow": "demain {{time}}",
+      "applied_in": "Appliqué dans",
+      "applied_note": "Si vous le modifiez, il change aux {{count}} endroits.",
+      "applied_note_one": "Si vous le modifiez, il change là aussi.",
+      "applied_none": "Appliqué nulle part pour l'instant : vous pouvez le modifier sans impacter personne.",
+      "discard_changes": "Annuler les modifications",
+      "discard_hint": "Pour annuler seulement la dernière modification : {{key}}",
+      "save_in_use": {
+        "title": "Le modifier aux {{count}} endroits ?",
+        "title_one": "Le modifier là où il est utilisé ?",
+        "body": "Il est utilisé par {{uses}}. Pour simplement essayer d'autres horaires, enregistrez-le comme copie : rien ne change.",
+        "copy": "Enregistrer comme copie"
       }
     },
     "festivos": {

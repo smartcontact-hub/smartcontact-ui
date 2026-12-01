@@ -2,7 +2,6 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PopoverModule } from 'primeng/popover';
-import { TooltipModule } from 'primeng/tooltip';
 import { ScBadgeComponent, ScButtonComponent, ScDatepickerComponent } from '@smartcontact-hub/components';
 
 import { cruzaMedianoche, type Franja, MINUTOS_DEL_DIA } from '../../state/horarios.core.mjs';
@@ -27,7 +26,7 @@ const aMinutos = (hora: Date): number => hora.getHours() * 60 + hora.getMinutes(
  */
 @Component({
   selector: 'sc-horario-franjas',
-  imports: [NgTemplateOutlet, PopoverModule, TooltipModule, ScBadgeComponent, ScButtonComponent, ScDatepickerComponent, TranslateModule],
+  imports: [NgTemplateOutlet, PopoverModule, ScBadgeComponent, ScButtonComponent, ScDatepickerComponent, TranslateModule],
   template: `
     <ng-template #filaTpl let-fila let-i="i">
       <div class="franjas__fila">
@@ -53,7 +52,8 @@ const aMinutos = (hora: Date): number => hora.getHours() * 60 + hora.getMinutes(
           [value]="fila.fin"
           (valueChange)="cambiar(i, 1, $event)"
         />
-        <!-- Quitar una franja: la papelera, que elimina algo que existe. -->
+        <!-- Quitar una franja: la papelera, que elimina algo que existe. En la semana, la fila que no se puede quitar guarda su
+             hueco (invisible), para que todas midan lo mismo y lo de su derecha caiga en la misma columna en todos los días. -->
         @if (fila.quitable) {
           <sc-button
             variant="secondary"
@@ -62,6 +62,17 @@ const aMinutos = (hora: Date): number => hora.getHours() * 60 + hora.getMinutes(
             icon="delete"
             [ariaLabel]="'repositories.horarios.slot_remove_aria' | translate: { day: etiqueta() }"
             (clicked)="quitar(i)"
+          />
+        } @else if (conVacia()) {
+          <sc-button
+            class="franjas__hueco"
+            variant="secondary"
+            appearance="text"
+            size="sm"
+            icon="delete"
+            disabled
+            aria-hidden="true"
+            [ariaLabel]="'repositories.horarios.slot_remove_aria' | translate: { day: etiqueta() }"
           />
         }
       </div>
@@ -87,6 +98,8 @@ const aMinutos = (hora: Date): number => hora.getHours() * 60 + hora.getMinutes(
         </div>
       </p-popover>
     }
+    <!-- «Añadir franja», en la casilla siguiente a la última franja. Un día vacío no lo lleva: su fila en blanco ya es para eso. -->
+    @if (!(conVacia() && franjas().length === 0)) {
     <sc-button
       class="franjas__mas"
       variant="secondary"
@@ -94,10 +107,9 @@ const aMinutos = (hora: Date): number => hora.getHours() * 60 + hora.getMinutes(
       size="sm"
       icon="add"
       [ariaLabel]="'repositories.horarios.slot_add' | translate"
-      [pTooltip]="'repositories.horarios.slot_add' | translate"
-      tooltipPosition="top"
       (clicked)="anadir()"
     />
+    }
   `,
   styleUrl: './horario-franjas.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

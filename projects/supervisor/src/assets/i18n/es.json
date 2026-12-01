@@ -1533,8 +1533,6 @@
       "days_open": "Días que se atienden",
       "no_days_open": "Ningún día se atiende todavía.",
       "sv": {
-        "shortcuts_label": "Atajos",
-        "shortcuts": "Arrastra un tramo para moverlo, también a otro día · {{alt}} + arrastrar lo copia · {{mod}} + D lo duplica en el día de abajo · {{mod}} + C, X y V copian, cortan y pegan · Supr lo borra · Flechas lo mueven (Mayús + ← → cambia su final)",
         "repeat_title": "Repetir horario",
         "repeat_prompt_weekdays": "{{day}} ya tiene horario. ¿Lo repites de lunes a viernes?",
         "repeat_yes": "Repetir",
@@ -1553,7 +1551,15 @@
         "next": "Semana siguiente",
         "today": "Hoy",
         "open": "En hora",
-        "closed": "Fuera de hora"
+        "closed": "Fuera de hora",
+        "scale_full": "Ver 24 h",
+        "scale_fit": "Ver de {{from}} a {{to}}",
+        "now_at": "Hora actual: {{time}}",
+        "days_range": "de {{from}} a {{to}}",
+        "also_title": "¿Cambias también {{days}}?",
+        "also_body": "{{days}} tenían el mismo horario. ¿Los cambias también?",
+        "also_yes": "Sí, también",
+        "also_no": "Solo el {{day}}"
       },
       "col_schedule": "Horario",
       "uses": {
@@ -1619,7 +1625,7 @@
       },
       "slot_start_aria": "Inicio, {{day}}",
       "slot_end_aria": "Fin, {{day}}",
-      "slot_remove_aria": "Quitar franja, {{day}}",
+      "slot_remove_aria": "Eliminar franja, {{day}}",
       "slot_midnight": "Una franja no puede pasar de las 00:00: acaba como mucho a esa hora.",
       "slot_add": "Añadir franja",
       "copy_from": "Copiar las franjas de",
@@ -1723,6 +1729,21 @@
       "festivos_leave": {
         "title": "¿Guardar los cambios?",
         "body": "Para ir a Festivos, guarda antes el horario."
+      },
+      "status_opens": "abre {{when}}",
+      "status_closes": "cierra {{when}}",
+      "status_tomorrow": "mañana {{time}}",
+      "applied_in": "Aplicado en",
+      "applied_note": "Si lo cambias, cambia en los {{count}} sitios.",
+      "applied_note_one": "Si lo cambias, cambia también ahí.",
+      "applied_none": "Aún no se aplica en ningún sitio: puedes cambiarlo sin afectar a nadie.",
+      "discard_changes": "Descartar cambios",
+      "discard_hint": "Para deshacer solo el último cambio: {{key}}",
+      "save_in_use": {
+        "title": "¿Lo cambias en los {{count}} sitios?",
+        "title_one": "¿Lo cambias donde se usa?",
+        "body": "Lo usan {{uses}}. Si solo quieres probar otro horario, guárdalo como copia: no cambia nada.",
+        "copy": "Guardar como copia"
       }
     },
     "festivos": {

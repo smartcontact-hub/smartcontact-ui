@@ -24,7 +24,7 @@
  * franjas que se añadan (caben dos y el resto va tras un badge). El eje y las filas la comparten. */
 .sv__rejilla {
   --col-dia: var(--sc-spacing-2-5);
-  --col-horas: 3.25rem;
+  --col-horas: var(--sc-spacing-4);
   --col-franjas: 27rem;
 
   display: grid;
@@ -35,11 +35,21 @@
 
 .sv__ejes {
   position: relative;
+  align-self: center;
   block-size: var(--sc-spacing-1-5);
   grid-column: 2;
   color: var(--sc-text-secondary);
   font-size: var(--sc-font-size-caption);
+  line-height: var(--sc-line-height-100);
   font-variant-numeric: tabular-nums;
+}
+
+/* El botón de la escala, en la fila del eje, a la derecha de la línea. */
+.sv__escala {
+  grid-column: 3 / -1;
+  grid-row: 1;
+  align-self: center;
+  justify-self: start;
 }
 
 /* Una marca por hora; las de cada seis horas, más fuertes. Con poco ancho, solo las pares. */
@@ -143,23 +153,16 @@
   color: var(--sc-text-on-primary);
 }
 
-/* El momento actual sobre la línea de hoy: una raya vertical que atraviesa la pista. */
+/* El momento actual sobre la línea de hoy: una raya vertical que atraviesa la pista. No recibe el ratón (apretar encima abre un
+ * tramo como en cualquier sitio); solo su punto, arriba, para enseñar la hora. */
 .ahora {
   position: absolute;
   inset-block: 0;
-  inline-size: 2px;
+  inline-size: var(--sc-spacing-0-125);
   translate: -50% 0;
   background: var(--sc-text-danger);
-  cursor: help;
+  pointer-events: none;
   z-index: 1;
-
-  /* Un área de apuntado más ancha que la raya, para dar con ella con el ratón. */
-  &::after {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline: -6px;
-  }
 
   &::before {
     content: '';
@@ -172,10 +175,12 @@
     translate: -50% 0;
     border-radius: var(--sc-radius-full);
     background: inherit;
+    cursor: help;
+    pointer-events: auto;
   }
 }
 
-/* La línea de las 24 horas, en neutros del DS: fondo gris claro con una raya por hora y otra más marcada cada seis. */
+/* La línea del día, en neutros del DS: fondo gris claro; las rayas de cada hora van encima (`.pista__raya`). */
 .pista {
   position: relative;
   /* Se arrastra sobre ella: sin gestos del navegador (desplazar, seleccionar texto) mientras se aprieta. */
@@ -185,22 +190,20 @@
   block-size: var(--pista-alto);
   border-radius: calc(var(--barra-radio) + var(--hueco));
   background-color: var(--sc-bg-hover);
-  background-image:
-    repeating-linear-gradient(
-      to right,
-      transparent 0,
-      transparent calc(25% - 1px),
-      var(--sc-border-default) calc(25% - 1px),
-      var(--sc-border-default) 25%
-    ),
-    repeating-linear-gradient(
-      to right,
-      transparent 0,
-      transparent calc(4.1667% - 1px),
-      color-mix(in srgb, var(--sc-border-default) 55%, transparent) calc(4.1667% - 1px),
-      color-mix(in srgb, var(--sc-border-default) 55%, transparent) 4.1667%
-    );
   overflow: hidden;
+}
+
+/* Una raya por hora sobre la línea (la escala decide cuántas); las de cada seis horas, más marcadas. */
+.pista__raya {
+  position: absolute;
+  inset-block: 0;
+  inline-size: 1px;
+  background: color-mix(in srgb, var(--sc-border-default) 55%, transparent);
+  pointer-events: none;
+
+  &--mayor {
+    background: var(--sc-border-default);
+  }
 }
 
 /* Lo que se atiende: el color de acción del producto. */
@@ -233,9 +236,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.fila__horas--nada {
-  color: var(--sc-text-subtle);
-  font-weight: 400;
+.fila__horas--cerrado {
+  color: var(--sc-text-secondary);
 }
 
 /* La leyenda, en etiquetas: borde fino, esquina redonda y una muestra de cada cosa. */
@@ -283,7 +285,8 @@
   cursor: default;
   touch-action: none;
 
-  &:focus-visible {
+  /* El tramo elegido (con un clic o con el teclado): sobre él actúan los atajos. */
+  &:focus {
     outline: 2px solid var(--sc-border-focus);
     outline-offset: 1px;
   }

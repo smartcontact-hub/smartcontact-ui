@@ -1,11 +1,18 @@
-<!-- Guardar y Deshacer suben a la barra de arriba, como en las fichas: apagado mientras falte algo, con el motivo en su
-     tooltip (DD-219); «Deshacer», solo si hay algo que deshacer. -->
+<!-- Guardar y «Descartar cambios» suben a la barra de arriba, como en las fichas: apagado mientras falte algo, con el motivo
+     en su tooltip (DD-219); «Descartar cambios», solo si hay algo que descartar (todo de una vez; paso a paso, Ctrl/Cmd + Z, que
+     dice su tooltip). -->
 <ng-template #topbarActions>
   @if (mode() === 'edit' && formDirty()) {
     <span class="form-save-reason sc-text-caption-regular" role="status">{{ 'common.unsaved_changes' | translate }}</span>
   }
   @if (formDirty()) {
-    <sc-button variant="secondary" appearance="outlined" [label]="'common.undo' | translate" (clicked)="discard()" />
+    <sc-button
+      variant="secondary"
+      appearance="outlined"
+      [label]="'repositories.horarios.discard_changes' | translate"
+      [pTooltip]="ayudaDescartar()" tooltipPosition="bottom" tooltipEvent="both"
+      (clicked)="discard()"
+    />
   }
   <sc-button
     variant="primary"
@@ -20,8 +27,17 @@
   <!-- Arquetipo de editor con su resultado al lado (`page__inner--resultado`: 1600 desde 1340, como las fichas con
        resumen). Las reglas y el año lado a lado: el año se repinta con cada cambio; por debajo de 1340 va debajo. -->
   <div class="page__inner page__inner--resultado">
+    <!-- El título y, a su lado, si el horario guardado está abierto o cerrado ahora y cuándo cambia. -->
     <div class="titulo">
       <h1 class="page__heading sc-text-title-semibold">{{ form().name.trim() || ('repositories.horarios.create_title' | translate) }}</h1>
+      @if (estado(); as e) {
+        <span class="estado" role="status">
+          <sc-tag [severity]="e.abierto ? 'success' : 'secondary'" [value]="e.etiqueta" rounded />
+          @if (e.cambio) {
+            <span class="estado__cambio sc-text-body-regular">{{ e.cambio }}</span>
+          }
+        </span>
+      }
     </div>
 
     <!-- Nombre, descripción y zona horaria en una fila, directamente bajo el título (sin tarjeta). -->
@@ -57,6 +73,33 @@
       />
     </div>
 
+    <!-- Dónde se aplica, ANTES de tocar la semana: cada sitio con su icono y su número (uno solo, con su nombre); al pasar el
+         ratón o llegar con el teclado, sus nombres. Y lo que eso significa: cambiarlo cambia todos esos sitios. -->
+    <div class="aplicado">
+      <span class="aplicado__titulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
+      @if (totalUsos() === 0) {
+        <span class="aplicado__nota sc-text-body-regular">
+          <sc-icon name="check" [size]="16" aria-hidden="true" />
+          {{ 'repositories.horarios.applied_none' | translate }}
+        </span>
+      } @else {
+        @if (nGrupos() > 0) {
+          <span class="aplicado__uso" tabindex="0" [pTooltip]="tipGrupos" tooltipPosition="bottom" tooltipEvent="both">
+            <sc-chip [icon]="iconoDeUso.grupos" [label]="nGrupos() === 1 ? nombresGrupos()[0] : ('repositories.horarios.usage_groups' | translate: { count: nGrupos() })" />
+          </span>
+        }
+        @if (nCalendarios() > 0) {
+          <span class="aplicado__uso" tabindex="0" [pTooltip]="tipCalendarios" tooltipPosition="bottom" tooltipEvent="both">
+            <sc-chip [icon]="iconoDeUso.calendarios" [label]="nCalendarios() === 1 ? nombresCalendarios()[0] : ('repositories.horarios.usage_calendars' | translate: { count: nCalendarios() })" />
+          </span>
+        }
+        <span class="aplicado__nota sc-text-body-regular">
+          <sc-icon name="info" [size]="16" aria-hidden="true" />
+          {{ (totalUsos() === 1 ? 'repositories.horarios.applied_note_one' : 'repositories.horarios.applied_note') | translate: { count: totalUsos() } }}
+        </span>
+      }
+    </div>
+
     <!-- El mapa de la semana (se arrastra sobre las horas) y, a su lado, las franjas de cada día para escribir las horas. Sin tarjeta. -->
     <sc-horario-semana-vista
       [semana]="form().week"
@@ -65,25 +108,6 @@
       (semanaChange)="update('week', $event)"
     />
 
-    <!-- Dónde se usa: al crear, todavía en ningún sitio; al editar, cuántos y, al pasar el ratón, cuáles. -->
-    <p class="usos-texto sc-text-body-regular">
-      @if (mode() === 'create') {
-        {{ 'repositories.horarios.usage_new' | translate }}
-      } @else if (totalUsos() === 0) {
-        {{ 'repositories.horarios.usage_none' | translate }}
-      } @else {
-        {{ ('repositories.horarios.usage_intro' + (totalUsos() === 1 ? '_one' : '')) | translate: { count: totalUsos() } }}
-        @if (nGrupos() > 0) {
-          <span class="usos-texto__dato" tabindex="0" [pTooltip]="tipGrupos" tooltipPosition="top">{{ ('repositories.horarios.usage_groups' + (nGrupos() === 1 ? '_one' : '')) | translate: { count: nGrupos() } }}</span>
-        }
-        @if (nGrupos() > 0 && nCalendarios() > 0) {
-          {{ 'repositories.horarios.usage_and' | translate }}
-        }
-        @if (nCalendarios() > 0) {
-          <span class="usos-texto__dato" tabindex="0" [pTooltip]="tipCalendarios" tooltipPosition="top">{{ ('repositories.horarios.usage_calendars' + (nCalendarios() === 1 ? '_one' : '')) | translate: { count: nCalendarios() } }}</span>
-        }
-      }
-    </p>
     <ng-template #tipGrupos>
       <ul class="usos-tip" role="list">
         @for (n of nombresGrupos(); track $index) {
