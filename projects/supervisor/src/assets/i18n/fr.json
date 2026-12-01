@@ -1772,7 +1772,10 @@
         "chicago": "Chicago",
         "denver": "Denver",
         "los_angeles": "Los Angeles"
-      }
+      },
+      "name_title_placeholder": "Nom de l’horaire",
+      "description_add": "Ajouter une description",
+      "rename": "Renommer"
     },
     "festivos": {
       "title": "Jours fériés",

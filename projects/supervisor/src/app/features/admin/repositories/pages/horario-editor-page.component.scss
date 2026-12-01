@@ -56,17 +56,144 @@
   color: var(--sc-text-secondary);
 }
 
-/* El título y, a su lado, si está abierto ahora. */
+/* La cabecera (DD-272): a la izquierda, el nombre (título) y la descripción (subtítulo), que se escriben ahí mismo; a la derecha,
+   la zona horaria. Con poco ancho, una debajo de la otra. */
+.cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sc-spacing-25);
+  align-items: start;
+  gap: var(--sc-spacing-1) var(--sc-spacing-2);
+  margin-block-end: var(--sc-spacing-2);
+
+  @media (max-width: 899px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cabecera__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sc-spacing-0-5);
+  min-inline-size: 0;
+}
+
+.cabecera__error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-375);
+  margin: 0;
+  color: var(--sc-text-danger);
+}
+
+/* El título y, a su lado, el lápiz y si está abierto ahora. */
 .titulo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
   gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
-  margin-block-end: var(--sc-spacing-1);
+  max-inline-size: 100%;
 
   .page__heading {
     margin: 0;
+    min-inline-size: 0;
+  }
+}
+
+/*
+ * Un texto que se escribe donde se lee (como el nombre de un horario en Cal.com): el campo mide lo que su texto (un gemelo
+ * invisible le da el ancho, `data-valor`) y no parece un campo hasta que se pasa el ratón (fondo suave alrededor, sin mover
+ * nada) o se entra (anillo de foco). Sin texto, su ejemplo en gris.
+ */
+.editable {
+  display: inline-grid;
+  max-inline-size: 100%;
+  vertical-align: top;
+
+  &::after {
+    content: attr(data-valor) ' ';
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+  }
+}
+
+.editable__campo {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--sc-text-subtle);
+    opacity: 1;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+/* El nombre y su lápiz, una pieza: el fondo al pasar el ratón y el anillo de foco los rodean a los dos. */
+.titulo__nombre,
+.editable--sub {
+  border-radius: var(--sc-radius-sm);
+  transition-property: background-color, box-shadow;
+  transition-duration: 150ms;
+
+  &:hover {
+    background-color: var(--sc-bg-hover);
+    box-shadow: 0 0 0 var(--sc-spacing-0-375) var(--sc-bg-hover);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: var(--sc-spacing-0-375);
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  &:has([aria-invalid='true']) {
+    outline-color: var(--sc-border-error);
+  }
+}
+
+.titulo__nombre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-375);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.editable--sub {
+  color: var(--sc-text-secondary);
+}
+
+/* El lápiz, pegado al nombre y en gris claro (como en Cal.com): dice que se puede cambiar y lleva a escribirlo. Se oscurece
+   al pasar por el nombre. */
+.editable__lapiz {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--sc-text-subtle);
+  cursor: text;
+  transition-property: color;
+  transition-duration: 150ms;
+
+  .titulo__nombre:hover &,
+  .titulo__nombre:focus-within & {
+    color: var(--sc-text-secondary);
   }
 }
 

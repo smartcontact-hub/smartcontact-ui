@@ -1772,7 +1772,10 @@
         "chicago": "Chicago",
         "denver": "Denver",
         "los_angeles": "Los Angeles"
-      }
+      },
+      "name_title_placeholder": "Schedule name",
+      "description_add": "Add a description",
+      "rename": "Rename"
     },
     "festivos": {
       "title": "Holidays",

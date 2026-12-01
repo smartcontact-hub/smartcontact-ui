@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,7 +7,6 @@ import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent,
   ScChipComponent,
-  ScInputTextComponent,
   ScSelectComponent,
   ScTagComponent,
 } from '@smartcontact-hub/components';
@@ -77,7 +76,6 @@ const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
     HorarioSemanaVistaComponent,
     ScButtonComponent,
     ScChipComponent,
-    ScInputTextComponent,
     ScSelectComponent,
     ScIconComponent,
     ScTagComponent,
@@ -335,6 +333,22 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   }
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+
+  /* ── El nombre y la descripción, escritos en el título y el subtítulo (DD-272) ─────────────────────────────────── */
+
+  /** Lo que tenía el campo al entrar: Esc lo devuelve. */
+  private alEntrar = '';
+  protected recordarAlEntrar(event: FocusEvent): void {
+    this.alEntrar = (event.target as HTMLInputElement).value;
+  }
+  /** Esc: deja el texto como estaba al entrar y sale del campo. */
+  protected volverAlSalir(event: Event, campo: 'name' | 'description'): void {
+    const input = event.target as HTMLInputElement;
+    input.value = this.alEntrar;
+    this.update(campo, this.alEntrar);
+    input.blur();
+  }
 
   ngOnInit(): void {
     // La misma página sirve otro horario sin desmontarse (al guardar como copia se pasa a la copia): se carga cada vez que cambia el id.
@@ -347,6 +361,8 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     if (raw === null) {
       this.seedFromDuplicate();
       this.dirtyState.markPristine();
+      // Un horario nuevo empieza por su nombre: el cursor, en el título (DD-272).
+      afterNextRender(() => document.getElementById('horario-name')?.focus({ preventScroll: true }), { injector: this.injector });
       return;
     }
     const horario = this.store.items().find((h) => h.id === Number(raw));

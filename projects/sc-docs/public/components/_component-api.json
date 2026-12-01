@@ -6928,7 +6928,7 @@
       "cuando": "Para texto de una línea. Si puede ocupar varias, `sc-textarea`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/inputtext/sc-inputtext.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=23-835",
-      "usosSupervisor": 52,
+      "usosSupervisor": 50,
       "relaciones": {
         "alternativas": [
           "sc-textarea"

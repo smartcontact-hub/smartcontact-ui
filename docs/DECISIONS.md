@@ -185,6 +185,34 @@
 
 ---
 
+## DD-272 · 2026-12-01 — En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo
+
+**Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
+un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de
+disponibilidad de las agendas en línea (Cal.com, por ejemplo) el nombre es el título, con un lápiz al lado, y el resumen va
+debajo. Es una prueba en la rama experimental del editor híbrido; no está en `main`.
+
+**Decisión** ·
+1. **El título es el campo del nombre**: se lee como título y, al pasar el ratón, el nombre y su lápiz se marcan juntos
+   con un fondo suave; al entrar, un anillo de foco los rodea. El lápiz es la etiqueta del campo (lleva a escribir sin ser
+   otra parada del tabulador). Intro o salir guardan en el borrador; Esc lo deja como estaba al entrar.
+2. **La descripción es el subtítulo**, igual de editable, con «Añade una descripción» de ejemplo.
+3. **Al crear, el cursor empieza en el título**, con «Nombre del horario» de ejemplo; si falta, el error sale justo debajo.
+4. **La zona horaria pasa a la derecha de la cabecera**, con su hora de allí y de aquí debajo.
+
+**Razón** · Un solo sitio para el nombre, y ese sitio es donde se lee. El motivo de DD-258 (dos sitios que escriben el
+mismo dato en las fichas con pestañas) aquí no aparece: el campo de abajo desaparece.
+
+**Descartadas** ·
+- *El título que se pulsa y se convierte en otra caja* (`sc-name-inplace`, retirado por DD-258): cambia de forma al
+  editar y salta.
+- *Un campo «Nombre» y un título que lo repite*: dos veces lo mismo a la vista.
+
+**Consecuencias** · Piezas nuevas declaradas con esta DD en `horario-editor-page.component.html`. Si se lleva a `main`,
+conviene que sea la regla de los editores de una sola vista (Horarios, Festivos…), no una excepción.
+
+---
+
 ## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
 
 **Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus

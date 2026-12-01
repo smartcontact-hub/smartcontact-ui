@@ -27,41 +27,75 @@
   <!-- Arquetipo de editor con su resultado al lado (`page__inner--resultado`: 1600 desde 1340, como las fichas con
        resumen). Las reglas y el año lado a lado: el año se repinta con cada cambio; por debajo de 1340 va debajo. -->
   <div class="page__inner page__inner--resultado">
-    <!-- El título y, a su lado, si el horario guardado está abierto o cerrado ahora y cuándo cambia. -->
-    <div class="titulo">
-      <h1 class="page__heading sc-text-title-semibold">{{ form().name.trim() || ('repositories.horarios.create_title' | translate) }}</h1>
-      @if (estado(); as e) {
-        <span class="estado" role="status">
-          <sc-tag [severity]="e.abierto ? 'success' : 'secondary'" [value]="e.etiqueta" rounded />
-          @if (e.cambio) {
-            <span class="estado__cambio sc-text-body-regular">{{ e.cambio }}</span>
+    <!-- pieza nueva: DD-272, el nombre y la descripción se escriben en el título y el subtítulo (como en los editores de
+         disponibilidad de las agendas en línea), sin un campo «Nombre» que repita el título; la zona, a su derecha. -->
+    <div class="cabecera">
+      <div class="cabecera__texto">
+        <div class="titulo">
+          <!-- El nombre y su lápiz, una sola pieza: al pasar el ratón se marcan juntos y el lápiz lleva al campo. -->
+          <div class="titulo__nombre">
+            <h1 class="page__heading sc-text-title-semibold">
+              <span class="editable" [attr.data-valor]="form().name || ('repositories.horarios.name_title_placeholder' | translate)">
+                <input
+                  id="horario-name"
+                  class="editable__campo"
+                  type="text"
+                  size="1"
+                  autocomplete="off"
+                  spellcheck="false"
+                  required
+                  [attr.aria-label]="'repositories.columns.name' | translate"
+                  [attr.aria-invalid]="nameError() ? true : null"
+                  [attr.aria-describedby]="nameError() ? 'horario-name-error' : null"
+                  [placeholder]="'repositories.horarios.name_title_placeholder' | translate"
+                  [value]="form().name"
+                  (input)="update('name', $any($event.target).value)"
+                  (focus)="recordarAlEntrar($event)"
+                  (keydown.enter)="$any($event.target).blur()"
+                  (keydown.escape)="volverAlSalir($event, 'name')"
+                  (focusout)="dejarNombre($event)"
+                />
+              </span>
+            </h1>
+            <!-- El lápiz es la etiqueta del nombre: lleva al campo sin ser una parada más del tabulador. -->
+            <label class="editable__lapiz" for="horario-name" [pTooltip]="'repositories.horarios.rename' | translate" tooltipPosition="top">
+              <sc-icon name="edit" [size]="14" aria-hidden="true" />
+              <span class="visually-hidden">{{ 'repositories.horarios.rename' | translate }}</span>
+            </label>
+          </div>
+          @if (estado(); as e) {
+            <span class="estado" role="status">
+              <sc-tag [severity]="e.abierto ? 'success' : 'secondary'" [value]="e.etiqueta" rounded />
+              @if (e.cambio) {
+                <span class="estado__cambio sc-text-body-regular">{{ e.cambio }}</span>
+              }
+            </span>
           }
+        </div>
+        @if (nameError(); as error) {
+          <p id="horario-name-error" class="cabecera__error sc-text-caption-regular">
+            <sc-icon name="error" [size]="14" aria-hidden="true" />{{ error }}
+          </p>
+        }
+        <span class="editable editable--sub sc-text-body-regular" [attr.data-valor]="form().description || ('repositories.horarios.description_add' | translate)">
+          <input
+            id="horario-description"
+            class="editable__campo"
+            type="text"
+            size="1"
+            autocomplete="off"
+            [attr.aria-label]="'repositories.columns.description' | translate"
+            [placeholder]="'repositories.horarios.description_add' | translate"
+            [value]="form().description"
+            (input)="update('description', $any($event.target).value)"
+            (focus)="recordarAlEntrar($event)"
+            (keydown.enter)="$any($event.target).blur()"
+            (keydown.escape)="volverAlSalir($event, 'description')"
+          />
         </span>
-      }
-    </div>
-
-    <!-- Nombre, descripción y zona horaria en una fila, directamente bajo el título (sin tarjeta). -->
-    <div class="bloque">
-      <sc-inputtext
-        inputId="horario-name"
-        fluid
-        required
-        [label]="'repositories.columns.name' | translate"
-        [placeholder]="'repositories.horarios.name_placeholder' | translate"
-        [value]="form().name"
-        [error]="nameError()"
-        (valueChange)="update('name', $event)"
-        (focusout)="dejarNombre($event)"
-      />
-      <sc-inputtext
-        inputId="horario-description"
-        fluid
-        [label]="'repositories.columns.description' | translate"
-        [placeholder]="'repositories.placeholders.description' | translate"
-        [value]="form().description"
-        (valueChange)="update('description', $event)"
-      />
+      </div>
       <sc-select
+        class="cabecera__zona"
         inputId="horario-zona"
         filter
         filterBy="busca"
