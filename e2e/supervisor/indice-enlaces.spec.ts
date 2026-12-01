@@ -225,27 +225,29 @@ test('Contact Center · el rótulo nombra el índice, y cada sección es su ruta
   await expect(nav.getByRole('link', { name: 'General' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('ficha de grupo · un solo Guardar: el índice marca las secciones con cambios y la barra lo dice', async ({ page }) => {
+test('ficha de grupo · un solo Guardar: el índice marca las secciones con cambios y la barra ofrece descartarlos', async ({ page }) => {
   await goto(page, 'admin/grupos/editar/1');
-  const sinGuardar = page.getByText('Cambios sin guardar', { exact: true });
+  const descartar = page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios' });
   await expect(indice(page).locator('.form-nav__item--has-changes')).toHaveCount(0);
-  await expect(sinGuardar).toHaveCount(0);
+  await expect(descartar).toHaveCount(0);
 
   // Un cambio en Recursos: se marca Recursos, y solo Recursos.
   await fila(page, 'Recursos').click();
   await page.locator('#group-card-url').fill('https://crm.example.com/ficha');
   await expect(fila(page, 'Recursos')).toHaveClass(/form-nav__item--has-changes/);
   await expect(indice(page).locator('.form-nav__item--has-changes')).toHaveCount(1);
-  await expect(sinGuardar).toBeVisible();
+  await expect(descartar).toBeVisible();
+  // Sin «Cambios sin guardar» junto a los botones: lo dicen el punto del índice y «Descartar cambios» (DD-273).
+  await expect(page.getByText('Cambios sin guardar', { exact: true })).toHaveCount(0);
 
   // Moverse no guarda ni pierde nada: la marca sigue al volver a General.
   await fila(page, 'General').click();
   await expect(fila(page, 'Recursos')).toHaveClass(/form-nav__item--has-changes/);
 
-  // Deshacer quita las marcas y el aviso.
-  await page.getByRole('button', { name: 'Deshacer' }).click();
+  // «Descartar cambios» quita las marcas y se va.
+  await descartar.click();
   await expect(indice(page).locator('.form-nav__item--has-changes')).toHaveCount(0);
-  await expect(sinGuardar).toHaveCount(0);
+  await expect(descartar).toHaveCount(0);
 });
 
 test('constructor de reglas · la sección sale de la dirección, conserva el tipo, y en el alta no deja rastro', async ({

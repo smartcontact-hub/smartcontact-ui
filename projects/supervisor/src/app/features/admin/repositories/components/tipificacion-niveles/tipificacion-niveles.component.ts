@@ -98,7 +98,7 @@ export class TipificacionNivelesComponent {
   /**
    * El árbol con el que se trabaja: el de la ficha, puesto al día en el acto con cada cambio de aquí. Sin él, dos
    * cambios seguidos partían los dos del árbol de antes (la ficha aún no lo había devuelto) y el segundo pisaba al
-   * primero. Cuando la ficha manda otro (Deshacer), vuelve a ser el suyo.
+   * primero. Cuando la ficha manda otro («Descartar cambios»), vuelve a ser el suyo.
    */
   private readonly arbol = linkedSignal(() => this.options());
   protected readonly ramas = computed(() => this.arbol());

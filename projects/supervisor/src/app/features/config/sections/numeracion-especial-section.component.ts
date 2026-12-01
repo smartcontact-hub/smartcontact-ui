@@ -1,15 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ListboxModule } from 'primeng/listbox';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
-import { ScChipComponent as ChipComponent, ScMessageComponent } from '@smartcontact-hub/components';
+import { ScChipComponent as ChipComponent } from '@smartcontact-hub/components';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 import {
   ScDividerComponent as DividerComponent,
   ScSectionCardComponent as SectionCardComponent,
 } from '@smartcontact-hub/components';
 
+import { ResultadoAccionService } from '@core/services/resultado-accion.service';
 
 import { COUNTRY_PREFIXES, type CountryPrefix } from '../data/country-prefixes';
 
@@ -37,7 +38,6 @@ import { COUNTRY_PREFIXES, type CountryPrefix } from '../data/country-prefixes';
     SectionCardComponent,
     DividerComponent,
     TranslateModule,
-    ScMessageComponent,
   ],
   templateUrl: './numeracion-especial-section.component.html',
   styleUrl: './numeracion-especial-section.component.scss',
@@ -45,6 +45,7 @@ import { COUNTRY_PREFIXES, type CountryPrefix } from '../data/country-prefixes';
 })
 export class NumeracionEspecialSectionComponent {
   private readonly translate = inject(TranslateService);
+  private readonly resultado = inject(ResultadoAccionService);
 
   protected readonly hashIcon = 'tag';
   protected readonly infoIcon = 'info';
@@ -54,12 +55,9 @@ export class NumeracionEspecialSectionComponent {
   protected readonly countries: CountryPrefix[] = [...COUNTRY_PREFIXES];
 
   protected readonly selectedCodes = signal<ReadonlySet<string>>(new Set());
+  /** Lo último guardado: a esto vuelve «Descartar cambios» (DD-273), no a la lista vacía. */
+  private readonly guardados = signal<ReadonlySet<string>>(new Set());
   protected readonly dirty = signal(false);
-  /** Lo guardado, junto a los botones de la sección (DD-191); se va con el siguiente cambio. */
-  protected readonly guardadoAviso = signal<string | null>(null);
-  private readonly limpiaAviso = effect(() => {
-    if (this.dirty()) this.guardadoAviso.set(null);
-  });
   protected readonly saving = signal(false);
 
   protected readonly selectedCountries = computed(() => {
@@ -86,7 +84,7 @@ export class NumeracionEspecialSectionComponent {
   }
 
   protected discard(): void {
-    this.selectedCodes.set(new Set());
+    this.selectedCodes.set(this.guardados());
     this.dirty.set(false);
   }
 
@@ -96,8 +94,10 @@ export class NumeracionEspecialSectionComponent {
     setTimeout(() => {
       this.saving.set(false);
       this.dirty.set(false);
+      this.guardados.set(this.selectedCodes());
       const count = this.selectedCodes().size;
-      this.guardadoAviso.set(
+      // El resultado, en el toast de éxito como en toda la app (DD-211 §5, DD-273); antes, un aviso junto a los botones.
+      this.resultado.contar(
         this.translate.instant(count === 1 ? 'config.aed.toast.saved_one' : 'config.aed.toast.saved_many', { count }),
       );
     }, 600);

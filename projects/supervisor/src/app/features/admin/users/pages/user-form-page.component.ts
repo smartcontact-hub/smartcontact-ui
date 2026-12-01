@@ -665,7 +665,7 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
   }
 
   /** Vuelve al último estado guardado (o al formulario vacío, en un alta). Es el
-   *  «Deshacer» de Contact Center: vuelve atrás, no navega. */
+   *  «Descartar cambios» de Contact Center: vuelve atrás, no navega. */
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();

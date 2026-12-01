@@ -8,7 +8,7 @@ export type SeccionContactCenter = 'servicio' | 'agentes' | 'grupos';
 interface Parte<T> {
   /** Lo que se está editando: el formulario de la sección. */
   readonly form: WritableSignal<T>;
-  /** Lo último guardado: con él se sabe si hay cambios y a qué vuelve «Deshacer». */
+  /** Lo último guardado: con él se sabe si hay cambios y a qué vuelve «Descartar cambios». */
   readonly guardado: WritableSignal<T>;
   readonly valido: (valor: T) => boolean;
   readonly persistir: (valor: T) => void;
@@ -16,7 +16,7 @@ interface Parte<T> {
 
 /**
  * EL BORRADOR DE CONTACT CENTER (DD-211 §7): Servicio, Agentes y Grupos se editan como una sola ficha, con un solo
- * «Guardar» y un solo «Deshacer» en la barra, como las fichas de agente y de grupo (DD-122). Cambiar de sección no
+ * «Guardar» y un solo «Descartar cambios» en la barra, como las fichas de agente y de grupo (DD-122). Cambiar de sección no
  * pregunta ni pierde nada; el aviso de cambios sin guardar solo salta al salir de Contact Center.
  *
  * Cada sección es una ruta hija que se destruye al cambiar de sección, así que su formulario no puede vivir en ella:
@@ -77,7 +77,7 @@ export class ContactCenterBorradorService {
     return true;
   }
 
-  /** «Deshacer»: todas las secciones vuelven a lo guardado. */
+  /** «Descartar cambios»: todas las secciones vuelven a lo guardado. */
   deshacer(): void {
     for (const [, parte] of this.entradas()) parte.form.set(structuredClone(parte.guardado()));
   }

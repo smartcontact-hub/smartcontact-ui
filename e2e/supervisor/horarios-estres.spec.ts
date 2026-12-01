@@ -113,11 +113,11 @@ test('semana: una franja vacía o dos que se pisan se dicen bajo su día y no de
   await expect(lunes.locator('.semana__error')).toHaveText('Dos franjas del mismo día se pisan');
   await expect(guardar(page)).toBeDisabled();
 
-  // Quitada la que pisaba, el lunes vuelve a ser el guardado: sin error y sin cambios que guardar ni deshacer.
+  // Quitada la que pisaba, el lunes vuelve a ser el guardado: sin error y sin cambios que guardar ni descartar.
   await lunes.getByRole('button', { name: /Quitar franja/ }).nth(1).click();
   await expect(lunes.locator('.semana__error')).toHaveCount(0);
   await expect(guardar(page)).toBeDisabled();
-  await expect(page.locator('sc-top-bar').getByRole('button', { name: 'Deshacer', exact: true })).toHaveCount(0);
+  await expect(page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios', exact: true })).toHaveCount(0);
 });
 
 test('semana: una franja de 23:00 a 07:00 acaba al día siguiente, y el día siguiente abre a las 00:00', async ({ page }) => {
@@ -419,10 +419,10 @@ test('año: las flechas cruzan mes y año, un 29 de febrero pasa al 28 y «Hoy»
 
 /* ── Guardar ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-test('guardar: Deshacer vuelve atrás, Ctrl+S guarda, y duplicar copia todas las reglas', async ({ page }) => {
+test('guardar: «Descartar cambios» vuelve atrás, Ctrl+S guarda, y duplicar copia todas las reglas', async ({ page }) => {
   await goto(page, POSTVENTA);
   await page.locator('#horario-name').fill('Postventa 2');
-  await page.locator('sc-top-bar').getByRole('button', { name: 'Deshacer', exact: true }).click();
+  await page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios', exact: true }).click();
   await expect(page.locator('#horario-name')).toHaveValue('Postventa');
 
   await page.locator('#horario-name').fill('Postventa nueva');

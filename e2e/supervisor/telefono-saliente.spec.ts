@@ -73,7 +73,6 @@ test('editar · un grupo con Teléfono y sin número lo dice en su campo y en el
   await expect(seccion).toContainText('Teléfono saliente');
   // Sin cambios no hay nada que guardar; sin motivo junto al botón (DD-217).
   await expect(boton(page, 'Guardar')).toBeDisabled();
-  await expect(page.locator('.form-save-reason')).toHaveCount(0);
 
   await elegirTelefonoSaliente(page, '917945449');
   await expect(campoTelefono(page)).not.toContainText(OBLIGATORIO);

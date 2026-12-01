@@ -74,15 +74,15 @@ test('duplicar un grupo abre el alta rellena como «Online Support (1)», y exis
   await expect(page.locator('#group-name')).toHaveValue('Online Support (2)');
 });
 
-test('la copia sin tocar se deja sin preguntar, y «Deshacer» vuelve a la copia, no a un alta vacía', async ({ page }) => {
+test('la copia sin tocar se deja sin preguntar, y «Descartar cambios» vuelve a la copia, no a un alta vacía', async ({ page }) => {
   await goto(page, 'admin/grupos');
   await openKebabAction(page, 'Online Support', 'Duplicar');
   await expect(page.locator('#group-name')).toHaveValue('Online Support (1)');
-  const deshacer = page.locator('sc-top-bar').getByRole('button', { name: 'Deshacer' });
-  await expect(deshacer, 'sin cambios, no hay nada que deshacer').toHaveCount(0);
+  const descartar = page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios' });
+  await expect(descartar, 'sin cambios, no hay nada que descartar').toHaveCount(0);
 
   await page.locator('#group-name').fill('Otro nombre');
-  await deshacer.click();
+  await descartar.click();
   await expect(page.locator('#group-name')).toHaveValue('Online Support (1)');
 
   await page.locator('sc-top-bar').getByRole('link', { name: 'Grupos', exact: true }).click();
@@ -239,11 +239,11 @@ test('duplicar un agente: «Tom Hanks (1)», como un grupo; la copia es el punto
   // DD-225 en la línea de General, no sobre el resumen).
   await expect(barra.getByRole('button', { name: 'Crear agente' })).toBeDisabled();
   await expect(page.locator('sc-form-section-nav .form-nav__item').filter({ hasText: 'General' })).toContainText('Email, extensión');
-  await expect(barra.getByRole('button', { name: 'Deshacer' })).toHaveCount(0);
-  // Con un cambio, «Deshacer» vuelve a la copia, no al formulario vacío: los grupos siguen.
+  await expect(barra.getByRole('button', { name: 'Descartar cambios' })).toHaveCount(0);
+  // Con un cambio, «Descartar cambios» vuelve a la copia, no al formulario vacío: los grupos siguen.
   const grupos = await page.locator('.ficha-summary').textContent();
   await page.locator('#agent-name').fill('Copia');
-  await barra.getByRole('button', { name: 'Deshacer' }).click();
+  await barra.getByRole('button', { name: 'Descartar cambios' }).click();
   await expect(page.locator('#agent-name')).toHaveValue('Tom Hanks (1)');
   await expect(page.locator('.ficha-summary')).toHaveText(grupos ?? '');
   // Salir sin tocar nada no pregunta.

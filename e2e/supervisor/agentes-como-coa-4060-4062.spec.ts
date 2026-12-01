@@ -14,7 +14,7 @@ import { disableAnimations, forceLightTheme, goto, irASeccion, pickSelectOption 
  *   5. Duplicar deja vacíos la foto y el móvil, y la copia nace «Desconectado», como todo agente nuevo.
  *   6. Solo se eligen extensiones libres (al editar, también la suya), y un email de otro agente se dice en vivo.
  *   7. La tabla de grupos vacía dice por qué, como la de agentes del grupo (DD-223).
- *   8. El índice del alta lleva los marcadores del grupo (DD-222), sin «Falta: …» encima del resumen; «Deshacer» lo deja
+ *   8. El índice del alta lleva los marcadores del grupo (DD-222), sin «Falta: …» encima del resumen; «Descartar cambios» lo deja
  *      como al empezar; al editar, lo que falta va con la etiqueta corta («Un grupo»).
  *   9. Quitar un canal que solo tenía en un grupo dice «en 1 grupo», no «en 1 grupos».
  */
@@ -254,7 +254,7 @@ test('extensión y email · solo las extensiones libres (al editar, también la 
   await expect(page.locator('#agent-section-general')).not.toContainText('Ya hay un agente con este email');
 });
 
-test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobre el resumen; «Deshacer» lo deja como al empezar', async ({ page }) => {
+test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobre el resumen; «Descartar cambios» lo deja como al empezar', async ({ page }) => {
   await goto(page, 'admin/agentes/crear');
   await expect(page.locator('.resumen__status')).toHaveCount(0);
   await expect(marcador(page, 'General', 'actual')).toBeVisible();
@@ -277,8 +277,8 @@ test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobr
   await expect(page.locator('#agent-section-general')).toContainText('El email es obligatorio');
   await expect(page.locator('#agent-email')).toHaveAttribute('aria-invalid', 'true');
 
-  // «Deshacer»: el formulario vacío y el índice como al empezar; la sección abierta sigue abierta.
-  await barra(page).getByRole('button', { name: 'Deshacer' }).click();
+  // «Descartar cambios»: el formulario vacío y el índice como al empezar; la sección abierta sigue abierta.
+  await barra(page).getByRole('button', { name: 'Descartar cambios' }).click();
   await expect(page.locator('#agent-name')).toHaveValue('');
   await expect(marcador(page, 'General', 'actual')).toBeVisible();
   await expect(linea(page, 'General')).toHaveText('Nombre, email, extensión');

@@ -9,7 +9,7 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  * que replicarlo. Lo que fija:
  *   1. «Importar» abre un diálogo que da la plantilla y deja elegir el archivo;
  *   2. antes de añadir, dice qué entra, cada línea con error (con su número) y los repetidos, que se saltan;
- *   3. lo importado entra en la agenda sin guardar (Guardar y Deshacer, como el resto) y sale arriba;
+ *   3. lo importado entra en la agenda sin guardar (Guardar y «Descartar cambios», como el resto) y sale arriba;
  *   4. un archivo guardado por Excel en español (windows-1252) se lee con sus tildes;
  *   5. una agenda no pasa de 5000 contactos (en `es`, `Intl` no separa los miles de cuatro cifras): lo que no cabe se
  *      dice y no entra.
@@ -51,8 +51,8 @@ test('la plantilla sale del diálogo; la vista previa dice qué entra, cada erro
   await expect(dialogo(page)).toBeHidden();
   await expect(filas(page)).toHaveCount(4);
   await expect(filas(page).first()).toContainText('Oficina norte');
-  // Entra sin guardar, como un contacto añadido a mano: Deshacer lo quita.
-  await page.locator('sc-top-bar').getByRole('button', { name: 'Deshacer' }).click();
+  // Entra sin guardar, como un contacto añadido a mano: «Descartar cambios» lo quita.
+  await page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios' }).click();
   await expect(filas(page)).toHaveCount(3);
 });
 

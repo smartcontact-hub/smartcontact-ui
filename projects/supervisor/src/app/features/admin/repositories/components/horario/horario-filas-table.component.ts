@@ -119,7 +119,7 @@ export class HorarioFilasTableComponent {
       { label: this.translate.instant('common.edit'), icon: 'sc-icon-font sc-icon-font--edit', command: () => this.abrir.emit(fila.id) },
       { separator: true },
       {
-        // Sin puntos suspensivos: quita en el acto, y Deshacer lo devuelve hasta que se guarda.
+        // Sin puntos suspensivos: quita en el acto, y «Descartar cambios» lo devuelve hasta que se guarda.
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',

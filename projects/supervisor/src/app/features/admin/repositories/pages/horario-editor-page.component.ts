@@ -67,7 +67,7 @@ const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
 /**
  * El editor de un horario: cuándo se atiende. A la izquierda, sus reglas (la semana habitual, los periodos y las
  * fechas especiales y festivos); a la derecha, el año resultante, que se repinta con cada cambio y dice de cada día sus
- * horas y quién las decide. Va en su ruta, como las fichas: Guardar y Deshacer suben a la barra de arriba.
+ * horas y quién las decide. Va en su ruta, como las fichas: Guardar y «Descartar cambios» suben a la barra de arriba.
  */
 @Component({
   selector: 'sc-horario-editor-page',
@@ -365,7 +365,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     if (periodo) this.periodoDialog.set({ periodo });
   }
 
-  /** Desde el «⋮», como un contacto de la agenda: pregunta y quita; Deshacer lo devuelve hasta que se guarda. */
+  /** Desde el «⋮», como un contacto de la agenda: pregunta y quita; «Descartar cambios» lo devuelve hasta que se guarda. */
   protected async eliminarPeriodo(id: number): Promise<void> {
     const periodo = this.form().periods.find((p) => p.id === id);
     if (!periodo || !(await this.confirmarQuitar('repositories.horarios.period_delete_title', periodo.name))) return;

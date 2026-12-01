@@ -991,7 +991,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
         languages: source.languages ? [...source.languages] : [],
         ...this.recursosVivos(source),
       });
-      // La copia es el punto de partida, como el formulario vacío de un alta: «Deshacer» vuelve a ella y no la vacía,
+      // La copia es el punto de partida, como el formulario vacío de un alta: «Descartar cambios» vuelve a ella y no la vacía,
       // y salir sin tocar nada no pregunta (barrido de consistencia del 2026-10-20: Deshacer dejaba la copia en
       // blanco sin confirmar, con 12 grupos asignados).
       this.dirtyState.markPristine();
@@ -1290,7 +1290,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   }
 
   /** Vuelve al último estado guardado (al formulario vacío en un alta; a la copia, al duplicar). Es el
-   *  «Deshacer» de Contact Center: vuelve atrás, no navega. En el alta deja también el índice como al empezar: la sección
+   *  «Descartar cambios» de Contact Center: vuelve atrás, no navega. En el alta deja también el índice como al empezar: la sección
    *  abierta sigue abierta y las demás vuelven a «Sin revisar», como en el grupo (SISMAC-4062, DD-225). */
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());

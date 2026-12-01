@@ -103,6 +103,18 @@ El de Horarios con periodos, fechas especiales y festivos (2026-11-12, DD-251; s
 8f0fa7e2:docs/handoff/supervisor-fichas.md`; sus dos trampas suben a «Trampas del frente».
 El de Horarios con las piezas de las fichas (2026-11-12, DD-252; su trampa de sonda ya está en LEARNINGS #6): `git show
 49ff8aac:docs/handoff/supervisor-fichas.md`.
+El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; sus tres trampas, de `p-datepicker`, de
+`sticky` y de línea base, siguen ahí): `git show fbe64bb3:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-01 · La barra de guardar: «Descartar cambios», sin «Cambios sin guardar» (DD-273)
+
+> **Sello:** rama `claude/descartar-cambios` sobre `main` HEAD `fbe64bb3` (#685 fundido).
+
+- **Hecho**: en los doce editores, «Descartar cambios» donde estaba «Deshacer» (`common.discard_changes`) y fuera
+  «Cambios sin guardar» (también en el constructor de reglas); Equipos, con los botones de la talla de los demás.
+  Numeración especial cuenta su guardado en el toast y descarta a lo guardado. `andamiaje-editores.spec.ts` mide la barra.
+- **No hecho**: Figma (la barra de las fichas) y los COA que digan «Deshacer». El editor de la rama experimental de
+  Horarios lleva su propia clave (`repositories.horarios.discard_changes`); al traer `main`, pasarla a la común.
 
 ## ✅ 2026-11-23 · El nombre de grupo y agente se cambia en General, no en el título (DD-258)
 
@@ -132,19 +144,6 @@ El de Horarios con las piezas de las fichas (2026-11-12, DD-252; su trampa de so
 - **No hecho**: el export del Kit (Theme Designer, el usuario); al llegar, sonda de «El nombre es obligatorio» en una línea.
 - **Trampa de sonda**: en la barra superior PrimeNG ya baja solo un tooltip `top`: «sale debajo» no enrojece; lo vigila el gate.
 - **Trampa de PrimeNG**: `p-datepicker` recalcula el mes con cada valor nuevo y solo usa `defaultDate` si el valor es falso.
-
-## ✅ 2026-11-13 · El año sin trazos, el editor a lo ancho y un diálogo de fecha que no salta (DD-253)
-
-> **Sello:** rama `claude/calendarios-horarios-especiales-l3z4wx`, rehecha sobre `main` `1f086aca` (#609 fundido).
-
-- **Hecho**: año sin cajas (cerrado en gris y tachado, decidido con el usuario), cabecera del año fija arriba con el día
-  elegido, editor a 1600 desde 1340, días con objetivo de 24. DS: `sc-datepicker` en línea sin cambio de vista y con seis
-  semanas fijas; `sc-section-card` y `sc-subsection` recortan con `clip`. Los diálogos no acusan el nombre de primeras.
-- **No hecho**: las reglas de los tooltips (el del botón apagado parte «El nombre es obligatorio»; tope del Kit, 175).
-- **Trampa de sonda**: pinchar un día de un `p-datepicker` en línea NO quita el foco del campo que lo tenía (PrimeNG lo
-  retiene); para probar un «salir del campo» usa un control que sí lo tome, como la flecha del mes.
-- **Trampa de entorno**: `overflow: hidden` en un antecesor anula un `position: sticky` aunque nada haga scroll en él.
-- **Trampa de línea base**: una demo que pinta el mes en curso marca «hoy» y su línea base cae al día siguiente.
 
 ## SIGUIENTE — sin preguntar
 
