@@ -1617,7 +1617,7 @@
       "slot_start_aria": "Début, {{day}}",
       "slot_end_aria": "Fin, {{day}}",
       "slot_remove_aria": "Supprimer la plage, {{day}}",
-      "slot_midnight": "Elle finit au plus tard à 00:00. Pour continuer la nuit, ajoutez une autre plage le lendemain dès 00:00.",
+      "slot_midnight": "La fin vient après le début. Pour continuer la nuit, ajoutez une autre plage le lendemain dès 00:00.",
       "slot_add": "Ajouter une plage",
       "copy_from": "Copier les plages de",
       "copy_to": "Vers les jours",

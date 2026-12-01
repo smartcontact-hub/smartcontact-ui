@@ -321,7 +321,9 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
   00:00–06:00 del martes (en el mapa, cada parte en su día); al guardar se vuelve a unir. Si no, la franja que cruza la
   medianoche quedaba fija, sin bordes ni horas que tocar.
 - **Cada error de hora, con su motivo**: empezar y acabar a la misma hora dice que la franja no dura nada; acabar antes de
-  empezar explica cómo seguir de madrugada (otra franja al día siguiente desde las 00:00).
+  empezar dice que el fin va después y cómo seguir de madrugada (otra franja al día siguiente desde las 00:00).
+- **Las dos horas escritas se miran juntas**: de 9–18 a 19–23 empezando por el inicio pasa por 19–18, que se rechaza con
+  su motivo, y al escribir el fin queda 19–23. Antes cada campo se miraba suelto y quedaba 9–23.
 - **Llevar una franja a otro día no la funde con lo que pise** (arrastrada, con ↑ ↓ o pegada): si pisa otra pero su
   centro cae en un hueco donde cabe, se frena en ese hueco, como dentro de su día; si no, la sombra dice «No cabe» en
   blanco con contorno rojo, la franja sigue en su sitio y al soltar vuelve. Antes se fundían y la pausa del otro día

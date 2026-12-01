@@ -489,9 +489,15 @@ export class HorarioSemanaVistaComponent {
     const e = this.editada();
     if (!e || !hora) return;
     this.escritas[extremo] = hora;
-    const m = hora.getHours() * 60 + hora.getMinutes();
+    // Se mira el par escrito, no cada campo suelto: de 9–18 a 19–23 empezando por el inicio pasa por 19–18, que no vale, y
+    // al escribir el fin tiene que quedar 19–23 (no 9–23). Lo rechazado en un campo cuenta en cuanto el otro lo arregla.
+    const escrita = (i: 0 | 1): number | null => {
+      const d = this.escritas[i];
+      return d ? d.getHours() * 60 + d.getMinutes() : null;
+    };
+    const fin = escrita(1);
     // El fin a las 00:00 es el final del día, no su principio.
-    const nueva: Franja = extremo === 0 ? [m, e.franja[1]] : [e.franja[0], m === 0 ? MINUTOS_DEL_DIA : m];
+    const nueva: Franja = [escrita(0) ?? e.franja[0], fin === null ? e.franja[1] : fin === 0 ? MINUTOS_DEL_DIA : fin];
     if (iguales(nueva, e.franja)) return;
     // Empezar y acabar a la vez no es pasar de la medianoche: cada caso, con su motivo.
     if (nueva[1] === nueva[0]) {

@@ -1617,7 +1617,7 @@
       "slot_start_aria": "Início, {{day}}",
       "slot_end_aria": "Fim, {{day}}",
       "slot_remove_aria": "Excluir faixa, {{day}}",
-      "slot_midnight": "Termina no máximo às 00:00. Para continuar de madrugada, adicione outra faixa no dia seguinte a partir das 00:00.",
+      "slot_midnight": "O fim vem depois do início. Para continuar de madrugada, adicione outra faixa no dia seguinte a partir das 00:00.",
       "slot_add": "Adicionar faixa",
       "copy_from": "Copiar as faixas de",
       "copy_to": "Para os dias",
