@@ -1581,7 +1581,6 @@
       "col_periods": "Periodos",
       "col_specials": "Fechas especiales",
       "col_groups": "Grupos",
-      "open": "Abierto",
       "closed": "Cerrado",
       "all_day": "Todo el día",
       "next_day": "Día siguiente",
@@ -1724,9 +1723,6 @@
         "title": "¿Guardar los cambios?",
         "body": "Para ir a Festivos, guarda antes el horario."
       },
-      "status_opens": "abre {{when}}",
-      "status_closes": "cierra {{when}}",
-      "status_tomorrow": "mañana {{time}}",
       "applied_in": "Aplicado en",
       "discard_changes": "Descartar cambios",
       "discard_hint": "Para deshacer solo el último cambio: {{key}}",
@@ -1737,7 +1733,6 @@
         "copy": "Guardar como copia",
         "body_one": "Lo usa {{uses}}. Si solo quieres probar otro horario, guárdalo como copia: no cambia nada."
       },
-      "status_elsewhere": "{{change}} ({{local}} aquí)",
       "zones": {
         "madrid": "Madrid",
         "canary": "Canarias",

@@ -1581,7 +1581,6 @@
       "col_periods": "Períodos",
       "col_specials": "Datas especiais",
       "col_groups": "Grupos",
-      "open": "Aberto",
       "closed": "Fechado",
       "all_day": "Todo o dia",
       "next_day": "Dia seguinte",
@@ -1724,9 +1723,6 @@
         "title": "Salvar as alterações?",
         "body": "Para ir a Feriados, salve antes o horário."
       },
-      "status_opens": "abre {{when}}",
-      "status_closes": "fecha {{when}}",
-      "status_tomorrow": "amanhã {{time}}",
       "applied_in": "Aplicado em",
       "discard_changes": "Descartar alterações",
       "discard_hint": "Para desfazer só a última alteração: {{key}}",
@@ -1737,7 +1733,6 @@
         "copy": "Salvar como cópia",
         "body_one": "É usado por {{uses}}. Se você só quer testar outro horário, salve como cópia: nada muda."
       },
-      "status_elsewhere": "{{change}} ({{local}} aqui)",
       "zones": {
         "madrid": "Madri",
         "canary": "Canárias",

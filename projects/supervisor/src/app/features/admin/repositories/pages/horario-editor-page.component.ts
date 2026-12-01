@@ -10,7 +10,6 @@ import {
   ScChipComponent,
   ScSearchComponent,
   ScSelectComponent,
-  ScTagComponent,
 } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
@@ -27,25 +26,21 @@ import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import { HorarioSemanaVistaComponent } from '../components/horario/horario-semana-vista.component';
 import { DIAS_DE_LA_SEMANA } from '../components/horario/horario-semana.component';
-import { FestivosStore } from '../state/festivos.store';
 import { subcanalesConHorario } from '../state/horario-uso.service';
 import { CLAVE_DE_USO, ICONO_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
 import {
-  ahoraEn,
   DESCRIPCION_MAXIMA,
-  estadoEn,
   type Horario,
   NOMBRE_MAXIMO,
   normalizarHorario,
   partirMedianoche,
   resumenDeLaSemana,
   type Semana,
-  sumarDias,
   unirMedianoche,
   validarSemana,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
-import { instanteEn, opcionesDeZona, sinAcentos, zonaDelNavegador } from '../state/zonas-horarias';
+import { opcionesDeZona, sinAcentos } from '../state/zonas-horarias';
 
 type Borrador = Omit<Horario, 'id'>;
 
@@ -76,9 +71,6 @@ const BUSCADOR_DESDE = 12;
 const NOMBRE_EN_TOOLTIP = 30;
 const acortar = (texto: string, max: number): string => (texto.length > max ? `${texto.slice(0, max - 1).trimEnd()}…` : texto);
 const ES_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
-const dosCifras = (n: number): string => String(n).padStart(2, '0');
-const textoDeHora = (minutos: number): string => `${Math.floor(minutos / 60)}:${dosCifras(minutos % 60)}`;
-const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
 /** Lo que se edita: las noches en sus dos trozos (`partirMedianoche`). Lo que se guarda: las noches enteras otra vez. */
 const paraEditar = (b: Borrador): Borrador => ({ ...b, week: partirMedianoche(b.week) });
 const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.week) });
@@ -99,7 +91,6 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
     ScSearchComponent,
     ScSelectComponent,
     ScIconComponent,
-    ScTagComponent,
     TooltipModule,
     TranslateModule,
   ],
@@ -111,7 +102,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly store = inject(HorariosStore);
-  private readonly festivosStore = inject(FestivosStore);
   private readonly groupsStore = inject(GroupsStore);
   private readonly resultado = inject(ResultadoAccionService);
   private readonly alertModal = injectAlertModal();
@@ -129,8 +119,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       guardar: () => this.save(),
       nombreEnMiga: () => (this.mode() === 'edit' ? this.nombreGuardado() : null),
     });
-    const reloj = setInterval(() => this.reloj.set(Date.now()), 60_000);
-    inject(DestroyRef).onDestroy(() => clearInterval(reloj));
   }
 
   protected readonly mode = signal<'create' | 'edit'>('create');
@@ -142,8 +130,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   protected readonly form = signal<Borrador>(VACIO);
   private readonly dirtyState = createFormDirtyState(() => this.form());
   readonly formDirty = this.dirtyState.dirty;
-
-  protected readonly calendarios = this.festivosStore.items;
 
   /**
    * Solo las reglas, para el calendario: teclear el nombre no cambia ninguna, y sin esto el año (365 días) se volvía a
@@ -324,44 +310,8 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
 
   protected readonly iconoDeUso = ICONO_DE_USO;
 
-  /* ── Abierto o cerrado ahora (el horario guardado, no el borrador: es lo que ve el cliente) ─────────────────────── */
-
-  private readonly reloj = signal(Date.now());
   /** El horario tal como está guardado; `null` al crear. */
   private readonly guardado = signal<Borrador | null>(null);
-  protected readonly estado = computed(() => {
-    this.lang();
-    const h = this.guardado();
-    if (!h || this.mode() !== 'edit') return null;
-    const ahora = new Date(this.reloj());
-    const { fecha, minutos } = ahoraEn(h.timezone, ahora);
-    const e = estadoEn(h, fecha, minutos, this.calendarios());
-    let cambio = '';
-    if (e.cambia) {
-      cambio = this.translate.instant(e.abierto ? 'repositories.horarios.status_closes' : 'repositories.horarios.status_opens', {
-        when: this.cuandoTexto(e.cambia.fecha, fecha, e.cambia.minutos),
-      });
-      // Si el horario va en otra zona, «abre 14:00» no dice de qué reloj: se añade qué hora es eso aquí.
-      const aqui = zonaDelNavegador();
-      const local = ahoraEn(aqui, instanteEn(h.timezone, e.cambia.fecha, e.cambia.minutos));
-      if (local.fecha !== e.cambia.fecha || local.minutos !== e.cambia.minutos) {
-        // La zona se ve justo encima del mapa: aquí basta con la hora de quien mira.
-        cambio = this.translate.instant('repositories.horarios.status_elsewhere', {
-          change: cambio,
-          local: this.cuandoTexto(local.fecha, ahoraEn(aqui, ahora).fecha, local.minutos),
-        });
-      }
-    }
-    return { abierto: e.abierto, etiqueta: this.translate.instant(e.abierto ? 'repositories.horarios.open' : 'repositories.horarios.closed') as string, cambio };
-  });
-
-  /** «14:00» si es hoy, «mañana 14:00» si es mañana y «jue 14:00» si es otro día (hoy, el de esa zona). */
-  private cuandoTexto(fecha: string, hoy: string, minutos: number): string {
-    const hora = textoDeHora(minutos);
-    if (fecha === hoy) return hora;
-    if (fecha === sumarDias(hoy, 1)) return this.traducir('repositories.horarios.status_tomorrow', { time: hora });
-    return `${new Intl.DateTimeFormat(this.language.locale(), { weekday: 'short' }).format(aFecha(fecha))} ${hora}`;
-  }
 
   /* ── Deshacer paso a paso (Ctrl/Cmd + Z) y «Descartar cambios» (todo) ──────────────────────────────────────────── */
 

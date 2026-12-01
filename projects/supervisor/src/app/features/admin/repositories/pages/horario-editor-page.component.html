@@ -62,14 +62,6 @@
               <span class="visually-hidden">{{ 'repositories.horarios.rename' | translate }}</span>
             </label>
           </div>
-          @if (estado(); as e) {
-            <span class="estado" role="status">
-              <sc-tag [severity]="e.abierto ? 'success' : 'secondary'" [value]="e.etiqueta" rounded />
-              @if (e.cambio) {
-                <span class="estado__cambio sc-text-body-regular">{{ e.cambio }}</span>
-              }
-            </span>
-          }
           <!-- El aviso del nombre, en la misma línea del título: debajo empujaría el mapa media línea justo cuando se está
                dibujando (salta al primer clic de un horario nuevo, que es cuando el nombre se deja vacío). -->
           @if (nameError(); as error) {

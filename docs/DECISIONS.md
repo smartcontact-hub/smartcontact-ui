@@ -199,8 +199,7 @@ debajo. Es una prueba en la rama experimental del editor híbrido; no está en `
 2. **La descripción es el subtítulo**, igual de editable, con «Añade una descripción» de ejemplo.
 3. **Al crear, el cursor empieza en el título**, con «Nombre del horario» de ejemplo; si falta, el error sale justo debajo.
 4. **La zona horaria va a la derecha del título, a su altura, y «Aplicado en» debajo de ella** (a la altura del
-   subtítulo), sin ayuda bajo el campo: la hora de allí y de aquí ya la dice el estado junto al título («abre 14:00
-   (21:00 aquí)») y la raya de ahora en el mapa. Sin usos (un horario nuevo), «Aplicado en» no sale. Cada dato sale una
+   subtítulo), sin ayuda bajo el campo: la hora de ahora la dice la raya del mapa (y el estado del punto 10 ya no está). Sin usos (un horario nuevo), «Aplicado en» no sale. Cada dato sale una
    vez: fuera «en Ciudad de México» del estado (lo dice el campo), la frase «Si lo cambias, cambia en los N sitios» (lo
    dicen los chips y el aviso al guardar), la frase del horario de verano y la columna de horas por día del mapa (lo dice
    la barra), que deja su ancho a la línea.
@@ -225,6 +224,10 @@ debajo. Es una prueba en la rama experimental del editor híbrido; no está en `
    el estilo del tooltip del DS (body), como los del editor; el guion entre las horas, como ellas. Lo que queda fuera de los
    14 estilos es del propio DS (el peso 500 de los botones y del título del toast, el chip a 12/20, el título del diálogo a
    18/20) y se arregla allí, no en esta pantalla.
+10. **Fuera el estado junto al título** («Cerrado · abre mañana 8:00», decisión de producto del mismo día): hablaba del
+   horario guardado, no del que se edita (cambiar el lunes no lo movía), y contaba los festivos de los calendarios, que
+   este editor no enseña: podía decir «Cerrado» con la raya de ahora dentro de una franja. Qué día es hoy y qué hora es lo
+   dicen la marca del día y la raya roja del mapa.
 
 **Razón** · Un solo sitio para el nombre, y ese sitio es donde se lee. El motivo de DD-258 (dos sitios que escriben el
 mismo dato en las fichas con pestañas) aquí no aparece: el campo de abajo desaparece.

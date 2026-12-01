@@ -1581,7 +1581,6 @@
       "col_periods": "Périodes",
       "col_specials": "Dates spéciales",
       "col_groups": "Groupes",
-      "open": "Ouvert",
       "closed": "Fermé",
       "all_day": "Toute la journée",
       "next_day": "Lendemain",
@@ -1724,9 +1723,6 @@
         "title": "Sauvegarder les modifications ?",
         "body": "Pour aller à Jours fériés, sauvegardez d'abord l'horaire."
       },
-      "status_opens": "ouvre {{when}}",
-      "status_closes": "ferme {{when}}",
-      "status_tomorrow": "demain {{time}}",
       "applied_in": "Appliqué dans",
       "discard_changes": "Annuler les modifications",
       "discard_hint": "Pour annuler seulement la dernière modification : {{key}}",
@@ -1737,7 +1733,6 @@
         "copy": "Enregistrer comme copie",
         "body_one": "Il est utilisé par {{uses}}. Pour simplement essayer d'autres horaires, enregistrez-le comme copie : rien ne change."
       },
-      "status_elsewhere": "{{change}} ({{local}} ici)",
       "zones": {
         "madrid": "Madrid",
         "canary": "Canaries",

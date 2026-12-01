@@ -1581,7 +1581,6 @@
       "col_periods": "Periods",
       "col_specials": "Special dates",
       "col_groups": "Groups",
-      "open": "Open",
       "closed": "Closed",
       "all_day": "All day",
       "next_day": "Next day",
@@ -1724,9 +1723,6 @@
         "title": "Save the changes?",
         "body": "To go to Holidays, save the schedule first."
       },
-      "status_opens": "opens {{when}}",
-      "status_closes": "closes {{when}}",
-      "status_tomorrow": "tomorrow {{time}}",
       "applied_in": "Applied in",
       "discard_changes": "Discard changes",
       "discard_hint": "To undo just the last change: {{key}}",
@@ -1737,7 +1733,6 @@
         "copy": "Save as copy",
         "body_one": "It's used by {{uses}}. If you just want to try other hours, save it as a copy: nothing changes."
       },
-      "status_elsewhere": "{{change}} ({{local}} here)",
       "zones": {
         "madrid": "Madrid",
         "canary": "Canary Islands",

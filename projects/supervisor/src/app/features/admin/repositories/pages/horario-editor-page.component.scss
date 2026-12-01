@@ -300,18 +300,6 @@
   margin-block-end: var(--sc-spacing-1);
 }
 
-/* Abierto o cerrado ahora, al lado del título: la etiqueta y cuándo cambia. */
-.estado {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sc-spacing-0-5);
-}
-
-.estado__cambio {
-  color: var(--sc-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
 .contexto__rotulo {
   color: var(--sc-text-secondary);
 }
