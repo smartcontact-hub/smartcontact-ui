@@ -1877,7 +1877,7 @@
       "cuando": "Para un valor ya elegido que se puede quitar (un filtro puesto, un destinatario). No es un botón.",
       "fuente": "projects/ui-smartcontact/src/lib/components/chip/sc-chip.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=334-13139",
-      "usosSupervisor": 7,
+      "usosSupervisor": 6,
       "relaciones": {
         "alternativas": [],
         "usa": [],
@@ -9028,7 +9028,7 @@
       "cuando": "Para filtrar escribiendo. Solo se lleva el foco al entrar si buscar es LA acción de la pantalla.",
       "fuente": "projects/ui-smartcontact/src/lib/components/search/sc-search.component.ts",
       "figma": null,
-      "usosSupervisor": 10,
+      "usosSupervisor": 11,
       "relaciones": {
         "alternativas": [],
         "usa": [],

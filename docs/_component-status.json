@@ -383,7 +383,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 7,
+      "usedInSupervisor": 6,
       "cuando": "Para un valor ya elegido que se puede quitar (un filtro puesto, un destinatario). No es un botón.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/chip/sc-chip.component.ts"
@@ -1760,7 +1760,7 @@
         "kit"
       ],
       "retirado": null,
-      "usedInSupervisor": 10,
+      "usedInSupervisor": 11,
       "cuando": "Para filtrar escribiendo. Solo se lleva el foco al entrar si buscar es LA acción de la pantalla.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/search/sc-search.component.ts"
