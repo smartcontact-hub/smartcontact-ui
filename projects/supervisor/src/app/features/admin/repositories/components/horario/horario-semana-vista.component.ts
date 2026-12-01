@@ -294,6 +294,14 @@ export class HorarioSemanaVistaComponent {
     this.semanaChange.emit(this.semana().map((f, i) => (otros.includes(i) ? franjas.map((x): Franja => [x[0], x[1]]) : f)));
   }
 
+  /**
+   * Seguir trabajando en el mapa con un globo abierto es contestarle que no (como un clic fuera, que es lo que el globo del DS toma
+   * por «no»). Un arrastre no lo cierra por sí solo (el clic de soltar no le llega fuera), así que se le manda ese clic al empezar.
+   */
+  private cerrarGlobo(): void {
+    if (document.querySelector('.p-confirmpopup')) document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }
+
   /** Dónde se pega el globo de un día: su tramo en el mapa o, si no lo hay, su línea. */
   private objetivoDelDia(dia: number): Element | null {
     const el = this.host.nativeElement;
@@ -486,8 +494,7 @@ export class HorarioSemanaVistaComponent {
   /** Apretar en un hueco: queda elegido en el acto (media hora) y se amplía arrastrando sin soltar. Apretar sobre un tramo ya abierto no elige nada. */
   protected empezar(event: PointerEvent, dia: number): void {
     if (event.button !== 0 || (event.target as HTMLElement).closest('.barra')) return;
-    // Apretar aquí empieza un gesto, no una selección de texto (arrastrando fuera de la línea se seleccionaría lo de alrededor).
-    event.preventDefault();
+    this.cerrarGlobo();
     const pista = event.currentTarget as HTMLElement;
     pista.setPointerCapture(event.pointerId);
     const m = this.minutoDe(event, pista);
@@ -513,7 +520,7 @@ export class HorarioSemanaVistaComponent {
   protected empezarMover(event: PointerEvent, dia: number, idx: number): void {
     if (event.button !== 0) return;
     event.stopPropagation();
-    event.preventDefault();
+    this.cerrarGlobo();
     const barra = event.currentTarget as HTMLElement;
     barra.focus({ preventScroll: true });
     const pista = barra.closest('.pista') as HTMLElement;
@@ -526,7 +533,7 @@ export class HorarioSemanaVistaComponent {
   protected empezarBorde(event: PointerEvent, dia: number, idx: number, modo: 'ini' | 'fin'): void {
     if (event.button !== 0) return;
     event.stopPropagation();
-    event.preventDefault();
+    this.cerrarGlobo();
     const pista = (event.currentTarget as HTMLElement).closest('.pista') as HTMLElement;
     pista.setPointerCapture(event.pointerId);
     const m = this.minutoDe(event, pista);
@@ -602,6 +609,15 @@ export class HorarioSemanaVistaComponent {
     this.arrastre.set(null);
   }
 
+  /**
+   * Con un gesto en marcha no se selecciona texto (arrastrando fuera de la línea se seleccionaría lo de alrededor). No se anula
+   * la pulsación en sí: así sigue cerrando el globo abierto, que cuenta como «no».
+   */
+  @HostListener('document:selectstart', ['$event'])
+  protected sinSeleccion(event: Event): void {
+    if (this.arrastre()) event.preventDefault();
+  }
+
   /** Si la ventana pierde el foco con el ratón apretado (otra app, un diálogo del sistema), el arrastre se olvida. */
   @HostListener('window:blur')
   protected alPerderLaVentana(): void {
@@ -660,6 +676,8 @@ export class HorarioSemanaVistaComponent {
       this.arrastre.set(null);
       return;
     }
+    // Un atajo (no una tecla suelta de modificador) con el globo abierto: se sigue trabajando, el globo se cierra.
+    if (!['Alt', 'Shift', 'Meta', 'Control', 'Escape'].includes(event.key)) this.cerrarGlobo();
     const t = this.tramoElegido();
     const mod = event.metaKey || event.ctrlKey;
     const tecla = event.key.toLowerCase();
