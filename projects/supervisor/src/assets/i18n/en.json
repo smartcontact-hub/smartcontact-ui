@@ -1723,9 +1723,7 @@
       "status_closes": "closes {{when}}",
       "status_tomorrow": "tomorrow {{time}}",
       "applied_in": "Applied in",
-      "applied_note": "If you change it, it changes in all {{count}} places.",
-      "applied_note_one": "If you change it, it changes there too.",
-      "applied_none": "Not applied anywhere yet: you can change it without affecting anyone.",
+      "applied_none": "Nowhere yet",
       "discard_changes": "Discard changes",
       "discard_hint": "To undo just the last change: {{key}}",
       "save_in_use": {
@@ -1734,9 +1732,7 @@
         "body": "It's used by {{uses}}. If you just want to try other hours, save it as a copy: nothing changes.",
         "copy": "Save as copy"
       },
-      "timezone_now": "Now: {{time}}, same as here. Daylight saving time changes on its own.",
-      "timezone_now_elsewhere": "Now there: {{time}} (here, {{local}}). Daylight saving time changes on its own.",
-      "status_elsewhere": "{{change}} in {{place}} ({{local}} here)",
+      "status_elsewhere": "{{change}} ({{local}} here)",
       "zones": {
         "madrid": "Madrid",
         "canary": "Canary Islands",

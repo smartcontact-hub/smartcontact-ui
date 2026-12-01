@@ -1723,9 +1723,7 @@
       "status_closes": "ferme {{when}}",
       "status_tomorrow": "demain {{time}}",
       "applied_in": "Appliqué dans",
-      "applied_note": "Si vous le modifiez, il change aux {{count}} endroits.",
-      "applied_note_one": "Si vous le modifiez, il change là aussi.",
-      "applied_none": "Appliqué nulle part pour l'instant : vous pouvez le modifier sans impacter personne.",
+      "applied_none": "Nulle part pour l’instant",
       "discard_changes": "Annuler les modifications",
       "discard_hint": "Pour annuler seulement la dernière modification : {{key}}",
       "save_in_use": {
@@ -1734,9 +1732,7 @@
         "body": "Il est utilisé par {{uses}}. Pour simplement essayer d'autres horaires, enregistrez-le comme copie : rien ne change.",
         "copy": "Enregistrer comme copie"
       },
-      "timezone_now": "Maintenant : {{time}}, comme ici. Le passage à l’heure d’été est automatique.",
-      "timezone_now_elsewhere": "Maintenant là-bas : {{time}} (ici, {{local}}). Le passage à l’heure d’été est automatique.",
-      "status_elsewhere": "{{change}} heure de {{place}} ({{local}} ici)",
+      "status_elsewhere": "{{change}} ({{local}} ici)",
       "zones": {
         "madrid": "Madrid",
         "canary": "Canaries",

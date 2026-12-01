@@ -39,7 +39,7 @@ import {
   validarSemana,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
-import { instanteEn, lugarDeZona, opcionesDeZona, zonaDelNavegador } from '../state/zonas-horarias';
+import { instanteEn, opcionesDeZona, zonaDelNavegador } from '../state/zonas-horarias';
 
 type Borrador = Omit<Horario, 'id'>;
 
@@ -194,16 +194,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     return opcionesDeZona(enUso, this.traducir, new Date());
   });
 
-  /** Debajo de la zona, la hora que es allí ahora y, si no es la de quien mira, la de aquí; y que el cambio de verano va solo. */
-  protected readonly ayudaZona = computed(() => {
-    this.lang();
-    const ahora = new Date(this.reloj());
-    const alli = textoDeHora(ahoraEn(this.zonaElegida(), ahora).minutos);
-    const aqui = textoDeHora(ahoraEn(zonaDelNavegador(), ahora).minutos);
-    return alli === aqui
-      ? this.traducir('repositories.horarios.timezone_now', { time: alli })
-      : this.traducir('repositories.horarios.timezone_now_elsewhere', { time: alli, local: aqui });
-  });
 
   /** Las cabeceras de las dos tablas, en el idioma de la app. */
   /** Los grupos que atienden con este horario (DD-152): cambiarlo les cambia a ellos. */
@@ -250,13 +240,13 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       cambio = this.translate.instant(e.abierto ? 'repositories.horarios.status_closes' : 'repositories.horarios.status_opens', {
         when: this.cuandoTexto(e.cambia.fecha, fecha, e.cambia.minutos),
       });
-      // Si el horario va en otra zona, «abre 14:00» no dice de qué reloj: se dice dónde y qué hora es eso aquí.
+      // Si el horario va en otra zona, «abre 14:00» no dice de qué reloj: se añade qué hora es eso aquí.
       const aqui = zonaDelNavegador();
       const local = ahoraEn(aqui, instanteEn(h.timezone, e.cambia.fecha, e.cambia.minutos));
       if (local.fecha !== e.cambia.fecha || local.minutos !== e.cambia.minutos) {
+        // La zona se ve justo encima del mapa: aquí basta con la hora de quien mira.
         cambio = this.translate.instant('repositories.horarios.status_elsewhere', {
           change: cambio,
-          place: lugarDeZona(h.timezone, this.traducir),
           local: this.cuandoTexto(local.fecha, ahoraEn(aqui, ahora).fecha, local.minutos),
         });
       }

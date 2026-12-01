@@ -131,7 +131,7 @@ interface Arrastre {
  * pasa a ese día; soltado fuera del mapa, vuelve a su sitio); sus bordes se arrastran para cambiarlo y su × lo quita. Un clic lo
  * elige y abre sus horas para escribirlas (los atajos de teclado actúan sobre el elegido).
  *
- * A la derecha de cada línea, lo mismo en todos los días (tengan cero franjas o cinco): sus horas, «+» (una franja nueva en el primer
+ * A la derecha de cada línea, lo mismo en todos los días (tengan cero franjas o cinco): «+» (una franja nueva en el primer
  * hueco libre, abierta para escribir) y «Repetir en…» (el día tal cual, en los días que se marquen).
  *
  * La escala es SIEMPRE el día entero, de 0 a 24, en todos los horarios: no se mueve al editar ni cambia de un horario a otro, y lo
@@ -532,9 +532,9 @@ export class HorarioSemanaVistaComponent {
    * hacer lo mismo de martes a viernes con un clic, sin preguntar nada si no había otros iguales.
    */
   private async preguntarTambien(dia: number, otros: readonly number[], franjas: readonly Franja[]): Promise<void> {
-    // Pegado a las horas de ese día (a la derecha), no al mapa: el día cambiado puede estar en medio de la semana y el globo
+    // Pegado a las acciones de ese día (a la derecha), no al mapa: el día cambiado puede estar en medio de la semana y el globo
     // taparía las líneas de los días de al lado, que es justo donde se sigue trabajando.
-    const objetivo = this.host.nativeElement.querySelectorAll('.fila__horas')[dia] ?? this.objetivoDelDia(dia);
+    const objetivo = this.host.nativeElement.querySelectorAll('.fila__acciones')[dia] ?? this.objetivoDelDia(dia);
     const nombre = this.nombreDelDia(dia);
     const respuesta = this.confirm.request({
       title: this.translate.instant('repositories.horarios.sv.also_title', { days: this.diasTexto(otros) }) as string,
@@ -608,10 +608,6 @@ export class HorarioSemanaVistaComponent {
   }
 
   private readonly arrastre = signal<Arrastre | null>(null);
-
-  private formatoHoras(minutos: number): string {
-    return `${new Intl.NumberFormat(this.language.locale(), { maximumFractionDigits: 1 }).format(minutos / 60)} h`;
-  }
 
   /** Los tramos de un día que se pueden editar (no cruzan la medianoche), en su orden. */
   private propios(dia: number): Franja[] {
@@ -724,7 +720,6 @@ export class HorarioSemanaVistaComponent {
         franjas,
         nombre: largo.format(aFecha(fecha)),
         // Un día cerrado no lo dice aquí: ya lo dicen su línea (fuera de hora) y la leyenda. El lector sí lo oye (`aria`).
-        horas: minutos > 0 ? this.formatoHoras(minutos) : '',
         hueco: sitioParaOtra(this.obstaculos(i, -1)) !== null,
         copiado: this.copiados().includes(i),
         minutos,

@@ -56,18 +56,9 @@
   color: var(--sc-text-secondary);
 }
 
-/* La cabecera (DD-272): a la izquierda, el nombre (título) y la descripción (subtítulo), que se escriben ahí mismo; a la derecha,
-   la zona horaria. Con poco ancho, una debajo de la otra. */
+/* La cabecera (DD-272): el nombre (título), si está abierto ahora y la descripción (subtítulo), que se escriben ahí mismo. */
 .cabecera {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--sc-spacing-25);
-  align-items: start;
-  gap: var(--sc-spacing-1) var(--sc-spacing-2);
-  margin-block-end: var(--sc-spacing-2);
-
-  @media (max-width: 899px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  margin-block-end: var(--sc-spacing-1-5);
 }
 
 .cabecera__texto {
@@ -300,13 +291,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* «Aplicado en», entre los datos y la semana: el rótulo, un chip por sitio y la nota de lo que significa. */
-.aplicado {
+/* Encima del mapa, en una línea: dónde se aplica (a la izquierda) y en qué zona se leen sus horas (a la derecha). Con poco
+   ancho, una debajo de la otra. */
+.contexto {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sc-spacing-0-5) var(--sc-spacing-0-75);
-  margin-block-end: var(--sc-spacing-1-5);
+  justify-content: space-between;
+  gap: var(--sc-spacing-1) var(--sc-spacing-2);
+  margin-block-end: var(--sc-spacing-1);
+}
+
+.contexto__rotulo {
+  color: var(--sc-text-secondary);
+}
+
+.aplicado,
+.zona {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+}
+
+.zona__campo {
+  inline-size: var(--sc-spacing-18);
 }
 
 .aplicado__titulo {

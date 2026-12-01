@@ -28,7 +28,7 @@
        resumen). Las reglas y el año lado a lado: el año se repinta con cada cambio; por debajo de 1340 va debajo. -->
   <div class="page__inner page__inner--resultado">
     <!-- pieza nueva: DD-272, el nombre y la descripción se escriben en el título y el subtítulo (como en los editores de
-         disponibilidad de las agendas en línea), sin un campo «Nombre» que repita el título; la zona, a su derecha. -->
+         disponibilidad de las agendas en línea), sin un campo «Nombre» que repita el título. -->
     <div class="cabecera">
       <div class="cabecera__texto">
         <div class="titulo">
@@ -94,46 +94,45 @@
           />
         </span>
       </div>
-      <sc-select
-        class="cabecera__zona"
-        inputId="horario-zona"
-        filter
-        filterBy="busca"
-        [label]="'repositories.horarios.timezone' | translate"
-        [helperText]="ayudaZona()"
-        [options]="zonas()"
-        optionLabel="label"
-        optionValue="value"
-        [value]="form().timezone"
-        (valueChange)="update('timezone', $any($event))"
-      />
     </div>
 
-    <!-- Dónde se aplica, ANTES de tocar la semana: cada sitio con su icono y su número (uno solo, con su nombre); al pasar el
-         ratón o llegar con el teclado, sus nombres. Y lo que eso significa: cambiarlo cambia todos esos sitios. -->
-    <div class="aplicado">
-      <span class="aplicado__titulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
-      @if (totalUsos() === 0) {
-        <span class="aplicado__nota sc-text-body-regular">
-          <sc-icon name="check" [size]="16" aria-hidden="true" />
-          {{ 'repositories.horarios.applied_none' | translate }}
-        </span>
-      } @else {
-        @if (nGrupos() > 0) {
-          <span class="aplicado__uso" tabindex="0" [pTooltip]="tipGrupos" tooltipPosition="bottom" tooltipEvent="both">
-            <sc-chip [icon]="iconoDeUso.grupos" [label]="nGrupos() === 1 ? nombresGrupos()[0] : ('repositories.horarios.usage_groups' | translate: { count: nGrupos() })" />
-          </span>
+    <!-- Encima del mapa, en una línea, lo que hay que saber antes de tocarlo: dónde se aplica (cada sitio con su icono y su
+         número; al pasar el ratón o llegar con el teclado, sus nombres) y en qué zona se leen sus horas. Guardar un horario en
+         uso ya avisa de a cuántos sitios cambia. -->
+    <div class="contexto">
+      <div class="aplicado">
+        <span class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
+        @if (totalUsos() === 0) {
+          <span class="aplicado__nota sc-text-body-regular">{{ 'repositories.horarios.applied_none' | translate }}</span>
+        } @else {
+          @if (nGrupos() > 0) {
+            <span class="aplicado__uso" tabindex="0" [pTooltip]="tipGrupos" tooltipPosition="bottom" tooltipEvent="both">
+              <sc-chip [icon]="iconoDeUso.grupos" [label]="nGrupos() === 1 ? nombresGrupos()[0] : ('repositories.horarios.usage_groups' | translate: { count: nGrupos() })" />
+            </span>
+          }
+          @if (nCalendarios() > 0) {
+            <span class="aplicado__uso" tabindex="0" [pTooltip]="tipCalendarios" tooltipPosition="bottom" tooltipEvent="both">
+              <sc-chip [icon]="iconoDeUso.calendarios" [label]="nCalendarios() === 1 ? nombresCalendarios()[0] : ('repositories.horarios.usage_calendars' | translate: { count: nCalendarios() })" />
+            </span>
+          }
         }
-        @if (nCalendarios() > 0) {
-          <span class="aplicado__uso" tabindex="0" [pTooltip]="tipCalendarios" tooltipPosition="bottom" tooltipEvent="both">
-            <sc-chip [icon]="iconoDeUso.calendarios" [label]="nCalendarios() === 1 ? nombresCalendarios()[0] : ('repositories.horarios.usage_calendars' | translate: { count: nCalendarios() })" />
-          </span>
-        }
-        <span class="aplicado__nota sc-text-body-regular">
-          <sc-icon name="info" [size]="16" aria-hidden="true" />
-          {{ (totalUsos() === 1 ? 'repositories.horarios.applied_note_one' : 'repositories.horarios.applied_note') | translate: { count: totalUsos() } }}
-        </span>
-      }
+      </div>
+      <div class="zona">
+        <span id="horario-zona-rotulo" class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.timezone' | translate }}</span>
+        <sc-select
+          class="zona__campo"
+          inputId="horario-zona"
+          size="sm"
+          filter
+          filterBy="busca"
+          ariaLabelledBy="horario-zona-rotulo"
+          [options]="zonas()"
+          optionLabel="label"
+          optionValue="value"
+          [value]="form().timezone"
+          (valueChange)="update('timezone', $any($event))"
+        />
+      </div>
     </div>
 
     <!-- El mapa de la semana (se arrastra sobre las horas) y, a su lado, las franjas de cada día para escribir las horas. Sin tarjeta. -->

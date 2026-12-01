@@ -8,7 +8,7 @@
 .sv {
   --barra-radio: var(--sc-radius-sm);
   --hueco: var(--sc-spacing-0-125);
-  --pista-alto: var(--sc-spacing-2);
+  --pista-alto: var(--sc-spacing-2-5);
 
   display: flex;
   flex-direction: column;
@@ -20,14 +20,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Una rejilla de cuatro columnas (día · línea · horas · «+» y «Copiar a…»): la línea mide siempre lo mismo, tenga cada día las
- * franjas que tenga (las horas exactas se escriben en la propia barra). El eje y las filas la comparten. */
+/* Una rejilla de tres columnas (día · línea · «+» y «Repetir en…»): la línea mide siempre lo mismo, tenga cada día las franjas
+ * que tenga (sus horas van escritas en la propia barra: sin una columna que las repita). El eje y las filas la comparten. */
 .sv__rejilla {
   --col-dia: var(--sc-spacing-2-5);
-  --col-horas: var(--sc-spacing-4);
 
   display: grid;
-  grid-template-columns: var(--col-dia) minmax(0, 1fr) var(--col-horas) max-content;
+  grid-template-columns: var(--col-dia) minmax(0, 1fr) max-content;
   column-gap: var(--sc-spacing-0-5);
   row-gap: var(--sc-spacing-0-25);
 }
@@ -86,20 +85,13 @@
   align-items: center;
 }
 
-/* «+» y «Copiar a…», iguales en todos los días y en la misma columna. */
+/* «+» y «Repetir en…», iguales en todos los días y en la misma columna. */
 .fila__acciones {
-  grid-column: 4;
+  grid-column: 3;
   grid-row: 1;
   display: flex;
   align-items: center;
   gap: var(--sc-spacing-0-25);
-}
-
-.fila__horas {
-  grid-column: 3;
-  white-space: nowrap;
-  text-align: end;
-  padding-inline-end: var(--sc-spacing-0-5);
 }
 
 .fila__error {
@@ -208,11 +200,6 @@
   gap: var(--sc-spacing-0-5);
   padding-inline: var(--sc-spacing-0-75);
   color: var(--sc-text-secondary);
-}
-
-.fila__horas {
-  text-align: end;
-  font-variant-numeric: tabular-nums;
 }
 
 /* La leyenda, en etiquetas: borde fino, esquina redonda y una muestra de cada cosa. */

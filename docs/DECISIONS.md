@@ -198,7 +198,11 @@ debajo. Es una prueba en la rama experimental del editor híbrido; no está en `
    otra parada del tabulador). Intro o salir guardan en el borrador; Esc lo deja como estaba al entrar.
 2. **La descripción es el subtítulo**, igual de editable, con «Añade una descripción» de ejemplo.
 3. **Al crear, el cursor empieza en el título**, con «Nombre del horario» de ejemplo; si falta, el error sale justo debajo.
-4. **La zona horaria pasa a la derecha de la cabecera**, con su hora de allí y de aquí debajo.
+4. **La zona horaria va encima del mapa, en la misma línea que «Aplicado en»** (dónde se aplica a la izquierda, la zona a
+   la derecha), sin ayuda debajo: la hora de allí y de aquí ya la dice el estado junto al título («abre 14:00 (21:00
+   aquí)») y la raya de ahora en el mapa. Cada dato sale una vez: fuera «en Ciudad de México» del estado (lo dice el
+   campo), la frase «Si lo cambias, cambia en los N sitios» (lo dicen los chips y el aviso al guardar), la frase del
+   horario de verano y la columna de horas por día del mapa (lo dice la barra), que deja su ancho a la línea.
 
 **Razón** · Un solo sitio para el nombre, y ese sitio es donde se lee. El motivo de DD-258 (dos sitios que escriben el
 mismo dato en las fichas con pestañas) aquí no aparece: el campo de abajo desaparece.

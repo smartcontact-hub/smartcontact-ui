@@ -1723,9 +1723,7 @@
       "status_closes": "cierra {{when}}",
       "status_tomorrow": "mañana {{time}}",
       "applied_in": "Aplicado en",
-      "applied_note": "Si lo cambias, cambia en los {{count}} sitios.",
-      "applied_note_one": "Si lo cambias, cambia también ahí.",
-      "applied_none": "Aún no se aplica en ningún sitio: puedes cambiarlo sin afectar a nadie.",
+      "applied_none": "Ningún sitio todavía",
       "discard_changes": "Descartar cambios",
       "discard_hint": "Para deshacer solo el último cambio: {{key}}",
       "save_in_use": {
@@ -1734,9 +1732,7 @@
         "body": "Lo usan {{uses}}. Si solo quieres probar otro horario, guárdalo como copia: no cambia nada.",
         "copy": "Guardar como copia"
       },
-      "timezone_now": "Ahora: {{time}}, como aquí. El cambio al horario de verano va solo.",
-      "timezone_now_elsewhere": "Ahora allí: {{time}} (aquí, {{local}}). El cambio al horario de verano va solo.",
-      "status_elsewhere": "{{change}} en {{place}} ({{local}} aquí)",
+      "status_elsewhere": "{{change}} ({{local}} aquí)",
       "zones": {
         "madrid": "Madrid",
         "canary": "Canarias",
