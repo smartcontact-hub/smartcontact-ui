@@ -89,7 +89,12 @@ const RUTAS = [
  *
  * Vacío = ninguna pantalla dibuja pastillas propias. Una clave nueva aquí necesita al lado su porqué.
  */
-const INVENTARIO: Record<string, number> = {};
+const INVENTARIO: Record<string, number> = {
+  /* La marca de hoy en la letra del día del mapa de Horarios (DD-271): la letra en un círculo del primario, como en los
+   * calendarios, y una sola por mapa. No es una etiqueta ni un contador: `sc-badge` cuenta y `sc-avatar` es una persona, y
+   * ninguno tiene la variante «hoy». Va a Figma y a sc-docs como pieza del mapa de la semana, con sus variantes. */
+  'fila__letra.sc-text-body-semibold (sc-horario-semana-vista)': 1,
+};
 
 test('las pantallas no dibujan pastillas a mano fuera del inventario', async ({ page }) => {
   test.setTimeout(180_000);

@@ -244,6 +244,21 @@ export function coberturaAnual(horario, anio, calendarios = []) {
 /* ── Lo que le falta ────────────────────────────────────────────────────────────────────────────────────────────── */
 
 /**
+ * LÍMITES DE UN HORARIO (decisión de producto del 2026-12-01, medidos en el editor a 1280 px): una franja dura al menos media
+ * hora (una de 15 minutos mide 11 px en el mapa y sus dos bordes la tapan), un día tiene como mucho cuatro (con más no se lee
+ * ninguna hora) y el nombre y la descripción caben enteros en el título y el subtítulo (60 y 100 caracteres).
+ */
+export const FRANJA_MINIMA = 30;
+export const FRANJAS_POR_DIA = 4;
+export const NOMBRE_MAXIMO = 60;
+export const DESCRIPCION_MAXIMA = 100;
+
+/** Lo que dura una franja, en minutos; si acaba al día siguiente, contando lo de los dos días. */
+export function duracionDe(f) {
+  return cruzaMedianoche(f) ? MINUTOS_DEL_DIA - f[0] + f[1] : f[1] - f[0];
+}
+
+/**
  * Qué le pasa a las franjas de un día: `null` si valen, o el código de lo primero que falla.
  * 'hora' (falta una hora o no lo es) · 'vacia' (empieza y acaba a la vez) · 'solape' (dos se pisan) ·
  * 'noche' (más de una cruza la medianoche, o la que cruza no es la última).
@@ -270,6 +285,8 @@ export function validarSemana(semana) {
     const franjas = semana?.[dia] ?? [];
     const codigo = validarFranjas(franjas);
     if (codigo) return { dia, codigo };
+    if (franjas.length > FRANJAS_POR_DIA) return { dia, codigo: 'muchas' };
+    if (franjas.some((f) => duracionDe(f) < FRANJA_MINIMA)) return { dia, codigo: 'corta' };
     const nocturna = franjas.find(cruzaMedianoche);
     if (nocturna) {
       const siguiente = semana?.[(dia + 1) % 7] ?? [];
@@ -277,6 +294,43 @@ export function validarSemana(semana) {
     }
   }
   return null;
+}
+
+/**
+ * PARA EDITAR UNA SEMANA EN EL MAPA (0–24 h de cada día), una franja que cruza la medianoche se enseña en sus dos trozos: de
+ * su inicio a las 24:00 de ese día y de las 0:00 a su fin del día siguiente. Lo que significa no cambia (las mismas horas
+ * abiertas) y cada trozo se puede estirar, mover o borrar como cualquier otra franja. `unirMedianoche` lo deshace al guardar.
+ */
+export function partirMedianoche(semana) {
+  const dias = Array.from({ length: 7 }, (_, d) => (semana?.[d] ?? []).filter((f) => !cruzaMedianoche(f)).map((f) => [f[0], f[1]]));
+  for (let d = 0; d < 7; d++) {
+    for (const f of semana?.[d] ?? []) {
+      if (!cruzaMedianoche(f)) continue;
+      dias[d].push([f[0], MINUTOS_DEL_DIA]);
+      if (f[1] > 0) dias[(d + 1) % 7].push([0, f[1]]);
+    }
+  }
+  return dias.map((fr) => fr.sort((a, b) => a[0] - b[0]));
+}
+
+/**
+ * Al revés que `partirMedianoche`: una franja que acaba a las 24:00 y la que empieza a las 0:00 del día siguiente vuelven a
+ * ser una que cruza la medianoche (la guarda el día en que empieza). No se unen un día entero (0–24) ni dos trozos que juntos
+ * pasarían de 24 horas, ni en un día que ya tiene una que cruza.
+ */
+export function unirMedianoche(semana) {
+  const dias = Array.from({ length: 7 }, (_, d) => [...(semana?.[d] ?? [])].map((f) => [f[0], f[1]]).sort((a, b) => a[0] - b[0]));
+  for (let d = 0; d < 7; d++) {
+    const hoy = dias[d];
+    const siguiente = dias[(d + 1) % 7];
+    const ultima = hoy[hoy.length - 1];
+    const primera = siguiente[0];
+    if (!ultima || !primera || hoy === siguiente || hoy.some(cruzaMedianoche)) continue;
+    if (ultima[1] !== MINUTOS_DEL_DIA || ultima[0] === 0 || primera[0] !== 0 || primera[1] >= ultima[0]) continue;
+    hoy[hoy.length - 1] = [ultima[0], primera[1]];
+    siguiente.shift();
+  }
+  return dias;
 }
 
 const MES_DIA = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -351,6 +405,10 @@ export function normalizarHorario(crudo) {
     description: resto.description ?? '',
     status: resto.status ?? 'active',
     week: Array.isArray(resto.week) ? semanaLimpia(resto.week) : semanaDeTexto(schedule),
+    // Los días que se han marcado como cerrados; sin el dato (horarios de antes), los que no tienen franjas.
+    closedDays: Array.isArray(resto.closedDays)
+      ? resto.closedDays
+      : (Array.isArray(resto.week) ? semanaLimpia(resto.week) : semanaDeTexto(schedule)).flatMap((f, i) => (f.length === 0 ? [i] : [])),
     periods: (Array.isArray(resto.periods) ? resto.periods : []).map((p) => ({ ...p, year: p.year ?? null, week: semanaLimpia(p.week) })),
     specials: (Array.isArray(resto.specials) ? resto.specials : []).map((s) => ({ ...s, yearly: !!s.yearly, slots: Array.isArray(s.slots) ? s.slots : [] })),
     holidayCalendarIds: Array.isArray(resto.holidayCalendarIds) ? resto.holidayCalendarIds : [],

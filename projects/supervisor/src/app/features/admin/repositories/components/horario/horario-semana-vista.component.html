@@ -1,0 +1,227 @@
+<!-- Nada del mapa se arrastra como texto o imagen del navegador: cada arrastre es un gesto suyo. -->
+<div class="sv" [class.sv--vacia]="vacia()" (dragstart)="$event.preventDefault()">
+  <span #sonda class="sv__sonda sc-text-caption-semibold" aria-hidden="true"></span>
+  <span class="visually-hidden" aria-live="polite">{{ anuncio() }}</span>
+  <div class="sv__rejilla">
+    <div class="sv__ejes" aria-hidden="true">
+      @for (m of marcas(); track m.h) {
+        <span class="sv__marca" [class.sc-text-caption-regular]="!m.mayor" [class.sc-text-caption-semibold]="m.mayor" [style.left.%]="m.izq" [class.sv__marca--ini]="m.ini" [class.sv__marca--fin]="m.fin" [class.sv__marca--mayor]="m.mayor" [class.sv__marca--impar]="m.impar">{{ m.h }}</span>
+      }
+    </div>
+
+    <ul class="sv__filas">
+      @for (d of dias(); track d.fecha) {
+        <li class="fila" [class.fila--hoy]="d.esHoy" [class.fila--copiada]="d.copiado" [class.fila--activa]="(copiaAbierta() && copia()?.dia === d.indice) || editada()?.dia === d.indice">
+          <span class="fila__dia">
+            <!-- pieza nueva: DD-271, la letra del día; la de hoy, en un círculo del primario (como en los calendarios). -->
+            <span class="fila__letra sc-text-body-semibold" [pTooltip]="d.esHoy ? ('repositories.horarios.sv.today' | translate) : ''" tooltipPosition="top">{{ d.letra }}</span>
+          </span>
+          <!-- La línea del día: se aprieta en un hueco y se arrastra, sin soltar, hasta donde se quiera; al soltar queda un tramo. -->
+          <!-- pieza nueva: DD-271, la línea de un día agrupa sus tramos para el lector (role="group" con el nombre del día). -->
+          <span
+            class="pista"
+            [attr.data-dia]="d.indice"
+            role="group"
+            [attr.aria-label]="d.aria"
+            (pointerdown)="empezar($event, d.indice)"
+            (pointermove)="mover($event); apuntar($event, d.indice)"
+            (pointerup)="soltar($event)"
+            (pointercancel)="cancelar()"
+            (lostpointercapture)="cancelar()"
+            (pointerenter)="ratonEnDia(d.indice)"
+            (pointerleave)="ratonEnDia(null)"
+          >
+            @for (r of rayas(); track r.izq) {
+              <span class="pista__raya" [class.pista__raya--mayor]="r.mayor" [style.left.%]="r.izq" aria-hidden="true"></span>
+            }
+            <!-- pieza nueva: DD-271, la raya bajo el ratón con su hora: en un hueco, dónde empezaría una franja; sobre una franja, con
+                 tijeras, por dónde se partiría (un clic abre sus horas con «Partir a las …»). -->
+            @if (guiaVista(); as g) {
+              @if (g.dia === d.indice) {
+                <span class="guia" [class.guia--corte]="g.corte !== null" [class.guia--al-reves]="g.alReves" [style.left.%]="g.izq" aria-hidden="true">
+                  <span class="guia__hora sc-text-caption-semibold">
+                    @if (g.corte !== null) {
+                      <sc-icon name="content_cut" [size]="12" />
+                    }
+                    {{ g.texto }}
+                  </span>
+                </span>
+              }
+            }
+            @for (b of d.barras; track $index) {
+              <span
+                class="barra sc-text-caption-semibold"
+                [class.barra--fija]="!b.editable"
+                [class.barra--nueva]="b.nueva"
+                [class.barra--abierta]="b.abierta"
+                [class.barra--justa]="b.justa"
+                [class.barra--cortando]="guiaVista()?.dia === d.indice && guiaVista()?.corte === b.idx"
+                [pTooltip]="b.justa && !b.abierta ? b.texto : ''"
+                tooltipPosition="top"
+                [style.left.%]="b.izq"
+                [style.width.%]="b.ancho"
+                [class.barra--movible]="b.editable"
+                [attr.tabindex]="b.editable ? 0 : null"
+                [attr.role]="b.editable ? 'button' : null"
+                [attr.data-idx]="b.editable ? b.idx : null"
+                [attr.aria-label]="b.editable ? b.texto : null"
+                (pointerdown)="b.editable && empezarMover($event, d.indice, b.idx)"
+              >
+                @if (b.editable) {
+                  <span class="asa asa--ini" aria-hidden="true" (pointerdown)="empezarBorde($event, d.indice, b.idx, 'ini')"></span>
+                }
+                @if (b.etiqueta) {
+                  <span class="barra__texto" aria-hidden="true">{{ b.etiqueta }}</span>
+                }
+                @if (b.editable) {
+                  <span class="asa asa--fin" aria-hidden="true" (pointerdown)="empezarBorde($event, d.indice, b.idx, 'fin')"></span>
+                }
+              </span>
+            }
+            @if (anclaVista(); as an) {
+              @if (an.dia === d.indice) {
+                <span class="ancla" [style.left.%]="an.izq" aria-hidden="true"></span>
+              }
+            }
+            @if (d.fantasma; as f) {
+              <span class="barra barra--fantasma sc-text-caption-semibold" [class.barra--no-cabe]="!f.cabe" [style.left.%]="f.izq" [style.width.%]="f.ancho">{{ f.texto }}</span>
+            }
+            @if (d.seleccion; as s) {
+              <span class="seleccion sc-text-caption-semibold" [class.seleccion--no-cabe]="!s.cabe" [style.left.%]="s.izq" [style.width.%]="s.ancho">{{ s.texto }}</span>
+            }
+            @if (d.ahora !== null) {
+              <!-- La raya de ahora no se interpone: apretar encima abre un tramo como en cualquier otro sitio; su punto lleva la hora. -->
+              <span
+                class="ahora"
+                [style.left.%]="d.ahora"
+                [pTooltip]="('repositories.horarios.sv.now_at' | translate: { time: d.ahoraTexto })"
+                tooltipPosition="top"
+              ></span>
+            }
+          </span>
+          <!-- Lo mismo en todos los días, tengan las franjas que tengan: «+» y «Repetir en…», en la misma columna. Las horas exactas
+               se escriben en la propia barra (un clic la abre). Se ven en la fila bajo el ratón o con el foco (su sitio, reservado:
+               nada salta); con la semana vacía, siempre. -->
+          <span class="fila__acciones">
+            <!-- pieza nueva: DD-271, el «+» de solo icono en cada día. Su nombre es su tooltip (también apagado): sin hueco,
+                 dice por qué. -->
+            <sc-button
+              variant="secondary"
+              appearance="text"
+              size="sm"
+              icon="add"
+              [disabled]="!d.hueco"
+              [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : d.lleno ? 'repositories.horarios.sv.max_full' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre }"
+              (clicked)="anadir(d.indice)"
+            />
+            <!-- pieza nueva: DD-271, «Repetir en…» de solo icono en cada día: abre las casillas de los otros días. El icono es el
+                 de un evento que se repite (no el de copiar, que se lee como «al portapapeles»). -->
+            <sc-button
+              variant="secondary"
+              appearance="text"
+              size="sm"
+              icon="event_repeat"
+              [ariaLabel]="'repositories.horarios.sv.copy_day' | translate: { day: d.nombre }"
+              (clicked)="abrirCopiar(d.indice, $event)"
+            />
+          </span>
+          @if (falta()?.dia === d.indice) {
+            <p class="fila__error field__error sc-text-caption-regular" role="alert">{{ 'repositories.horarios.errors.week_' + falta()!.codigo | translate }}</p>
+          }
+        </li>
+      }
+    </ul>
+
+    <!-- Debajo del mapa, cómo se usa (arrastrar no se ve hasta que se prueba), solo con la semana vacía: con franjas, el mapa ya
+         se explica solo (azul, abierto; lo demás, fuera de hora). -->
+    @if (vacia()) {
+      <p class="sv__pie sv__ayuda sc-text-caption-regular">{{ 'repositories.horarios.sv.how_to' | translate }}</p>
+    }
+  </div>
+</div>
+
+<!-- Las horas de un tramo, pegadas a su barra: se abren con un clic en ella (o Intro) y al crearla con el «+». -->
+<p-popover #editor (onShow)="globoAbierto(editorCaja())" (onHide)="editorCerrado()">
+  @if (editadaVista(); as e) {
+    <div class="editor" #editorCaja tabindex="-1">
+      <p class="editor__titulo sc-text-body-semibold">{{ e.titulo }}</p>
+      <div class="editor__horas">
+        <sc-datepicker
+          class="editor__hora"
+          timeOnly
+          size="sm"
+          [showIcon]="false"
+          [ariaLabel]="'repositories.horarios.slot_start_aria' | translate: { day: e.dia }"
+          [value]="e.inicio"
+          (valueChange)="cambiarHora(0, $event)"
+        />
+        <span class="editor__guion sc-text-caption-regular" aria-hidden="true">–</span>
+        <sc-datepicker
+          class="editor__hora"
+          timeOnly
+          size="sm"
+          [showIcon]="false"
+          [ariaLabel]="'repositories.horarios.slot_end_aria' | translate: { day: e.dia }"
+          [value]="e.fin"
+          (valueChange)="cambiarHora(1, $event)"
+        />
+        <!-- Borrar es lo único que no se ve venir: la papelera, más separada de la hora de fin que el resto (no se pulsa al ir a
+             la hora). En el mapa, los tramos no llevan ×: estaba pegada al borde que se estira y un fallo al agarrarlo los borraba. -->
+        <sc-button
+          class="editor__quitar"
+          variant="secondary"
+          appearance="text"
+          size="sm"
+          icon="delete"
+          [ariaLabel]="'repositories.horarios.slot_remove_aria' | translate: { day: e.dia }"
+          (clicked)="quitarEditada()"
+        />
+      </div>
+      <!-- pieza nueva: DD-271, «Añadir pausa»: el turno partido de un clic, donde ya se está mirando. En una franja que no se
+           puede partir (no le caben dos trozos y la pausa), no sale: un botón apagado enseñaba algo que ahí no se puede hacer. -->
+      @if (e.pausa) {
+        <sc-button
+          class="editor__pausa"
+          variant="secondary"
+          appearance="text"
+          size="sm"
+          icon="content_cut"
+          [label]="e.partirA ? ('repositories.horarios.sv.add_break_at' | translate: { time: e.partirA }) : ('repositories.horarios.sv.add_break' | translate)"
+          (clicked)="anadirPausa()"
+        />
+      }
+      @if (avisoEditor(); as aviso) {
+        <p class="editor__aviso sc-text-caption-regular" role="alert">{{ aviso | translate }}</p>
+      }
+    </div>
+  }
+</p-popover>
+
+<!-- «Repetir en…»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. -->
+<p-popover #copiar (onShow)="globoAbierto(copiaCaja())" (onHide)="copiaCerrada()">
+  @if (copiaVista(); as c) {
+    <div class="copia" #copiaCaja tabindex="-1">
+      <p class="copia__titulo sc-text-body-semibold">{{ c.titulo }}</p>
+      <ul class="copia__dias" role="list">
+        <li class="copia__grupo">
+          <sc-checkbox size="sm" [state]="c.laborables" (cycle)="marcarLaborables($event)">{{ 'repositories.horarios.sv.repeat_weekdays' | translate }}</sc-checkbox>
+        </li>
+        @for (d of c.dias; track d.i) {
+          <li><sc-checkbox size="sm" [state]="d.marcado ? 'all' : 'none'" (cycle)="marcarDestino(d.i, $event)">{{ d.nombre }}</sc-checkbox></li>
+        }
+      </ul>
+      <p class="copia__nota sc-text-caption-regular">{{ c.nota }}</p>
+      <sc-button
+        class="copia__aplicar"
+        variant="primary"
+        size="sm"
+        [label]="'repositories.horarios.sv.copy_apply' | translate"
+        [disabled]="!c.listo"
+        [pTooltip]="c.listo ? '' : ('repositories.horarios.copy_disabled' | translate)"
+        tooltipPosition="top"
+        tooltipEvent="both"
+        (clicked)="aplicarCopia()"
+      />
+    </div>
+  }
+</p-popover>

@@ -46,3 +46,31 @@ export function injectAlertModal(): (request: AlertModalRequest) => Promise<bool
       ref.onClose.subscribe((result) => resolve(result === 'action'));
     });
 }
+
+/** Un aviso con un tercer botón a la izquierda (`tertiaryActionLabel` del DS), p. ej. «Guardar como copia» al guardar algo en uso. */
+export interface AlertModalConTerceroRequest extends AlertModalRequest {
+  readonly tertiaryActionLabel: string;
+}
+
+/**
+ * Como `injectAlertModal`, con un tercer botón: resuelve `'action'`, `'tertiary'` o `'closed'` (la X, «Cancelar» y Escape).
+ * Se llama en el contexto de inyección.
+ */
+export function injectAlertModalConTercero(): (request: AlertModalConTerceroRequest) => Promise<'action' | 'tertiary' | 'closed'> {
+  const dynamicDialog = inject(ScDynamicDialogService);
+  return (request) =>
+    new Promise((resolve) => {
+      const ref = dynamicDialog.open<ScAlertModalComponent, unknown, Record<string, unknown>, 'action' | 'tertiary' | 'closed'>(
+        ScAlertModalComponent,
+        {
+          inputValues: {
+            ...request,
+            closeRequested: () => ref.close('closed'),
+            actionRequested: () => ref.close('action'),
+            tertiaryActionRequested: () => ref.close('tertiary'),
+          },
+        },
+      );
+      ref.onClose.subscribe((result) => resolve(result === 'action' || result === 'tertiary' ? result : 'closed'));
+    });
+}

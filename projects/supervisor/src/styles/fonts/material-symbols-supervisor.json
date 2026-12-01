@@ -6,8 +6,8 @@
     "sha256": "66187cd42fe1d24d3ea6be77da7466c4fc6c1cd1d0870b685e041d8402680063",
     "bytes": 4001276
   },
-  "sha256": "19f9b4277ede544596be3311e1af16bf411d8e458dd3e2858f2cdd69e77f1818",
-  "bytes": 241968,
+  "sha256": "c0b2ec2c1922d89b2885d775375fdbe30601529608042a90d4587dedc3f2f1d7",
+  "bytes": 244076,
   "iconos": [
     "123",
     "account_tree",
@@ -56,6 +56,7 @@
     "compare",
     "contacts",
     "content_copy",
+    "content_cut",
     "contrast",
     "conversation",
     "copyright",
@@ -88,6 +89,7 @@
     "error",
     "event",
     "event_busy",
+    "event_repeat",
     "expand",
     "expand_more",
     "extension",

@@ -6,37 +6,15 @@
   background: var(--sc-bg-canvas);
 }
 
-/* Las reglas a un lado y el año al otro. Por debajo de 1340, el corte de las fichas con resumen (`_page.scss`), el año
- * va debajo. */
-.horario {
+/* Nombre, descripción y zona horaria en una fila bajo el título (con poco ancho, apilados). */
+.bloque {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  /* Solo entre columnas: en una columna, las tarjetas ya traen su margen. */
-  column-gap: var(--sc-spacing-2);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 0.8fr);
+  gap: var(--sc-spacing-1);
+  margin-block-end: var(--sc-spacing-1-5);
 
-  @media (max-width: 1339px) {
+  @media (max-width: 899px) {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.horario__reglas {
-  min-inline-size: 0;
-}
-
-/* El año se queda a la vista al bajar por las reglas, y lo que no quepa hace scroll dentro: la misma receta que el
- * resumen de las fichas (`.ficha-summary` en `_page.scss`), para que el detalle del día no se quede fuera. */
-.horario__resultado {
-  position: sticky;
-  inset-block-start: var(--sc-spacing-2);
-  min-inline-size: 0;
-  max-block-size: calc(100dvh - var(--sc-topbar-height) - 2 * var(--sc-spacing-2));
-  overflow-y: auto;
-
-  @media (max-width: 1339px) {
-    position: static;
-    max-block-size: none;
-    overflow-y: visible;
   }
 }
 
@@ -46,4 +24,379 @@
   color: var(--sc-text-link);
   text-decoration: underline;
   text-underline-offset: var(--sc-spacing-0-125);
+}
+
+/* Dónde se usa: cada grupo, con sus canales debajo. */
+.usos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-75);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usos__fila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-125);
+}
+
+.usos__enlace {
+  color: var(--sc-text-link);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.usos__canales,
+.usos__nada {
+  margin: 0;
+  color: var(--sc-text-secondary);
+}
+
+/* La cabecera (DD-272): a la izquierda, el nombre (título), si está abierto ahora y la descripción (subtítulo), que se escriben ahí
+   mismo; a la derecha, la zona horaria (a la altura del título) y dónde se aplica. Con poco ancho, uno debajo del otro. */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sc-spacing-1) var(--sc-spacing-2);
+  margin-block-end: var(--sc-spacing-1-5);
+}
+
+/* Dos columnas, rótulo y valor: los rótulos alineados a la derecha, pegados a su valor, y los valores empezando en el mismo
+   sitio (la zona y los usos se leen como una ficha de dos líneas, no como dos piezas sueltas). */
+.cabecera__lado {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: start;
+  gap: var(--sc-spacing-0-5);
+
+  > .contexto__rotulo {
+    justify-self: end;
+  }
+}
+
+.cabecera__texto {
+  flex: 1 1 var(--sc-spacing-25);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sc-spacing-0-5);
+  min-inline-size: 0;
+}
+
+.cabecera__error {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-375);
+  margin: 0;
+  color: var(--sc-text-danger);
+}
+
+/* El título y, a su lado, el lápiz y si está abierto ahora. */
+.titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
+  max-inline-size: 100%;
+
+  .page__heading {
+    margin: 0;
+    min-inline-size: 0;
+  }
+}
+
+/*
+ * Un texto que se escribe donde se lee (como el nombre de un horario en Cal.com): el campo mide lo que su texto (un gemelo
+ * invisible le da el ancho, `data-valor`) y no parece un campo hasta que se pasa el ratón (fondo suave alrededor, sin mover
+ * nada) o se entra (anillo de foco). Sin texto, su ejemplo en gris.
+ */
+.editable {
+  display: inline-grid;
+  max-inline-size: 100%;
+  vertical-align: top;
+
+  &::after {
+    content: attr(data-valor) ' ';
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+  }
+}
+
+.editable__campo {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--sc-text-subtle);
+    opacity: 1;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+/* El nombre y su lápiz, una pieza: el fondo al pasar el ratón y el anillo de foco los rodean a los dos. */
+.titulo__nombre,
+.editable--sub {
+  border-radius: var(--sc-radius-sm);
+  transition-property: background-color, box-shadow;
+  transition-duration: 150ms;
+
+  &:hover {
+    background-color: var(--sc-bg-hover);
+    box-shadow: 0 0 0 var(--sc-spacing-0-375) var(--sc-bg-hover);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: var(--sc-spacing-0-375);
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  &:has([aria-invalid='true']) {
+    outline-color: var(--sc-border-error);
+  }
+}
+
+.titulo__nombre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-375);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.editable--sub {
+  color: var(--sc-text-secondary);
+}
+
+/* El lápiz, pegado al nombre y en gris claro (como en Cal.com): dice que se puede cambiar y lleva a escribirlo. Se oscurece
+   al pasar por el nombre. */
+.editable__lapiz {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--sc-text-subtle);
+  cursor: text;
+  transition-property: color;
+  transition-duration: 150ms;
+
+  .titulo__nombre:hover &,
+  .titulo__nombre:focus-within & {
+    color: var(--sc-text-secondary);
+  }
+}
+
+.titulo__activo {
+  gap: var(--sc-spacing-0-5);
+}
+
+/* Nombre y zona horaria, uno al lado del otro; con poco ancho, uno debajo del otro. */
+.par {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sc-spacing-1);
+  align-items: start;
+
+  @media (max-width: 40rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* El texto de una opción de los botones, con su icono delante. */
+.opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+}
+
+.opcion__cifra {
+  color: var(--sc-text-secondary);
+  font-weight: var(--sc-font-weight-regular);
+}
+
+.usos__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-125);
+  max-block-size: 24rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Cada sitio: su icono (del color del tipo, sin fondo ni borde), el nombre y sus etiquetas. */
+.uso {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+  padding: var(--sc-spacing-0-25) var(--sc-spacing-0-5);
+  border-radius: var(--sc-radius-md);
+
+  &:hover {
+    background: var(--sc-bg-hover);
+  }
+}
+
+.uso__icono {
+  display: inline-flex;
+  flex: none;
+  color: var(--sc-text-info);
+
+  &--cal {
+    color: var(--sc-text-warning);
+  }
+}
+
+.uso__cuerpo {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-25) var(--sc-spacing-0-75);
+  min-inline-size: 0;
+}
+
+.uso__nombre--enlace {
+  color: var(--sc-text-link);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.uso__etiquetas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sc-spacing-0-25);
+}
+
+/* Los botones para cambiar de vista, arriba del bloque del horario. */
+.vistas {
+  display: flex;
+  margin-block-end: var(--sc-spacing-1);
+}
+
+.contexto__rotulo {
+  color: var(--sc-text-secondary);
+}
+
+.aplicado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+}
+
+/* Cada sitio es un botón sin caja propia: lo que se ve es su chip. Al pasar el ratón, con el foco o con su lista abierta, un
+   contorno dice que se pulsa. */
+.aplicado__uso {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sc-radius-full);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: box-shadow 150ms ease-out;
+
+  &:hover {
+    box-shadow: 0 0 0 1px var(--sc-border-strong);
+  }
+
+  &[aria-expanded='true'] {
+    box-shadow: 0 0 0 1px var(--sc-border-info);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* La lista entera de un sitio, en su globo (con el relleno de las filas del globo de Columnas): el título con la cifra, el
+   buscador si son muchos y los nombres, que se desplazan dentro (como mucho `scale/25`): el globo no pasa de la pantalla. */
+.usos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+  padding-block: var(--sc-spacing-0-875) var(--sc-spacing-0-625);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.usos__titulo {
+  margin: 0;
+  padding-inline: var(--sc-spacing-1-125);
+  color: var(--sc-text-heading);
+}
+
+.usos__buscar {
+  display: block;
+  padding-inline: var(--sc-spacing-1-125);
+}
+
+.usos__lista {
+  max-height: var(--sc-spacing-25);
+  margin: 0;
+  padding: 0 var(--sc-spacing-0-25);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+/* Un nombre sin espacios parte donde haga falta, nunca se sale del globo. */
+.usos__item {
+  overflow-wrap: anywhere;
+  color: var(--sc-text-primary);
+
+  &:not(:has(.usos__enlace)) {
+    padding: var(--sc-spacing-0-375) var(--sc-spacing-0-875);
+  }
+}
+
+.usos__enlace {
+  display: block;
+  padding: var(--sc-spacing-0-375) var(--sc-spacing-0-875);
+  border-radius: var(--sc-radius-200);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--sc-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: -2px;
+  }
+}
+
+.usos__vacio {
+  color: var(--sc-text-secondary);
 }
