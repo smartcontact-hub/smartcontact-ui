@@ -726,6 +726,44 @@ export class HorarioSemanaVistaComponent {
     return [lo, hi];
   }
 
+  /**
+   * Dónde queda un tramo llevado a otro día (arrastrado, con ↑ ↓ o pegado). Si no pisa nada, donde cae. Si pisa otro pero su
+   * centro está en un hueco donde cabe entero, frenado en ese hueco, como al moverlo dentro de su día. Si no, `null`: no cabe,
+   * y no se funde con lo que hay (fundirlo tapaba la pausa del otro día sin decir nada).
+   */
+  private sitioEn(dia: number, f: Franja): Franja | null {
+    const obstaculos = this.obstaculos(dia, -1);
+    if (!obstaculos.some(([x, y]) => x < f[1] && y > f[0])) return [f[0], f[1]];
+    const centro = (f[0] + f[1]) / 2;
+    if (obstaculos.some(([x, y]) => x < centro && y > centro)) return null;
+    const [lo, hi] = this.huecoLibre(dia, -1, centro, centro, 0, MINUTOS_DEL_DIA);
+    const largo = f[1] - f[0];
+    if (hi - lo < largo) return null;
+    const ini = limitar(f[0], lo, hi - largo);
+    return [ini, ini + largo];
+  }
+
+  /** El tramo que se está llevando a otro día con el ratón: de dónde sale, dónde caería (`null`: no cabe) y por dónde va el ratón. */
+  private readonly llevada = computed(() => {
+    const drag = this.arrastre();
+    if (!drag?.vivo || drag.fuera || drag.modo !== 'mover' || drag.destino === drag.dia) return null;
+    const f = this.propios(drag.dia)[drag.idx];
+    if (!f) return null;
+    const s = this.desplazamiento(drag, f[0], f[1]);
+    const bruta: Franja = [f[0] + s, f[1] + s];
+    return { destino: drag.destino, bruta, sitio: this.sitioEn(drag.destino, bruta) };
+  });
+
+  /** Lo que oye el lector de pantalla cuando un gesto no se hace (un tramo que no cabe en el día al que se lleva). */
+  protected readonly anuncio = signal('');
+
+  private noCabe(dia: number): void {
+    // Vaciado antes: el mismo aviso dos veces seguidas también se oye las dos.
+    const texto = this.translate.instant('repositories.horarios.sv.no_fit', { day: this.nombreDelDia(dia) }) as string;
+    this.anuncio.set('');
+    setTimeout(() => this.anuncio.set(texto), 50);
+  }
+
   protected readonly dias = computed(() => {
     this.lang();
     const hoy = this.hoy();
@@ -758,7 +796,8 @@ export class HorarioSemanaVistaComponent {
         ...franjas.filter((f) => cruzaMedianoche(f)).map((f) => [f[0], MINUTOS_DEL_DIA] as [number, number]),
         ...previa.filter((f) => cruzaMedianoche(f) && f[1] > 0).map((f) => [0, f[1]] as [number, number]),
       ];
-      const quitado = drag?.vivo && !drag.fuera && drag.modo === 'mover' && drag.dia === i && drag.destino !== i && !drag.copiar ? drag.idx : -1;
+      // Llevado a otro día, el tramo deja su sitio; si allí no cabe, se queda donde estaba (es donde volverá al soltar).
+      const quitado = drag?.dia === i && !drag.copiar && this.llevada()?.sitio ? drag.idx : -1;
       const todos = [
         ...editables.map(([a, b], idx) => ({ a, b, idx, editable: true })).filter((t) => t.idx !== quitado),
         ...fijos.map(([a, b]) => ({ a, b, idx: -1, editable: false })),
@@ -781,13 +820,13 @@ export class HorarioSemanaVistaComponent {
           };
         });
       // La sombra del tramo que se lleva a este día.
-      let fantasma: { izq: number; ancho: number; texto: string } | null = null;
-      if (drag?.vivo && !drag.fuera && drag.modo === 'mover' && drag.destino === i && drag.dia !== i) {
-        const f = (semana[drag.dia] ?? []).filter((x) => !cruzaMedianoche(x))[drag.idx];
-        if (f) {
-          const sh = this.desplazamiento(drag, f[0], f[1]);
-          fantasma = { izq: this.pct(f[0] + sh), ancho: this.pct(f[1]) - this.pct(f[0]), texto: rangoTexto(f[0] + sh, f[1] + sh) };
-        }
+      // Si no cabe, la sombra lo dice donde está el ratón, y al soltar no pasa nada.
+      let fantasma: { izq: number; ancho: number; texto: string; cabe: boolean } | null = null;
+      const llevada = this.llevada();
+      if (llevada?.destino === i) {
+        const [a, b] = llevada.sitio ?? llevada.bruta;
+        const texto = llevada.sitio ? rangoTexto(a, b) : (this.translate.instant('repositories.horarios.sv.no_fit_short') as string);
+        fantasma = { izq: this.pct(a), ancho: this.pct(b) - this.pct(a), texto, cabe: !!llevada.sitio };
       }
       let seleccion: { izq: number; ancho: number; texto: string } | null = null;
       if (drag && drag.dia === i && drag.modo === 'nuevo') {
@@ -964,14 +1003,20 @@ export class HorarioSemanaVistaComponent {
       const s = this.desplazamiento(a, f[0], f[1]);
       const nueva: Franja = [f[0] + s, f[1] + s];
       if (a.destino !== a.dia) {
-        // A otro día: se añade allí (y se quita de aquí, salvo que se copie con Alt/Opción). Un solo cambio.
+        // A otro día: se añade allí (y se quita de aquí, salvo que se copie con Alt/Opción). Un solo cambio. Si no cabe, vuelve.
+        const sitio = this.sitioEn(a.destino, nueva);
+        if (!sitio) {
+          this.noCabe(a.destino);
+          this.enfocar(a.dia, f);
+          return;
+        }
         const semana = this.semana().map((fr, i): readonly Franja[] => {
-          if (i === a.destino) return unir([...fr, nueva]);
+          if (i === a.destino) return unir([...fr, sitio]);
           if (i === a.dia && !a.copiar) return fr.filter((x) => x !== f);
           return fr;
         });
         this.semanaChange.emit(semana);
-        this.enfocar(a.destino, nueva);
+        this.enfocar(a.destino, sitio);
       } else if (s !== 0) {
         this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nueva]), true);
         this.enfocar(a.dia, nueva);
@@ -1130,9 +1175,11 @@ export class HorarioSemanaVistaComponent {
       event.preventDefault();
       const destino = limitar(t.dia + (event.key === 'ArrowDown' ? 1 : -1), 0, 6);
       if (destino === t.dia) return;
-      const semana = this.semana().map((fr, i): readonly Franja[] => (i === t.dia ? fr.filter((x) => x !== f) : i === destino ? unir([...fr, f]) : fr));
+      const sitio = this.sitioEn(destino, f);
+      if (!sitio) return this.noCabe(destino);
+      const semana = this.semana().map((fr, i): readonly Franja[] => (i === t.dia ? fr.filter((x) => x !== f) : i === destino ? unir([...fr, sitio]) : fr));
       this.semanaChange.emit(semana);
-      this.enfocar(destino, f);
+      this.enfocar(destino, sitio);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       const paso = event.key === 'ArrowRight' ? PASO : -PASO;
@@ -1151,9 +1198,10 @@ export class HorarioSemanaVistaComponent {
     }
   }
 
-  /** Añade un tramo a un día (se funde con los que toque) y lo deja elegido. */
+  /** Añade un tramo a un día (se funde con los que toque; si pisa otro, se frena en su hueco o no se añade) y lo deja elegido. */
   private insertar(dia: number, franja: Franja): void {
-    const nueva: Franja = [franja[0], franja[1]];
+    const nueva = this.sitioEn(dia, franja);
+    if (!nueva) return this.noCabe(dia);
     this.poner(dia, unir([...(this.semana()[dia] ?? []), nueva]));
     this.enfocar(dia, nueva);
   }

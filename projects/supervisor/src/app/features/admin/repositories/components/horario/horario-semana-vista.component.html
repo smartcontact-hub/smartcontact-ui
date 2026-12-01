@@ -1,6 +1,7 @@
 <!-- Nada del mapa se arrastra como texto o imagen del navegador: cada arrastre es un gesto suyo. -->
 <div class="sv" [class.sv--vacia]="vacia()" (dragstart)="$event.preventDefault()">
   <span #sonda class="sv__sonda sc-text-caption-semibold" aria-hidden="true"></span>
+  <span class="visually-hidden" aria-live="polite">{{ anuncio() }}</span>
   <div class="sv__rejilla">
     <div class="sv__ejes" aria-hidden="true">
       @for (m of marcas(); track m.h) {
@@ -82,7 +83,7 @@
               }
             }
             @if (d.fantasma; as f) {
-              <span class="barra barra--fantasma sc-text-caption-semibold" [style.left.%]="f.izq" [style.width.%]="f.ancho">{{ f.texto }}</span>
+              <span class="barra barra--fantasma sc-text-caption-semibold" [class.barra--no-cabe]="!f.cabe" [style.left.%]="f.izq" [style.width.%]="f.ancho">{{ f.texto }}</span>
             }
             @if (d.seleccion; as s) {
               <span class="seleccion sc-text-caption-semibold" [style.left.%]="s.izq" [style.width.%]="s.ancho">{{ s.texto }}</span>

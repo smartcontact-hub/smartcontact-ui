@@ -309,6 +309,10 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
   medianoche quedaba fija, sin bordes ni horas que tocar.
 - **Cada error de hora, con su motivo**: empezar y acabar a la misma hora dice que la franja no dura nada; acabar antes de
   empezar explica cómo seguir de madrugada (otra franja al día siguiente desde las 00:00).
+- **Llevar una franja a otro día no la funde con lo que pise** (arrastrada, con ↑ ↓ o pegada): si pisa otra pero su
+  centro cae en un hueco donde cabe, se frena en ese hueco, como dentro de su día; si no, la sombra dice «No cabe» en
+  blanco con contorno rojo, la franja sigue en su sitio y al soltar vuelve. Antes se fundían y la pausa del otro día
+  desaparecía sin aviso. Pegada a otra (sin pisarla) sí se une, como al dibujar.
 - **El aviso del nombre va en la línea del título**: debajo empujaba el mapa media línea en el primer clic de un horario
   nuevo (el nombre, vacío, se marca al salir de él), y el siguiente gesto caía en otro sitio.
 

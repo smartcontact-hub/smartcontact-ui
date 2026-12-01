@@ -396,6 +396,15 @@
   pointer-events: none;
 }
 
+/* La sombra de un tramo que no cabe en ese día (pisaría otro): en blanco con el contorno rojo y «No cabe», encima de lo que
+   pisaría. Al soltar, vuelve a su sitio. */
+.barra--no-cabe {
+  background: var(--sc-bg-surface);
+  color: var(--sc-text-danger);
+  box-shadow: inset 0 0 0 1px var(--sc-border-danger);
+  opacity: 1;
+}
+
 /* El tramo con sus horas abiertas: un tono más oscuro, para ver de cuál son las horas del globo. */
 .barra--abierta {
   background: var(--sc-bg-info-hover);

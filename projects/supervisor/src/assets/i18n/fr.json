@@ -1550,7 +1550,9 @@
         "how_to": "Faites glisser sur un jour pour ajouter une plage, puis cliquez dessus pour saisir ses horaires.",
         "add_break": "Ajouter une pause",
         "add_break_short": "Trop courte pour la couper : il faut une heure et demie",
-        "add_break_at": "Couper à {{time}}"
+        "add_break_at": "Couper à {{time}}",
+        "no_fit_short": "Pas de place",
+        "no_fit": "Pas de place le {{day}} : elle chevaucherait une autre plage"
       },
       "col_schedule": "Horaire",
       "uses": {
