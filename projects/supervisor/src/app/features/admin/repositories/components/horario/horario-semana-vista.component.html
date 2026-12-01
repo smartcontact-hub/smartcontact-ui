@@ -55,7 +55,7 @@
                 [class.barra--abierta]="b.abierta"
                 [class.barra--justa]="b.justa"
                 [class.barra--cortando]="guiaVista()?.dia === d.indice && guiaVista()?.corte === b.idx"
-                [pTooltip]="b.justa ? b.texto : ''"
+                [pTooltip]="b.justa && !b.abierta ? b.texto : ''"
                 tooltipPosition="top"
                 [style.left.%]="b.izq"
                 [style.width.%]="b.ancho"
