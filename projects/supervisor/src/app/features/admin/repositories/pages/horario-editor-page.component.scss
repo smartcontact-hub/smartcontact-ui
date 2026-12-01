@@ -95,7 +95,7 @@
 
 .opcion__cifra {
   color: var(--sc-text-secondary);
-  font-weight: 400;
+  font-weight: var(--sc-font-weight-regular);
 }
 
 .usos__lista {
@@ -212,7 +212,7 @@
 
 .usos-texto__dato {
   color: var(--sc-text-primary);
-  font-weight: 600;
+  font-weight: var(--sc-font-weight-semibold);
   text-decoration: underline dotted;
   text-underline-offset: var(--sc-spacing-0-25);
   cursor: help;
