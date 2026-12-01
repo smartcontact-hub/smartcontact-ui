@@ -190,7 +190,8 @@
 **Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
 un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de
 disponibilidad de las agendas en línea (Cal.com, por ejemplo) el nombre es el título, con un lápiz al lado, y el resumen va
-debajo. Es una prueba en la rama experimental del editor híbrido; no está en `main`.
+debajo. Nació como prueba en la rama experimental del editor híbrido; el mismo día producto lo dio por la solución de
+Horarios y pasa a `main` con el editor (DD-271).
 
 **Decisión** ·
 1. **El título es el campo del nombre**: se lee como título y, al pasar el ratón, el nombre y su lápiz se marcan juntos
@@ -237,8 +238,8 @@ mismo dato en las fichas con pestañas) aquí no aparece: el campo de abajo desa
   editar y salta.
 - *Un campo «Nombre» y un título que lo repite*: dos veces lo mismo a la vista.
 
-**Consecuencias** · Piezas nuevas declaradas con esta DD en `horario-editor-page.component.html`. Si se lleva a `main`,
-conviene que sea la regla de los editores de una sola vista (Horarios, Festivos…), no una excepción.
+**Consecuencias** · Piezas nuevas declaradas con esta DD en `horario-editor-page.component.html`. Ya en `main`, conviene
+que sea la regla de los editores de una sola vista (Horarios, Festivos…), no una excepción.
 
 ---
 
@@ -277,7 +278,8 @@ Es también el patrón de los editores de disponibilidad de las agendas en líne
 **Consecuencias** · `horario-franjas` queda solo en el diálogo de fechas especiales, con el campo de hora tal como lo
 trae el DS (sin regla sobre `.p-inputtext`: el acoplamiento de app vuelve a 6/6). Piezas nuevas declaradas con esta DD:
 la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono por día y la cifra de usos de la lista en
-`sc-badge`. Pendiente antes de llevarlo a `main`: `e2e/supervisor/horarios-estres.spec.ts` aún mira el editor anterior.
+`sc-badge`. `e2e/supervisor/horarios-estres.spec.ts` se reescribe para el mapa (dibujar, escribir las horas, límites, turno
+de noche, «Repetir en…», «Aplicado en» y guardar); sus pruebas de periodos, fechas especiales y el año salen con ellos.
 
 **Enmienda (2026-12-01, revisión del mismo día)** ·
 - **«Copiar a…» pasa a «Repetir en…»**, con el icono de repetir en el calendario: el de copiar se leía «al portapapeles».
