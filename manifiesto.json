@@ -1,8 +1,8 @@
 {
-  "commit": "9d6aa852",
+  "commit": "ceaca028",
   "primeng": "22.1.5",
   "themes": "3.1.1",
-  "generado": "2026-11-30T03:54:11.829Z",
+  "generado": "2026-12-01T21:58:14.130Z",
   "estilosTexto": [
     "display-regular",
     "display-semibold",
@@ -25,17 +25,12 @@
     "diferencia": {
       "anterior": true,
       "ficheros": [
-        "smartcontact-tokens.css"
+        "sc-preset.mjs"
       ],
-      "variables": [
-        "claro|--sc-cmp-button-secondary-color",
-        "claro|--sc-cmp-message-success-color",
-        "claro|--sc-cmp-message-success-outlined-color",
-        "claro|--sc-cmp-message-success-simple-color"
-      ],
+      "variables": [],
       "retirados": [],
       "semanticaComun": false,
-      "reglasCss": false,
+      "reglasCss": true,
       "componentes": [],
       "guia": false
     },
@@ -48,5 +43,5 @@
     },
     "cambia": true
   },
-  "version": "0.20261130.354"
+  "version": "0.20261201.2158"
 }

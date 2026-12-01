@@ -5256,6 +5256,14 @@ ${typographyRule(lgTypographySelectors, dt, "lg", fromDesignPx(16), fromDesignPx
     text-wrap: balance;
 }
 
+/* Un tooltip mide lo que su texto (hasta su ancho m\xE1ximo, \`tooltip.maxWidth\`), est\xE9 donde est\xE9. PrimeNG le pone \`fit-content\` en
+ * l\xEDnea y prueba arriba, abajo, a la derecha y a la izquierda: junto al borde derecho de la ventana, a la derecha le quedaban 76 px y
+ * se encog\xEDa hasta caber, una o dos letras por l\xEDnea (medido en Horarios a 1728 px de ancho). Con su ancho de verdad no cabe a la
+ * derecha y pasa a la izquierda, donde s\xED. Solo \`!important\` le gana a un estilo en l\xEDnea. */
+.p-tooltip {
+    inline-size: max-content !important;
+}
+
 .p-message-sm .p-message-text {
     line-height: ${token(dt, "app.typography.sm.line.height", fromDesignPx(18))};
 }
