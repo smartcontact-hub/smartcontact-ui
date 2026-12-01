@@ -1088,6 +1088,38 @@ texto «Cambios sin guardar» a la izquierda de los botones.
 
 ---
 
+## 75 · Horarios: las piezas nuevas del mapa de la semana, a la espera del Kit (DD-271, DD-272; SISMAC-4455; 2026-12-01)
+
+**Estado:** abierta · **Dónde:** fichero del Supervisor, página «Componentes del Supervisor», sección «Horarios: piezas
+nuevas para el Kit» (`5493:114`); su ficha para desarrollo, en el Spec de la página «↳ Horarios» (`5483:17250`) ·
+**Cómo se comprueba:** las ocho piezas están en el Kit con las mismas propiedades, sus colores apuntan a variables del Kit
+y la sección local queda vacía.
+
+- Ocho piezas locales, montadas desde la versión congelada `proto/SISMAC-4455` (`252d8d4e`):
+  - **Franja** (`5495:134`): Estado (Reposo, Hover, Foco, Abierta, Cortando), Horas (texto) y Con horas (sí/no; sin
+    horas, la franja estrecha, que las lleva en el tooltip);
+  - **Día de la semana** (`5495:261`): Hoy (no/sí), Día (letra), Acciones (el «+» y el de repetir) y Hora actual;
+  - **Eje de horas** (`5495:153`) y **Ahora** (`5495:136`);
+  - **Guía de la semana** (`5495:111`): Tipo (Hueco, Corte), Lado (Derecha, Izquierda) y Hora;
+  - **Sombra de arrastre** (`5495:147`): Tipo (Dibujar, Mover) y Cabe; sin sitio, «Máximo 4» al dibujar una quinta y
+    «No cabe» al mover (o «Máximo 4» si el día de destino ya tiene cuatro);
+  - **Título editable** (`5501:166`): Campo (Título, Descripción) y Estado (Reposo, Hover, Foco, Vacío, Error);
+  - **Uso en «Aplicado en»** (`5500:144`): Estado (Reposo, Hover, Foco, Abierto).
+- Una semana de ejemplo hecha solo con instancias (`5501:167`), igual que el prototipo congelado.
+- Sus colores van en la colección local «Horarios: piezas para el Kit»: 27 variables, todas alias de una variable del
+  Kit, con su ámbito y su nombre CSS. Al subirlas al Kit se copian tal cual.
+- Lo que el Kit no tiene y hace falta para subirlas:
+  - tres iconos en la librería de iconos: `content_cut` (las tijeras del corte), `event_repeat` (repetir un día) y
+    `calendar_month` (los calendarios de «Aplicado en»); hoy son glifos locales (`5495:87`, `5495:90`, `5500:108`);
+  - un radio `border/radius/full` en Primitive para las píldoras (las asas, el círculo de hoy, el punto de ahora): la
+    escala del Kit acaba en `xl`.
+- Los globos (las horas de una franja, «Repetir el lunes en» y la lista de «Aplicado en») no son piezas nuevas: son el
+  Popover del Kit con sus campos dentro.
+- Cuándo subirlas: cuando Calendarios sea su segundo uso. Hasta entonces el tema de desarrollo (el zip del Theme
+  Designer) no cambia.
+
+---
+
 ## Lo de estas semanas que NO va a Figma, y por qué
 
 - **El juego de datos** (Demo · Editorial · Tortura, en Configuración → Sistema → Datos; DD-124): es una herramienta de
