@@ -12,6 +12,7 @@ import { CLAVE_DE_USO, usosDelHorario } from '../state/horario-usos';
 import { FestivosStore } from '../state/festivos.store';
 import { ahoraEn, estadoEn, gruposDeLaSemana, MINUTOS_DEL_DIA, resumenDeLaSemana, textoDeFranja } from '../state/horarios.core.mjs';
 import { type Horario, HorariosStore } from '../state/horarios.store';
+import { lugarDeZona } from '../state/zonas-horarias';
 
 interface Datos {
   readonly resumen: (h: Horario) => string;
@@ -19,6 +20,7 @@ interface Datos {
   readonly ahora: (h: Horario) => string;
   readonly uso: (h: Horario) => string;
   readonly usos: (h: Horario) => readonly UseEntry[];
+  readonly zona: (h: Horario) => string;
 }
 
 /**
@@ -34,7 +36,8 @@ const columnas = (d: Datos): readonly RepoColumnDef<Horario>[] => [
     labelKey: 'repositories.horarios.timezone',
     kind: 'text',
     width: '160px',
-    accessor: (h) => h.timezone,
+    // El lugar, no el nombre técnico: «Ciudad de México», no «America/Mexico_City».
+    accessor: d.zona,
     sortable: true,
     hideBelow: 900,
   },
@@ -118,6 +121,10 @@ export class HorariosPageComponent {
         return estadoEn(h, fecha, minutos, this.festivos.items()).abierto ? 'open' : 'closed';
       },
       uso: (h) => this.usoTexto(h.id),
+      zona: (h) => {
+        this.lang();
+        return lugarDeZona(h.timezone, (clave) => this.translate.instant(clave) as string);
+      },
       usos: (h) => {
         this.lang();
         return usosDelHorario(h.id, this.groupsStore.groups()).map((u) => ({

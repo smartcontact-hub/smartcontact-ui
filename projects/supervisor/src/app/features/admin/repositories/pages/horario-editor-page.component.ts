@@ -40,6 +40,7 @@ import {
   validarSemana,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
+import { instanteEn, lugarDeZona, opcionesDeZona, zonaDelNavegador } from '../state/zonas-horarias';
 
 type Borrador = Omit<Horario, 'id'>;
 
@@ -57,23 +58,12 @@ const VACIO: Borrador = {
 
 const FALTA_NOMBRE = 'repositories.horarios.errors.name_required';
 /** Lo que cambia CUÁNDO se atiende (no el nombre ni la descripción): si el horario se usa, guardar lo avisa. */
-/** La diferencia de una zona con UTC en un momento dado («UTC+1», «UTC-3:30», «UTC»): cambia con el horario de verano. */
-function desfase(zona: string, cuando: Date): string {
-  try {
-    const parte = new Intl.DateTimeFormat('en-US', { timeZone: zona, timeZoneName: 'shortOffset' })
-      .formatToParts(cuando)
-      .find((p) => p.type === 'timeZoneName')?.value;
-    return parte ? parte.replace('GMT', 'UTC') : '';
-  } catch {
-    return '';
-  }
-}
-
 const CAMPOS_DE_HORAS: ReadonlySet<string> = new Set(['week', 'timezone', 'periods', 'specials', 'holidayCalendarIds']);
 /** Cuántos pasos se pueden deshacer con Ctrl/Cmd + Z. */
 const MAX_PASOS = 50;
 const ES_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
 const dosCifras = (n: number): string => String(n).padStart(2, '0');
+const textoDeHora = (minutos: number): string => `${Math.floor(minutos / 60)}:${dosCifras(minutos % 60)}`;
 const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
 
 /**
@@ -193,26 +183,28 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     return resumenDeLaSemana(semana, this.diasCortos(), this.translate.instant('repositories.horarios.closed'), this.translate.instant('repositories.horarios.all_day'));
   }
 
+  private readonly traducir = (clave: string, params?: Record<string, string>): string => this.translate.instant(clave, params) as string;
+  /** La zona elegida, aparte del formulario: escribir el nombre no rehace la lista de zonas. */
+  private readonly zonaElegida = computed(() => this.form().timezone);
   /**
-   * Las zonas horarias que conoce el navegador; la del horario siempre está, aunque no la conozca. Cada una con su diferencia con
-   * UTC de hoy («Europe/Madrid (UTC+1)»): el nombre solo no dice qué hora es allí, y con dos zonas parecidas hay que poder
-   * distinguirlas sin saberse el mapa.
+   * Las zonas como se leen («Ciudad de México (UTC-6)», ver `zonas-horarias`): primero la elegida y las que ya usan los
+   * horarios de la cuenta, luego las de siempre y al final el resto. Se busca con o sin acentos y por el nombre técnico.
    */
   protected readonly zonas = computed(() => {
-    const conocidas = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
-    const hoy = new Date();
-    return [...new Set([this.form().timezone, 'UTC', ...conocidas])].sort().map((z) => {
-      const d = desfase(z, hoy);
-      return { value: z, label: z === 'UTC' || !d ? z.replace(/_/g, ' ') : `${z.replace(/_/g, ' ')} (${d})` };
-    });
+    this.lang();
+    const enUso = [this.zonaElegida(), ...this.store.items().map((h) => h.timezone)];
+    return opcionesDeZona(enUso, this.traducir, new Date());
   });
 
-  /** Debajo de la zona, la hora que es allí ahora (se refresca cada minuto) y que el cambio de hora de verano va solo. */
+  /** Debajo de la zona, la hora que es allí ahora y, si no es la de quien mira, la de aquí; y que el cambio de verano va solo. */
   protected readonly ayudaZona = computed(() => {
     this.lang();
-    const { minutos } = ahoraEn(this.form().timezone, new Date(this.reloj()));
-    const hora = `${Math.floor(minutos / 60)}:${dosCifras(minutos % 60)}`;
-    return this.translate.instant('repositories.horarios.timezone_now', { time: hora }) as string;
+    const ahora = new Date(this.reloj());
+    const alli = textoDeHora(ahoraEn(this.zonaElegida(), ahora).minutos);
+    const aqui = textoDeHora(ahoraEn(zonaDelNavegador(), ahora).minutos);
+    return alli === aqui
+      ? this.traducir('repositories.horarios.timezone_now', { time: alli })
+      : this.traducir('repositories.horarios.timezone_now_elsewhere', { time: alli, local: aqui });
   });
 
   /** Las cabeceras de las dos tablas, en el idioma de la app. */
@@ -252,21 +244,35 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     this.lang();
     const h = this.guardado();
     if (!h || this.mode() !== 'edit') return null;
-    const { fecha, minutos } = ahoraEn(h.timezone, new Date(this.reloj()));
+    const ahora = new Date(this.reloj());
+    const { fecha, minutos } = ahoraEn(h.timezone, ahora);
     const e = estadoEn(h, fecha, minutos, this.calendarios());
     let cambio = '';
     if (e.cambia) {
-      const hora = `${Math.floor(e.cambia.minutos / 60)}:${dosCifras(e.cambia.minutos % 60)}`;
-      const cuando =
-        e.cambia.fecha === fecha
-          ? hora
-          : e.cambia.fecha === sumarDias(fecha, 1)
-            ? (this.translate.instant('repositories.horarios.status_tomorrow', { time: hora }) as string)
-            : `${new Intl.DateTimeFormat(this.language.locale(), { weekday: 'short' }).format(aFecha(e.cambia.fecha))} ${hora}`;
-      cambio = this.translate.instant(e.abierto ? 'repositories.horarios.status_closes' : 'repositories.horarios.status_opens', { when: cuando });
+      cambio = this.translate.instant(e.abierto ? 'repositories.horarios.status_closes' : 'repositories.horarios.status_opens', {
+        when: this.cuandoTexto(e.cambia.fecha, fecha, e.cambia.minutos),
+      });
+      // Si el horario va en otra zona, «abre 14:00» no dice de qué reloj: se dice dónde y qué hora es eso aquí.
+      const aqui = zonaDelNavegador();
+      const local = ahoraEn(aqui, instanteEn(h.timezone, e.cambia.fecha, e.cambia.minutos));
+      if (local.fecha !== e.cambia.fecha || local.minutos !== e.cambia.minutos) {
+        cambio = this.translate.instant('repositories.horarios.status_elsewhere', {
+          change: cambio,
+          place: lugarDeZona(h.timezone, this.traducir),
+          local: this.cuandoTexto(local.fecha, ahoraEn(aqui, ahora).fecha, local.minutos),
+        });
+      }
     }
     return { abierto: e.abierto, etiqueta: this.translate.instant(e.abierto ? 'repositories.horarios.open' : 'repositories.horarios.closed') as string, cambio };
   });
+
+  /** «14:00» si es hoy, «mañana 14:00» si es mañana y «jue 14:00» si es otro día (hoy, el de esa zona). */
+  private cuandoTexto(fecha: string, hoy: string, minutos: number): string {
+    const hora = textoDeHora(minutos);
+    if (fecha === hoy) return hora;
+    if (fecha === sumarDias(hoy, 1)) return this.traducir('repositories.horarios.status_tomorrow', { time: hora });
+    return `${new Intl.DateTimeFormat(this.language.locale(), { weekday: 'short' }).format(aFecha(fecha))} ${hora}`;
+  }
 
   /* ── Deshacer paso a paso (Ctrl/Cmd + Z) y «Descartar cambios» (todo) ──────────────────────────────────────────── */
 
