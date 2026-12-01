@@ -36,6 +36,9 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Fixed
 
+- **`@smartcontact-hub/components`** — el tooltip mide lo que su texto (hasta su tope, `tooltip.maxWidth`) esté donde
+  esté. Junto al borde derecho de la ventana, PrimeNG lo encogía hasta caber en el hueco que quedaba a la derecha y salía en
+  vertical, una o dos letras por línea; con su ancho real no cabe ahí y pasa al lado que tiene sitio. Sin cambio de API.
 - **`@smartcontact-hub/components`** — Accesibilidad sin cambio visual ni de API. `sc-chip`: el ✕ de la variante por
   defecto ya no queda oculto al lector de pantalla y lleva el nombre de `removeAriaLabel`, que antes solo llegaba a la
   variante `label`. `sc-gauge` sin `ariaLabel` queda oculto al lector, como decía su documentación. `sc-tabs` deja de
