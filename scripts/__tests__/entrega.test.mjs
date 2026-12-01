@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { aOklab, calculadoDe, conDatos, literalCalculado, masCercana, resolverVar, suelto, variablesDelTema } from '../entrega.mjs';
+import { aOklab, calculadoDe, conDatos, fisica, literalCalculado, masCercana, resolverVar, suelto, variablesDelTema } from '../entrega.mjs';
 import { fragmento, limpieza, piezasJuntas, sinVariable, textosJuntos } from '../entrega-pagina.mjs';
 
 const tema = new Set(['--sc-spacing-1', '--sc-border-default', '--sc-radius-400']);
@@ -131,6 +131,31 @@ test('masCercana: dos medidas, cada una con la suya; un borde abreviado, por su 
   assert.equal(masCercana('inline-size', '2px', { '--sc-spacing-0-125': { px: 1.75 } }).igual, false);
   assert.equal(masCercana('border-radius', '999px', { '--sc-radius-full': { px: 9999 } }).igual, true);
   assert.deepEqual(masCercana('max-width', '480px', { '--sc-spacing-25': { px: 350 } }), { variable: null });
+});
+
+test('masCercana: un borde abreviado con el color ya en variable se limpia por su grosor, leído de lo escrito', () => {
+  const valores = { '--sc-focus-ring-width': { px: 2 }, '--sc-border-focus': { color: 'rgb(37, 99, 235)' } };
+  // Sin calculado: una regla de `:focus` no se ve en la captura, pero lo escrito basta.
+  assert.deepEqual(masCercana('outline', null, valores, '2px solid var(--sc-border-focus)'), {
+    variable: '--sc-focus-ring-width',
+    css: 'var(--sc-focus-ring-width) solid var(--sc-border-focus)',
+    igual: true,
+    diferencia: '0px',
+  });
+  assert.deepEqual(masCercana('outline', null, valores, '3px solid var(--sc-border-focus)'), { variable: null });
+  // Un borde no es el anillo de foco: sin grosores de borde en el tema, no hay sustituto.
+  assert.deepEqual(masCercana('border-bottom', null, valores, '2px solid var(--sc-border-focus)'), { variable: null });
+});
+
+test('fisica: la propiedad lógica y la física que mueve son la misma', () => {
+  assert.equal(fisica('max-block-size'), 'max-height');
+  assert.equal(fisica('inline-size'), 'width');
+  assert.equal(fisica('padding-inline-start'), 'padding-left');
+  assert.equal(fisica('margin-block-end'), 'margin-bottom');
+  assert.equal(fisica('inset-inline-end'), 'right');
+  assert.equal(fisica('border-block-start-color'), 'border-top-color');
+  assert.equal(fisica('border-start-end-radius'), 'border-top-right-radius');
+  assert.equal(fisica('max-height'), 'max-height');
 });
 
 test('literalCalculado: hex, rem y px como los pinta el navegador; lo demás, null', () => {

@@ -20,7 +20,8 @@ prototipo funcionando, así que no puede ir por detrás del código. Desarrollo 
   `ENTREGA.md` (para el agente de desarrollo). Repintar sin capturar: `node scripts/entrega-pagina.mjs .cache/entrega/<pantalla>`.
 - **Las equivalencias** · `entregas/equivalencias.mjs`: solo lo que el contrato generado no dice (los modales que
   desarrollo tiene con el mismo nombre, las piezas sin PrimeNG dentro).
-- **Un manifiesto de ejemplo** · `entregas/horarios-editor.mjs`.
+- **Un manifiesto de ejemplo** · `entregas/horarios.mjs` (el editor de Horarios: estados con globos, zonas propias del
+  mapa y reglas que se ponen en rojo con el fallo puesto).
 
 ## Pasos
 
@@ -32,7 +33,9 @@ prototipo funcionando, así que no puede ir por detrás del código. Desarrollo 
      ejecuta la máquina). Cubre lo que se ve distinto: sin tocar, con cambios, cada modal, vacío, el error que bloquea.
    - `zonas`: lo que no hace ninguna pieza de PrimeNG (cajas propias, barras, marcas), por su selector.
    - `reglas`: lo que no puede cambiar, cada una con su `comprobar` (Playwright `expect`). Pruébala en rojo una vez:
-     cambia el texto esperado y mira que la entrega no sale.
+     córrela en un estado donde no se cumple (o con el fallo puesto en la página) y mira que falla por lo que dice. Una
+     sonda que pasa en los dos casos no mide nada: la de «globo pegado» pasaba con la barra de otro día hasta que se le
+     pidió que el globo no tapara lo pulsado.
    - `datosDelEjemplo`: nombres de la semilla y patrones que en los textos son datos (salen entre ‹ ›).
    - `ahora`, `fueraDeAlcance`, `queEs`.
 3. **Genera**: `SC_CHROMIUM=… npm run entrega -- <pantalla>` (en la nube, `SC_CHROMIUM=/opt/pw-browsers/chromium`).

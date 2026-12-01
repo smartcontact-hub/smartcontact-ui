@@ -2,7 +2,7 @@
 /**
  * ENTREGA DE UNA PANTALLA A DESARROLLO, SACADA DEL PROTOTIPO (sin maqueta de Figma).
  *
- *   node scripts/entrega.mjs <pantalla>            p. ej. `node scripts/entrega.mjs horarios-editor`
+ *   node scripts/entrega.mjs <pantalla>            p. ej. `node scripts/entrega.mjs horarios`
  *   SC_SUPERVISOR_URL=http://localhost:4405 …     dónde sirve el prototipo (por defecto, el de los e2e)
  *
  * Por qué existe: desarrollo monta las pantallas con su librería (PrimeNG con el tema `smartcontact-tema`, DD-93), y hasta
@@ -467,9 +467,35 @@ export function aOklab(css) {
  * a quien limpia le sirve más `--sc-text-disabled` que el azul de la paleta que casualmente queda más cerca.
  * Devuelve null si la propiedad no tiene familia (una sombra) y `{ variable: null }` si nada se parece.
  */
+/**
+ * La propiedad física que una lógica mueve en esta escritura (de izquierda a derecha y de arriba abajo): `max-block-size`
+ * es `max-height`, `padding-inline-start` es `padding-left`… Dos reglas que escriben las dos se pisan entre sí.
+ */
+const LADOS = { 'block-start': 'top', 'block-end': 'bottom', 'inline-start': 'left', 'inline-end': 'right' };
+export function fisica(nombre) {
+  const tam = nombre.match(/^(min-|max-)?(block|inline)-size$/);
+  if (tam) return `${tam[1] ?? ''}${tam[2] === 'block' ? 'height' : 'width'}`;
+  const lado = nombre.match(/^(margin|padding|inset|border)-((?:block|inline)-(?:start|end))(-.+)?$/);
+  if (lado) return lado[1] === 'inset' ? LADOS[lado[2]] : `${lado[1]}-${LADOS[lado[2]]}${lado[3] ?? ''}`;
+  const esquina = nombre.match(/^border-(start|end)-(start|end)-radius$/);
+  if (esquina) return `border-${esquina[1] === 'start' ? 'top' : 'bottom'}-${esquina[2] === 'start' ? 'left' : 'right'}-radius`;
+  return nombre;
+}
+
 export function masCercana(propiedad, calculado, valores, escrito = '') {
   const familias = FAMILIAS.find(([re]) => re.test(propiedad))?.[1];
-  if (!familias || !calculado) return null;
+  if (!familias) return null;
+  // Un borde abreviado con el color ya en variable: lo único suelto es el grosor, y se busca entre los grosores del tema (el
+  // del anillo de foco, en `outline`). Se lee de lo escrito: una regla de `:focus` no se ve en la captura.
+  const grosor = /^(border(-(top|right|bottom|left))?|outline)$/.test(propiedad) && /var\(--sc-[\w-]+\)/.test(escrito) ? escrito.match(/(?:^|\s)([\d.]+px)(?=\s|$)/) : null;
+  if (grosor) {
+    const px = parseFloat(grosor[1]);
+    const prefijo = propiedad === 'outline' ? '--sc-focus-ring-width' : '--sc-border-width';
+    const igual = Object.entries(valores).find(([n, v]) => n.startsWith(prefijo) && v.px != null && Math.abs(v.px - px) < 0.1);
+    if (!igual) return { variable: null };
+    return { variable: igual[0], css: escrito.replace(grosor[1], `var(${igual[0]})`), igual: true, diferencia: '0px' };
+  }
+  if (!calculado) return null;
   const texto = calculado.trim();
   // Un borde abreviado se limpia por su color: el grosor y el estilo se quedan como están.
   const colorDentro = /^(border|outline)/.test(propiedad) && !/color/.test(propiedad) ? texto.match(/(rgba?|oklch|oklab|color)\([^)]*\)/) : null;
@@ -585,9 +611,10 @@ async function barrer(cdp, page, raiz, tema, ds) {
     if (!m) continue;
     const buscar = buscador(m);
     const reglas = (m.matchedCSSRules ?? []).filter(cuenta);
-    // Quién gana cada propiedad: la última regla que la declara, o el estilo en línea si la lleva.
-    const enLinea = new Set((m.inlineStyle?.cssProperties ?? []).filter((p) => p.text).map((p) => p.name));
-    const gana = (r, nombre) => !enLinea.has(nombre) && reglas.findLast((x) => escritas(x).some((p) => p.name === nombre)) === r;
+    // Quién gana cada propiedad: la última regla que la declara, o el estilo en línea si la lleva. `max-block-size` y
+    // `max-height` son la misma (en esta escritura): la que se escribe después pisa a la otra.
+    const enLinea = new Set((m.inlineStyle?.cssProperties ?? []).filter((p) => p.text).map((p) => fisica(p.name)));
+    const gana = (r, nombre) => !enLinea.has(fisica(nombre)) && reglas.findLast((x) => escritas(x).some((p) => fisica(p.name) === fisica(nombre))) === r;
     let calculado = null;
     for (const r of reglas) {
       const selector = r.rule.selectorList.text.replace(/\[_ng(content|host)-[\w-]+\]/g, '').replace(/\s+/g, ' ').trim();

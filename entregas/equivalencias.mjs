@@ -30,6 +30,10 @@ export default {
     nombre: 'Renombrar en el sitio',
     como: 'El texto se cambia por un InputText pequeño al pulsarlo, con ✓ (Intro guarda) y × (Esc vuelve a lo de antes). Salir del campo se queda con lo escrito.',
   },
+  'sc-checkbox': {
+    nombre: 'Checkbox (PrimeNG)',
+    como: 'El Checkbox de PrimeNG (binary), con su texto al lado como etiqueta. Si la casilla representa un grupo que está marcado a medias (p. ej. «De lunes a viernes» con solo algunos días), indeterminate: el primer clic la vacía y el siguiente la marca entera.',
+  },
   'sc-channel-icon': {
     nombre: 'Icono de canal',
     como: 'El icono del canal (WhatsApp, Web Chat…) de Smart Contact Icons, en el color de su marca.',
