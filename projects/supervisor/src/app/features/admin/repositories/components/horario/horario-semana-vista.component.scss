@@ -305,17 +305,6 @@
   transition-duration: 150ms;
 }
 
-/* Con el texto justo, la × lo pisaría: al pasar el ratón (o al llegar a la × con el teclado) el texto le deja sitio y las horas
-   salen en el globo. Con el foco en el tramo, el texto se queda y la × no sale (se quita con Supr). */
-.barra--justa:hover .barra__texto,
-.barra--justa:has(.barra__quitar:focus-visible) .barra__texto {
-  opacity: 0;
-}
-
-.barra--justa:focus:not(:hover) .barra__quitar {
-  opacity: 0;
-}
-
 /* Mide el texto de los tramos con su misma letra (`etiquetaQueCabe`), sin verse ni ocupar sitio. */
 .sv__sonda {
   position: absolute;
@@ -325,64 +314,45 @@
   white-space: nowrap;
 }
 
-/* Los bordes que se agarran: como mucho un cuarto del tramo cada uno, para que en uno estrecho quede cuerpo que apretar (abrir sus
-   horas o moverlo). */
+/* Los bordes que se agarran, como en la propuesta de referencia: una zona centrada en el borde (medio dentro y medio fuera del
+   tramo) y, en ella, una píldora blanca con el contorno del azul oscuro del tramo. Salen al pasar el ratón por la fila, con el foco
+   en el tramo y sobre el propio borde: se ve que se puede estirar antes de intentarlo. En un tramo estrecho, cada zona mide como
+   mucho la mitad del tramo (un cuarto por dentro), para que quede cuerpo que apretar (abrir sus horas o moverlo). */
 .asa {
   position: absolute;
   inset-block: 0;
-  inline-size: min(var(--sc-spacing-0-75), 25%);
+  inline-size: min(var(--sc-spacing-0-875), 50%);
   cursor: ew-resize;
 
-  /* Al pasar el ratón por la franja (o con el foco), cada borde enseña su muesca: se ve que se puede estirar. */
   &::after {
     content: '';
     position: absolute;
-    inset-block: 25%;
+    inset-block: var(--sc-spacing-0-375);
     inset-inline-start: 50%;
     inline-size: var(--sc-spacing-0-25);
     translate: -50% 0;
     border-radius: var(--sc-radius-full);
-    background: var(--sc-text-on-info);
+    background: var(--sc-bg-surface);
+    box-shadow: 0 0 0 1px var(--sc-bg-info-active);
     opacity: 0;
-    transition: opacity 150ms ease-out;
+    transition: opacity 120ms ease-out;
   }
 
-  .barra--movible:hover &::after,
-  .barra--movible:focus-visible &::after {
+  .fila:hover .barra--movible &::after,
+  .barra--movible:focus-visible &::after,
+  &:hover::after {
     opacity: 1;
   }
 
   &--ini {
     inset-inline-start: 0;
+    translate: -50% 0;
   }
 
   &--fin {
     inset-inline-end: 0;
+    translate: 50% 0;
   }
-}
-
-.barra__quitar {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: var(--sc-spacing-0-75);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  translate: 0 -50%;
-  padding: var(--sc-spacing-0-125);
-  border: 0;
-  border-radius: var(--sc-radius-full);
-  background: color-mix(in srgb, var(--sc-text-on-info) 25%, transparent);
-  color: var(--sc-text-on-info);
-  cursor: pointer;
-  opacity: 0;
-  transition-property: opacity;
-  transition-duration: 150ms;
-}
-
-.barra:hover .barra__quitar,
-.barra:focus-within .barra__quitar {
-  opacity: 1;
 }
 
 /* El tramo que se está abriendo mientras se arrastra: contorno de acción y su rango escrito. */
@@ -473,6 +443,11 @@
 
 .editor__hora {
   inline-size: calc(var(--sc-spacing-4) + var(--sc-spacing-1));
+}
+
+/* La papelera, el doble de lejos de la hora de fin que lo demás entre sí (7 + 7): no se pulsa al ir a la hora. */
+.editor__quitar {
+  margin-inline-start: var(--sc-spacing-0-5);
 }
 
 .editor__guion {

@@ -70,12 +70,6 @@
                 @if (b.etiqueta) {
                   <span class="barra__texto" aria-hidden="true">{{ b.etiqueta }}</span>
                 }
-                <!-- Solo en un tramo con sitio: en uno estrecho, la × invisible caía donde se hace clic para abrir sus horas. -->
-                @if (b.quitable) {
-                  <button type="button" class="barra__quitar" [attr.aria-label]="'repositories.horarios.sv.remove' | translate" (pointerdown)="$event.stopPropagation()" (click)="quitar(d.indice, b.idx)">
-                    <sc-icon name="close" [size]="12" aria-hidden="true" />
-                  </button>
-                }
                 @if (b.editable) {
                   <span class="asa asa--fin" aria-hidden="true" (pointerdown)="empezarBorde($event, d.indice, b.idx, 'fin')"></span>
                 }
@@ -168,7 +162,10 @@
           [value]="e.fin"
           (valueChange)="cambiarHora(1, $event)"
         />
+        <!-- Borrar es lo único que no se ve venir: la papelera, más separada de la hora de fin que el resto (no se pulsa al ir a
+             la hora). En el mapa, los tramos no llevan ×: estaba pegada al borde que se estira y un fallo al agarrarlo los borraba. -->
         <sc-button
+          class="editor__quitar"
           variant="secondary"
           appearance="text"
           size="sm"

@@ -17,17 +17,10 @@ import { injectLangChange } from '@core/utils/lang-change';
 import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, MINUTOS_DEL_DIA, type Semana, sumarDias } from '../../state/horarios.core.mjs';
 
 /**
- * Lo que se deja a cada lado del texto de un tramo, en rem. Con sitio, el de la × que sale al pasar el ratón (su ancho y su
- * margen al borde): no lo pisa. Si no, un respiro: el texto va «justo» y, al pasar el ratón, deja su sitio a la × y sus horas
- * salen en el globo. Primero el texto entero; si no cabe, el corto («15–18»); si tampoco, ninguno (solo el globo).
+ * Lo que se deja a cada lado del texto de un tramo, en rem: el medio borde que se agarra (su muesca) y un respiro. Primero el texto
+ * entero; si no cabe, el corto («15–18»); si tampoco, ninguno. Si no va entero, el tramo es «justo» y sus horas salen en su tooltip.
  */
-const RESERVA_CON_QUITAR = 1.75;
-const RESERVA_JUSTA = 0.375;
-/**
- * Desde qué ancho (en rem) un tramo lleva su ×: más estrecho, la × (que no se ve hasta pasar el ratón) caía en el centro y un clic
- * para abrir las horas lo borraba. Sin ella, se quita desde el globo de sus horas o con Supr.
- */
-const QUITAR_DESDE = 4;
+const RESERVA = 0.5;
 /** Lo que se ajusta al mover el borde de un tramo, en minutos. */
 const PASO = 15;
 /** El hueco que se elige al apretar (como en un calendario de equipo): media hora. */
@@ -258,15 +251,14 @@ export class HorarioSemanaVistaComponent {
     return ((m - this.minVisto()) / (this.maxVisto() - this.minVisto())) * 100;
   }
 
-  /** El texto de un tramo que cabe en `px` (ver `RESERVA_CON_QUITAR`): cuál va (`''` si ninguno) y si va justo. */
+  /** El texto de un tramo que cabe en `px` (ver `RESERVA`): cuál va (`''` si ninguno) y si va justo. */
   private etiquetaQueCabe(a: number, b: number, px: number): { etiqueta: string; justa: boolean } {
     const entero = rangoTexto(a, b);
     const corto = rangoCorto(a, b);
     const cabe = (texto: string, reserva: number): boolean => this.anchoDeTexto(texto) + 2 * reserva * this.rem <= px;
     if (px <= 0) return { etiqueta: '', justa: true };
-    if (cabe(entero, RESERVA_CON_QUITAR)) return { etiqueta: entero, justa: false };
-    if (cabe(entero, RESERVA_JUSTA)) return { etiqueta: entero, justa: true };
-    return { etiqueta: cabe(corto, RESERVA_JUSTA) ? corto : '', justa: true };
+    if (cabe(entero, RESERVA)) return { etiqueta: entero, justa: false };
+    return { etiqueta: cabe(corto, RESERVA) ? corto : '', justa: true };
   }
 
   /** Lo que mide un texto con la letra de los tramos, en px (con la sonda; sin ella, una cuenta por letra). */
@@ -769,7 +761,6 @@ export class HorarioSemanaVistaComponent {
             ancho,
             texto: rangoTexto(t.a, t.b),
             ...this.etiquetaQueCabe(t.a, t.b, (ancho / 100) * this.anchoPista()),
-            quitable: t.editable && (ancho / 100) * this.anchoPista() >= QUITAR_DESDE * this.rem,
             nueva: !!recien && recien.dia === i && t.editable && t.a === recien.franja[0] && t.b === recien.franja[1],
             abierta: this.editada()?.dia === i && t.editable && t.a === this.editada()?.franja[0] && t.b === this.editada()?.franja[1],
           };

@@ -1529,7 +1529,6 @@
         "now": "Heure actuelle",
         "mark_closed": "Marquer le jour comme fermé",
         "reopen": "Rouvrir le jour",
-        "remove": "Supprimer la plage",
         "day_closed": "Jour fermé",
         "total": "{{hours}} par semaine",
         "prev": "Semaine précédente",

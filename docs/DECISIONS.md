@@ -280,15 +280,17 @@ la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono po
   y producto se quedó con el rojo, que dice «aquí no se atiende» de un vistazo.
 - **Al pasar el ratón, una raya con su hora.** En un hueco marca dónde empezaría la franja si se aprieta ahí (redondeada a
   la media hora, como el arrastre). Sobre el cuerpo de una franja es blanca, con tijeras, y marca por dónde se partiría; el
-  texto de la franja se aparta mientras. No sale en sus bordes, al arrastrar ni con el dedo. Los bordes enseñan su muesca al
-  pasar el ratón: se ve que se estiran.
+  texto de la franja se aparta mientras. No sale en sus bordes, al arrastrar ni con el dedo.
+- **Los bordes que se estiran se ven antes de intentarlo**, como en la propuesta de referencia: al pasar el ratón por la
+  fila (o con el foco en la franja), cada borde enseña una píldora blanca con el contorno del azul oscuro, centrada en él,
+  medio dentro y medio fuera. Se agarra en una zona de 0,875 rem alrededor del borde, como mucho la mitad de la franja.
 - **Partir una franja, desde su globo de horas.** Un clic en la franja abre sus horas pegadas al punto del clic, con
   «Partir a las …» de ese punto: la primera parte acaba ahí y la segunda empieza una hora después (media si no cabe).
   Abierto con el «+» o con Intro, «Añadir pausa» la parte por la mitad (9–18 → 9–13 y 14–18). Partir con el clic mismo,
   no: el clic ya abre las horas y arrastrar ya la mueve.
-- **Una franja estrecha no lleva ×** (por debajo de 4 rem): la × no se ve hasta pasar el ratón y caía en el centro, así que
-  un clic para abrir las horas de una franja de una hora la borraba. Se quita desde su globo o con Supr. Sus bordes miden
-  como mucho un cuarto de ella, para que quede cuerpo que apretar.
+- **Las franjas del mapa no llevan ×.** En una estrecha caía en el centro (un clic para abrir sus horas la borraba) y en
+  una ancha quedaba pegada al borde que se estira (quedarse corto al agarrarlo la borraba). Se borra desde su globo de
+  horas, con la papelera el doble de separada de la hora de fin que el resto (14 px), o con Supr con el foco en ella.
 
 ---
 
