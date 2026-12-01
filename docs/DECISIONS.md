@@ -185,6 +185,44 @@
 
 ---
 
+## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
+
+**Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus
+franjas: dos visibles, el resto tras un «+N», y el «+» desaparecía con dos franjas. Una prueba de estrés lo midió: la
+columna cambiaba de ancho y de contenido según el día (0, 1 o 4 franjas), un día con dos franjas solo crecía
+arrastrando en el mapa, el «+» creaba franjas que se pisaban y se salían de la columna, el eje saltaba una hora («19 · 21»)
+y duplicar un día con dos turnos los fundía en uno en el destino (de 4:00 a 22:00, pausa incluida).
+
+**Decisión** ·
+1. **Cada día lleva a la derecha lo mismo, tenga las franjas que tenga**: sus horas totales (o «Cerrado»), un «+» y
+   «Copiar a…», en la misma columna y del mismo ancho. Sin campos vacíos en los días cerrados.
+2. **El «+» pone una franja en el primer hueco libre** (tras la última, separada una hora y de hasta dos; si no cabe, el
+   hueco más largo; en un día cerrado, de 9:00 a 18:00) y abre sus horas. Sin hueco, se apaga y dice por qué.
+3. **Las horas exactas se escriben en un globo pegado a la propia barra** (clic o Intro sobre ella): los dos
+   `sc-datepicker` de hora y la papelera. Si la hora pisa otra franja o no deja tramo, lo dice debajo y no se aplica.
+4. **«Copiar a…» y ⌘D copian el día tal cual**, sus huecos incluidos: las horas del destino se cambian por las del
+   origen. Nada se funde.
+5. **Fuera de hora, en rojo muy suave** (`--sc-bg-danger-subtle`): se lee «aquí no se trabaja» sin competir con el azul
+   de las franjas. **La escala, un `sc-selectbutton` «Ajustada | 24 h»** en vez de un enlace con las horas dentro.
+   **Las marcas del eje, todas al mismo paso.**
+
+**Razón** · Ley de semejanza: lo que hace lo mismo se ve igual y en el mismo sitio, así que la fila de un día con
+cuatro franjas mide y ofrece lo mismo que la de uno cerrado. Las horas se escriben donde se ven (la barra), no en una
+lista paralela que hay que casar con el mapa. Copiar es reproducir: un turno partido copiado tiene que seguir partido.
+Es también el patrón de los editores de disponibilidad de las agendas en línea («+» por día y «copiar a» con casillas).
+
+**Descartadas** ·
+- *Los campos de hora a la derecha con «+N»*: anchos distintos por día y sin forma de añadir con dos franjas.
+- *Duplicar fundiendo con lo que hubiera*: une los turnos partidos y cubre la pausa.
+- *Un interruptor por día*: un día vacío ya es un día cerrado.
+
+**Consecuencias** · `horario-franjas` queda solo en el diálogo de fechas especiales, con el campo de hora tal como lo
+trae el DS (sin regla sobre `.p-inputtext`: el acoplamiento de app vuelve a 6/6). Piezas nuevas declaradas con esta DD:
+la línea del día (`role="group"`), el «+» y «Copiar a…» de solo icono por día y la cifra de usos de la lista en
+`sc-badge`. Pendiente antes de llevarlo a `main`: `e2e/supervisor/horarios-estres.spec.ts` aún mira el editor anterior.
+
+---
+
 ## DD-270 · 2026-11-30 — Un PR que solo toca documentación puede ir aparte de su lote
 
 **Contexto** · DD-154 §2 pide que un lote planificado vaya en un solo PR porque cada PR pagaba unos 30 minutos de CI,

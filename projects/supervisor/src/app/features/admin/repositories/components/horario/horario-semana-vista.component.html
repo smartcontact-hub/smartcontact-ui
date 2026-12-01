@@ -5,18 +5,28 @@
         <span class="sv__marca sc-text-caption-regular" [style.left.%]="m.izq" [class.sv__marca--ini]="m.ini" [class.sv__marca--fin]="m.fin" [class.sv__marca--mayor]="m.mayor" [class.sv__marca--impar]="m.impar">{{ m.h }}</span>
       }
     </div>
-    <!-- La escala no se mueve sola mientras se edita: se cambia aquí, a mano. -->
-    @if (cambioDeEscala(); as c) {
-      <sc-button class="sv__escala" variant="primary" appearance="link" size="sm" [label]="c.etiqueta" (clicked)="cambiarEscala(c.ventana)" />
+    <!-- La escala no se mueve sola mientras se edita: se cambia aquí, a mano, entre dos opciones que no cambian de nombre. -->
+    @if (escala(); as e) {
+      <sc-selectbutton
+        class="sv__escala"
+        size="sm"
+        [options]="e.opciones"
+        optionValue="value"
+        [allowEmpty]="false"
+        [value]="e.valor"
+        (valueChange)="cambiarEscala($event)"
+        [ariaLabel]="'repositories.horarios.sv.scale_aria' | translate"
+      />
     }
 
     <ul class="sv__filas">
       @for (d of dias(); track d.fecha) {
-        <li class="fila" [class.fila--hoy]="d.esHoy">
+        <li class="fila" [class.fila--hoy]="d.esHoy" [class.fila--copiada]="d.copiado">
           <span class="fila__dia">
-            <span class="fila__letra sc-text-body-semibold" [pTooltip]="d.esHoy ? ('repositories.horarios.sv.today' | translate) : ''" tooltipPosition="left">{{ d.letra }}</span>
+            <span class="fila__letra sc-text-body-semibold" [pTooltip]="d.esHoy ? ('repositories.horarios.sv.today' | translate) : ''" tooltipPosition="top">{{ d.letra }}</span>
           </span>
           <!-- La línea del día: se aprieta en un hueco y se arrastra, sin soltar, hasta donde se quiera; al soltar queda un tramo. -->
+          <!-- pieza nueva: DD-271, la línea de un día agrupa sus tramos para el lector (role="group" con el nombre del día). -->
           <span
             class="pista"
             [attr.data-dia]="d.indice"
@@ -37,6 +47,10 @@
               <span
                 class="barra sc-text-caption-semibold"
                 [class.barra--fija]="!b.editable"
+                [class.barra--nueva]="b.nueva"
+                [class.barra--abierta]="b.abierta"
+                [pTooltip]="b.conTexto ? '' : b.texto"
+                tooltipPosition="top"
                 [style.left.%]="b.izq"
                 [style.width.%]="b.ancho"
                 [class.barra--movible]="b.editable"
@@ -77,9 +91,29 @@
             }
           </span>
           <span class="fila__horas" [class.sc-text-caption-semibold]="d.minutos > 0" [class.sc-text-caption-regular]="d.minutos === 0" [class.fila__horas--cerrado]="d.minutos === 0">{{ d.horas }}</span>
-          <!-- Las franjas al lado del mapa (con poco ancho, debajo), en casillas fijas: la primera franja y el «+» caen en la misma columna en todos los días. -->
-          <span class="fila__franjas">
-            <sc-horario-franjas class="semana__franjas" [franjas]="d.franjas" [conVacia]="true" [maxVisibles]="2" [etiqueta]="d.nombre" (franjasChange)="ponerDia(d.indice, $event)" />
+          <!-- Lo mismo en todos los días, tengan las franjas que tengan: «+» y «Copiar a…», en la misma columna. Las horas exactas se
+               escriben en la propia barra (un clic la abre). -->
+          <span class="fila__acciones">
+            <!-- pieza nueva: DD-271, el «+» de solo icono en cada día. Su nombre es su tooltip (también apagado): sin hueco,
+                 dice por qué. -->
+            <sc-button
+              variant="secondary"
+              appearance="text"
+              size="sm"
+              icon="add"
+              [disabled]="!d.hueco"
+              [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre }"
+              (clicked)="anadir(d.indice)"
+            />
+            <!-- pieza nueva: DD-271, «Copiar a…» de solo icono en cada día: abre las casillas de los otros días. -->
+            <sc-button
+              variant="secondary"
+              appearance="text"
+              size="sm"
+              icon="content_copy"
+              [ariaLabel]="'repositories.horarios.sv.copy_day' | translate: { day: d.nombre }"
+              (clicked)="abrirCopiar(d.indice, $event)"
+            />
           </span>
           @if (falta()?.dia === d.indice) {
             <p class="fila__error field__error sc-text-caption-regular" role="alert">{{ 'repositories.horarios.errors.week_' + falta()!.codigo | translate }}</p>
@@ -95,3 +129,70 @@
     </ul>
   </div>
 </div>
+
+<!-- Las horas de un tramo, pegadas a su barra: se abren con un clic en ella (o Intro) y al crearla con el «+». -->
+<p-popover #editor (onShow)="globoAbierto(editorCaja())" (onHide)="editorCerrado()">
+  @if (editadaVista(); as e) {
+    <div class="editor" #editorCaja tabindex="-1">
+      <p class="editor__titulo sc-text-caption-semibold">{{ e.titulo }}</p>
+      <div class="editor__horas">
+        <sc-datepicker
+          class="editor__hora"
+          timeOnly
+          size="sm"
+          [showIcon]="false"
+          [ariaLabel]="'repositories.horarios.slot_start_aria' | translate: { day: e.dia }"
+          [value]="e.inicio"
+          (valueChange)="cambiarHora(0, $event)"
+        />
+        <span class="editor__guion" aria-hidden="true">–</span>
+        <sc-datepicker
+          class="editor__hora"
+          timeOnly
+          size="sm"
+          [showIcon]="false"
+          [ariaLabel]="'repositories.horarios.slot_end_aria' | translate: { day: e.dia }"
+          [value]="e.fin"
+          (valueChange)="cambiarHora(1, $event)"
+        />
+        <sc-button
+          variant="secondary"
+          appearance="text"
+          size="sm"
+          icon="delete"
+          [ariaLabel]="'repositories.horarios.slot_remove_aria' | translate: { day: e.dia }"
+          (clicked)="quitarEditada()"
+        />
+      </div>
+      @if (avisoEditor(); as aviso) {
+        <p class="editor__aviso sc-text-caption-regular" role="alert">{{ aviso | translate }}</p>
+      }
+    </div>
+  }
+</p-popover>
+
+<!-- «Copiar a…»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. -->
+<p-popover #copiar (onShow)="globoAbierto(copiaCaja())" (onHide)="devolverFoco()">
+  @if (copiaVista(); as c) {
+    <div class="copia" #copiaCaja tabindex="-1">
+      <p class="copia__titulo sc-text-caption-semibold">{{ c.titulo }}</p>
+      <ul class="copia__dias" role="list">
+        @for (d of c.dias; track d.i) {
+          <li><sc-checkbox size="sm" [state]="d.marcado ? 'all' : 'none'" (cycle)="marcarDestino(d.i, $event)">{{ d.nombre }}</sc-checkbox></li>
+        }
+      </ul>
+      <p class="copia__nota sc-text-caption-regular">{{ c.nota }}</p>
+      <sc-button
+        class="copia__aplicar"
+        variant="primary"
+        size="sm"
+        [label]="'repositories.horarios.sv.copy_apply' | translate"
+        [disabled]="!c.listo"
+        [pTooltip]="c.listo ? '' : ('repositories.horarios.copy_disabled' | translate)"
+        tooltipPosition="top"
+        tooltipEvent="both"
+        (clicked)="aplicarCopia()"
+      />
+    </div>
+  }
+</p-popover>

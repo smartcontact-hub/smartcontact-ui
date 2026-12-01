@@ -17,15 +17,9 @@
   padding: 0;
 }
 
+/* El campo de hora, tal como lo trae el DS (el mismo que en las horas de la semana): solo se fija su ancho. */
 .franjas__hora {
-  inline-size: calc(var(--sc-spacing-4) + var(--sc-spacing-0-5));
-
-  /* Los campos de hora, con un fondo propio (gris del DS) y sin tanto aire a los lados. */
-  ::ng-deep .p-inputtext {
-    padding-inline: var(--sc-spacing-0-5);
-    background: var(--sc-bg-hover);
-    text-align: center;
-  }
+  inline-size: calc(var(--sc-spacing-4) + var(--sc-spacing-1));
 }
 
 .franjas__guion {

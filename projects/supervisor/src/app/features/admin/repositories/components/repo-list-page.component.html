@@ -113,6 +113,7 @@
           @for (u of usos; track u.label) {
             <span class="uso sc-text-body-regular" [pTooltip]="usoTip" tooltipPosition="top" tooltipEvent="both" tabindex="0">
               {{ u.label }}
+              <!-- pieza nueva: DD-271, la cifra de sitios de cada uso, en el badge del DS. -->
               <sc-badge [label]="u.names.length" [variant]="u.tone" size="md" />
             </span>
             <ng-template #usoTip>

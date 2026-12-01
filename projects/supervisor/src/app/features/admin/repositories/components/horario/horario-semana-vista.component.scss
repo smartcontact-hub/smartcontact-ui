@@ -20,15 +20,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Una rejilla de cuatro columnas (día · línea · horas · franjas) de medidas fijas: la línea mide siempre lo mismo se añadan las
- * franjas que se añadan (caben dos y el resto va tras un badge). El eje y las filas la comparten. */
+/* Una rejilla de cuatro columnas (día · línea · horas · «+» y «Copiar a…»): la línea mide siempre lo mismo, tenga cada día las
+ * franjas que tenga (las horas exactas se escriben en la propia barra). El eje y las filas la comparten. */
 .sv__rejilla {
   --col-dia: var(--sc-spacing-2-5);
   --col-horas: var(--sc-spacing-4);
-  --col-franjas: 27rem;
 
   display: grid;
-  grid-template-columns: var(--col-dia) minmax(0, 1fr) var(--col-horas) var(--col-franjas);
+  grid-template-columns: var(--col-dia) minmax(0, 1fr) var(--col-horas) max-content;
   column-gap: var(--sc-spacing-0-5);
   row-gap: var(--sc-spacing-0-25);
 }
@@ -95,14 +94,13 @@
   align-items: center;
 }
 
-/* Las franjas, en la columna de al lado del mapa; con poco ancho (contenedor de menos de 44 rem), debajo de él. */
-.fila__franjas {
+/* «+» y «Copiar a…», iguales en todos los días y en la misma columna. */
+.fila__acciones {
   grid-column: 4;
   grid-row: 1;
   display: flex;
   align-items: center;
-  gap: var(--sc-spacing-0-5);
-  min-inline-size: 0;
+  gap: var(--sc-spacing-0-25);
 }
 
 .fila__horas {
@@ -110,18 +108,6 @@
   white-space: nowrap;
   text-align: end;
   padding-inline-end: var(--sc-spacing-0-5);
-}
-
-@container (max-width: 44rem) {
-  .sv__rejilla {
-    grid-template-columns: var(--col-dia) minmax(0, 1fr) var(--col-horas);
-  }
-
-  .fila__franjas {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    padding-block: var(--sc-spacing-0-25) var(--sc-spacing-0-75);
-  }
 }
 
 .fila__error {
@@ -133,7 +119,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  line-height: 1.1;
+  line-height: var(--sc-line-height-100);
   color: var(--sc-text-secondary);
 }
 
@@ -180,7 +166,8 @@
   }
 }
 
-/* La línea del día, en neutros del DS: fondo gris claro; las rayas de cada hora van encima (`.pista__raya`). */
+/* La línea del día: lo que queda fuera de hora, en un rojo muy suave (el de fondo de peligro del DS), para que se lea «aquí no se
+ * atiende» sin gritar; las rayas de cada hora van encima (`.pista__raya`). */
 .pista {
   position: relative;
   /* Se arrastra sobre ella: sin gestos del navegador (desplazar, seleccionar texto) mientras se aprieta. */
@@ -189,7 +176,7 @@
   user-select: none;
   block-size: var(--pista-alto);
   border-radius: calc(var(--barra-radio) + var(--hueco));
-  background-color: var(--sc-bg-hover);
+  background-color: var(--sc-bg-danger-subtle);
   overflow: hidden;
 }
 
@@ -276,7 +263,8 @@
   }
 
   &--fuera {
-    background: var(--sc-bg-hover);
+    background: var(--sc-bg-danger-subtle);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sc-border-default) 55%, transparent);
   }
 }
 
@@ -324,7 +312,7 @@
   align-items: center;
   justify-content: center;
   translate: 0 -50%;
-  padding: 1px;
+  padding: var(--sc-spacing-0-125);
   border: 0;
   border-radius: var(--sc-radius-full);
   background: color-mix(in srgb, var(--sc-text-on-info) 25%, transparent);
@@ -370,4 +358,104 @@
 .barra--fantasma {
   opacity: 0.55;
   pointer-events: none;
+}
+
+/* El tramo con sus horas abiertas: un tono más oscuro, para ver de cuál son las horas del globo. */
+.barra--abierta {
+  background: var(--sc-bg-info-hover);
+}
+
+/* El tramo que acaba de crear el «+»: aparece con un gesto breve, para que se vea dónde ha caído. */
+.barra--nueva {
+  animation: barra-aparece 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes barra-aparece {
+  from {
+    opacity: 0;
+    scale: 0.96 1;
+  }
+}
+
+/* El día que acaba de recibir una copia: su línea se enciende un momento. */
+.fila--copiada .pista {
+  animation: pista-copiada 900ms ease-out;
+}
+
+@keyframes pista-copiada {
+  from {
+    box-shadow: 0 0 0 2px var(--sc-border-info);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra--nueva,
+  .fila--copiada .pista {
+    animation: none;
+  }
+}
+
+/* El globo con las horas de un tramo. */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+}
+
+.editor__titulo,
+.copia__titulo {
+  margin: 0;
+  color: var(--sc-text-secondary);
+}
+
+.editor__horas {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+}
+
+.editor__hora {
+  inline-size: calc(var(--sc-spacing-4) + var(--sc-spacing-1));
+}
+
+.editor__guion {
+  color: var(--sc-text-secondary);
+}
+
+.editor__aviso {
+  margin: 0;
+  color: var(--sc-text-danger);
+}
+
+/* «Copiar a…»: los días en una columna, la nota y el botón al pie. */
+.copia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-75);
+  min-inline-size: calc(var(--sc-spacing-5) * 3);
+}
+
+.copia__dias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copia__nota {
+  margin: 0;
+  max-inline-size: calc(var(--sc-spacing-5) * 4);
+  color: var(--sc-text-secondary);
+}
+
+.copia__aplicar {
+  align-self: flex-end;
+}
+
+/* Los globos reciben el foco al abrirse (para que el tabulador siga dentro), pero la caja no es un control: sin anillo. */
+.editor:focus,
+.copia:focus {
+  outline: none;
 }
