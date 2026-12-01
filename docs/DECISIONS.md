@@ -204,6 +204,17 @@ debajo. Es una prueba en la rama experimental del editor híbrido; no está en `
    vez: fuera «en Ciudad de México» del estado (lo dice el campo), la frase «Si lo cambias, cambia en los N sitios» (lo
    dicen los chips y el aviso al guardar), la frase del horario de verano y la columna de horas por día del mapa (lo dice
    la barra), que deja su ancho a la línea.
+5. **«Aplicado en» aguanta cualquier número de sitios** (probado de 1 a 5.000 y con nombres de 100 letras): cada sitio es
+   un botón con su chip («40 grupos»; si es uno solo, su nombre, acortado a 32 letras con «…» y entero en el tooltip). Al
+   pasar el ratón, los 15 primeros nombres (cada uno en una línea, acortado a 30 letras) y «y N más», como
+   `sc-group-popover`: un tooltip no se desplaza (con 50 nombres medía 1.082 px y se salía de la pantalla). Al pulsarlo, o
+   con Intro, la lista entera en un globo pegado al chip: se desplaza dentro (como mucho `scale/25`), lleva buscador con
+   más de 12 (con o sin tildes, como el globo de Columnas) y cada grupo lleva a su ficha; Esc lo cierra y el foco vuelve
+   al chip. Con el teclado, Intro es el camino: el tooltip no sale con el foco (PrimeNG lo engancha al chip de dentro, que
+   no se enfoca), y antes no había ninguno. Los grupos son los de verdad, con las mismas cifras que el aviso de borrar; los
+   calendarios, de ejemplo hasta que guarden su horario.
+6. **La barra de arriba no dice «Cambios sin guardar»**: «Descartar cambios», que solo sale con cambios, ya lo dice, y el
+   resultado de guardar va en el toast de éxito, como en el resto de flujos.
 
 **Razón** · Un solo sitio para el nombre, y ese sitio es donde se lee. El motivo de DD-258 (dos sitios que escriben el
 mismo dato en las fichas con pestañas) aquí no aparece: el campo de abajo desaparece.

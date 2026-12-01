@@ -82,7 +82,8 @@ export function etiquetaDeZona(zona: string, traducir: Traducir, cuando: Date): 
   return zona === 'UTC' ? lugar : `${lugar} (${desfase(zona, cuando)})`;
 }
 
-const sinAcentos = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+/** El texto sin tildes ni diéresis, para buscar con o sin ellas. */
+export const sinAcentos = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 /**
  * Las opciones del desplegable de zona: primero las que ya usa la cuenta (la del horario incluida), luego las conocidas y al

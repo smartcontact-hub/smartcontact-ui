@@ -1,4 +1,5 @@
-<div class="sv" [class.sv--vacia]="vacia()">
+<!-- Nada del mapa se arrastra como texto o imagen del navegador: cada arrastre es un gesto suyo. -->
+<div class="sv" [class.sv--vacia]="vacia()" (dragstart)="$event.preventDefault()">
   <span #sonda class="sv__sonda sc-text-caption-semibold" aria-hidden="true"></span>
   <div class="sv__rejilla">
     <div class="sv__ejes" aria-hidden="true">

@@ -1729,7 +1729,8 @@
         "title": "Le modifier aux {{count}} endroits ?",
         "title_one": "Le modifier là où il est utilisé ?",
         "body": "Il est utilisé par {{uses}}. Pour simplement essayer d'autres horaires, enregistrez-le comme copie : rien ne change.",
-        "copy": "Enregistrer comme copie"
+        "copy": "Enregistrer comme copie",
+        "body_one": "Il est utilisé par {{uses}}. Pour simplement essayer d'autres horaires, enregistrez-le comme copie : rien ne change."
       },
       "status_elsewhere": "{{change}} ({{local}} ici)",
       "zones": {
@@ -1770,7 +1771,11 @@
       },
       "name_title_placeholder": "Nom de l’horaire",
       "description_add": "Ajouter une description",
-      "rename": "Renommer"
+      "rename": "Renommer",
+      "usage_more": "et {{count}} de plus",
+      "usage_search_groups": "Rechercher un groupe",
+      "usage_search_calendars": "Rechercher un calendrier",
+      "usage_no_match": "Aucun résultat pour « {{query}} »"
     },
     "festivos": {
       "title": "Jours fériés",

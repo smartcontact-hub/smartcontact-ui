@@ -1729,7 +1729,8 @@
         "title": "Change it in all {{count}} places?",
         "title_one": "Change it where it's used?",
         "body": "It's used by {{uses}}. If you just want to try other hours, save it as a copy: nothing changes.",
-        "copy": "Save as copy"
+        "copy": "Save as copy",
+        "body_one": "It's used by {{uses}}. If you just want to try other hours, save it as a copy: nothing changes."
       },
       "status_elsewhere": "{{change}} ({{local}} here)",
       "zones": {
@@ -1770,7 +1771,11 @@
       },
       "name_title_placeholder": "Schedule name",
       "description_add": "Add a description",
-      "rename": "Rename"
+      "rename": "Rename",
+      "usage_more": "and {{count}} more",
+      "usage_search_groups": "Search groups",
+      "usage_search_calendars": "Search calendars",
+      "usage_no_match": "Nothing matches “{{query}}”"
     },
     "festivos": {
       "title": "Holidays",

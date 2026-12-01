@@ -325,14 +325,25 @@
   inline-size: var(--sc-spacing-18);
 }
 
-.aplicado__titulo {
-  color: var(--sc-text-secondary);
-}
-
+/* Cada sitio es un botón sin caja propia: lo que se ve es su chip. Al pasar el ratón, con el foco o con su lista abierta, un
+   contorno dice que se pulsa. */
 .aplicado__uso {
   display: inline-flex;
+  padding: 0;
+  border: 0;
   border-radius: var(--sc-radius-full);
-  cursor: help;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: box-shadow 150ms ease-out;
+
+  &:hover {
+    box-shadow: 0 0 0 1px var(--sc-border-strong);
+  }
+
+  &[aria-expanded='true'] {
+    box-shadow: 0 0 0 1px var(--sc-border-info);
+  }
 
   &:focus-visible {
     outline: 2px solid var(--sc-border-focus);
@@ -340,33 +351,66 @@
   }
 }
 
-/* El texto de dónde se usa, bajo el mapa; sus cifras se subrayan a puntos para avisar de que dicen más al pasar el ratón. */
-.usos-texto {
-  margin: var(--sc-spacing-1) 0 0;
-  color: var(--sc-text-secondary);
-}
-
-.usos-texto__dato {
-  color: var(--sc-text-primary);
-  font-weight: var(--sc-font-weight-semibold);
-  text-decoration: underline dotted;
-  text-underline-offset: var(--sc-spacing-0-25);
-  cursor: help;
-
-  &:focus-visible {
-    outline: 2px solid var(--sc-border-focus);
-    outline-offset: 2px;
-    border-radius: var(--sc-radius-sm);
-  }
-}
-
-.usos-tip {
+/* La lista entera de un sitio, en su globo (con el relleno de las filas del globo de Columnas): el título con la cifra, el
+   buscador si son muchos y los nombres, que se desplazan dentro (como mucho `scale/25`): el globo no pasa de la pantalla. */
+.usos {
   display: flex;
   flex-direction: column;
-  gap: var(--sc-spacing-0-25);
+  gap: var(--sc-spacing-0-5);
+  padding-block: var(--sc-spacing-0-875) var(--sc-spacing-0-625);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.usos__titulo {
   margin: 0;
-  padding: 0;
+  padding-inline: var(--sc-spacing-1-125);
+  color: var(--sc-text-heading);
+}
+
+.usos__buscar {
+  display: block;
+  padding-inline: var(--sc-spacing-1-125);
+}
+
+.usos__lista {
+  max-height: var(--sc-spacing-25);
+  margin: 0;
+  padding: 0 var(--sc-spacing-0-25);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
-  font-size: var(--sc-font-size-caption);
-  line-height: var(--sc-line-height-100);
+}
+
+/* Un nombre sin espacios parte donde haga falta, nunca se sale del globo. */
+.usos__item {
+  overflow-wrap: anywhere;
+  color: var(--sc-text-primary);
+
+  &:not(:has(.usos__enlace)) {
+    padding: var(--sc-spacing-0-375) var(--sc-spacing-0-875);
+  }
+}
+
+.usos__enlace {
+  display: block;
+  padding: var(--sc-spacing-0-375) var(--sc-spacing-0-875);
+  border-radius: var(--sc-radius-200);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--sc-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: -2px;
+  }
+}
+
+.usos__vacio {
+  color: var(--sc-text-secondary);
 }

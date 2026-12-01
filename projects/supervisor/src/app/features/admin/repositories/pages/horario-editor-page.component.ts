@@ -1,12 +1,14 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, HostListener, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, HostListener, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent,
   ScChipComponent,
+  ScSearchComponent,
   ScSelectComponent,
   ScTagComponent,
 } from '@smartcontact-hub/components';
@@ -27,7 +29,7 @@ import { HorarioSemanaVistaComponent } from '../components/horario/horario-seman
 import { DIAS_DE_LA_SEMANA } from '../components/horario/horario-semana.component';
 import { FestivosStore } from '../state/festivos.store';
 import { subcanalesConHorario } from '../state/horario-uso.service';
-import { ICONO_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
+import { CLAVE_DE_USO, ICONO_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
 import {
   ahoraEn,
   estadoEn,
@@ -39,7 +41,7 @@ import {
   validarSemana,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
-import { instanteEn, opcionesDeZona, zonaDelNavegador } from '../state/zonas-horarias';
+import { instanteEn, opcionesDeZona, sinAcentos, zonaDelNavegador } from '../state/zonas-horarias';
 
 type Borrador = Omit<Horario, 'id'>;
 
@@ -60,6 +62,15 @@ const FALTA_NOMBRE = 'repositories.horarios.errors.name_required';
 const CAMPOS_DE_HORAS: ReadonlySet<string> = new Set(['week', 'timezone', 'periods', 'specials', 'holidayCalendarIds']);
 /** Cuántos pasos se pueden deshacer con Ctrl/Cmd + Z. */
 const MAX_PASOS = 50;
+/** «Aplicado en»: un tooltip no se desplaza, así que enseña como mucho estos nombres y «y N más» (como `sc-group-popover`). */
+const NOMBRES_EN_TOOLTIP = 15;
+/** Un nombre suelto en su chip, como mucho de estas letras; más largo, acaba en «…» y el entero sale en su tooltip. */
+const NOMBRE_EN_CHIP = 32;
+/** La lista entera de un sitio lleva buscador con más de estos nombres (como el globo de Columnas). */
+const BUSCADOR_DESDE = 12;
+/** En el tooltip, cada nombre en una línea: más largo que esto, acaba en «…» (15 nombres de 100 letras medían 1.231 px de alto). */
+const NOMBRE_EN_TOOLTIP = 30;
+const acortar = (texto: string, max: number): string => (texto.length > max ? `${texto.slice(0, max - 1).trimEnd()}…` : texto);
 const ES_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
 const dosCifras = (n: number): string => String(n).padStart(2, '0');
 const textoDeHora = (minutos: number): string => `${Math.floor(minutos / 60)}:${dosCifras(minutos % 60)}`;
@@ -75,7 +86,10 @@ const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
   imports: [
     HorarioSemanaVistaComponent,
     ScButtonComponent,
+    PopoverModule,
+    RouterLink,
     ScChipComponent,
+    ScSearchComponent,
     ScSelectComponent,
     ScIconComponent,
     ScTagComponent,
@@ -205,22 +219,98 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   /** Dónde se usa: por sitios (grupos y calendarios), cada uno con sus nombres. */
   protected readonly usos = computed(() => usosDelHorario(this.mode() === 'edit' ? this.horarioId : null, this.groupsStore.groups()));
 
-  /** Cuántos sitios usan este horario, y cuáles (para el texto de debajo del mapa y sus tooltips). */
-  private readonly nombresDe = (tipo: TipoDeUso): readonly string[] => this.usos().find((u) => u.tipo === tipo)?.items.map((i) => i.nombre) ?? [];
-  protected readonly nombresGrupos = computed(() => this.nombresDe('grupos'));
-  protected readonly nombresCalendarios = computed(() => this.nombresDe('calendarios'));
-  protected readonly nGrupos = computed(() => this.nombresGrupos().length);
-  protected readonly nCalendarios = computed(() => this.nombresCalendarios().length);
+  /** Cuántos sitios usan este horario (para el aviso al guardar). */
+  private readonly cuantosDe = (tipo: TipoDeUso): number => this.usos().find((u) => u.tipo === tipo)?.items.length ?? 0;
+  protected readonly nGrupos = computed(() => this.cuantosDe('grupos'));
+  protected readonly nCalendarios = computed(() => this.cuantosDe('calendarios'));
   protected readonly totalUsos = computed(() => this.nGrupos() + this.nCalendarios());
   /** «7 grupos y 5 calendarios», para el aviso al guardar. */
   private readonly usosTexto = computed(() => {
     this.lang();
-    const partes = [
-      ...(this.nGrupos() > 0 ? [this.translate.instant(`repositories.horarios.usage_groups${this.nGrupos() === 1 ? '_one' : ''}`, { count: this.nGrupos() })] : []),
-      ...(this.nCalendarios() > 0 ? [this.translate.instant(`repositories.horarios.usage_calendars${this.nCalendarios() === 1 ? '_one' : ''}`, { count: this.nCalendarios() })] : []),
-    ];
+    const partes = this.usos().map((u) => this.cuantos(u.tipo, u.items.length));
     return partes.join(` ${this.translate.instant('repositories.horarios.usage_and')} `);
   });
+
+  /** «12 grupos», «1 calendario». */
+  private cuantos(tipo: TipoDeUso, n: number): string {
+    return this.translate.instant(`repositories.horarios.usage_${CLAVE_DE_USO[tipo]}${n === 1 ? '_one' : ''}`, { count: n }) as string;
+  }
+
+  /**
+   * «Aplicado en»: un chip por sitio con su cifra o, si es uno solo, su nombre (acortado si es largo). Al pasar el ratón, los
+   * primeros nombres y «y N más»; al pulsarlo (o con Intro), la lista entera en un globo pegado a él.
+   */
+  protected readonly chipsDeUso = computed(() => {
+    this.lang();
+    return this.usos().map((u) => {
+      const nombres = u.items.map((i) => i.nombre);
+      const uno = nombres.length === 1 ? nombres[0]! : null;
+      const largo = uno !== null && uno.length > NOMBRE_EN_CHIP;
+      const resto = nombres.length - NOMBRES_EN_TOOLTIP;
+      const mas = resto > 0 ? [this.translate.instant('repositories.horarios.usage_more', { count: resto }) as string] : [];
+      return {
+        tipo: u.tipo,
+        icono: ICONO_DE_USO[u.tipo],
+        etiqueta: uno === null ? this.cuantos(u.tipo, nombres.length) : acortar(uno, NOMBRE_EN_CHIP),
+        // Cada nombre, en una línea del tooltip: los largos, acortados (enteros en la lista).
+        tip: uno === null ? [...nombres.slice(0, NOMBRES_EN_TOOLTIP).map((n) => acortar(n, NOMBRE_EN_TOOLTIP)), ...mas].join('\n') : largo ? uno : '',
+        // Acortado, el lector oye el nombre entero.
+        aria: largo ? uno : null,
+      };
+    });
+  });
+
+  /** El globo de la lista, del ancho del campo de zona (encima del que suele abrirse) y sin el relleno de PrimeNG. */
+  protected readonly estiloListaDeUsos = { width: 'var(--sc-spacing-18)' };
+  protected readonly ptListaDeUsos = { content: { style: { padding: '0' } } };
+  private readonly listaDeUsos = viewChild<Popover>('listaDeUsos');
+  private readonly cajaDeUsos = viewChild<ElementRef<HTMLElement>>('cajaDeUsos');
+  /** El sitio cuya lista se enseña (se queda al cerrar, para que el globo no se vacíe mientras se va). */
+  protected readonly usoAbierto = signal<TipoDeUso | null>(null);
+  protected readonly listaVisible = signal(false);
+  protected readonly buscarUso = signal('');
+  private origenDeUsos: HTMLElement | null = null;
+
+  /** La lista entera de un sitio: con buscador si son muchos (con o sin tildes); cada grupo lleva a su ficha. */
+  protected readonly listaVista = computed(() => {
+    const tipo = this.usoAbierto();
+    const uso = tipo ? this.usos().find((u) => u.tipo === tipo) : undefined;
+    if (!tipo || !uso) return null;
+    this.lang();
+    const consulta = this.buscarUso().trim();
+    const q = sinAcentos(consulta).toLowerCase();
+    return {
+      titulo: this.cuantos(tipo, uso.items.length),
+      buscable: uso.items.length > BUSCADOR_DESDE,
+      buscar: this.translate.instant(`repositories.horarios.usage_search_${CLAVE_DE_USO[tipo]}`) as string,
+      items: q ? uso.items.filter((i) => sinAcentos(i.nombre).toLowerCase().includes(q)) : uso.items,
+      consulta,
+    };
+  });
+
+  protected abrirUsos(tipo: TipoDeUso, event: Event): void {
+    if (this.usoAbierto() !== tipo) this.buscarUso.set('');
+    this.usoAbierto.set(tipo);
+    this.listaDeUsos()?.toggle(event);
+  }
+
+  /** Abierta: el foco, al buscador (o a la lista); se recuerda el chip para volver a él al cerrar. */
+  protected usosAbiertos(): void {
+    this.listaVisible.set(true);
+    const activo = document.activeElement;
+    if (activo instanceof HTMLElement && activo !== document.body && !activo.closest('.p-popover')) this.origenDeUsos = activo;
+    const caja = this.cajaDeUsos()?.nativeElement;
+    (caja?.querySelector<HTMLElement>('input') ?? caja)?.focus({ preventScroll: true });
+  }
+
+  protected usosCerrados(): void {
+    this.listaVisible.set(false);
+    const origen = this.origenDeUsos;
+    this.origenDeUsos = null;
+    const activo = document.activeElement;
+    if (origen?.isConnected && (!activo || activo === document.body || !!activo.closest('.p-popover'))) origen.focus({ preventScroll: true });
+  }
+
   protected readonly iconoDeUso = ICONO_DE_USO;
 
   /* ── Abierto o cerrado ahora (el horario guardado, no el borrador: es lo que ve el cliente) ─────────────────────── */
@@ -418,7 +508,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       variant: 'info',
       surface: 'plain',
       title: this.translate.instant(`repositories.horarios.save_in_use.title${n === 1 ? '_one' : ''}`, { count: n }),
-      message: this.translate.instant('repositories.horarios.save_in_use.body', { uses: this.usosTexto() }),
+      message: this.translate.instant(`repositories.horarios.save_in_use.body${n === 1 ? '_one' : ''}`, { uses: this.usosTexto() }),
       actionLabel: this.translate.instant('common.save'),
       secondaryActionLabel: this.translate.instant('common.cancel'),
       tertiaryActionLabel: this.translate.instant('repositories.horarios.save_in_use.copy'),

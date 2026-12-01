@@ -1729,7 +1729,8 @@
         "title": "¿Lo cambias en los {{count}} sitios?",
         "title_one": "¿Lo cambias donde se usa?",
         "body": "Lo usan {{uses}}. Si solo quieres probar otro horario, guárdalo como copia: no cambia nada.",
-        "copy": "Guardar como copia"
+        "copy": "Guardar como copia",
+        "body_one": "Lo usa {{uses}}. Si solo quieres probar otro horario, guárdalo como copia: no cambia nada."
       },
       "status_elsewhere": "{{change}} ({{local}} aquí)",
       "zones": {
@@ -1770,7 +1771,11 @@
       },
       "name_title_placeholder": "Nombre del horario",
       "description_add": "Añade una descripción",
-      "rename": "Cambiar el nombre"
+      "rename": "Cambiar el nombre",
+      "usage_more": "y {{count}} más",
+      "usage_search_groups": "Buscar grupo",
+      "usage_search_calendars": "Buscar calendario",
+      "usage_no_match": "Ninguno con «{{query}}»"
     },
     "festivos": {
       "title": "Festivos",

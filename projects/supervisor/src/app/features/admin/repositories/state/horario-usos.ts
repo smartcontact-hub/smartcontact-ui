@@ -25,15 +25,9 @@ export interface UsoDeHorario {
 }
 
 /**
- * Datos de EJEMPLO para estresar la pantalla: el modelo aún no guarda estos vínculos, así que cada horario recibe, por su id,
- * una lista inventada de grupos y de calendarios (de 2 a 9 de cada), para ver cómo se reflejan cuando un horario se usa en muchos
- * sitios. Los grupos reales (los que lo tienen en un canal) van delante.
+ * Los calendarios aún no guardan qué horario usan: cada horario recibe, por su id, una lista de EJEMPLO (de 2 a 6) para ver cómo
+ * se refleja. Los grupos, en cambio, son los de verdad: las mismas cifras que el aviso de borrar el horario (DD-252).
  */
-const GRUPOS = [
-  'Atención al cliente', 'Soporte técnico', 'Ventas', 'Postventa', 'Reclamaciones', 'Facturación', 'Retención', 'Cobros',
-  'Seguros', 'Onboarding', 'Empresas', 'Particulares', 'VIP', 'Back office', 'Incidencias', 'Logística',
-];
-const CANALES = ['Web Chat', 'WhatsApp', 'Email', 'Voz', 'SMS', 'Telegram'];
 const CALENDARIOS: readonly (readonly [string, string])[] = [
   ['Calendario laboral España', 'España'], ['Calendario Barcelona', 'Cataluña'], ['Calendario Madrid', 'Madrid'],
   ['Calendario México', 'México'], ['Calendario Colombia', 'Colombia'], ['Calendario de guardias', 'Interno'],
@@ -41,22 +35,14 @@ const CALENDARIOS: readonly (readonly [string, string])[] = [
   ['Calendario Portugal', 'Portugal'],
 ];
 
-function ejemplo(id: number): { grupos: ItemDeUso[]; calendarios: ItemDeUso[] } {
-  const nGrupos = 2 + ((id * 5) % 8);
-  const nCal = 2 + ((id * 3) % 5);
-  return {
-    grupos: Array.from({ length: nGrupos }, (_, k) => ({
-      nombre: GRUPOS[(id * 3 + k * 5) % GRUPOS.length],
-      etiquetas: CANALES.filter((_, c) => (c + k + id) % 3 !== 0).slice(0, 1 + ((k + id) % 3)),
-    })),
-    calendarios: Array.from({ length: nCal }, (_, k) => {
-      const [nombre, ambito] = CALENDARIOS[(id + k * 3) % CALENDARIOS.length];
-      return { nombre, etiquetas: [ambito] };
-    }),
-  };
+function calendariosDeEjemplo(id: number): ItemDeUso[] {
+  return Array.from({ length: 2 + ((id * 3) % 5) }, (_, k) => {
+    const [nombre, ambito] = CALENDARIOS[(id + k * 3) % CALENDARIOS.length];
+    return { nombre, etiquetas: [ambito] };
+  });
 }
 
-/** Dónde se usa un horario: los grupos de verdad (con el canal) y los demás sitios (calendarios), de ejemplo. Solo los sitios que lo usan. */
+/** Dónde se usa un horario: los grupos que lo tienen en un canal (con el canal) y los calendarios (de ejemplo). Solo los sitios que lo usan. */
 export function usosDelHorario(id: number | null, grupos: readonly Group[]): readonly UsoDeHorario[] {
   if (id === null) return [];
   const mios = grupos.filter((g) => subcanalesConHorario(g).some((s) => s.id === id));
@@ -67,10 +53,9 @@ export function usosDelHorario(id: number | null, grupos: readonly Group[]): rea
       .filter((s) => s.id === id)
       .map((s) => (s.sub === 'chat' ? 'Web Chat' : 'WhatsApp')),
   }));
-  const ej = ejemplo(id);
-  const nombresReales = new Set(reales.map((r) => r.nombre));
-  return [
-    { tipo: 'grupos', items: [...reales, ...ej.grupos.filter((g) => !nombresReales.has(g.nombre))] },
-    { tipo: 'calendarios', items: ej.calendarios },
+  const usos: UsoDeHorario[] = [
+    { tipo: 'grupos', items: reales },
+    { tipo: 'calendarios', items: calendariosDeEjemplo(id) },
   ];
+  return usos.filter((u) => u.items.length > 0);
 }

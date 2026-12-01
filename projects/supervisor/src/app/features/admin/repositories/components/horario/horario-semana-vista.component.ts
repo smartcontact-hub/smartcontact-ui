@@ -21,6 +21,16 @@ import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, MINUTOS_DEL_DIA, 
  * entero; si no cabe, el corto («15–18»); si tampoco, ninguno. Si no va entero, el tramo es «justo» y sus horas salen en su tooltip.
  */
 const RESERVA = 0.5;
+/**
+ * Con texto elegido en la página (al arrastrar desde el globo de horas se elige sin querer lo que hay detrás, días del mapa
+ * incluidos), apretar encima hacía que el navegador arrastrara ese texto: cancelaba el gesto y no salía la franja, hasta dos veces
+ * seguidas. Cada gesto en el mapa empieza sin texto elegido.
+ */
+function sinTextoElegido(): void {
+  const seleccion = typeof window === 'undefined' ? null : window.getSelection();
+  if (seleccion && !seleccion.isCollapsed) seleccion.removeAllRanges();
+}
+
 /** Lo que se ajusta al mover el borde de un tramo, en minutos. */
 const PASO = 15;
 /** El hueco que se elige al apretar (como en un calendario de equipo): media hora. */
@@ -594,7 +604,7 @@ export class HorarioSemanaVistaComponent {
       body: this.translate.instant(`repositories.horarios.sv.${clave}`, { day: mayuscula(sug.nombre) }) as string,
       acceptLabel: this.translate.instant('repositories.horarios.sv.repeat_yes') as string,
       rejectLabel: this.translate.instant('repositories.horarios.sv.repeat_no') as string,
-      icon: 'content_copy',
+      icon: 'event_repeat',
       target: objetivo,
     });
     this.colocarGlobo(objetivo);
@@ -616,7 +626,7 @@ export class HorarioSemanaVistaComponent {
       body: this.translate.instant('repositories.horarios.sv.also_body', { days: mayuscula(this.diasTexto(otros)) }) as string,
       acceptLabel: this.translate.instant('repositories.horarios.sv.also_yes') as string,
       rejectLabel: this.translate.instant('repositories.horarios.sv.also_no', { day: nombre }) as string,
-      icon: 'content_copy',
+      icon: 'event_repeat',
       target: objetivo,
     });
     this.colocarGlobo(objetivo);
@@ -831,6 +841,7 @@ export class HorarioSemanaVistaComponent {
   /** Apretar en un hueco: queda elegido en el acto (media hora) y se amplía arrastrando sin soltar. Apretar sobre un tramo ya abierto no elige nada. */
   protected empezar(event: PointerEvent, dia: number): void {
     if (event.button !== 0 || (event.target as HTMLElement).closest('.barra')) return;
+    sinTextoElegido();
     this.cerrarGlobo();
     this.editor()?.hide();
     const pista = event.currentTarget as HTMLElement;
@@ -857,6 +868,7 @@ export class HorarioSemanaVistaComponent {
   /** Apretar en el cuerpo de un tramo ya abierto: queda elegido y, si se arrastra, se mueve entero. */
   protected empezarMover(event: PointerEvent, dia: number, idx: number): void {
     if (event.button !== 0) return;
+    sinTextoElegido();
     event.stopPropagation();
     this.cerrarGlobo();
     this.editor()?.hide();
@@ -871,6 +883,7 @@ export class HorarioSemanaVistaComponent {
   /** Apretar en el borde de un tramo: mueve su principio o su final. */
   protected empezarBorde(event: PointerEvent, dia: number, idx: number, modo: 'ini' | 'fin'): void {
     if (event.button !== 0) return;
+    sinTextoElegido();
     event.stopPropagation();
     this.cerrarGlobo();
     this.editor()?.hide();

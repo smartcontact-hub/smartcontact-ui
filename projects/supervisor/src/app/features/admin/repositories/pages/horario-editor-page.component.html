@@ -1,10 +1,8 @@
 <!-- Guardar y «Descartar cambios» suben a la barra de arriba, como en las fichas: apagado mientras falte algo, con el motivo
      en su tooltip (DD-219); «Descartar cambios», solo si hay algo que descartar (todo de una vez; paso a paso, Ctrl/Cmd + Z, que
-     dice su tooltip). -->
+     dice su tooltip). Sin «Cambios sin guardar» al lado: ya lo dice «Descartar cambios» al aparecer, y el resultado de guardar
+     va en el toast de éxito, como en el resto de flujos (DD-272). -->
 <ng-template #topbarActions>
-  @if (mode() === 'edit' && formDirty()) {
-    <span class="form-save-reason sc-text-caption-regular" role="status">{{ 'common.unsaved_changes' | translate }}</span>
-  }
   @if (formDirty()) {
     <sc-button
       variant="secondary"
@@ -114,18 +112,27 @@
             (valueChange)="update('timezone', $any($event))"
           />
         </div>
-        @if (totalUsos() > 0) {
+        @if (chipsDeUso().length > 0) {
           <div class="aplicado">
             <span class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
-            @if (nGrupos() > 0) {
-              <span class="aplicado__uso" tabindex="0" [pTooltip]="tipGrupos" tooltipPosition="bottom" tooltipEvent="both">
-                <sc-chip [icon]="iconoDeUso.grupos" [label]="nGrupos() === 1 ? nombresGrupos()[0] : ('repositories.horarios.usage_groups' | translate: { count: nGrupos() })" />
-              </span>
-            }
-            @if (nCalendarios() > 0) {
-              <span class="aplicado__uso" tabindex="0" [pTooltip]="tipCalendarios" tooltipPosition="bottom" tooltipEvent="both">
-                <sc-chip [icon]="iconoDeUso.calendarios" [label]="nCalendarios() === 1 ? nombresCalendarios()[0] : ('repositories.horarios.usage_calendars' | translate: { count: nCalendarios() })" />
-              </span>
+            <!-- pieza nueva: DD-272, cada sitio es un botón con su chip: al pasar el ratón, sus primeros nombres; al pulsarlo (o
+                 con Intro), la lista entera en un globo pegado a él. Con el teclado, la lista es el camino: el tooltip de PrimeNG
+                 no sale con el foco cuando hay un componente suyo dentro (engancha el foco al chip, que no se enfoca). -->
+            @for (c of chipsDeUso(); track c.tipo) {
+              <button
+                type="button"
+                class="aplicado__uso"
+                [pTooltip]="c.tip"
+                [tooltipDisabled]="!c.tip"
+                tooltipPosition="bottom"
+                tooltipEvent="both"
+                aria-haspopup="dialog"
+                [attr.aria-expanded]="listaVisible() && usoAbierto() === c.tipo"
+                [attr.aria-label]="c.aria"
+                (click)="abrirUsos(c.tipo, $event)"
+              >
+                <sc-chip [icon]="c.icono" [label]="c.etiqueta" />
+              </button>
             }
           </div>
         }
@@ -140,19 +147,36 @@
       (semanaChange)="update('week', $event)"
     />
 
-    <ng-template #tipGrupos>
-      <ul class="usos-tip" role="list">
-        @for (n of nombresGrupos(); track $index) {
-          <li>{{ n }}</li>
-        }
-      </ul>
-    </ng-template>
-    <ng-template #tipCalendarios>
-      <ul class="usos-tip" role="list">
-        @for (n of nombresCalendarios(); track $index) {
-          <li>{{ n }}</li>
-        }
-      </ul>
-    </ng-template>
+    <!-- Dónde se aplica, entero: el título con la cifra, el buscador si son muchos y la lista, que se desplaza dentro del globo. -->
+    <p-popover #listaDeUsos [style]="estiloListaDeUsos" [pt]="ptListaDeUsos" [focusOnShow]="false" (onShow)="usosAbiertos()" (onHide)="usosCerrados()">
+      @if (listaVista(); as v) {
+        <div class="usos" #cajaDeUsos tabindex="-1" role="group" [attr.aria-label]="v.titulo">
+          <p class="usos__titulo sc-text-body-semibold">{{ v.titulo }}</p>
+          @if (v.buscable) {
+            <sc-search
+              class="usos__buscar"
+              size="sm"
+              [placeholder]="v.buscar"
+              [clearAriaLabel]="'labels.clear_search' | translate"
+              [value]="buscarUso()"
+              (valueChange)="buscarUso.set($event)"
+            />
+          }
+          <ul class="usos__lista" role="list">
+            @for (i of v.items; track $index) {
+              <li class="usos__item sc-text-body-regular">
+                @if (i.grupoId !== undefined) {
+                  <a class="usos__enlace" [routerLink]="['/admin/grupos/editar', i.grupoId]">{{ i.nombre }}</a>
+                } @else {
+                  {{ i.nombre }}
+                }
+              </li>
+            } @empty {
+              <li class="usos__vacio sc-text-body-regular">{{ 'repositories.horarios.usage_no_match' | translate: { query: v.consulta } }}</li>
+            }
+          </ul>
+        </div>
+      }
+    </p-popover>
   </div>
 </div>

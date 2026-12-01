@@ -314,10 +314,11 @@
   white-space: nowrap;
 }
 
-/* Los bordes que se agarran, como en la propuesta de referencia: una zona centrada en el borde (medio dentro y medio fuera del
-   tramo) y, en ella, una píldora blanca con el contorno del azul oscuro del tramo. Salen al pasar el ratón por la fila, con el foco
-   en el tramo y sobre el propio borde: se ve que se puede estirar antes de intentarlo. En un tramo estrecho, cada zona mide como
-   mucho la mitad del tramo (un cuarto por dentro), para que quede cuerpo que apretar (abrir sus horas o moverlo). */
+/* Los bordes que se agarran, como en la propuesta de referencia: una píldora blanca con el contorno del azul oscuro del tramo,
+   centrada en el borde. Salen al pasar el ratón por la fila, con el foco en el tramo y sobre el propio borde: se ve que se puede
+   estirar antes de intentarlo. La zona que se agarra sale poco del tramo (un 30 %, unos 3 px): centrada, como en la referencia,
+   apretar a 6 px de su final para abrir una franja nueva estiraba esta. En un tramo estrecho, cada zona mide como mucho la mitad
+   del tramo, para que quede cuerpo que apretar (abrir sus horas o moverlo). */
 .asa {
   position: absolute;
   inset-block: 0;
@@ -346,12 +347,20 @@
 
   &--ini {
     inset-inline-start: 0;
-    translate: -50% 0;
+    translate: -30% 0;
+
+    &::after {
+      inset-inline-start: 30%;
+    }
   }
 
   &--fin {
     inset-inline-end: 0;
-    translate: 50% 0;
+    translate: 30% 0;
+
+    &::after {
+      inset-inline-start: 70%;
+    }
   }
 }
 
