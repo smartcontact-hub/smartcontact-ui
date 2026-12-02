@@ -18,6 +18,7 @@ export type ArteCabecera =
   | 'movimiento'
   | 'patrones'
   | 'componentes'
+  | 'instalar'
   | 'estado'
   | 'primeng'
   | 'uso'
@@ -63,6 +64,9 @@ export class CabeceraComponent {
 
   /** Iconos: los de solo icono de una barra (buscar, editar, archivar, más acciones). */
   protected readonly iconos = ['search', 'edit', 'archive', 'more_vert'] as const;
+
+  /** Instalar: los tres paquetes, ya instalados, en el orden en que se apoyan. */
+  protected readonly paquetes = ['styles', 'icons', 'components'] as const;
 
   /** Estado: tres fichas, una por estado. */
   protected readonly estados = [

@@ -177,18 +177,18 @@ las 38 ranuras— se cerraron el mismo día en DD-73.)
 3. **La deuda de código de [`AUDIT-DEUDA-2026-06.md`](../AUDIT-DEUDA-2026-06.md)** que quede tras
    s34, y **los cabos de DD-24** (round-trip de iconos) en [`ROADMAP.md`](../ROADMAP.md).
 
-## ✅ 2026-11-04 · sc-docs: «Pregunta a la IA», un chat que contesta con la propia doc
+## ✅ 2026-12-02 · sc-docs: las preguntas sugeridas de «Pregunta a la IA» tienen respuesta, y la página «Instalar»
 
-**Sello:** rama `areses/sc-doc-ask-ai-button-5c318c`, sobre HEAD `9f5dc209` de `main`. Sale el tramo del 2026-11-03 (la cabecera de cada página de sc-docs): `git show 9f5dc209:docs/handoff/design-system.md`.
+**Sello:** rama `claude/preguntas-sugeridas-ia`, sobre `origin/main` HEAD `22dd02db`. Sale el tramo del 2026-11-04 (el panel): `git show 22dd02db:docs/handoff/design-system.md`.
 
-Botón flotante abajo a la derecha que abre un panel acoplado (`shared/ask-ai/`). Contesta el Worker `workers/sc-docs-ask/`
-(Workers AI, `gemma-4-26b-a4b-it`) con el `llms.txt` y los `ia/<ficha>.md` publicados: el navegador solo manda el nombre de
-la ficha. Medido: ~70 neuronas por pregunta, unas 140 al día dentro del cupo gratis. La cuenta es Free: pasado el cupo
-no cobra, el panel dice que se acabó el de hoy. El panel se carga con `@defer` al abrirlo; la carga inicial no crece.
+El panel (`shared/ask-ai/`) pregunta al Worker `workers/sc-docs-ask/` (Workers AI, cupo gratis), que lee el `llms.txt` y los
+`ia/<ficha>.md` publicados. Fuera de una ficha solo leía el índice, y dos de las tres preguntas de la portada salían sin
+respuesta (medido en vivo). Ahora cada pregunta general lleva su ficha (`sugerencias.core.mjs`), el índice abre con lo de
+instalar e importar, `ia/tokens.md` suma los roles de texto, borde e icono, y hay página **Componentes › Instalar**
+(`pages/instalar/instalar.core.mjs`, la misma fuente que `ia/instalar.md`). Lo vigila `docs-ia.test.mjs`.
 
-**Pendiente.** El Worker se publica a mano (script `deploy` de `workers/sc-docs-ask/package.json`); Pages no lo toca
-(`workers/*` en `NO_SE_PUBLICA`, rutas ya aplicadas en el panel). Sin medir: el micro con voz real y el límite de 8 por
-minuto, que es aproximado (no cortó 10 seguidas).
+**Pendiente.** El Worker se publica a mano (`deploy` de `workers/sc-docs-ask/`); este cambio no lo toca. Fundamentos › Color
+no documenta para personas los tokens de texto, borde e icono: `_semantic-docs.json` solo trae los `--sc-bg-*`.
 
 ## ✅ 2026-11-03 · El hub de Repositorios: el borde al pasar en el tono fuerte, y su Figma medido contra el prototipo
 

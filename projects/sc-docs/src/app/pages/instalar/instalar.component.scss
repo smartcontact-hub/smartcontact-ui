@@ -1,0 +1,189 @@
+/* Página de lectura, con la medida de Estado y Novedades: el texto a medida de lectura y el código un poco más ancho,
+ * para que una línea de TypeScript quepa sin desplazarse. Agrupación 7 · 14 · 28: un título y su frase, a 7; las piezas
+ * de un paso, a 14; entre pasos, a 28. */
+:host {
+  display: block;
+  max-width: 52rem;
+  padding-bottom: var(--sc-spacing-5);
+}
+
+/* `código` dentro de una frase: el de Patrones. */
+p code,
+li code,
+dt code,
+dd code {
+  padding: 1px 5px;
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-bg-subtle);
+  color: var(--sc-text-primary);
+}
+
+.pasos {
+  margin: 0 0 var(--sc-spacing-2);
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+}
+
+/* Cada paso: el número a la izquierda, a la altura del título, y lo demás en su columna. Un filete baja del número al
+ * siguiente: se hacen en orden. */
+.paso {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sc-spacing-2) minmax(0, 1fr);
+  column-gap: var(--sc-spacing-1);
+  padding-bottom: var(--sc-spacing-2);
+  counter-increment: paso;
+
+  > * {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  > * + * {
+    margin-top: var(--sc-spacing-1);
+  }
+
+  &::before {
+    content: counter(paso);
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: var(--sc-spacing-2);
+    height: var(--sc-spacing-2);
+    border: 1px solid var(--sc-border-default);
+    border-radius: var(--sc-radius-full);
+    background: var(--sc-bg-surface);
+    color: var(--sc-text-primary);
+    font-weight: var(--sc-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* El filete: de debajo del número hasta el pie del paso, sin tocar ni este número ni el siguiente. */
+  &::after {
+    content: '';
+    position: absolute;
+    top: var(--sc-spacing-3);
+    bottom: var(--sc-spacing-0-5);
+    left: var(--sc-spacing-1);
+    width: 1px;
+    translate: -50% 0;
+    background: var(--sc-border-default);
+  }
+
+  &:last-child::after {
+    display: none;
+  }
+}
+
+.paso__titulo {
+  color: var(--sc-text-primary);
+  scroll-margin-top: var(--sc-spacing-5);
+}
+
+/* El título y su frase van juntos: a 7, no a 14. */
+.paso__titulo + .paso__texto {
+  margin-top: var(--sc-spacing-0-5);
+}
+
+.paso__texto {
+  max-width: 72ch;
+  color: var(--sc-text-secondary);
+  text-wrap: pretty;
+}
+
+/* El nombre del fichero, pegado encima de su código. */
+.bloque {
+  display: grid;
+  gap: var(--sc-spacing-0-5);
+  min-width: 0;
+}
+
+.bloque__fichero {
+  color: var(--sc-text-secondary);
+
+  code {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+}
+
+.paso__segun {
+  display: grid;
+  gap: var(--sc-spacing-0-5);
+}
+
+.paso__lista {
+  display: grid;
+  gap: var(--sc-spacing-0-5);
+  max-width: 72ch;
+  margin: 0;
+  padding-left: var(--sc-spacing-1-5);
+  color: var(--sc-text-secondary);
+}
+
+/* Si algo no sale: el síntoma a la izquierda y el arreglo a la derecha, una fila por problema, como una tabla que se
+ * lee de un vistazo. En estrecho, uno encima del otro. */
+.trampas__titulo {
+  margin: 0 0 var(--sc-spacing-0-5);
+  padding-bottom: var(--sc-spacing-0-5);
+  border-bottom: 1px solid var(--sc-border-default);
+  color: var(--sc-text-primary);
+  scroll-margin-top: var(--sc-spacing-5);
+}
+
+.trampas__lista {
+  margin: 0;
+}
+
+.trampa {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--sc-spacing-1);
+  padding: var(--sc-spacing-0-75) 0;
+  border-bottom: 1px solid var(--sc-border-default);
+
+  dt,
+  dd {
+    margin: 0;
+    text-wrap: pretty;
+  }
+}
+
+.trampa__sintoma {
+  color: var(--sc-text-primary);
+}
+
+.trampa__arreglo {
+  color: var(--sc-text-secondary);
+}
+
+@media (max-width: 40rem) {
+  .trampa {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sc-spacing-0-25);
+  }
+}
+
+.aviso {
+  color: var(--sc-text-secondary);
+}
+
+/* Cargando: el número aún no, solo la forma del título y su frase. */
+.pasos--cargando .paso {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sc-spacing-0-5);
+
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  > * {
+    grid-column: 1;
+  }
+}

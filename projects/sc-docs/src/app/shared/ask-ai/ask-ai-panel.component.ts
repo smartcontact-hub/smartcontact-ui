@@ -30,6 +30,7 @@ import { markdownAHtml, rutaDeFicha } from './ask-ai-markdown';
 import { ASK_ENDPOINT, AskAiService } from './ask-ai.service';
 import { AskAiVistaComponent, VistaStory, vistaDeRespuesta } from './ask-ai-vista.component';
 import { Escucha, vozDisponible } from './ask-ai-voz';
+import { SUGERENCIAS_GENERALES } from './sugerencias.core.mjs';
 import {
   Conversacion,
   MAX_CONVERSACIONES,
@@ -55,8 +56,9 @@ interface Mensaje {
   readonly vistaPorDefecto?: VistaStory;
 }
 
-/** La ficha en texto de cada página: la de su componente, o la de Fundamentos que la cubre. */
+/** La ficha en texto de cada página: la de su componente, o la de Fundamentos (o la guía «Instalar») que la cubre. */
 function fichaDeRuta(ruta: string): string | null {
+  if (ruta === '/components/instalar') return 'instalar';
   const comp = /^\/components\/([a-z0-9-]+)$/.exec(ruta);
   if (comp) return COMPONENT_CATALOG.some((c) => c.path === comp[1]) ? comp[1] : null;
   if (/^\/fundamentos\/(color|espaciado|tipografia)$/.test(ruta)) return 'tokens';
@@ -69,7 +71,14 @@ const NOMBRE_FUNDAMENTO: Readonly<Record<string, string>> = {
   tokens: 'chrome.ask.fichas.tokens',
   patrones: 'chrome.ask.fichas.patrones',
   iconos: 'chrome.ask.fichas.iconos',
+  instalar: 'chrome.ask.fichas.instalar',
 };
+
+/** Una pregunta sugerida y la ficha que la contesta, si no es la de la página. */
+interface Sugerencia {
+  readonly texto: string;
+  readonly ficha?: string;
+}
 
 /**
  * El panel de «Pregunta a la IA», como el «Ask PrimeNG» de primeng.dev: contesta con la doc. Al abrirlo vacío propone
@@ -193,16 +202,20 @@ export class AskAiPanelComponent {
     return { texto: COMPONENT_CATALOG.find((c) => c.path === f)?.label ?? f };
   });
 
-  /** Tres preguntas para empezar, como las de primeng.dev: sobre el componente abierto o, fuera de una ficha, generales. */
-  protected readonly sugerencias = computed(() => {
+  /**
+   * Tres preguntas para empezar, como las de primeng.dev: sobre el componente abierto (las contesta su ficha, la de la
+   * página) o, fuera de una ficha, generales, cada una con la ficha que la contesta (`sugerencias.core.mjs`).
+   */
+  protected readonly sugerencias = computed<readonly Sugerencia[]>(() => {
     this.lang.current();
     const t = this.tema();
-    const nombre = t?.texto ?? (t?.clave ? (this.translate.instant(t.clave) as string) : null);
-    const claves =
-      t?.texto && nombre
-        ? ['chrome.ask.sug.uso', 'chrome.ask.sug.props', 'chrome.ask.sug.cuando']
-        : ['chrome.ask.sug.aviso', 'chrome.ask.sug.color', 'chrome.ask.sug.importar'];
-    return claves.map((c) => this.translate.instant(c, { tema: nombre }) as string);
+    const nombre = t?.texto ?? null;
+    if (nombre) {
+      return ['chrome.ask.sug.uso', 'chrome.ask.sug.props', 'chrome.ask.sug.cuando'].map((c) => ({
+        texto: this.translate.instant(c, { tema: nombre }) as string,
+      }));
+    }
+    return SUGERENCIAS_GENERALES.map((s) => ({ texto: this.translate.instant(s.clave) as string, ficha: s.ficha }));
   });
 
   protected nombreFicha(ficha: string): string {
@@ -247,8 +260,11 @@ export class AskAiPanelComponent {
     return this.sanitizer.bypassSecurityTrustHtml(markdownAHtml(texto, this.translate.instant('chrome.ask.copiar') as string));
   }
 
-  /** `sugerida`: viene de una de las tres preguntas de arriba; su respuesta trae siempre el Playground de la ficha. */
-  protected enviar(texto = this.borrador(), sugerida = false): void {
+  /**
+   * `sugerida`: viene de una de las tres preguntas de arriba; su respuesta trae siempre el Playground de la ficha.
+   * `fichaSugerida`: la ficha que contesta esa pregunta, si no es la de la página (las generales).
+   */
+  protected enviar(texto = this.borrador(), sugerida = false, fichaSugerida?: string): void {
     const pregunta = texto.trim();
     if (!pregunta || this.ocupado()) return;
     this.errorVoz.set(null);
@@ -268,7 +284,7 @@ export class AskAiPanelComponent {
       { rol: 'assistant', texto: '', cargando: true, vistaPorDefecto },
     ]);
     this.bajar();
-    void this.pedir(pregunta, historial);
+    void this.pedir(pregunta, historial, fichaSugerida ?? ficha);
   }
 
   /** Enter manda; Mayúsculas+Enter, salto de línea. */
@@ -375,14 +391,18 @@ export class AskAiPanelComponent {
     });
   }
 
-  private async pedir(pregunta: string, historial: { role: string; content: string }[]): Promise<void> {
+  private async pedir(
+    pregunta: string,
+    historial: { role: string; content: string }[],
+    ficha: string | null,
+  ): Promise<void> {
     this.peticion = new AbortController();
     let texto = '';
     try {
       const r = await fetch(ASK_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pregunta, ficha: this.ficha(), idioma: this.lang.current(), historial }),
+        body: JSON.stringify({ pregunta, ficha, idioma: this.lang.current(), historial }),
         signal: this.peticion.signal,
       });
       if (!r.ok || !r.body) {

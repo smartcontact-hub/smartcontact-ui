@@ -22,6 +22,12 @@ export const COMPONENT_ROUTES: Routes = [
           import('./components-index.component').then((m) => m.ComponentsIndexComponent),
       },
       {
+        // Instalar: cómo llevar el DS a una app (paquetes, tema, estilos, primer componente). Vive en Componentes, en
+        // «Empezar», donde un desarrollador lo busca. La misma guía es la ficha `ia/instalar.md` del asistente.
+        path: 'instalar',
+        loadComponent: () => import('../instalar/instalar.component').then((m) => m.InstalarComponent),
+      },
+      {
         // Todo PrimeNG por familias: para qué sirve cada componente, cuándo elegirlo frente a su vecino y si lo
         // usamos. Vive bajo Componentes a propósito (la barra se queda en cinco secciones, `smoke.spec.ts`): es el
         // cajón de lo que el DS no envuelve. Pinta un artefacto que escribe `audit:primeng-catalog`.

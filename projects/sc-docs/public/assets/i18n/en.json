@@ -25,6 +25,7 @@
       "aria": "{{seccion}} pages",
       "search": "Search the docs",
       "empezar": "Getting started",
+      "instalar": "Install",
       "todos": "All components",
       "estado": "Component status",
       "base": "Raw material",
@@ -58,7 +59,8 @@
       "fichas": {
         "tokens": "Tokens",
         "patrones": "Patterns",
-        "iconos": "Icons"
+        "iconos": "Icons",
+        "instalar": "Install"
       },
       "sug": {
         "uso": "How do I use {{tema}}?",
