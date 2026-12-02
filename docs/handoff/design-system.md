@@ -179,14 +179,14 @@ las 38 ranuras— se cerraron el mismo día en DD-73.)
 
 ## ✅ 2026-12-02 · sc-docs: las preguntas sugeridas de «Pregunta a la IA» tienen respuesta, y la página «Instalar»
 
-**Sello:** rama `claude/ia-commandpalette-color`, sobre `origin/main` HEAD `085d5f81` (#692 fundido). Sale el tramo del 2026-11-04 (el panel): `git show 22dd02db:docs/handoff/design-system.md`.
+**Sello:** rama `claude/ia-propiedades-primero`, sobre `origin/main` HEAD `d9628916` (#694 fundido). Sale el tramo del 2026-11-04 (el panel): `git show 22dd02db:docs/handoff/design-system.md`.
 
 El panel (`shared/ask-ai/`) pregunta al Worker `workers/sc-docs-ask/` (Workers AI, cupo gratis), que lee `llms.txt` y los
 `ia/<ficha>.md` publicados; fuera de una ficha solo leía el índice, y dos de las tres preguntas de la portada no tenían
 respuesta. Ahora cada pregunta lleva su ficha (`sugerencias.core.mjs`), el índice abre con instalar e importar, y hay página
-**Componentes › Instalar** (`instalar.core.mjs`, la fuente de `ia/instalar.md`); medido en vivo tras #692. Después:
-«Propiedades» de CommandPalette y ConfirmDialog leída de su `*.service.ts`; Color con texto, borde e icono (el rol sale del
-nombre: `rolesDeColor`, `token-docs-map.mjs`); el panel quita el `?historia=` inventado. Lo vigila `docs-ia.test.mjs`.
+**Componentes › Instalar** (`instalar.core.mjs`, la fuente de `ia/instalar.md`); medido en vivo tras #692. #694: «Propiedades»
+de CommandPalette y ConfirmDialog leída de su `*.service.ts`, que ahora abre con sus campos (con «no tiene propiedades» delante,
+el modelo se saltaba la tabla); Color con texto, borde e icono (`rolesDeColor`); sin `?historia=` inventado. `docs-ia.test.mjs`.
 
 **Pendiente.** El Worker se publica a mano (`deploy` de `workers/sc-docs-ask/`); estos cambios no lo tocan.
 

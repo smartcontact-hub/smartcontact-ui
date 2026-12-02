@@ -131,6 +131,14 @@ test('preguntas sugeridas de cada componente: su ficha dice cómo se usa, qué p
   for (const pieza of ['### `ScPaletteCommand`', '| `keywords` | `readonly string[]` | no |', '| `action` | `() => void` | sí |', '### `ScCommandPaletteService`', '| `toggle(): void` |']) {
     assert.ok(props.includes(pieza), `commandpalette: «Propiedades» no trae ${pieza}`);
   }
+  // Y la sección ABRE con esos campos: con «no tiene propiedades» delante, el modelo copiaba esa frase y se saltaba la
+  // tabla (medido en vivo el 2026-12-02). Ninguna ficha dice que su componente «no tiene propiedades».
+  const primera = props.split('\n\n')[1];
+  assert.match(primera, /^Las propiedades de `<sc-command-palette>` son los campos de `ScPaletteCommand` \(/, primera);
+  for (const campo of ['id', 'label', 'category', 'icon', 'keywords', 'action']) {
+    assert.ok(primera.includes(`\`${campo}\``), `commandpalette: la primera frase de «Propiedades» no nombra \`${campo}\``);
+  }
+  for (const f of fichas) assert.doesNotMatch(f.md, /no tiene propiedades/i, `${f.pagina}: dice «no tiene propiedades»`);
 });
 
 test('apiDeServicio: tipos exportados con sus campos, la clase con lo público y las funciones provide', () => {
