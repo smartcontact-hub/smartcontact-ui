@@ -206,6 +206,150 @@ export function clasesPorSelector(dir = join(root, 'projects/ui-smartcontact/src
   return mapa;
 }
 
+/**
+ * Lo que se maneja por un servicio, no por `input()`: los `*.service.ts` de la carpeta de cada componente, leídos con el
+ * compilador de TypeScript. Por selector, cada servicio con sus tipos exportados (los campos de cada interfaz y su
+ * JSDoc), su clase `@Injectable` (los métodos y señales públicos) y sus funciones `provide…`. Sin esto la ficha de
+ * CommandPalette decía «no tiene propiedades» y el asistente no contaba qué lleva cada comando (medido el 2026-12-02).
+ */
+export function serviciosPorSelector(dir = join(root, 'projects/ui-smartcontact/src/lib/components')) {
+  const mapa = new Map();
+  const recorrer = (d) => {
+    const entradas = readdirSync(d, { withFileTypes: true });
+    const servicios = entradas.filter((e) => e.isFile() && e.name.endsWith('.service.ts')).map((e) => apiDeServicio(join(d, e.name)));
+    for (const e of entradas) {
+      const ruta = join(d, e.name);
+      if (e.isDirectory()) recorrer(ruta);
+      else if (servicios.length && e.name.endsWith('.component.ts')) {
+        // Lo que el propio host llama (su `.ts` y su plantilla) se dice: no es una llamada que el consumidor tenga que hacer.
+        const host = [ruta, ruta.replace(/\.ts$/, '.html')]
+          .filter(existsSync)
+          .map((r) => readFileSync(r, 'utf8'))
+          .join('\n')
+          .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '')
+          .replace(/\/\/.*$/gm, '');
+        for (const [, sel] of host.matchAll(/selector:\s*'([^']+)'/g)) {
+          if (mapa.has(sel)) continue;
+          const llama = (m) => new RegExp(`\\.${m.firma.split('(')[0]}\\(`).test(host);
+          mapa.set(
+            sel,
+            servicios.map((sv) => ({
+              ...sv,
+              clases: sv.clases.map((c) => ({
+                ...c,
+                miembros: c.miembros.map((m) => (m.firma.includes('(') && llama(m) ? { ...m, doc: `${m.doc} Lo llama el propio \`<${sel}>\`.`.trim() } : m)),
+              })),
+            })),
+          );
+        }
+      }
+    }
+  };
+  recorrer(dir);
+  return mapa;
+}
+
+/** La API pública de un `*.service.ts`. Exportada para su prueba. */
+export function apiDeServicio(ruta, texto = readFileSync(ruta, 'utf8')) {
+  const f = ts.createSourceFile(ruta, texto, ts.ScriptTarget.Latest, true);
+  const doc = (n) =>
+    ts
+      .getJSDocCommentsAndTags(n)
+      .filter(ts.isJSDoc)
+      .map((j) => ts.getTextOfJSDocComment(j.comment) ?? '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const primerParrafo = (n) =>
+    (ts.getJSDocCommentsAndTags(n).filter(ts.isJSDoc).map((j) => ts.getTextOfJSDocComment(j.comment) ?? '')[0] ?? '')
+      .split(/\n\s*\n/)[0]
+      .replace(/\s+/g, ' ')
+      .trim();
+  const exportado = (n) => (ts.canHaveModifiers(n) ? ts.getModifiers(n) : undefined)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+  const firma = (nombre, n) => `${nombre}(${n.parameters.map((x) => x.getText(f)).join(', ')})${n.type ? `: ${n.type.getText(f)}` : ''}`;
+  const publico = (m) =>
+    !!m.name &&
+    !ts.isPrivateIdentifier(m.name) &&
+    !m.name.getText(f).startsWith('_') &&
+    !(ts.canHaveModifiers(m) ? ts.getModifiers(m) : undefined)?.some((x) => x.kind === ts.SyntaxKind.PrivateKeyword || x.kind === ts.SyntaxKind.ProtectedKeyword);
+
+  const api = { tipos: [], clases: [], funciones: [] };
+  for (const s of f.statements) {
+    if (!exportado(s)) continue;
+    if (ts.isInterfaceDeclaration(s)) {
+      api.tipos.push({
+        nombre: s.name.text,
+        doc: doc(s),
+        hereda: (s.heritageClauses ?? []).map((h) => h.getText(f)).join(' '),
+        campos: s.members.filter(ts.isPropertySignature).map((m) => ({
+          nombre: m.name.getText(f),
+          opcional: !!m.questionToken,
+          tipo: m.type?.getText(f) ?? '',
+          doc: doc(m),
+        })),
+      });
+    } else if (ts.isTypeAliasDeclaration(s)) {
+      api.tipos.push({ nombre: s.name.text, doc: doc(s), alias: s.type.getText(f) });
+    } else if (ts.isClassDeclaration(s) && s.name) {
+      const miembros = [];
+      for (const m of s.members) {
+        if (!publico(m)) continue;
+        if (ts.isMethodDeclaration(m)) miembros.push({ firma: firma(m.name.getText(f), m), doc: doc(m) });
+        else if (ts.isPropertyDeclaration(m)) {
+          // Una señal expuesta con `.asReadonly()` sin JSDoc: al menos, qué es.
+          const senal = /\.asReadonly\(\)$/.test(m.initializer?.getText(f) ?? '') ? 'Señal de solo lectura.' : '';
+          miembros.push({ firma: m.name.getText(f), doc: doc(m) || senal });
+        }
+      }
+      api.clases.push({ nombre: s.name.text, doc: primerParrafo(s), miembros });
+    } else if (ts.isFunctionDeclaration(s) && s.name) {
+      // `provideX()` sin JSDoc: la convención de Angular ya dice dónde va.
+      const provee = /^provide[A-Z]/.test(s.name.text) ? 'Va en los `providers` de la app (`app.config.ts`).' : '';
+      api.funciones.push({ firma: firma(s.name.text, s), doc: doc(s) || provee });
+    }
+  }
+  return api;
+}
+
+/** La sección «Propiedades» de un componente que se maneja por su servicio: lo que lleva cada llamada. */
+function propiedadesDeServicio(etiqueta, servicios) {
+  const clases = servicios.flatMap((s) => s.clases.map((c) => `\`${c.nombre}\``));
+  const l = [
+    '## Propiedades',
+    '',
+    `\`<${etiqueta}>\` no tiene propiedades (\`input()\`): se monta una vez y se maneja con ${clases.join(' y ')}, que se ` +
+      `inyecta con \`inject()\` y se importa de \`${PAQUETE}\`. Esto es lo que lleva cada llamada, leído de su código.`,
+    '',
+  ];
+  for (const s of servicios) {
+    for (const t of s.tipos) {
+      l.push(`### \`${t.nombre}\``, '');
+      if (t.doc) l.push(t.doc, '');
+      if (t.alias) {
+        l.push('```ts', `type ${t.nombre} = ${t.alias};`, '```', '');
+        continue;
+      }
+      if (t.hereda) l.push(`\`${t.nombre} ${t.hereda}\`: lleva lo de ese tipo, y además:`, '');
+      l.push('| Campo | Tipo | Obligatorio | Qué hace |', '|---|---|---|---|');
+      for (const c of t.campos) l.push(`| \`${c.nombre}\` | \`${celda(c.tipo)}\` | ${c.opcional ? 'no' : 'sí'} | ${celda(c.doc)} |`);
+      l.push('');
+    }
+    for (const c of s.clases) {
+      l.push(`### \`${c.nombre}\``, '');
+      if (c.doc) l.push(c.doc, '');
+      l.push('| Método o señal | Qué hace |', '|---|---|');
+      for (const m of c.miembros) l.push(`| \`${celda(m.firma)}\` | ${celda(m.doc)} |`);
+      l.push('');
+    }
+    if (s.funciones.length) {
+      l.push('### Para registrarlo', '', '| Función | Qué hace |', '|---|---|');
+      for (const fn of s.funciones) l.push(`| \`${celda(fn.firma)}\` | ${celda(fn.doc)} |`);
+      l.push('');
+    }
+  }
+  return l;
+}
+
 const CLASE_ES = { input: 'entrada', model: 'dos sentidos', output: 'salida' };
 const ESTADO_ES = {
   ready: 'listo: tiene maestro en el Kit de Figma y página de demo',
@@ -226,7 +370,7 @@ function control(a) {
 
 // ── La ficha en Markdown ───────────────────────────────────────────────────────────────────────
 
-export function fichaMd({ pagina, meta, historias, componente, clase, usos, capturas, fecha }) {
+export function fichaMd({ pagina, meta, historias, componente, clase, servicios, usos, capturas, fecha }) {
   const l = [];
   const titulo = meta.title ?? meta.tag;
   const enlace = (h, solo = false) => `${SITIO}/${urlDeHistoria({ pagina, historia: slugHistoria(h.name), solo })}`;
@@ -262,6 +406,8 @@ export function fichaMd({ pagina, meta, historias, componente, clase, usos, capt
       l.push(`| \`${m.nombre}\` | ${CLASE_ES[m.clase] ?? m.clase} | \`${celda(m.tipo)}\` | ${m.porDefecto ? `\`${celda(m.porDefecto)}\`` : ''} | ${celda(desc)}${req} |`);
     }
     l.push('');
+  } else if (servicios?.length) {
+    l.push(...propiedadesDeServicio(etiquetaDe(meta.tag), servicios));
   }
 
   l.push('## Stories', '');
@@ -350,31 +496,14 @@ export function llmsTxt(fichas, fecha, fundamentos = [], empezar = null) {
 
 // ── Fundamentos: lo que un agente necesita además de las fichas ────────────────────────────────
 
-/**
- * Los roles de texto, borde e icono de la capa semántica, con el color al que apuntan en claro, leídos del CSS. Los
- * fondos tienen su «para qué» escrito (`_semantic-docs.json`); estos no, pero su nombre ya dice el rol, y sin ellos el
- * asistente no podía contestar «¿qué token uso para un texto secundario?» (medido el 2026-12-02: la ficha solo nombraba
- * `--sc-text-secondary` de pasada, en la entradilla). Exportada para su prueba.
- */
-export function rolesDeColor(css) {
-  const grupos = { text: [], border: [], icon: [] };
-  const vistos = new Set();
-  for (const [, tipo, resto, valor] of css.matchAll(/^\s*--sc-(text|border|icon)-([a-z0-9-]+):\s*([^;]+);/gm)) {
-    const token = `--sc-${tipo}-${resto}`;
-    if (vistos.has(token)) continue;
-    vistos.add(token);
-    const v = valor.trim();
-    const paleta = /^var\(--sc-color-([a-z]+-\d+)\)$/.exec(v);
-    const alias = /^var\((--sc-[a-z0-9-]+)\)$/.exec(v);
-    grupos[tipo].push({ token, valor: paleta ? paleta[1] : alias ? `el mismo que \`${alias[1]}\`` : v });
-  }
-  return grupos;
-}
+/** `slate-700`, o `el mismo que \`--sc-text-accent\`` cuando el token es un alias de otro. */
+const valorEnClaro = (v) => (v.startsWith('--sc-') ? `el mismo que \`${v}\`` : v);
 
-/** Qué token es para qué: `_semantic-docs.json`, el mismo que pinta Fundamentos → Escala y color. */
+/** Qué token es para qué: `_semantic-docs.json` (los fondos y, desde el nombre, los roles de texto, borde e icono), el
+ *  mismo que pinta Fundamentos → Color. */
 function tokensMd(fecha) {
   const docs = JSON.parse(readFileSync(join(root, 'projects/sc-docs/public/tokens/_semantic-docs.json'), 'utf8'));
-  const roles = rolesDeColor(readFileSync(join(root, 'projects/design-tokens/src/lib/styles/tokens/layers/02-semantic.css'), 'utf8'));
+  const roles = docs.roles;
   const l = [
     '# Tokens semánticos `--sc-*`',
     '',
@@ -404,7 +533,7 @@ function tokensMd(fecha) {
     '',
   );
   for (const [tipo, titulo] of [['text', 'Texto'], ['border', 'Borde'], ['icon', 'Icono']]) {
-    l.push(`### ${titulo}`, '', ...roles[tipo].map((r) => `- \`${r.token}\`: ${r.valor}`), '');
+    l.push(`### ${titulo}`, '', ...roles[tipo].map((r) => `- \`${r.token}\`: ${r.rol} En claro, ${valorEnClaro(r.valor)}.`), '');
   }
   return l.join('\n');
 }
@@ -548,6 +677,7 @@ export function generar() {
   const indiceTxt = join(root, 'projects/sc-docs/public/ia/capturas/_indice.json');
   const indice = existsSync(indiceTxt) ? JSON.parse(readFileSync(indiceTxt, 'utf8')) : { fichas: {} };
   const clases = clasesPorSelector();
+  const servicios = serviciosPorSelector();
   const fecha = new Date().toISOString().slice(0, 10);
 
   const registro = readFileSync(join(root, PAGINAS, 'component-pages.ts'), 'utf8');
@@ -572,7 +702,7 @@ export function generar() {
       tag: leida.meta.tag,
       titulo: leida.meta.title ?? leida.meta.tag,
       cuando: componente?.cuando ?? null,
-      md: fichaMd({ pagina, ...leida, componente, clase: clases.get(leida.meta.tag) ?? null, usos, capturas, fecha }),
+      md: fichaMd({ pagina, ...leida, componente, clase: clases.get(leida.meta.tag) ?? null, servicios: servicios.get(leida.meta.tag), usos, capturas, fecha }),
       historias: leida.historias.length,
     });
   }

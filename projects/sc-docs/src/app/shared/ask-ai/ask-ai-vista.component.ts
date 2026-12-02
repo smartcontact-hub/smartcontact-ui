@@ -6,6 +6,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
+import { tieneHistorias } from './fichas.core.mjs';
+
 /** Lo que enseña: una story de una ficha (`?historia=`), con sus controles si el enlace los traía (`&args=`). */
 export interface VistaStory {
   readonly ficha: string;
@@ -187,9 +189,10 @@ export class AskAiVistaComponent {
  * ya lo enseña y lo abre.
  */
 export function vistaDeRespuesta(texto: string): { vista: VistaStory | null; texto: string } {
-  const m = /(?:https:\/\/sc-doc\.pages\.dev\/?)?#\/components\/([a-z0-9-]+)\?historia=([a-z0-9-]+)(?:&args=([\w%;:!.~-]*))?/.exec(
-    texto,
-  );
+  // La primera que sea de una ficha CON stories: un `?historia=` en Fundamentos o en «Instalar» es inventado.
+  const m = [
+    ...texto.matchAll(/(?:https:\/\/sc-doc\.pages\.dev\/?)?#\/components\/([a-z0-9-]+)\?historia=([a-z0-9-]+)(?:&args=([\w%;:!.~-]*))?/g),
+  ].find((x) => tieneHistorias(x[1]));
   if (!m) return { vista: null, texto };
   const [, ficha, historia, args = ''] = m;
   // Una línea que es poco más que el enlace («Ver ejemplo: [Solo icono](…)», o la dirección pelada) sobra; una frase

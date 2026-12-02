@@ -413,6 +413,13 @@
       "semanticTitle": "Semantic color",
       "semanticHint": "What each background MEANS and when to use it. The system already knew what each token is worth; this was the missing half. It comes from <code>scripts/token-docs-map.mjs</code>, the same source that feeds the Figma description batch, so the two can't tell different stories.",
       "semanticError": "Couldn't load the list. Regenerate it with <code>tokens:docs</code>.",
+      "rolesTitle": "Text, border and icon",
+      "rolesHint": "The color of what sits <em>on top of</em> a background. Here the name already says the role: <code>secondary</code> is supporting text, <code>on-primary</code> what goes on <code>--sc-bg-primary</code>, <code>-hover</code> on hover. Like backgrounds, they flip on their own in dark mode: ask for the role, never a palette color.",
+      "rolesType": {
+        "text": "Text",
+        "border": "Border",
+        "icon": "Icon"
+      },
       "primitive": {
         "blue": "Blue (brand)",
         "slate": "Slate (neutrals)",

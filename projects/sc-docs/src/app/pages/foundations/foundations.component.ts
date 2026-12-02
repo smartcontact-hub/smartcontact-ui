@@ -25,6 +25,23 @@ interface TokenDoc {
   dd: string | null;
 }
 
+/** Un rol de texto, borde o icono: el nombre dice el rol (`token-docs-map.mjs` → `rolesDeColor`). */
+interface RolColor {
+  token: string;
+  rol: string;
+  rolEn: string;
+  /** El fondo sobre el que se pinta su muestra (`on-primary` sobre `--sc-bg-primary`), o null. */
+  fondo: string | null;
+}
+
+type TipoRol = 'text' | 'border' | 'icon';
+
+/** Un trozo de la frase de un rol: el `código` entre comillas invertidas, aparte. */
+interface Trozo {
+  texto: string;
+  codigo: boolean;
+}
+
 /** Lo que la tarjeta de un swatch enseña. Se calcula del valor RESUELTO. */
 interface SwatchInfo {
   token: string;
@@ -90,11 +107,34 @@ export class FoundationsComponent {
     return [...grupos].map(([familia, tokens]) => ({ familia, tokens }));
   });
 
+  /* ── Texto, borde e icono ─────────────────────────────────────────────────
+   *
+   * Del mismo JSON: su rol sale del nombre del token (una gramática escrita una vez en `token-docs-map.mjs`, la que lee
+   * también la ficha de la IA), y la muestra se pinta con `var(--token)` por la misma razón que los fondos. */
+  protected readonly roles = signal<Readonly<Record<TipoRol, readonly RolColor[]>> | null>(null);
+
+  protected readonly rolesPorTipo = computed(() => {
+    const r = this.roles();
+    if (!r) return [];
+    return (['text', 'border', 'icon'] as const).map((tipo) => ({ tipo, tokens: r[tipo] ?? [] }));
+  });
+
   constructor() {
     fetch('/tokens/_semantic-docs.json')
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { tokens: TokenDoc[] }) => this.semanticos.set(d.tokens))
+      .then((d: { tokens: TokenDoc[]; roles?: Record<TipoRol, RolColor[]> }) => {
+        this.semanticos.set(d.tokens);
+        this.roles.set(d.roles ?? null);
+      })
       .catch(() => this.errorSemanticos.set(true));
+  }
+
+  /** `El texto encima de \`--sc-bg-primary\`.` → el token aparte, para pintarlo como código. */
+  protected trozos(frase: string): Trozo[] {
+    return frase
+      .split('`')
+      .map((texto, i) => ({ texto, codigo: i % 2 === 1 }))
+      .filter((t) => t.texto);
   }
 
   /** Token del último valor copiado + qué campo, para el feedback («Copiado»). */

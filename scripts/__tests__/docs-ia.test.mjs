@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+import { RUTA_DE_FICHA, rutaDeFicha, tieneHistorias } from '../../projects/sc-docs/src/app/shared/ask-ai/fichas.core.mjs';
 import { SUGERENCIAS_GENERALES } from '../../projects/sc-docs/src/app/shared/ask-ai/sugerencias.core.mjs';
-import { decisionesPorSelector, generar, leerFicha, rolesDeColor } from '../docs-ia.mjs';
+import { apiDeServicio, decisionesPorSelector, generar, leerFicha } from '../docs-ia.mjs';
+import { rolesDeColor } from '../token-docs-map.mjs';
 
 /** Lo que el asistente puede leer: cada ficha por su nombre (componentes, Fundamentos y la guía «Instalar»). */
 let generado = null;
@@ -119,13 +121,72 @@ test('preguntas sugeridas de cada componente: su ficha dice cómo se usa, qué p
     assert.match(f.md, /```html\n<?\S/, `${f.pagina}: sin ningún ejemplo de código`);
     // «¿Cuándo uso X y cuándo otro componente?»
     assert.match(f.md, /## Cuándo se usa\n\n\S/, `${f.pagina}: sin «Cuándo se usa»`);
-    // «¿Qué propiedades tiene X?»: su tabla o, si se maneja por un servicio, ese servicio y lo que recibe.
-    if (!f.md.includes('## Propiedades')) {
-      assert.match(f.md, /## Qué es\n\n[^\n]*Service/, `${f.pagina}: ni tabla de propiedades ni el servicio que lo maneja`);
-    }
+    // «¿Qué propiedades tiene X?»: su tabla; la de sus `input()` o, si se maneja por un servicio, la de ese servicio.
+    assert.match(f.md, /## Propiedades\n\n[^\n]+\n\n(### [^\n]+\n\n([^\n]+\n\n)*)?\| \S/, `${f.pagina}: sin tabla de propiedades`);
   }
-  // La paleta no tiene propiedades: su ficha dice qué lleva cada comando (antes solo decía «publica comandos»).
-  assert.match(fichas.find((f) => f.pagina === 'commandpalette').md, /`ScPaletteCommand` con `id`, `label`/);
+  // La paleta no tiene `input()`: su tabla es lo que lleva cada comando y lo que hace el servicio (el 2026-12-02 el
+  // asistente contestaba «no tiene propiedades» y se quedaba ahí, con la frase de «Qué es» como único contexto).
+  const paleta = fichas.find((f) => f.pagina === 'commandpalette').md;
+  const props = paleta.slice(paleta.indexOf('## Propiedades'), paleta.indexOf('## Stories'));
+  for (const pieza of ['### `ScPaletteCommand`', '| `keywords` | `readonly string[]` | no |', '| `action` | `() => void` | sí |', '### `ScCommandPaletteService`', '| `toggle(): void` |']) {
+    assert.ok(props.includes(pieza), `commandpalette: «Propiedades» no trae ${pieza}`);
+  }
+});
+
+test('apiDeServicio: tipos exportados con sus campos, la clase con lo público y las funciones provide', () => {
+  const api = apiDeServicio(
+    'x.service.ts',
+    `
+    /** Una orden. */
+    export interface ScOrden {
+      /** Su nombre. */
+      readonly nombre: string;
+      readonly prisa?: boolean;
+    }
+    export interface ScOrdenDoble extends Omit<ScOrden, 'prisa'> { readonly otra: string }
+    /** Lo que sale. */
+    export type ScSalida = 'si' | 'no';
+    interface Interna { readonly x: number }
+    /** El servicio.
+     *
+     * Historia que no hace falta. */
+    export class ScOrdenService {
+      private readonly _lista = signal<string[]>([]);
+      readonly lista = this._lista.asReadonly();
+      #secreto = 1;
+      /** Pide. */
+      pedir(o: ScOrden): Promise<boolean> { return Promise.resolve(true); }
+      protected interno(): void {}
+      private otro(): void {}
+    }
+    export function provideScOrden(): Provider[] { return []; }
+    `,
+  );
+  assert.deepEqual(api.tipos.map((t) => t.nombre), ['ScOrden', 'ScOrdenDoble', 'ScSalida'], 'solo lo exportado');
+  assert.deepEqual(api.tipos[0].campos, [
+    { nombre: 'nombre', opcional: false, tipo: 'string', doc: 'Su nombre.' },
+    { nombre: 'prisa', opcional: true, tipo: 'boolean', doc: '' },
+  ]);
+  assert.equal(api.tipos[1].hereda, "extends Omit<ScOrden, 'prisa'>");
+  assert.equal(api.tipos[2].alias, "'si' | 'no'");
+  assert.equal(api.clases[0].doc, 'El servicio.', 'de la clase, el primer párrafo');
+  assert.deepEqual(api.clases[0].miembros, [
+    { firma: 'lista', doc: 'Señal de solo lectura.' },
+    { firma: 'pedir(o: ScOrden): Promise<boolean>', doc: 'Pide.' },
+  ], 'ni privado, ni protegido, ni con guion bajo, ni #');
+  assert.deepEqual(api.funciones, [{ firma: 'provideScOrden(): Provider[]', doc: 'Va en los `providers` de la app (`app.config.ts`).' }]);
+});
+
+test('fichas sin stories: el panel conoce justo las que docs-ia escribe fuera de los componentes, y su página', () => {
+  const { fundamentos, empezar, fichas, porNombre } = corpus();
+  const fuera = [empezar, ...fundamentos].map((f) => f.pagina).sort();
+  assert.deepEqual(Object.keys(RUTA_DE_FICHA).sort(), fuera, 'una ficha nueva fuera de los componentes necesita su fila en fichas.core.mjs');
+  for (const f of fuera) {
+    assert.equal(tieneHistorias(f), false, `${f}: no tiene stories, su «?historia=» sería inventado`);
+    // La ficha dice cuál es su página para personas: la misma a la que el panel manda su enlace.
+    assert.ok(porNombre.get(f).includes(`/#${rutaDeFicha(f)}`), `ia/${f}.md no enlaza ${rutaDeFicha(f)}, la página a la que el panel la manda`);
+  }
+  for (const f of fichas) assert.ok(tieneHistorias(f.pagina), `${f.pagina}: es un componente, sus stories cuentan`);
 });
 
 test('llms.txt: lo esencial de instalar e importar va en el índice, que el asistente lee en TODAS las preguntas', () => {
@@ -146,7 +207,11 @@ test('llms.txt: lo esencial de instalar e importar va en el índice, que el asis
 test('rolesDeColor: los roles de texto, borde e icono, con su color en claro, para «¿qué token uso para…?»', () => {
   const css = ':root {\n  --sc-text-secondary: var(--sc-color-slate-700);\n  --sc-icon-accent: var(--sc-text-accent);\n  --sc-bg-surface: var(--sc-color-slate-0);\n}\n.sc-dark {\n  --sc-text-secondary: var(--sc-color-slate-300);\n}';
   const roles = rolesDeColor(css);
-  assert.deepEqual(roles.text, [{ token: '--sc-text-secondary', valor: 'slate-700' }], 'el de claro, una vez, y sin los fondos');
-  assert.deepEqual(roles.icon, [{ token: '--sc-icon-accent', valor: 'el mismo que `--sc-text-accent`' }]);
-  assert.match(corpus().porNombre.get('tokens'), /### Texto\n\n(- .*\n)*- `--sc-text-secondary`: slate-\d+/);
+  assert.deepEqual(
+    roles.text,
+    [{ token: '--sc-text-secondary', valor: 'slate-700', rol: 'El texto de apoyo: descripciones, metadatos y ayudas.', rolEn: 'Supporting text: descriptions, metadata and help.', fondo: null }],
+    'el de claro, una vez, y sin los fondos',
+  );
+  assert.equal(roles.icon[0].valor, '--sc-text-accent', 'un alias se dice como el token al que apunta');
+  assert.match(corpus().porNombre.get('tokens'), /### Texto\n\n(- .*\n)*- `--sc-text-secondary`: El texto de apoyo[^\n]* En claro, slate-\d+\./);
 });
