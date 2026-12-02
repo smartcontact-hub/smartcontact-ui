@@ -148,12 +148,17 @@ export class GroupDistributionComponent {
     if (typeof value === 'number' && Number.isFinite(value) && value >= 0) this.setAdvanced(key, value);
   }
 
+  /** Cada horario con su semana en una segunda línea (experimento, como la lista de horarios de Cal.com): se elige
+   *  sabiendo qué horas son, y dos parecidos se distinguen sin abrirlos. */
   protected attendanceOptions(channel: ChatSubchannel) {
     this.lang();
     const current = this.form().chat.attendanceScheduleIds?.[channel];
-    return [{ label: this.translate.instant('groups.form.chat.schedule_always'), value: null, disabled: false },
+    const dias = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => this.translate.instant(`repositories.horarios.days_short.${d}`));
+    const cerrado = this.translate.instant('repositories.horarios.closed');
+    const siempre = this.translate.instant('repositories.horarios.all_day');
+    return [{ label: this.translate.instant('groups.form.chat.schedule_always'), value: null, disabled: false, resumen: '' },
       ...this.horariosStore.items().filter(h => h.status === 'active' || h.id === current)
-        .map(h => ({ label: h.name, value: h.id, disabled: h.status !== 'active' }))];
+        .map(h => ({ label: h.name, value: h.id, disabled: h.status !== 'active', resumen: resumenDeLaSemana(h.week, dias, cerrado, siempre) }))];
   }
 
   /** La semana del horario elegido en una línea («L–J 09:00–18:00; V 09:00–15:00»), bajo su desplegable; con «Siempre», nada. */

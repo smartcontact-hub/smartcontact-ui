@@ -1670,6 +1670,9 @@
       },
       "errors": {
         "name_required": "Name is required",
+        "name_taken": "There is already a schedule with this name",
+        "name_taken_inherited": "Another schedule has the same name: change it so they can be told apart when picking one for a group",
+        "name_taken_suggested": "Try",
         "week_hora": "A time is missing",
         "week_vacia": "A time slot starts and ends at the same time",
         "week_solape": "Two time slots on the same day overlap",

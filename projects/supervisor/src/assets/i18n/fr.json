@@ -1670,6 +1670,9 @@
       },
       "errors": {
         "name_required": "Le nom est obligatoire",
+        "name_taken": "Un horaire porte déjà ce nom",
+        "name_taken_inherited": "Un autre horaire porte le même nom : changez-le pour les distinguer au moment d’en choisir un pour un groupe",
+        "name_taken_suggested": "Essayez",
         "week_hora": "Il manque une heure",
         "week_vacia": "Une plage commence et finit à la même heure",
         "week_solape": "Deux plages du même jour se chevauchent",

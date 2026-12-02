@@ -45,7 +45,7 @@
                   [attr.maxlength]="nombreMaximo"
                   [attr.aria-label]="'repositories.columns.name' | translate"
                   [attr.aria-invalid]="nameError() ? true : null"
-                  [attr.aria-describedby]="nameError() ? 'horario-name-error' : null"
+                  [attr.aria-describedby]="nameError() || nameAviso() ? 'horario-name-error' : null"
                   [placeholder]="'repositories.horarios.name_title_placeholder' | translate"
                   [value]="form().name"
                   (input)="update('name', $any($event.target).value)"
@@ -65,8 +65,21 @@
           <!-- El aviso del nombre, en la misma línea del título: debajo empujaría el mapa media línea justo cuando se está
                dibujando (salta al primer clic de un horario nuevo, que es cuando el nombre se deja vacío). -->
           @if (nameError(); as error) {
-            <p id="horario-name-error" class="cabecera__error sc-text-caption-regular">
+            <p id="horario-name-error" class="cabecera__error sc-text-caption-regular" role="alert">
               <sc-icon name="error" [size]="14" aria-hidden="true" />{{ error }}
+            </p>
+            <!-- Experimento (nombre único): los nombres libres, en la misma línea y de un clic. -->
+            @if (nombresSugeridos().length > 0) {
+              <span class="cabecera__sugeridos" role="group" [attr.aria-label]="'repositories.horarios.errors.name_taken_suggested' | translate">
+                <span class="cabecera__sugeridos-rotulo sc-text-caption-regular">{{ 'repositories.horarios.errors.name_taken_suggested' | translate }}</span>
+                @for (n of nombresSugeridos(); track n) {
+                  <sc-button variant="secondary" appearance="outlined" size="sm" [label]="n" (clicked)="usarNombre(n)" />
+                }
+              </span>
+            }
+          } @else if (nameAviso(); as aviso) {
+            <p id="horario-name-error" class="cabecera__aviso sc-text-caption-regular">
+              <sc-icon name="info" [size]="14" aria-hidden="true" />{{ aviso }}
             </p>
           }
         </div>

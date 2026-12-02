@@ -57,6 +57,12 @@ const VACIO: Borrador = {
 };
 
 const FALTA_NOMBRE = 'repositories.horarios.errors.name_required';
+const NOMBRE_REPETIDO = 'repositories.horarios.errors.name_taken';
+
+/** Un nombre como lo lee una persona: sin mayúsculas, sin tildes y sin espacios de más. «Horario general» y
+ *  «Horario  General » son el mismo para quien lo elige en un desplegable. */
+const claveDeNombre = (nombre: string): string =>
+  nombre.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('es');
 /** Lo que cambia CUÁNDO se atiende (no el nombre ni la descripción): si el horario se usa, guardar lo avisa. */
 const CAMPOS_DE_HORAS: ReadonlySet<string> = new Set(['week', 'timezone', 'periods', 'specials', 'holidayCalendarIds']);
 /** Cuántos pasos se pueden deshacer con Ctrl/Cmd + Z. */
@@ -151,9 +157,44 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   /** Lo que cabe en el título y el subtítulo sin cortarse (límites del horario, `horarios.core`). */
   protected readonly nombreMaximo = NOMBRE_MAXIMO;
   protected readonly descripcionMaxima = DESCRIPCION_MAXIMA;
+  /* ── Nombre único (experimento, enmienda en pruebas de DD-235 solo para Horarios): el ID distingue dos horarios para el
+     sistema, pero quien asigna uno a un grupo lo elige por su nombre. Se avisa mientras se escribe, en la línea del
+     título, con nombres libres que se aplican de un clic. Guardar no deja repetir. ──────────────────────────────────── */
+
+  /** El otro horario que ya se llama así, si lo hay. */
+  protected readonly repetido = computed(() => {
+    const clave = claveDeNombre(this.form().name);
+    if (!clave) return null;
+    return this.store.items().find((h) => h.id !== this.horarioId && claveDeNombre(h.name) === clave) ?? null;
+  });
+  /** Un repetido que ya venía guardado así (por ejemplo, del sistema antiguo) se sigue pudiendo editar: solo se avisa. */
+  protected readonly repetidoHeredado = computed(
+    () => !!this.repetido() && this.mode() === 'edit' && claveDeNombre(this.form().name) === claveDeNombre(this.nombreGuardado() ?? ''),
+  );
+  /** Los nombres libres que se proponen: el mismo con el siguiente número (como «Duplicar») y el mismo con la ciudad de
+   *  su zona. Solo los que no use ya otro horario. */
+  protected readonly nombresSugeridos = computed<readonly string[]>(() => {
+    const otro = this.repetido();
+    if (!otro || this.repetidoHeredado()) return [];
+    const otros = this.store.items().filter((h) => h.id !== this.horarioId).map((h) => h.name);
+    const usados = new Set(otros.map(claveDeNombre));
+    const base = otro.name.trim().replace(/\s\(\d+\)$/, '');
+    const ciudad = (this.form().timezone.split('/').pop() ?? '').replace(/_/g, ' ');
+    const candidatos = [nombreDeCopia(otro.name, otros), ciudad ? `${base} ${ciudad}` : ''];
+    return [...new Set(candidatos.filter((n) => n && n.length <= NOMBRE_MAXIMO && !usados.has(claveDeNombre(n))))];
+  });
+  protected usarNombre(nombre: string): void {
+    this.update('name', nombre);
+  }
+
   private readonly faltas = computed<readonly string[]>(() => {
     const semana = this.faltaDeSemana();
-    return [...(this.form().name.trim() ? [] : [FALTA_NOMBRE]), ...(semana ? [`repositories.horarios.errors.week_${semana.codigo}`] : [])];
+    const repetido = !!this.repetido() && !this.repetidoHeredado();
+    return [
+      ...(this.form().name.trim() ? [] : [FALTA_NOMBRE]),
+      ...(repetido ? [NOMBRE_REPETIDO] : []),
+      ...(semana ? [`repositories.horarios.errors.week_${semana.codigo}`] : []),
+    ];
   });
   private readonly ocasion = ocasionDeAvisar({
     editando: () => this.mode() === 'edit',
@@ -163,7 +204,13 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly faltaElNombre = computed(() => this.faltas().includes(FALTA_NOMBRE));
   protected readonly nameError = computed<string | undefined>(() => {
     this.lang();
+    if (this.faltas().includes(NOMBRE_REPETIDO)) return this.translate.instant(NOMBRE_REPETIDO);
     return this.faltaElNombre() && this.ocasion.acusa(FALTA_NOMBRE) ? this.translate.instant(FALTA_NOMBRE) : undefined;
+  });
+  /** Un repetido heredado no es un error: se avisa en gris, en la misma línea, sin bloquear el guardado. */
+  protected readonly nameAviso = computed<string | undefined>(() => {
+    this.lang();
+    return this.repetidoHeredado() ? this.translate.instant('repositories.horarios.errors.name_taken_inherited') : undefined;
   });
   protected readonly nameHint = computed<string | undefined>(() => {
     this.lang();

@@ -1670,6 +1670,9 @@
       },
       "errors": {
         "name_required": "El nombre es obligatorio",
+        "name_taken": "Ya hay un horario con este nombre",
+        "name_taken_inherited": "Otro horario se llama igual: cámbialo para distinguirlos al elegirlo en un grupo",
+        "name_taken_suggested": "Prueba con",
         "week_hora": "Falta una hora",
         "week_vacia": "Una franja empieza y acaba a la misma hora",
         "week_solape": "Dos franjas del mismo día se pisan",

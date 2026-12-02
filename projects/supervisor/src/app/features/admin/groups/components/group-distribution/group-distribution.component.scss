@@ -97,3 +97,15 @@
   flex-direction: column;
   gap: var(--sc-spacing-2);
 }
+
+/* Experimento: cada horario del desplegable con su semana debajo, en el gris de las ayudas. */
+.opcion-horario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-125);
+  min-inline-size: 0;
+}
+
+.opcion-horario__resumen {
+  color: var(--sc-text-secondary);
+}

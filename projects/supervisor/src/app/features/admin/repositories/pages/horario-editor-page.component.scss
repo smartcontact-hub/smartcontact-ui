@@ -90,12 +90,30 @@
   min-inline-size: 0;
 }
 
-.cabecera__error {
+.cabecera__error,
+.cabecera__aviso {
   display: inline-flex;
   align-items: center;
   gap: var(--sc-spacing-0-375);
   margin: 0;
   color: var(--sc-text-danger);
+}
+
+/* Experimento (nombre único): un repetido heredado no bloquea; se avisa en gris. */
+.cabecera__aviso {
+  color: var(--sc-text-secondary);
+}
+
+/* Experimento (nombre único): «Prueba con» y los nombres libres, en la misma línea del aviso. */
+.cabecera__sugeridos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+}
+
+.cabecera__sugeridos-rotulo {
+  color: var(--sc-text-secondary);
 }
 
 /* El título y, a su lado, el lápiz y si está abierto ahora. */
