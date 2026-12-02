@@ -311,14 +311,38 @@ export function apiDeServicio(ruta, texto = readFileSync(ruta, 'utf8')) {
   return api;
 }
 
-/** La sección «Propiedades» de un componente que se maneja por su servicio: lo que lleva cada llamada. */
+/** «a», «a y b», «a, b y c». */
+const enLista = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`);
+
+/** `ScPaletteCommand` (`id`, `label`, `category` y `action`; opcionales, `icon` y `keywords`). */
+function camposEnUnaLinea(t) {
+  const codigo = (cs) => cs.map((c) => `\`${c.nombre}\``);
+  const partes = [
+    enLista(codigo(t.campos.filter((c) => !c.opcional))),
+    t.campos.some((c) => c.opcional) ? `opcionales, ${enLista(codigo(t.campos.filter((c) => c.opcional)))}` : '',
+  ].filter(Boolean);
+  return `\`${t.nombre}\` (${t.hereda ? 'lo que hereda y ' : ''}${partes.join('; ')})`;
+}
+
+/**
+ * La sección «Propiedades» de un componente que se maneja por su servicio: lo que lleva cada llamada.
+ *
+ * Abre con la respuesta —los campos de cada tipo— y no con lo que falta. Abría con «no tiene propiedades (`input()`)», y
+ * a «¿Qué propiedades tiene CommandPalette?» el modelo copiaba esa frase y contaba los métodos del servicio, sin la tabla
+ * de `ScPaletteCommand` que venía justo debajo (medido en vivo el 2026-12-02, con #694 publicado).
+ */
 function propiedadesDeServicio(etiqueta, servicios) {
   const clases = servicios.flatMap((s) => s.clases.map((c) => `\`${c.nombre}\``));
+  const conCampos = servicios.flatMap((s) => s.tipos.filter((t) => t.campos?.length));
+  const servicio = `${enLista(clases)}, que se inyecta con \`inject()\` y se importa de \`${PAQUETE}\``;
   const l = [
     '## Propiedades',
     '',
-    `\`<${etiqueta}>\` no tiene propiedades (\`input()\`): se monta una vez y se maneja con ${clases.join(' y ')}, que se ` +
-      `inyecta con \`inject()\` y se importa de \`${PAQUETE}\`. Esto es lo que lleva cada llamada, leído de su código.`,
+    conCampos.length
+      ? `Las propiedades de \`<${etiqueta}>\` son los campos de ${enLista(conCampos.map(camposEnUnaLinea))}. No se ponen ` +
+        `en la etiqueta, que no tiene \`input()\` y se monta una vez: se pasan a ${servicio}. Las tablas salen de su código.`
+      : `\`<${etiqueta}>\` no tiene \`input()\`: se monta una vez y se maneja con ${servicio}. Esto es lo que lleva ` +
+        'cada llamada, leído de su código.',
     '',
   ];
   for (const s of servicios) {
