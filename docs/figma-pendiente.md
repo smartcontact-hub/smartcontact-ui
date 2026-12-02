@@ -1120,6 +1120,49 @@ y la sección local queda vacía.
 
 ---
 
+## 76 · Horarios en Figma: lo que sus pantallas ajustan a mano hasta que el Kit lo traiga (SISMAC-4455; 2026-12-02)
+
+**Estado:** abierta · **Dónde:** fichero del Supervisor, página «↳ Horarios» (`5483:1755`): «1. Listado de horarios»
+(`5527:29435`), «2. Alta de horario» (`5546:5741`) y «3. Edición de horario» (`5539:2629`), 16 pantallas sacadas del
+prototipo congelado `proto/SISMAC-4455` · **Cómo se comprueba:** `node tools/figma-revision.mjs <nodo de la sección>`
+en las tres, con todas las listas vacías, y ninguno de los ajustes de abajo en las pantallas.
+
+Revisión del 2026-12-02, sección a sección (la página entera pasa del minuto de `use_figma`): `costuras`, `sinEstilo`,
+`menusApretados`, `camposAMano`, `sinVariable`, `fueraDelKit` y `componentesFueraDelKit`, vacías en las tres. Ese día
+se quitaron 25 retoques fantasma de las cabeceras de la tabla (el mismo text style que el componente, marcado como
+cambiado) y la miga pasó a la variante `Current=True` de `breadcrumb-item` en vez de pintar a mano su último tramo.
+Ojo: de las tres pasadas sobre el listado, solo una listó los retoques del menú de fila; se ven en la propia capa.
+
+Lo que queda ajustado a mano, y lo que le falta al Kit para quitarlo:
+- **Menú de fila** (listado, paso 02): las tres filas de `menu-item` llevan Body/body-regular, porque el componente
+  trae el interlineado al 100 % (fila de 21 en vez de 27), y «Eliminar» lleva pintado el rojo de peligro, porque no hay
+  variante de peligro. Es lo de la ficha 53, «Menú».
+- **Toast** (listado 04, alta 04, edición 07): el `toast` del Kit es el de PrimeNG, con título y detalle; el de la app
+  lleva un solo texto (ficha 53, «Piezas»). Va con `Mostrar detalle` apagado y el mensaje escrito sobre el título, que
+  no es propiedad del componente: la propiedad `Text` solo cambia el detalle, que va oculto.
+- **Tooltip de la semana** (listado 05): el `tooltip` corta el texto a una línea y el de la semana lleva siete. La capa
+  de texto va sin el corte (`textTruncation`), un ajuste que la revisión no mira. La copia del DS ya tiene el tooltip
+  con un máximo de 157,5 de ancho (ficha 53).
+- **Pregunta de repetir** (alta 02): el `confirmpopup` es una demo con su botón disparador dentro y la flecha arriba; el
+  disparador va oculto. Falta la pieza sin disparador y con la flecha abajo: la app lo pone encima de la franja, centrado
+  sobre ella (la variante «flipped» de PrimeNG).
+- **Guardar un horario en uso** (edición 05): el `Alert modal` lleva dos botones fijos en el pie y la app añade un
+  tercero a la izquierda, «Guardar como copia» (de texto). En la pantalla va como anotación sobre el diálogo. Falta un
+  tercer botón opcional en el pie del `Custom modal` (su interruptor y su texto).
+- **Los globos** (edición 02, las horas de una franja; edición 03, «Repetir el lunes en»): no hay una instancia de
+  popover con hueco para su contenido. Son marcos atados a `popover/background`, `popover/border/color`,
+  `popover/border/radius`, `popover/content/padding` y al efecto `popover/shadow`, con instancias del DS dentro.
+- **Campos de hora** (edición 02): el `inputtext` no tiene estado con valor; «09:00» y «18:00» salen con
+  `inputtext/placeholder/color`, en gris, y en la app van en el color del texto.
+- **Zona horaria** (alta y edición): el `select` no tiene talla pequeña; la app usa la `sm` y la pantalla, la normal
+  (32,5 de alto).
+- **Mapa de la semana**: la pista de `Día de la semana` (pieza local, ficha 75) mide 1152 fija y en la pantalla de 1920
+  el mapa se queda corto; en la app llena el molde (hasta 1600). Al subir la pieza al Kit, la pista va en `FILL`.
+- **Título editable** (alta 01): la pieza (ficha 75) no tiene foco vacío; el alta abre con el cursor en el nombre y la
+  pantalla usa `Vacío`.
+
+---
+
 ## Lo de estas semanas que NO va a Figma, y por qué
 
 - **El juego de datos** (Demo · Editorial · Tortura, en Configuración → Sistema → Datos; DD-124): es una herramienta de

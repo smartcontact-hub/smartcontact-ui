@@ -218,3 +218,42 @@ test('con un nodo revisa solo esa pantalla y no cambia de página', async () => 
   assert.equal(r.pagina, '↳ Equipos');
   assert.deepEqual(Object.keys(r.componentesFueraDelKit), ['inputtext › Placeholder: letra 15 ×1']);
 });
+
+// Una capa de código (CODE_INSTANCE) no tiene hijos y leer su `findAll` lanza, como en «↳ Horarios» el 2026-12-02.
+function capaDeCodigo(padre) {
+  const capa = { id: '8:0', type: 'CODE_INSTANCE', name: 'Code 1', visible: true, parent: padre };
+  return new Proxy(capa, {
+    get: (t, k) => {
+      if (k === 'findAll') throw new TypeError("node.findAll: no such property 'findAll' on CODE_INSTANCE node");
+      return t[k];
+    },
+  });
+}
+
+test('una capa de código en la página no rompe la pasada', async () => {
+  const p = pantalla(input('2:3', { mostrarEtiqueta: true, letra: 14 }));
+  p.page.children.unshift(capaDeCodigo(p.page));
+  const r = await revisa(p);
+  assert.deepEqual(r.camposAMano, []);
+  assert.deepEqual(r.sinVariable, {});
+});
+
+test('con el nodo de una sección mira sus pantallas, no los tableros de al lado', async () => {
+  const seccion = {
+    id: '7:0', type: 'SECTION', name: '1. Listado',
+    children: [
+      { id: '7:1', type: 'FRAME', name: 'Portada', layoutMode: 'VERTICAL', paddingTop: 112, children: [] },
+      { id: '7:2', type: 'FRAME', name: '01 Listado', layoutMode: 'NONE', children: [sidebar, input('7:3', { mostrarEtiqueta: true, letra: 14 })] },
+    ],
+  };
+  const page = arbol({ id: '0:1', type: 'PAGE', name: '↳ Horarios', children: [seccion] });
+  const figma = {
+    mixed: MIXTO,
+    root: { children: [page] },
+    setCurrentPageAsync: async () => assert.fail('no debe cambiar de página'),
+    getNodeByIdAsync: async (id) => page.indice.get(id) ?? null,
+  };
+  const r = await revisar(figma, '7:0', KIT, [/^por decidir$/i]);
+  assert.equal(r.pagina, '↳ Horarios');
+  assert.deepEqual(r.sinVariable, {}, 'el relleno de la portada no es de una pantalla');
+});
