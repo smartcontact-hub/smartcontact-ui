@@ -14,6 +14,9 @@
  *                                             y su enlace, anatomía, dónde se usa y su captura
  *   projects/sc-docs/public/ia/{tokens,patrones,iconos}.md   los Fundamentos: qué token es para qué, la barra de calidad
  *                                             de una pantalla y qué icono dice cada cosa, leídos de donde los lee la web
+ *   projects/sc-docs/public/ia/instalar.md     cómo llevar el DS a una app (instalar, arrancar el tema, importar), de la
+ *                                             misma fuente que la página «Instalar» (`instalar.core.mjs`); su resumen va
+ *                                             además en `llms.txt`, que el asistente lee en TODAS las preguntas
  *   projects/sc-docs/public/llms-full.txt      todo lo anterior en un solo fichero, para quien lo quiere de una vez
  *   projects/sc-docs/public/{robots.txt,sitemap.xml}   sin ellos el SPA respondía su `index.html` a quien los pedía
  * Con `--paquete`, además, lo mismo dentro de `dist/ui-smartcontact/` (`llms.txt` + `ia/`): así viaja con el paquete del
@@ -34,6 +37,7 @@ import vm from 'node:vm';
 
 import ts from 'typescript';
 
+import { guiaInstalar, guiaInstalarMd, guiaInstalarResumen } from '../projects/sc-docs/src/app/pages/instalar/instalar.core.mjs';
 import { etiquetaDe, serializeArgs } from '../projects/sc-docs/src/app/storybook/serialize-args.core.mjs';
 import { slugHistoria, urlDeHistoria } from '../projects/sc-docs/src/app/storybook/story-url.core.mjs';
 
@@ -305,7 +309,11 @@ export function fichaMd({ pagina, meta, historias, componente, clase, usos, capt
   return l.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
-export function llmsTxt(fichas, fecha, fundamentos = []) {
+/**
+ * `empezar`: la guía «Instalar» (`{ resumen, linea }`). Su resumen va ARRIBA, antes de la lista: el asistente de la doc
+ * lee el índice en cada pregunta, así que «¿cómo importo un componente?» tiene respuesta desde cualquier página.
+ */
+export function llmsTxt(fichas, fecha, fundamentos = [], empezar = null) {
   const l = [
     '# Smart Contact UI',
     '',
@@ -315,9 +323,9 @@ export function llmsTxt(fichas, fecha, fundamentos = []) {
     '',
     `Generado el ${fecha} por \`scripts/docs-ia.mjs\`. Para personas: ${SITIO}`,
     '',
-    '## Componentes',
-    '',
   ];
+  if (empezar) l.push(empezar.resumen, '', '## Empezar', '', empezar.linea, '');
+  l.push('## Componentes', '');
   for (const f of fichas) l.push(`- [${f.titulo} (\`<${etiquetaDe(f.tag)}>\`)](ia/${f.pagina}.md)${f.cuando ? `: ${f.cuando}` : ''}`);
   if (fundamentos.length) {
     l.push('', '## Fundamentos', '');
@@ -342,9 +350,31 @@ export function llmsTxt(fichas, fecha, fundamentos = []) {
 
 // ── Fundamentos: lo que un agente necesita además de las fichas ────────────────────────────────
 
+/**
+ * Los roles de texto, borde e icono de la capa semántica, con el color al que apuntan en claro, leídos del CSS. Los
+ * fondos tienen su «para qué» escrito (`_semantic-docs.json`); estos no, pero su nombre ya dice el rol, y sin ellos el
+ * asistente no podía contestar «¿qué token uso para un texto secundario?» (medido el 2026-12-02: la ficha solo nombraba
+ * `--sc-text-secondary` de pasada, en la entradilla). Exportada para su prueba.
+ */
+export function rolesDeColor(css) {
+  const grupos = { text: [], border: [], icon: [] };
+  const vistos = new Set();
+  for (const [, tipo, resto, valor] of css.matchAll(/^\s*--sc-(text|border|icon)-([a-z0-9-]+):\s*([^;]+);/gm)) {
+    const token = `--sc-${tipo}-${resto}`;
+    if (vistos.has(token)) continue;
+    vistos.add(token);
+    const v = valor.trim();
+    const paleta = /^var\(--sc-color-([a-z]+-\d+)\)$/.exec(v);
+    const alias = /^var\((--sc-[a-z0-9-]+)\)$/.exec(v);
+    grupos[tipo].push({ token, valor: paleta ? paleta[1] : alias ? `el mismo que \`${alias[1]}\`` : v });
+  }
+  return grupos;
+}
+
 /** Qué token es para qué: `_semantic-docs.json`, el mismo que pinta Fundamentos → Escala y color. */
 function tokensMd(fecha) {
   const docs = JSON.parse(readFileSync(join(root, 'projects/sc-docs/public/tokens/_semantic-docs.json'), 'utf8'));
+  const roles = rolesDeColor(readFileSync(join(root, 'projects/design-tokens/src/lib/styles/tokens/layers/02-semantic.css'), 'utf8'));
   const l = [
     '# Tokens semánticos `--sc-*`',
     '',
@@ -352,7 +382,7 @@ function tokensMd(fecha) {
       'paleta (`--sc-color-slate-200`): el rol voltea solo en oscuro, la paleta no. Los tamaños y espacios salen de ' +
       '`--sc-spacing-*` y la letra de las clases `.sc-text-*`.',
     '',
-    `Generado el ${fecha} de \`tokens/_semantic-docs.json\`. En la web: ${SITIO}/#/fundamentos/color`,
+    `Generado el ${fecha} de \`tokens/_semantic-docs.json\` y de \`02-semantic.css\`. En la web: ${SITIO}/#/fundamentos/color`,
     '',
   ];
   const familias = new Map();
@@ -363,6 +393,18 @@ function tokensMd(fecha) {
       l.push(`- \`--${t.token}\`: ${t.uso}${t.no ? ` ${t.no}` : ''}${t.dd ? ` (${t.dd})` : ''}`);
     }
     l.push('');
+  }
+  l.push(
+    '## Texto, borde e icono',
+    '',
+    'Leídos de `02-semantic.css`, con el color al que apuntan en claro (en oscuro voltean solos). El nombre dice el rol: ' +
+      '`primary` es el texto principal y `heading` el de los títulos; `secondary`, el de apoyo (descripciones, metadatos, ' +
+      'ayudas); `subtle`, las pistas y los placeholders; `disabled`, lo apagado; `link`, los enlaces; `on-<fondo>`, lo que ' +
+      'va encima de ese fondo; y `success`, `warning`, `danger`/`error` e `info`, el color de un estado.',
+    '',
+  );
+  for (const [tipo, titulo] of [['text', 'Texto'], ['border', 'Borde'], ['icon', 'Icono']]) {
+    l.push(`### ${titulo}`, '', ...roles[tipo].map((r) => `- \`${r.token}\`: ${r.valor}`), '');
   }
   return l.join('\n');
 }
@@ -424,9 +466,31 @@ export function fundamentos(fecha) {
   ];
 }
 
+/**
+ * La guía «Instalar», de la misma fuente que su página (`instalar.core.mjs`). La versión es la última publicada (la
+ * primera de `_novedades.json`, que sale del CHANGELOG) y los requisitos, las `peerDependencies` del paquete de
+ * componentes: así la guía nunca enseña una versión que no se puede instalar.
+ */
+export function empezar(fecha) {
+  const novedades = JSON.parse(readFileSync(join(root, 'projects/sc-docs/public/novedades/_novedades.json'), 'utf8'));
+  const version = novedades.versiones?.[0]?.version;
+  if (!version) throw new Error('`novedades/_novedades.json` no trae ninguna versión publicada');
+  const peers = JSON.parse(readFileSync(join(root, 'projects/ui-smartcontact/package.json'), 'utf8')).peerDependencies ?? {};
+  const guia = guiaInstalar({ version, peers });
+  return {
+    pagina: 'instalar',
+    titulo: guia.titulo,
+    version,
+    peers,
+    md: guiaInstalarMd(guia, { sitio: SITIO, fecha }),
+    resumen: guiaInstalarResumen(guia, version),
+    linea: `- [${guia.titulo}](ia/instalar.md): instalar los paquetes, arrancar el tema y las traducciones, cargar los estilos y la letra, importar un componente, y qué falta cuando algo no sale.`,
+  };
+}
+
 /** `llms-full.txt`: el índice y, detrás, cada página entera, para leerlo todo de una vez. */
-export function llmsFull(llms, fichas, fund) {
-  return [llms, ...fund.map((f) => f.md), ...fichas.map((f) => f.md)].join('\n\n---\n\n');
+export function llmsFull(llms, fichas, fund, inicio = null) {
+  return [llms, ...(inicio ? [inicio.md] : []), ...fund.map((f) => f.md), ...fichas.map((f) => f.md)].join('\n\n---\n\n');
 }
 
 /** El sitio es un SPA por `#`: lo que un buscador puede leer como página son los ficheros de texto. */
@@ -435,7 +499,7 @@ function robotsTxt() {
 }
 
 function sitemapXml(fichas, fund, fecha) {
-  const urls = ['/', '/llms.txt', '/llms-full.txt', ...fund.map((f) => `/ia/${f.pagina}.md`), ...fichas.map((f) => `/ia/${f.pagina}.md`)];
+  const urls = ['/', '/llms.txt', '/llms-full.txt', '/ia/instalar.md', ...fund.map((f) => `/ia/${f.pagina}.md`), ...fichas.map((f) => `/ia/${f.pagina}.md`)];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -513,26 +577,29 @@ export function generar() {
     });
   }
   const fund = fundamentos(fecha);
-  const llms = llmsTxt(fichas, fecha, fund);
+  const inicio = empezar(fecha);
+  const llms = llmsTxt(fichas, fecha, fund, inicio);
   const ddTxt = join(root, 'docs/DECISIONS.md');
   const decisiones = existsSync(ddTxt)
     ? decisionesPorSelector(readFileSync(ddTxt, 'utf8'), api.components.map((c) => c.selector))
     : {};
-  return { fichas, fundamentos: fund, problemas, entradas: entradas.length, llms, fecha, decisiones };
+  return { fichas, fundamentos: fund, empezar: inicio, problemas, entradas: entradas.length, llms, fecha, decisiones };
 }
 
 /** `web`: lo que solo tiene sentido servido en el sitio (`robots.txt`, `sitemap.xml`); el paquete no lo lleva. */
-function escribir(dirBase, { fichas, fundamentos: fund, llms, fecha, decisiones }, { web = false } = {}) {
+function escribir(dirBase, { fichas, fundamentos: fund, empezar: inicio, llms, fecha, decisiones }, { web = false } = {}) {
   const ia = join(dirBase, 'ia');
   mkdirSync(ia, { recursive: true });
   // Las fichas de componentes que ya no existen, fuera (las capturas, no: son de `docs:capturas`).
   for (const f of readdirSync(ia)) if (f.endsWith('.md')) rmSync(join(ia, f));
-  for (const f of [...fund, ...fichas]) writeFileSync(join(ia, `${f.pagina}.md`), f.md);
+  for (const f of [inicio, ...fund, ...fichas]) writeFileSync(join(ia, `${f.pagina}.md`), f.md);
   writeFileSync(join(dirBase, 'llms.txt'), llms);
-  writeFileSync(join(dirBase, 'llms-full.txt'), llmsFull(llms, fichas, fund));
+  writeFileSync(join(dirBase, 'llms-full.txt'), llmsFull(llms, fichas, fund, inicio));
   if (web) {
-    // La pestaña «Pautas» de cada ficha lee de aquí sus decisiones (no se commitea: sale de DECISIONS.md en cada build).
     mkdirSync(join(dirBase, 'components'), { recursive: true });
+    // La página «Instalar» lee de aquí la versión publicada y los requisitos (no se commitea: sale en cada build).
+    writeFileSync(join(dirBase, 'components/_instalar.json'), JSON.stringify({ version: inicio.version, peers: inicio.peers }, null, 1) + '\n');
+    // La pestaña «Pautas» de cada ficha lee de aquí sus decisiones (no se commitea: sale de DECISIONS.md en cada build).
     writeFileSync(join(dirBase, 'components/_decisiones.json'), JSON.stringify({ generado: fecha, porSelector: decisiones }, null, 1) + '\n');
     writeFileSync(join(dirBase, 'robots.txt'), robotsTxt());
     writeFileSync(join(dirBase, 'sitemap.xml'), sitemapXml(fichas, fund, fecha));
@@ -559,6 +626,6 @@ if (process.argv[1] && process.argv[1].endsWith('docs-ia.mjs')) {
   }
   const stories = resultado.fichas.reduce((n, f) => n + f.historias, 0);
   console.log(
-    `✔ docs:ia — ${resultado.fichas.length} fichas, ${stories} stories y ${resultado.fundamentos.length} páginas de Fundamentos, en ${destinos}`,
+    `✔ docs:ia — ${resultado.fichas.length} fichas, ${stories} stories, ${resultado.fundamentos.length} páginas de Fundamentos y la guía «Instalar» (${resultado.empezar.version}), en ${destinos}`,
   );
 }

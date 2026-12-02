@@ -25,6 +25,7 @@
       "aria": "Páginas de {{seccion}}",
       "search": "Buscar en la doc",
       "empezar": "Empezar",
+      "instalar": "Instalar",
       "todos": "Todos los componentes",
       "estado": "Estado de los componentes",
       "base": "Materia prima",
@@ -58,7 +59,8 @@
       "fichas": {
         "tokens": "Tokens",
         "patrones": "Patrones",
-        "iconos": "Iconos"
+        "iconos": "Iconos",
+        "instalar": "Instalar"
       },
       "sug": {
         "uso": "¿Cómo uso {{tema}}?",

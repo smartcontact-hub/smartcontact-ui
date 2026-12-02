@@ -37,7 +37,9 @@ export class CommandPaletteDemoComponent {
     tag: 'sc-command-palette',
     title: 'CommandPalette',
     description:
-      'Paleta de comandos global (⌘K / Ctrl K), data-driven: `ScCommandPaletteService` no conoce rutas ni navegación; el consumidor publica comandos con `setCommands()` y cablea cada `action`. El host se monta una vez en el shell. Atajos: ↑↓ navegar · ↵ ejecutar · Esc cerrar · / enfoca el buscador.',
+      'Paleta de comandos global (⌘K / Ctrl K), data-driven: `ScCommandPaletteService` no conoce rutas ni navegación; el consumidor publica comandos con `setCommands()` y cablea cada `action`. El host se monta una vez en el shell. ' +
+      'No tiene propiedades: cada comando es un `ScPaletteCommand` con `id`, `label` (ya traducida), `category`, y opcionales `icon` y `keywords`, más su `action`; `open()`, `close()` y `toggle()` la abren a mano. ' +
+      'Atajos: ↑↓ navegar · ↵ ejecutar · Esc cerrar · / enfoca el buscador.',
     argTypes: [],
     defaultArgs: {},
   };
