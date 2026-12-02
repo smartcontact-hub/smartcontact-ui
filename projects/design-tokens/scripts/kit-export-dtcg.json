@@ -205,7 +205,7 @@
         },
         "color": {
           "$type": "color",
-          "$value": "{surface.600}"
+          "$value": "{surface.700}"
         },
         "hover": {
           "background": {
@@ -1269,7 +1269,7 @@
         },
         "color": {
           "$type": "color",
-          "$value": "{green.600}"
+          "$value": "{green.700}"
         },
         "border": {
           "color": {
@@ -1298,7 +1298,7 @@
         "outlined": {
           "color": {
             "$type": "color",
-            "$value": "{green.600}"
+            "$value": "{green.700}"
           },
           "border": {
             "color": {
@@ -1310,7 +1310,7 @@
         "simple": {
           "color": {
             "$type": "color",
-            "$value": "{green.600}"
+            "$value": "{green.700}"
           }
         }
       },
