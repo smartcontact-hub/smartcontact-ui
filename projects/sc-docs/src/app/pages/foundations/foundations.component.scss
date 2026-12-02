@@ -206,3 +206,26 @@ h2 {
 .sem-error {
   color: var(--sc-text-danger);
 }
+
+/* Texto, borde e icono: frases cortas, así que en rejilla y no en una columna de 67 filas. Mismo `.sem` que los
+ * fondos: la muestra a la izquierda, el token y su rol a la derecha. */
+.sem-list--rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--sc-spacing-0-25) var(--sc-spacing-1);
+}
+
+.sem__swatch--rol {
+  display: grid;
+  place-items: center;
+  background: var(--sc-bg-surface);
+}
+
+/* El `código` dentro de la frase de un rol: el de Patrones. */
+.sem__uso code {
+  padding: 0 var(--sc-spacing-0-25);
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-bg-subtle);
+  color: var(--sc-text-primary);
+  white-space: nowrap;
+}

@@ -179,16 +179,16 @@ las 38 ranuras— se cerraron el mismo día en DD-73.)
 
 ## ✅ 2026-12-02 · sc-docs: las preguntas sugeridas de «Pregunta a la IA» tienen respuesta, y la página «Instalar»
 
-**Sello:** rama `claude/preguntas-sugeridas-ia`, sobre `origin/main` HEAD `22dd02db`. Sale el tramo del 2026-11-04 (el panel): `git show 22dd02db:docs/handoff/design-system.md`.
+**Sello:** rama `claude/ia-commandpalette-color`, sobre `origin/main` HEAD `085d5f81` (#692 fundido). Sale el tramo del 2026-11-04 (el panel): `git show 22dd02db:docs/handoff/design-system.md`.
 
-El panel (`shared/ask-ai/`) pregunta al Worker `workers/sc-docs-ask/` (Workers AI, cupo gratis), que lee el `llms.txt` y los
-`ia/<ficha>.md` publicados. Fuera de una ficha solo leía el índice, y dos de las tres preguntas de la portada salían sin
-respuesta (medido en vivo). Ahora cada pregunta general lleva su ficha (`sugerencias.core.mjs`), el índice abre con lo de
-instalar e importar, `ia/tokens.md` suma los roles de texto, borde e icono, y hay página **Componentes › Instalar**
-(`pages/instalar/instalar.core.mjs`, la misma fuente que `ia/instalar.md`). Lo vigila `docs-ia.test.mjs`.
+El panel (`shared/ask-ai/`) pregunta al Worker `workers/sc-docs-ask/` (Workers AI, cupo gratis), que lee `llms.txt` y los
+`ia/<ficha>.md` publicados; fuera de una ficha solo leía el índice, y dos de las tres preguntas de la portada no tenían
+respuesta. Ahora cada pregunta lleva su ficha (`sugerencias.core.mjs`), el índice abre con instalar e importar, y hay página
+**Componentes › Instalar** (`instalar.core.mjs`, la fuente de `ia/instalar.md`); medido en vivo tras #692. Después:
+«Propiedades» de CommandPalette y ConfirmDialog leída de su `*.service.ts`; Color con texto, borde e icono (el rol sale del
+nombre: `rolesDeColor`, `token-docs-map.mjs`); el panel quita el `?historia=` inventado. Lo vigila `docs-ia.test.mjs`.
 
-**Pendiente.** El Worker se publica a mano (`deploy` de `workers/sc-docs-ask/`); este cambio no lo toca. Fundamentos › Color
-no documenta para personas los tokens de texto, borde e icono: `_semantic-docs.json` solo trae los `--sc-bg-*`.
+**Pendiente.** El Worker se publica a mano (`deploy` de `workers/sc-docs-ask/`); estos cambios no lo tocan.
 
 ## ✅ 2026-11-03 · El hub de Repositorios: el borde al pasar en el tono fuerte, y su Figma medido contra el prototipo
 

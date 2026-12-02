@@ -413,6 +413,13 @@
       "semanticTitle": "Color semántico",
       "semanticHint": "Qué SIGNIFICA cada fondo y cuándo se usa. El sistema ya sabía cuánto vale cada token; esta era la mitad que faltaba. Sale de <code>scripts/token-docs-map.mjs</code>, la misma fuente que alimenta el lote de descripciones de Figma, así que las dos no pueden contar cosas distintas.",
       "semanticError": "No se pudo cargar el listado. Se regenera con <code>tokens:docs</code>.",
+      "rolesTitle": "Texto, borde e icono",
+      "rolesHint": "El color de lo que va <em>encima</em> de un fondo. Aquí el nombre ya dice el rol: <code>secondary</code> es el texto de apoyo, <code>on-primary</code> lo que va sobre <code>--sc-bg-primary</code>, <code>-hover</code> al pasar el ratón. Como los fondos, voltean solos en oscuro: pide el rol, nunca un color de paleta.",
+      "rolesType": {
+        "text": "Texto",
+        "border": "Borde",
+        "icon": "Icono"
+      },
       "primitive": {
         "blue": "Blue (marca)",
         "slate": "Slate (neutros)",

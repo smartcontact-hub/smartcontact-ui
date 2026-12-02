@@ -8,6 +8,7 @@ import {
   batchFigma,
   faltantes,
   huerfanas,
+  rolesDeColor,
   tokensDefinidos,
 } from '../token-docs-map.mjs';
 
@@ -74,4 +75,22 @@ test('el lote de Figma NO inventa variables para los tokens de marca', () => {
   const { sin } = batchFigma();
   assert.ok(sin.includes('sc-bg-violet'), 'violet no está en el Kit: tiene que salir en "sin"');
   assert.ok(sin.includes('sc-bg-canvas'), 'canvas se nombró aquí, no se adoptó del Kit');
+});
+
+test('texto, borde e icono: cada token de la capa semántica tiene su rol en los dos idiomas, sacado de su nombre', () => {
+  const roles = rolesDeColor(CSS);
+  const definidos = (tipo) => new Set([...CSS.matchAll(new RegExp(`^\\s*(--sc-${tipo}-[a-z0-9-]+)\\s*:`, 'gm'))].map((m) => m[1]));
+  const fondos = new Set(tokensDefinidos(CSS).map((t) => `--${t}`));
+  for (const tipo of ['text', 'border', 'icon']) {
+    assert.deepEqual(new Set(roles[tipo].map((r) => r.token)), definidos(tipo), `${tipo}: los mismos tokens que define la capa`);
+    for (const r of roles[tipo]) {
+      // Un nombre con una base nueva deja el rol en null: escríbele su palabra en BASE o ESTADO.
+      assert.ok(r.rol && r.rolEn, `${r.token}: sin rol; su base no está en la gramática de token-docs-map.mjs`);
+      if (r.fondo) assert.ok(fondos.has(r.fondo) || ['--sc-text-primary', '--sc-color-slate-900'].includes(r.fondo), `${r.token}: su muestra va sobre ${r.fondo}, que no existe`);
+    }
+  }
+  const rol = (token) => roles[token.split('-')[3] === 'text' ? 'text' : token.split('-')[3]].find((r) => r.token === token);
+  assert.equal(rol('--sc-text-secondary').rol, 'El texto de apoyo: descripciones, metadatos y ayudas.');
+  assert.equal(rol('--sc-text-on-error').fondo, '--sc-bg-danger', '`on-error` va sobre el fondo de peligro: no hay `--sc-bg-error`');
+  assert.match(rol('--sc-border-primary-hover').rol, /--sc-bg-primary`\. Al pasar el ratón\.$/);
 });
