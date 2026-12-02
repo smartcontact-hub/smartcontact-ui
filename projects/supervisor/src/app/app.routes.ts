@@ -84,14 +84,8 @@ export const appRoutes: Routes = [
         ? import('./features/lab/sidebar-lab-page.component').then((m) => m.SidebarLabPageComponent)
         : import('./core/layout/app-shell/app-shell.component').then((m) => m.AppShellComponent),
     children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        loadComponent: () =>
-          import('./core/layout/placeholder-page/placeholder-page.component').then(
-            (m) => m.PlaceholderPageComponent,
-          ),
-      },
+      // Rama para la capa de código de Figma (SISMAC-4455): abre directamente en Horarios.
+      { path: '', pathMatch: 'full', redirectTo: 'admin/horarios' },
       {
         path: 'admin',
         loadChildren: () => import('./features/admin/admin.routes').then((m) => m.adminRoutes),
