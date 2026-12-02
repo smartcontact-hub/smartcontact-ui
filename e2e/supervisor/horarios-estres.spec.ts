@@ -271,7 +271,7 @@ test('en uso: borrar un horario que usa un grupo lo dice, lo suelta, y el siguie
   await goto(page, 'admin/horarios');
   await page.getByRole('row').filter({ hasText: 'Postventa' }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: /Eliminar/ }).click();
-  await expect(page.getByText('Lo usa 1 grupo: pasará a atender siempre.')).toBeVisible();
+  await expect(page.getByText('Lo usa 1 grupo: se quedará sin horario y atenderá a cualquier hora.')).toBeVisible();
   await page.getByRole('button', { name: 'Eliminar', exact: true }).last().click();
 
   // Un horario nuevo: con el id del borrado libre, es el que lo heredaría.

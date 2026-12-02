@@ -280,14 +280,14 @@
   color: var(--sc-text-secondary);
 }
 
-/* Un tramo: sus bordes se agarran (cursor de redimensionar) y su × lo quita al pasar el ratón o llegar con el foco. */
+/* Un tramo: sus bordes se agarran (cursor de redimensionar); se quita desde el globo de sus horas o con Supr. */
 .barra {
   cursor: default;
   touch-action: none;
 
   /* El tramo elegido (con un clic o con el teclado): sobre él actúan los atajos. */
   &:focus {
-    outline: 2px solid var(--sc-border-focus);
+    outline: var(--sc-focus-ring-width) solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
