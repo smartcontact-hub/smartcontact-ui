@@ -217,7 +217,9 @@ test('el tamaño de cola dice qué cuenta cada modo: Fija, el total; Variable, p
 
   await modos.locator('label', { hasText: 'Variable' }).click();
   await expect(modos.getByRole('radio', { name: /Variable/ })).toBeChecked();
-  await expect(ayuda).toHaveText('2 conversaciones en cola por agente conectado.');
+  // Variable va en un campo de texto, para escribir el decimal con coma (DD-275).
+  const ayudaVariable = telefono.locator('sc-inputtext', { has: page.locator('#group-phone-queue-size') }).locator('sc-field-msg');
+  await expect(ayudaVariable).toHaveText('2 conversaciones en cola por agente conectado.');
 });
 
 test('la tipificación se elige por su nombre, sin cifras al lado', async ({ page }) => {
