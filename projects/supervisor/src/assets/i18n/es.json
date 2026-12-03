@@ -948,7 +948,6 @@
     "yes": "Sí",
     "no": "No",
     "optional": "opcional",
-    "export_success": "{{count}} {{sheet}} exportados a Excel",
     "copied_to_clipboard": "Nombre copiado al portapapeles",
     "copy_failed": "No se pudo copiar al portapapeles",
     "click_to_copy": "Clic para copiar",

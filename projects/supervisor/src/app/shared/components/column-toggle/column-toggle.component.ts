@@ -37,10 +37,10 @@ const BUSCADOR_DESDE = 12;
  * título; una fila por columna con su asa, su casilla nativa y su nombre, que se arrastra para ordenar; la fija, con un
  * candado en el sitio del asa; y al pie, «Restablecer», apagado mientras no hay nada que deshacer (DD-257).
  *
- * Lo único que el ejemplo no trae es ordenar sin arrastrar (WCAG 2.1.1 y 2.5.7, que DD-162 ya pedía): la lista es una
- * sola parada del tabulador, las flechas van de una columna a otra, Alt+↑/↓ mueve la enfocada. Y, con muchas columnas,
- * un buscador encima de la lista (revisión de producto del 2026-10-15, los contactos de una agenda): mientras busca, se
- * marcan y desmarcan, pero no se ordenan, porque el puesto de una columna es el de la lista entera.
+ * Con el teclado, la lista es una sola parada del tabulador y las flechas van de una columna a otra; se ordena
+ * arrastrando, como en el ejemplo (sin Alt+↑/↓ desde DD-274). Y, con muchas columnas, un buscador encima de la lista
+ * (revisión de producto del 2026-10-15, los contactos de una agenda): mientras busca, se marcan y desmarcan, pero no se
+ * ordenan, porque el puesto de una columna es el de la lista entera.
  *
  * Solo pinta y avisa. Lo que se guarda (qué se ve, en qué orden) es de quien lo usa: `sc-list-page` en las listas, la
  * tabla de contactos en una agenda.
@@ -78,7 +78,7 @@ export class ColumnToggleComponent {
   readonly canReset = input(true);
 
   readonly visibleChange = output<readonly string[]>();
-  /** Mover una columna de un puesto a otro de la lista entera (arrastrando o con Alt+↑/↓). */
+  /** Mover una columna de un puesto a otro de la lista entera (arrastrando). */
   readonly reorder = output<{ readonly from: number; readonly to: number }>();
   /** «Restablecer»: las columnas y el orden de partida. */
   readonly restore = output<void>();
@@ -119,12 +119,9 @@ export class ColumnToggleComponent {
     escapeSearch(event, this.query(), () => this.query.set(''));
   }
 
-  /* ── Marcar, ordenar y moverse con el teclado ─────────────────────────────────────────────────────────────────── */
+  /* ── Marcar y moverse con el teclado ─────────────────────────────────────────────────────────────────────────── */
 
-  /**
-   * La columna en curso: la última enfocada en la lista, la que mueve Alt+↑/↓, y la que lleva el foco al volver a la
-   * lista. Ordenar con el teclado (WCAG 2.1.1, DD-162); sin «Subir» y «Bajar» en la fila (DD-203).
-   */
+  /** La columna en curso: la última enfocada en la lista, y la que lleva el foco al volver a ella (DD-162). */
   protected readonly current = signal<string | null>(null);
 
   /** Las columnas que se pueden enfocar: las que se ven y no son fijas (la fija va con su casilla apagada). */
@@ -150,14 +147,9 @@ export class ColumnToggleComponent {
     this.visibleChange.emit(this.options().filter((o) => chosen.has(o.key)).map((o) => o.key));
   }
 
-  /** Las flechas van de una columna a otra (y Inicio y Fin, a la primera y la última); con Alt, la mueven. Espacio la
-   *  marca, el nativo. */
+  /** Las flechas van de una columna a otra (y Inicio y Fin, a la primera y la última). Espacio la marca, el nativo.
+   *  No mueven columnas: se ordena arrastrando (DD-274). */
   protected onListKeydown(event: KeyboardEvent): void {
-    if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
-      event.preventDefault();
-      this.move(event.key === 'ArrowUp' ? -1 : 1);
-      return;
-    }
     const keys = this.movable().map((o) => o.key);
     if (!keys.length) return;
     const from = Math.max(0, keys.indexOf(this.current() ?? keys[0]!));
@@ -192,7 +184,6 @@ export class ColumnToggleComponent {
    *  pulsando fuera, el foco es de lo pulsado y no se toca. Lo buscado se olvida. */
   protected onHide(): void {
     this.open.set(false);
-    this.announcement.set('');
     this.query.set('');
     const active = this.document.activeElement;
     if (!active || active === this.document.body) {
@@ -202,49 +193,12 @@ export class ColumnToggleComponent {
 
   /** Restablecer apaga su propio botón: el foco, que se quedaría en `<body>`, vuelve a la primera columna movible. */
   protected onReset(): void {
-    this.announcement.set('');
     this.current.set(null);
     this.restore.emit();
     setTimeout(() => {
       const key = this.movable()[0]?.key;
       if (key) this.focus(key);
     });
-  }
-
-  /** Lo que dice el lector tras mover: la columna y su puesto («Email, 3 de 10»). */
-  protected readonly announcement = signal('');
-
-  /** Si la columna en curso sube o baja: sin salir de la lista ni pasar por encima de una fija. `null` si es fija o no hay. */
-  private readonly currentMove = computed(() => {
-    const options = this.options();
-    const index = options.findIndex((o) => o.key === this.current());
-    const opt = options[index];
-    if (!opt || opt.locked) return null;
-    return {
-      index,
-      label: opt.label,
-      up: index > 0 && !options[index - 1]!.locked,
-      down: index < options.length - 1 && !options[index + 1]!.locked,
-    };
-  });
-
-  /**
-   * Mueve la columna en curso un puesto (Alt+↑/↓). La fila cambia de sitio en el DOM y con ella se iría el foco: vuelve a
-   * su casilla, para poder repetir sin buscarla.
-   */
-  private move(delta: -1 | 1): void {
-    const key = this.current();
-    const move = this.currentMove();
-    if (!this.sortable() || !key || !move || !(delta < 0 ? move.up : move.down)) return;
-    this.reorder.emit({ from: move.index, to: move.index + delta });
-    this.announcement.set(
-      this.translate.instant('common.columns_position', {
-        column: move.label,
-        position: move.index + delta + 1,
-        total: this.options().length,
-      }),
-    );
-    setTimeout(() => this.document.getElementById(this.inputIdOf(key))?.focus());
   }
 
   /**

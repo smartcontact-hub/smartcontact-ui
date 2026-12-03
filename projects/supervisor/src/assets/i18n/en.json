@@ -948,7 +948,6 @@
     "yes": "Yes",
     "no": "No",
     "optional": "optional",
-    "export_success": "{{count}} {{sheet}} exported to Excel",
     "copied_to_clipboard": "Name copied to clipboard",
     "copy_failed": "Could not copy to clipboard",
     "click_to_copy": "Click to copy",

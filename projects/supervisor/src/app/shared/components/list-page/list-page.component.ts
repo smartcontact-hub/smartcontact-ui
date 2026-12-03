@@ -89,7 +89,7 @@ let listRowMenuIdCounter = 0;
  *     `cellTemplate`); `sortFn` si ordena por algo que no es un campo tal cual;
  *   - si busca (`searchPlaceholder` + `searchFn`, y `[(query)]` si necesita lo tecleado), si elige columnas
  *     (`columnChoices` + `columnStorageKey`) y si exporta (`exportable` → `(exportRequest)` con las filas en
- *     el orden visible);
+ *     el orden de los datos, no el de la tabla: DD-274);
  *   - el menú de cada fila (`rowMenu`, con «⋮» o solo con clic derecho: `rowMenuColumn`) y, si actúa sobre varias, el de
  *     la selección (`selectionMenu`, con el clic derecho sobre una marcada), qué pasa al abrir una
  *     (`rowOpenable` → `(rowOpen)`), sus clases propias (`rowClass`) y las de su tabla (`tableClass`);
@@ -234,7 +234,7 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
   private readonly sortState = signal<{ readonly field: string; readonly order: 1 | -1 } | null>(null);
 
   /* COPIA a propósito: p-table ordena en el sitio el array que recibe, y sin copia ordenaría los datos de
-   * la pantalla. Es la misma copia que ve la persona, así que exportar sale en el orden visible. */
+   * la pantalla. Exportar no la usa: sale en el orden de los datos, no en el de la tabla (DD-274). */
   protected readonly displayed = computed<T[]>(() => {
     const list = [...this.filtered()];
     const compare = this.sortFn();
@@ -572,7 +572,7 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
     this.savePrefs(normalizePrefs(choices, undefined));
   }
 
-  /** Mueve una columna de un puesto a otro de la lista, arrastrando o con Alt+↑/↓. Las visibles son las mismas; las fijas
+  /** Mueve una columna de un puesto a otro de la lista, arrastrando. Las visibles son las mismas; las fijas
    *  vuelven a su sitio aunque se suelten encima (`normalizePrefs`). */
   protected reorderColumns(from: number, to: number): void {
     const prefs = this.columnPrefs();
@@ -807,9 +807,11 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
     return filas;
   });
 
-  /** Descarga la selección si la hay y, si no, lo que se ve. */
+  /** Descarga la selección si la hay y, si no, lo que sale con la búsqueda, en el orden de los datos y no en el de la
+   *  tabla: ordenar por una columna no cambia el Excel (DD-274). */
   protected onExport(): void {
-    const seleccion = this.selectedRows();
-    this.exportRequest.emit(seleccion.length > 0 ? seleccion : this.displayed());
+    const ids = this.selectedIds();
+    const filas = this.filtered();
+    this.exportRequest.emit(ids.size > 0 ? filas.filter((row) => ids.has(row.id)) : filas);
   }
 }

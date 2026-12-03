@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | Los listados, como sus COA: las columnas se ordenan solo arrastrando (fuera Alt+↑/↓), exportar no lleva toast y el Excel sale en el orden de los datos, no en el de la tabla (enmienda DD-162, DD-203 y DD-211 §5) | DD-274 |
 > | La barra de guardar de los editores: con cambios, «Descartar cambios» y «Guardar», sin «Cambios sin guardar» · descartar vuelve a lo guardado sin preguntar · el resultado de guardar, solo en el toast de éxito, también en Numeración especial (enmienda DD-100 §6, DD-122 §6 y DD-211 §7) | DD-273 |
 > | El nombre de las fichas de grupo y agente se cambia en su campo de General: el título es texto en el alta, al duplicar y al editar, como en Usuarios · fuera `sc-name-inplace` (enmienda DD-170 y DD-176) | DD-258 |
 > | El globo de columnas de las listas: candado en la columna fija, el asa de seis puntos del DS (`drag_indicator`) y «Restablecer» al pie con su icono, apagado mientras todo está como de partida; la cabecera, solo el título (enmienda DD-176) | DD-257 |
@@ -185,6 +186,34 @@
 > | El título de página vive en el cuerpo; la identidad, en el breadcrumb | DD-33 |
 
 ---
+
+## DD-274 · 2026-12-03 — Los listados, como sus COA: ordenar columnas solo arrastrando, exportar sin toast y el Excel en el orden de los datos
+
+**Contexto** · Al igualar las tablas de las landings (grupos, agentes, agendas…), desarrollo vio en el COA de Agentes
+(SISMAC-4060) tres cosas que los COA de las demás no dicen: reordenar las columnas con Alt y las flechas, el toast «2
+agentes exportados a Excel» al exportar, y el Excel «con las filas en el orden de la tabla». El prototipo las hacía en
+todos los listados, porque las tres viven en piezas comunes (`sc-column-toggle`, `XlsxExportService` y `sc-list-page`),
+pero solo el COA de Agentes las contaba. Producto decidió el 2026-12-03 quitarlas, no extenderlas: lo que no está en los
+COA de los demás listados no se hace en ninguno, para que no vuelva a salir como «funcionalidad nueva» ni en las
+pruebas ni en lo que construya desarrollo. El COA de Agentes queda sin ellas desde su versión 4 del mismo día.
+
+**Decisión** ·
+1. **Las columnas se ordenan solo arrastrando** por las dos rayas de su fila. Fuera Alt+↑/↓ y el aviso al lector de a
+   qué puesto llegó (la clave sigue: la usa el editor de Tipificaciones). La lista sigue siendo una parada del tabulador, las flechas van de una
+   columna a otra y Espacio la marca o desmarca (DD-162). Enmienda DD-162 y DD-203 en lo de mover con el teclado.
+2. **Exportar no lleva toast**: el resultado es la descarga (`common.export_success` fuera). Los demás resultados de
+   DD-211 §5 (crear, guardar, duplicar, eliminar, importar) siguen en su toast.
+3. **El Excel sale en el orden de los datos**, no en el de la tabla: ordenar por una columna no cambia el archivo. La
+   búsqueda y la selección siguen decidiendo qué filas van.
+
+**Razón** · Un COA que describe un comportamiento común en una sola sección hace que esa sección parezca distinta, y
+quien la valida o la construye lo trata como novedad. Producto prefiere que todas digan y hagan lo mismo, aunque sea lo
+de menos.
+
+**Consecuencias** · Con el teclado ya no se pueden ordenar las columnas: quien no puede arrastrar se queda con el orden
+de partida o con «Restablecer» (WCAG 2.1.1). Si una auditoría de accesibilidad lo pide, vuelve un mover sin arrastrar,
+y entonces en todos los COA a la vez. `columnas-en-una-lista.spec.ts` comprueba que Alt+↑ no mueve, y
+`agentes-como-coa-4060-4062.spec.ts` que el Excel no sigue el orden de la tabla y que no sale toast.
 
 ## DD-273 · 2026-12-01 — La barra de guardar de los editores: «Descartar cambios» en vez de «Deshacer», sin «Cambios sin guardar», y el resultado en el toast
 
@@ -2910,8 +2939,8 @@ nativos que el DS adopta tal cual (`NATIVOS_ADOPTADOS`): su API es la de la vers
 > **§6 precisado por DD-217** (2026-10-20): el ✓ va en la sección que se dejó TAL COMO ESTÁ y completa; si otra le
 > cambia el contenido (los canales), se va sin ponerse en rojo.
 >
-> **Enmendada después** · §1 por DD-230 (2026-10-26) · §7 por DD-273 (2026-12-01). Lo vigente es lo que dicen esas
-> entradas.
+> **Enmendada después** · §1 por DD-230 (2026-10-26) · §7 por DD-273 (2026-12-01) · §5, en exportar, por DD-274
+> (2026-12-03: sin toast). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · Revisión de producto del 2026-10-16 de los flujos de grupos y agentes, sobre lo fundido el 2026-10-15
 (DD-206, DD-209 y DD-210). Una agenda se asignaba a agentes uno a uno (una tabla plana de 500) y los grupos la llevaban
@@ -3426,6 +3455,8 @@ ajuste, no una ficha.
 ---
 
 ## DD-203 · 2026-10-14 — Ordenar columnas en los listados: sin «Subir» y «Bajar» en la fila
+
+> **Enmendada por DD-274** (2026-12-03): fuera Alt+↑/↓; las columnas se ordenan solo arrastrando.
 
 **Contexto** · Las flechas «Subir» y «Bajar» que salían en la fila en curso del globo «Columnas» (DD-176 §7, antes
 al pie por DD-162) se pusieron para ordenar sin arrastrar con el ratón (WCAG 2.5.7). Al probar la tabla completa, se
@@ -5317,6 +5348,8 @@ una sección con campos encima, como la de Agentes de la ficha: la lista virtual
 
 > **Sustituida por DD-176 §7** (2026-10-05): el control pasa a ser el «Column Toggle» de primeng.dev (botón con
 > engranaje, Popover, casilla nativa y arrastre de la fila). Su teclado sin arrastrar se queda.
+>
+> **Enmendada después** · el mover columnas con el teclado, por DD-274 (2026-12-03). Lo vigente es lo que dice esa entrada.
 
 **Contexto.** Desde DD-153 las columnas se elegían en el icono de la barra (el MultiSelect del ejemplo «Column
 Toggle») y se ordenaban arrastrando las cabeceras de la tabla (`reorderableColumns` de `p-table`): dos controles
