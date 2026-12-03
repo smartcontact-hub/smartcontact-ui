@@ -199,7 +199,7 @@ pruebas ni en lo que construya desarrollo. El COA de Agentes queda sin ellas des
 
 **Decisión** ·
 1. **Las columnas se ordenan solo arrastrando** por las dos rayas de su fila. Fuera Alt+↑/↓ y el aviso al lector de a
-   qué puesto llegó (`common.columns_position`). La lista sigue siendo una parada del tabulador, las flechas van de una
+   qué puesto llegó (la clave sigue: la usa el editor de Tipificaciones). La lista sigue siendo una parada del tabulador, las flechas van de una
    columna a otra y Espacio la marca o desmarca (DD-162). Enmienda DD-162 y DD-203 en lo de mover con el teclado.
 2. **Exportar no lleva toast**: el resultado es la descarga (`common.export_success` fuera). Los demás resultados de
    DD-211 §5 (crear, guardar, duplicar, eliminar, importar) siguen en su toast.

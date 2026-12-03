@@ -957,6 +957,7 @@
     "columns_count": "{0} columnas",
     "columns_visible": "Columnas, {{visible}} de {{total}}",
     "columns_reset": "Restablecer",
+    "columns_position": "{{column}}, {{position}} de {{total}}",
     "edit_field": "Editar campo",
     "preview_impact": "Previsualizar impacto",
     "discard_title": "¿Descartar cambios?",
