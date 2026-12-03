@@ -345,6 +345,12 @@ export function groupDurationOptions(current: number, locale: string): readonly 
 }
 
 /** Las colas cuentan conversaciones enteras; solo Variable limita la cifra a diez. */
+/** «Frecuencia de anuncio»: un entero desde 1, como en la app (DD-275). Un grupo guardado sin ella vale. */
+export function validAnnounceFrequency(announcements: { readonly announceFrequencySec?: number } | undefined): boolean {
+  const n = announcements?.announceFrequencySec;
+  return n === undefined || (Number.isInteger(n) && n >= 1);
+}
+
 /** Fija: un entero mayor que cero. Variable: de 1 a 10 por agente, con un decimal como mucho (2,5), como en la app
  *  (DD-275). */
 export function validQueueSize(queue: ChannelQueue): boolean {

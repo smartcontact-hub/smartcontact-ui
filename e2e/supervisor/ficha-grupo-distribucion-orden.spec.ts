@@ -126,3 +126,17 @@ test('el tiempo máximo de espera dice qué pasa sin siguiente destino, en la fi
   await expect(contactCenter).toContainText('Voz TTS');
   await expect(contactCenter).not.toContainText(/anunci/i);
 });
+
+test('una frecuencia de anuncio que no es un entero desde 1 no se guarda (DD-275)', async ({ page }) => {
+  await goto(page, DISTRIBUCION);
+  const tel = page.locator('#group-channel-phone');
+  await tel.getByRole('button', { name: /Mensajes en cola/ }).click();
+  const frecuencia = tel.getByLabel('Frecuencia de anuncio');
+  await frecuencia.fill('1.5');
+  await frecuencia.press('Tab');
+  await expect(frecuencia).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
+  await frecuencia.fill('30');
+  await frecuencia.press('Tab');
+  await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeEnabled();
+});

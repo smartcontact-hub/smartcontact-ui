@@ -38,6 +38,7 @@ import {
   VOICE_OPTIONS,
   WHATSAPP_NUMBERS,
   groupDurationOptions,
+  validAnnounceFrequency,
   validQueueSize,
   type AudioFile,
   type ChannelQueue,
@@ -400,8 +401,7 @@ export class GroupDistributionComponent {
   }
 
   protected frequencyError(): string | undefined {
-    const n = this.form().announcements.announceFrequencySec;
-    return Number.isInteger(n) && n >= 1 ? undefined : this.translate.instant('groups.form.announcements.frequency_error');
+    return validAnnounceFrequency(this.form().announcements) ? undefined : this.translate.instant('groups.form.announcements.frequency_error');
   }
 
   protected onSubStrategyChange(value: unknown): void {

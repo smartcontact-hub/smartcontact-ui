@@ -58,6 +58,7 @@ import {
   DEFAULT_ANNOUNCEMENTS,
   audioFileOf,
   GroupAdvanced,
+  validAnnounceFrequency,
   validQueueSize,
   type ChatSettings,
   DEFAULT_CHAT_SETTINGS,
@@ -438,6 +439,9 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
     if (cola) {
       out.push({ seccion: 'group-section-distribution', texto: t('groups.form.advanced.queue_invalid'), ancla: `group-${cola}-queue-size` });
     }
+    if (this.frecuenciaMal()) {
+      out.push({ seccion: 'group-section-distribution', texto: t('groups.form.announcements.frequency_error'), ancla: 'group-announce-frequency' });
+    }
     return out;
   });
 
@@ -605,7 +609,10 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   protected readonly ringAllBlocked = signal(false);
   /** «Copiar» pasa a «Copiado» dos segundos, como Primer (DD-191). */
 
-  protected readonly queueInvalid = computed(() =>
+  /** «Frecuencia de anuncio» mal escrita (DD-275): es de Teléfono, así que solo cuenta con Teléfono. */
+  private readonly frecuenciaMal = computed(() => this.hasPhone() && !validAnnounceFrequency(this.form().announcements));
+
+  protected readonly queueInvalid = computed(() => this.frecuenciaMal() ||
     (this.hasPhone() && !validQueueSize(this.form().phoneQueue)) ||
     (this.hasChatFamily() && !validQueueSize(this.form().chatQueue)) ||
     (this.hasEmail() && !validQueueSize(this.form().emailQueue)));
