@@ -18,9 +18,9 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  *   4. «Restablecer» se enciende al cambiar algo, vuelve al orden y a las columnas de partida, se apaga y deja el foco en
  *      la lista;
  *   5. las cabeceras de la tabla no se arrastran;
- *   6. con el teclado y sin arrastrar (WCAG 2.1.1, lo que el ejemplo no trae y DD-162 ya pedía): al abrir, el foco
- *      entra en la lista; las flechas van de una columna a otra, Espacio la marca o desmarca, Alt+↑/↓ la mueve, ninguna
- *      fila lleva «Subir» y «Bajar» (DD-203), y Escape vuelve al botón.
+ *   6. con el teclado (DD-162): al abrir, el foco entra en la lista; las flechas van de una columna a otra, Espacio la
+ *      marca o desmarca, Alt+↑/↓ no la mueve (se ordena arrastrando, DD-274), ninguna fila lleva «Subir» y «Bajar»
+ *      (DD-203), y Escape vuelve al botón.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -145,12 +145,10 @@ test('las cabeceras de la tabla no se arrastran', async ({ page }) => {
   expect(await cabeceras(page)).toEqual(antes);
 });
 
-test('con el teclado y sin arrastrar: las flechas recorren, Espacio marca, Alt+flecha mueve, y Escape vuelve', async ({ page }) => {
+test('con el teclado: las flechas recorren, Espacio marca, Alt+flecha no mueve, y Escape vuelve', async ({ page }) => {
   await goto(page, 'admin/agentes');
   const antes = await cabeceras(page);
-  const i = antes.indexOf('Email');
-  expect(i, 'Email se ve y tiene una movible delante').toBeGreaterThan(1);
-  const anterior = antes[i - 1]!;
+  expect(antes, 'Email se ve').toContain('Email');
 
   await boton(page).focus();
   await page.keyboard.press('Enter');
@@ -163,14 +161,12 @@ test('con el teclado y sin arrastrar: las flechas recorren, Espacio marca, Alt+f
   await page.keyboard.press('Space');
   await expect.poll(() => cabeceras(page)).toEqual(antes);
 
-  // Alt+↑ la sube y Alt+↓ la baja, sin salir de la casilla.
+  // Alt+↑ no la mueve: las columnas se ordenan arrastrando, como en el resto de listados (DD-274).
   await page.keyboard.press('Alt+ArrowUp');
-  await expect.poll(async () => (await cabeceras(page)).slice(i - 1, i + 1)).toEqual(['Email', anterior]);
-  expect(await enfocada(page)).toBe('Email');
-  await page.keyboard.press('Alt+ArrowDown');
-  await expect.poll(() => cabeceras(page)).toEqual(antes);
+  await page.keyboard.press('Alt+ArrowUp');
+  expect(await cabeceras(page)).toEqual(antes);
 
-  // Ni pie ni flechas en la fila: se ordena arrastrando o con Alt+↑/↓ (DD-203).
+  // Ni pie ni flechas en la fila: se ordena arrastrando (DD-203, DD-274).
   await expect(globo(page).getByRole('button', { name: /^(Subir|Bajar) / })).toHaveCount(0);
 
   await page.keyboard.press('Escape');

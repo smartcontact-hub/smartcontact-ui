@@ -1,7 +1,4 @@
-import { inject, Injectable } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
-
-import { ResultadoAccionService } from './resultado-accion.service';
+import { Injectable } from '@angular/core';
 
 const XLSX_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -11,7 +8,7 @@ export interface XlsxExportOptions {
   readonly headers: readonly string[];
   /** Data rows in the same column order as `headers`. */
   readonly rows: readonly (readonly (string | number)[])[];
-  /** Sheet name shown in Excel's tab. Also used in the announced result. */
+  /** Sheet name shown in Excel's tab. */
   readonly sheetName: string;
   /** File-name prefix; the date is appended in `_YYYY-MM-DD` form. */
   readonly filePrefix: string;
@@ -19,13 +16,10 @@ export interface XlsxExportOptions {
 
 /**
  * Shared XLSX export service. Builds a styled worksheet (bold grey header row,
- * auto-fit column widths) and triggers a timestamped download, told with a toast (DD-211 §5).
+ * auto-fit column widths) and triggers a timestamped download. No toast: the download is the result (DD-274).
  */
 @Injectable({ providedIn: 'root' })
 export class XlsxExportService {
-  private readonly resultado = inject(ResultadoAccionService);
-  private readonly translate = inject(TranslateService);
-
   /** API pública síncrona; el trabajo real (con `exceljs` diferido) corre en `run`. */
   export(options: XlsxExportOptions): void {
     void this.run(options);
@@ -74,12 +68,5 @@ export class XlsxExportService {
     link.download = `${filePrefix}_${dateStr}.xlsx`;
     link.click();
     URL.revokeObjectURL(url);
-
-    const summary = this.translate.instant('common.export_success', {
-      count: rows.length,
-      sheet: sheetName.toLowerCase(),
-    });
-    // El resultado, en un toast (DD-211 §5).
-    this.resultado.contar(summary);
   }
 }

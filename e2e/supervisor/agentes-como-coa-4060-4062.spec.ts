@@ -189,11 +189,35 @@ test('listado · el Excel lleva todas las columnas, con Canales detrás del tel�
   const hoja = libro.getWorksheet('Agentes')!;
   const cabeceras = (hoja.getRow(1).values as unknown[]).slice(1);
   expect(cabeceras).toEqual(['ID', 'Nombre', 'Extensión', 'Tipo de extensión', 'Email', 'Teléfono', 'Canales', 'Tipo', 'Estado', 'Grabación', 'Grupos', 'Equipos']);
-  // Los de Tom Hanks, el primero de la tabla, los mismos que su celda: cada canal por su nombre.
+  // Los de Tom Hanks, el primero de los datos, los mismos que su celda: cada canal por su nombre.
   const enLaTabla = await fila(page, 'Tom Hanks').locator('.sc-channel-row__item').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')).join(', '));
   expect(enLaTabla).not.toBe('');
   expect(hoja.getRow(2).getCell(2).value).toBe('Tom Hanks');
   expect(hoja.getRow(2).getCell(7).value).toBe(enLaTabla);
+});
+
+test('listado · el Excel sale en el orden de los datos aunque la tabla esté ordenada, y sin toast (DD-274)', async ({ page }) => {
+  await goto(page, 'admin/agentes');
+  const { default: ExcelJS } = await import('exceljs');
+  const nombres = async (): Promise<unknown[]> => {
+    await page.getByRole('button', { name: 'Acciones', exact: true }).click();
+    const descarga = page.waitForEvent('download');
+    await page.getByRole('menuitem', { name: 'Exportar', exact: true }).click();
+    const libro = new ExcelJS.Workbook();
+    await libro.xlsx.readFile(await (await descarga).path());
+    const hoja = libro.getWorksheet('Agentes')!;
+    return hoja.getColumn(2).values.slice(2);
+  };
+  const deLosDatos = await nombres();
+  expect(deLosDatos.length).toBeGreaterThan(2);
+  // Nombre, de la Z a la A: la tabla cambia de orden y el Excel no.
+  await cabecera(page, 'Nombre').click();
+  await cabecera(page, 'Nombre').click();
+  await expect(cabecera(page, 'Nombre')).toHaveAttribute('aria-sort', 'descending');
+  expect((await columna(page, 'Nombre'))[0]).not.toBe(deLosDatos[0]);
+  expect(await nombres()).toEqual(deLosDatos);
+  // La descarga es el resultado: ningún toast la cuenta.
+  await expect(page.locator('.p-toast-message')).toHaveCount(0);
 });
 
 test('duplicar · la foto y el móvil salen vacíos, y la copia nace «Desconectado»', async ({ page }) => {
