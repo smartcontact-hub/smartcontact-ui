@@ -213,11 +213,13 @@ test('el tamaño de cola dice qué cuenta cada modo: Fija, el total; Variable, p
   await expect(modos.getByRole('radio', { name: /Fija/ })).toBeChecked();
   // La ayuda del campo, la del DS (`helperText`, DD-217 §16): la lee su `aria-describedby`.
   const ayuda = telefono.locator('sc-inputnumber', { has: page.locator('#group-phone-queue-size') }).locator('sc-field-msg');
-  await expect(ayuda).toHaveText('Hasta 50 conversaciones en espera en total. ');
+  await expect(ayuda).toHaveText('Número máximo de conversaciones en espera en total. ');
 
   await modos.locator('label', { hasText: 'Variable' }).click();
   await expect(modos.getByRole('radio', { name: /Variable/ })).toBeChecked();
-  await expect(ayuda).toHaveText('2 conversaciones en cola por agente conectado.');
+  // Variable va en un campo de texto, para escribir el decimal con coma (DD-275).
+  const ayudaVariable = telefono.locator('sc-inputtext', { has: page.locator('#group-phone-queue-size') }).locator('sc-field-msg');
+  await expect(ayudaVariable).toHaveText('Número de conversaciones en cola por cada agente conectado.');
 });
 
 test('la tipificación se elige por su nombre, sin cifras al lado', async ({ page }) => {

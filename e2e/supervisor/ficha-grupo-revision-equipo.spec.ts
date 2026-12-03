@@ -86,7 +86,7 @@ test('los tiempos llegan a 5 minutos y más', async ({ page }) => {
   await expect(page.locator('#group-phone-max-wait')).toHaveText('5 min');
 });
 
-test('subir audios: solo «Elegir», sin «Subir» ni «Cancelar», varios periódicos, .wav y .mp3, y rechazo de otros tipos', async ({ page }) => {
+test('subir audios: solo «Elegir», sin «Subir» ni «Cancelar», un periódico, .wav y .mp3, y rechazo de otros tipos', async ({ page }) => {
   await goto(page, 'admin/grupos/editar/11?seccion=distribucion');
   const telefono = page.locator('#group-channel-phone');
   // El campo de audio propio: un solo botón, «Elegir»; la ficha ya tiene «Guardar».
@@ -95,14 +95,9 @@ test('subir audios: solo «Elegir», sin «Subir» ni «Cancelar», varios peri�
   await expect(botones).toHaveAccessibleName('Elegir');
 
   await telefono.getByRole('button', { name: /Mensajes en cola/ }).click();
-  const periodicos = page.locator('#group-periodic-upload input[type="file"]');
-  await periodicos.setInputFiles([
-    { name: 'uno.wav', mimeType: 'audio/wav', buffer: Buffer.from('RIFFdemo') },
-    { name: 'dos.wav', mimeType: 'audio/wav', buffer: Buffer.from('RIFFdemo') },
-  ]);
-  const lista = telefono.getByRole('group', { name: 'Mensajes periódicos' });
-  await expect(lista.getByText('uno.wav', { exact: true })).toHaveCount(1);
-  await expect(lista.getByText('dos.wav', { exact: true })).toHaveCount(1);
+  // «Anuncio periódico»: un audio, con la misma subida que los demás (DD-275).
+  await page.locator('#group-periodic-upload').setInputFiles({ name: 'uno.wav', mimeType: 'audio/wav', buffer: Buffer.from('RIFFdemo') });
+  await expect(telefono.getByRole('group', { name: 'Anuncio periódico' }).getByText('uno.wav', { exact: true })).toHaveCount(1);
 
   // .wav y .mp3 entran (desarrollo, 2026-10-15); otro tipo se rechaza y lo dice.
   const musica = telefono.getByRole('group', { name: 'Música de espera/transferencia', exact: true });
@@ -111,7 +106,7 @@ test('subir audios: solo «Elegir», sin «Subir» ni «Cancelar», varios peri�
   await expect(musica.getByText('voz.mp3', { exact: true })).toBeVisible();
   await archivo.setInputFiles({ name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('hola') });
   await expect(telefono.getByText('tipo de archivo no válido', { exact: false })).toBeVisible();
-  await expect(telefono.getByText('Admite archivos .wav y .mp3.').first()).toBeVisible();
+  await expect(telefono.getByText('Admite archivos .wav y .mp3 de menos de 10 MiB.').first()).toBeVisible();
 });
 
 // SISMAC-4058, 2026-10-20: el filtro de estado y equipo queda para otra fase, y «Agente» ordena por nombre con la flecha

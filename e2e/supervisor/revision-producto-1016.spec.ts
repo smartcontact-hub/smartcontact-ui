@@ -130,10 +130,10 @@ test('§2 · un agente guardado antes de Agentes y Grupos en el Destino los tien
 test('§4 · el audio saliente va con los mensajes de la cola, no con el teléfono saliente', async ({ page }) => {
   await goto(page, 'admin/grupos/editar/1?seccion=distribucion');
   const salientes = page.locator('sc-slot').filter({ has: page.getByText('Llamadas salientes', { exact: true }) });
-  await expect(salientes.getByText('Audio saliente')).toHaveCount(0);
+  await expect(salientes.getByText('Agregar audio en llamada saliente')).toHaveCount(0);
   const mensajes = page.locator('sc-slot').filter({ has: page.getByText('Mensajes en cola', { exact: true }) }).first();
   await mensajes.getByRole('button', { name: /Mensajes en cola/ }).first().click();
-  await expect(mensajes.getByText('Audio saliente', { exact: true })).toBeVisible();
+  await expect(mensajes.getByText('Agregar audio en llamada saliente', { exact: true })).toBeVisible();
 });
 
 test('§4 · en la tabla de agentes del grupo, cada canal con su nivel al lado', async ({ page }) => {

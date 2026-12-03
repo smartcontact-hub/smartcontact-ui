@@ -560,10 +560,6 @@
       "usedInSupervisor": 25
     },
     {
-      "selector": "sc-fileupload",
-      "usedInSupervisor": 2
-    },
-    {
       "selector": "sc-gauge",
       "usedInSupervisor": 1
     },
@@ -609,7 +605,7 @@
     },
     {
       "selector": "sc-textarea",
-      "usedInSupervisor": 7
+      "usedInSupervisor": 6
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -9,14 +9,14 @@ import { resumenDeLaSemana } from '@features/admin/repositories/state/horarios.c
 import { hasChatFamily } from '@features/admin/services/group-channels.core.mjs';
 import { AudioPickerComponent, ChannelIconComponent } from '@shared/components';
 import {
-  ScButtonComponent as ButtonComponent,
-  ScFileUploadComponent as FileUploadComponent,
+  ScCheckboxComponent as CheckboxComponent,
   ScInputNumberComponent as InputNumberComponent,
+  ScInputTextComponent as InputTextComponent,
   ScInputTagsComponent as InputTagsComponent,
   ScMessageComponent as MessageComponent,
   ScOptionCardsComponent as OptionCardsComponent,
   ScSectionCardComponent as SectionCardComponent,
-  ScSelectButtonComponent as SelectButtonComponent,
+  ScRadioButtonComponent as RadioButtonComponent,
   ScSelectComponent as SelectComponent,
   ScSlotComponent as SlotComponent,
   ScSubsectionComponent as SubsectionComponent,
@@ -38,6 +38,7 @@ import {
   VOICE_OPTIONS,
   WHATSAPP_NUMBERS,
   groupDurationOptions,
+  validAnnounceFrequency,
   validQueueSize,
   type AudioFile,
   type ChannelQueue,
@@ -51,7 +52,7 @@ import {
 import { QUEUE_FIELD, type CambioDeFicha, type GroupFormState, type QueueChannel } from '../../state/group-form-state';
 
 /** Los audios de un solo archivo de la ficha. */
-type AudioKey = 'holdMusicFile' | 'queueIdFile' | 'nextInLineFile' | 'outboundAudioFile';
+type AudioKey = 'holdMusicFile' | 'queueIdFile' | 'nextInLineFile' | 'outboundAudioFile' | 'periodicFile';
 
 /** Un obligatorio de esta sección que se dejó: la ficha decide si desde ahora se dice en rojo (DD-219). */
 export interface DejarCampoDeDistribucion {
@@ -75,14 +76,14 @@ export interface DejarCampoDeDistribucion {
     NgTemplateOutlet,
     AudioPickerComponent,
     ChannelIconComponent,
-    ButtonComponent,
-    FileUploadComponent,
+    CheckboxComponent,
     InputNumberComponent,
+    InputTextComponent,
     InputTagsComponent,
     MessageComponent,
     OptionCardsComponent,
     SectionCardComponent,
-    SelectButtonComponent,
+    RadioButtonComponent,
     SelectComponent,
     SlotComponent,
     SubsectionComponent,
@@ -273,14 +274,15 @@ export class GroupDistributionComponent {
   protected setQueueType(channel: QueueChannel, value: unknown): void {
     if (value !== 'fixed' && value !== 'per_agent') return;
     const field = QUEUE_FIELD[channel];
+    this.borradorCola.update((b) => ({ ...b, [channel]: undefined }));
     this.editar.emit(f => ({ ...f, [field]: { ...f[field], queueSizeType: value,
       queueSize: value === 'per_agent' && f[field].queueSizeType !== value ? 2 : f[field].queueSize } }));
   }
 
-  /** De dónde sale cada mensaje de la cola de Teléfono: nada, la voz sintética o un .wav propio. */
+  /** Un anuncio personalizado: un audio propio o ninguno, como en la app (DD-275). */
   protected readonly audioSourceOptions = computed(() => {
     this.lang();
-    return (['none', 'tts', 'file'] as const).map((value) => ({
+    return (['file', 'none'] as const).map((value) => ({
       label: this.translate.instant(`groups.form.announcements.source_${value}`),
       value,
     }));
@@ -329,6 +331,24 @@ export class GroupDistributionComponent {
     if (typeof value === 'number' && Number.isFinite(value)) this.setQueue(channel, key, value);
   }
 
+  /** El máximo de la cola Variable como se escribe en español: 2,5. */
+  protected conComa(value: number): string {
+    return String(value).replace('.', ',');
+  }
+
+  /** Lo que se está escribiendo en la cola Variable de cada canal, tal cual: «2,» no se reescribe a «2» a mitad. */
+  private readonly borradorCola = signal<Partial<Record<QueueChannel, string>>>({});
+  protected queueDecimalText(channel: QueueChannel, value: number): string {
+    return this.borradorCola()[channel] ?? this.conComa(value);
+  }
+
+  /** La cola Variable admite «2,5» y «2.5»; lo que no es número se guarda como NaN para que el campo diga su error. */
+  protected setQueueDecimal(channel: QueueChannel, raw: string): void {
+    this.borradorCola.update((b) => ({ ...b, [channel]: raw }));
+    const texto = raw.trim().replace(',', '.');
+    this.setQueue(channel, 'queueSize', /^\d+(\.\d*)?$/.test(texto) ? Number(texto) : Number.NaN);
+  }
+
   protected setChat<K extends keyof ChatSettings>(key: K, value: ChatSettings[K]): void {
     this.editar.emit((f) => ({ ...f, chat: { ...f.chat, [key]: value } }));
   }
@@ -359,12 +379,6 @@ export class GroupDistributionComponent {
     this.setAdvanced('allowedDomains', limpios);
   }
 
-  /** El audio elegido: su nombre y su tamaño (demo: el archivo no se sube a ningún sitio). */
-  protected onAudioFile(key: AudioKey, files: readonly File[]): void {
-    const file = files[0];
-    if (file) this.setAnnouncement(key, { name: file.name, size: file.size });
-  }
-
   /** El audio elegido en el campo propio (música de espera y audio saliente): su nombre y su tamaño. */
   protected onAudioPicked(key: AudioKey, file: File): void {
     this.setAnnouncement(key, { name: file.name, size: file.size });
@@ -375,53 +389,19 @@ export class GroupDistributionComponent {
     return this.form().announcements[key as AudioKey];
   }
 
-  /** Lo guardado de cada audio, para la lista del uploader. La misma lista mientras no cambie: el uploader la pinta
-   *  cada vez que le llega una nueva. */
-  private audioGuardado(key: AudioKey) {
-    return computed<readonly AudioFile[]>(
-      () => {
-        const audio = this.form().announcements[key];
-        return audio ? [audio] : [];
-      },
-      { equal: (a, b) => a.length === b.length && a.every((x, i) => x.name === b[i]!.name && x.size === b[i]!.size) },
-    );
-  }
-  private readonly audiosGuardados: Readonly<Record<AudioKey, () => readonly AudioFile[]>> = {
-    holdMusicFile: this.audioGuardado('holdMusicFile'),
-    queueIdFile: this.audioGuardado('queueIdFile'),
-    nextInLineFile: this.audioGuardado('nextInLineFile'),
-    outboundAudioFile: this.audioGuardado('outboundAudioFile'),
-  };
-  /** Para la plantilla, que pasa la clave como texto. */
-  protected audioGuardadoDe(key: string): readonly AudioFile[] {
-    return this.audiosGuardados[key as AudioKey]();
-  }
-
   /** «Audio saliente» lo habilita backoffice por cliente; sin él, el campo no sale (revisión del 2026-10-15). Esta
    *  demo lo tiene habilitado. */
   protected readonly conAudioSaliente = true;
   /** Los audios admiten .wav y .mp3 (desarrollo, 2026-10-15). */
   protected readonly audioAccept = '.wav,.mp3,audio/wav,audio/mpeg';
 
-  /** Un mensaje periódico más por cada .wav elegido: cada 30 s hasta que se cambie. */
-  protected onPeriodicFiles(files: readonly File[]): void {
-    if (files.length === 0) return;
-    this.setAnnouncement('periodicAnnouncements', [
-      ...this.form().announcements.periodicAnnouncements,
-      ...files.map((file) => ({ file: file.name, everySec: 30 })),
-    ]);
+  /** «Frecuencia de anuncio», sin unidad, como en la app: un entero desde 1. Lo demás se guarda y el campo dice su error. */
+  protected setAnnounceFrequency(value: unknown): void {
+    this.setAnnouncement('announceFrequencySec', typeof value === 'number' ? value : Number.NaN);
   }
 
-  protected setPeriodicFrequency(index: number, value: unknown): void {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < 5) return;
-    this.setAnnouncement(
-      'periodicAnnouncements',
-      this.form().announcements.periodicAnnouncements.map((a, i) => (i === index ? { ...a, everySec: value } : a)),
-    );
-  }
-
-  protected removePeriodicAnnouncement(index: number): void {
-    this.setAnnouncement('periodicAnnouncements', this.form().announcements.periodicAnnouncements.filter((_, i) => i !== index));
+  protected frequencyError(): string | undefined {
+    return validAnnounceFrequency(this.form().announcements) ? undefined : this.translate.instant('groups.form.announcements.frequency_error');
   }
 
   protected onSubStrategyChange(value: unknown): void {

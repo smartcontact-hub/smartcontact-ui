@@ -112,76 +112,50 @@
         </div>
       </sc-slot>
 
-      <!-- Los demás mensajes de la cola vuelven a la vista (salieron el 2026-09-25 y seguían en el modelo), plegados:
-           casi nunca se cambian. Sin la palabra «anuncio»: son mensajes, como en Chat (DD-157). «Audio saliente» va aquí,
-           con los demás audios y el mismo uploader (DD-211 §4, que lo saca de Llamadas salientes). -->
+      <!-- «Mensajes en cola» como lo entregó desarrollo en la app del Supervisor (DD-275): audio saliente, anuncios propios,
+           voz, avisos, frecuencia y anuncios personalizados, en ese orden. Sin «Texto a voz»: es una función nueva, no
+           una migración. Plegado: casi nunca se cambia. -->
       <sc-slot titleKey="groups.form.distribution.queue_messages" hintKey="groups.form.distribution.queue_messages_hint" collapsible initiallyCollapsed>
         <div class="queue-messages">
-          <!-- Uno debajo del otro: con «Archivo», el uploader ocupa la fila entera, como todo audio. -->
-          <div class="grid">
-            <ng-container *ngTemplateOutlet="audioSource; context: { label: 'groups.form.announcements.queue_id', help: 'groups.form.announcements.queue_id_info', source: 'queueIdSource', file: 'queueIdFile', text: 'queueIdText', id: 'group-queue-id' }" />
-            <ng-container *ngTemplateOutlet="audioSource; context: { label: 'groups.form.announcements.next_in_line', help: 'groups.form.announcements.next_in_line_info', source: 'nextInLineSource', file: 'nextInLineFile', text: 'nextInLineText', id: 'group-next-in-line' }" />
-            <!-- Solo si backoffice lo habilita para el cliente (revisión del 2026-10-15; como en Voice). En su fila, como
-                 todo audio: en media columna, la fila del archivo partía nombre, «Subido» y ✕ en tres alturas. -->
-            @if (conAudioSaliente) {
-              <div class="field">
-                <span class="field__label sc-text-caption-semibold" id="group-outbound-audio-label">{{ 'groups.form.announcements.outbound_audio' | translate }}</span>
-                <div class="upload-field" role="group" aria-labelledby="group-outbound-audio-label">
-                  <!-- Su ayuda dice para qué llamadas es: aquí ya no la tiene al lado del teléfono saliente. -->
-                  <ng-container *ngTemplateOutlet="audioPicker; context: { key: 'outboundAudioFile', id: 'group-outbound-audio', help: 'groups.form.announcements.outbound_audio_info' }" />
-                </div>
+          <!-- Solo si backoffice lo habilita para el cliente, como en Voice. -->
+          @if (conAudioSaliente) {
+            <div class="field">
+              <h4 class="queue-messages__title sc-text-body-semibold" id="group-outbound-title">{{ 'groups.form.announcements.outbound_title' | translate }}</h4>
+              <span class="field__label sc-text-caption-semibold" id="group-outbound-audio-label">{{ 'groups.form.announcements.outbound_audio' | translate }}</span>
+              <div class="upload-field" role="group" aria-labelledby="group-outbound-audio-label">
+                <ng-container *ngTemplateOutlet="audioPicker; context: { key: 'outboundAudioFile', id: 'group-outbound-audio' }" />
               </div>
-            }
-          </div>
+            </div>
+          }
 
-          <!-- Más de uno, cada uno con su .wav y su frecuencia (postventa, 2026-09-18). Es una lista que crece: su ayuda va
-               bajo el título y no al final, donde bajaría con cada fila (DD-198). -->
           <div class="field">
+            <h4 class="queue-messages__title sc-text-body-semibold">{{ 'groups.form.announcements.own_title' | translate }}</h4>
             <span class="field__label sc-text-caption-semibold" id="group-periodic-label">{{ 'groups.form.announcements.periodic' | translate }}</span>
-            <p id="group-periodic-help" class="field__help sc-text-caption-regular">{{ 'groups.form.announcements.periodic_info' | translate }} {{ 'groups.form.announcements.audio_formats' | translate }}</p>
-            <div class="periodic-list" role="group" aria-labelledby="group-periodic-label" aria-describedby="group-periodic-help">
-              @for (periodic of form().announcements.periodicAnnouncements; track $index) {
-                <span class="inline-control">
-                  <span class="inline-control__value sc-text-body-regular">{{ periodic.file }}</span>
-                  <label class="inline-control__suffix sc-text-caption-regular" [for]="'group-periodic-every-' + $index">{{ 'groups.form.announcements.every' | translate }}</label>
-                  <sc-inputnumber class="field__number" size="sm" [inputId]="'group-periodic-every-' + $index" [min]="5" suffix="s" [value]="periodic.everySec" (valueChange)="setPeriodicFrequency($index, $event)" />
-                  <sc-button size="sm" variant="secondary" appearance="text" icon="delete" [ariaLabel]="'groups.form.announcements.remove_periodic_aria' | translate: { file: periodic.file }" (clicked)="removePeriodicAnnouncement($index)" />
-                </span>
-              }
-              <sc-fileupload mode="basic" id="group-periodic-upload" [multiple]="true" [clearAfterSelect]="true" [accept]="audioAccept" [chooseLabel]="'groups.form.announcements.choose_file' | translate" [invalidFileTypeMessageSummary]="'groups.form.announcements.invalid_type' | translate" [invalidFileTypeMessageDetail]="'groups.form.announcements.invalid_type_detail' | translate" (filesSelected)="onPeriodicFiles($event)" />
+            <div class="upload-field" role="group" aria-labelledby="group-periodic-label">
+              <ng-container *ngTemplateOutlet="audioPicker; context: { key: 'periodicFile', id: 'group-periodic' }" />
             </div>
           </div>
 
           <div class="grid grid--2">
             <div class="field">
-              <!-- Sin ayuda: repetía el rótulo («la voz que lee los mensajes»), y el campo va solo en su fila. -->
               <sc-select [label]="'groups.form.announcements.voice' | translate" inputId="group-voice" [options]="voiceOptions" [value]="form().announcements.voice" (valueChange)="setAnnouncement('voice', $any($event))" />
             </div>
           </div>
 
-          <div class="queue-messages__notices">
-            <div class="switch-field switch-field--top">
-              <sc-toggleswitch inputId="group-avg-wait" [checked]="form().announcements.announceAvgWait" ariaDescribedBy="group-avg-wait-hint" (checkedChange)="setAnnouncement('announceAvgWait', $event)" />
-              <div class="switch-field__copy">
-                <label class="switch-field__label sc-text-body-regular" for="group-avg-wait">{{ 'groups.form.announcements.avg_wait' | translate }}</label>
-                <!-- Sin cifra: el tiempo que oye el cliente lo calcula el sistema (revisión del 2026-10-15). -->
-                <p id="group-avg-wait-hint" class="switch-field__hint sc-text-caption-regular">{{ 'groups.form.announcements.avg_wait_hint' | translate }}</p>
-              </div>
-            </div>
-            <div class="switch-field switch-field--top">
-              <sc-toggleswitch inputId="group-position" [checked]="form().announcements.announcePosition" ariaDescribedBy="group-position-hint" (checkedChange)="setAnnouncement('announcePosition', $event)" />
-              <div class="switch-field__copy">
-                <label class="switch-field__label sc-text-body-regular" for="group-position">{{ 'groups.form.announcements.position' | translate }}</label>
-                <p id="group-position-hint" class="switch-field__hint sc-text-caption-regular">{{ 'groups.form.announcements.position_hint' | translate }}</p>
-              </div>
-            </div>
-            <div class="switch-field switch-field--top">
-              <sc-toggleswitch inputId="group-wait-to-agent" [checked]="form().announcements.announceWaitToAgent" ariaDescribedBy="group-wait-to-agent-hint" (checkedChange)="setAnnouncement('announceWaitToAgent', $event)" />
-              <div class="switch-field__copy">
-                <label class="switch-field__label sc-text-body-regular" for="group-wait-to-agent">{{ 'groups.form.announcements.wait_to_agent' | translate }}</label>
-                <p id="group-wait-to-agent-hint" class="switch-field__hint sc-text-caption-regular">{{ 'groups.form.announcements.wait_to_agent_hint' | translate }}</p>
-              </div>
-            </div>
+          <div class="grid grid--2">
+            <sc-checkbox inputId="group-position" [state]="form().announcements.announcePosition ? 'all' : 'none'" (cycle)="setAnnouncement('announcePosition', $event)">{{ 'groups.form.announcements.position' | translate }}</sc-checkbox>
+            <sc-checkbox inputId="group-avg-wait" [state]="form().announcements.announceAvgWait ? 'all' : 'none'" (cycle)="setAnnouncement('announceAvgWait', $event)">{{ 'groups.form.announcements.avg_wait' | translate }}</sc-checkbox>
+            <sc-checkbox inputId="group-wait-to-agent" [state]="form().announcements.announceWaitToAgent ? 'all' : 'none'" (cycle)="setAnnouncement('announceWaitToAgent', $event)">{{ 'groups.form.announcements.wait_to_agent' | translate }}</sc-checkbox>
+          </div>
+
+          <div class="grid grid--2">
+            <sc-inputnumber [label]="'groups.form.announcements.frequency' | translate" class="field__number" inputId="group-announce-frequency" [min]="1" [step]="1" [error]="frequencyError()" [value]="form().announcements.announceFrequencySec" (valueChange)="setAnnounceFrequency($event)" />
+          </div>
+
+          <div class="field">
+            <h4 class="queue-messages__title sc-text-body-semibold">{{ 'groups.form.announcements.custom_title' | translate }}</h4>
+            <ng-container *ngTemplateOutlet="audioSource; context: { label: 'groups.form.announcements.queue_id', source: 'queueIdSource', file: 'queueIdFile', id: 'group-queue-id' }" />
+            <ng-container *ngTemplateOutlet="audioSource; context: { label: 'groups.form.announcements.next_in_line', source: 'nextInLineSource', file: 'nextInLineFile', id: 'group-next-in-line' }" />
           </div>
         </div>
       </sc-slot>
@@ -380,7 +354,13 @@
       />
     </div>
     <div class="field">
-      <sc-inputnumber [label]="'groups.form.advanced.queue_max' | translate" class="field__number" [inputId]="'group-' + channel + '-queue-size'" [helperText]="(queue.queueSizeType === 'fixed' ? 'groups.form.advanced.queue_fixed_hint' : 'groups.form.advanced.queue_per_agent_hint') | translate: { count: queue.queueSize }" [min]="1" [max]="queue.queueSizeType === 'per_agent' ? 10 : undefined" [step]="1" [error]="queueSizeError(queue)" [value]="queue.queueSize" (valueChange)="setQueueNumber(channel, 'queueSize', $event)" />
+      @if (queue.queueSizeType === 'per_agent') {
+        <!-- Variable: de 1 a 10 por agente con un decimal escrito con coma (2,5), como en la app (DD-275). Texto y no
+             número: el campo numérico nativo escribe el decimal con el idioma del navegador, no con coma. -->
+        <sc-inputtext [label]="'groups.form.advanced.queue_max' | translate" class="field__number" [inputId]="'group-' + channel + '-queue-size'" inputmode="decimal" [helperText]="'groups.form.advanced.queue_per_agent_hint' | translate: { count: conComa(queue.queueSize) }" [error]="queueSizeError(queue)" [value]="queueDecimalText(channel, queue.queueSize)" (valueChange)="setQueueDecimal(channel, $event)" />
+      } @else {
+        <sc-inputnumber [label]="'groups.form.advanced.queue_max' | translate" class="field__number" [inputId]="'group-' + channel + '-queue-size'" [helperText]="(queue.queueSizeType === 'fixed' ? 'groups.form.advanced.queue_fixed_hint' : 'groups.form.advanced.queue_per_agent_hint') | translate: { count: queue.queueSize }" [min]="1" [max]="queue.queueSizeType === 'per_agent' ? 10 : undefined" [step]="1" [error]="queueSizeError(queue)" [value]="queue.queueSize" (valueChange)="setQueueNumber(channel, 'queueSize', $event)" />
+      }
     </div>
   </div>
 </ng-template>
@@ -391,9 +371,8 @@
   </div>
 </ng-template>
 
-<!-- Elegir un audio, en la música de espera y en el audio saliente: el campo propio del Supervisor (botón «Elegir»,
-     nombre, ✕ y reproductor), no el de subida de archivos del DS, que no contempla el reproductor. Los demás audios
-     (identificador de cola, «Eres el siguiente») siguen con `filePicker` hasta que se decida el evolutivo. -->
+<!-- Elegir un audio: el campo propio del Supervisor (botón «Elegir», «o suelta aquí el archivo», nombre, ✕ y
+     reproductor), el mismo en todos los audios del grupo (DD-275). -->
 <ng-template #audioPicker let-key="key" let-id="id" let-help="help">
   <sc-audio-picker
     [inputId]="id + '-upload'"
@@ -410,41 +389,23 @@
   />
 </ng-template>
 
-<!-- Elegir un audio: el «Advanced» de primeng.dev (revisión del 2026-10-15, que deshace el «basic» del 2026-10-09)
-     con `auto`, su modo nativo sin «Subir» ni «Cancelar»: la ficha ya tiene «Guardar», y con un solo archivo la ✕ de
-     su fila es la que lo quita. «Elegir» con su texto de PrimeNG, la zona de soltar y, lo elegido, en la lista de
-     subidos. Un solo archivo: elegir otro lo sustituye. Debajo, los formatos (DD-198), en la ayuda del DS. -->
-<ng-template #filePicker let-key="key" let-id="id" let-help="help">
-  <sc-fileupload
-    [id]="id + '-upload'"
-    [accept]="audioAccept"
-    [saved]="audioGuardadoDe(key)"
-    [dropLabel]="'groups.form.announcements.drop_file' | translate"
-    [removeLabel]="'groups.form.announcements.remove_file' | translate"
-    [invalidFileTypeMessageSummary]="'groups.form.announcements.invalid_type' | translate"
-    [invalidFileTypeMessageDetail]="'groups.form.announcements.invalid_type_detail' | translate"
-    [helperText]="(help ? (help | translate) + ' ' : '') + ('groups.form.announcements.audio_formats' | translate)"
-    (uploaded)="onAudioFile($any(key), $event)"
-    (savedRemoved)="setAnnouncement($any(key), null)"
-  />
-</ng-template>
-
-<!-- Un mensaje de la cola de Teléfono que puede no decir nada, leerse con la voz sintética o ser un .wav propio
-     (manual de usuario de Voice): el identificador del grupo y «Eres el siguiente». El texto o el archivo aparecen con
-     su opción: «Texto a voz» sin texto no dice nada. -->
-<ng-template #audioSource let-label="label" let-help="help" let-source="source" let-file="file" let-text="text" let-id="id">
+<!-- Un anuncio personalizado de la cola de Teléfono: un audio propio o ninguno, como en la app (DD-275). Con «Audio»,
+     su subida de archivo debajo. -->
+<ng-template #audioSource let-label="label" let-source="source" let-file="file" let-id="id">
   <div class="field">
     <span class="field__label sc-text-caption-semibold" [id]="id + '-label'">{{ label | translate }}</span>
-    <!-- La ayuda, debajo de las opciones como en todo campo (DD-198); el archivo o el texto que abre la opción, después. -->
-    <sc-selectbutton optionValue="value" [allowEmpty]="false" [options]="audioSourceOptions()" [value]="$any(form().announcements)[source]" [ariaLabel]="label | translate" [helperText]="help | translate" (valueChange)="setAnnouncement(source, $any($event))" />
+    <div class="audio-source" role="radiogroup" [attr.aria-labelledby]="id + '-label'">
+      @for (opt of audioSourceOptions(); track opt.value) {
+        <label class="audio-source__option sc-text-body-regular">
+          <sc-radiobutton [inputId]="id + '-' + opt.value" [name]="id + '-source'" [value]="opt.value" [modelValue]="$any(form().announcements)[source] === 'file' ? 'file' : 'none'" (modelValueChange)="setAnnouncement(source, $any($event))" />
+          {{ opt.label }}
+        </label>
+      }
+    </div>
     @if ($any(form().announcements)[source] === 'file') {
       <div class="upload-field">
-        <ng-container *ngTemplateOutlet="filePicker; context: { key: file, id: id }" />
+        <ng-container *ngTemplateOutlet="audioPicker; context: { key: file, id: id }" />
       </div>
-    } @else if ($any(form().announcements)[source] === 'tts') {
-      <!-- Lo que oirá el cliente, entero y en varias líneas, como los mensajes de Chat (candidato 20 del barrido). -->
-      <label class="visually-hidden" [for]="id + '-text'">{{ (label | translate) + ': ' + ('groups.form.announcements.tts_text' | translate) }}</label>
-      <sc-textarea [inputId]="id + '-text'" [rows]="2" autoResize fluid [placeholder]="'groups.form.announcements.tts_text' | translate" [value]="$any(form().announcements)[text]" (valueChange)="setAnnouncement(text, $event ?? '')" />
     }
   </div>
 </ng-template>

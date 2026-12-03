@@ -26,33 +26,17 @@ const abrirMensajesEnCola = async (page: Page) => {
   if ((await plegado.getAttribute('aria-expanded')) === 'false') await plegado.click();
 };
 
-test('Mensajes en cola · la ayuda va debajo del segmentado, un mensaje debajo del otro, y no salta', async ({ page }) => {
+test('Mensajes en cola · los anuncios personalizados son Audio o Ninguno, y Audio abre su subida (DD-275)', async ({ page }) => {
   await abrirMensajesEnCola(page);
-  const campo = (nombre: string) => page.locator('.field', { has: page.getByText(nombre, { exact: true }) });
-  const id = campo('Identificador del grupo');
-  const siguiente = campo('«Eres el siguiente»');
-
-  const [rotulo, opciones, ayuda] = [
-    await caja(id.locator('.field__label')),
-    await caja(id.locator('p-selectbutton')),
-    await caja(id.locator('.sc-selectbutton__msg')),
-  ];
-  expect(opciones.y, 'el rótulo, encima de las opciones').toBeGreaterThan(rotulo.y);
-  expect(ayuda.y, 'la ayuda, debajo de las opciones').toBeGreaterThanOrEqual(opciones.y + opciones.height);
-  await expect(id.locator('p-selectbutton')).toHaveAccessibleDescription(await id.locator('.sc-selectbutton__msg').innerText());
-
-  // Uno debajo del otro desde DD-206 §12: con «Archivo», el uploader ocupa la fila entera, como todo audio.
-  expect((await caja(siguiente.locator('p-selectbutton'))).y, '«Eres el siguiente», debajo de la ayuda del identificador').toBeGreaterThan(ayuda.y + ayuda.height);
-
-  // Lo que abre la opción va después de la ayuda, y la ayuda no se mueve.
-  await id.getByRole('button', { name: 'Sin locución' }).click();
-  const quieta = (await caja(id.locator('.sc-selectbutton__msg'))).y;
-  await id.getByRole('button', { name: 'Texto a voz' }).click();
-  // El texto que lee la voz es un área de texto desde el candidato 20 del barrido (`sc-textarea autoResize`).
-  const texto = id.getByRole('textbox');
-  await expect(texto).toBeVisible();
-  expect((await caja(id.locator('.sc-selectbutton__msg'))).y, 'la ayuda no salta al elegir').toBe(quieta);
-  expect((await caja(texto)).y, 'el texto, después de la ayuda').toBeGreaterThan(quieta);
+  for (const [nombre, id] of [['Identificador de cola', 'group-queue-id'], ['Locución «Eres el siguiente»', 'group-next-in-line']] as const) {
+    const grupo = page.getByRole('radiogroup', { name: nombre });
+    await expect(grupo.getByRole('radio'), nombre).toHaveCount(2);
+    await expect(grupo.getByRole('radio', { name: 'Ninguno' }), `${nombre}: Ninguno por defecto`).toBeChecked();
+    await expect(page.locator(`#${id}-upload`)).toHaveCount(0);
+    await grupo.getByRole('radio', { name: 'Audio' }).check({ force: true });
+    await expect(page.locator(`#${id}-upload`), `${nombre}: con Audio, su subida`).toHaveCount(1);
+  }
+  await expect(page.locator('#group-channel-phone')).not.toContainText(/Texto a voz|Sin locución/);
 });
 
 test('Script de Web Chat · la ayuda debajo, y copiar dentro del campo, solo con icono', async ({ page }) => {

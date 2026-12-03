@@ -187,6 +187,38 @@
 
 ---
 
+## DD-275 · 2026-12-03 — «Mensajes en cola» de la ficha de grupo, como lo entregó desarrollo
+
+**Contexto** · Tras una reunión con desarrollo, producto decidió el 2026-12-03 que, en los puntos ya hablados, el
+prototipo sigue lo que desarrollo ha entregado en la app del Supervisor, y no al revés. «Mensajes en cola» (ficha de
+grupo › Distribución y colas › Teléfono) se queda como lo trajo desarrollo de Voice. El prototipo enseñaba
+«Identificador del grupo» y «Eres el siguiente» con Sin locución, Texto a voz y Archivo, además de Audio saliente,
+Mensajes periódicos (varios, cada uno con su frecuencia), Voz de los mensajes y tres interruptores.
+
+**Decisión** · El bloque plegable, con la ayuda «Lo que oye el cliente al entrar, al esperar y antes de que le
+atiendan», enseña en este orden:
+1. **Audio en llamada saliente**: «Agregar audio en llamada saliente», con su subida de archivo. Solo si backoffice lo
+   habilita para el cliente.
+2. **Anuncios propios**: «Anuncio periódico», un audio, con la misma subida de archivo.
+3. **Voz TTS**: desplegable de voces, a media anchura.
+4. Casillas en dos columnas: «Anunciar posición» y «Anunciar espera»; debajo, «Anunciar al agente tiempo de espera».
+5. **Frecuencia de anuncio**: entero desde 1, sin unidad (como la app), 20 por defecto.
+6. **Anuncios personalizados**: «Identificador de cola» y Locución «Eres el siguiente», cada uno con Audio o Ninguno
+   (Ninguno por defecto); con Audio, su subida de archivo.
+
+Fuera «Texto a voz», «Sin locución» y «Archivo»: «Texto a voz» es una función nueva, no una migración, y no entra ahora.
+Todas las subidas son la misma pieza («Elegir» o suelta aquí el archivo; .wav y .mp3 de menos de 10 MiB).
+
+En **Tamaño de cola**, el «Máximo de conversaciones» de la cola Variable admite de 1 a 10 con un decimal escrito con
+coma (2,5), como la app; su error, el de la app: «Introduce un número entre 1 y 10; se admite un decimal.». La Fija sigue en enteros mayores que cero.
+
+**Razón** · Lo hablado con desarrollo ya está construido; si el prototipo enseña otra cosa, las pruebas y los COA
+vuelven a abrirlo como diferencia.
+
+**Consecuencias** · El modelo guarda `periodicFile` y `announceFrequencySec`; `periodicAnnouncements`, los textos de
+TTS y `avgWaitSec` se siguen leyendo y guardando sin pantalla, para no perder lo guardado. Un origen `tts` ya guardado
+se ve como Ninguno. Si «Texto a voz» entra más adelante, va como función nueva con su propia DD.
+
 ## DD-274 · 2026-12-03 — Los listados, como sus COA: ordenar columnas solo arrastrando, exportar sin toast y el Excel en el orden de los datos
 
 **Contexto** · Al igualar las tablas de las landings (grupos, agentes, agendas…), desarrollo vio en el COA de Agentes

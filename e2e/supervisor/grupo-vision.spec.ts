@@ -106,7 +106,7 @@ test('Teléfono: saliente y música a la vista; los demás mensajes de la cola, 
   }
   // DD-157: los demás mensajes vuelven, plegados (DD-121 §6 los había sacado de la vista). «Audio saliente», con ellos
   // desde DD-211 §4: lo habilita backoffice y esta demo lo tiene (revisión del 2026-10-15).
-  const plegados = ['Voz de los mensajes', 'Identificador del grupo', '«Eres el siguiente»', 'Audio saliente'];
+  const plegados = ['Voz TTS', 'Identificador de cola', 'Locución «Eres el siguiente»', 'Agregar audio en llamada saliente'];
   for (const fuera of plegados) {
     await expect(page.getByText(fuera, { exact: true }), fuera).toHaveCount(0);
   }
