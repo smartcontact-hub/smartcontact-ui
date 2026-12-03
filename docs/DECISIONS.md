@@ -5348,6 +5348,8 @@ una sección con campos encima, como la de Agentes de la ficha: la lista virtual
 
 > **Sustituida por DD-176 §7** (2026-10-05): el control pasa a ser el «Column Toggle» de primeng.dev (botón con
 > engranaje, Popover, casilla nativa y arrastre de la fila). Su teclado sin arrastrar se queda.
+>
+> **Enmendada después** · el mover columnas con el teclado, por DD-274 (2026-12-03). Lo vigente es lo que dice esa entrada.
 
 **Contexto.** Desde DD-153 las columnas se elegían en el icono de la barra (el MultiSelect del ejemplo «Column
 Toggle») y se ordenaban arrastrando las cabeceras de la tabla (`reorderableColumns` de `p-table`): dos controles
