@@ -350,7 +350,7 @@ export function groupDurationOptions(current: number, locale: string): readonly 
 export function validQueueSize(queue: ChannelQueue): boolean {
   const n = queue.queueSize;
   if (queue.queueSizeType === 'fixed') return Number.isInteger(n) && n >= 1;
-  return Number.isFinite(n) && n >= 1 && n <= 10 && Number.isInteger(Math.round(n * 1000) / 100);
+  return Number.isFinite(n) && n >= 1 && n <= 10 && Math.abs(n * 10 - Math.round(n * 10)) < 1e-9;
 }
 
 /** Los subcanales de Chat. `chat` es Web Chat. */

@@ -34,7 +34,7 @@ test('los valores anteriores fuera del catálogo se conservan sin duplicarlos ni
 
 test('Variable admite de 1 a 10 con un decimal (DD-275) y Fija enteros sin máximo', () => {
   for (const queueSize of [1, 2, 2.5, 9.9, 10]) assert.equal(validQueueSize({ queueSizeType: 'per_agent', queueSize }), true);
-  for (const queueSize of [0, -1, 0.5, 2.55, 10.1, 11, NaN]) assert.equal(validQueueSize({ queueSizeType: 'per_agent', queueSize }), false);
+  for (const queueSize of [0, -1, 0.5, 2.55, 2.50004, 10.1, 11, NaN]) assert.equal(validQueueSize({ queueSizeType: 'per_agent', queueSize }), false);
   assert.equal(validQueueSize({ queueSizeType: 'fixed', queueSize: 10000 }), true);
   assert.equal(validQueueSize({ queueSizeType: 'fixed', queueSize: 2.5 }), false);
 });
