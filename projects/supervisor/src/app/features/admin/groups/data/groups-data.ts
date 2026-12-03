@@ -339,9 +339,27 @@ export function groupDurationOptions(current: number, locale: string): readonly 
     ? `${format.format(value / 60)} min` : `${format.format(value)} s` }));
 }
 
-/** Las colas cuentan conversaciones enteras; solo Variable limita la cifra a diez. */
+/** Variable va de 2 a 10 conversaciones por agente; Fija, cualquier entero mayor que cero. */
+export const QUEUE_PER_AGENT_MIN = 2;
+export const QUEUE_PER_AGENT_MAX = 10;
+
+/** Las colas cuentan conversaciones enteras; solo Variable acota la cifra, de 2 a 10. */
 export function validQueueSize(queue: ChannelQueue): boolean {
-  return Number.isInteger(queue.queueSize) && queue.queueSize >= 1 && (queue.queueSizeType === 'fixed' || queue.queueSize <= 10);
+  if (!Number.isInteger(queue.queueSize)) return false;
+  return queue.queueSizeType === 'fixed'
+    ? queue.queueSize >= 1
+    : queue.queueSize >= QUEUE_PER_AGENT_MIN && queue.queueSize <= QUEUE_PER_AGENT_MAX;
+}
+
+/** El error del campo, si lo hay. */
+export function queueSizeErrorKey(queue: ChannelQueue): string | undefined {
+  if (validQueueSize(queue)) return undefined;
+  return queue.queueSizeType === 'per_agent' ? 'groups.form.advanced.queue_variable_error' : 'groups.form.advanced.queue_integer_error';
+}
+
+/** `1000000` → `1.000.000`, para la frase que lee la cifra. */
+export function formatQueueCount(n: number): string {
+  return Number.isFinite(n) ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(n);
 }
 
 /** Los subcanales de Chat. `chat` es Web Chat. */

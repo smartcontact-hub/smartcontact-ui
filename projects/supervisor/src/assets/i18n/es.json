@@ -2458,7 +2458,7 @@
         "script_copy": "Copiar código",
         "script_copied": "Código copiado",
         "queue_type": "Tipo de cola",
-        "queue_variable_error": "Introduce un entero entre 1 y 10.",
+        "queue_variable_error": "Introduce un entero entre 2 y 10.",
         "queue_integer_error": "Introduce un entero mayor que cero.",
         "queue_invalid": "Revisa el tamaño de las colas.",
         "transfer_hint": "Tiempo de timbrado de una conversación a un agente.",

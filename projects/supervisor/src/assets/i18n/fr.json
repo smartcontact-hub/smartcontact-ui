@@ -2458,7 +2458,7 @@
         "script_copy": "Copier le code",
         "script_copied": "Code copié",
         "queue_type": "Type de file",
-        "queue_variable_error": "Saisissez un entier de 1 à 10.",
+        "queue_variable_error": "Saisissez un entier de 2 à 10.",
         "queue_integer_error": "Saisissez un entier supérieur à zéro.",
         "queue_invalid": "Vérifiez la taille des files.",
         "transfer_hint": "Temps de sonnerie d’une conversation vers un agent.",

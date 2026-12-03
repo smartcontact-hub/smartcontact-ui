@@ -1,5 +1,5 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -38,7 +38,10 @@ import {
   VOICE_OPTIONS,
   WHATSAPP_NUMBERS,
   groupDurationOptions,
-  validQueueSize,
+  queueSizeErrorKey,
+  formatQueueCount,
+  QUEUE_PER_AGENT_MIN,
+  QUEUE_PER_AGENT_MAX,
   type AudioFile,
   type ChannelQueue,
   type ChatQueueMessages,
@@ -265,16 +268,25 @@ export class GroupDistributionComponent {
     return groupDurationOptions(value, this.translate.currentLang || 'es');
   }
 
-  protected queueSizeError(queue: ChannelQueue): string | undefined {
-    return validQueueSize(queue) ? undefined : this.translate.instant(queue.queueSizeType === 'per_agent'
-      ? 'groups.form.advanced.queue_variable_error' : 'groups.form.advanced.queue_integer_error');
+  /** El canal cuya cifra de cola se está escribiendo. Variable se capa a 2-10 al salir del campo, así que mientras se
+   *  escribe no se juzga: sin esto, el «1» de camino al «10» pintaría un error. */
+  protected readonly queueSizeEditing = signal<QueueChannel | null>(null);
+
+  protected queueSizeError(queue: ChannelQueue, channel: QueueChannel): string | undefined {
+    if (queue.queueSizeType === 'per_agent' && this.queueSizeEditing() === channel) return undefined;
+    const key = queueSizeErrorKey(queue);
+    return key ? this.translate.instant(key) : undefined;
   }
+
+  protected readonly queuePerAgentMin = QUEUE_PER_AGENT_MIN;
+  protected readonly queuePerAgentMax = QUEUE_PER_AGENT_MAX;
+  protected readonly formatQueueCount = formatQueueCount;
 
   protected setQueueType(channel: QueueChannel, value: unknown): void {
     if (value !== 'fixed' && value !== 'per_agent') return;
     const field = QUEUE_FIELD[channel];
     this.editar.emit(f => ({ ...f, [field]: { ...f[field], queueSizeType: value,
-      queueSize: value === 'per_agent' && f[field].queueSizeType !== value ? 2 : f[field].queueSize } }));
+      queueSize: value === 'per_agent' && f[field].queueSizeType !== value ? QUEUE_PER_AGENT_MIN : f[field].queueSize } }));
   }
 
   /** De dónde sale cada mensaje de la cola de Teléfono: nada, la voz sintética o un .wav propio. */

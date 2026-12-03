@@ -12,7 +12,7 @@
     pInputText
     [pSize]="pSize()"
     class="sc-inputnumber__control"
-    type="number"
+    [attr.type]="grouping() ? 'text' : 'number'"
     inputmode="numeric"
     [id]="resolvedId()"
     [placeholder]="placeholder() ?? ''"

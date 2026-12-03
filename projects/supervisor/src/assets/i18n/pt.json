@@ -2458,7 +2458,7 @@
         "script_copy": "Copiar código",
         "script_copied": "Código copiado",
         "queue_type": "Tipo de fila",
-        "queue_variable_error": "Introduza um inteiro entre 1 e 10.",
+        "queue_variable_error": "Introduza um inteiro entre 2 e 10.",
         "queue_integer_error": "Introduza um inteiro maior que zero.",
         "queue_invalid": "Verifique o tamanho das filas.",
         "transfer_hint": "Tempo de toque de uma conversa a um agente.",

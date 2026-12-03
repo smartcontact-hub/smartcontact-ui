@@ -6563,6 +6563,16 @@
           "nativo": null
         },
         {
+          "nombre": "grouping",
+          "clase": "input",
+          "tipo": "boolean",
+          "porDefecto": "false",
+          "requerido": false,
+          "descripcion": "Agrupa los miles con punto mientras se escribe: `1.000.000`, no `1000000` ni `1,000,000`. Solo para enteros: el campo pasa a ser de texto con teclado numérico, así que pierde las flechas del nativo.",
+          "origen": "nuestro",
+          "nativo": null
+        },
+        {
           "nombre": "value",
           "clase": "model",
           "tipo": "number | null",

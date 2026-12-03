@@ -23,7 +23,7 @@ for (const surface of ['ficha', 'defaults'] as const) {
     await expect.poll(() => stored(page, surface)).toMatchObject({ phoneQueue: { transferSec: 120 }, chat: { inactivityMinutes: 45 } });
   });
 
-  test(`${surface}: cola Variable nace en 2, admite enteros hasta 10 y Fija no tiene tope`, async ({ page }) => {
+  test(`${surface}: cola Variable nace en 2 y se capa a 2-10 sin error; Fija no tiene tope y agrupa los miles con punto`, async ({ page }) => {
     await goto(page, route);
     // En la ficha, el modo va en tarjetas de radio (DD-204); en Contact Center, en su desplegable de fila de ajuste.
     const modo = (nombre: 'Fija' | 'Variable') =>
@@ -38,13 +38,21 @@ for (const surface of ['ficha', 'defaults'] as const) {
     await expect(size).toHaveAttribute('aria-invalid', 'true');
     // Mal escrita, «Guardar» se apaga, en la ficha (DD-219) y en Contact Center.
     await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
-    await size.fill('11'); await size.press('Tab');
+    // Fuera de 2-10 no hay error: mientras se escribe no se juzga, y al salir el campo se capa.
+    await size.fill('11');
+    await expect(size).not.toHaveAttribute('aria-invalid', 'true');
+    await size.press('Tab');
     await expect(size).toHaveValue('10');
+    await expect(size).not.toHaveAttribute('aria-invalid', 'true');
+    await size.fill('1'); await size.press('Tab');
+    await expect(size).toHaveValue('2');
+    await expect(size).not.toHaveAttribute('aria-invalid', 'true');
     await modo('Fija');
     await expect(size).not.toHaveAttribute('max', /./);
-    await size.fill('125'); await size.press('Tab');
+    await size.fill('1000000'); await size.press('Tab');
+    await expect(size).toHaveValue('1.000.000');
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
-    await expect.poll(() => stored(page, surface)).toMatchObject({ phoneQueue: { queueSizeType: 'fixed', queueSize: 125 } });
+    await expect.poll(() => stored(page, surface)).toMatchObject({ phoneQueue: { queueSizeType: 'fixed', queueSize: 1000000 } });
   });
 }
 
