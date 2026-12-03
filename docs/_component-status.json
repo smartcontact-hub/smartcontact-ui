@@ -1222,7 +1222,7 @@
       "kind": "EXTENDED",
       "primengBase": "primeng/inputtext",
       "cva": false,
-      "inputs": 18,
+      "inputs": 19,
       "api": [
         "ariaDescribedBy",
         "ariaLabel",
@@ -1230,6 +1230,7 @@
         "disabled",
         "error",
         "focused",
+        "grouping",
         "helperText",
         "inputId",
         "invalid",

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -15,6 +15,10 @@ import {
   VOICE_OPTIONS,
   groupDurationOptions,
   validQueueSize,
+  queueSizeErrorKey,
+  formatQueueCount,
+  QUEUE_PER_AGENT_MIN,
+  QUEUE_PER_AGENT_MAX,
   type ChannelQueue,
 } from '@features/admin/groups/data/groups-data';
 import { GroupDefaultsStore } from '@features/admin/groups/state/group-defaults.store';
@@ -78,16 +82,25 @@ export class AedGruposPageComponent {
     return groupDurationOptions(value, this.translate.currentLang || 'es');
   }
 
-  protected queueSizeError(queue: ChannelQueue): string | undefined {
-    return validQueueSize(queue) ? undefined : this.translate.instant(queue.queueSizeType === 'per_agent'
-      ? 'groups.form.advanced.queue_variable_error' : 'groups.form.advanced.queue_integer_error');
+  /** El canal cuya cifra de cola se está escribiendo. Variable se capa a 2-10 al salir del campo, así que mientras se
+   *  escribe no se juzga: sin esto, el «1» de camino al «10» pintaría un error. */
+  protected readonly queueSizeEditing = signal<'phone' | 'chat' | null>(null);
+
+  protected queueSizeError(queue: ChannelQueue, channel: 'phone' | 'chat'): string | undefined {
+    if (queue.queueSizeType === 'per_agent' && this.queueSizeEditing() === channel) return undefined;
+    const key = queueSizeErrorKey(queue);
+    return key ? this.translate.instant(key) : undefined;
   }
+
+  protected readonly queuePerAgentMin = QUEUE_PER_AGENT_MIN;
+  protected readonly queuePerAgentMax = QUEUE_PER_AGENT_MAX;
+  protected readonly formatQueueCount = formatQueueCount;
 
   protected setQueueType(channel: 'phone' | 'chat', value: unknown): void {
     if (value !== 'fixed' && value !== 'per_agent') return;
     const field = channel === 'phone' ? 'phoneQueue' : 'chatQueue';
     this.form.update(f => ({ ...f, [field]: { ...f[field], queueSizeType: value,
-      queueSize: value === 'per_agent' && f[field].queueSizeType !== value ? 2 : f[field].queueSize } }));
+      queueSize: value === 'per_agent' && f[field].queueSizeType !== value ? QUEUE_PER_AGENT_MIN : f[field].queueSize } }));
   }
 
   protected readonly queueSizeOptions = computed(() => {

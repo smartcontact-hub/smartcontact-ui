@@ -32,9 +32,10 @@ test('los valores anteriores fuera del catálogo se conservan sin duplicarlos ni
   assert.equal(before.advanced.transferSec, 11);
 });
 
-test('Variable admite enteros 1–10 y Fija no tiene máximo; ninguna admite fracciones', () => {
-  for (const queueSize of [1, 2, 10]) assert.equal(validQueueSize({ queueSizeType: 'per_agent', queueSize }), true);
-  for (const queueSize of [0, -1, 2.5, 11, NaN]) assert.equal(validQueueSize({ queueSizeType: 'per_agent', queueSize }), false);
+test('Variable admite enteros 2–10 y Fija no tiene máximo; ninguna admite fracciones', () => {
+  for (const queueSize of [2, 5, 10]) assert.equal(validQueueSize({ queueSizeType: 'per_agent', queueSize }), true);
+  for (const queueSize of [0, 1, -1, 2.5, 11, NaN]) assert.equal(validQueueSize({ queueSizeType: 'per_agent', queueSize }), false);
   assert.equal(validQueueSize({ queueSizeType: 'fixed', queueSize: 10000 }), true);
+  assert.equal(validQueueSize({ queueSizeType: 'fixed', queueSize: 1 }), true);
   assert.equal(validQueueSize({ queueSizeType: 'fixed', queueSize: 2.5 }), false);
 });

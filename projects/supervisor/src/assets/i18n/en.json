@@ -2459,7 +2459,7 @@
         "script_copy": "Copy code",
         "script_copied": "Code copied",
         "queue_type": "Queue type",
-        "queue_variable_error": "Enter a whole number from 1 to 10.",
+        "queue_variable_error": "Enter a whole number from 2 to 10.",
         "queue_integer_error": "Enter a whole number greater than zero.",
         "queue_invalid": "Check the queue sizes.",
         "transfer_hint": "Ringing time of a conversation to an agent.",

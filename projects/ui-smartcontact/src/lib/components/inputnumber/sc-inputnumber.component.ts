@@ -114,6 +114,11 @@ export class ScInputNumberComponent {
   readonly step = input<number>(1);
   /** Unit text after the number (e.g. "s", "min", "%", "agentes"). */
   readonly suffix = input<string>();
+  /**
+   * Agrupa los miles con punto mientras se escribe: `1.000.000`, no `1000000` ni `1,000,000`. Solo para
+   * enteros: el campo pasa a ser de texto con teclado numérico, así que pierde las flechas del nativo.
+   */
+  readonly grouping = input(false, { transform: booleanAttribute });
 
   // ─── Two-way value binding ─────────────────────────────────────────
   /** Current value. `null` when the field is empty. */
@@ -174,17 +179,47 @@ export class ScInputNumberComponent {
   /** The string we hand to the native input — `''` for null. */
   protected readonly displayValue = computed(() => {
     const v = this.value();
-    return v === null || v === undefined ? '' : String(v);
+    if (v === null || v === undefined) return '';
+    return this.grouping() ? groupThousands(v) : String(v);
   });
 
   protected onInput(event: Event): void {
-    const raw = (event.target as HTMLInputElement).value;
+    const el = event.target as HTMLInputElement;
+    if (this.grouping()) {
+      this.onGroupedInput(el);
+      return;
+    }
+    const raw = el.value;
     if (raw === '') {
       this.value.set(null);
       return;
     }
     const n = Number(raw);
     this.value.set(Number.isFinite(n) ? n : null);
+  }
+
+  /**
+   * Con `grouping`, lo tecleado se queda en sus cifras y se repinta agrupado al momento. El cursor se
+   * recoloca tras la misma cifra en la que estaba: si no, cada punto nuevo lo mandaría al final.
+   */
+  private onGroupedInput(el: HTMLInputElement): void {
+    const raw = el.value;
+    const digits = raw.replace(/\D/g, '');
+    if (digits === '') {
+      el.value = '';
+      this.value.set(null);
+      return;
+    }
+    const digitsBeforeCaret = raw.slice(0, el.selectionStart ?? raw.length).replace(/\D/g, '').length;
+    const n = Number(digits);
+    const shown = groupThousands(n);
+    el.value = shown;
+    let caret = 0;
+    for (let seen = 0; caret < shown.length && seen < digitsBeforeCaret; caret++) {
+      if (/\d/.test(shown[caret])) seen++;
+    }
+    el.setSelectionRange?.(caret, caret);
+    this.value.set(n);
   }
 
   /**
@@ -219,4 +254,11 @@ export class ScInputNumberComponent {
     }
     this.blurred.emit(event);
   }
+}
+
+/** `1000000` → `1.000.000`: los miles con punto, como se escriben en español. */
+function groupThousands(n: number): string {
+  const [int, dec] = String(n).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return dec === undefined ? grouped : `${grouped},${dec}`;
 }
