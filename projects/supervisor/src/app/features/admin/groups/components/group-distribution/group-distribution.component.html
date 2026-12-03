@@ -149,7 +149,7 @@
           </div>
 
           <div class="grid grid--2">
-            <sc-inputnumber [label]="'groups.form.announcements.frequency' | translate" class="field__number" inputId="group-announce-frequency" [min]="1" [step]="1" suffix="s" [value]="form().announcements.announceFrequencySec" (valueChange)="setAnnounceFrequency($event)" />
+            <sc-inputnumber [label]="'groups.form.announcements.frequency' | translate" class="field__number" inputId="group-announce-frequency" [min]="1" [step]="1" [error]="frequencyError()" [value]="form().announcements.announceFrequencySec" (valueChange)="setAnnounceFrequency($event)" />
           </div>
 
           <div class="field">

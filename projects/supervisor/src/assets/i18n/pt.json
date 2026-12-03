@@ -2421,7 +2421,8 @@
         "outbound_title": "Áudio em chamada de saída",
         "own_title": "Anúncios próprios",
         "frequency": "Frequência de anúncio",
-        "custom_title": "Anúncios personalizados"
+        "custom_title": "Anúncios personalizados",
+        "frequency_error": "Introduza um inteiro maior que zero."
       },
       "advanced": {
         "defaults_hint": "Começa com os valores predefinidos dos grupos.",
@@ -2460,7 +2461,7 @@
         "script_copy": "Copiar código",
         "script_copied": "Código copiado",
         "queue_type": "Tipo de fila",
-        "queue_variable_error": "Introduza um número entre 1 e 10, com uma casa decimal no máximo (2,5).",
+        "queue_variable_error": "Introduza um número entre 1 e 10; admite-se uma casa decimal.",
         "queue_integer_error": "Introduza um inteiro maior que zero.",
         "queue_invalid": "Verifique o tamanho das filas.",
         "transfer_hint": "Tempo de toque de uma conversa a um agente.",

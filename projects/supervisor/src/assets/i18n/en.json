@@ -2421,7 +2421,8 @@
         "outbound_title": "Outbound call audio",
         "own_title": "Own announcements",
         "frequency": "Announcement frequency",
-        "custom_title": "Custom announcements"
+        "custom_title": "Custom announcements",
+        "frequency_error": "Enter a whole number greater than zero."
       },
       "advanced": {
         "defaults_hint": "Starts with the group defaults.",
@@ -2460,7 +2461,7 @@
         "script_copy": "Copy code",
         "script_copied": "Code copied",
         "queue_type": "Queue type",
-        "queue_variable_error": "Enter a number from 1 to 10, with at most one decimal (2.5).",
+        "queue_variable_error": "Enter a number from 1 to 10; one decimal is allowed.",
         "queue_integer_error": "Enter a whole number greater than zero.",
         "queue_invalid": "Check the queue sizes.",
         "transfer_hint": "Ringing time of a conversation to an agent.",

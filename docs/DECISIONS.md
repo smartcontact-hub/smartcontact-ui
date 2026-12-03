@@ -202,7 +202,7 @@ atiendan», enseña en este orden:
 2. **Anuncios propios**: «Anuncio periódico», un audio, con la misma subida de archivo.
 3. **Voz TTS**: desplegable de voces, a media anchura.
 4. Casillas en dos columnas: «Anunciar posición» y «Anunciar espera»; debajo, «Anunciar al agente tiempo de espera».
-5. **Frecuencia de anuncio**: número, 20 por defecto.
+5. **Frecuencia de anuncio**: entero desde 1, sin unidad (como la app), 20 por defecto.
 6. **Anuncios personalizados**: «Identificador de cola» y Locución «Eres el siguiente», cada uno con Audio o Ninguno
    (Ninguno por defecto); con Audio, su subida de archivo.
 
@@ -210,7 +210,7 @@ Fuera «Texto a voz», «Sin locución» y «Archivo»: «Texto a voz» es una f
 Todas las subidas son la misma pieza («Elegir» o suelta aquí el archivo; .wav y .mp3 de menos de 10 MiB).
 
 En **Tamaño de cola**, el «Máximo de conversaciones» de la cola Variable admite de 1 a 10 con un decimal escrito con
-coma (2,5), como la app. La Fija sigue en enteros mayores que cero.
+coma (2,5), como la app; su error, el de la app: «Introduce un número entre 1 y 10; se admite un decimal.». La Fija sigue en enteros mayores que cero.
 
 **Razón** · Lo hablado con desarrollo ya está construido; si el prototipo enseña otra cosa, las pruebas y los COA
 vuelven a abrirlo como diferencia.

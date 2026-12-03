@@ -2421,7 +2421,8 @@
         "outbound_title": "Audio en llamada saliente",
         "own_title": "Anuncios propios",
         "frequency": "Frecuencia de anuncio",
-        "custom_title": "Anuncios personalizados"
+        "custom_title": "Anuncios personalizados",
+        "frequency_error": "Introduce un entero mayor que cero."
       },
       "advanced": {
         "defaults_hint": "Nace con los valores por defecto de Grupos.",
@@ -2460,7 +2461,7 @@
         "script_copy": "Copiar código",
         "script_copied": "Código copiado",
         "queue_type": "Tipo de cola",
-        "queue_variable_error": "Introduce un número entre 1 y 10, con un decimal como mucho (2,5).",
+        "queue_variable_error": "Introduce un número entre 1 y 10; se admite un decimal.",
         "queue_integer_error": "Introduce un entero mayor que cero.",
         "queue_invalid": "Revisa el tamaño de las colas.",
         "transfer_hint": "Tiempo de timbrado de una conversación a un agente.",

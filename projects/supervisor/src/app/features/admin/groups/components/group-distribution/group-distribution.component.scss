@@ -23,13 +23,13 @@
   color: var(--sc-text-primary);
 }
 
-/* Audio o Ninguno en una línea: los mismos huecos que los radios de AED (DD-123), 14 entre opciones y 7 del radio a su
+/* Audio y Ninguno en dos columnas, alineadas con las casillas de arriba, como en la app (DD-275); 7 del radio a su
  * texto. Con nombre propio: `.radio-row` es vocabulario de las pantallas de AED. */
 .audio-source {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: var(--sc-spacing-1);
+  column-gap: var(--sc-spacing-1-75);
 }
 
 .audio-source__option {

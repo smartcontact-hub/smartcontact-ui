@@ -394,9 +394,14 @@ export class GroupDistributionComponent {
   /** Los audios admiten .wav y .mp3 (desarrollo, 2026-10-15). */
   protected readonly audioAccept = '.wav,.mp3,audio/wav,audio/mpeg';
 
-  /** «Frecuencia de anuncio», en segundos: un campo vaciado se queda en su valor anterior. */
+  /** «Frecuencia de anuncio», sin unidad, como en la app: un entero desde 1. Lo demás se guarda y el campo dice su error. */
   protected setAnnounceFrequency(value: unknown): void {
-    if (typeof value === 'number' && Number.isFinite(value) && value >= 1) this.setAnnouncement('announceFrequencySec', value);
+    this.setAnnouncement('announceFrequencySec', typeof value === 'number' ? value : Number.NaN);
+  }
+
+  protected frequencyError(): string | undefined {
+    const n = this.form().announcements.announceFrequencySec;
+    return Number.isInteger(n) && n >= 1 ? undefined : this.translate.instant('groups.form.announcements.frequency_error');
   }
 
   protected onSubStrategyChange(value: unknown): void {
