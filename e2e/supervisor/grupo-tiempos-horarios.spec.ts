@@ -44,7 +44,7 @@ for (const surface of ['ficha', 'defaults'] as const) {
       await size.fill('2,5'); await size.press('Tab');
       await expect(size).toHaveValue('2,5');
       await expect(size).not.toHaveAttribute('aria-invalid', 'true');
-      await expect(page.locator('#group-channel-phone')).toContainText('2,5 conversaciones en cola por agente conectado.');
+      await expect(page.locator('#group-channel-phone')).toContainText('Número de conversaciones en cola por cada agente conectado.');
     } else {
       await expect(size).toHaveAttribute('max', '10');
       await size.fill('11'); await size.press('Tab');
