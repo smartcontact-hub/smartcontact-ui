@@ -66,11 +66,4 @@ test('cuenta de correo: el puerto es un número de 1 a 65535', async ({ page }) 
   await expect(puerto).toHaveAttribute('max', '65535');
 });
 
-test('mensajes de la cola: el texto que lee la voz se escribe en varias líneas y tiene nombre', async ({ page }) => {
-  await goto(page, 'admin/grupos/editar/11?seccion=distribucion');
-  const plegado = page.getByRole('button', { name: /Mensajes en cola/ }).first();
-  if ((await plegado.getAttribute('aria-expanded')) === 'false') await plegado.click();
-  const fila = page.locator('.queue-messages .field').first();
-  await fila.getByRole('button', { name: 'Texto a voz' }).click();
-  await expect(fila.getByRole('textbox', { name: 'Identificador del grupo: Texto que lee la voz' })).toHaveJSProperty('tagName', 'TEXTAREA');
-});
+// «Texto a voz» salió de los mensajes de la cola con DD-275: su área de texto ya no existe.

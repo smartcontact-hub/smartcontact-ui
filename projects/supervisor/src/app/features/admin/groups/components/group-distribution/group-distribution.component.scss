@@ -9,26 +9,35 @@
   color: var(--sc-text-secondary);
 }
 
-/* Los mensajes de la cola de Teléfono, desplegados: cuatro grupos (de dónde sale cada mensaje, los periódicos,
- * la voz y lo que se dice), separados como grupos y no como campos (AGENTS, agrupación 7 · 14 · 28). */
+/* Los mensajes de la cola de Teléfono, desplegados: seis grupos en el orden de la app (DD-275), separados como grupos
+ * y no como campos (AGENTS, agrupación 7 · 14 · 28). */
 .queue-messages {
   display: flex;
   flex-direction: column;
   gap: var(--sc-spacing-2);
 }
 
-.queue-messages__notices {
+/* El título de un grupo de anuncios («Anuncios propios»…) pegado a su primer campo. */
+.queue-messages__title {
+  margin: 0;
+  color: var(--sc-text-primary);
+}
+
+/* Audio o Ninguno en una línea: los mismos huecos que los radios de AED (DD-123), 14 entre opciones y 7 del radio a su
+ * texto. Con nombre propio: `.radio-row` es vocabulario de las pantallas de AED. */
+.audio-source {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--sc-spacing-1);
 }
 
-/* Un mensaje periódico por fila, y debajo «Añadir mensaje». */
-.periodic-list {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+.audio-source__option {
+  display: inline-flex;
+  align-items: center;
   gap: var(--sc-spacing-0-5);
+  cursor: pointer;
+  color: var(--sc-text-primary);
 }
 
 /* Un control con lo que lo acompaña en la misma línea: «Suena en [3] agentes a la vez», la capacidad

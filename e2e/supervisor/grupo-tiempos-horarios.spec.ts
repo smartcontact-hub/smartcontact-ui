@@ -23,7 +23,7 @@ for (const surface of ['ficha', 'defaults'] as const) {
     await expect.poll(() => stored(page, surface)).toMatchObject({ phoneQueue: { transferSec: 120 }, chat: { inactivityMinutes: 45 } });
   });
 
-  test(`${surface}: cola Variable nace en 2, admite enteros hasta 10 y Fija no tiene tope`, async ({ page }) => {
+  test(`${surface}: cola Variable nace en 2, admite de 1 a 10 con un decimal y Fija no tiene tope`, async ({ page }) => {
     await goto(page, route);
     // En la ficha, el modo va en tarjetas de radio (DD-204); en Contact Center, en su desplegable de fila de ajuste.
     const modo = (nombre: 'Fija' | 'Variable') =>
@@ -33,15 +33,25 @@ for (const surface of ['ficha', 'defaults'] as const) {
     await modo('Variable');
     const size = page.locator(`#${prefix}-phone-queue-size`);
     await expect(size).toHaveValue('2');
-    await expect(size).toHaveAttribute('max', '10');
-    await size.fill('2.5'); await size.press('Tab');
+    // Un decimal como mucho (DD-275); en la ficha se escribe con coma: 2,5.
+    await size.fill(surface === 'ficha' ? '2,55' : '2.55'); await size.press('Tab');
     await expect(size).toHaveAttribute('aria-invalid', 'true');
     // Mal escrita, «Guardar» se apaga, en la ficha (DD-219) y en Contact Center.
     await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
-    await size.fill('11'); await size.press('Tab');
-    await expect(size).toHaveValue('10');
+    if (surface === 'ficha') {
+      await size.fill('11'); await size.press('Tab');
+      await expect(size).toHaveAttribute('aria-invalid', 'true');
+      await size.fill('2,5'); await size.press('Tab');
+      await expect(size).toHaveValue('2,5');
+      await expect(size).not.toHaveAttribute('aria-invalid', 'true');
+      await expect(page.locator('#group-channel-phone')).toContainText('2,5 conversaciones en cola por agente conectado.');
+    } else {
+      await expect(size).toHaveAttribute('max', '10');
+      await size.fill('11'); await size.press('Tab');
+      await expect(size).toHaveValue('10');
+    }
     await modo('Fija');
-    await expect(size).not.toHaveAttribute('max', /./);
+    if (surface === 'defaults') await expect(size).not.toHaveAttribute('max', /./);
     await size.fill('125'); await size.press('Tab');
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
     await expect.poll(() => stored(page, surface)).toMatchObject({ phoneQueue: { queueSizeType: 'fixed', queueSize: 125 } });

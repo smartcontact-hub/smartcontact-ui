@@ -68,7 +68,7 @@ test('Teléfono: la música va en la cola, y los demás mensajes, plegados y sin
   // cola» (DD-211 §4).
   const salientes = tel.locator('sc-slot').filter({ has: page.getByRole('heading', { name: 'Llamadas salientes', exact: true }) });
   await expect(salientes.locator('#group-phone')).toBeVisible();
-  await expect(salientes.getByText('Audio saliente', { exact: true })).toHaveCount(0);
+  await expect(salientes.getByText('Agregar audio en llamada saliente', { exact: true })).toHaveCount(0);
   const cola = tel.locator('sc-slot').filter({ has: page.getByRole('heading', { name: 'Cola', exact: true }) });
   await expect(cola.getByText('Música de espera/transferencia', { exact: true })).toBeVisible();
 
@@ -77,14 +77,18 @@ test('Teléfono: la música va en la cola, y los demás mensajes, plegados y sin
   await mensajes.click();
   await expect(mensajes).toHaveAttribute('aria-expanded', 'true');
   for (const rotulo of [
-    'Identificador del grupo',
-    '«Eres el siguiente»',
-    'Mensajes periódicos',
-    'Voz de los mensajes',
-    'Anunciar el tiempo medio de espera',
-    'Anunciar la posición en la cola',
-    'Anunciar al agente cuánto ha esperado el cliente',
-    'Audio saliente',
+    'Audio en llamada saliente',
+    'Agregar audio en llamada saliente',
+    'Anuncios propios',
+    'Anuncio periódico',
+    'Voz TTS',
+    'Anunciar posición',
+    'Anunciar espera',
+    'Anunciar al agente tiempo de espera',
+    'Frecuencia de anuncio',
+    'Anuncios personalizados',
+    'Identificador de cola',
+    'Locución «Eres el siguiente»',
   ]) {
     await expect(tel.getByText(rotulo, { exact: true }), rotulo).toBeVisible();
   }
@@ -95,18 +99,17 @@ test('un mensaje de la cola se guarda con el grupo', async ({ page }) => {
   await goto(page, DISTRIBUCION);
   const tel = page.locator('#group-channel-phone');
   await tel.getByRole('button', { name: /Mensajes en cola/ }).click();
-  await tel.getByRole('group', { name: '«Eres el siguiente»' }).getByText('Texto a voz', { exact: true }).click();
-  await tel.getByRole('textbox', { name: '«Eres el siguiente»: Texto que lee la voz' }).fill('Le atendemos enseguida');
+  await tel.getByLabel('Frecuencia de anuncio').fill('45');
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect
     .poll(() =>
       page.evaluate(
         () =>
-          (JSON.parse(localStorage.getItem('sc-groups') ?? '[]') as { id: number; announcements?: { nextInLineText?: string } }[])
-            .find((g) => g.id === 11)?.announcements?.nextInLineText,
+          (JSON.parse(localStorage.getItem('sc-groups') ?? '[]') as { id: number; announcements?: { announceFrequencySec?: number } }[])
+            .find((g) => g.id === 11)?.announcements?.announceFrequencySec,
       ),
     )
-    .toBe('Le atendemos enseguida');
+    .toBe(45);
 });
 
 test('el tiempo máximo de espera dice qué pasa sin siguiente destino, en la ficha y en Contact Center', async ({ page }) => {
@@ -120,6 +123,6 @@ test('el tiempo máximo de espera dice qué pasa sin siguiente destino, en la fi
   await expect(contactCenter).toContainText(
     'Sin atender en este tiempo, pasa al siguiente destino del Diseñador VUI; si no hay, termina.',
   );
-  await expect(contactCenter).toContainText('Voz de los mensajes');
+  await expect(contactCenter).toContainText('Voz TTS');
   await expect(contactCenter).not.toContainText(/anunci/i);
 });

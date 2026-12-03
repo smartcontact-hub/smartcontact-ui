@@ -156,6 +156,9 @@ export interface GroupAnnouncements {
   /** «Audio saliente»: lo que suena en las llamadas que hace el grupo (el aviso legal que el agente pone al cliente).
    *  Solo lo ve quien lo tiene habilitado en backoffice (revisión del 2026-10-15). */
   readonly outboundAudioFile: AudioFile | null;
+  /** «Anuncio periódico»: un audio que se repite durante la espera, cada «Frecuencia de anuncio» segundos (DD-275). */
+  readonly periodicFile: AudioFile | null;
+  readonly announceFrequencySec: number;
   readonly announceAvgWait: boolean;
   readonly avgWaitSec: number;
   readonly announcePosition: boolean;
@@ -213,6 +216,8 @@ export const DEFAULT_ANNOUNCEMENTS: GroupAnnouncements = {
   voice: 'Monica (femenino, Español)',
   periodicAnnouncements: [],
   outboundAudioFile: null,
+  periodicFile: null,
+  announceFrequencySec: 20,
   announceAvgWait: false,
   avgWaitSec: 60,
   announcePosition: false,
@@ -340,8 +345,12 @@ export function groupDurationOptions(current: number, locale: string): readonly 
 }
 
 /** Las colas cuentan conversaciones enteras; solo Variable limita la cifra a diez. */
+/** Fija: un entero mayor que cero. Variable: de 1 a 10 por agente, con un decimal como mucho (2,5), como en la app
+ *  (DD-275). */
 export function validQueueSize(queue: ChannelQueue): boolean {
-  return Number.isInteger(queue.queueSize) && queue.queueSize >= 1 && (queue.queueSizeType === 'fixed' || queue.queueSize <= 10);
+  const n = queue.queueSize;
+  if (queue.queueSizeType === 'fixed') return Number.isInteger(n) && n >= 1;
+  return Number.isFinite(n) && n >= 1 && n <= 10 && Number.isInteger(Math.round(n * 1000) / 100);
 }
 
 /** Los subcanales de Chat. `chat` es Web Chat. */
