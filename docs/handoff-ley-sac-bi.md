@@ -1,37 +1,62 @@
-# Ley SAC · handoff para BI
+# Ley SAC · requerimientos para BI
 
-Monitor de cumplimiento de la Ley SAC (experiencia telefónica) que el Supervisor carga en un **iframe**, en
-`Estadísticas › Ley SAC`. Este documento es lo único que necesitáis: no hace falta seguir nuestro código.
-Referencia visual: [ui.smart-contact.com](https://ui.smart-contact.com/#/welcome). Implementación de referencia, por si
-queréis copiarla, en `projects/supervisor/src/app/features/ley-sac/` (Angular + PrimeNG).
+Monitor de cumplimiento de la Ley SAC (atención telefónica) que el Supervisor muestra en `Supervisión › Estadísticas ›
+Ley SAC`. BI construye y sirve el monitor y el Supervisor lo carga en un **iframe**. Para construirlo basta con este
+documento: no hace falta usar nuestro código.
 
-## 1. Quién pone qué
+- **Verlo funcionando:** [sc-supervisor.pages.dev/ley-sac](https://sc-supervisor.pages.dev/ley-sac). El monitor suelto,
+  sin el Supervisor alrededor, está en `/embed/ley-sac`.
+- **Referencia de estilo:** [ui.smart-contact.com](https://ui.smart-contact.com/#/welcome).
+- **Implementación de referencia** (Angular y PrimeNG, por si queréis copiarla):
+  `projects/supervisor/src/app/features/ley-sac/`.
 
-| Lo pone el Supervisor (fuera del iframe) | Lo ponéis vosotros (dentro del iframe) |
+Notación: **R** son los requerimientos, **CA** los criterios de aceptación. «Debe» es obligatorio y «puede» es opcional.
+
+---
+
+## 1. Objetivo y alcance
+
+**Objetivo.** Que un supervisor vea de un vistazo si el servicio telefónico cumple la Ley SAC y sepa dónde y cuándo
+falla, filtrando por servicio, tipo de cliente, idioma y ejercicio.
+
+| Dentro del alcance (BI) | Fuera del alcance (lo hace el Supervisor) |
 | --- | --- |
-| Título «Ley SAC» y el botón «Descargar informe» | Filtros, indicadores, gráficas, mapa de calor y tabla |
-| El borde de página (28 px) y el scroll | Nada de título, ni CTA, ni margen exterior |
-| El tema claro/oscuro | Pintar en el tema que os digan |
+| Filtros, indicadores, actividad, gráficas, mapa de carga y tabla de detalle | Título de la página, breadcrumb y botón «Descargar informe» |
+| Generar el Excel cuando el Supervisor lo pida | Margen exterior de la página y scroll |
+| Pintar en claro u oscuro, según el tema que reciba | Elegir el tema |
+| Pedir que se abra el modal de definiciones | Pintar ese modal |
 
-Vuestra página empieza pegada al borde del iframe: el Supervisor ya deja el margen.
+---
 
-## 2. El contrato: cuatro mensajes `postMessage`
+## 2. Integración en el Supervisor
 
-JSON plano. Es lo único obligatorio.
+**R-1. El contenido arranca pegado al borde del iframe**: sin título, sin botón de descarga y sin margen exterior. El
+Supervisor ya deja el borde de 28 px.
 
-| Dirección | Mensaje | Cuándo |
-| --- | --- | --- |
-| BI → Supervisor | `{ "type": "sc-embed:height", "height": 2004 }` | Al cargar y cada vez que cambie el alto del contenido (px enteros) |
-| Supervisor → BI | `{ "type": "sc-embed:theme", "mode": "light" \| "dark" }` | Al cargar el iframe y cada vez que el usuario cambie de tema |
-| Supervisor → BI | `{ "type": "sc-embed:download" }` | El usuario pulsa «Descargar informe»: descargad el Excel de lo que se ve |
-| BI → Supervisor | `{ "type": "sc-embed:definitions", "title": "Definición de indicadores", "items": [{ "term", "description", "note" }] }` | El usuario pulsa «Definición de indicadores»: el Supervisor abre el modal |
+**R-2. Sin scroll propio.** El iframe crece hasta el alto de su contenido, y quien hace scroll es la página del
+Supervisor. Contenedor raíz con `overflow: hidden`.
+
+**R-3. Ningún modal dentro del iframe.** El iframe mide lo que mide su contenido (unos 2000 px). Un modal dentro se
+centraría en ese alto, fuera de la vista, y su fondo no taparía el menú del Supervisor. Los modales los pide el
+monitor y los abre el Supervisor (R-7). Los desplegables sí van dentro, porque se anclan a su campo.
+
+### Contrato `postMessage`
+
+Cuatro mensajes en JSON plano. Es lo único que el monitor está obligado a respetar.
+
+| # | Dirección | Mensaje | Cuándo |
+| --- | --- | --- | --- |
+| R-4 | BI → Supervisor | `{ "type": "sc-embed:height", "height": 2004 }` | Al cargar y cada vez que cambie el alto del contenido (en px enteros) |
+| R-5 | Supervisor → BI | `{ "type": "sc-embed:theme", "mode": "light" \| "dark" }` | Al cargar el iframe y cada vez que el usuario cambie de tema |
+| R-6 | Supervisor → BI | `{ "type": "sc-embed:download" }` | El usuario pulsa «Descargar informe» (ver §7) |
+| R-7 | BI → Supervisor | `{ "type": "sc-embed:definitions", "title": "…", "items": [{ "term", "description", "note" }] }` | El usuario pulsa «Definición de indicadores» |
 
 ```js
 // Dentro del iframe (BI)
 const root = document.querySelector('#monitor');           // el contenedor de TODO el contenido
 const report = () => parent.postMessage({ type: 'sc-embed:height', height: Math.ceil(root.getBoundingClientRect().height) }, '*');
 new ResizeObserver(report).observe(root);
-window.addEventListener('load', report);                    // ⚠️ ver nota
+window.addEventListener('load', report);
 window.addEventListener('message', (e) => {
   if (e.source !== parent) return;
   if (e.data?.type === 'sc-embed:theme') document.documentElement.classList.toggle('sc-dark', e.data.mode === 'dark');
@@ -39,100 +64,198 @@ window.addEventListener('message', (e) => {
 });
 ```
 
-- **Medid el contenedor, no el `document`.** Si `html`/`body` ocupan el 100 % de alto, `scrollHeight` devuelve el alto
-  del iframe y nunca crece.
-- **Avisad también en `load`.** Chrome congela el render de un iframe sin área o en segundo plano, y entonces el
-  `ResizeObserver` no salta (lo medimos).
-- **Ningún modal dentro del iframe.** El iframe mide lo que su contenido (unos 2000 px): un modal se centraría en ese
-  alto, fuera de la vista, y su fondo no taparía el menú del Supervisor. Pedidlo con `sc-embed:definitions` y lo abre
-  el Supervisor, centrado en la pantalla y bloqueándola entera. Los desplegables (`p-select`) sí van dentro: se anclan
-  a su campo.
-- **El iframe no debe tener scroll propio**: `overflow: hidden` en vuestro contenedor raíz.
-- En producción, cambiad el `'*'` por el origen del Supervisor y comprobad `e.origin`.
-- Hasta que llega el primer `height`, el Supervisor enseña un esqueleto: cuanto antes lo mandéis, antes se ve.
+Tres cosas que se rompen si no se hacen así (lo medimos):
 
-## 3. Medidas y tipografía
+- **Medid el contenedor, no el `document`.** Si `html` y `body` ocupan el 100 % del alto, `scrollHeight` devuelve el
+  alto del iframe y nunca crece.
+- **Avisad también en `load`.** Chrome deja de pintar un iframe sin área o en segundo plano, y entonces el
+  `ResizeObserver` no salta.
+- **En producción**, cambiad el `'*'` por el origen del Supervisor y comprobad `e.origin`.
 
-Escala de 14 px: **7 · 14 · 28**. 7 dentro de una pieza (rótulo ↔ cifra), 14 entre piezas hermanas (tarjetas, campos),
-28 entre bloques. Fuente **Inter**.
+**CA-1.** Con el monitor dentro del Supervisor solo hay una barra de scroll, la de la página, a cualquier ancho.
+**CA-2.** El esqueleto de carga del Supervisor desaparece en cuanto llega el primer `height`.
+**CA-3.** Si el usuario cambia de tema con el monitor abierto, este cambia sin recargar.
+**CA-4.** El modal de definiciones sale centrado en la pantalla, sin hacer scroll, y su fondo tapa toda la pantalla,
+sidebar incluido.
+
+---
+
+## 3. Contenido, de arriba abajo
+
+### 3.1 Filtros
+
+**R-8.** Una caja con cuatro desplegables en fila, cada uno con su rótulo encima. Recalculan todo el monitor.
+
+| Filtro | Opciones | Por defecto |
+| --- | --- | --- |
+| Servicio | Todos los servicios, y uno por cada servicio | Todos los servicios |
+| Tipo de cliente | Todos, Vulnerable, No vulnerable | Todos |
+| Idioma | Todos los idiomas, Castellano, Catalán, Euskera, Gallego, Valenciano | Todos los idiomas |
+| Ejercicio | Del año en curso hacia atrás; el actual se rotula «2026 (en curso)» | El año en curso |
+
+**R-9.** A la derecha de los filtros va el botón de texto «Definición de indicadores», con icono `info`. Lanza R-7 con
+los seis indicadores de §4: `term` = nombre, `description` = fórmula y `note` = base.
+
+### 3.2 Agrupar por
+
+**R-10.** Un selector segmentado, «Agrupar por», con las opciones **Hora · Día semana · Día mes · Mes · Año**. Va
+fuera de la caja de filtros, justo debajo: 28 px por encima y 14 px hasta los indicadores. Por defecto, Hora.
+
+**R-11.** «Agrupar por» cambia las gráficas, la línea pequeña de cada indicador y la tabla de detalle. **No cambia**
+las cifras grandes de los indicadores ni el mapa de carga.
+
+### 3.3 Indicadores
+
+**R-12.** Seis tarjetas en una rejilla de 3 × 2. Cada una lleva:
+
+- el nombre del indicador;
+- la cifra del período filtrado;
+- a su derecha, una línea pequeña con la evolución según «Agrupar por», sin ejes;
+- debajo, la variación frente al mismo período del año anterior (con icono de flecha que sube, baja o queda plana) y
+  la base del indicador.
+
+**R-13. Color de la variación.** Verde si la variación es buena y rojo si es mala, según la columna «Bueno si» de §4.
+Gris si la diferencia es menor de 0,05. El color nunca va solo: lo acompañan el icono y el signo.
+
+**R-14.** Si «Atendidas por agente en menos de 3 min» queda por debajo del 95 %, su base («Referencia normativa: 95 %»)
+va en rojo.
+
+### 3.4 Actividad del servicio
+
+**R-15.** A la derecha de los indicadores va un bloque con tres filas: Llamadas recibidas, Intenciones presentadas y
+Solicitudes de agente. Cada fila lleva icono, rótulo, cifra y una barra de progreso sin texto, proporcional a las
+llamadas recibidas.
+
+### 3.5 Gráficas
+
+**R-16. Cumplimiento por {agrupación}.** Gráfica de barras con dos series, «Intención < 3 min» y «Agente < 3 min», y
+una línea discontinua roja en el 95 % («Referencia 95 %»). Eje Y del 80 % al 100 %.
+
+**R-17. Tiempos medios de respuesta.** Gráfica de líneas con dos series, «Presentación de intención» y «Descuelgue del
+agente». Líneas suavizadas, sin puntos. Eje Y en mm:ss, desde 0.
+
+**R-18.** En las dos gráficas:
+
+- la leyenda va abajo a la izquierda, con un punto de 7 px;
+- el tooltip agrupa todas las series de la misma posición;
+- sin rejilla vertical;
+- como mucho 5 marcas en el eje Y.
+
+### 3.6 Mapa de carga horaria
+
+**R-19.** Rejilla de 7 días (de lunes a domingo) por 12 franjas de 2 h (de 00 h a 22 h), con las llamadas del período
+filtrado. La intensidad de cada celda es proporcional a la celda con más llamadas. Debajo, la leyenda «Menos ▭ Más».
+
+**R-20.** Cada celda se puede enfocar con el teclado. Su tooltip y su nombre accesible dicen «Lun, 08h–10h: 12.345
+llamadas».
+
+### 3.7 Detalle por {agrupación}
+
+**R-21.** Tabla compacta con una fila por período y las columnas: Período, Llamadas, Intención < 3 min, Agente < 3
+min, T. intención, T. agente, Consienten y % consienten. Los números van alineados a la derecha. Por debajo de
+52rem de ancho, la tabla hace scroll horizontal.
+
+**CA-5.** Al cambiar cualquier filtro se actualizan los indicadores, la actividad, las gráficas, el mapa y la tabla.
+**CA-6.** Al cambiar «Agrupar por» cambian las gráficas, las líneas pequeñas y la tabla, y no cambian las cifras
+grandes ni el mapa.
+
+---
+
+## 4. Indicadores: definición
+
+| Indicador | Fórmula | Base | Formato | Bueno si |
+| --- | --- | --- | --- | --- |
+| Intención en menos de 3 min | intenciones < 3 min / llamadas recibidas | Sobre llamadas recibidas | `91,9 %` | sube |
+| Atendidas por agente en menos de 3 min | descuelgues < 3 min / solicitudes de agente | Referencia normativa: 95 % | `92,7 %` | sube |
+| Llamadas con consentimiento de grabación | suma de consentimientos aceptados | Total de consentimientos | `319.024` | sube |
+| Tiempo medio hasta presentar intención | segundos hasta la intención / intenciones | Desde el inicio de la llamada | `00:50` | baja |
+| Tiempo medio hasta el descuelgue del agente | segundos hasta el descuelgue / llamadas atendidas | Desde la solicitud de agente | `01:19` | baja |
+| Porcentaje que consiente la grabación | consentimientos / solicitudes de consentimiento | De llamadas con solicitud | `78,1 %` | sube |
+
+**R-22. Variación.** Se compara con el mismo período del año anterior; en el año en curso, lo que va de año contra
+el mismo tramo del anterior. Los porcentajes se expresan en `pp` y los tiempos en `s`.
+
+**R-23. Formato.** En español: coma decimal, punto de millar y espacio antes de `%`. Los tiempos van en mm:ss. Sin
+dato se muestra «—».
+
+---
+
+## 5. Estilo
+
+Usad nuestros tokens (`--sc-*`) en lugar de valores sueltos. El tema oscuro sale solo con la clase `sc-dark` en
+`<html>`.
+
+**R-24. Espaciado: escala 7 · 14 · 28.** 7 px dentro de una pieza (rótulo con cifra), 14 px entre piezas hermanas
+(tarjetas, campos) y 28 px entre bloques.
+
+**R-25. Tipografía: Inter.**
 
 | Uso | Tamaño / interlineado / peso |
 | --- | --- |
 | Título de bloque | 14 / 20 / 600 |
-| Cifra de indicador | 24 / 36 / 600, `font-variant-numeric: tabular-nums` |
-| Texto, celdas | 14 / 20 / 400 |
-| Rótulos, ejes, notas | 12 / 18 / 400 (600 para la variación) |
+| Cifra de indicador | 24 / 36 / 600, con `font-variant-numeric: tabular-nums` |
+| Texto y celdas | 14 / 20 / 400 |
+| Rótulos, ejes y notas | 12 / 18 / 400 (600 en la variación) |
 
-Tarjetas y bloques: borde 1 px, radio 8 px, padding 14 px, sin sombra. Celdas del mapa de calor: radio 4 px, alto
-28 px, separación 3,5 px.
+**R-26. Superficies.** El fondo de página es blanco, sin gris entre bloques. Tarjetas y bloques llevan borde de 1 px,
+radio de 8 px y padding de 14 px, sin sombra. Las celdas del mapa: radio de 4 px, 28 px de alto y 3,5 px de
+separación.
 
-## 4. Color (tokens)
+**R-27. Color.** Ningún color decora: el verde y el rojo dicen «mejor» y «peor».
 
-| Token | Claro | Oscuro | Para qué |
+| Token | Claro | Oscuro | Uso |
 | --- | --- | --- | --- |
 | `--sc-bg-canvas` | `#ffffff` | `#09090b` | Fondo de página |
-| `--sc-bg-surface` | `#ffffff` | `#18181b` | Tarjetas, bloques, tooltip |
-| `--sc-bg-subtle` | `#edf0f5` | `#7db3ff` al 16 % | Mapa de calor vacío |
-| `--sc-border-default` | `#dadfe6` | `#3f3f46` | Bordes, rejilla de gráficas |
+| `--sc-bg-surface` | `#ffffff` | `#18181b` | Tarjetas, bloques y tooltip |
+| `--sc-bg-subtle` | `#edf0f5` | `#7db3ff` al 16 % | Celda vacía del mapa |
+| `--sc-border-default` | `#dadfe6` | `#3f3f46` | Bordes y rejilla de las gráficas |
 | `--sc-text-primary` | `#181d26` | `#ffffff` | Texto y cifras |
-| `--sc-text-secondary` | `#4f5663` | `#a1a1aa` | Rótulos, ejes, leyendas |
-| `--sc-bg-accent` | `#1464fe` | `#1464fe` | Serie 1 (intención), mapa de calor |
+| `--sc-text-secondary` | `#4f5663` | `#a1a1aa` | Rótulos, ejes y leyendas |
+| `--sc-bg-accent` | `#1464fe` | `#1464fe` | Serie 1 (intención), líneas pequeñas y mapa |
 | `--sc-bg-violet` | `#8b5cf6` | `#8b5cf6` | Serie 2 (agente) |
-| `--sc-border-danger` | `#dc2626` | `#dc2626` | Línea de referencia 95 % |
+| `--sc-border-danger` | `#dc2626` | `#dc2626` | Línea del 95 % |
 | `--sc-text-success` | `#15803d` | `#16a34a` | Variación buena |
-| `--sc-text-danger` | `#dc2626` | `#f87171` | Variación mala, indicador bajo la norma |
+| `--sc-text-danger` | `#dc2626` | `#f87171` | Variación mala, o indicador por debajo de la norma |
 
-Si cargáis nuestra hoja de tokens no tenéis que copiar ningún valor: usad la variable y el tema oscuro se resuelve solo
-con la clase `sc-dark` en `<html>`. Ningún color sin significado: el verde o el rojo dicen «mejor» o «peor», nunca decoran.
+Mapa de calor: `color-mix(in srgb, var(--sc-bg-accent) <0–100>%, var(--sc-bg-subtle))`.
 
-Mapa de calor: `color-mix(in srgb, var(--sc-bg-accent) <0–100>%, var(--sc-bg-subtle))`, proporcional a la celda con
-más llamadas.
+**R-28. Piezas e iconos.** Componentes de PrimeNG: `p-select`, `p-selectbutton`, `p-chart` (Chart.js),
+`p-progressbar` y `p-table`. Iconos de Material Symbols Rounded; nunca emojis.
 
-## 5. Piezas (PrimeNG)
-
-| Bloque | Pieza |
-| --- | --- |
-| Servicio, tipo de cliente, idioma, ejercicio | `p-select` con rótulo encima, 4 columnas |
-| Agrupar por (hora, día semana, día mes, mes, año) | `p-selectbutton` fuera de la caja de filtros, justo debajo (28 px por encima, 14 hasta los indicadores); afecta a gráficas y tabla |
-| Definición de indicadores | Botón de texto con icono `info`, a la derecha de los filtros → mensaje `sc-embed:definitions` (el modal, de 44rem, lo pinta el Supervisor) |
-| 6 indicadores | Tarjeta: rótulo · cifra + sparkline (`p-chart` line, 70×28, sin ejes, por la agrupación elegida) · variación interanual con icono `trending_up/down/flat` + base |
-| Actividad del servicio | `p-panel` con 3 filas: icono, rótulo, cifra y `p-progressbar` sin valor |
-| Cumplimiento | `p-chart` bar (2 series) + line discontinua en 95 %, eje Y 80–100 % |
-| Tiempos medios | `p-chart` line (2 series, `tension: 0.35`, sin puntos), eje Y en mm:ss |
-| Mapa de carga | Rejilla CSS 7 días × 12 franjas de 2 h; cada celda enfocable con su cifra como `aria-label` |
-| Detalle | `p-table` compacta, números a la derecha, scroll horizontal por debajo de 52rem |
-
-Gráficas: leyenda abajo a la izquierda con punto de 7 px; tooltip en `--sc-bg-surface` con borde; sin rejilla
-vertical; como mucho 5 marcas en Y. Iconos: Material Symbols Rounded, nunca emojis.
+---
 
 ## 6. Responsive
 
-Se decide por el **ancho del iframe** (container queries), no por la ventana: el sidebar del Supervisor se come el sitio.
+**R-29.** El diseño responde al **ancho del iframe** (container queries), no al de la ventana, porque el sidebar del
+Supervisor ocupa parte del espacio.
 
 | Ancho del iframe | Cambio |
 | --- | --- |
-| > 1200 px | Indicadores (3×2) y Actividad lado a lado; dos gráficas lado a lado |
-| ≤ 1200 px | Actividad baja debajo de los indicadores |
-| ≤ 992 px | Filtros e indicadores a 2 columnas; gráficas una debajo de otra |
-| ≤ 576 px | Todo a 1 columna; el eje del mapa enseña una franja de cada dos; gráficas a 240 px de alto |
+| > 1200 px | Indicadores (3 × 2) y Actividad lado a lado; las dos gráficas lado a lado |
+| ≤ 1200 px | Actividad pasa debajo de los indicadores |
+| ≤ 992 px | Filtros e indicadores a 2 columnas; las gráficas, una debajo de otra |
+| ≤ 576 px | Todo a 1 columna; el eje del mapa muestra una franja de cada dos; gráficas de 240 px de alto |
 
-Probado a 1440, 1280, 768 y 375 de ventana (a 375 el iframe mide 239 px y no hay desbordamiento horizontal).
+**CA-7.** Sin desbordamiento horizontal (salvo el de la tabla) a 1440, 1280, 768 y 375 px de ventana. A 375 el iframe
+mide 239 px.
 
-## 7. Indicadores
+---
 
-| Indicador | Fórmula | Formato | Bueno si |
-| --- | --- | --- | --- |
-| Intención en menos de 3 min | intenciones < 3 min / llamadas recibidas | `91,9 %` | sube |
-| Atendidas por agente en menos de 3 min | descuelgues < 3 min / solicitudes de agente | `92,7 %`, en rojo la base si < 95 % | sube |
-| Llamadas con consentimiento de grabación | suma de consentimientos | `319.024` | sube |
-| Tiempo medio hasta presentar intención | s hasta la intención / intenciones | `00:50` | baja |
-| Tiempo medio hasta el descuelgue del agente | s hasta el descuelgue / atendidas | `01:19` | baja |
-| Porcentaje que consiente la grabación | consentimientos / solicitudes de consentimiento | `78,1 %` | sube |
+## 7. Descarga
 
-Variación: contra el mismo período del año anterior (en el año en curso, YTD contra YTD). Porcentajes en `pp`,
-tiempos en `s`. Formato español: coma decimal, punto de millar, espacio antes de `%`.
+**R-30.** Al recibir `sc-embed:download`, el monitor descarga un `.xlsx` con la tabla de detalle tal como se ve, con
+los filtros y la agrupación aplicados y la cabecera en negrita. Nombre del fichero:
+`ley-sac_<año>_<agrupación>_<AAAA-MM-DD>.xlsx`. No muestra aviso: la descarga es el resultado.
 
-## 8. Descarga
+**CA-8.** Con «Mes» y 2025 elegidos, el fichero se llama `ley-sac_2025_month_<hoy>.xlsx` y tiene una fila por mes.
 
-«Descargar informe» = un `.xlsx` con la tabla de detalle tal como se ve (filtros y agrupación puestos), cabecera en
-negrita, nombre `ley-sac_<año>_<agrupación>_<AAAA-MM-DD>.xlsx`. Sin aviso: la descarga es el resultado.
+---
+
+## 8. Carga y accesibilidad
+
+**R-31.** Mandad el primer `height` en cuanto haya contenido, que es cuando el Supervisor quita su esqueleto. Mientras
+cargan los datos, mostrad un esqueleto con la forma de lo que viene; nunca un spinner centrado.
+
+**R-32.** Cada región lleva nombre accesible (Filtros, Indicadores y actividad, Gráficas, Mapa de carga) y cada
+gráfica tiene su `aria-label`. Las variaciones dicen al lector de pantalla «frente al mismo período del año anterior».
+El contraste del texto cumple AA en los dos temas.
