@@ -117,8 +117,18 @@ las cifras grandes de los indicadores ni el mapa de carga.
 **R-13. Color de la variación.** Verde si la variación es buena y rojo si es mala, según la columna «Bueno si» de §4.
 Gris si la diferencia es menor de 0,05. El color nunca va solo: lo acompañan el icono y el signo.
 
-**R-14.** Si «Atendidas por agente en menos de 3 min» queda por debajo del 95 %, su base («Referencia normativa: 95 %»)
-va en rojo.
+**R-14. Umbral de la ley: 95 %.** «Intención en menos de 3 min» y «Atendidas por agente en menos de 3 min» son los
+dos indicadores que dicen si se cumple la Ley SAC. Si cualquiera de los dos queda por debajo del 95 %:
+
+- su cifra va en rojo (`--sc-text-danger`);
+- la base cede su sitio a un aviso en rojo, con icono `error` y el texto «Por debajo del 95 %».
+
+El rojo nunca va solo: el icono y el texto lo dicen también a quien no distingue el color y al lector de pantalla.
+La variación interanual conserva su propio color: puede mejorar (verde) y seguir por debajo de la ley (cifra en
+rojo), y las dos cosas son ciertas a la vez.
+
+**CA-9.** Con un servicio que quede por debajo del 95 % en cualquiera de los dos indicadores, su cifra sale en rojo y
+debajo se lee «Por debajo del 95 %». Con el 95 % o más, la cifra va en el color normal y se ve la base.
 
 ### 3.4 Actividad del servicio
 
@@ -165,8 +175,8 @@ grandes ni el mapa.
 
 | Indicador | Fórmula | Base | Formato | Bueno si |
 | --- | --- | --- | --- | --- |
-| Intención en menos de 3 min | intenciones < 3 min / llamadas recibidas | Sobre llamadas recibidas | `91,9 %` | sube |
-| Atendidas por agente en menos de 3 min | descuelgues < 3 min / solicitudes de agente | Referencia normativa: 95 % | `92,7 %` | sube |
+| Intención en menos de 3 min | intenciones < 3 min / llamadas recibidas | Sobre llamadas recibidas | `91,9 %` | sube; umbral 95 % (R-14) |
+| Atendidas por agente en menos de 3 min | descuelgues < 3 min / solicitudes de agente | Sobre solicitudes de agente | `92,7 %` | sube; umbral 95 % (R-14) |
 | Llamadas con consentimiento de grabación | suma de consentimientos aceptados | Total de consentimientos | `319.024` | sube |
 | Tiempo medio hasta presentar intención | segundos hasta la intención / intenciones | Desde el inicio de la llamada | `00:50` | baja |
 | Tiempo medio hasta el descuelgue del agente | segundos hasta el descuelgue / llamadas atendidas | Desde la solicitud de agente | `01:19` | baja |
@@ -215,7 +225,7 @@ separación.
 | `--sc-bg-violet` | `#8b5cf6` | `#8b5cf6` | Serie 2 (agente) |
 | `--sc-border-danger` | `#dc2626` | `#dc2626` | Línea del 95 % |
 | `--sc-text-success` | `#15803d` | `#16a34a` | Variación buena |
-| `--sc-text-danger` | `#dc2626` | `#f87171` | Variación mala, o indicador por debajo de la norma |
+| `--sc-text-danger` | `#dc2626` | `#f87171` | Variación mala; cifra y aviso de un indicador por debajo del 95 % |
 
 Mapa de calor: `color-mix(in srgb, var(--sc-bg-accent) <0–100>%, var(--sc-bg-subtle))`.
 

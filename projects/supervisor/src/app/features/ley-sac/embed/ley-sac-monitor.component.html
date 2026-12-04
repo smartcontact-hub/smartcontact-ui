@@ -37,7 +37,7 @@
         <li class="sac__kpi">
           <p class="sac__kpi-label sc-text-caption-regular">{{ k.def.label }}</p>
           <div class="sac__kpi-figure">
-            <span class="sac__kpi-value sc-text-h2-semibold">{{ k.value }}</span>
+            <span class="sac__kpi-value sc-text-h2-semibold" [class.sac__kpi-value--alert]="k.belowTarget">{{ k.value }}</span>
             <div class="sac__spark" aria-hidden="true">
               <p-chart type="line" [data]="sparkData(k.spark)" [options]="sparkOptions" height="100%" />
             </div>
@@ -50,7 +50,15 @@
                 <span class="visually-hidden">frente al mismo período del año anterior</span>
               </span>
             }
-            <span class="sac__kpi-base sc-text-caption-regular" [class.sac__kpi-base--alert]="k.belowTarget">{{ k.def.base }}</span>
+            <!-- Bajo el umbral de la ley, la base cede el sitio al aviso: icono y texto, nunca solo el rojo de la cifra. -->
+            @if (k.belowTarget) {
+              <span class="sac__kpi-base sac__kpi-base--alert sc-text-caption-semibold">
+                <sc-icon name="error" size="inherit" aria-hidden="true" />
+                Por debajo del {{ k.def.target }} %
+              </span>
+            } @else {
+              <span class="sac__kpi-base sc-text-caption-regular">{{ k.def.base }}</span>
+            }
           </div>
         </li>
       }

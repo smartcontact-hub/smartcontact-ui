@@ -123,6 +123,12 @@
   color: var(--sc-text-secondary);
 }
 .sac__kpi-base--alert {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  color: var(--sc-text-danger);
+}
+.sac__kpi-value--alert {
   color: var(--sc-text-danger);
 }
 

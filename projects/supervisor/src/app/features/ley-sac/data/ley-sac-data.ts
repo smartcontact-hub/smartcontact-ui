@@ -237,7 +237,7 @@ export interface SacKpiDef {
   readonly format: SacKpiFormat;
   /** `true` si subir es bueno (decide el color de la variación). */
   readonly higherIsBetter: boolean;
-  /** Umbral de la norma, si lo hay. */
+  /** Umbral de la Ley SAC, si lo hay: por debajo, la cifra va en rojo y lo dice con texto. */
   readonly target?: number;
   readonly value: (s: SacStats) => number | null;
 }
@@ -245,8 +245,8 @@ export interface SacKpiDef {
 const pct = (n: number, d: number) => (d > 0 ? (100 * n) / d : null);
 
 export const SAC_KPIS: readonly SacKpiDef[] = [
-  { id: 'intentPct', label: 'Intención en menos de 3 min', base: 'Sobre llamadas recibidas', formula: 'Intenciones en < 3 min / llamadas recibidas', format: 'pct', higherIsBetter: true, value: (s) => pct(s.intent3, s.calls) },
-  { id: 'agentPct', label: 'Atendidas por agente en menos de 3 min', base: 'Referencia normativa: 95 %', formula: 'Descuelgues en < 3 min / solicitudes de agente', format: 'pct', higherIsBetter: true, target: 95, value: (s) => pct(s.agent3, s.agentReq) },
+  { id: 'intentPct', label: 'Intención en menos de 3 min', base: 'Sobre llamadas recibidas', formula: 'Intenciones en < 3 min / llamadas recibidas', format: 'pct', higherIsBetter: true, target: 95, value: (s) => pct(s.intent3, s.calls) },
+  { id: 'agentPct', label: 'Atendidas por agente en menos de 3 min', base: 'Sobre solicitudes de agente', formula: 'Descuelgues en < 3 min / solicitudes de agente', format: 'pct', higherIsBetter: true, target: 95, value: (s) => pct(s.agent3, s.agentReq) },
   { id: 'consentTotal', label: 'Llamadas con consentimiento de grabación', base: 'Total de consentimientos', formula: 'Suma de consentimientos aceptados', format: 'count', higherIsBetter: true, value: (s) => s.consentYes },
   { id: 'intentAvg', label: 'Tiempo medio hasta presentar intención', base: 'Desde el inicio de la llamada', formula: 'Segundos hasta la intención / intenciones', format: 'time', higherIsBetter: false, value: (s) => (s.intention ? s.intentSecs / s.intention : null) },
   { id: 'agentAvg', label: 'Tiempo medio hasta el descuelgue del agente', base: 'Desde la solicitud de agente', formula: 'Segundos hasta el descuelgue / llamadas atendidas', format: 'time', higherIsBetter: false, value: (s) => (s.agentServed ? s.agentSecs / s.agentServed : null) },
