@@ -238,7 +238,7 @@ export function channelRemovalImpact(links, removedChannels) {
 
 /**
  * ¿Dicen lo mismo dos enlaces del mismo agente? Canales (sin mirar el orden), los niveles
- * (1 por familia si no lo tiene) y si está habilitado.
+ * (11, «—», por familia si no lo tiene; DD-276) y si está habilitado.
  * @param {{ channels: readonly string[], active: boolean, levels?: { phone?: number, chat?: number, email?: number } }} a
  * @param {{ channels: readonly string[], active: boolean, levels?: { phone?: number, chat?: number, email?: number } }} b
  */
@@ -247,9 +247,9 @@ function sameLink(a, b) {
   const cb = canonicalizeChannels(b.channels);
   return (
     a.active === b.active &&
-    (a.levels?.phone ?? 1) === (b.levels?.phone ?? 1) &&
-    (a.levels?.chat ?? 1) === (b.levels?.chat ?? 1) &&
-    (a.levels?.email ?? 1) === (b.levels?.email ?? 1) &&
+    (a.levels?.phone ?? 11) === (b.levels?.phone ?? 11) &&
+    (a.levels?.chat ?? 11) === (b.levels?.chat ?? 11) &&
+    (a.levels?.email ?? 11) === (b.levels?.email ?? 11) &&
     ca.length === cb.length &&
     ca.every((c, i) => c === cb[i])
   );

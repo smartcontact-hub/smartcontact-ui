@@ -78,7 +78,7 @@
   }
 </ng-template>
 
-<!-- Nivel: un desplegable del 1 al 10 en la columna de su canal (SISMAC-4058; antes, un número con − y +). -->
+<!-- Nivel: un desplegable del 1 al 10 y «—» en la columna de su canal (SISMAC-4058, DD-276; antes, un número con − y +). -->
 <ng-template #levelTpl let-row let-col="col">
   <sc-select
     class="assign__level-select"
@@ -89,7 +89,7 @@
     optionLabel="label"
     optionValue="value"
     [disabled]="!row.link || pending() || !allowed(row.agent, levelFamily(col.field))"
-    [value]="row.link?.levels?.[levelFamily(col.field)] ?? 1"
+    [value]="row.link?.levels?.[levelFamily(col.field)] ?? noLevel"
     (valueChange)="setLevel(row.agent.id, col.field, $event)"
   />
 </ng-template>
