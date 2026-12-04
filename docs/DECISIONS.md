@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | Nivel de un agente en un grupo: «—» es el nivel 11, al final del desplegable, sin error; el agente sin nivel sale con «—» (sustituye a DD-148 en el valor por defecto) | DD-276 |
 > | Los listados, como sus COA: las columnas se ordenan solo arrastrando (fuera Alt+↑/↓), exportar no lleva toast y el Excel sale en el orden de los datos, no en el de la tabla (enmienda DD-162, DD-203 y DD-211 §5) | DD-274 |
 > | La barra de guardar de los editores: con cambios, «Descartar cambios» y «Guardar», sin «Cambios sin guardar» · descartar vuelve a lo guardado sin preguntar · el resultado de guardar, solo en el toast de éxito, también en Numeración especial (enmienda DD-100 §6, DD-122 §6 y DD-211 §7) | DD-273 |
 > | El nombre de las fichas de grupo y agente se cambia en su campo de General: el título es texto en el alta, al duplicar y al editar, como en Usuarios · fuera `sc-name-inplace` (enmienda DD-170 y DD-176) | DD-258 |
@@ -184,6 +185,31 @@
 > | Siete divergencias deliberadas entre flujos, que NO se unifican | DD-36 |
 > | `--sc-bg-default` es el suelo del shell, nunca una superficie | DD-34 |
 > | El título de página vive en el cuerpo; la identidad, en el breadcrumb | DD-33 |
+
+---
+
+## DD-276 · 2026-12-04 — El nivel «—» de un agente en un grupo es el nivel 11, como en Voice
+
+**Contexto** · En la ficha de grupo, con la estrategia Niveles, cada agente lleva su nivel por canal en «Agentes
+asignados». DD-148 daba 1 al agente sin nivel y ofrecía solo de 1 a 10, y la validación de Grupos del 03/12
+(SISMAC-4058) lo mantuvo. El 04/12 desarrollo propuso seguir como en Voice, donde el guion «—» se elige, se guarda
+como 11 y no da error, y producto lo aceptó. La app de desarrollo lo implementa así; el COA no cambia.
+
+**Decisión** · Sustituye a DD-148 en el valor por defecto y en las opciones del nivel:
+- El desplegable de «Nivel {canal}» ofrece de 1 a 10 y, al final, «—» (`NO_LEVEL` = 11 en `groups-data.ts`).
+- «—» recibe después de los niveles 1 a 10. Se puede elegir, crear y guardar sin aviso de error.
+- Un agente sin nivel en una familia sale con «—», y `sameLink` compara con 11 como valor implícito.
+- La ayuda de la estrategia Niveles lo dice: los agentes con «—» reciben después del nivel 10.
+- Los datos guardados no se tocan: un nivel explícito sigue siendo el que era.
+
+**Razón** · Es el comportamiento de Voice y el de la app que entrega desarrollo; el prototipo con 1 por defecto
+contradecía a los dos.
+
+**Descartadas** · Mantener 1 por defecto (DD-148): contradice a la app y a Voice. Migrar los niveles guardados a 11:
+cambiaría decisiones ya tomadas por los supervisores.
+
+**Consecuencias** · Figma queda pendiente aparte. Prueba: `e2e/supervisor/ficha-grupo-niveles.spec.ts`, «sin nivel
+sale «—», va después del 10 y se guarda como 11».
 
 ---
 
@@ -5946,7 +5972,7 @@ el listado y las fichas. No se añade un lote de habilitación no solicitado.
 no representaba esa diferencia y la comparación de enlaces ignoraba cualquier cambio de nivel de Chat.
 
 **Decisión.**
-- `GroupAgentLink.levels` conserva `phone` y `chat` independientemente; sin nivel explícito, cada familia usa 1.
+- `GroupAgentLink.levels` conserva `phone` y `chat` independientemente; sin nivel explícito, cada familia usa 1 (**desde DD-276, «—», nivel 11**).
   Los selectores ofrecen los enteros de 1 a 10. Cambiar de estrategia o de canales no borra los niveles.
 - Al leer el almacén, `linkWithFamilies` mantiene el contrato de DD-147 y `linkWithLevels` convierte `level` en
   `levels.phone`. Si coexisten ambos formatos, prevalece el nivel nuevo de Teléfono; el antiguo solo rellena su

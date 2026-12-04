@@ -2350,7 +2350,7 @@
         "balanced": "Spreads evenly across the agents.",
         "fewest_conversations": "Goes to the agent who has handled the fewest conversations.",
         "longest_idle": "To the available agent idle the longest.",
-        "levels": "The conversation is routed to the highest-level agent. Levels are set in Agents.",
+        "levels": "The conversation is routed to the highest-level agent; agents with «—» receive after level 10. Levels are set in Agents.",
         "ring_all": "Rings several agents at once.",
         "exclusive": "To the agent the customer dials in the IVR, where it is set up.",
         "ring_all_not_available": "Option not available. Contact your administrator to enable it."
