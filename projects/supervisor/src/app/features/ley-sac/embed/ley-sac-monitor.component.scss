@@ -78,6 +78,10 @@
   background: var(--sc-bg-surface);
 }
 
+.sac__kpi--alert {
+  border-color: var(--sc-border-danger);
+}
+
 .sac__kpi-label {
   margin: 0;
   color: var(--sc-text-secondary);

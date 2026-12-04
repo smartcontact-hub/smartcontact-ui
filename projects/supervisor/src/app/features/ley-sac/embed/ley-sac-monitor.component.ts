@@ -152,8 +152,11 @@ export class LeySacMonitorComponent {
         value: fmtKpi(def.format, value),
         delta: delta == null ? null : this.fmtDelta(def, delta),
         deltaIcon: delta == null || Math.abs(delta) < 0.05 ? 'trending_flat' : delta > 0 ? 'trending_up' : 'trending_down',
-        tone: good == null ? 'neutral' : good ? 'success' : 'danger',
+        /* Bajo el umbral manda el aviso: la tendencia pasa a gris para no competir con él. */
+        tone: good == null || (def.target != null && value != null && value < def.target) ? 'neutral' : good ? 'success' : 'danger',
         belowTarget: def.target != null && value != null && value < def.target,
+        /* Lo que falta para el umbral de la ley, en pp, con el formato de la variación. */
+        gap: def.target != null && value != null && value < def.target ? fmtPct(def.target - value).replace(' %', '') : null,
         /* La línea pequeña sigue a «Agrupar por», como las gráficas; la cifra es del período entero. */
         spark: buckets.map((b) => def.value(b.stats)),
       };

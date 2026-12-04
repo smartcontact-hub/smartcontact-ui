@@ -120,15 +120,17 @@ Gris si la diferencia es menor de 0,05. El color nunca va solo: lo acompañan el
 **R-14. Umbral de la ley: 95 %.** «Intención en menos de 3 min» y «Atendidas por agente en menos de 3 min» son los
 dos indicadores que dicen si se cumple la Ley SAC. Si cualquiera de los dos queda por debajo del 95 %:
 
-- su cifra va en rojo (`--sc-text-danger`);
-- la base cede su sitio a un aviso en rojo, con icono `error` y el texto «Por debajo del 95 %».
+- la **cifra** va en rojo (`--sc-text-danger`);
+- el **borde de la tarjeta** va en rojo (`--sc-border-danger`);
+- la base cede su sitio a lo que falta, en rojo, con icono `error` y el texto «−3,1 pp para el 95 %» (95 menos la
+  cifra, con coma decimal);
+- la **variación interanual pasa a gris** mientras dure el incumplimiento, para que no compita con el aviso.
 
-El rojo nunca va solo: el icono y el texto lo dicen también a quien no distingue el color y al lector de pantalla.
-La variación interanual conserva su propio color: puede mejorar (verde) y seguir por debajo de la ley (cifra en
-rojo), y las dos cosas son ciertas a la vez.
+El rojo nunca va solo: el icono y el texto lo dicen también a quien no distingue el color y al lector de pantalla. Con
+el 95 % o más, todo vuelve a su aspecto normal: cifra y borde normales, la base y la variación con su color.
 
-**CA-9.** Con un servicio que quede por debajo del 95 % en cualquiera de los dos indicadores, su cifra sale en rojo y
-debajo se lee «Por debajo del 95 %». Con el 95 % o más, la cifra va en el color normal y se ve la base.
+**CA-9.** Con un indicador por debajo del 95 % se ven a la vez la cifra roja, el borde rojo y «−X,X pp para el 95 %»,
+y la variación en gris. Con el 95 % o más, nada de eso aparece.
 
 ### 3.4 Actividad del servicio
 
@@ -223,7 +225,7 @@ separación.
 | `--sc-text-secondary` | `#4f5663` | `#a1a1aa` | Rótulos, ejes y leyendas |
 | `--sc-bg-accent` | `#1464fe` | `#1464fe` | Serie 1 (intención), líneas pequeñas y mapa |
 | `--sc-bg-violet` | `#8b5cf6` | `#8b5cf6` | Serie 2 (agente) |
-| `--sc-border-danger` | `#dc2626` | `#dc2626` | Línea del 95 % |
+| `--sc-border-danger` | `#dc2626` | `#dc2626` | Línea del 95 % y borde de una tarjeta por debajo del 95 % |
 | `--sc-text-success` | `#15803d` | `#16a34a` | Variación buena |
 | `--sc-text-danger` | `#dc2626` | `#f87171` | Variación mala; cifra y aviso de un indicador por debajo del 95 % |
 
