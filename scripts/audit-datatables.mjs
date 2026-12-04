@@ -68,6 +68,7 @@ const spec = leer('e2e/supervisor/list-table-grammar.spec.ts');
 const NO_SON_LISTA = new Map([
   [`${APP}/app/features/dashboard/components/agents-table-widget/agents-table-widget.component.html`, 'widget del Dashboard: tabla densa (`size="sm"`) dentro de una tarjeta'],
   [`${APP}/app/features/dashboard/components/detail-drawer/detail-drawer.component.html`, 'panel lateral de detalle del Dashboard: dos columnas dentro de un drawer'],
+  [`${APP}/app/features/ley-sac/embed/ley-sac-monitor.component.html`, 'detalle del monitor Ley SAC: tabla densa (`size="sm"`) dentro de un panel, en el iframe de BI'],
 ]);
 
 /* Las ranuras que `sc-datatable` reenvía a p-table (`#footer`, `#body`…) son `contentChild`: tienen que ir

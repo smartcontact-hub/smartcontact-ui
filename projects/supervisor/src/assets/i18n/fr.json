@@ -3272,5 +3272,15 @@
       "total": "Total",
       "empty": "Aucune équipe ni aucun agent ne correspond."
     }
+  },
+  "ley_sac": {
+    "filters": "Filtres",
+    "indicators": "Indicateurs et activité",
+    "charts": "Graphiques",
+    "compliance_chart": "Pourcentage d'intention et d'agent en moins de 3 minutes",
+    "times_chart": "Temps moyen jusqu'à l'intention et jusqu'au décroché de l'agent",
+    "heatmap": "Appels par jour de la semaine et tranche de deux heures",
+    "definitions": "Définition des indicateurs",
+    "monitor": "Moniteur loi SAC"
   }
 }

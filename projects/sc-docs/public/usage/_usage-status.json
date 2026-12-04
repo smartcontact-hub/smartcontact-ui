@@ -577,15 +577,19 @@
     },
     {
       "selector": "sc-panel",
-      "usedInSupervisor": 1
+      "usedInSupervisor": 6
     },
     {
       "selector": "sc-password",
       "usedInSupervisor": 2
     },
     {
-      "selector": "sc-skeleton",
+      "selector": "sc-progressbar",
       "usedInSupervisor": 1
+    },
+    {
+      "selector": "sc-skeleton",
+      "usedInSupervisor": 4
     },
     {
       "selector": "sc-slot",

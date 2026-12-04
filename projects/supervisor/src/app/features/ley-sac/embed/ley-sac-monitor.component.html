@@ -1,0 +1,117 @@
+<main class="sac">
+  <!-- Filtros: recalculan todo. Las definiciones, a su derecha. -->
+  <section class="sac__filters" [attr.aria-label]="'ley_sac.filters' | translate">
+    <div class="sac__fields">
+      <sc-select label="Servicio" [options]="serviceOpts" optionValue="value" [value]="service()" (valueChange)="service.set($any($event))" />
+      <sc-select label="Tipo de cliente" [options]="typeOpts" optionValue="value" [value]="clientType()" (valueChange)="clientType.set($any($event))" />
+      <sc-select label="Idioma" [options]="langOpts" optionValue="value" [value]="language()" (valueChange)="language.set($any($event))" />
+      <sc-select label="Ejercicio" [options]="yearOpts" optionValue="value" [value]="year()" (valueChange)="year.set($any($event))" />
+    </div>
+    <sc-button
+      class="sac__defs"
+      variant="secondary"
+      appearance="text"
+      icon="info"
+      label="Definición de indicadores"
+      ariaHasPopup="dialog"
+      (clicked)="openDefinitions()"
+    />
+  </section>
+
+  <!-- La agrupación, fuera de la caja de filtros y encima de todo lo que agrupa. -->
+  <div class="sac__grain">
+    <span class="sac__grain-label sc-text-caption-semibold" id="sac-grain">Agrupar por</span>
+    <sc-selectbutton
+      [options]="grainOpts"
+      optionValue="value"
+      [allowEmpty]="false"
+      ariaLabelledBy="sac-grain"
+      [value]="grain()"
+      (valueChange)="grain.set($any($event))"
+    />
+  </div>
+
+  <section class="sac__overview" [attr.aria-label]="'ley_sac.indicators' | translate">
+    <ul class="sac__kpis">
+      @for (k of kpis(); track k.def.id) {
+        <li class="sac__kpi">
+          <p class="sac__kpi-label sc-text-caption-regular">{{ k.def.label }}</p>
+          <div class="sac__kpi-figure">
+            <span class="sac__kpi-value sc-text-h2-semibold">{{ k.value }}</span>
+            <div class="sac__spark" aria-hidden="true">
+              <p-chart type="line" [data]="sparkData(k.spark)" [options]="sparkOptions" height="100%" />
+            </div>
+          </div>
+          <div class="sac__kpi-foot">
+            @if (k.delta; as d) {
+              <span class="sac__delta sac__delta--{{ k.tone }} sc-text-caption-semibold">
+                <sc-icon [name]="k.deltaIcon" size="inherit" aria-hidden="true" />
+                {{ d }}
+                <span class="visually-hidden">frente al mismo período del año anterior</span>
+              </span>
+            }
+            <span class="sac__kpi-base sc-text-caption-regular" [class.sac__kpi-base--alert]="k.belowTarget">{{ k.def.base }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <sc-panel class="sac__panel" header="Actividad del servicio">
+      <ul class="sac__activity">
+        @for (a of activity(); track a.label) {
+          <li class="sac__activity-row">
+            <div class="sac__activity-head">
+              <span class="sac__activity-label sc-text-body-regular">
+                <sc-icon [name]="a.icon" size="inherit" aria-hidden="true" />
+                {{ a.label }}
+              </span>
+              <span class="sc-text-body-semibold">{{ a.value }}</span>
+            </div>
+            <sc-progressbar [value]="a.pct" [showValue]="false" [ariaLabel]="a.label" />
+          </li>
+        }
+      </ul>
+    </sc-panel>
+  </section>
+
+  <section class="sac__charts" [attr.aria-label]="'ley_sac.charts' | translate">
+    <sc-panel class="sac__panel" header="Cumplimiento por {{ grainLabel().toLowerCase() }}">
+      <div class="sac__chart">
+        <p-chart type="bar" [data]="complianceData()" [options]="complianceOptions()" height="100%" [ariaLabel]="'ley_sac.compliance_chart' | translate" />
+      </div>
+    </sc-panel>
+    <sc-panel class="sac__panel" header="Tiempos medios de respuesta">
+      <div class="sac__chart">
+        <p-chart type="line" [data]="timesData()" [options]="timesOptions()" height="100%" [ariaLabel]="'ley_sac.times_chart' | translate" />
+      </div>
+    </sc-panel>
+  </section>
+
+  <sc-panel class="sac__panel" header="Mapa de carga horaria">
+    <div class="sac__heat" role="table" [attr.aria-label]="'ley_sac.heatmap' | translate">
+      <div class="sac__heat-row" role="row">
+        <span role="columnheader"></span>
+        @for (s of slots; track s; let i = $index) {
+          <span class="sac__heat-axis sc-text-caption-regular" [class.sac__heat-axis--odd]="i % 2" role="columnheader">{{ s }}</span>
+        }
+      </div>
+      @for (row of heat(); track $index; let d = $index) {
+        <div class="sac__heat-row" role="row">
+          <span class="sac__heat-day sc-text-caption-semibold" role="rowheader">{{ weekdays[d] }}</span>
+          @for (c of row; track $index) {
+            <span class="sac__heat-cell" role="cell" tabindex="0" [style.--lvl]="c.level" [attr.aria-label]="c.label" [pTooltip]="c.label" tooltipPosition="top" tooltipEvent="both"></span>
+          }
+        </div>
+      }
+    </div>
+    <div class="sac__heat-legend sc-text-caption-regular" aria-hidden="true">
+      <span>Menos</span>
+      <span class="sac__heat-scale"></span>
+      <span>Más</span>
+    </div>
+  </sc-panel>
+
+  <sc-panel class="sac__panel sac__panel--table" header="Detalle por {{ grainLabel().toLowerCase() }}">
+    <sc-datatable [value]="rows()" [columns]="columns()" dataKey="id" size="sm" scrollable tableMinWidth="52rem" />
+  </sc-panel>
+</main>
