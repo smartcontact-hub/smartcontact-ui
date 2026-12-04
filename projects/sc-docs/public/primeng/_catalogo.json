@@ -1496,7 +1496,7 @@
           "sirve": "Gráficos sobre Chart.js.",
           "cuando": "Obsoleto: PrimeNG lo retirará a favor de gráficos de pago.",
           "aqui": "Sin caso hoy (sección 4)",
-          "estado": "sin-uso",
+          "estado": "directo",
           "obsoleto": true
         }
       ]

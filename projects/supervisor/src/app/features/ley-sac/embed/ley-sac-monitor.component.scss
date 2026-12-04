@@ -1,0 +1,241 @@
+/* Monitor Ley SAC (dentro del iframe). Escalera 7 · 14 · 28: 14 entre tarjetas hermanas, 28 entre bloques.
+ * Sin padding exterior: el borde de página lo pone el Supervisor, así el iframe arranca a la vertical del título. */
+:host {
+  display: block;
+  /* Fondo de página blanco, como el Supervisor que lo aloja (el `body` de la app trae otro). */
+  background: var(--sc-bg-canvas);
+  /* El iframe no hace scroll: crece a lo que mide esto (lo avisa por postMessage). */
+  overflow: hidden;
+  container-type: inline-size;
+  color: var(--sc-text-primary);
+}
+
+.sac {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+}
+
+/* ─── Filtros ─── */
+.sac__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sc-spacing-1);
+  padding: var(--sc-spacing-1);
+  border: 1px solid var(--sc-border-default);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-bg-surface);
+}
+
+.sac__fields {
+  flex: 1 1 40rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sc-spacing-1);
+}
+
+.sac__grain {
+  /* Separada de la caja de filtros (28, entre grupos) y a 14 de lo que agrupa. */
+  margin-block-start: var(--sc-spacing-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
+}
+
+.sac__grain-label {
+  color: var(--sc-text-secondary);
+}
+
+.sac__defs {
+  margin-inline-start: auto;
+}
+
+/* ─── Indicadores + actividad ─── */
+.sac__overview {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+  gap: var(--sc-spacing-1);
+}
+
+.sac__kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sc-spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sac__kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+  padding: var(--sc-spacing-1);
+  border: 1px solid var(--sc-border-default);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-bg-surface);
+}
+
+.sac__kpi-label {
+  margin: 0;
+  color: var(--sc-text-secondary);
+}
+
+.sac__kpi-figure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sc-spacing-0-5);
+}
+
+.sac__kpi-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sac__spark {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  inline-size: var(--sc-spacing-5);
+  block-size: var(--sc-spacing-2);
+}
+
+.sac__kpi-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-375) var(--sc-spacing-0-5);
+}
+
+.sac__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  font-variant-numeric: tabular-nums;
+}
+.sac__delta--success { color: var(--sc-text-success); }
+.sac__delta--danger { color: var(--sc-text-danger); }
+.sac__delta--neutral { color: var(--sc-text-secondary); }
+
+.sac__kpi-base {
+  color: var(--sc-text-secondary);
+}
+.sac__kpi-base--alert {
+  color: var(--sc-text-danger);
+}
+
+.sac__panel {
+  display: block;
+  min-inline-size: 0;
+}
+
+.sac__activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sac__activity-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+}
+
+.sac__activity-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sc-spacing-0-5);
+  font-variant-numeric: tabular-nums;
+}
+
+.sac__activity-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+  color: var(--sc-text-secondary);
+}
+
+/* ─── Gráficas ─── */
+.sac__charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sc-spacing-1);
+}
+
+.sac__chart {
+  position: relative;
+  block-size: 18rem;
+}
+
+/* ─── Mapa de carga ─── */
+.sac__heat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-25);
+}
+
+.sac__heat-row {
+  display: grid;
+  grid-template-columns: var(--sc-spacing-2-5) repeat(12, minmax(0, 1fr));
+  gap: var(--sc-spacing-0-25);
+  align-items: center;
+}
+
+.sac__heat-axis,
+.sac__heat-day {
+  color: var(--sc-text-secondary);
+  text-align: center;
+}
+.sac__heat-day {
+  text-align: start;
+}
+
+.sac__heat-cell {
+  block-size: var(--sc-spacing-2);
+  border-radius: var(--sc-radius-sm);
+  /* Intensidad: el primario mezclado con el fondo sutil, así voltea con el tema sin color de paleta a pelo. */
+  background: color-mix(in srgb, var(--sc-bg-accent) calc(var(--lvl) * 1%), var(--sc-bg-subtle));
+  transition: background-color 0.3s ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.sac__heat-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sc-spacing-0-5);
+  margin-block-start: var(--sc-spacing-1);
+  color: var(--sc-text-secondary);
+}
+
+.sac__heat-scale {
+  inline-size: var(--sc-spacing-5);
+  block-size: var(--sc-spacing-0-5);
+  border-radius: var(--sc-radius-full);
+  background: linear-gradient(to right, var(--sc-bg-subtle), var(--sc-bg-accent));
+}
+
+/* ─── Responsive: por contenedor (el ancho del iframe), no por ventana ─── */
+@container (max-width: 75rem) {
+  .sac__overview { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 62rem) {
+  .sac__charts { grid-template-columns: minmax(0, 1fr); }
+  .sac__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sac__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 36rem) {
+  .sac__fields, .sac__kpis { grid-template-columns: minmax(0, 1fr); }
+  .sac__defs { margin-inline-start: 0; }
+  .sac__heat-axis--odd { visibility: hidden; }
+  .sac__chart { block-size: 15rem; }
+}

@@ -3272,5 +3272,15 @@
       "total": "Total",
       "empty": "No team or agent matches."
     }
+  },
+  "ley_sac": {
+    "filters": "Filters",
+    "indicators": "Indicators and activity",
+    "charts": "Charts",
+    "compliance_chart": "Percentage of intent and agent within 3 minutes",
+    "times_chart": "Average time to intent and to agent pickup",
+    "heatmap": "Calls by weekday and two-hour slot",
+    "definitions": "Indicator definitions",
+    "monitor": "SAC Law monitor"
   }
 }

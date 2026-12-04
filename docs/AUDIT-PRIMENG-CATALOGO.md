@@ -93,6 +93,7 @@ wrapper no tiene página en sc-docs ni medida en la línea base de estilos. El g
 | Rating | supervisor (`lab/tabla`, celda de «Valoración» en modo `readonly`) | El nativo tal cual (DD-113): el DS ya trae el tema listo (`sc-preset/rating.ts`), sin wrapper propio todavía. Demuestra contenido rico en celda (estrellas), no sustituye ningún componente del DS. |
 | TreeTable | supervisor (`lab/arbol`) | El nativo tal cual: el DS ya trae el tema listo (`sc-preset/treetable.ts`), sin wrapper propio todavía. Jerarquía de verdad (equipos → agentes), no una tabla plana, no sustituye a `sc-datatable`. |
 | ContextMenu | supervisor (`lab/arbol`, «Menú contextual») | El nativo tal cual, solo en el laboratorio: es el ejemplo «ContextMenu» de primeng.dev/treetable (`ttContextMenuRow`), en el `body` para que salga en el clic. En los listados sigue sin caso: el «⋮» ya lo cubre. |
+| Chart | supervisor (monitor Ley SAC, `/embed/ley-sac`: cumplimiento, tiempos y las líneas de cada indicador) | El nativo tal cual (DD-113) sobre Chart.js, coloreado con tokens `--sc-*` leídos en tiempo de ejecución para que siga al tema. Excepción acotada a una pantalla que en producción servirá BI en un iframe: sin wrapper ni preset. |
 
 **Tabs** ya tiene wrapper (`sc-tabs`, DD-195): Plantillas, el reproductor de Memory y la página «Uso» de sc-docs lo
 usan. Solo las pestañas del Monitor siguen en `p-tabs` directo: se arrastran para ordenarse y se renombran con doble
@@ -107,7 +108,7 @@ las dos a la vez. Una página propia para un nativo se abre si llega a usarse en
 
 Carousel, Galleria, Gallery, Image, ImageCompare, Compare, Dock, SpeedDial, Terminal, OrganizationChart, PickList, DataView,
 MegaMenu, Menubar, PanelMenu, Splitter, ScrollTop, BlockUI, CascadeSelect, ButtonGroup, SplitButton,
-FloatLabel, IftaLabel, InputColor, KeyFilter, Chart, Steps (la documentación ya no lo trae; su sucesor es Stepper).
+FloatLabel, IftaLabel, InputColor, KeyFilter, Steps (la documentación ya no lo trae; su sucesor es Stepper).
 Inplace dejó de usarse con DD-258: el nombre de las fichas de grupo y agente se cambia en su campo, no en el título.
 Se reabren si aparece el caso.
 
