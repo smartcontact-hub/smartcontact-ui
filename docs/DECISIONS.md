@@ -5968,6 +5968,8 @@ el listado y las fichas. No se añade un lote de habilitación no solicitado.
 
 ## DD-148 · 2026-10-02 — Niveles independientes de Teléfono y Chat (E1b)
 
+> **Enmendada después** · el nivel por defecto y las opciones por DD-276 (2026-12-04). Lo vigente es lo que dice esa entrada.
+
 **Por qué.** La prioridad de un agente para llamadas puede ser distinta de la que tiene para Chat. Un nivel único
 no representaba esa diferencia y la comparación de enlaces ignoraba cualquier cambio de nivel de Chat.
 
