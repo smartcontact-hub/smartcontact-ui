@@ -32,6 +32,7 @@
     "proto:check": "node scripts/proto-freeze.mjs --check",
     "explorations:check": "node scripts/explorations-check.mjs",
     "proto:freeze": "node scripts/proto-freeze.mjs",
+    "entrega": "node scripts/entrega.mjs",
     "audit:primeng-coupling": "node scripts/audit-primeng-coupling.mjs",
     "audit:primeng-catalog": "node scripts/audit-primeng-catalog.mjs",
     "primeng-catalog:gen": "node scripts/audit-primeng-catalog.mjs --write",
