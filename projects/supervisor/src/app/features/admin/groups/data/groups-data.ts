@@ -86,8 +86,11 @@ export const RING_ALL_OPTIONS: readonly number[] = [2, 3, 4, 5, 6, 7, 8, 9, 10];
  *  2026-10-15), y esta demo no lo tiene activado. */
 export const RING_ALL_ALLOWED_MAX = 2;
 
-/** Niveles de reparto por familia: enteros de 1 a 10. */
-export const LEVEL_OPTIONS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Sin nivel: el «—» del desplegable, que se guarda como 11 y recibe después del nivel 10, como en Voice (DD-276). */
+export const NO_LEVEL = 11;
+
+/** Niveles de reparto por familia: enteros de 1 a 10 y, al final, «—» (`NO_LEVEL`). */
+export const LEVEL_OPTIONS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, NO_LEVEL];
 
 /* ── Anuncios y avanzado: los campos del grupo en el manual de Voice (p. 10 y 13-14) ── */
 

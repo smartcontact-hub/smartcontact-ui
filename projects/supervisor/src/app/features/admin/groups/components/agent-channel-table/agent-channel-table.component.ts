@@ -39,6 +39,7 @@ import {
   FAMILY_LABEL_KEYS,
   GroupChannel,
   LEVEL_OPTIONS,
+  NO_LEVEL,
 } from '@features/admin/groups/data/groups-data';
 import {
   Channel,
@@ -436,8 +437,10 @@ export class AgentChannelTableComponent {
   }
 
   protected readonly familyLabelKeys = FAMILY_LABEL_KEYS;
-  /** Del 1 al 10, en el desplegable de cada «Nivel {canal}». */
-  protected readonly levelOptions = LEVEL_OPTIONS.map((value) => ({ label: String(value), value }));
+  /** Del 1 al 10 y «—» al final (DD-276), en el desplegable de cada «Nivel {canal}». */
+  protected readonly levelOptions = LEVEL_OPTIONS.map((value) => ({ label: value === NO_LEVEL ? '—' : String(value), value }));
+  /** Sin nivel elegido, el agente sale con «—» (DD-276; antes, 1). */
+  protected readonly noLevel = NO_LEVEL;
 
   protected setLevel(agentId: number, field: string, value: unknown): void {
     if (typeof value !== 'number' || !LEVEL_OPTIONS.includes(value)) return;

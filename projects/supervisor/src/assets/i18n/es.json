@@ -2353,7 +2353,7 @@
         "balanced": "Reparte por igual entre los agentes.",
         "fewest_conversations": "Va al agente que menos conversaciones ha atendido.",
         "longest_idle": "Al disponible que lleva más tiempo sin actividad.",
-        "levels": "La conversación será distribuida al agente de mayor nivel. Esto se configura en Agentes.",
+        "levels": "La conversación será distribuida al agente de mayor nivel; los agentes con «—» reciben después del nivel 10. Esto se configura en Agentes.",
         "ring_all": "Suena a la vez en varios agentes.",
         "exclusive": "Al agente que el cliente marca en el IVR, donde se configura.",
         "ring_all_not_available": "Opción no disponible. Para su activación consulte con su administrador."
