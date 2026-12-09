@@ -218,7 +218,8 @@ El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; 
 - **Producto:** validar en producción el índice único y las tres fichas en su molde (DD-122), con el antes y después.
   La forma de agente y usuario ya está decidida: el índice lateral (las variantes de `comparar/fichas` quedan de
   referencia).
-- **Devs:** el resto de preguntas abiertas de DD-121: el destino del desbordamiento, el script de Web Chat, WhatsApp por
+- **Devs:** la estrategia Ring All en la creación y edición de grupos falta en la app de desarrollo; y Plantillas 26 sigue
+  PENDING con el vacío de «Asignados» y «Sin asignar» (`docs/validacion-producto.md`). El resto de preguntas abiertas de DD-121: el destino del desbordamiento, el script de Web Chat, WhatsApp por
   agente y qué ve el cliente en cola si se toca un grupo activo. «Audio saliente» y los campos de Email los respondió la
   revisión del 2026-10-15 (DD-206).
 - **Decisión de diseño:** llevar o no al DS oficial lo que la copia arregló (el borde de 1 de los botones de texto, el
