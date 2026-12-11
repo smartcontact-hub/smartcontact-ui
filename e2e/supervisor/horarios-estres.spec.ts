@@ -197,6 +197,15 @@ test('horas: se escriben como se dicen («830», «20»); lo que no es una hora 
   await expect(globoHoras(page).locator('.editor__aviso')).toHaveCount(0);
   await expect.poll(() => franjas(page, 0)).toEqual(['8:30–19:00']);
 
+  // Un campo vaciado no se queda vacío si se cambia el otro: enseña la hora que se guarda.
+  await escribirHora(page, 0, '9');
+  await expect.poll(() => franjas(page, 0)).toEqual(['9:00–19:00']);
+  await hora(page, 0).press('Control+a');
+  await hora(page, 0).press('Backspace');
+  await escribirHora(page, 1, '18');
+  await expect.poll(() => franjas(page, 0)).toEqual(['9:00–18:00']);
+  await expect(hora(page, 0)).toHaveValue('09:00');
+
   // El panel de horas y minutos no se abre al entrar en el campo: taparía el globo.
   await expect(page.locator('.p-datepicker-time-picker')).toHaveCount(0);
 });

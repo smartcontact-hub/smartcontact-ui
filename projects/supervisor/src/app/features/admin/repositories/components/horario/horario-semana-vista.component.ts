@@ -512,7 +512,9 @@ export class HorarioSemanaVistaComponent {
     const otro = extremo === 0 ? 1 : 0;
     if (!hora) {
       // Vaciar el campo en rojo le quita el texto que no se entendía: el aviso se va si el otro tampoco está en rojo. La franja
-      // no cambia; la hora nueva se lee al escribirla.
+      // no cambia; la hora nueva se lee al escribirla. Se olvida la última hora que emitió: si se cambia el otro campo antes de
+      // escribir en este, este vuelve a enseñar la hora que se guarda en vez de quedarse vacío.
+      this.escritas[extremo] = null;
       if (!this.rechazadas[otro] && this.avisoEditor() === 'repositories.horarios.sv.time_format') this.avisoEditor.set(null);
       return;
     }

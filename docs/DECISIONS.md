@@ -210,7 +210,8 @@ a las…», «Añadir pausa» y el propio aviso de error. Quien toca horarios lo
    campo lo enseñe donde le quepa. Horarios lo pone en la línea de avisos de su globo. El error que pase el consumidor manda.
    Arreglarlo emite el valor aunque sea la misma hora que había, para que quien enseñó el aviso lo quite. En el globo de
    Horarios, una hora buena en un campo devuelve el otro, si estaba en rojo, a la hora que vale: lo que se ve es lo que se
-   guarda, y no queda un campo en rojo sin el aviso que lo explica. Vaciar el campo en rojo también quita el aviso.
+   guarda, y no queda un campo en rojo sin el aviso que lo explica. Vaciar el campo en rojo también quita el aviso, y un
+   campo vaciado vuelve a enseñar la hora que se guarda si se cambia el otro.
 3. **El campo vacío dice `hh:mm`**, no la forma de una fecha (el `placeholder` por defecto depende de `timeOnly`).
 4. **El panel de horas y minutos no se abre al entrar en el campo ni al pulsarlo**: solo con su icono. Si el consumidor quita el
    icono (Horarios), la hora se escribe o se arrastra en el mapa.
