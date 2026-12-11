@@ -496,6 +496,8 @@ export class HorarioSemanaVistaComponent {
   protected cambiarHora(extremo: 0 | 1, hora: Date | null): void {
     const e = this.editada();
     if (!e || !hora) return;
+    // Una hora que ya se entiende quita el aviso de cómo escribirla (DD-278), aunque deje la franja como estaba.
+    if (this.avisoEditor() === 'repositories.horarios.sv.time_format') this.avisoEditor.set(null);
     this.escritas[extremo] = hora;
     // Se mira el par escrito, no cada campo suelto: de 9–18 a 19–23 empezando por el inicio pasa por 19–18, que no vale, y
     // al escribir el fin tiene que quedar 19–23 (no 9–23). Lo rechazado en un campo cuenta en cuanto el otro lo arregla.

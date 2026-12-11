@@ -3,11 +3,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
+  ElementRef,
   inject,
   input,
   model,
   numberAttribute,
   output,
+  signal,
+  untracked,
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
@@ -31,6 +36,36 @@ import { registerScTranslations } from '@smartcontact-hub/components/internal';
 export type ScDatepickerSize = ScFieldSize;
 export type ScDatepickerView = 'date' | 'month' | 'year';
 export type ScDatepickerSelectionMode = 'single' | 'range' | 'multiple';
+
+/** Una hora leída de lo que se escribió en el campo: de 0 a 24 (24 solo con 0 minutos, el final del día). */
+export interface ScHoraEscrita {
+  readonly horas: number;
+  readonly minutos: number;
+}
+
+/**
+ * Lee la hora que alguien escribe a mano en el campo de solo hora (DD-278), como la escribe: «8», «830», «0830», «8.30»,
+ * «8,30», «8h», «8h30», «8 30», «20», «2030», «20 h», «8:30» o «24:00». `null` si no es una hora (horas de más de 24,
+ * minutos de más de 59, letras). Los minutos de una cifra son minutos («8:3» son las 08:03), como los lee PrimeNG
+ * mientras se escribe.
+ */
+export function leerHoraEscrita(texto: string): ScHoraEscrita | null {
+  const t = texto.trim().toLowerCase().replace(/\s*h$/, '');
+  let horas: number;
+  let minutos: number;
+  if (/^\d{1,4}$/.test(t)) {
+    // Solo cifras: hasta dos son la hora en punto; con tres o cuatro, las dos últimas son los minutos.
+    horas = Number(t.length <= 2 ? t : t.slice(0, -2));
+    minutos = t.length <= 2 ? 0 : Number(t.slice(-2));
+  } else {
+    const partes = /^(\d{1,2})\s*(?:[:.,h']|\s)\s*(\d{0,2})$/.exec(t);
+    if (!partes) return null;
+    horas = Number(partes[1]);
+    minutos = partes[2] ? Number(partes[2]) : 0;
+  }
+  if (horas > 24 || minutos > 59 || (horas === 24 && minutos > 0)) return null;
+  return { horas, minutos };
+}
 
 /**
  * Atajo del pie del calendario («Hoy», «Últimos 7 días»). `resolve` se evalúa AL PULSAR, no al
@@ -81,6 +116,25 @@ export class ScDatepickerComponent {
     // Copy fijo colocado: registra solo el diccionario del componente.
     const translate = inject(TranslateService);
     registerScTranslations(translate, SC_DATEPICKER_TRANSLATIONS);
+
+    // La hora escrita a mano se lee al salir del campo o con Intro (DD-278). En la fase de captura, antes que el `blur`
+    // de PrimeNG, para que el campo ya enseñe la hora leída cuando él lo cierra.
+    const raiz = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const alSalir = (event: Event): void => this.leerHoraDelCampo(event);
+    const alPulsar = (event: KeyboardEvent): void => {
+      if (event.key === 'Enter') this.leerHoraDelCampo(event);
+    };
+    raiz.addEventListener('blur', alSalir, true);
+    raiz.addEventListener('keydown', alPulsar, true);
+    inject(DestroyRef).onDestroy(() => {
+      raiz.removeEventListener('blur', alSalir, true);
+      raiz.removeEventListener('keydown', alPulsar, true);
+    });
+    // Una hora que llega de fuera sustituye a lo que no se entendió: el aviso se va con ello.
+    effect(() => {
+      this.value();
+      untracked(() => this.horaNoEntendida.set(false));
+    });
   }
 
   // ─── Chrome ────────────────────────────────────────────────────────
@@ -100,7 +154,8 @@ export class ScDatepickerComponent {
   readonly error = input<string>();
   /** Estado inválido explícito. Se combina con `error` (paridad con sc-inputtext). */
   readonly invalid = input(false, { transform: booleanAttribute });
-  readonly placeholder = input<string>('dd/mm/aaaa');
+  /** Lo que se ve con el campo vacío. Por defecto `dd/mm/aaaa`, o `hh:mm` con `timeOnly`. */
+  readonly placeholder = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly inputId = input<string>();
   /** Nombre accesible del campo cuando no lleva `label` visible (una hora dentro de una fila que ya la nombra). */
@@ -138,8 +193,11 @@ export class ScDatepickerComponent {
    */
   readonly presets = input<readonly ScDatepickerPreset[]>([]);
   /**
-   * Solo la hora (`timeOnly` nativo): el campo se escribe como `hh:mm` y el panel trae las horas y los
-   * minutos. El valor sigue siendo un `Date` en `value`, del que solo cuentan la hora y los minutos.
+   * Solo la hora (`timeOnly` nativo). El valor sigue siendo un `Date` en `value`, del que solo cuentan la hora y los
+   * minutos. Se escribe como se dice (DD-278): «8», «830», «8.30», «8h» o «20» se leen al salir del campo o con Intro y
+   * se enseñan como `08:30`; «24:00» es el final del día y se guarda como 00:00. Lo que no es una hora se queda escrito,
+   * en rojo y con cómo escribirla. El panel de horas y minutos no se abre al entrar en el campo (taparía lo que hay
+   * debajo mientras se escribe): solo con su icono.
    */
   readonly timeOnly = input(false, { transform: booleanAttribute });
   /** De cuántos en cuántos minutos avanzan las flechas del panel de hora. */
@@ -165,11 +223,25 @@ export class ScDatepickerComponent {
   readonly focused = output<FocusEvent>();
   /** El campo ha perdido el foco. Es el momento en el que suele validarse. */
   readonly blurred = output<FocusEvent>();
+  /**
+   * Con `timeOnly`, lo escrito al salir del campo (o con Intro) no es una hora (DD-278). Trae el texto. El campo ya se
+   * marca en rojo; con `label`, dice debajo cómo escribirla. Sin `label` (una hora dentro de una fila que ya la nombra)
+   * ese aviso no cabe debajo y solo lo oye el lector de pantalla: quien usa el campo lo enseña donde le quepa.
+   */
+  readonly timeRejected = output<string>();
 
   // ─── Estado del field-pattern (compartido) ─────────────────────────
+  /** Lo escrito en el campo de hora no es una hora (DD-278): se deja a la vista, en rojo y con cómo escribirla. */
+  private readonly horaNoEntendida = signal(false);
+  private readonly translate = inject(TranslateService);
+  /** El error del consumidor manda; sin él, el de una hora escrita que no se entiende. */
+  private readonly errorVisible = computed(
+    () => this.error() || (this.horaNoEntendida() ? this.translate.instant('sc.datepicker.time_format') : undefined),
+  );
+
   private readonly field = createScFieldState('sc-datepicker', {
     inputId: this.inputId,
-    error: this.error,
+    error: this.errorVisible,
     helperText: this.helperText,
     invalid: this.invalid,
   });
@@ -177,6 +249,9 @@ export class ScDatepickerComponent {
   protected readonly msgId = this.field.msgId;
   protected readonly isInvalid = this.field.isInvalid;
   protected readonly footerText = this.field.footerText;
+  protected readonly footerIsError = computed(() => !!this.errorVisible());
+  /** El aviso de la hora que no se entiende, sin `label` y sin error propio: solo para el lector de pantalla (DD-278). */
+  protected readonly avisoSoloLector = computed(() => !this.label() && !this.error() && this.horaNoEntendida());
 
   /**
    * Los `aria-*` del campo van al `<input>` que recibe el foco, por passthrough (`pt.pcInputText`): un lector de
@@ -216,8 +291,15 @@ export class ScDatepickerComponent {
     return Array.isArray(valor) && valor.length === 0 ? null : valor;
   });
   protected readonly hasPresets = computed(() => this.presets().length > 0);
+  protected readonly placeholderVisible = computed(() => this.placeholder() ?? (this.timeOnly() ? 'hh:mm' : 'dd/mm/aaaa'));
 
-  protected onModelChange(v: Date | (Date | null)[] | null): void {
+  protected onModelChange(v: Date | (Date | null)[] | null | string): void {
+    // Con `timeOnly` PrimeNG guarda el texto que aún no es una hora (`keepInvalid`): no es un valor, se lee al salir.
+    // Vaciado del todo, sí lo es: ninguna hora.
+    if (typeof v === 'string') {
+      if (!v.trim()) this.value.set(null);
+      return;
+    }
     if (this.isMultiple()) this.dates.set((v as Date[] | null) ?? null);
     else if (this.isRange()) this.range.set((v as (Date | null)[] | null) ?? null);
     else this.value.set((v as Date | null) ?? null);
@@ -237,6 +319,31 @@ export class ScDatepickerComponent {
     else if (this.isRange()) this.range.set(null);
     else this.value.set(null);
     this.picker()?.hideOverlay();
+  }
+
+  /** Lee la hora escrita en el campo de solo hora y la deja como `hh:mm`, o lo marca si no es una hora (DD-278). */
+  private leerHoraDelCampo(event: Event): void {
+    if (!this.timeOnly()) return;
+    const campo = event.target;
+    if (!(campo instanceof HTMLInputElement) || campo.id !== this.resolvedId()) return;
+    const texto = campo.value.trim();
+    if (!texto) {
+      this.horaNoEntendida.set(false);
+      return;
+    }
+    const hora = leerHoraEscrita(texto);
+    if (!hora) {
+      this.horaNoEntendida.set(true);
+      this.timeRejected.emit(texto);
+      return;
+    }
+    const antes = this.value();
+    const leida = antes ? new Date(antes) : new Date();
+    leida.setHours(hora.horas % 24, hora.minutos, 0, 0);
+    // El campo enseña ya la hora leída; el valor cambia solo si es otra.
+    this.picker()?.writeValue(leida);
+    if (!antes || antes.getTime() !== leida.getTime()) this.value.set(leida);
+    this.horaNoEntendida.set(false);
   }
 
   protected onFocus(event: Event): void {
