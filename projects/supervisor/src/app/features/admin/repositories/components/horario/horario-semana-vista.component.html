@@ -154,7 +154,7 @@
           [ariaLabel]="'repositories.horarios.slot_start_aria' | translate: { day: e.dia }"
           [value]="e.inicio"
           (valueChange)="cambiarHora(0, $event)"
-          (timeRejected)="avisoEditor.set('repositories.horarios.sv.time_format')"
+          (timeRejected)="horaRechazada(0)"
         />
         <span class="editor__guion sc-text-caption-regular" aria-hidden="true">–</span>
         <sc-datepicker
@@ -165,7 +165,7 @@
           [ariaLabel]="'repositories.horarios.slot_end_aria' | translate: { day: e.dia }"
           [value]="e.fin"
           (valueChange)="cambiarHora(1, $event)"
-          (timeRejected)="avisoEditor.set('repositories.horarios.sv.time_format')"
+          (timeRejected)="horaRechazada(1)"
         />
         <!-- Borrar es lo único que no se ve venir: la papelera, más separada de la hora de fin que el resto (no se pulsa al ir a
              la hora). En el mapa, los tramos no llevan ×: estaba pegada al borde que se estira y un fallo al agarrarlo los borraba. -->

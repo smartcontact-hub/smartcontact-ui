@@ -43,6 +43,9 @@ export interface ScHoraEscrita {
   readonly minutos: number;
 }
 
+/** Caracteres como mucho de una hora escrita a mano; lo que pase de ahí no es una hora. */
+const HORA_ESCRITA_MAXIMA = 12;
+
 /**
  * Lee la hora que alguien escribe a mano en el campo de solo hora (DD-278), como la escribe: «8», «830», «0830», «8.30»,
  * «8,30», «8h», «8h30», «8 30», «20», «2030», «20 h», «8:30» o «24:00». `null` si no es una hora (horas de más de 24,
@@ -50,7 +53,11 @@ export interface ScHoraEscrita {
  * mientras se escribe.
  */
 export function leerHoraEscrita(texto: string): ScHoraEscrita | null {
-  const t = texto.trim().toLowerCase().replace(/\s*h$/, '');
+  const limpio = texto.trim();
+  // La hora más larga que se entiende («08 h 30», «20 : 30 h») no pasa de 9 caracteres. Mirarlo antes que las expresiones evita
+  // que un texto largo con muchos espacios las haga ir y volver sin fin.
+  if (limpio.length > HORA_ESCRITA_MAXIMA) return null;
+  const t = limpio.toLowerCase().replace(/\s*h$/, '');
   let horas: number;
   let minutos: number;
   if (/^\d{1,4}$/.test(t)) {

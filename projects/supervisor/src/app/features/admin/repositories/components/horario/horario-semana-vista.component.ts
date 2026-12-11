@@ -434,9 +434,14 @@ export class HorarioSemanaVistaComponent {
    * misma hora le reescribiría el texto a media escritura («19:0» pasaría a «19:00» y el siguiente 0 daría «19:000»).
    */
   private escritas: [Date | null, Date | null] = [null, null];
+  /** Los campos que enseñan un texto que no es una hora (DD-278): el campo lo guarda escrito y en rojo hasta que se arregla. */
+  private rechazadas: [boolean, boolean] = [false, false];
+  /** Sube para que los campos vuelvan a leer su hora aunque la franja no cambie: así se borra un texto que no se entendió. */
+  private readonly releer = signal(0);
 
   protected readonly editadaVista = computed(() => {
     this.lang();
+    this.releer();
     const e = this.editada();
     if (!e) return null;
     const nombre = this.nombreDelDia(e.dia);
@@ -476,6 +481,7 @@ export class HorarioSemanaVistaComponent {
     this.diaAlAbrir = { dia, franjas: antes ?? this.semana()[dia] ?? [] };
     this.avisoEditor.set(null);
     this.escritas = [null, null];
+    this.rechazadas = [false, false];
     this.editada.set({ dia, franja });
     const editor = this.editor();
     if (!editor) return;
@@ -492,11 +498,26 @@ export class HorarioSemanaVistaComponent {
     return a ? { dia: a.dia, izq: this.pct(a.minuto) } : null;
   });
 
+  /** Un campo no entendió lo escrito: lo deja en rojo y el globo dice cómo escribir la hora (DD-278). */
+  protected horaRechazada(extremo: 0 | 1): void {
+    this.rechazadas[extremo] = true;
+    this.avisoEditor.set('repositories.horarios.sv.time_format');
+  }
+
   /** Una hora escrita: se aplica si el tramo sigue dentro del día y no pisa otro; si no, se dice debajo y no se aplica. */
   protected cambiarHora(extremo: 0 | 1, hora: Date | null): void {
     const e = this.editada();
     if (!e || !hora) return;
-    // Una hora que ya se entiende quita el aviso de cómo escribirla (DD-278), aunque deje la franja como estaba.
+    this.rechazadas[extremo] = false;
+    // Si el otro campo tenía un texto que no es una hora, vuelve a la hora que vale: lo que se ve es lo que se guarda, y no
+    // queda un campo en rojo sin el aviso que lo explica (DD-278).
+    const otro = extremo === 0 ? 1 : 0;
+    if (this.rechazadas[otro]) {
+      this.rechazadas[otro] = false;
+      this.escritas[otro] = null;
+      this.releer.update((n) => n + 1);
+    }
+    // Una hora que ya se entiende quita el aviso de cómo escribirla, aunque deje la franja como estaba.
     if (this.avisoEditor() === 'repositories.horarios.sv.time_format') this.avisoEditor.set(null);
     this.escritas[extremo] = hora;
     // Se mira el par escrito, no cada campo suelto: de 9–18 a 19–23 empezando por el inicio pasa por 19–18, que no vale, y
@@ -552,6 +573,7 @@ export class HorarioSemanaVistaComponent {
       .flatMap((f): Franja[] => (iguales(f, e.franja) ? [primera, segunda] : [f]))
       .sort((x, y) => x[0] - y[0]);
     this.escritas = [null, null];
+    this.rechazadas = [false, false];
     this.avisoEditor.set(null);
     this.corteAlAbrir.set(null);
     // Antes de ponerla, como al escribir una hora: `poner` cierra las horas si la franja abierta ya no está.
