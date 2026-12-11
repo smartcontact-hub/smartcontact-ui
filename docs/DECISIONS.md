@@ -207,6 +207,7 @@ a las…», «Añadir pausa» y el propio aviso de error. Quien toca horarios lo
    `label`, debajo del campo, como cualquier error del DS. Sin `label` (una hora dentro de una fila que ya la nombra) no cabe
    debajo: el aviso queda solo para el lector de pantalla y el texto sale por el output `timeRejected`, para que quien usa el
    campo lo enseñe donde le quepa. Horarios lo pone en la línea de avisos de su globo. El error que pase el consumidor manda.
+   Arreglarlo emite el valor aunque sea la misma hora que había, para que quien enseñó el aviso lo quite.
 3. **El campo vacío dice `hh:mm`**, no la forma de una fecha (el `placeholder` por defecto depende de `timeOnly`).
 4. **El panel de horas y minutos no se abre al entrar en el campo ni al pulsarlo**: solo con su icono. Si el consumidor quita el
    icono (Horarios), la hora se escribe o se arrastra en el mapa.
@@ -221,7 +222,7 @@ DS. El panel que se abre solo tapaba justo lo que hay debajo mientras se escribe
 - *«8.3» como 08:30*: ambiguo, y PrimeNG ya lo lee como 08:03 al teclear; dos lecturas del mismo texto serían peor.
 
 **Consecuencias** · `sc-datepicker` gana el output `timeRejected` y pasa `keepInvalid` y `showOnFocus` a PrimeNG según
-`timeOnly`; el resto de modos no cambia. `sc-datepicker.component.spec.ts` suma la tabla de lo que se lee y ocho pruebas del campo
+`timeOnly`; el resto de modos no cambia. `sc-datepicker.component.spec.ts` suma la tabla de lo que se lee y nueve pruebas del campo
 (en rojo sin el arreglo); `e2e/supervisor/horarios-estres.spec.ts`, una que teclea «830», «20», «25:00» y «2030» en el globo.
 Supervisor: `repositories.horarios.sv.time_format` en los tres idiomas. El icono del campo de hora sigue siendo el del calendario.
 

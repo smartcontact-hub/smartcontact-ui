@@ -114,8 +114,7 @@ export interface ScDatepickerPreset {
 export class ScDatepickerComponent {
   constructor() {
     // Copy fijo colocado: registra solo el diccionario del componente.
-    const translate = inject(TranslateService);
-    registerScTranslations(translate, SC_DATEPICKER_TRANSLATIONS);
+    registerScTranslations(this.translate, SC_DATEPICKER_TRANSLATIONS);
 
     // La hora escrita a mano se lee al salir del campo o con Intro (DD-278). En la fase de captura, antes que el `blur`
     // de PrimeNG, para que el campo ya enseñe la hora leída cuando él lo cierra.
@@ -340,9 +339,11 @@ export class ScDatepickerComponent {
     const antes = this.value();
     const leida = antes ? new Date(antes) : new Date();
     leida.setHours(hora.horas % 24, hora.minutos, 0, 0);
-    // El campo enseña ya la hora leída; el valor cambia solo si es otra.
+    // El campo enseña ya la hora leída. El valor se emite si es otro, o si arregla algo rechazado aunque sea el mismo:
+    // quien enseñó el aviso de `timeRejected` tiene que enterarse de que ya vale.
+    const arreglaUnRechazo = this.horaNoEntendida();
     this.picker()?.writeValue(leida);
-    if (!antes || antes.getTime() !== leida.getTime()) this.value.set(leida);
+    if (!antes || antes.getTime() !== leida.getTime() || arreglaUnRechazo) this.value.set(leida);
     this.horaNoEntendida.set(false);
   }
 

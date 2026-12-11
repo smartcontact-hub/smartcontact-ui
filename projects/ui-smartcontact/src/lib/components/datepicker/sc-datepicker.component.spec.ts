@@ -240,6 +240,17 @@ describe('sc-datepicker · la hora escrita a mano (DD-278)', () => {
     expect(input.getAttribute('aria-invalid')).toBeNull();
   });
 
+  it('arreglar algo rechazado con la misma hora que había también se emite: quien enseñó el aviso lo quita', async () => {
+    const { fixture, escribir } = await montarHora();
+    const antes = fixture.componentInstance.hora();
+    await escribir('ocho');
+    expect(fixture.componentInstance.hora()).toBe(antes);
+    await escribir('930');
+    const despues = fixture.componentInstance.hora();
+    expect(despues).not.toBe(antes);
+    expect([despues?.getHours(), despues?.getMinutes()]).toEqual([9, 30]);
+  });
+
   it('el campo de hora vacío enseña «hh:mm», no la forma de una fecha', async () => {
     const { fixture, input } = await montarHora();
     fixture.componentInstance.hora.set(null);
