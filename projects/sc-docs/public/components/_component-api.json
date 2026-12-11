@@ -3823,9 +3823,9 @@
           "nombre": "placeholder",
           "clase": "input",
           "tipo": "string",
-          "porDefecto": "'dd/mm/aaaa'",
+          "porDefecto": null,
           "requerido": false,
-          "descripcion": null,
+          "descripcion": "Lo que se ve con el campo vacío. Por defecto `dd/mm/aaaa`, o `hh:mm` con `timeOnly`.",
           "origen": "nativo",
           "nativo": {
             "descripcion": "Placeholder text for the input.",
@@ -4055,7 +4055,7 @@
           "tipo": "boolean",
           "porDefecto": "false",
           "requerido": false,
-          "descripcion": "Solo la hora (`timeOnly` nativo): el campo se escribe como `hh:mm` y el panel trae las horas y los minutos. El valor sigue siendo un `Date` en `value`, del que solo cuentan la hora y los minutos.",
+          "descripcion": "Solo la hora (`timeOnly` nativo). El valor sigue siendo un `Date` en `value`, del que solo cuentan la hora y los minutos. Se escribe como se dice (DD-278): «8», «830», «8.30», «8h» o «20» se leen al salir del campo o con Intro y se enseñan como `08:30`; «24:00» es el final del día y se guarda como 00:00. Lo que no es una hora se queda escrito, en rojo y con cómo escribirla. El panel de horas y minutos no se abre al entrar en el campo (taparía lo que hay debajo mientras se escribe): solo con su icono.",
           "origen": "nativo",
           "nativo": {
             "descripcion": "Whether to display timepicker only.",
@@ -4151,6 +4151,16 @@
           "porDefecto": null,
           "requerido": false,
           "descripcion": "El campo ha perdido el foco. Es el momento en el que suele validarse.",
+          "origen": "nuestro",
+          "nativo": null
+        },
+        {
+          "nombre": "timeRejected",
+          "clase": "output",
+          "tipo": "string",
+          "porDefecto": null,
+          "requerido": false,
+          "descripcion": "Con `timeOnly`, lo escrito al salir del campo (o con Intro) no es una hora (DD-278). Trae el texto. El campo ya se marca en rojo; con `label`, dice debajo cómo escribirla. Sin `label` (una hora dentro de una fila que ya la nombra) ese aviso no cabe debajo y solo lo oye el lector de pantalla: quien usa el campo lo enseña donde le quepa.",
           "origen": "nuestro",
           "nativo": null
         }
