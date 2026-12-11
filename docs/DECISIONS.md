@@ -202,15 +202,15 @@ a las…», «Añadir pausa» y el propio aviso de error. Quien toca horarios lo
 1. **La hora se lee como se escribe, al salir del campo o con Intro**: «8» y «20» (en punto), «830», «0830» y «2030» (las dos
    últimas cifras son los minutos), «8:30», «8.30», «8,30», «8 30», «8h» y «8h30». Se enseña como `08:30`. «24:00» (y «24») es el
    final del día y se guarda como 00:00, que es como ya lo lee Horarios en el fin de una franja. Los minutos de una cifra son
-   minutos («8:3» son las 08:03), como los lee PrimeNG mientras se escribe. Lo que pase de 12 caracteres no es una hora y no
-   se intenta leer: un texto largo con muchos espacios hacía tardar casi un segundo a la lectura.
+   minutos («8:3» son las 08:03), como los lee PrimeNG mientras se escribe. Los espacios seguidos cuentan como uno, y lo que
+   pase de 12 caracteres no es una hora y no se intenta leer: un texto con miles de espacios tardaba segundos en leerse.
 2. **Lo que no es una hora no se borra**: se queda escrito, el campo se marca inválido y dice «Escribe la hora como 08:30». Con
    `label`, debajo del campo, como cualquier error del DS. Sin `label` (una hora dentro de una fila que ya la nombra) no cabe
    debajo: el aviso queda solo para el lector de pantalla y el texto sale por el output `timeRejected`, para que quien usa el
    campo lo enseñe donde le quepa. Horarios lo pone en la línea de avisos de su globo. El error que pase el consumidor manda.
    Arreglarlo emite el valor aunque sea la misma hora que había, para que quien enseñó el aviso lo quite. En el globo de
    Horarios, una hora buena en un campo devuelve el otro, si estaba en rojo, a la hora que vale: lo que se ve es lo que se
-   guarda, y no queda un campo en rojo sin el aviso que lo explica.
+   guarda, y no queda un campo en rojo sin el aviso que lo explica. Vaciar el campo en rojo también quita el aviso.
 3. **El campo vacío dice `hh:mm`**, no la forma de una fecha (el `placeholder` por defecto depende de `timeOnly`).
 4. **El panel de horas y minutos no se abre al entrar en el campo ni al pulsarlo**: solo con su icono. Si el consumidor quita el
    icono (Horarios), la hora se escribe o se arrastra en el mapa.
@@ -226,8 +226,8 @@ DS. El panel que se abre solo tapaba justo lo que hay debajo mientras se escribe
 
 **Consecuencias** · `sc-datepicker` gana el output `timeRejected` y pasa `keepInvalid` y `showOnFocus` a PrimeNG según
 `timeOnly`; el resto de modos no cambia. `sc-datepicker.component.spec.ts` suma la tabla de lo que se lee y nueve pruebas del campo
-(en rojo sin el arreglo); `e2e/supervisor/horarios-estres.spec.ts`, una que teclea «830», «20», «25:00» y «2030» en el globo y arregla un campo en rojo
-con una hora en el otro.
+(en rojo sin el arreglo); `e2e/supervisor/horarios-estres.spec.ts`, una que teclea «830», «20», «25:00» y «2030» en el globo, arregla un campo en rojo
+con una hora en el otro y vacía otro.
 Supervisor: `repositories.horarios.sv.time_format` en los tres idiomas. El icono del campo de hora sigue siendo el del calendario.
 
 ---

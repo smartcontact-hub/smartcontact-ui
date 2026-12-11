@@ -507,11 +507,17 @@ export class HorarioSemanaVistaComponent {
   /** Una hora escrita: se aplica si el tramo sigue dentro del día y no pisa otro; si no, se dice debajo y no se aplica. */
   protected cambiarHora(extremo: 0 | 1, hora: Date | null): void {
     const e = this.editada();
-    if (!e || !hora) return;
+    if (!e) return;
     this.rechazadas[extremo] = false;
+    const otro = extremo === 0 ? 1 : 0;
+    if (!hora) {
+      // Vaciar el campo en rojo le quita el texto que no se entendía: el aviso se va si el otro tampoco está en rojo. La franja
+      // no cambia; la hora nueva se lee al escribirla.
+      if (!this.rechazadas[otro] && this.avisoEditor() === 'repositories.horarios.sv.time_format') this.avisoEditor.set(null);
+      return;
+    }
     // Si el otro campo tenía un texto que no es una hora, vuelve a la hora que vale: lo que se ve es lo que se guarda, y no
     // queda un campo en rojo sin el aviso que lo explica (DD-278).
-    const otro = extremo === 0 ? 1 : 0;
     if (this.rechazadas[otro]) {
       this.rechazadas[otro] = false;
       this.escritas[otro] = null;

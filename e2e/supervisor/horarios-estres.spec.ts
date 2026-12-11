@@ -187,6 +187,16 @@ test('horas: se escriben como se dicen («830», «20»); lo que no es una hora 
   await expect(hora(page, 0)).not.toHaveAttribute('aria-invalid', 'true');
   await expect(globoHoras(page).locator('.editor__aviso')).toHaveCount(0);
 
+  // Vaciar el campo en rojo también quita el aviso: ya no queda texto que explicar.
+  await escribirHora(page, 0, 'ocho');
+  await expect(globoHoras(page).locator('.editor__aviso')).toHaveText('Escribe la hora como 08:30');
+  await hora(page, 0).press('Control+a');
+  await hora(page, 0).press('Backspace');
+  await hora(page, 0).press('Enter');
+  await expect(hora(page, 0)).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(globoHoras(page).locator('.editor__aviso')).toHaveCount(0);
+  await expect.poll(() => franjas(page, 0)).toEqual(['8:30–19:00']);
+
   // El panel de horas y minutos no se abre al entrar en el campo: taparía el globo.
   await expect(page.locator('.p-datepicker-time-picker')).toHaveCount(0);
 });

@@ -53,9 +53,10 @@ const HORA_ESCRITA_MAXIMA = 12;
  * mientras se escribe.
  */
 export function leerHoraEscrita(texto: string): ScHoraEscrita | null {
-  const limpio = texto.trim();
-  // La hora más larga que se entiende («08 h 30», «20 : 30 h») no pasa de 9 caracteres. Mirarlo antes que las expresiones evita
-  // que un texto largo con muchos espacios las haga ir y volver sin fin.
+  // Los espacios seguidos cuentan como uno: «08   h   30» se lee igual que «08 h 30», y las expresiones de abajo no tienen
+  // que ir y volver por una tira larga de espacios. Así, la hora más larga que se entiende («20 : 30 h») no pasa de 9
+  // caracteres, y lo que pase del tope no se intenta leer.
+  const limpio = texto.trim().replace(/\s+/g, ' ');
   if (limpio.length > HORA_ESCRITA_MAXIMA) return null;
   const t = limpio.toLowerCase().replace(/\s*h$/, '');
   let horas: number;

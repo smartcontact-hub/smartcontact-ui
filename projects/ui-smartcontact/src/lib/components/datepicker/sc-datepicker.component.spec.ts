@@ -177,6 +177,7 @@ describe('sc-datepicker · la hora escrita a mano (DD-278)', () => {
     ['24', 24, 0],
     ['0', 0, 0],
     ['20 : 30 h', 20, 30],
+    ['08    h    30', 8, 30],
   ])('«%s» es %i:%i', (texto, horas, minutos) => {
     expect(leerHoraEscrita(texto)).toEqual({ horas, minutos });
   });
@@ -185,12 +186,13 @@ describe('sc-datepicker · la hora escrita a mano (DD-278)', () => {
     expect(leerHoraEscrita(texto)).toBeNull();
   });
 
-  it('un texto largo con muchos espacios se descarta sin pararse a leerlo', () => {
-    // Con las expresiones solas, 20.000 espacios entre una cifra y una letra costaban casi un segundo.
-    const texto = '8' + ' '.repeat(20_000) + 'x';
+  it('un texto largo con muchos espacios se lee sin pararse', () => {
+    // Con las expresiones solas, 50.000 espacios entre una cifra y una letra costaban unos 4 s; ahora, milésimas. El tope
+    // de 250 ms deja margen de sobra a una máquina cargada.
     const inicio = performance.now();
-    expect(leerHoraEscrita(texto)).toBeNull();
-    expect(performance.now() - inicio).toBeLessThan(50);
+    expect(leerHoraEscrita('8' + ' '.repeat(50_000) + 'x')).toBeNull();
+    expect(leerHoraEscrita('8' + ' '.repeat(50_000) + '30')).toEqual({ horas: 8, minutos: 30 });
+    expect(performance.now() - inicio).toBeLessThan(250);
   });
 
   async function montarHora() {
