@@ -1546,6 +1546,7 @@
         "copy_note": "Os dias marcados ficam com os horários de {{day}}.",
         "copy_apply": "Repetir",
         "overlap": "Sobrepõe-se a outra faixa do dia",
+        "time_format": "Escreva a hora como 08:30",
         "how_to": "Arrasta sobre um dia para adicionar uma faixa e clica nela para escrever o horário.",
         "add_break": "Adicionar pausa",
         "add_break_at": "Dividir às {{time}}",
