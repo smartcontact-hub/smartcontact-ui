@@ -143,7 +143,7 @@
 <!-- Las horas de un tramo, pegadas a su barra: se abren con un clic en ella (o Intro) y al crearla con el «+». -->
 <p-popover #editor (onShow)="globoAbierto(editorCaja())" (onHide)="editorCerrado()">
   @if (editadaVista(); as e) {
-    <div class="editor" #editorCaja tabindex="-1">
+    <div class="editor" #editorCaja tabindex="-1" (keydown)="tabEnGlobo($event, 'editor')">
       <p class="editor__titulo sc-text-body-semibold">{{ e.titulo }}</p>
       <div class="editor__horas">
         <sc-datepicker
@@ -200,7 +200,7 @@
 <!-- «Repetir en…»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. -->
 <p-popover #copiar (onShow)="globoAbierto(copiaCaja())" (onHide)="copiaCerrada()">
   @if (copiaVista(); as c) {
-    <div class="copia" #copiaCaja tabindex="-1">
+    <div class="copia" #copiaCaja tabindex="-1" (keydown)="tabEnGlobo($event, 'copiar')">
       <p class="copia__titulo sc-text-body-semibold">{{ c.titulo }}</p>
       <ul class="copia__dias" role="list">
         <li class="copia__grupo">

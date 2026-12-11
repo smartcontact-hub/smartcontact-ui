@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | El editor de Horarios tras estresarlo: un clic en el mapa con un globo abierto solo lo cierra (arrastrar sí dibuja) · ⌘Z deshace la semana y la zona, no el nombre ni la descripción · «Descartar cambios» se recupera con ⌘Z · el aviso del nombre no salta al salir del campo donde el cursor se puso solo · el foco no se pierde al borrar una franja y Tab al final de un globo lo cierra · la copia guardada dice sus propios usos (enmienda DD-271, DD-272 §3 y DD-273 §1) | DD-277 |
 > | Nivel de un agente en un grupo: «—» es el nivel 11, al final del desplegable, sin error; el agente sin nivel sale con «—» (sustituye a DD-148 en el valor por defecto) | DD-276 |
 > | Los listados, como sus COA: las columnas se ordenan solo arrastrando (fuera Alt+↑/↓), exportar no lleva toast y el Excel sale en el orden de los datos, no en el de la tabla (enmienda DD-162, DD-203 y DD-211 §5) | DD-274 |
 > | La barra de guardar de los editores: con cambios, «Descartar cambios» y «Guardar», sin «Cambios sin guardar» · descartar vuelve a lo guardado sin preguntar · el resultado de guardar, solo en el toast de éxito, también en Numeración especial (enmienda DD-100 §6, DD-122 §6 y DD-211 §7) | DD-273 |
@@ -188,6 +189,54 @@
 
 ---
 
+## DD-277 · 2026-12-11 — El editor de Horarios tras estresarlo: lo que un gesto hacía sin pedirlo
+
+**Contexto** · Una pasada de estrés sobre el editor de Horarios de `main` (build de producción de `9ff885f`, Playwright: veinte
+sondas dirigidas, 500 gestos al azar a 1024 y 1280 con la CPU frenada hasta seis veces) no encontró ningún fallo del modelo
+(sin solapes, nunca más de cuatro franjas, ninguna de menos de 30 minutos, ningún error de consola), pero sí seis gestos que
+hacían algo que nadie había pedido o dejaban el foco perdido:
+1. Un clic en el mapa para cerrar un globo (las horas de una franja, «Repetir en…», «¿Los cambias también?») lo cerraba y,
+   además, dejaba una franja de 30 minutos donde se hizo el clic, con su globo abierto: cerrar un globo creaba otro.
+2. ⌘Z guardaba el borrador entero en cada paso: deshacer un gesto del mapa devolvía también el nombre y la descripción que se
+   habían escrito después.
+3. «Descartar cambios» (DD-273), a 7 px de «Guardar», borraba además la pila de ⌘Z: un clic de más perdía el trabajo sin pregunta
+   ni vuelta atrás.
+4. En un horario nuevo el cursor se pone solo en el nombre (DD-272 §3), así que el primer clic en el mapa contaba como dejar el
+   campo vacío (DD-219) y «El nombre es obligatorio» salía en rojo antes de haber hecho nada.
+5. Al borrar una franja (Supr o la papelera de su globo), el foco caía en `body`; y Tab desde el último botón de un globo saltaba
+   al principio de la página (el globo vive al final del documento) con el globo aún abierto.
+6. «Guardar como copia» pasa a la copia sin desmontar la página, y el id del horario era un campo suelto, no una señal: la copia
+   enseñaba «Aplicado en» del original y, al guardarla, volvía a avisar de que lo usaban un grupo y cuatro calendarios.
+
+**Decisión** ·
+1. **Un clic en un hueco del mapa con un globo abierto solo cierra el globo**: no deja franja ni marca la media hora. Arrastrar sí
+   dibuja, como antes (seguir trabajando sigue contestando «no» a la pregunta abierta). Sin globo, el clic sigue poniendo media
+   hora y abriendo sus horas (DD-271). Un clic sobre otra franja sigue abriendo las suyas.
+2. **Cada paso de ⌘Z guarda solo la semana y la zona**, que es lo que deshace; el nombre y la descripción los deshace su campo.
+3. **«Descartar cambios» se deshace con ⌘Z**, entero (nombre incluido). Sigue sin preguntar y sin toast (DD-273 §1).
+4. **Salir del nombre donde el cursor se puso solo, sin haber escrito, no lo acusa**: el aviso sigue en gris hasta escribir y
+   borrar o intentar guardar. Si se entra a mano, cuenta como siempre (DD-219).
+5. **Tras borrar una franja, el foco pasa a la que ocupa su sitio, a la de antes o, si el día queda vacío, a su «+».** Tab tras el
+   último campo de un globo (o Mayús+Tab antes del primero) lo cierra y devuelve el foco a quien lo abrió.
+6. **El id del horario que se edita es una señal**: «Aplicado en» y el aviso al guardar siguen al horario que se ve.
+
+**Razón** · Un clic fuera es la forma universal de cerrar un globo, y el propio globo de PrimeNG del DS lo trata así; que además
+cree una franja convierte el gesto de «déjalo» en un cambio (medido: tres clics para cerrar dejaron tres franjas). ⌘Z y
+«Descartar» tienen que poder deshacerse sin efectos laterales, porque quien toca Horarios lo hace una vez al año y no recuerda
+qué deshace cada cosa. El resto son fallos: un aviso que acusa sin motivo, un foco que se pierde y un dato del original en la copia.
+
+**Descartadas** ·
+- *Preguntar antes de descartar*: DD-273 ya lo descartó; poder deshacerlo cuesta menos que un diálogo y no frena a quien sí quiere
+  descartar.
+- *Que el clic cierre y dibuje solo si el globo era una pregunta*: dos reglas para el mismo gesto según qué globo hubiera.
+
+**Consecuencias** · `e2e/supervisor/horarios-estres.spec.ts` suma seis pruebas, en rojo sobre `main` y en verde con el arreglo; dos
+pruebas que dibujaban con una pregunta abierta la contestan antes con Esc. Sin cambios en el DS ni en textos. Lo que la pasada dejó
+para producto o para el DS (las horas tecleadas que el campo no entiende, el selector de horas que tapa el globo, las franjas de
+media hora casi sin cuerpo y las acciones que solo se ven con el ratón encima) no entra aquí.
+
+---
+
 ## DD-276 · 2026-12-04 — El nivel «—» de un agente en un grupo es el nivel 11, como en Voice
 
 **Contexto** · En la ficha de grupo, con la estrategia Niveles, cada agente lleva su nivel por canal en «Agentes
@@ -275,6 +324,8 @@ y entonces en todos los COA a la vez. `columnas-en-una-lista.spec.ts` comprueba 
 
 ## DD-273 · 2026-12-01 — La barra de guardar de los editores: «Descartar cambios» en vez de «Deshacer», sin «Cambios sin guardar», y el resultado en el toast
 
+> **Enmendada después** · §1 por DD-277 (2026-12-11). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · Los doce editores del Supervisor (las fichas de grupo, agente y usuario; Horarios, Festivos, Agendas,
 Tipificaciones, Triggers, Cuentas de email, Equipos y Plantillas; y Contact Center) llevaban en la barra de arriba, con
 cambios, «Deshacer» (DD-100 §6) y, al editar, el texto «Cambios sin guardar» junto a los botones (DD-122 §6; en Contact
@@ -320,6 +371,8 @@ guardar».
 ---
 
 ## DD-272 · 2026-12-01 — En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo
+
+> **Enmendada después** · §3 por DD-277 (2026-12-11). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
 un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de
@@ -378,6 +431,8 @@ que sea la regla de los editores de una sola vista (Horarios, Festivos…), no u
 ---
 
 ## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
+
+> **Enmendada después** · DD-277 (2026-12-11). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus
 franjas: dos visibles, el resto tras un «+N», y el «+» desaparecía con dos franjas. Una prueba de estrés lo midió: la

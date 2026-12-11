@@ -153,7 +153,15 @@ interface Arrastre {
   readonly vivo: boolean;
   /** Un tramo llevado fuera del mapa: al soltar ahí no pasa nada. */
   readonly fuera: boolean;
+  /**
+   * Se apretó en un hueco con un globo abierto (las horas, «Repetir en…», una pregunta, un desplegable). Un clic ahí es
+   * cerrarlo, como fuera de cualquier globo, no pedir una franja: solo si se arrastra se dibuja (DD-277).
+   */
+  readonly cierra?: boolean;
 }
+
+/** ¿Hay un globo abierto en la página (los del mapa, una pregunta o la lista de un desplegable)? Los tooltips no cuentan. */
+const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-confirmpopup, .p-select-overlay, .p-overlay');
 
 /**
  * La semana de un horario, y donde se edita: una fila por día con su línea de horas. Se aprieta en un hueco y queda elegido en
@@ -850,7 +858,7 @@ export class HorarioSemanaVistaComponent {
       }
       // Lo que se va eligiendo; si el día ya tiene sus cuatro franjas (y esta no se une a otra), lo dice ahí mismo y no se crea.
       let seleccion: { izq: number; ancho: number; texto: string; cabe: boolean } | null = null;
-      if (drag && drag.dia === i && drag.modo === 'nuevo') {
+      if (drag?.vivo && drag.dia === i && drag.modo === 'nuevo') {
         const r = this.rangoElegido(drag);
         if (r) {
           const cabe = unir([...propios, r]).length <= FRANJAS_POR_DIA;
@@ -912,12 +920,14 @@ export class HorarioSemanaVistaComponent {
   protected empezar(event: PointerEvent, dia: number): void {
     if (event.button !== 0 || (event.target as HTMLElement).closest('.barra')) return;
     sinTextoElegido();
+    const cierra = hayGloboAbierto();
     this.cerrarGlobo();
     this.editor()?.hide();
     const pista = event.currentTarget as HTMLElement;
     pista.setPointerCapture(event.pointerId);
     const m = this.minutoDe(event, pista);
-    this.arrastre.set({ dia, modo: 'nuevo', idx: -1, ancla: m, actual: m, destino: dia, copiar: false, x0: event.clientX, vivo: true, fuera: false });
+    // Con un globo abierto, la media hora no se marca hasta que el ratón se mueve: si no se mueve, era un clic para cerrarlo.
+    this.arrastre.set({ dia, modo: 'nuevo', idx: -1, ancla: m, actual: m, destino: dia, copiar: false, x0: event.clientX, vivo: !cierra, fuera: false, cierra });
   }
 
   /** Cuánto se ha movido un tramo entero (en minutos, de 15 en 15): en su día se frena al llegar a otro tramo; en otro, sin salirse de la escala. */
@@ -997,6 +1007,8 @@ export class HorarioSemanaVistaComponent {
     const a: Arrastre = { ...previo, actual: this.minutoDe(event, event.currentTarget as HTMLElement) };
     const franjas = this.semana()[a.dia] ?? [];
     if (a.modo === 'nuevo') {
+      // Un clic para cerrar un globo, o un arrastre que vuelve a donde empezó: no deja ninguna franja.
+      if (a.cierra && (!a.vivo || Math.abs(event.clientX - a.x0) < UMBRAL)) return;
       const r = this.rangoElegido(a);
       if (!r) return;
       if (unir([...franjas, r]).length > FRANJAS_POR_DIA) return this.noCabe(a.dia);
@@ -1247,7 +1259,45 @@ export class HorarioSemanaVistaComponent {
   protected quitar(dia: number, idx: number): void {
     const franjas = this.semana()[dia] ?? [];
     const f = this.propios(dia)[idx];
-    if (f) this.poner(dia, franjas.filter((x) => x !== f));
+    if (!f) return;
+    this.poner(dia, franjas.filter((x) => x !== f));
+    this.enfocarTrasQuitar(dia, idx);
+  }
+
+  /**
+   * Tras quitar un tramo, el foco no se queda en el aire (en `body`, sin decir nada al lector y con el siguiente Tab sin saber
+   * dónde caer): pasa al tramo que ocupa su sitio, al de antes o, si el día queda vacío, a su «+» (DD-277).
+   */
+  private enfocarTrasQuitar(dia: number, idx: number): void {
+    setTimeout(() => {
+      const activo = document.activeElement;
+      const perdido = !activo || activo === document.body || !activo.isConnected || !!activo.closest('.p-popover');
+      if (!perdido) return;
+      const quedan = this.propios(dia).length;
+      const host = this.host.nativeElement;
+      const destino =
+        quedan > 0
+          ? host.querySelector<HTMLElement>(`.pista[data-dia="${dia}"] .barra[data-idx="${Math.min(idx, quedan - 1)}"]`)
+          : host.querySelectorAll<HTMLElement>('.fila')[dia]?.querySelector<HTMLElement>('.fila__acciones button:not([disabled])');
+      destino?.focus({ preventScroll: true });
+    }, 30);
+  }
+
+  /**
+   * Tab al salir del último campo de un globo (o Mayús+Tab antes del primero) lo cierra y devuelve el foco a quien lo abrió. Sin
+   * esto, el globo vive al final del documento y el foco saltaba al principio de la página, con el globo aún abierto (DD-277).
+   */
+  protected tabEnGlobo(event: KeyboardEvent, globo: 'editor' | 'copiar'): void {
+    if (event.key !== 'Tab') return;
+    const caja = event.currentTarget as HTMLElement;
+    const parables = [...caja.querySelectorAll<HTMLElement>('input, button, [tabindex]:not([tabindex="-1"])')].filter(
+      (el) => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.offsetParent !== null,
+    );
+    const activo = document.activeElement;
+    const sale = event.shiftKey ? activo === caja || activo === parables[0] : activo === parables.at(-1);
+    if (!sale) return;
+    event.preventDefault();
+    (globo === 'editor' ? this.editor() : this.copiar())?.hide();
   }
 
   /**

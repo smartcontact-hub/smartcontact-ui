@@ -105,6 +105,18 @@ El de Horarios con las piezas de las fichas (2026-11-12, DD-252; su trampa de so
 49ff8aac:docs/handoff/supervisor-fichas.md`.
 El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; sus tres trampas, de `p-datepicker`, de
 `sticky` y de línea base, siguen ahí): `git show fbe64bb3:docs/handoff/supervisor-fichas.md`.
+El del día que dice de dónde viene, «Grupos» con nombres y las leyes de los tooltips (2026-11-13, DD-254; sus dos trampas, la
+del tooltip que PrimeNG ya baja solo y la de `defaultDate` de `p-datepicker`, siguen ahí): `git show 9ff885f:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-11 · Horarios estresado: lo que un gesto hacía sin pedirlo (DD-277)
+
+> **Sello:** rama `claude/horarios-estres-arreglos` sobre `main` HEAD `9ff885f` (#702 fundido).
+
+- **Hecho**: veinte sondas y 500 gestos al azar sobre el build de producción (0 fallos del modelo ni de consola; con la CPU a
+  1/6, p95 de 33 ms por cuadro). Seis arreglos sin tocar el DS, con seis pruebas en rojo sobre `main` (`horarios-estres.spec.ts`).
+- **No hecho** (producto o DS): `sc-datepicker timeOnly` solo entiende «H:MM» («8», «830», «24:00» lo vacían sin avisar, con
+  «dd/mm/aa») y su selector tapa el globo; la franja de media hora solo abre a ±3 px del centro; sin ratón no se ve ningún botón.
+- **Trampa de sonda**: el globo de PrimeNG tarda unos 150 ms en irse; `isVisible()` al cerrarlo da `true`. Usar `toHaveCount(0)`.
 
 ## ✅ 2026-12-01 · La barra de guardar: «Descartar cambios», sin «Cambios sin guardar» (DD-273)
 
@@ -134,16 +146,6 @@ El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; 
 - **Hecho**: la tarjeta Variables abre su panel (una entrada por variable, que abre la lista buscando su clave) y
   «Abrir repositorio» lleva a `/admin/variables`. La página ya existía; solo la tapaba la marca de DD-245.
 - **No hecho**: el COA de SISMAC-4064 y el hub en Figma siguen con Variables en «Próximamente» (`figma-pendiente` §64).
-
-## ✅ 2026-11-13 · El día dice de dónde viene, «Grupos» con nombres y las leyes de los tooltips (DD-254)
-
-> **Sello:** rama `claude/calendarios-horarios-especiales-l3z4wx`, rehecha sobre `main` `3e8c2201` (#610 fundido).
-
-- **Hecho**: el día elegido ofrece su origen y «Cambiar solo este día»; «Nueva fecha especial» abre en el mes elegido
-  (`sc-datepicker` con `defaultDate`); «Grupos» con nombres; leyes de tooltips con `audit:tooltips`; tope a 252 en Figma.
-- **No hecho**: el export del Kit (Theme Designer, el usuario); al llegar, sonda de «El nombre es obligatorio» en una línea.
-- **Trampa de sonda**: en la barra superior PrimeNG ya baja solo un tooltip `top`: «sale debajo» no enrojece; lo vigila el gate.
-- **Trampa de PrimeNG**: `p-datepicker` recalcula el mes con cada valor nuevo y solo usa `defaultDate` si el valor es falso.
 
 ## SIGUIENTE — sin preguntar
 

@@ -84,6 +84,16 @@ async function cerrarGlobo(page: Page): Promise<void> {
   await expect(globoHoras(page)).toHaveCount(0);
 }
 
+/**
+ * Contesta que no a la pregunta que sale tras un gesto («¿Los cambias también?», «¿Lo repites…?») con Esc. Desde DD-277 un clic
+ * en el mapa con un globo abierto solo lo cierra; antes, además, dejaba una franja.
+ */
+async function contestarNo(page: Page): Promise<void> {
+  await expect(page.locator('.p-confirmpopup')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.p-confirmpopup')).toHaveCount(0);
+}
+
 /* ── Dibujar ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
 test('dibujar: arrastrar sobre un día deja una franja, y un clic en ella abre sus horas', async ({ page }) => {
@@ -150,6 +160,8 @@ test('horas: «Añadir pausa» parte la franja, y en una de 30 minutos no sale',
   await globoHoras(page).getByRole('button', { name: /^(Añadir pausa|Partir a las)/ }).click();
   await expect.poll(async () => (await franjas(page, 0)).length).toBe(2);
   await cerrarGlobo(page);
+  // De martes a jueves tenían el horario del lunes: «¿Los cambias también?».
+  await contestarNo(page);
 
   await clicEn(page, 5, 10 * 60);
   await expect(globoHoras(page)).toBeVisible();
@@ -163,6 +175,8 @@ test('límites: con 4 franjas, el «+» dice por qué no y dibujar otra enseña 
   for (const h of [1, 4, 7, 10]) {
     await clicEn(page, 0, h * 60);
     await cerrarGlobo(page);
+    // La primera franja de la semana pregunta si se repite de lunes a viernes.
+    if (h === 1) await contestarNo(page);
   }
   await expect.poll(async () => (await franjas(page, 0)).length).toBe(4);
   await expect(fila(page, 0).getByRole('button', { name: 'El lunes ya tiene 4 franjas, el máximo' })).toBeDisabled();
@@ -243,6 +257,24 @@ test('guardar: «Descartar cambios» vuelve atrás, Ctrl+S guarda, y duplicar co
   await expect.poll(() => franjas(page, 4)).toEqual(['9:00–15:00']);
 });
 
+test('guardar como copia: la copia dice dónde se usa ella, no el original, y guardarla no cuenta los grupos del original', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  await expect(page.locator('.cabecera__lado')).toContainText('Reclamaciones');
+  await arrastrar(page, 5, 10 * 60, 14 * 60);
+  await guardar(page).click();
+  await page.locator('.p-dialog').getByRole('button', { name: 'Guardar como copia' }).click();
+  await expect(page.locator('#horario-name')).toHaveValue('Postventa (1)');
+  await expect(page.locator('.cabecera__lado')).not.toContainText('Reclamaciones');
+
+  // Los calendarios de «Aplicado en» son de ejemplo por id (`horario-usos.ts`): la copia tiene los suyos, pero ningún grupo.
+  await arrastrar(page, 6, 10 * 60, 14 * 60);
+  await guardar(page).click();
+  const aviso = page.locator('.p-dialog');
+  await expect(aviso).toContainText(/Lo usan \d+ calendarios?\./);
+  await expect(aviso).not.toContainText('5 sitios');
+  await expect(aviso).not.toContainText('grupo');
+});
+
 test('guardado con la forma de antes («L-V 09:00–18:00»): abre con esa semana', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('sembrado')) return;
@@ -259,6 +291,91 @@ test('guardado con la forma de antes («L-V 09:00–18:00»): abre con esa seman
   await expect.poll(() => franjas(page, 0)).toEqual(['9:00–18:00']);
   await expect.poll(() => franjas(page, 4)).toEqual(['9:00–18:00']);
   await expect.poll(() => franjas(page, 5)).toEqual([]);
+});
+
+/* ── Lo que el estrés de la pantalla encontró (DD-277) ───────────────────────────────────────────────────────── */
+
+test('globos: un clic en el mapa para cerrar un globo no deja una franja; arrastrar con el globo abierto sí dibuja', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  await abrirFranja(page, 0);
+  await clicEn(page, 5, 15 * 60 + 7);
+  await expect(globoHoras(page)).toHaveCount(0);
+  await expect.poll(() => franjas(page, 5)).toEqual([]);
+
+  // Arrastrar y volver a donde se empezó es un clic: tampoco deja franja.
+  await abrirFranja(page, 0);
+  const ida = await enMinuto(page, 5, 15 * 60 + 7);
+  const vuelta = await enMinuto(page, 5, 17 * 60);
+  await page.mouse.move(ida.x, ida.y);
+  await page.mouse.down();
+  await page.mouse.move(vuelta.x, vuelta.y, { steps: 6 });
+  await page.mouse.move(ida.x, ida.y, { steps: 6 });
+  await page.mouse.up();
+  await expect(globoHoras(page)).toHaveCount(0);
+  await expect.poll(() => franjas(page, 5)).toEqual([]);
+
+  await abrirFranja(page, 0);
+  await arrastrar(page, 6, 10 * 60, 12 * 60);
+  await expect.poll(() => franjas(page, 6)).toEqual(['10:00–12:00']);
+});
+
+test('deshacer: Ctrl+Z deshace el gesto del mapa sin devolver el nombre ni la descripción escritos después', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  await arrastrar(page, 5, 10 * 60, 14 * 60);
+  await expect.poll(() => franjas(page, 5)).toEqual(['10:00–14:00']);
+  await page.locator('#horario-name').fill('Postventa Norte');
+  await page.locator('#horario-description').fill('Atención de postventa del canal Norte');
+  await page.locator('#horario-description').blur();
+  await page.keyboard.press('Control+z');
+  await expect.poll(() => franjas(page, 5)).toEqual([]);
+  await expect(page.locator('#horario-name')).toHaveValue('Postventa Norte');
+  await expect(page.locator('#horario-description')).toHaveValue('Atención de postventa del canal Norte');
+});
+
+test('deshacer: «Descartar cambios» se recupera con Ctrl+Z', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  await arrastrar(page, 5, 10 * 60, 14 * 60);
+  await page.locator('#horario-name').fill('Postventa Norte');
+  await page.locator('#horario-name').blur();
+  await page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios', exact: true }).click();
+  await expect(page.locator('#horario-name')).toHaveValue('Postventa');
+  await expect.poll(() => franjas(page, 5)).toEqual([]);
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('#horario-name')).toHaveValue('Postventa Norte');
+  await expect.poll(() => franjas(page, 5)).toEqual(['10:00–14:00']);
+});
+
+test('nombre: el primer clic en el mapa de un horario nuevo no lo dice en rojo; escribirlo y borrarlo, sí', async ({ page }) => {
+  await goto(page, CREAR);
+  await expect(page.locator('#horario-name')).toBeFocused();
+  await clicEn(page, 0, 9 * 60 + 7);
+  await expect(globoHoras(page)).toBeVisible();
+  await expect(page.locator('#horario-name-error')).toHaveCount(0);
+  await cerrarGlobo(page);
+
+  await page.locator('#horario-name').fill('A');
+  await page.locator('#horario-name').fill('');
+  await page.locator('#horario-name').blur();
+  await expect(page.locator('#horario-name-error')).toContainText('El nombre es obligatorio');
+});
+
+test('foco: tras borrar una franja con Supr o con la papelera, el foco no se pierde; Tab al final del globo lo cierra', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  await barras(page, 1).first().focus();
+  await page.keyboard.press('Delete');
+  await expect.poll(() => franjas(page, 1)).toEqual([]);
+  await expect(fila(page, 1).getByRole('button', { name: 'Añadir franja el martes' })).toBeFocused();
+
+  await abrirFranja(page, 2);
+  await globoHoras(page).getByRole('button', { name: /^Eliminar franja/ }).click();
+  await expect.poll(() => franjas(page, 2)).toEqual([]);
+  await expect(fila(page, 2).getByRole('button', { name: 'Añadir franja el miércoles' })).toBeFocused();
+
+  await abrirFranja(page, 0);
+  await globoHoras(page).getByRole('button', { name: 'Añadir pausa' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(globoHoras(page)).toHaveCount(0);
+  await expect(barras(page, 0).first()).toBeFocused();
 });
 
 /* ── En uso ──────────────────────────────────────────────────────────────────────────────────────────────────── */
