@@ -679,6 +679,7 @@
         "size",
         "stepMinute",
         "timeOnly",
+        "timeRejected",
         "value",
         "valueChange",
         "view"

@@ -154,6 +154,33 @@ test('horas: se miran las dos juntas; al revés o de menos de 30 minutos lo dice
   await expect.poll(() => franjas(page, 0)).toEqual(['7:00–8:00']);
 });
 
+test('horas: se escriben como se dicen («830», «20»); lo que no es una hora se queda escrito y el globo dice cómo (DD-278)', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  await abrirFranja(page, 0);
+
+  await escribirHora(page, 0, '830');
+  await expect(hora(page, 0)).toHaveValue('08:30');
+  await expect.poll(() => franjas(page, 0)).toEqual(['8:30–18:00']);
+
+  await escribirHora(page, 1, '20');
+  await expect.poll(() => franjas(page, 0)).toEqual(['8:30–20:00']);
+
+  await escribirHora(page, 1, '25:00');
+  await expect(hora(page, 1)).toHaveValue('25:00');
+  await expect(globoHoras(page).locator('.editor__aviso')).toHaveText('Escribe la hora como 08:30');
+  await expect.poll(() => franjas(page, 0)).toEqual(['8:30–20:00']);
+
+  // Arreglarlo con la misma hora que ya tenía también quita el aviso.
+  await escribirHora(page, 1, '20');
+  await expect(hora(page, 1)).toHaveValue('20:00');
+  await expect(globoHoras(page).locator('.editor__aviso')).toHaveCount(0);
+
+  await escribirHora(page, 1, '2030');
+  await expect.poll(() => franjas(page, 0)).toEqual(['8:30–20:30']);
+  // El panel de horas y minutos no se abre al entrar en el campo: taparía el globo.
+  await expect(page.locator('.p-datepicker-time-picker')).toHaveCount(0);
+});
+
 test('horas: «Añadir pausa» parte la franja, y en una de 30 minutos no sale', async ({ page }) => {
   await goto(page, POSTVENTA);
   await abrirFranja(page, 0);

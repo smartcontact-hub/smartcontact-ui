@@ -36,6 +36,12 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Fixed
 
+- **`@smartcontact-hub/components`** — `sc-datepicker` con `timeOnly` lee la hora como se escribe ([DD-278](docs/DECISIONS.md)):
+  «8», «830», «8.30», «8h», «20», «2030» o «24:00» se leen al salir del campo o con Intro y se enseñan como `08:30`
+  («24:00», el final del día, se guarda como 00:00). Antes solo valía `h:mm`: lo demás vaciaba el campo, sin aviso, y enseñaba
+  `dd/mm/aaaa`. Lo que no es una hora se queda escrito, en rojo y con «Escribe la hora como 08:30» (debajo con `label`;
+  sin él, para el lector de pantalla y por el output nuevo `timeRejected`). El campo vacío dice `hh:mm`, y el panel de
+  horas y minutos ya no se abre al entrar en el campo, solo con su icono.
 - **`@smartcontact-hub/components`** — el tooltip mide lo que su texto (hasta su tope, `tooltip.maxWidth`) esté donde
   esté. Junto al borde derecho de la ventana, PrimeNG lo encogía hasta caber en el hueco que quedaba a la derecha y salía en
   vertical, una o dos letras por línea; con su ancho real no cabe ahí y pasa al lado que tiene sitio. Sin cambio de API.
