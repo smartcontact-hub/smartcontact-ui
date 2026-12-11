@@ -41,7 +41,8 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
   («24:00», el final del día, se guarda como 00:00). Antes solo valía `h:mm`: lo demás vaciaba el campo, sin aviso, y enseñaba
   `dd/mm/aaaa`. Lo que no es una hora se queda escrito, en rojo y con «Escribe la hora como 08:30» (debajo con `label`;
   sin él, para el lector de pantalla y por el output nuevo `timeRejected`). El campo vacío dice `hh:mm`, y el panel de
-  horas y minutos ya no se abre al entrar en el campo, solo con su icono.
+  horas y minutos ya no se abre al entrar en el campo, solo con su icono. Los espacios seguidos cuentan como uno y un texto
+  de más de 12 caracteres no se intenta leer: con miles de espacios, la lectura tardaba segundos.
 - **`@smartcontact-hub/components`** — el tooltip mide lo que su texto (hasta su tope, `tooltip.maxWidth`) esté donde
   esté. Junto al borde derecho de la ventana, PrimeNG lo encogía hasta caber en el hueco que quedaba a la derecha y salía en
   vertical, una o dos letras por línea; con su ancho real no cabe ahí y pasa al lado que tiene sitio. Sin cambio de API.

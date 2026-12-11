@@ -177,6 +177,35 @@ test('horas: se escriben como se dicen («830», «20»); lo que no es una hora 
 
   await escribirHora(page, 1, '2030');
   await expect.poll(() => franjas(page, 0)).toEqual(['8:30–20:30']);
+
+  // Con un campo en rojo, una hora buena en el otro devuelve el primero a la hora que vale: no queda un rojo sin su aviso.
+  await escribirHora(page, 0, '25:00');
+  await expect(globoHoras(page).locator('.editor__aviso')).toHaveText('Escribe la hora como 08:30');
+  await escribirHora(page, 1, '19');
+  await expect.poll(() => franjas(page, 0)).toEqual(['8:30–19:00']);
+  await expect(hora(page, 0)).toHaveValue('08:30');
+  await expect(hora(page, 0)).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(globoHoras(page).locator('.editor__aviso')).toHaveCount(0);
+
+  // Vaciar el campo en rojo también quita el aviso: ya no queda texto que explicar.
+  await escribirHora(page, 0, 'ocho');
+  await expect(globoHoras(page).locator('.editor__aviso')).toHaveText('Escribe la hora como 08:30');
+  await hora(page, 0).press('Control+a');
+  await hora(page, 0).press('Backspace');
+  await hora(page, 0).press('Enter');
+  await expect(hora(page, 0)).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(globoHoras(page).locator('.editor__aviso')).toHaveCount(0);
+  await expect.poll(() => franjas(page, 0)).toEqual(['8:30–19:00']);
+
+  // Un campo vaciado no se queda vacío si se cambia el otro: enseña la hora que se guarda.
+  await escribirHora(page, 0, '9');
+  await expect.poll(() => franjas(page, 0)).toEqual(['9:00–19:00']);
+  await hora(page, 0).press('Control+a');
+  await hora(page, 0).press('Backspace');
+  await escribirHora(page, 1, '18');
+  await expect.poll(() => franjas(page, 0)).toEqual(['9:00–18:00']);
+  await expect(hora(page, 0)).toHaveValue('09:00');
+
   // El panel de horas y minutos no se abre al entrar en el campo: taparía el globo.
   await expect(page.locator('.p-datepicker-time-picker')).toHaveCount(0);
 });
