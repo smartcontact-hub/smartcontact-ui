@@ -269,8 +269,10 @@ test('guardar como copia: la copia dice dónde se usa ella, no el original, y gu
   // Los calendarios de «Aplicado en» son de ejemplo por id (`horario-usos.ts`): la copia tiene los suyos, pero ningún grupo.
   await arrastrar(page, 6, 10 * 60, 14 * 60);
   await guardar(page).click();
-  await expect(page.locator('.p-dialog')).toBeVisible();
-  await expect(page.locator('.p-dialog')).not.toContainText('grupo');
+  const aviso = page.locator('.p-dialog');
+  await expect(aviso).toContainText(/Lo usan \d+ calendarios?\./);
+  await expect(aviso).not.toContainText('5 sitios');
+  await expect(aviso).not.toContainText('grupo');
 });
 
 test('guardado con la forma de antes («L-V 09:00–18:00»): abre con esa semana', async ({ page }) => {
@@ -297,6 +299,18 @@ test('globos: un clic en el mapa para cerrar un globo no deja una franja; arrast
   await goto(page, POSTVENTA);
   await abrirFranja(page, 0);
   await clicEn(page, 5, 15 * 60 + 7);
+  await expect(globoHoras(page)).toHaveCount(0);
+  await expect.poll(() => franjas(page, 5)).toEqual([]);
+
+  // Arrastrar y volver a donde se empezó es un clic: tampoco deja franja.
+  await abrirFranja(page, 0);
+  const ida = await enMinuto(page, 5, 15 * 60 + 7);
+  const vuelta = await enMinuto(page, 5, 17 * 60);
+  await page.mouse.move(ida.x, ida.y);
+  await page.mouse.down();
+  await page.mouse.move(vuelta.x, vuelta.y, { steps: 6 });
+  await page.mouse.move(ida.x, ida.y, { steps: 6 });
+  await page.mouse.up();
   await expect(globoHoras(page)).toHaveCount(0);
   await expect.poll(() => franjas(page, 5)).toEqual([]);
 

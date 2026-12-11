@@ -429,8 +429,9 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
         () => {
           const campo = document.getElementById('horario-name');
           if (!campo) return;
-          this.nombreAutoenfocado = true;
           campo.focus({ preventScroll: true });
+          // Solo si el cursor llegó de verdad: si no, la primera salida del campo cuenta como siempre.
+          this.nombreAutoenfocado = document.activeElement === campo;
         },
         { injector: this.injector },
       );

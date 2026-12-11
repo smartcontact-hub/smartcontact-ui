@@ -1007,8 +1007,8 @@ export class HorarioSemanaVistaComponent {
     const a: Arrastre = { ...previo, actual: this.minutoDe(event, event.currentTarget as HTMLElement) };
     const franjas = this.semana()[a.dia] ?? [];
     if (a.modo === 'nuevo') {
-      // Un clic para cerrar un globo (sin arrastrar): no deja ninguna franja.
-      if (a.cierra && !a.vivo) return;
+      // Un clic para cerrar un globo, o un arrastre que vuelve a donde empezó: no deja ninguna franja.
+      if (a.cierra && (!a.vivo || Math.abs(event.clientX - a.x0) < UMBRAL)) return;
       const r = this.rangoElegido(a);
       if (!r) return;
       if (unir([...franjas, r]).length > FRANJAS_POR_DIA) return this.noCabe(a.dia);
