@@ -19,6 +19,7 @@
  *                                             además en `llms.txt`, que el asistente lee en TODAS las preguntas
  *   projects/sc-docs/public/llms-full.txt      todo lo anterior en un solo fichero, para quien lo quiere de una vez
  *   projects/sc-docs/public/{robots.txt,sitemap.xml}   sin ellos el SPA respondía su `index.html` a quien los pedía
+ *   projects/sc-docs/public/ia/ds-mcp.json     lo que sirve el MCP del DS (`workers/ds-mcp/`): `scripts/ds-mcp-datos.mjs`
  * Con `--paquete`, además, lo mismo dentro de `dist/ui-smartcontact/` (`llms.txt` + `ia/`): así viaja con el paquete del
  * DS, y el agente de un repo que lo instala lo lee en `node_modules` sin internet.
  *
@@ -38,6 +39,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 
 import { guiaInstalar, guiaInstalarMd, guiaInstalarResumen } from '../projects/sc-docs/src/app/pages/instalar/instalar.core.mjs';
+import { escribirDatosMcp } from './ds-mcp-datos.mjs';
 import { etiquetaDe, serializeArgs } from '../projects/sc-docs/src/app/storybook/serialize-args.core.mjs';
 import { slugHistoria, urlDeHistoria } from '../projects/sc-docs/src/app/storybook/story-url.core.mjs';
 
@@ -757,6 +759,8 @@ function escribir(dirBase, { fichas, fundamentos: fund, empezar: inicio, llms, f
     writeFileSync(join(dirBase, 'components/_decisiones.json'), JSON.stringify({ generado: fecha, porSelector: decisiones }, null, 1) + '\n');
     writeFileSync(join(dirBase, 'robots.txt'), robotsTxt());
     writeFileSync(join(dirBase, 'sitemap.xml'), sitemapXml(fichas, fund, fecha));
+    // Lo que sirve el MCP del DS (`workers/ds-mcp/`), que lo lee de aquí: las fichas y las reglas, en un JSON.
+    escribirDatosMcp(dirBase, fichas, fecha);
   }
 }
 

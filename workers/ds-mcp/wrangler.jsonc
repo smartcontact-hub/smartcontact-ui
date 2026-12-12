@@ -1,0 +1,20 @@
+// MCP del Design System: un Worker aparte, como «Pregunta a la IA», para no tocar el build de los seis sitios.
+// Local: `npm run dev` en esta carpeta (puerto 8788), con `.dev.vars` (FIRMA y CODIGO_ACCESO) y `SITIO` apuntando a una
+// doc servida en local o publicada. Publicar: `npm run deploy` y, la primera vez, los dos secretos (ver README.md).
+{
+  "name": "sc-ds-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  // Freno por IP. LIMITE: 60 peticiones por minuto a /mcp, /register y /token (una conversación llama a varias
+  // herramientas seguidas). LIMITE_ACCESO: 5 intentos de código de acceso por minuto.
+  "ratelimits": [
+    { "name": "LIMITE", "namespace_id": "4402", "simple": { "limit": 60, "period": 60 } },
+    { "name": "LIMITE_ACCESO", "namespace_id": "4403", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "vars": {
+    // De dónde lee `ia/ds-mcp.json`: la doc publicada, que lo genera en cada build (`scripts/ds-mcp-datos.mjs`).
+    // Mientras esto vive en su rama, la preview de la rama; al fundir, https://sc-doc.pages.dev.
+    "SITIO": "https://claude-ds-mcp.sc-doc.pages.dev"
+  }
+}
