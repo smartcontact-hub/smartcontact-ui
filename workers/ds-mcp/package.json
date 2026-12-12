@@ -1,0 +1,9 @@
+{
+  "name": "sc-ds-mcp",
+  "private": true,
+  "description": "MCP del Design System de SmartContact: Worker de Cloudflare con las herramientas del DS para un chat (ChatGPT, Claude).",
+  "scripts": {
+    "dev": "npx -y wrangler@4 dev --port 8788",
+    "deploy": "npx -y wrangler@4 deploy"
+  }
+}
