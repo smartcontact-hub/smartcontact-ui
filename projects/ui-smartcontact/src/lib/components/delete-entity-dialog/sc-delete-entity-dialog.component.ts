@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -52,11 +51,9 @@ export interface DeletableEntity {
  */
 @Component({
   selector: 'sc-delete-entity-dialog',
-  standalone: true,
   imports: [TooltipModule, ScButtonComponent, FormsModule, ScIconComponent, ScCustomModalComponent, ScMessageComponent, TranslateModule],
   templateUrl: './sc-delete-entity-dialog.component.html',
   styleUrl: './sc-delete-entity-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScDeleteEntityDialogComponent {
   private readonly clipboard = inject(ScClipboardService);

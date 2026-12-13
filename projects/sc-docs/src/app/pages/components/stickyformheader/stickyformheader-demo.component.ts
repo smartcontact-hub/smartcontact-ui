@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -28,9 +27,9 @@ const CREATE_SNIPPET = `<sc-sticky-form-header
 /** Demo de `sc-sticky-form-header` en formato story (motor «Storybook-like»). */
 @Component({
   selector: 'app-stickyformheader-demo',
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- La ficha de una pieza obsoleta la sigue enseñando mientras exista.
   imports: [ScStickyFormHeaderComponent, StoryHostComponent],
   templateUrl: './stickyformheader-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StickyFormHeaderDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

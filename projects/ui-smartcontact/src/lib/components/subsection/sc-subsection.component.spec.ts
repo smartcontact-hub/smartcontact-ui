@@ -11,7 +11,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ScSubsectionComponent } from './sc-subsection.component';
 
 @Component({
-  standalone: true,
   imports: [ScSubsectionComponent],
   template: `<sc-subsection titleKey="Horarios" icon="schedule" [collapsible]="plegable()">Contenido</sc-subsection>`,
 })

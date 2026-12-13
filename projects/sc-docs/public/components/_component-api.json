@@ -10283,7 +10283,7 @@
       "cuando": "Para la cabecera fija de un formulario largo, con guardar y cancelar siempre a mano.",
       "fuente": "projects/ui-smartcontact/src/lib/components/sticky-form-header/sc-sticky-form-header.component.ts",
       "figma": null,
-      "usosSupervisor": 2,
+      "usosSupervisor": 0,
       "relaciones": {
         "alternativas": [],
         "usa": [

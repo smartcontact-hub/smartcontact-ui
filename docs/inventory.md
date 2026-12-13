@@ -34,7 +34,7 @@
 ## Clasificación (auto-generada)
 
 <!-- @audit:components — TABLA GENERADA por `node scripts/component-audit.mjs --write`. NO editar a mano. -->
-**64 componentes** · 22 custom · 10 standard · 32 extended · 48 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.
+**64 componentes** · 22 custom · 10 standard · 32 extended · 47 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.
 
 | Componente | Tipo | Estado | PrimeNG base | API propia | Anidados | Demo | Usos en Supervisor |
 |---|---|---|---|---|---|---|---|
@@ -95,7 +95,7 @@
 | `sc-skeleton` | EXTENDED | ready | primeng/skeleton | 6 inputs | — | ✓ | 4 |
 | `sc-slot` | CUSTOM | experimental (sin maestro en el Kit) | — | 4 inputs | — | ✓ | 12 |
 | `sc-step-marker` | CUSTOM | experimental (sin maestro en el Kit ni demo) | — | 1 inputs | — | — | — |
-| `sc-sticky-form-header` | CUSTOM | deprecated | — | 4 inputs | sc-button | ✓ | 2 |
+| `sc-sticky-form-header` | CUSTOM | deprecated | — | 4 inputs | sc-button | ✓ | — |
 | `sc-subsection` | CUSTOM | ready | — | 6 inputs | — | ✓ | 31 |
 | `sc-tabs` | STANDARD | ready | primeng/tabs | 1 inputs | — | ✓ | 1 |
 | `sc-tag` | EXTENDED | ready | primeng/tag, primeng/tooltip | 8 inputs | — | ✓ | 31 |

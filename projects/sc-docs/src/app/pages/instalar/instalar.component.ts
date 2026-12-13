@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ScSkeletonComponent } from '@smartcontact-hub/components';
 
 import { CabeceraComponent } from '../../shared/cabecera.component';
@@ -28,7 +28,6 @@ const GUIA_SIN_VERSION = guiaInstalar({ version: '', peers: {} });
   imports: [CabeceraComponent, NgTemplateOutlet, ScSkeletonComponent, StorySnippetComponent],
   templateUrl: './instalar.component.html',
   styleUrl: './instalar.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InstalarComponent {
   protected readonly cabecera = GUIA_SIN_VERSION;

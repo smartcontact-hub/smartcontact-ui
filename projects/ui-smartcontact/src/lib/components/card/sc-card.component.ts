@@ -1,14 +1,12 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { CardModule } from 'primeng/card';
 import { SC_ICON_SIZE_2XL, ScIconComponent } from '@smartcontact-hub/icons';
 
 @Component({
     selector: 'sc-card',
-    standalone: true,
     imports: [CardModule, ScIconComponent],
     templateUrl: './sc-card.component.html',
     styleUrl: './sc-card.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScCardComponent {
     readonly header = input<string | null>(null);

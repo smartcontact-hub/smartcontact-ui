@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { SC_ICON_SIZE_DISPLAY_SM, ScIconComponent } from '@smartcontact-hub/icons';
@@ -20,11 +20,9 @@ import { ScButtonComponent } from '@smartcontact-hub/components/button';
  */
 @Component({
   selector: 'sc-empty-state',
-  standalone: true,
   imports: [ScButtonComponent, ScIconComponent, TranslateModule],
   templateUrl: './sc-empty-state.component.html',
   styleUrl: './sc-empty-state.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScEmptyStateComponent {
   /** Icono del estado vacío. Decorativo: lo que explica qué pasa es el texto. */

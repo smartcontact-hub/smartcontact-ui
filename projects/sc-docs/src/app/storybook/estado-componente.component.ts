@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 import { ScTagComponent } from '@smartcontact-hub/components';
 
 import { EstadoComponente } from './component-api.service';
@@ -11,7 +11,6 @@ import { EstadoComponente } from './component-api.service';
 @Component({
   selector: 'app-estado-componente',
   imports: [ScTagComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (estado(); as e) {
       <span class="estado">

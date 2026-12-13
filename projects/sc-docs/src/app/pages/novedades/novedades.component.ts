@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ScSkeletonComponent } from '@smartcontact-hub/components';
 import { CabeceraComponent } from '../../shared/cabecera.component';
 
@@ -31,11 +31,9 @@ const RELEASES = 'https://github.com/smartcontact-hub/smartcontact-ui/releases';
  */
 @Component({
   selector: 'app-novedades',
-  standalone: true,
   imports: [CabeceraComponent, ScSkeletonComponent],
   templateUrl: './novedades.component.html',
   styleUrl: './novedades.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NovedadesComponent {
   protected readonly versiones = signal<readonly Version[] | null>(null);

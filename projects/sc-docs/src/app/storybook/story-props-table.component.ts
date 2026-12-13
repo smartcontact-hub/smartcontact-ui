@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { ContratoMiembro } from './component-api.service';
 
@@ -22,7 +22,6 @@ import { ContratoMiembro } from './component-api.service';
 @Component({
   selector: 'app-story-props-table',
   styleUrl: './storybook.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (error()) {
       <p class="sb-host__desc">No se ha podido cargar el contrato de la API.</p>

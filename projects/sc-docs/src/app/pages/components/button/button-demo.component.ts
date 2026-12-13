@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -106,7 +105,6 @@ const PRESS_DESCRIPTION =
   selector: 'app-button-demo',
   imports: [ScButtonComponent, ScSelectComponent, StoryHostComponent],
   templateUrl: './button-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

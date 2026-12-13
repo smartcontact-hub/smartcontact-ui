@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ScTabsComponent } from '@smartcontact-hub/components';
 import { CabeceraComponent } from '../../shared/cabecera.component';
@@ -35,7 +35,6 @@ interface UsageStatus {
   imports: [CabeceraComponent, ScTabsComponent, TranslatePipe],
   templateUrl: './usage-gallery.component.html',
   styleUrl: './usage-gallery.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsageGalleryComponent {
   protected readonly status = signal<UsageStatus | null>(null);

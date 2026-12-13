@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CabeceraComponent } from '../../shared/cabecera.component';
 
@@ -59,11 +59,9 @@ const rem = (px: number): string => `${+(px / 16).toFixed(4)}`;
  */
 @Component({
   selector: 'app-foundations-type',
-  standalone: true,
   imports: [CabeceraComponent, TranslatePipe],
   templateUrl: './foundations-type.component.html',
   styleUrl: './foundations-type.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoundationsTypeComponent {
   /** Font-size: los pasos que publica el Kit, step-named, en rem. */

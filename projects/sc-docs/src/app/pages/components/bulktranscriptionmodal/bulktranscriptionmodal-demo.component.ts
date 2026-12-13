@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -60,7 +59,6 @@ const PLAYGROUND_SNIPPET = `<!-- El modal NO decide nada: recibe los contadores 
   selector: 'app-bulktranscriptionmodal-demo',
   imports: [ScBulkTranscriptionModalComponent, StoryHostComponent],
   templateUrl: './bulktranscriptionmodal-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BulkTranscriptionModalDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

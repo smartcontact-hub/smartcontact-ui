@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { ScAvatarComponent, ScIconTileComponent, ScTagComponent } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
@@ -28,7 +28,6 @@ const DIA_DURA = 16;
   imports: [ScAvatarComponent, ScIconComponent, ScIconTileComponent, ScTagComponent],
   templateUrl: './lab-horarios.component.html',
   styleUrl: './lab-horarios.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabHorariosComponent {
   protected readonly autorias = HORARIOS;

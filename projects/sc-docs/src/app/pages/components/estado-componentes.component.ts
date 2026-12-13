@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ScSearchComponent, ScSelectButtonComponent, ScSkeletonComponent } from '@smartcontact-hub/components';
 
@@ -30,7 +30,6 @@ const plano = (s: string): string =>
   imports: [CabeceraComponent, EstadoComponenteComponent, RouterLink, ScSearchComponent, ScSelectButtonComponent, ScSkeletonComponent],
   templateUrl: './estado-componentes.component.html',
   styleUrl: './estado-componentes.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EstadoComponentesComponent {
   private readonly api = inject(ComponentApiService);

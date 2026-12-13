@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { Component, input, model } from '@angular/core';
 
 import {
   ScInputNumberComponent,
@@ -23,12 +23,9 @@ import { ArgType, ScArgs } from './story.types';
   selector: 'app-story-controls',
   imports: [ScIconComponent, ScSelectComponent, ScToggleSwitchComponent, ScInputTextComponent, ScInputNumberComponent],
   styleUrl: './storybook.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="sb-controls">
-      @if (!argTypes().length) {
-        <p class="sb-controls__empty sc-text-caption-regular">Este componente no expone knobs configurables.</p>
-      } @else {
+      
         @for (at of argTypes(); track at.name) {
           <div
             class="sb-controls__item"
@@ -96,7 +93,9 @@ import { ArgType, ScArgs } from './story.types';
               }
             </div>
           </div>
-        }
+        } @empty {
+        <p class="sb-controls__empty sc-text-caption-regular">Este componente no expone knobs configurables.</p>
+      
       }
     </div>
   `,

@@ -86,6 +86,13 @@ export function resolveScIconName(icon: string | null | undefined): ScMaterialSy
     return resolveScIconName(legacyIconName);
 }
 
+/**
+ * El glifo que pinta `sc-icon`. La fuente de Material Symbols dibuja por LIGADURA: el glifo de un icono oficial es su
+ * propio nombre, así que aquí solo se traducen los alias y los nombres de PrimeIcons heredados; lo demás pasa tal cual.
+ * No consulta `SC_ICON_GLYPHS` a propósito: ese mapa (4.250 nombres que se traducen a sí mismos, 30 KB comprimidos)
+ * viajaba entero en la carga inicial de cada app solo para devolver lo mismo que recibía. Lo sigue usando
+ * `resolveScIconName`, para saber si un nombre existe.
+ */
 export function resolveScIconGlyph(icon: string | null | undefined): string {
     const normalizedIcon = icon?.trim();
 
@@ -93,11 +100,9 @@ export function resolveScIconGlyph(icon: string | null | undefined): string {
         return '';
     }
 
-    const iconName = resolveScIconName(normalizedIcon);
+    const iconName = Object.hasOwn(SC_LEGACY_PRIME_ICON_MAP, normalizedIcon)
+        ? SC_LEGACY_PRIME_ICON_MAP[normalizedIcon as keyof typeof SC_LEGACY_PRIME_ICON_MAP]
+        : normalizedIcon;
 
-    if (iconName) {
-        return SC_ICON_GLYPHS[iconName];
-    }
-
-    return normalizedIcon;
+    return Object.hasOwn(SC_ICON_ALIAS_MAP, iconName) ? SC_ICON_ALIAS_MAP[iconName as ScIconAliasName] : iconName;
 }

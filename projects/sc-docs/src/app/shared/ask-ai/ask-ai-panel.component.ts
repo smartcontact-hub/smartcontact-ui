@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -103,7 +102,6 @@ interface Sugerencia {
   ],
   templateUrl: './ask-ai-panel.component.html',
   styleUrl: './ask-ai-panel.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AskAiPanelComponent {
   /** La ruta abierta, sin consulta: decide la ficha y las preguntas sugeridas. */

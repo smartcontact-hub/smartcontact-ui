@@ -1,14 +1,12 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { ProgressBarModule } from 'primeng/progressbar';
 
 import { ScProgressBarMode } from '@smartcontact-hub/components/core';
 
 @Component({
     selector: 'sc-progressbar',
-    standalone: true,
     imports: [ProgressBarModule],
     templateUrl: './sc-progressbar.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScProgressBarComponent {
     readonly value = input<number | null>(null);

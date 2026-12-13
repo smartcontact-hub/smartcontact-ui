@@ -34,7 +34,7 @@ interface ListValueDraft {
  * EntityFormModal · Crear + Editar entidades user · iter 10b + S48 synonyms.
  *
  * Unifica `CreateEntityModal` (288 líneas) + `EditEntitySidepanel`
- * (575 líneas) del prototipo React. Usa `sc-dialog` SCDS — no
+ * (575 líneas) del prototipo React. Usa `sc-custom-modal` del DS — no
  * sidepanel separado: el modal con form es suficiente y consistente
  * con el patrón Memory (BulkTranscriptionModal, ConversationPlayerModal).
  *

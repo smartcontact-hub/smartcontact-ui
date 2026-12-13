@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -91,7 +90,6 @@ const MENOS_VISTOS_SNIPPET = `<!-- Con OBJETOS hay que decir qué campo se lee y
   selector: 'app-multiselect-demo',
   imports: [ScMultiSelectComponent, StoryHostComponent],
   templateUrl: './multiselect-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MultiSelectDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

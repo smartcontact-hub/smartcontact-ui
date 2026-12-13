@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, signal, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, signal, viewChild } from '@angular/core';
 
 import { ScTabsComponent, type ScTab } from '@smartcontact-hub/components';
 import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../storybook';
@@ -25,7 +25,6 @@ const ICON_SNIPPET = `<sc-tabs
   selector: 'app-tabs-demo',
   imports: [ScTabsComponent, StoryHostComponent],
   templateUrl: './tabs-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TabsDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -161,7 +160,6 @@ const hex = ([r, g, b]: Rgb): string =>
   ],
   templateUrl: './muestra.component.html',
   styleUrl: './muestra.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorAtencionMuestraComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

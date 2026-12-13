@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { ScAvatarComponent, ScIconTileComponent, ScTagComponent } from '@smartcontact-hub/components';
@@ -97,7 +97,6 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
   ],
   templateUrl: './lab.component.html',
   styleUrl: './lab.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -187,6 +186,19 @@ export class LabComponent {
           label: 'Flujo de producto · síntesis de equipo',
           href: '/explorations/flujo-producto/index.html',
           meta: 'Las tres propuestas del 22 de septiembre, cruzadas',
+        },
+      ],
+    },
+    {
+      // Página suelta en 3D (three.js servido desde la propia carpeta, sin CDN). Cielo y texturas de Poly Haven (CC0),
+      // con su crédito en la página. Explica el MCP de `workers/ds-mcp`.
+      title: 'Presentaciones',
+      icon: 'view_in_ar',
+      links: [
+        {
+          label: 'MCP del Design System · recorrido en 3D',
+          href: '/explorations/mcp-design-system/index.html',
+          meta: 'Qué es, qué sabe y cómo se conecta en ChatGPT o Claude',
         },
       ],
     },

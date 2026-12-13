@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -46,11 +45,9 @@ export interface ImpactBadge {
  */
 @Component({
   selector: 'sc-impact-preview-dialog',
-  standalone: true,
   imports: [ScButtonComponent, ScIconComponent, ScCustomModalComponent, TranslateModule],
   templateUrl: './sc-impact-preview-dialog.component.html',
   styleUrl: './sc-impact-preview-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScImpactPreviewDialogComponent {
   /** Si el diálogo se ve. Lo controla el consumidor. */

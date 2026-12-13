@@ -1,7 +1,6 @@
 import {
   afterNextRender,
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
@@ -76,7 +75,6 @@ export type ScMultiSelectChipOverflow = 'count' | 'more' | 'fit';
  */
 @Component({
   selector: 'sc-multiselect',
-  standalone: true,
   imports: [
     ChipModule,
     MultiSelectModule,
@@ -91,7 +89,6 @@ export type ScMultiSelectChipOverflow = 'count' | 'more' | 'fit';
   ],
   templateUrl: './sc-multiselect.component.html',
   styleUrl: './sc-multiselect.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-multiselect',
@@ -114,6 +111,7 @@ export class ScMultiSelectComponent {
    */
   protected readonly itemTpl = contentChild<TemplateRef<unknown>>('item');
 
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- `sc-multiselect` envuelve el MultiSelect de PrimeNG; pasar a `p-select multiple` es otra pieza, con su propio cambio visible.
   private readonly control = viewChild(MultiSelect);
 
   /** Cierra la lista: para una acción de la fila que abre otra ventana (editar el recurso de esa opción). */

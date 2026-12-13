@@ -88,6 +88,7 @@ Thumbs.db
 # del DS, así nunca van por detrás del código. Las capturas de `ia/capturas/` sí se versionan: las toma el workflow
 # `docs-capturas` en Linux.
 /projects/sc-docs/public/ia/*.md
+/projects/sc-docs/public/ia/ds-mcp.json
 /projects/sc-docs/public/llms.txt
 /projects/sc-docs/public/components/_decisiones.json
 /projects/sc-docs/public/components/_instalar.json

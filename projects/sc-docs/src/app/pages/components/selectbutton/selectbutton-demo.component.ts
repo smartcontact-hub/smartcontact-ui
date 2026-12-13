@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -103,7 +102,6 @@ const FLUID_SNIPPET = `<sc-selectbutton
   selector: 'app-selectbutton-demo',
   imports: [ScSelectButtonComponent, ScIconComponent, StoryHostComponent],
   templateUrl: './selectbutton-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectButtonDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

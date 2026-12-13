@@ -15,9 +15,7 @@
 }
 
 /* El cuerpo va a ras (grid 720×200 que ocupa todo el body; cada celda paga su
- * padding interno). Antes esto era un `::ng-deep .sc-dialog__body { padding:0 }`
- * que alcanzaba el interior del sc-dialog; ahora se pide con el input `flushBody`
- * del propio componente (ver bulk-transcription-modal.component.html). */
+ * padding interno). Lo pide `bodyClass="sc-custom-modal__body--flush"` (ver bulk-transcription-modal.component.html). */
 .bulkv26 {
   display: grid;
   grid-template-columns: 1fr 1fr;

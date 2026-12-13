@@ -11,10 +11,10 @@
     <!-- Siempre presentes y sin `@if`: `p-panel` busca `#header` e `#icons` entre sus hijos directos, y un
          bloque de control flow por medio los esconde. Sin plantilla del consumidor no pintan nada. -->
     <ng-template #header>
-        <ng-container *ngTemplateOutlet="headerTemplate() ?? null; context: headerContext"></ng-container>
+        <ng-container *ngTemplateOutlet="headerTemplate() ?? null; context: headerContext" />
     </ng-template>
     <ng-template #icons>
-        <ng-container *ngTemplateOutlet="iconsTemplate() ?? null"></ng-container>
+        <ng-container *ngTemplateOutlet="iconsTemplate() ?? null" />
     </ng-template>
-    <ng-content></ng-content>
+    <ng-content />
 </p-panel>
