@@ -1,4 +1,4 @@
-import { resolveScIconName } from '@smartcontact-hub/icons';
+import { resolveScIconGlyph } from '@smartcontact-hub/icons';
 
 import type { ScButtonIconSize } from '@smartcontact-hub/components/core';
 
@@ -10,10 +10,6 @@ type ScComponentIconOptions = {
     filled?: boolean;
     size?: ScButtonIconSize | null;
 };
-
-function resolveScComponentIconName(icon: string): string {
-    return resolveScIconName(icon) ?? icon;
-}
 
 function supportsScIconFontOptions(iconClass: string): boolean {
     return iconClass.split(/\s+/).includes('sc-icon-font');
@@ -47,12 +43,15 @@ export function resolveScComponentIconClass(
         return undefined;
     }
 
-    // Una clase ya armada (`sc-icon-font sc-icon-font--x`, `pi pi-x` sin traducción) pasa tal cual.
-    if (normalizedIcon.includes(' ') && !resolveScIconName(normalizedIcon)) {
+    // El nombre del icono: los alias y los PrimeIcons heredados se traducen; lo demás, igual. Sin consultar el mapa de
+    // los 4.250 nombres, que así no viaja en la carga inicial (ver `resolveScIconGlyph`).
+    const iconName = resolveScIconGlyph(normalizedIcon);
+
+    // Una clase ya armada (`sc-icon-font sc-icon-font--x`, `pi pi-x` sin traducción) pasa tal cual. Ningún nombre de
+    // icono lleva espacios: con espacios, solo un PrimeIcons heredado se traduce.
+    if (normalizedIcon.includes(' ') && iconName === normalizedIcon) {
         return appendScComponentIconOptions(normalizedIcon, options);
     }
-
-    const iconName = resolveScComponentIconName(normalizedIcon);
 
     return appendScComponentIconOptions(`sc-icon-font sc-icon-font--${iconName}`, options);
 }

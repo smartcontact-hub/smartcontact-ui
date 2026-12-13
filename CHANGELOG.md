@@ -20,6 +20,12 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Changed
 
+- **`@smartcontact-hub/icons`** — `sc-icon` y los iconos de los componentes ya no cargan el mapa de los 4.250 nombres de
+  Material Symbols: era una tabla que traducía cada nombre a sí mismo (la fuente dibuja por ligadura). Ahora solo se
+  traducen los alias y los PrimeIcons heredados, y el aviso de un nombre que no existe, que sí la consulta, se queda en
+  desarrollo. Los iconos que se pintan son los mismos (comprobado nombre a nombre, con y sin opciones). Carga inicial
+  del Supervisor: 293 → 267 kB comprimidos. `resolveScIconName`, `isScMaterialSymbolName` y `SC_ICON_GLYPHS` siguen
+  exportados.
 - **`@smartcontact-hub/components`** — El paquete se publica en un trozo por componente (más `core`, `config`, `theme`
   e `internal`) y la raíz solo los reúne. Se sigue importando de `@smartcontact-hub/components` y la API es la misma;
   lo que cambia es que el bundler de la app deja cada componente con la pantalla que lo usa. JS inicial medido en las
