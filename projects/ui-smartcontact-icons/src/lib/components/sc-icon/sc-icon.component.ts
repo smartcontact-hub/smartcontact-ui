@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { booleanAttribute, Component, computed, effect, input, isDevMode } from '@angular/core';
+import { booleanAttribute, Component, computed, effect, input } from '@angular/core';
 
 import { ScIconTalla } from '../../icons/sc-icon-sizes';
 import {
@@ -69,8 +69,10 @@ export class ScIconComponent {
     protected readonly glyph = computed(() => resolveScIconGlyph(this.name()));
 
     constructor() {
-        // Un nombre que no existe se pinta como palabra (la ligadura no casa): en desarrollo, que se note.
-        if (isDevMode()) {
+        // Un nombre que no existe se pinta como palabra (la ligadura no casa): en desarrollo, que se note. Con
+        // `ngDevMode` (y no `isDevMode()`) el compilador borra el aviso en producción, y con él el mapa de nombres
+        // que consulta `resolveScIconName`.
+        if (typeof ngDevMode === 'undefined' || ngDevMode) {
             effect(() => {
                 const nombre = this.name()?.trim();
                 if (nombre && !resolveScIconName(nombre)) {
@@ -95,7 +97,7 @@ export class ScIconComponent {
             'sc-icon--inherit': size === 'inherit',
             'sc-icon--spin': this.spin(),
             'sc-icon--filled': this.filled(),
-            'sc-icon--add': resolveScIconName(this.name()) === 'add',
+            'sc-icon--add': this.glyph() === 'add',
             [`sc-icon--tono-${this.tone()}`]: this.tone() !== 'default',
             [`sc-icon--weight-${this.weight()}`]: true,
             [`sc-icon--grade-${grade < 0 ? 'negative-25' : grade}`]: true,
