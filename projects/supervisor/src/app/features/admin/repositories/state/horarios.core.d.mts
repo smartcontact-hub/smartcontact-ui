@@ -102,7 +102,6 @@ export function horaDe(minutos: number): string;
 export function cruzaMedianoche(franja: Franja): boolean;
 export function textoDeFranja(franja: Franja): string;
 
-export function fechaValida(iso: unknown): iso is string;
 export function sumarDias(iso: string, n: number): string;
 export function diaDeLaSemana(iso: string): number;
 export function fechasEntre(desde: string, hasta: string): string[];

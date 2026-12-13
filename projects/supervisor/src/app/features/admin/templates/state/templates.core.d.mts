@@ -1,6 +1,5 @@
 /** Tipos de lo que una plantilla hace con su contenido (la lógica vive en `templates.core.mjs`). */
 export type CanalDePlantilla = 'chat' | 'email' | 'whatsapp';
-export const CANALES_DE_PLANTILLA: readonly CanalDePlantilla[];
 export const TOPE_DE_PLANTILLAS: number;
 
 /** El texto de un contenido, en una línea: sin etiquetas. */
