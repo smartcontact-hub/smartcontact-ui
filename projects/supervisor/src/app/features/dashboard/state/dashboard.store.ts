@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { createVersionedStorage } from '@core/services/local-store.factory';
 import { AgentsStore } from '@features/admin/agents/state/agents.store';
+import { SimuladorService } from '@features/simulador/simulador.service';
 
 import { DASHBOARD_DEMO_MONITORS } from '../data/dashboard-demo';
 import {
@@ -12,6 +13,7 @@ import {
 } from '../data/dashboard.types';
 import { liveTick } from '../data/live-tick';
 import { conPresencia, estadosDeLaDemo } from '../data/presencia';
+import { type LecturaDelMundo, monitorDelMundo } from '../data/simulacion';
 import { widgetType, type WidgetSize } from '../data/widget-catalog';
 
 /** Dónde vive un widget: caja y hueco dentro del monitor activo. */
@@ -43,6 +45,15 @@ export const slotSize = (box: Pick<DashboardBox, 'layout'>): WidgetSize => (box.
 @Injectable({ providedIn: 'root' })
 export class DashboardStore {
   private readonly agentsStore = inject(AgentsStore);
+  private readonly simulador = inject(SimuladorService);
+
+  /** Con el mundo encendido (DD-283), las cifras se cuentan en él y no se guardan ni laten al azar. */
+  readonly simulado = this.simulador.activo;
+  /** El día simulado hasta ahora, con lo que hace falta para medirlo; `null` sin mundo. */
+  readonly lectura = computed<LecturaDelMundo | null>(() => {
+    const foto = this.simulador.foto();
+    return foto ? { foto, nivelDeServicio: this.simulador.nivelDeServicio() } : null;
+  });
 
   private readonly storage = createVersionedStorage<DashboardMonitor>({
     storageKey: 'sc-dashboard-monitors',
@@ -56,7 +67,13 @@ export class DashboardStore {
   readonly estadoDeAgente = computed(() => estadosDeLaDemo(this.agentsStore.agents()));
 
   private readonly monitorsSignal = signal<readonly DashboardMonitor[]>(this.storage.read());
-  readonly monitors = computed(() => this.monitorsSignal().map((m) => conPresencia(m, this.estadoDeAgente())));
+  readonly monitors = computed(() => {
+    const lectura = this.lectura();
+    return this.monitorsSignal().map((m) => {
+      const conEstado = conPresencia(m, this.estadoDeAgente());
+      return lectura ? monitorDelMundo(conEstado, lectura) : conEstado;
+    });
+  });
 
   private readonly activeIdSignal = signal<string>(this.monitorsSignal()[0]?.id ?? '');
   readonly activeId = this.activeIdSignal.asReadonly();
@@ -82,8 +99,16 @@ export class DashboardStore {
   }
 
   private commit(next: readonly DashboardMonitor[]): void {
-    this.monitorsSignal.set(next);
-    this.storage.write(next);
+    // Lo que solo cuenta el mundo no se guarda: sin él, el panel no tendría con qué ponerlo al día.
+    const guardable = next.map((m) => ({
+      ...m,
+      boxes: m.boxes.map((box) => ({
+        ...box,
+        slots: box.slots.map((w) => (w?.kind === 'group-panel' && w.outOfHours !== undefined ? (({ outOfHours: _, ...resto }) => resto)(w) : w)),
+      })),
+    }));
+    this.monitorsSignal.set(guardable);
+    this.storage.write(guardable);
   }
 
   // ─── Monitores ───
@@ -210,6 +235,7 @@ export class DashboardStore {
 
   /** Un latido de datos en TODOS los monitores: el carrusel enseña cifras al día. */
   tick(): void {
+    if (this.simulado) return; // el mundo ya se mueve solo
     this.commit(this.monitors().map((m) => liveTick(m)));
   }
 

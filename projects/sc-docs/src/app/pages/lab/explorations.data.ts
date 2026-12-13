@@ -225,6 +225,15 @@ export interface Lab {
 
 export const LABS: readonly Lab[] = [
   {
+    id: 'lab-simulador',
+    title: 'Centralita simulada',
+    question: 'Si cambio un horario, un grupo o un agente, ¿qué les pasa al Dashboard y a Conversaciones?',
+    controls: ['Velocidad del reloj', 'Ir a un lunes por la tarde o a un sábado', 'Cambiar algo en Administración'],
+    where: 'La hora del mundo, arriba a la derecha, junto al avatar.',
+    href: 'https://claude-simulador-centralita.sc-supervisor.pages.dev/dashboard',
+    label: 'claude-simulador-centralita.sc-supervisor.pages.dev',
+  },
+  {
     id: 'lab-color-atencion',
     title: 'Color de atención',
     question: '¿Qué color lleva el botón principal, cómo queda en el resto de la interfaz y qué implica en los tokens?',
