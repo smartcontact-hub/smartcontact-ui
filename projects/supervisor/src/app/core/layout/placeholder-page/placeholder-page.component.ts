@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ThemeService } from '@core/services/theme.service';
@@ -13,7 +13,6 @@ import { ThemeService } from '@core/services/theme.service';
   imports: [TranslateModule],
   templateUrl: './placeholder-page.component.html',
   styleUrl: './placeholder-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PlaceholderPageComponent {
   private readonly theme = inject(ThemeService);

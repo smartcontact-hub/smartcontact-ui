@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -120,7 +119,6 @@ const CATEGORY_TEMPLATES: readonly CategoryTemplate[] = [
   ],
   templateUrl: './category-form-modal.component.html',
   styleUrl: './category-form-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoryFormModalComponent {
   private readonly categoriesStore = inject(CategoriesStore);

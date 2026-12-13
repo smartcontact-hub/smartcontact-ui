@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -115,7 +114,6 @@ export function columnsRem(
   ],
   templateUrl: './agent-channel-table.component.html',
   styleUrl: './agent-channel-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.agent-channel-table--compact]': 'compact()' },
 })
 export class AgentChannelTableComponent {

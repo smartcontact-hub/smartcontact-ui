@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { LocationStrategy, NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScCustomModalComponent as DialogComponent } from '@smartcontact-hub/components';
@@ -114,7 +114,6 @@ import type { Tipificacion } from '../../state/tipificaciones.core.mjs';
       text-underline-offset: var(--sc-spacing-0-125);
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TipificacionArbolComponent {
   readonly tipificacion = input.required<Tipificacion>();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
@@ -25,7 +25,6 @@ export interface FaltaDelResumen {
 @Component({
   selector: 'sc-summary-status',
   imports: [TranslateModule, ScIconComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="resumen__status sc-text-caption-semibold" role="status" [class.resumen__status--ready]="showReady()">
       @if (missing().length > 0) {

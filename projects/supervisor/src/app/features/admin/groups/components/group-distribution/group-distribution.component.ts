@@ -1,5 +1,5 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -93,7 +93,6 @@ export interface DejarCampoDeDistribucion {
   ],
   templateUrl: './group-distribution.component.html',
   styleUrl: './group-distribution.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupDistributionComponent {
   private readonly document = inject(DOCUMENT);

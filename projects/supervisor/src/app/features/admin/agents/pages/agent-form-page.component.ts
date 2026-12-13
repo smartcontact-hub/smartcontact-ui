@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -177,7 +177,6 @@ interface FaltaDelAgente {
   ],
   templateUrl: './agent-form-page.component.html',
   styleUrl: './agent-form-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -71,7 +70,6 @@ const COLUMN_PREF_KEY = 'sc-agents-columns-v6';
   ],
   templateUrl: './agents-list-page.component.html',
   styleUrl: './agents-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentsListPageComponent {
   private readonly agentsStore = inject(AgentsStore);

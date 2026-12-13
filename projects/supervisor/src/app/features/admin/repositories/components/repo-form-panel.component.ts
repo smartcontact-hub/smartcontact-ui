@@ -2,7 +2,6 @@ import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import {
   booleanAttribute,
   AfterViewInit,
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -48,7 +47,6 @@ export type RepoFormSubmission = Readonly<Record<string, string>>;
   ],
   templateUrl: './repo-form-panel.component.html',
   styleUrl: './repo-form-panel.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RepoFormPanelComponent<T extends RepoEntity> implements OnInit, AfterViewInit {
   constructor() {

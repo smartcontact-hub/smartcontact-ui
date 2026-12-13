@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type { MenuItem } from 'primeng/api';
 import { MenuModule, type Menu } from 'primeng/menu';
@@ -29,7 +29,6 @@ let agentsMenuIdCounter = 0;
   selector: 'sc-dashboard-agents-action',
   imports: [TranslateModule, MenuModule, ButtonComponent],
   templateUrl: './agents-action.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentsActionComponent {
   private readonly groupsStore = inject(GroupsStore);

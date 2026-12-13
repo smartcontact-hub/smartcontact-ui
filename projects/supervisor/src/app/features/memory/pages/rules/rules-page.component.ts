@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -53,7 +52,6 @@ import { RulesStore } from '../../state/rules.store';
   ],
   templateUrl: './rules-page.component.html',
   styleUrl: './rules-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RulesPageComponent {
   private readonly rulesStore = inject(RulesStore);

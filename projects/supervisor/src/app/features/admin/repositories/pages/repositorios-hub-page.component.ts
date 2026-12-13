@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
   computed,
@@ -151,7 +150,6 @@ const MAX_RECIENTES = 3;
   ],
   templateUrl: './repositorios-hub-page.component.html',
   styleUrl: './repositorios-hub-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RepositoriosHubPageComponent {
   private readonly translate = inject(TranslateService);

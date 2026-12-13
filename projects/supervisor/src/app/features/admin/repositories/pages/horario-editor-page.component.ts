@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, type ElementRef, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -99,7 +99,6 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
   ],
   templateUrl: './horario-editor-page.component.html',
   styleUrl: './horario-editor-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

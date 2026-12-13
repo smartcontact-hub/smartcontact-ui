@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, Injector, input, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -96,7 +96,6 @@ const SECCION_DEL_CAMPO: Readonly<Record<keyof Borrador, string>> = {
   ],
   templateUrl: './tipificacion-ficha-page.component.html',
   styleUrl: './tipificacion-ficha-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

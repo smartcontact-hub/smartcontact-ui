@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ScButtonComponent, ScCustomModalComponent } from '@smartcontact-hub/components';
@@ -40,7 +40,6 @@ export interface ImportSummary {
   imports: [ScButtonComponent, ScCustomModalComponent, TranslateModule],
   templateUrl: './import-dialog.component.html',
   styleUrl: './import-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImportDialogComponent {
   readonly title = input.required<string>();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
@@ -189,7 +189,6 @@ const RESUMEN_RECURSOS = { agendas: 'group-agendas', chat: 'group-templates-chat
   ],
   templateUrl: './group-form-page.component.html',
   styleUrl: './group-form-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupFormPageComponent implements DirtyAware, OnInit {
   private readonly injector = inject(Injector);

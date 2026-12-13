@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -85,7 +84,6 @@ const unaOVarias = (clave: string, n: number): string => (n === 1 ? `${clave}_on
   ],
   templateUrl: './conversations-page.component.html',
   styleUrl: './conversations-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConversationsPageComponent implements OnInit, OnDestroy {
   private readonly conversationsStore = inject(ConversationsStore);

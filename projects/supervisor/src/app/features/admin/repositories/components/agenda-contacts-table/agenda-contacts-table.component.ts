@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -67,7 +66,6 @@ let agendaContactMenuIdCounter = 0;
   ],
   templateUrl: './agenda-contacts-table.component.html',
   styleUrl: './agenda-contacts-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgendaContactsTableComponent {
   private readonly translate = inject(TranslateService);

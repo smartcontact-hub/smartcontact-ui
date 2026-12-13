@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -109,7 +108,6 @@ const REM = { assigned: 3.5, group: 12, channel: { phone: 7, chat: 4.5, email: 4
   ],
   templateUrl: './group-assignment-table.component.html',
   styleUrl: './group-assignment-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupAssignmentTableComponent {
   private readonly translate = inject(TranslateService);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -67,7 +67,6 @@ const FORMATOS: Record<TemplateType, readonly string[]> = {
   ],
   templateUrl: './template-editor-page.component.html',
   styleUrl: './template-editor-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TemplateEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

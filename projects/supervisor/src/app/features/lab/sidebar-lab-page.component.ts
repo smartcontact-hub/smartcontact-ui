@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -114,7 +113,6 @@ function writeStored(key: string, value: string): void {
   ],
   templateUrl: './sidebar-lab-page.component.html',
   styleUrl: './sidebar-lab-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarLabPageComponent {
   private readonly router = inject(Router);

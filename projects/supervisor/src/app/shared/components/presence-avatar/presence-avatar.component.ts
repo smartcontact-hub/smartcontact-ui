@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
 
@@ -34,7 +34,6 @@ import { TooltipModule } from 'primeng/tooltip';
       flex-shrink: 0;
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PresenceAvatarComponent {
   readonly name = input.required<string>();

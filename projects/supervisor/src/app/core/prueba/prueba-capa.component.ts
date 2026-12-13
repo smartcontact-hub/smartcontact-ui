@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { ScButtonComponent, ScCustomModalComponent, ScSelectButtonComponent } from '@smartcontact-hub/components';
 
 import type { ResultadoDePaso } from './prueba-arranque';
@@ -29,7 +29,6 @@ const MODERADOR: readonly { label: string; value: NonNullable<ResultadoDePaso['m
   selector: 'sc-prueba-capa',
   imports: [ScButtonComponent, ScCustomModalComponent, ScSelectButtonComponent],
   host: { 'data-prueba': '' },
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (prueba.paso(); as paso) {
       @switch (prueba.actual().fase) {

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -62,7 +61,6 @@ import { injectLangChange } from '@core/utils/lang-change';
   ],
   templateUrl: './bulk-transcription-modal.component.html',
   styleUrl: './bulk-transcription-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BulkTranscriptionModalComponent {
   /** Inputs con default — necesario para que el effect del constructor

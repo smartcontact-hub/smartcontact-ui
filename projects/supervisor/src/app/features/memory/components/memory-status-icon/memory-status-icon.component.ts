@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { SC_ICON_SIZE_SM, ScIconComponent } from '@smartcontact-hub/icons';
 
 import type { Conversation } from '../../data/conversation.types';
@@ -42,7 +42,6 @@ interface ResolvedStatus {
   imports: [ScIconComponent],
   templateUrl: './memory-status-icon.component.html',
   styleUrl: './memory-status-icon.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MemoryStatusIconComponent {
   readonly conversation = input.required<Conversation>();

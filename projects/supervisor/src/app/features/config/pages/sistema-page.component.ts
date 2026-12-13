@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -89,7 +88,6 @@ const APP_DATA_PREFIX = 'sc-';
   ],
   templateUrl: './sistema-page.component.html',
   styleUrl: './sistema-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SistemaPageComponent {
   protected readonly theme = inject(ThemeService);

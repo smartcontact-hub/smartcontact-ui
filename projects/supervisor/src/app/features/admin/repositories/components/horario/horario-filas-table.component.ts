@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, input, output, signal, type TemplateRef, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type { MenuItem } from 'primeng/api';
 import { MenuModule } from 'primeng/menu';
@@ -48,7 +48,6 @@ let menuIdCounter = 0;
   imports: [MenuModule, ScButtonComponent, ScDatatableComponent, ScEmptyStateComponent, ScTagComponent, TooltipModule, TranslateModule],
   templateUrl: './horario-filas-table.component.html',
   styleUrl: './horario-filas-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorarioFilasTableComponent {
   private readonly translate = inject(TranslateService);

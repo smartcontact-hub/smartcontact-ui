@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
@@ -32,7 +32,6 @@ import {
   imports: [ButtonComponent, CheckboxComponent, DialogComponent, IconComponent, TranslateModule],
   templateUrl: './download-modal.component.html',
   styleUrl: './download-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DownloadModalComponent {
   readonly visible = input<boolean>(false);

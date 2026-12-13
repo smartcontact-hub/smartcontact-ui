@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { type GroupRef } from '@smartcontact-hub/components';
 import { AgentsStore } from '@features/admin/agents/state/agents.store';
@@ -28,7 +28,6 @@ export const EQUIPO_FIELDS: readonly RepoFieldDef[] = [
   selector: 'sc-equipos-page',
   imports: [RepoListPageComponent],
   template: `<sc-repo-list-page [config]="config" [store]="store" />`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquiposPageComponent {
   protected readonly store = inject(EquiposStore);

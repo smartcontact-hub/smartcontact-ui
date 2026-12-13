@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -64,7 +63,6 @@ import { RuleConditionValuePickerComponent } from '../rule-condition-value-picke
   ],
   templateUrl: './rule-condition-builder.component.html',
   styleUrl: './rule-condition-builder.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RuleConditionBuilderComponent {
   readonly value = model.required<ConditionTree>();

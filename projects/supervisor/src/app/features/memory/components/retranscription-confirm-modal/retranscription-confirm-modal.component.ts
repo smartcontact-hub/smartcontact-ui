@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -33,7 +32,6 @@ import { injectLangChange } from '@core/utils/lang-change';
   imports: [InputTextComponent, ButtonComponent, FormsModule, IconComponent, DialogComponent, TranslateModule],
   templateUrl: './retranscription-confirm-modal.component.html',
   styleUrl: './retranscription-confirm-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RetranscriptionConfirmModalComponent {
   readonly visible = input<boolean>(false);

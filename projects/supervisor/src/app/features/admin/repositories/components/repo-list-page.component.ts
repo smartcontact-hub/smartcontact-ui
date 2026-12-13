@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -69,7 +68,6 @@ import { injectBorradoSimple } from '@features/admin/services/confirmar-borrado'
   ],
   templateUrl: './repo-list-page.component.html',
   styleUrl: './repo-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RepoListPageComponent<T extends RepoEntity> {
   private readonly resultado = inject(ResultadoAccionService);

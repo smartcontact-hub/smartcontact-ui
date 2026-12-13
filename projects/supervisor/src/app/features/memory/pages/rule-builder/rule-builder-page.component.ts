@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -84,7 +83,6 @@ import { createFormDirtyState } from '../../../../shared/utils/form-dirty-state'
   ],
   templateUrl: './rule-builder-page.component.html',
   styleUrl: './rule-builder-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RuleBuilderPageComponent implements DirtyAware {
   private readonly route = inject(ActivatedRoute);

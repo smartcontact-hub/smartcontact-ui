@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -110,7 +109,6 @@ interface MonitorAlert {
   ],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardPageComponent {
   /** La Toolbar de la cabecera sin su caja: sobre el suelo de la página, sin relleno ni esquinas. La raya

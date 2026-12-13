@@ -1,7 +1,6 @@
 import {
   booleanAttribute,
   AfterViewInit,
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -51,7 +50,6 @@ export interface LabelFormSubmission {
   ],
   templateUrl: './label-form-panel.component.html',
   styleUrl: './label-form-panel.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabelFormPanelComponent implements OnInit, AfterViewInit {
   constructor() {
