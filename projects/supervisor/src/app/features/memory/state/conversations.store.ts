@@ -1,4 +1,9 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
+
+import { AgentsStore } from '@features/admin/agents/state/agents.store';
+import { GroupsStore } from '@features/admin/groups/state/groups.store';
+import { conversacionesDelMundo } from '@features/simulador/conversaciones-del-mundo';
+import { SimuladorService } from '@features/simulador/simulador.service';
 
 import type { Conversation, TranscriptionLine } from '../data/conversation.types';
 import { TRANSCRIPTION_POOL } from '../data/conversations-mock';
@@ -99,6 +104,42 @@ export class ConversationsStore {
 
   readonly selectedCount = computed(() => this._selectedIds().size);
 
+  private readonly simulador = inject(SimuladorService);
+  private readonly agentsStore = inject(AgentsStore);
+  private readonly groupsStore = inject(GroupsStore);
+  /** Las filas que puso el mundo simulado, y de qué día y hasta qué segundo (DD-283). */
+  private delMundo: { dia: string; hasta: number; ids: Set<string> } | null = null;
+
+  constructor() {
+    // Con el mundo simulado (DD-283), lo que atiende la centralita hoy entra arriba del histórico según termina. Solo
+    // en el juego de siempre: los demás son escenarios armados para ver un estado concreto.
+    effect(() => {
+      const foto = this.simulador.foto();
+      if (!foto) return;
+      untracked(() => this.sumarDelMundo(foto));
+    });
+  }
+
+  private sumarDelMundo(foto: NonNullable<ReturnType<SimuladorService['foto']>>): void {
+    if (this._currentSampleId() !== DEFAULT_SAMPLE_ID) return;
+    // Otro día, o el reloj ha vuelto atrás: lo del mundo de antes sale, y entra el de ahora.
+    if (this.delMundo && (this.delMundo.dia !== foto.dia || foto.hasta < this.delMundo.hasta)) {
+      const fuera = this.delMundo.ids;
+      this._conversations.update((all) => all.filter((c) => !fuera.has(c.id)));
+      this._selectedIds.update((sel) => new Set([...sel].filter((id) => !fuera.has(id))));
+      this.delMundo = null;
+    }
+    // Los nombres de los almacenes ya son los del juego de datos activo.
+    const agentes = new Map(this.agentsStore.agents().map((a) => [a.id, a.name]));
+    const grupos = new Map(this.groupsStore.groups().map((g) => [g.id, g.name]));
+    const filas = conversacionesDelMundo(foto, { agente: (id) => agentes.get(id), grupo: (id) => grupos.get(id) });
+    const ids = this.delMundo?.ids ?? new Set<string>();
+    const nuevas = filas.filter((f) => !ids.has(f.id));
+    for (const f of nuevas) ids.add(f.id);
+    this.delMundo = { dia: foto.dia, hasta: foto.hasta, ids };
+    if (nuevas.length > 0) this._conversations.update((all) => [...nuevas, ...all]);
+  }
+
   setFilters(filters: MemoryConversationFilters): void {
     this._filters.set(filters);
   }
@@ -114,6 +155,10 @@ export class ConversationsStore {
     this._conversations.set(sample.build());
     this._selectedIds.set(new Set());
     this._filters.set(EMPTY_FILTERS);
+    // El juego de siempre vuelve con lo que el mundo lleva atendido hoy.
+    this.delMundo = null;
+    const foto = this.simulador.foto();
+    if (foto) this.sumarDelMundo(foto);
   }
 
   /**

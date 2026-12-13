@@ -69,6 +69,7 @@
       "abandoned": "Abandoned",
       "overflowed": "Overflowed",
       "disconnected": "Disconnected",
+      "out_of_hours": "After hours",
       "times": "Average times",
       "talk": "Conversation",
       "post": "Post-conversation",

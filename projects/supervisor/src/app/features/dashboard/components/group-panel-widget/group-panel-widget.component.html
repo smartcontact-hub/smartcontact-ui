@@ -54,7 +54,7 @@
           <ng-container *ngTemplateOutlet="statTpl; context: { $implicit: s, size: 'lg' }" />
         }
       </dl>
-      <dl class="panel__stats panel__stats--secondary">
+      <dl class="panel__stats panel__stats--secondary" [class.panel__stats--secondary-four]="lost().length > 3">
         @for (s of lost(); track s.key) {
           <ng-container *ngTemplateOutlet="statTpl; context: { $implicit: s, size: 'md' }" />
         }
