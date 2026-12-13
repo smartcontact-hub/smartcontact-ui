@@ -29,7 +29,25 @@ import {
 } from '../../projects/supervisor/src/app/features/admin/repositories/state/horarios.core.mjs';
 import { FESTIVOS_SEMILLA, HORARIOS_SEMILLA } from '../../projects/supervisor/src/app/features/admin/repositories/state/horarios.semilla.mjs';
 
-const postventa = HORARIOS_SEMILLA.find((h) => h.name === 'Postventa');
+const semana5 = (laborables, finde = []) => [laborables, laborables, laborables, laborables, laborables, finde, finde];
+
+/**
+ * La hoja de postventa de 2025: la semana del ejemplo, con su verano de junio a agosto y tres vísperas con jornada reducida. El
+ * ejemplo de la app es solo la semana (su editor no enseña más: DD-281); el resto de la hoja vive aquí. La hoja no trae horas:
+ * las de aquí son de ejemplo.
+ */
+const postventaSemilla = HORARIOS_SEMILLA.find((h) => h.name === 'Postventa');
+const postventa = {
+  ...postventaSemilla,
+  periods: [{ id: 1, name: 'Verano', color: 'blue', from: '06-01', to: '08-31', year: null, week: semana5([[480, 900]]) }],
+  specials: [
+    { id: 1, name: 'Nochebuena', date: '2000-12-24', yearly: true, slots: [[540, 840]] },
+    { id: 2, name: 'Nochevieja', date: '2000-12-31', yearly: true, slots: [[540, 840]] },
+    { id: 3, name: 'Jueves Santo', date: '2025-04-17', yearly: false, slots: [[540, 840]] },
+    { id: 4, name: 'Jueves Santo', date: '2026-04-02', yearly: false, slots: [[540, 840]] },
+    { id: 5, name: 'Jueves Santo', date: '2027-03-25', yearly: false, slots: [[540, 840]] },
+  ],
+};
 const noche = HORARIOS_SEMILLA.find((h) => h.name === 'Turno Noche');
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -75,6 +93,13 @@ test('la hoja transcrita distingue los cinco tipos de día (la sonda no es ciega
     return (r.tramos.length === 0) !== ['rojo', 'naranja'].includes(colorDeLaHoja(iso));
   });
   assert.equal(sinFestivos.length, ROJOS.length + NARANJAS.length);
+});
+
+test('el ejemplo «Postventa» es solo su semana: ni periodos ni fechas especiales que su editor no enseña (DD-281)', () => {
+  assert.deepEqual(postventaSemilla.periods, []);
+  assert.deepEqual(postventaSemilla.specials, []);
+  assert.doesNotMatch(postventaSemilla.description, /verano|vísperas/i);
+  assert.deepEqual(postventaSemilla.week[4], [[540, 900]]);
 });
 
 /* ── De quién es cada fecha ─────────────────────────────────────────────────────────────────────────────────────── */
