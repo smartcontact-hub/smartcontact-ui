@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -43,7 +42,6 @@ const TONE_SNIPPET = `<sc-avatar icon="call" shape="square" labelColor="blue" />
   selector: 'app-avatar-demo',
   imports: [ScAvatarComponent, ScAvatarGroupComponent, StoryHostComponent],
   templateUrl: './avatar-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvatarDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

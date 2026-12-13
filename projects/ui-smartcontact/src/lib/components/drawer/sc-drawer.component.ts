@@ -1,7 +1,6 @@
 import {
     afterNextRender,
     booleanAttribute,
-    ChangeDetectionStrategy,
     Component,
     computed,
     DOCUMENT,
@@ -24,10 +23,8 @@ import { registerScTranslations } from '@smartcontact-hub/components/internal';
 
 @Component({
     selector: 'sc-drawer',
-    standalone: true,
     imports: [DrawerModule, TranslateModule],
     templateUrl: './sc-drawer.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScDrawerComponent {
     /**

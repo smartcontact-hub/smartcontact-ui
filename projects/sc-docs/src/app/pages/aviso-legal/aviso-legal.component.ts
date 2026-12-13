@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 
 /** Uno de los seis sitios públicos que cubre este aviso. */
 interface Sitio {
@@ -28,10 +28,8 @@ interface Sitio {
  */
 @Component({
   selector: 'app-aviso-legal',
-  standalone: true,
   templateUrl: './aviso-legal.component.html',
   styleUrl: './aviso-legal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvisoLegalComponent {
   protected readonly actualizado = '29 de noviembre de 2026';

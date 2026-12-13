@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, untracked, viewChild } from '@angular/core';
+import { Component, effect, inject, untracked, viewChild } from '@angular/core';
 import { Confirmation } from 'primeng/api';
 import { AutoFocus } from 'primeng/autofocus';
 import { ButtonDirective } from 'primeng/button';
@@ -23,11 +23,9 @@ import { SC_CONFIRM_POPUP_KEY, SC_CONFIRM_TERTIARY_KEY, ScConfirmService } from 
  */
 @Component({
     selector: 'sc-confirmdialog',
-    standalone: true,
     imports: [AutoFocus, ButtonDirective, ConfirmDialog, ConfirmPopup],
     templateUrl: './sc-confirmdialog.component.html',
     styleUrl: './sc-confirmdialog.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScConfirmDialogComponent {
     protected readonly popupKey = SC_CONFIRM_POPUP_KEY;

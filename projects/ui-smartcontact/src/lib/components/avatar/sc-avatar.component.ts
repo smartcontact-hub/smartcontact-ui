@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { AvatarModule } from 'primeng/avatar';
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
 
@@ -22,10 +22,8 @@ type PrimeBadgeSeverity = 'secondary' | 'info' | 'success' | 'warn' | 'danger' |
  */
 @Component({
     selector: 'sc-avatar',
-    standalone: true,
     imports: [NgTemplateOutlet, AvatarModule, OverlayBadgeModule],
     templateUrl: './sc-avatar.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScAvatarComponent {
     readonly label = input<string | null>(null);

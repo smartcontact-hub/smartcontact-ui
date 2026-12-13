@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   inject,
@@ -42,11 +41,9 @@ export type ScSearchSize = ScFieldSize;
  */
 @Component({
   selector: 'sc-search',
-  standalone: true,
   imports: [IconFieldModule, InputIconModule, InputTextModule, ScIconComponent, TranslateModule],
   templateUrl: './sc-search.component.html',
   styleUrl: './sc-search.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-search',

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -72,7 +71,6 @@ const LIENZO_SNIPPET = `<!-- Una secciÃ³n que va SOLA sobre el lienzo, con el tÃ
   imports: [ScSectionCardComponent, ScSubsectionComponent, ScSlotComponent, StoryHostComponent],
   templateUrl: './sectioncard-demo.component.html',
   styleUrl: './sectioncard-demo.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SectionCardDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

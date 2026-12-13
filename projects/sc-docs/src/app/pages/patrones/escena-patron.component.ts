@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -52,7 +52,6 @@ export const PATRONES_CON_ESCENA: ReadonlySet<string> = new Set([
     ScTagComponent,
     TranslatePipe,
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = 'fundamentos.patterns.scenes.';
     @let w = 'fundamentos.patterns.scenes.words.';

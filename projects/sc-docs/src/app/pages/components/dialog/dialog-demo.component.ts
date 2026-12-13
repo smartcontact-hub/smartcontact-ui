@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -40,10 +39,10 @@ const PLAYGROUND_SNIPPET = `<!-- "visible" es un model: "[(visible)]" lo abre y 
 /** Demo de `sc-dialog` en formato story (motor «Storybook-like»). */
 @Component({
   selector: 'app-dialog-demo',
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- La ficha de una pieza obsoleta la sigue enseñando mientras exista.
   imports: [ScButtonComponent, ScDialogComponent, StoryHostComponent],
   providers: [provideScDynamicDialog()],
   templateUrl: './dialog-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DialogDemoComponent {
   private readonly dynamic = inject(ScDynamicDialogService);

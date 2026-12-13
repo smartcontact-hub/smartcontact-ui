@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -28,7 +27,6 @@ const ACTIVAR_SNIPPET = `<!-- Pulsar la cifra (clic, Intro o Espacio) emite "act
   selector: 'app-grouppopover-demo',
   imports: [ScGroupPopoverComponent, StoryHostComponent],
   templateUrl: './grouppopover-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupPopoverDemoComponent {
   readonly few = [{ id: 1, name: 'Soporte', active: true }, { id: 2, name: 'Ventas', active: true }];

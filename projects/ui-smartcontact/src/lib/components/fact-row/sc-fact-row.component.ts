@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input, output, ViewEncapsulation } from '@angular/core';
+import { booleanAttribute, Component, input, output, ViewEncapsulation } from '@angular/core';
 
 import { ScIconTileComponent, type ScIconTileTone } from '@smartcontact-hub/components/icon-tile';
 
@@ -41,7 +41,6 @@ import { ScIconTileComponent, type ScIconTileTone } from '@smartcontact-hub/comp
   // Selector de atributo a propósito: el host es el `div` del `dl`, el único elemento que admite entre él y su par dt/dd.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'div[scFactRow]',
-  standalone: true,
   imports: [ScIconTileComponent],
   template: `
     <dt class="sc-fact-row__key">
@@ -60,7 +59,6 @@ import { ScIconTileComponent, type ScIconTileTone } from '@smartcontact-hub/comp
     <dd class="sc-fact-row__value"><ng-content /></dd>
   `,
   styleUrl: './sc-fact-row.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'sc-fact-row', '[class.sc-fact-row--sm]': "size() === 'sm'", '[class.sc-fact-row--truncate]': 'truncate()' },
 })

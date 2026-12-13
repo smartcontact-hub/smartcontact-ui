@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -23,7 +22,6 @@ const ICON_SNIPPET = `<sc-card header="Card con icono" subheader="Subtítulo" ic
   selector: 'app-card-demo',
   imports: [ScCardComponent, StoryHostComponent],
   templateUrl: './card-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

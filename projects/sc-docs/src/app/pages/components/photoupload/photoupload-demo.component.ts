@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -23,7 +22,6 @@ const SIZES_SNIPPET = `<sc-photo-upload
   selector: 'app-photoupload-demo',
   imports: [ScPhotoUploadComponent, StoryHostComponent],
   templateUrl: './photoupload-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PhotoUploadDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

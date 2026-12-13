@@ -28,9 +28,8 @@ import { ScIconComponent } from '@smartcontact-hub/icons';
 
 @Component({
   selector: 'app-icon-example',
-  standalone: true,
   imports: [ScIconComponent],
-  template: `<sc-icon name="check" ariaLabel="Completado"></sc-icon>`
+  template: `<sc-icon name="check" ariaLabel="Completado" />`
 })
 export class IconExampleComponent {}
 ```

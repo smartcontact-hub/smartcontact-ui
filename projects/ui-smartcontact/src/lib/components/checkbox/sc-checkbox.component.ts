@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
@@ -69,10 +68,8 @@ let triStateIdCounter = 0;
  */
 @Component({
   selector: 'sc-checkbox',
-  standalone: true,
   templateUrl: './sc-checkbox.component.html',
   styleUrl: './sc-checkbox.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScCheckboxComponent {
   /**

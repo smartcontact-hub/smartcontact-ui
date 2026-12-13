@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -46,7 +45,6 @@ export interface EjesUrl {
   selector: 'app-story-matriz',
   imports: [NgTemplateOutlet, ScButtonComponent, ScSelectComponent, StoryCanvasComponent],
   styleUrl: './storybook.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="sb-matriz" data-testid="sb-matriz">
       @if (!desnudo()) {

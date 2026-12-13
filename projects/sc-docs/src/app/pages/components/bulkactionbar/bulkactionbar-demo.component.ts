@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -37,7 +36,6 @@ const RESULT_SNIPPET = `<!-- Tras aplicar un cambio en lote, sin selección, la 
   selector: 'app-bulkactionbar-demo',
   imports: [ScBulkActionBarComponent, StoryHostComponent],
   templateUrl: './bulkactionbar-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BulkActionBarDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

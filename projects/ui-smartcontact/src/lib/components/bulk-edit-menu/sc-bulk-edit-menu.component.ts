@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -61,11 +60,9 @@ export interface BulkEditMatch {
  */
 @Component({
   selector: 'sc-bulk-edit-menu',
-  standalone: true,
   imports: [ScButtonComponent, ScSelectComponent, TranslateModule],
   templateUrl: './sc-bulk-edit-menu.component.html',
   styleUrl: './sc-bulk-edit-menu.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScBulkEditMenuComponent {
   /** Qué campos se pueden cambiar en bloque, con el tipo de cada uno. */

@@ -205,7 +205,7 @@
             </div>
           }
         }
-        @if (!visibles().length) {
+        @empty {
           <p class="dt__hint">Nada casa con «{{ filtro() }}». Prueba con menos letras.</p>
         }
       </div>

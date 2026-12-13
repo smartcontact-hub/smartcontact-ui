@@ -1,6 +1,5 @@
 import { LocationStrategy } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -89,7 +88,6 @@ const FLUSH_SNIPPET = `<sc-form-section-nav
   selector: 'app-formsectionnav-demo',
   imports: [ScFormSectionNavComponent, StoryHostComponent],
   templateUrl: './formsectionnav-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormSectionNavDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

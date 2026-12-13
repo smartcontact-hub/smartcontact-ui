@@ -1,7 +1,6 @@
 import {
   afterNextRender,
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -124,7 +123,6 @@ let alertModalIdCounter = 0;
  */
 @Component({
   selector: 'sc-alert-modal',
-  standalone: true,
   imports: [
     ScCustomModalComponent,
     ScCustomModalBodyDirective,
@@ -134,7 +132,6 @@ let alertModalIdCounter = 0;
   ],
   templateUrl: './sc-alert-modal.component.html',
   styleUrl: './sc-alert-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScAlertModalComponent {
   /** Lo que `ScDynamicDialogService` toma al abrirlo: los de la carcasa; el foco lo pone el aviso (`focusInitial`). */

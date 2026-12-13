@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, ElementRef, inject, input, signal } from '@angular/core';
+import { booleanAttribute, ChangeDetectorRef, Component, computed, ElementRef, inject, input, signal } from '@angular/core';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -10,11 +10,9 @@ type PrimeTagSeverity = 'secondary' | 'success' | 'info' | 'warn' | 'danger' | '
 
 @Component({
     selector: 'sc-tag',
-    standalone: true,
     imports: [TagModule, TooltipModule],
     templateUrl: './sc-tag.component.html',
     styleUrl: './sc-tag.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '(pointerenter)': 'medirRecorte()'
     }

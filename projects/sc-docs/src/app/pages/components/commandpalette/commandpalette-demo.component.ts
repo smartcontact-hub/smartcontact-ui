@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -20,7 +19,6 @@ import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../
   selector: 'app-commandpalette-demo',
   imports: [ScCommandPaletteComponent, StoryHostComponent],
   templateUrl: './commandpalette-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   // El shell (`app.component`) ya monta un `<sc-command-palette>` global sobre el servicio
   // ROOT. Esta demo monta OTRO para el playground, así que se le da su PROPIA instancia del
   // servicio (scoped): su palette y sus comandos quedan aislados del global y no hay dos

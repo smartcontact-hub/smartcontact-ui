@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -40,10 +39,10 @@ const choice = await this.confirm.choose({
 /** Demo de `sc-confirmdialog` en formato story (motor «Storybook-like»). */
 @Component({
   selector: 'app-confirmdialog-demo',
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- La ficha de una pieza obsoleta la sigue enseñando mientras exista.
   imports: [ScButtonComponent, ScConfirmDialogComponent, StoryHostComponent],
   providers: [provideScConfirm()],
   templateUrl: './confirmdialog-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmDialogDemoComponent {
   private readonly confirm = inject(ScConfirmService);

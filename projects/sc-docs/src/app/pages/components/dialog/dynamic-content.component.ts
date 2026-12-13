@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 
 import { ScButtonComponent } from '@smartcontact-hub/components';
@@ -15,7 +15,6 @@ import { ScButtonComponent } from '@smartcontact-hub/components';
     <p data-testid="dyn-content">Contenido cargado dinámicamente.</p>
     <sc-button label="Cerrar con resultado" data-testid="dyn-close" (clicked)="ref.close('ok')" />
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DynamicContentComponent {
   readonly ref = inject(DynamicDialogRef);

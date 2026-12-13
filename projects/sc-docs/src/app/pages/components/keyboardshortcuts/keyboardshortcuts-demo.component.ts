@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -27,7 +26,6 @@ const PLAYGROUND_SNIPPET = `<!-- "groups" es la chuleta entera: cada grupo con s
   selector: 'app-keyboardshortcuts-demo',
   imports: [ScKeyboardShortcutsComponent, StoryHostComponent],
   templateUrl: './keyboardshortcuts-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class KeyboardShortcutsDemoComponent {
   protected readonly shortcuts = inject(ScKeyboardShortcutsService);

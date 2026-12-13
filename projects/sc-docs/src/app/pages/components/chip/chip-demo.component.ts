@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -30,7 +29,6 @@ const LABEL_SNIPPET = `<sc-chip variant="label" labelColor="green" label="Verde"
   selector: 'app-chip-demo',
   imports: [ScChipComponent, StoryHostComponent],
   templateUrl: './chip-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChipDemoComponent {
   readonly labelRemoved = signal(false);

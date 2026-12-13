@@ -83,11 +83,17 @@ module.exports = tseslint.config(
     },
   },
   {
-    // El Supervisor, en el Angular de hoy y sin promesas sueltas (DD-279). Todo esto ya se cumple: la regla
-    // impide que vuelva lo de antes (decoradores @Input/@Output/@ViewChild/@HostListener, componentes sin
-    // OnPush, `constructor(private x: …)`) y que una promesa rechazada se pierda sin que nadie la vea. Lleva
-    // tipos (`projectService`) porque las de promesas, señales sin llamar y APIs obsoletas los necesitan.
-    files: ['projects/supervisor/src/**/*.ts'],
+    // El Supervisor, el DS y sc-docs, en el Angular de hoy y sin promesas sueltas (DD-279). Todo esto ya se
+    // cumple: la regla impide que vuelva lo de antes (decoradores @Input/@Output/@ViewChild/@HostListener,
+    // componentes sin OnPush, `constructor(private x: …)`) y que una promesa rechazada se pierda sin que nadie
+    // la vea. Lleva tipos (`projectService`) porque las de promesas, señales sin llamar y APIs obsoletas los
+    // necesitan. Las réplicas quedan fuera: copian el producto externo tal cual (DD-35).
+    files: [
+      'projects/supervisor/src/**/*.ts',
+      'projects/ui-smartcontact/src/**/*.ts',
+      'projects/ui-smartcontact-icons/src/**/*.ts',
+      'projects/sc-docs/src/**/*.ts',
+    ],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: __dirname } },
     rules: {
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
@@ -111,8 +117,12 @@ module.exports = tseslint.config(
     rules: {},
   },
   {
-    // Plantillas del Supervisor: solo el control de flujo nuevo, en su forma corta (DD-279).
-    files: ['projects/supervisor/src/**/*.html'],
+    // Plantillas del Supervisor, el DS y sc-docs: solo el control de flujo nuevo, en su forma corta (DD-279).
+    files: [
+      'projects/supervisor/src/**/*.html',
+      'projects/ui-smartcontact/src/**/*.html',
+      'projects/sc-docs/src/**/*.html',
+    ],
     rules: {
       '@angular-eslint/template/prefer-control-flow': 'error',
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
