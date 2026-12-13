@@ -42,7 +42,7 @@ const MODERADOR: readonly { label: string; value: NonNullable<ResultadoDePaso['m
             width="36rem"
           >
             <div class="cuerpo">
-              <p class="enunciado sc-text-subtitle-regular">{{ paso.enunciado }}</p>
+              <p class="enunciado sc-text-body-regular">{{ paso.enunciado }}</p>
               @if (paso.nota) {
                 <p class="pista sc-text-body-regular">{{ paso.nota }}</p>
               }
