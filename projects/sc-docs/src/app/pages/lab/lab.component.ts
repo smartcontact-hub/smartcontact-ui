@@ -184,6 +184,19 @@ export class LabComponent {
         },
       ],
     },
+    {
+      // Página suelta en 3D (three.js servido desde la propia carpeta, sin CDN). Cielo y texturas de Poly Haven (CC0),
+      // con su crédito en la página. Explica el MCP de `workers/ds-mcp`.
+      title: 'Presentaciones',
+      icon: 'view_in_ar',
+      links: [
+        {
+          label: 'MCP del Design System · recorrido en 3D',
+          href: '/explorations/mcp-design-system/index.html',
+          meta: 'Qué es, qué sabe y cómo se conecta en ChatGPT o Claude',
+        },
+      ],
+    },
   ];
 
   /**
