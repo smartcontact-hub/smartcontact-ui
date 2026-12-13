@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | Agentes como los construye desarrollo: PIN, Contraseña y Regenerar contraseña escondidas de inicio (las dos últimas, con el permiso de ver contraseñas; la contraseña tapada y nunca en el Excel) · un agente nuevo nace con el orden aleatorio de Contact Center › General · la extensión sin elegir dice «Seleccionar» | DD-285 |
 > | Exportar, como se ve, en todos los listados: las columnas a la vista en su orden, las filas en el de la tabla y un toast con la cifra («5 agentes exportados a Excel»); Tipificaciones, en su formato de importar (enmienda DD-274 §2 y §3 y DD-225 §10) | DD-284 |
 > | Con el mundo simulado, las cifras de operación salen de la configuración (horarios, grupos, agentes) y no del azar · una herramienta de quien enseña la app va en la barra de arriba, junto al avatar (`TopBarSlotService.tool`) · un navegador automático no lo enciende sin `?simulador=1` | DD-283 |
 > | El editor de Horarios tras las recomendaciones del estrés: un clic en cualquier punto de una franja abre sus horas (bordes de un tercio como mucho) · «+» siempre a la vista · con una hora rechazada el globo no se cierra y Esc la descarta · la raya sobre una franja, sin tijeras · ⌘V pega donde está el foco · el ejemplo «Postventa» es solo su semana (enmienda DD-271 y DD-277 §1 y §5) | DD-281 |
@@ -190,6 +191,47 @@
 > | Siete divergencias deliberadas entre flujos, que NO se unifican | DD-36 |
 > | `--sc-bg-default` es el suelo del shell, nunca una superficie | DD-34 |
 > | El título de página vive en el cuerpo; la identidad, en el breadcrumb | DD-33 |
+
+---
+
+## DD-285 · 2026-12-13 — Agentes como los construye desarrollo: PIN y contraseñas en la lista, el orden aleatorio de Contact Center y «Seleccionar»
+
+**Contexto** · En la validación con desarrollo del 2026-12-13 (SISMAC-4060 y SISMAC-4062) salieron tres cosas que la app de
+desarrollo ya hace y el prototipo no: la lista de agentes trae de Voice las columnas PIN, Contraseña y Regenerar
+contraseña (y quitó la de Supervisor, que el prototipo no tenía); un agente nuevo nace con «Visualizar agentes de forma
+aleatoria» de Contact Center › General, que el prototipo dejaba siempre apagado; y la extensión sin elegir decía
+«Selecciona una extensión disponible», que a 1.280 no cabe. Producto no contradice lo acordado con desarrollo: el
+prototipo lo sigue.
+
+**Decisión** ·
+1. **PIN, Contraseña y Regenerar contraseña, escondidas de inicio**, en el globo de columnas detrás de Extensión. PIN, para
+   todos, y se ordena. **Contraseña y Regenerar contraseña, solo con el permiso de ver contraseñas** (en el prototipo,
+   `CON_PERMISO_CONTRASENAS`: el usuario de la demo lo tiene).
+2. **La contraseña sale tapada** («••••••••••») y se enseña fila a fila con el ojo, en monoespaciada. **Regenerar pregunta
+   en un globo pegado al botón**, como «Expirar contraseña» en la ficha («¿Regenerar la contraseña de {nombre}?», «La de
+   ahora deja de valer: tendrá que entrar con la nueva.»): no se puede deshacer. Hecho, la nueva queda a la vista en su
+   fila y lo cuenta el toast «Contraseña de «{nombre}» regenerada». Ninguna de las dos celdas abre la ficha.
+3. **El Excel lleva el PIN si se ve, y nunca la contraseña** (DD-284 §1: una columna que no está en `CeldasExportadas` no
+   sale); Regenerar es una acción.
+4. **Un agente nuevo nace con el orden aleatorio de Contact Center › General** («Visualizar agentes de forma aleatoria»,
+   marcado de fábrica). General lo guarda (`ContactCenterGeneralStore`, el resto de General sigue sin guardarse); los
+   agentes que ya existen guardan el suyo, y duplicar copia el del original.
+5. **La extensión sin elegir dice «Seleccionar»**, como el descuelgue de Contact Center.
+
+**Razón** · Es lo que la app de desarrollo ya construye y validó producto; si el prototipo enseña otra cosa, la validación
+lo vuelve a abrir como diferencia.
+
+**Descartadas** ·
+- *La contraseña a la vista en todas las filas*: en una lista de cientos de agentes es leerla por encima del hombro. Tapada
+  con su ojo sigue siendo «ver la contraseña con permiso».
+- *Exportar también la contraseña porque se ve*: una contraseña en un Excel que viaja por correo deja de ser secreta.
+- *Inventar en la ficha de Usuarios el permiso de ver contraseñas*: su nombre y su sitio son de desarrollo; el prototipo
+  lo supone concedido hasta que producto lo cierre.
+
+**Consecuencias** · La semilla no guarda contraseñas: cada agente tiene una fija (`contrasenaInicial`) hasta que se
+regenera (`password`). La lista mide 28,5rem más con las tres columnas (`tableMinWidth`, que descuenta las ocultas).
+Prueba: `agentes-como-desarrollo.spec.ts`. Pendiente: el permiso en la ficha de Usuarios, cuando producto diga cómo se
+llama.
 
 ---
 

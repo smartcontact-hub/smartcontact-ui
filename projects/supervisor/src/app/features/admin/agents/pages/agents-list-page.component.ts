@@ -20,6 +20,7 @@ import {
   type ScColumnCellContext,
   type ScColumnDef,
   ColumnDef,
+  ScConfirmService,
   ScEmptyStateComponent as EmptyStateComponent,
   ScGroupPopoverComponent as GroupPopoverComponent,
   ScTagComponent as TagComponent,
@@ -27,6 +28,9 @@ import {
 import {
   AGENT_TYPE_LABEL_KEYS,
   Agent,
+  CON_PERMISO_CONTRASENAS,
+  contrasenaInicial,
+  contrasenaNueva,
   EXTENSION_ICONS,
   ExtensionType,
   PRESENCE_LABEL_KEYS,
@@ -51,6 +55,8 @@ import { TooltipModule } from 'primeng/tooltip';
  * Una lista guardada no las conoce. Salta la v4, que usó la rama `comparar/fichas` en el mismo origen local. */
 /* v6 (2026-10-23): Teléfono y Estado salen de inicio (SISMAC-4060, DD-225). Una lista guardada los seguiría escondiendo:
  * el selector solo añade a lo guardado las columnas que no conoce. */
+/* PIN, Contraseña y Regenerar contraseña (DD-285) llegan escondidas: el selector añade a lo guardado las que no conoce con
+ * su `defaultVisible`, así que no hace falta otra versión. */
 const COLUMN_PREF_KEY = 'sc-agents-columns-v6';
 
 @Component({
@@ -83,6 +89,12 @@ export class AgentsListPageComponent {
   private readonly router = inject(Router);
   private readonly confirmarBorrado = injectConfirmarBorrado('agents.delete_dialog.title');
   private readonly confirmarBorradoVarios = injectConfirmarBorradoVarios('agents.delete_dialog.title_bulk');
+  private readonly confirmar = inject(ScConfirmService);
+
+  /** Con el permiso de ver contraseñas, la lista ofrece Contraseña y Regenerar contraseña (DD-285). */
+  protected readonly conContrasenas = CON_PERMISO_CONTRASENAS;
+  /** Las filas con la contraseña a la vista: cada una se enseña con su ojo, y al salir de la lista se olvida. */
+  protected readonly contrasenasVisibles = signal<ReadonlySet<number>>(new Set());
 
   /** CTA "Nuevo agente" proyectado a la TopBar (modelo "todo arriba" S59):
    * la banda de page-header desaparece; identidad → breadcrumb, acción → barra. */
@@ -147,6 +159,14 @@ export class AgentsListPageComponent {
       { key: 'name', label: this.translate.instant('agents.table.name'), locked: true },
       { key: 'code', label: this.translate.instant('agents.table.code'), defaultVisible: false },
       { key: 'extension', label: this.translate.instant('agents.table.extension') },
+      /* De Voice, como la app de desarrollo (DD-285): escondidas de inicio. Contraseña y Regenerar, solo con su permiso. */
+      { key: 'pin', label: this.translate.instant('agents.table.pin'), defaultVisible: false },
+      ...(this.conContrasenas
+        ? [
+            { key: 'password', label: this.translate.instant('agents.table.password'), defaultVisible: false },
+            { key: 'regenerate', label: this.translate.instant('agents.table.regenerate'), defaultVisible: false },
+          ]
+        : []),
       { key: 'email', label: this.translate.instant('agents.table.email') },
       { key: 'phone', label: this.translate.instant('agents.table.phone') },
       { key: 'channels', label: this.translate.instant('agents.table.channels') },
@@ -186,6 +206,9 @@ export class AgentsListPageComponent {
   private readonly nameTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('nameTpl');
   private readonly extensionTpl =
     viewChild<TemplateRef<ScColumnCellContext<Agent>>>('extensionTpl');
+  private readonly pinTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('pinTpl');
+  private readonly passwordTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('passwordTpl');
+  private readonly regenerateTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('regenerateTpl');
   private readonly emailTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('emailTpl');
   private readonly phoneTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('phoneTpl');
   private readonly channelsTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('channelsTpl');
@@ -224,6 +247,33 @@ export class AgentsListPageComponent {
         cellTemplate: this.extensionTpl(),
         width: '7.5rem',
       },
+      {
+        field: 'pin',
+        header: this.translate.instant('agents.table.pin'),
+        sortable: true,
+        cellTemplate: this.pinTpl(),
+        width: '5rem',
+      },
+      ...(this.conContrasenas
+        ? [
+            {
+              // Diez caracteres en monoespaciada (10 × 8,4) y el ojo (28) con su hueco (7): 119 px de dato.
+              field: 'password',
+              header: this.translate.instant('agents.table.password'),
+              cellTemplate: this.passwordTpl(),
+              stopRowClick: true,
+              width: '10.5rem',
+            },
+            {
+              // La cabecera, «Regenerar contraseña», es lo más ancho de la columna (en francés, «Régénérer le mot de passe»).
+              field: 'regenerate',
+              header: this.translate.instant('agents.table.regenerate'),
+              cellTemplate: this.regenerateTpl(),
+              stopRowClick: true,
+              width: '13rem',
+            },
+          ]
+        : []),
       {
         field: 'email',
         header: this.translate.instant('agents.table.email'),
@@ -329,6 +379,8 @@ export class AgentsListPageComponent {
         return a.code.localeCompare(b.code);
       case 'extension':
         return a.extension.localeCompare(b.extension);
+      case 'pin':
+        return (a.pin ?? '').localeCompare(b.pin ?? '');
       case 'email':
         return (a.email ?? '').localeCompare(b.email ?? '');
       case 'phone':
@@ -479,6 +531,42 @@ export class AgentsListPageComponent {
     return EXTENSION_ICONS[type];
   }
 
+  /** La contraseña de un agente: la regenerada o, si no, la de la semilla. */
+  protected contrasena(agent: Agent): string {
+    return agent.password ?? contrasenaInicial(agent.id);
+  }
+
+  protected contrasenaVisible(agent: Agent): boolean {
+    return this.contrasenasVisibles().has(agent.id);
+  }
+
+  protected alternarContrasena(agent: Agent): void {
+    this.contrasenasVisibles.update((visibles) => {
+      const next = new Set(visibles);
+      if (!next.delete(agent.id)) next.add(agent.id);
+      return next;
+    });
+  }
+
+  /**
+   * Regenerar pregunta en un globo pegado al botón (como «Expirar contraseña» en la ficha): la de ahora deja de valer y no
+   * se puede deshacer. Hecho, la nueva queda a la vista en su fila y lo cuenta el toast (DD-285).
+   */
+  protected async regenerarContrasena(agent: Agent, event: MouseEvent): Promise<void> {
+    const ok = await this.confirmar.request({
+      title: this.translate.instant('agents.password.regenerate_title', { name: agent.name }),
+      body: this.translate.instant('agents.password.regenerate_body'),
+      acceptLabel: this.translate.instant('agents.password.regenerate'),
+      rejectLabel: this.translate.instant('common.cancel'),
+      acceptTone: 'danger',
+      target: event.currentTarget ?? event.target,
+    });
+    if (!ok) return;
+    this.agentsStore.updateAgent(agent.id, { password: contrasenaNueva() });
+    this.contrasenasVisibles.update((visibles) => new Set(visibles).add(agent.id));
+    this.resultado.contar(this.translate.instant('agents.toasts.password_regenerated', { name: agent.name }));
+  }
+
   /**
    * Lo que se ve, como se ve (DD-284, que enmienda DD-225 §10): las columnas a la vista en su orden y las filas en el de la
    * tabla. La extensión da dos columnas, su número y su tipo, que la celda dice con el icono; los canales, por su nombre.
@@ -492,6 +580,8 @@ export class AgentsListPageComponent {
         { cabecera: t('agents.export.extension'), valor: (a) => a.extension },
         { cabecera: t('agents.export.extension_type'), valor: (a) => t(`agents.ext_kind.${a.extensionType}`) },
       ],
+      // La contraseña no sale nunca en el Excel, aunque se vea, y Regenerar es una acción (DD-285).
+      pin: [{ cabecera: t('agents.export.pin'), valor: (a) => a.pin ?? '' }],
       email: [{ cabecera: t('agents.export.email'), valor: (a) => a.email ?? '' }],
       phone: [{ cabecera: t('agents.export.phone'), valor: (a) => a.phone ?? '' }],
       channels: [

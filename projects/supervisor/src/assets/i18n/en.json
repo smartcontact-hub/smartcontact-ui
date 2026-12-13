@@ -2604,7 +2604,10 @@
       "presence": "Status",
       "recording": "Recording",
       "recording_off": "Not recorded",
-      "groups": "Groups"
+      "groups": "Groups",
+      "pin": "PIN",
+      "password": "Password",
+      "regenerate": "Regenerate password"
     },
     "type": {
       "normal": "Normal",
@@ -2724,7 +2727,7 @@
         "type": "Agent type",
         "extension": "Extension",
         "extension_hint": "Tel: on their mobile. WebRTC: in the browser, with Smart Contact Agent.",
-        "extension_placeholder": "Select an available extension",
+        "extension_placeholder": "Select",
         "extension_empty": "No extension",
         "email_empty": "No email",
         "pickup": "Pickup type",
@@ -2844,7 +2847,8 @@
       "deleted_bulk": "{{count}} agents deleted",
       "duplicated": "Agent \"{{name}}\" duplicated as draft",
       "exported": "{{count}} agents exported to Excel",
-      "exported_one": "1 agent exported to Excel"
+      "exported_one": "1 agent exported to Excel",
+      "password_regenerated": "Password of \"{{name}}\" regenerated"
     },
     "errors": {
       "name_required": "Name is required",
@@ -2876,7 +2880,16 @@
       "recording": "Recording",
       "groups": "Groups",
       "sheet": "Agents",
-      "channels": "Channels"
+      "channels": "Channels",
+      "pin": "PIN"
+    },
+    "password": {
+      "reveal": "Show the password of {{name}}",
+      "conceal": "Hide the password of {{name}}",
+      "regenerate": "Regenerate",
+      "regenerate_aria": "Regenerate the password of {{name}}",
+      "regenerate_title": "Regenerate the password of {{name}}?",
+      "regenerate_body": "The current one stops working: they will have to sign in with the new one."
     }
   },
   "config": {

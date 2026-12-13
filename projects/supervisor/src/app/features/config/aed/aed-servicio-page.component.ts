@@ -29,6 +29,7 @@ import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 import { InputTextModule } from 'primeng/inputtext';
 import { injectLangChange } from '@core/utils/lang-change';
 import { ContactCenterBorradorService } from './contact-center-borrador.service';
+import { ContactCenterGeneralStore } from '@features/admin/agents/state/contact-center-general.store';
 
 interface VisibilidadEstados {
   postConversando: boolean;
@@ -234,11 +235,13 @@ export class AedServicioPageComponent {
   protected readonly notifEventos = NOTIF_EVENTOS;
   protected readonly notifCanales = NOTIF_CANALES;
 
+  private readonly general = inject(ContactCenterGeneralStore);
+
   /** Su parte del borrador de Contact Center (DD-211 §7): la misma al volver a la sección. Sin backend, guardar solo
-   *  la da por guardada. */
+   *  la da por guardada, salvo lo que leen otras pantallas: el orden aleatorio con el que nace un agente (DD-285). */
   protected readonly form = inject(ContactCenterBorradorService).parte<FormState>('servicio', {
-    inicial: () => this.cloneDefault(),
-    persistir: () => undefined,
+    inicial: () => ({ ...this.cloneDefault(), verAgentesAleatorio: this.general.valores().verAgentesAleatorio }),
+    persistir: (valor) => this.general.save({ verAgentesAleatorio: valor.verAgentesAleatorio }),
   });
 
   /**

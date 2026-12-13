@@ -80,6 +80,7 @@ import {
   PresenceStatus,
 } from '../data/agents-data';
 import { AgentDefaultsStore } from '../state/agent-defaults.store';
+import { ContactCenterGeneralStore } from '../state/contact-center-general.store';
 import { sameValues, type AgentFormState as FormState } from '../state/agent-form-state';
 import { AgentsStore } from '../state/agents.store';
 import { AgentConfigComponent } from '../components/agent-config/agent-config.component';
@@ -184,6 +185,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly sectionLinks = inject(SectionLinksService);
   private readonly agentsStore = inject(AgentsStore);
   private readonly agentDefaults = inject(AgentDefaultsStore);
+  private readonly contactCenterGeneral = inject(ContactCenterGeneralStore);
   private readonly groupsStore = inject(GroupsStore);
   private readonly linksStore = inject(GroupAgentLinksStore);
   private readonly resultado = inject(ResultadoAccionService);
@@ -1244,8 +1246,9 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     void this.router.navigateByUrl('/admin/agentes');
   }
 
-  /** El alta nace con lo que fija Contact Center › Agentes (DD-135): permisos y URL del iframe. Y «Desconectado», hasta
-   *  que el agente entra (SISMAC-4062, DD-225); hasta entonces nacía «Disponible». */
+  /** El alta nace con lo que fija Contact Center › Agentes (DD-135): permisos y URL del iframe; con el orden aleatorio de
+   *  Contact Center › General (DD-285), que hasta entonces nacía apagado. Y «Desconectado», hasta que el agente entra
+   *  (SISMAC-4062, DD-225); hasta entonces nacía «Disponible». */
   private emptyForm(): FormState {
     const defaults = this.agentDefaults.defaults();
     return {
@@ -1259,7 +1262,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       email: '',
       pin: '',
       pickupType: 'auto',
-      randomOrder: false,
+      randomOrder: this.contactCenterGeneral.valores().verAgentesAleatorio,
       maxChats: 4,
       // Nace con la URL de Contact Center › Agentes, y la sigue si allí cambia.
       iframeMode: 'general',
