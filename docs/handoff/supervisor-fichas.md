@@ -116,8 +116,7 @@ El de Variables fuera de «Próximamente» (2026-11-16, DD-255; su «No hecho» 
 - **Hecho**: un clic en cualquier punto de una franja abre sus horas (bordes de ⅓); «+» siempre a la vista; con una hora
   rechazada el globo se queda y Esc la descarta; raya sin tijeras; ⌘V pega donde está el foco; «Postventa» solo con su semana
   (la hoja de 2025 vive en `horarios.test.mjs`). Seis pruebas en rojo sin su arreglo.
-- **Trampa**: con `eventCoalescing`, el clic llega antes que la pasada que pone `[dismissable]` a falso; el globo se cerraba con
-  el permiso de antes. Por eso `rechazar()` llama a `detectChanges()`.
+- **Trampa**: con `eventCoalescing`, el clic llega antes que la pasada que pone `[dismissable]` a falso: `rechazar()` lo fuerza.
 
 ## ✅ 2026-12-11 · Horarios estresado: lo que un gesto hacía sin pedirlo (DD-277)
 
