@@ -1,10 +1,10 @@
 // @ts-check
 /**
  * Los horarios y los calendarios de festivos de ejemplo. Aparte del almacén para que `scripts/__tests__/horarios.test.mjs`
- * compruebe «Postventa» contra su hoja de 2025 sin cargar Angular.
+ * los lea sin cargar Angular.
  *
- * «Postventa» reproduce los tipos de día de esa hoja: viernes más corto, verano de junio a agosto, festivos cerrados y
- * tres vísperas con jornada reducida. La hoja no trae horas: las de aquí son de ejemplo.
+ * «Postventa» es solo su semana, con el viernes más corto, como lo enseña el editor: el verano y las vísperas de su hoja de
+ * 2025 van con los festivos en Calendarios (DD-281). La prueba los añade para comprobar la hoja día a día.
  */
 
 const semana = (laborables, finde = []) => [laborables, laborables, laborables, laborables, laborables, finde, finde];
@@ -81,16 +81,8 @@ export const HORARIOS_SEMILLA = [
     ...base,
     id: 9,
     name: 'Postventa',
-    description: 'Atención de postventa: viernes corto, verano y vísperas',
+    description: 'Atención de postventa, con el viernes más corto',
     week: [[[540, 1080]], [[540, 1080]], [[540, 1080]], [[540, 1080]], [[540, 900]], [], []],
-    periods: [{ id: 1, name: 'Verano', color: 'blue', from: '06-01', to: '08-31', year: null, week: semana([[480, 900]]) }],
-    specials: [
-      { id: 1, name: 'Nochebuena', date: '2000-12-24', yearly: true, slots: [[540, 840]] },
-      { id: 2, name: 'Nochevieja', date: '2000-12-31', yearly: true, slots: [[540, 840]] },
-      { id: 3, name: 'Jueves Santo', date: '2025-04-17', yearly: false, slots: [[540, 840]] },
-      { id: 4, name: 'Jueves Santo', date: '2026-04-02', yearly: false, slots: [[540, 840]] },
-      { id: 5, name: 'Jueves Santo', date: '2027-03-25', yearly: false, slots: [[540, 840]] },
-    ],
     holidayCalendarIds: [1],
   },
 ];

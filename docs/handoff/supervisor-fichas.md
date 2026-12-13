@@ -107,6 +107,16 @@ El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; 
 `sticky` y de línea base, siguen ahí): `git show fbe64bb3:docs/handoff/supervisor-fichas.md`.
 El del día que dice de dónde viene, «Grupos» con nombres y las leyes de los tooltips (2026-11-13, DD-254; sus dos trampas, la
 del tooltip que PrimeNG ya baja solo y la de `defaultDate` de `p-datepicker`, siguen ahí): `git show 9ff885f:docs/handoff/supervisor-fichas.md`.
+El de Variables fuera de «Próximamente» (2026-11-16, DD-255; su «No hecho» sigue en pie): `git show 864b58d2:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-13 · Horarios: las seis recomendaciones del estrés (DD-281)
+
+> **Sello:** rama `claude/horarios-recomendaciones` sobre `main` HEAD `864b58d2` (#708 fundido).
+
+- **Hecho**: un clic en cualquier punto de una franja abre sus horas (bordes de ⅓); «+» siempre a la vista; con una hora
+  rechazada el globo se queda y Esc la descarta; raya sin tijeras; ⌘V pega donde está el foco; «Postventa» solo con su semana
+  (la hoja de 2025 vive en `horarios.test.mjs`). Seis pruebas en rojo sin su arreglo.
+- **Trampa**: con `eventCoalescing`, el clic llega antes que la pasada que pone `[dismissable]` a falso: `rechazar()` lo fuerza.
 
 ## ✅ 2026-12-11 · Horarios estresado: lo que un gesto hacía sin pedirlo (DD-277)
 
@@ -138,14 +148,6 @@ del tooltip que PrimeNG ya baja solo y la de `defaultDate` de `p-datepicker`, si
   de SISMAC-4058, 4062 y 4064 avanzan al commit fundido (`docs/PROTOTIPOS.md`).
 - **No hecho**: los COA de SISMAC-4058 y SISMAC-4062 viven fuera del repo y piden su sesión; y el mapeo ya publicado de
   Code Connect se quita con `figma connect unpublish` y token (`docs/code-connect.md`).
-
-## ✅ 2026-11-16 · Variables sale de «Próximamente» en el hub y abre su panel (DD-255)
-
-> **Sello:** rama `claude/reactivar-variables` sobre `main` HEAD `82314519` (#622 fundido).
-
-- **Hecho**: la tarjeta Variables abre su panel (una entrada por variable, que abre la lista buscando su clave) y
-  «Abrir repositorio» lleva a `/admin/variables`. La página ya existía; solo la tapaba la marca de DD-245.
-- **No hecho**: el COA de SISMAC-4064 y el hub en Figma siguen con Variables en «Próximamente» (`figma-pendiente` §64).
 
 ## SIGUIENTE — sin preguntar
 
