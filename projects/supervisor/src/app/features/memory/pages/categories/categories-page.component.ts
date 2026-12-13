@@ -200,7 +200,7 @@ export class CategoriesPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.confirmDelete(cat),
+        command: () => void this.confirmDelete(cat),
       },
     ];
   }

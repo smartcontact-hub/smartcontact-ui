@@ -362,7 +362,7 @@ export class GroupsListPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.onRowDelete(group),
+        command: () => void this.onRowDelete(group),
       },
     ];
   }

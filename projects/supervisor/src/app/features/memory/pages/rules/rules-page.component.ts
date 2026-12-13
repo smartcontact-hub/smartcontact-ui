@@ -164,7 +164,7 @@ export class RulesPageComponent {
   protected readonly sparklesIcon = 'auto_awesome';
 
   protected onNewRule(type: 'transcription' | 'classification' = 'transcription'): void {
-    this.router.navigate(['/conversaciones/reglas/nueva'], {
+    void this.router.navigate(['/conversaciones/reglas/nueva'], {
       queryParams: { type },
     });
   }
@@ -228,7 +228,7 @@ export class RulesPageComponent {
 
   /** Click en la fila abre la regla en el constructor (la fila actúa de enlace). */
   protected openRule(rule: Rule): void {
-    this.router.navigate(['/conversaciones/reglas', rule.id]);
+    void this.router.navigate(['/conversaciones/reglas', rule.id]);
   }
 
   protected buildMenuItems(rule: Rule): MenuItem[] {
@@ -239,7 +239,7 @@ export class RulesPageComponent {
       {
         label: this.translate.instant('common.edit'),
         icon: 'sc-icon-font sc-icon-font--edit',
-        command: () => this.router.navigate(['/conversaciones/reglas', rule.id]),
+        command: () => void this.router.navigate(['/conversaciones/reglas', rule.id]),
       },
       {
         label: this.translate.instant('common.duplicate'),
@@ -258,7 +258,7 @@ export class RulesPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.confirmDelete(rule),
+        command: () => void this.confirmDelete(rule),
       },
     ];
   }
