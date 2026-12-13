@@ -158,12 +158,6 @@ export class LabComponent {
           href: 'https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System',
           meta: 'figma.com · Smart Contact DS',
         },
-        {
-          // Página suelta bajo `public/explorations/`, con three.js y dirección de arte propia: cuenta el MCP del DS.
-          label: 'MCP del Design System · la presentación en 3D',
-          href: '/explorations/mcp-presentacion/index.html',
-          meta: '/explorations/mcp-presentacion',
-        },
       ],
     },
     {
