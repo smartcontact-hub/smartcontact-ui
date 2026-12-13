@@ -11,7 +11,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { leerHoraEscrita, ScDatepickerComponent } from './sc-datepicker.component';
 
 @Component({
-  standalone: true,
   imports: [ScDatepickerComponent],
   template: `<sc-datepicker inputId="fecha" label="Fecha" [required]="true" [helperText]="ayuda()" [error]="error()" />`,
 })
@@ -51,7 +50,6 @@ describe('sc-datepicker · los aria del campo', () => {
 
 /* Los dos modos que pasan tal cual al nativo: días sueltos (su valor va en `dates`) y solo la hora. */
 @Component({
-  standalone: true,
   imports: [ScDatepickerComponent],
   template: `
     <sc-datepicker inline selectionMode="multiple" ariaLabel="Festivos" [(dates)]="dias" />
@@ -104,7 +102,6 @@ describe('sc-datepicker · días sueltos y solo la hora', () => {
 
 /* El mes con el que abre, sin marcar nada (DD-254): un diálogo que añade fechas abre en el mes que ya se miraba. */
 @Component({
-  standalone: true,
   imports: [ScDatepickerComponent],
   // Como el diálogo de fechas especiales: lo que emite, a una lista, y vacía si no hay nada (`$event ?? []`).
   template: `<sc-datepicker inline selectionMode="multiple" ariaLabel="Fechas" [defaultDate]="junio" [dates]="dias()" (datesChange)="dias.set($event ?? [])" />`,
@@ -285,7 +282,6 @@ describe('sc-datepicker · la hora escrita a mano (DD-278)', () => {
 /* Dónde se dice cómo escribir la hora (DD-278): debajo, con etiqueta; sin ella (una hora dentro de una fila), solo al
  * lector de pantalla y por `timeRejected`, para que quien usa el campo lo enseñe donde le quepa. */
 @Component({
-  standalone: true,
   imports: [ScDatepickerComponent],
   template: `
     <sc-datepicker inputId="con" label="Apertura" timeOnly />

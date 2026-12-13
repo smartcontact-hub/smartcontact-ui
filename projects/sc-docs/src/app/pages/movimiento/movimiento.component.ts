@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -24,9 +24,7 @@ interface FilaMovimiento {
  */
 @Component({
   selector: 'app-movimiento',
-  standalone: true,
   imports: [CabeceraComponent, RouterLink, ScButtonComponent, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-cabecera
       arte="movimiento"

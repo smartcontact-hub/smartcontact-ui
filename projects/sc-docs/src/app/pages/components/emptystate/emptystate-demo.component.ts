@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -41,7 +40,6 @@ const SEARCH_SNIPPET = `<!-- "params" interpola {{query}} en el título y el cue
   selector: 'app-emptystate-demo',
   imports: [ScEmptyStateComponent, StoryHostComponent],
   templateUrl: './emptystate-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmptyStateDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

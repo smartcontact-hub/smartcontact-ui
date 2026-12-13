@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, signal, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, signal, viewChild } from '@angular/core';
 
 import { ScFileUploadComponent, type ScSavedFile } from '@smartcontact-hub/components';
 import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../storybook';
@@ -62,7 +62,6 @@ const BASIC_SNIPPET = `<sc-fileupload mode="basic" chooseLabel="Subir archivo" a
   selector: 'app-fileupload-demo',
   imports: [ScFileUploadComponent, StoryHostComponent],
   templateUrl: './fileupload-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FileUploadDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

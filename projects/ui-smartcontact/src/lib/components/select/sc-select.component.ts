@@ -1,7 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
@@ -48,11 +47,9 @@ export type ScSelectSize = ScFieldSize;
  */
 @Component({
   selector: 'sc-select',
-  standalone: true,
   imports: [SelectModule, FormsModule, NgTemplateOutlet, ScFieldLabelComponent, ScFieldMsgComponent, TranslateModule],
   templateUrl: './sc-select.component.html',
   styleUrl: './sc-select.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-select',

@@ -1,10 +1,8 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   ElementRef,
-  HostListener,
   inject,
   signal,
   viewChild,
@@ -44,7 +42,7 @@ interface GroupedCommands {
   imports: [ScIconComponent, TranslateModule],
   templateUrl: './sc-command-palette.component.html',
   styleUrl: './sc-command-palette.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'onGlobalKeydown($event)' },
 })
 export class ScCommandPaletteComponent {
   protected readonly host = inject(ScCommandPaletteService);
@@ -104,7 +102,6 @@ export class ScCommandPaletteComponent {
     });
   }
 
-  @HostListener('document:keydown', ['$event'])
   onGlobalKeydown(event: KeyboardEvent): void {
     /* Toggle on Cmd+K (Mac) / Ctrl+K (Win/Linux). */
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {

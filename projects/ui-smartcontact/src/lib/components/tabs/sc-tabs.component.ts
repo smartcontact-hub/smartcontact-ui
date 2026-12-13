@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, ViewEncapsulation } from '@angular/core';
+import { Component, computed, input, model, ViewEncapsulation } from '@angular/core';
 import { TabsModule } from 'primeng/tabs';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -48,7 +48,6 @@ export interface ScTab {
  */
 @Component({
   selector: 'sc-tabs',
-  standalone: true,
   imports: [TabsModule, ScIconComponent],
   template: `
     <p-tabs [value]="value()" (valueChange)="value.set($event)">
@@ -65,7 +64,6 @@ export interface ScTab {
     </p-tabs>
   `,
   styleUrl: './sc-tabs.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'sc-tabs' },
 })

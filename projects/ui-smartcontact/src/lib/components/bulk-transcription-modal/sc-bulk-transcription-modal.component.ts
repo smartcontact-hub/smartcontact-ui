@@ -1,6 +1,5 @@
 import { NgClass } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -75,11 +74,9 @@ export type ScBulkTranscriptionModalSurface = 'default' | 'dark' | 'green';
  */
 @Component({
   selector: 'sc-bulk-transcription-modal',
-  standalone: true,
   imports: [NgClass, TranslatePipe, ScButtonComponent, ScIconTileComponent, ScToggleSwitchComponent],
   templateUrl: './sc-bulk-transcription-modal.component.html',
   styleUrl: './sc-bulk-transcription-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScBulkTranscriptionModalComponent implements OnDestroy {
   private readonly translateService = inject(TranslateService);

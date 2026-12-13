@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -66,7 +65,6 @@ const ALTO_MIN_IFRAME = 240;
   selector: 'app-story-canvas',
   imports: [NgTemplateOutlet, ScIconComponent, StoryMedidorComponent, ThemeToggleComponent],
   styleUrl: './storybook.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="sb-canvas" [class.sb-canvas--desnudo]="desnudo()">
       @if (!desnudo()) {
@@ -216,12 +214,7 @@ const ALTO_MIN_IFRAME = 240;
       @if (verA11y() && revisarA11y() && ancho() === 'libre') {
         <div class="sb-a11y" data-testid="sb-a11y-panel">
           @if (fallos(); as lista) {
-            @if (!lista.length) {
-              <p class="sb-a11y__vacio sc-text-body-regular">
-                axe no encuentra fallos de WCAG 2.2 A ni AA en esta story, con este tema y estos controles. No lo revisa
-                todo: el orden del foco, lo que anuncia un lector de pantalla y el uso con teclado se prueban a mano.
-              </p>
-            } @else {
+            
               @for (v of lista; track v.regla) {
                 <div class="sb-a11y__regla">
                   <p class="sb-a11y__titulo sc-text-body-regular">
@@ -238,7 +231,12 @@ const ALTO_MIN_IFRAME = 240;
                     }
                   </ul>
                 </div>
-              }
+              } @empty {
+              <p class="sb-a11y__vacio sc-text-body-regular">
+                axe no encuentra fallos de WCAG 2.2 A ni AA en esta story, con este tema y estos controles. No lo revisa
+                todo: el orden del foco, lo que anuncia un lector de pantalla y el uso con teclado se prueban a mano.
+              </p>
+            
             }
           } @else {
             <p class="sb-a11y__vacio sc-text-body-regular">Revisando…</p>

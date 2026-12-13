@@ -1,6 +1,5 @@
 import {
     booleanAttribute,
-    ChangeDetectionStrategy,
     Component,
     computed,
     input,
@@ -45,12 +44,10 @@ let seq = 0;
  */
 @Component({
     selector: 'sc-option-cards',
-    standalone: true,
     imports: [FormsModule, RadioButtonModule],
     templateUrl: './sc-option-card.component.html',
     styleUrl: './sc-option-card.component.scss',
     encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScOptionCardsComponent {
     /** Las opciones entre las que elegir, cada una con su título y su explicación. */

@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, effect, input } from '@angular/core';
+import { booleanAttribute, Component, computed, effect, input } from '@angular/core';
 
 import { ScIconTalla } from '../../icons/sc-icon-sizes';
 import {
@@ -17,11 +17,9 @@ export type ScIconTono = 'default' | 'subtle' | 'accent' | 'info' | 'success' | 
 
 @Component({
     selector: 'sc-icon',
-    standalone: true,
     imports: [NgClass],
     templateUrl: './sc-icon.component.html',
     styleUrls: ['./sc-icon.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScIconComponent {
     readonly name = input<ScIconName | string | null>(null);

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   inject,
@@ -35,11 +34,9 @@ let photoUploadIdCounter = 0;
  */
 @Component({
   selector: 'sc-photo-upload',
-  standalone: true,
   imports: [TooltipModule, ScIconComponent, TranslateModule],
   templateUrl: './sc-photo-upload.component.html',
   styleUrl: './sc-photo-upload.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScPhotoUploadComponent {
   private readonly translate = inject(TranslateService);

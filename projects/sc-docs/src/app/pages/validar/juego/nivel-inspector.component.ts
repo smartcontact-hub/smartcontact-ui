@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core';
+import { Component, computed, output, signal } from '@angular/core';
 
 import { Motor, Resultado } from './juego.types';
 
@@ -32,7 +32,6 @@ interface Mision {
   selector: 'app-nivel-inspector',
   templateUrl: './nivel-inspector.component.html',
   styleUrl: './nivel-inspector.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NivelInspectorComponent {
   readonly tiro = output<boolean>();

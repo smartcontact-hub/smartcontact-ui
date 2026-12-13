@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -26,7 +25,6 @@ const VARIANTS_SNIPPET = `<sc-message text="Outlined" variant="outlined" />
   selector: 'app-message-demo',
   imports: [ScMessageComponent, StoryHostComponent],
   templateUrl: './message-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MessageDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

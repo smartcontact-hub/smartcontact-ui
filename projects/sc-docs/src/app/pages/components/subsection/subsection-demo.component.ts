@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, viewChild } from '@angular/core';
 
 import { ScSlotComponent, ScSubsectionComponent } from '@smartcontact-hub/components';
 import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../storybook';
@@ -13,7 +13,6 @@ const COLLAPSIBLE_SNIPPET = `<sc-subsection titleKey="Canales" hintKey="Voz y di
   selector: 'app-subsection-demo',
   imports: [ScSubsectionComponent, ScSlotComponent, StoryHostComponent],
   templateUrl: './subsection-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SubsectionDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

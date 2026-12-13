@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 
 import { ScButtonComponent, ScIconTileComponent, ScTagComponent, type ScSeverity } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -77,7 +77,6 @@ const pct = (n: number, de: number) => (de ? Math.round((n / de) * 100) : 0);
   imports: [ScButtonComponent, ScIconComponent, ScIconTileComponent, ScTagComponent],
   templateUrl: './conexion-variables.component.html',
   styleUrl: './conexion-variables.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConexionVariablesComponent {
   protected readonly status = signal<MapaStatus | null>(null);

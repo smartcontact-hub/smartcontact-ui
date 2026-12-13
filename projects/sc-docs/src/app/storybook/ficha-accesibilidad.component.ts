@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { ScSkeletonComponent } from '@smartcontact-hub/components';
 
 import { ComponenteContrato } from './component-api.service';
@@ -24,7 +24,6 @@ function tituloEs(titulo: string): string {
 @Component({
   selector: 'app-ficha-accesibilidad',
   imports: [ScSkeletonComponent, TextoFichaComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = componente();
     <section class="seccion">

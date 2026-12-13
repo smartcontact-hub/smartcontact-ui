@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -37,7 +36,6 @@ const COPY_SNIPPET = `<!-- Para lo que se lee y se copia: el botón va dentro, s
   selector: 'app-textarea-demo',
   imports: [ScTextareaComponent, StoryHostComponent],
   templateUrl: './textarea-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TextareaDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

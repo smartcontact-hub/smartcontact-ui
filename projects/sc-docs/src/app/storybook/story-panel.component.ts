@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -55,7 +54,6 @@ const leerPlegado = (): boolean => {
   selector: 'app-story-panel',
   imports: [NgTemplateOutlet, ScButtonComponent, ScIconComponent, StoryControlsComponent],
   styleUrl: './storybook.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'sb-panel',
     '[class.sb-panel--abierto]': 'abierto()',

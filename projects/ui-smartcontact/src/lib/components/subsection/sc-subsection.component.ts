@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { booleanAttribute, Component, computed, input, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { SC_ICON_SIZE_LG, ScIconComponent } from '@smartcontact-hub/icons';
 
@@ -17,7 +17,6 @@ import { SC_ICON_SIZE_LG, ScIconComponent } from '@smartcontact-hub/icons';
   imports: [TranslateModule, ScIconComponent],
   templateUrl: './sc-subsection.component.html',
   styleUrl: './sc-subsection.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScSubsectionComponent {
   /**

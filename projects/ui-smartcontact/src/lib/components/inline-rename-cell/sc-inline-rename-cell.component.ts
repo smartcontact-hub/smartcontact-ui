@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   inject,
@@ -39,7 +38,6 @@ import { registerScTranslations } from '@smartcontact-hub/components/internal';
   imports: [ScIconComponent, TranslateModule],
   templateUrl: './sc-inline-rename-cell.component.html',
   styleUrl: './sc-inline-rename-cell.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScInlineRenameCellComponent implements OnInit {
   /** El texto con el que empieza la edición. */

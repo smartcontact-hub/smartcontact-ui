@@ -57,9 +57,9 @@ export function useBulkEntityI18n(keys: BulkEntityI18nKeys): Signal<BulkActionEn
   const lang = toSignal(
     translate.onLangChange.pipe(
       map((e) => e.lang),
-      startWith(translate.currentLang),
+      startWith(translate.getCurrentLang()),
     ),
-    { initialValue: translate.currentLang },
+    { initialValue: translate.getCurrentLang() },
   );
   return computed(() => {
     lang(); // dependency for re-runs on lang change

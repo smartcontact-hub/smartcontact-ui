@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -16,11 +16,9 @@ import { CabeceraComponent } from '../../shared/cabecera.component';
  */
 @Component({
   selector: 'app-patrones',
-  standalone: true,
   imports: [CabeceraComponent, RouterLink, ScIconComponent, TranslatePipe],
   templateUrl: './patrones.component.html',
   styleUrl: './patrones.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatronesComponent {
   protected readonly patrones = PATRONES;

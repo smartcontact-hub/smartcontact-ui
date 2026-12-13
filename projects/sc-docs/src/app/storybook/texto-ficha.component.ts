@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
+import { Component, booleanAttribute, computed, input } from '@angular/core';
 
 import { trozosDeCuando } from './component-api.service';
 
@@ -20,7 +20,6 @@ export function partirEnFrase(texto: string): { readonly resumen: string; readon
  */
 @Component({
   selector: 'app-texto-ficha',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-template #trozo let-t>
       @for (x of trozos(t); track $index) {
