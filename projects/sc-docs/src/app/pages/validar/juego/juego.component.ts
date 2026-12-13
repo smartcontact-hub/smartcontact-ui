@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -67,7 +66,6 @@ const STORAGE = 'sc-detective-v1';
   ],
   templateUrl: './juego.component.html',
   styleUrl: './juego.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class JuegoComponent {
   private readonly router = inject(Router);

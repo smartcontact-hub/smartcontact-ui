@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 
 /** Una caja en px, relativa al lienzo. */
 interface Caja {
@@ -36,7 +36,6 @@ const lados = (t: number, r: number, b: number, l: number): string =>
 @Component({
   selector: 'app-story-medidor',
   styleUrl: './storybook.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'sb-medidor', 'aria-hidden': 'true' },
   template: `
     @if (medida(); as m) {

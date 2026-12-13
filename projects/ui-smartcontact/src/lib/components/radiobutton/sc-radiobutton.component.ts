@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RadioButtonModule } from 'primeng/radiobutton';
 
@@ -8,10 +8,8 @@ type PrimeRadioButtonSize = 'small' | 'large' | undefined;
 
 @Component({
     selector: 'sc-radiobutton',
-    standalone: true,
     imports: [FormsModule, RadioButtonModule],
     templateUrl: './sc-radiobutton.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScRadioButtonComponent {
     readonly value = input<unknown>(null);

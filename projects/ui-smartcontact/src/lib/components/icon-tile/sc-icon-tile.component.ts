@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, ViewEncapsulation } from '@angular/core';
+import { Component, computed, input, ViewEncapsulation } from '@angular/core';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
@@ -28,7 +28,6 @@ export type ScIconTileTone = 'default' | 'strong' | 'brand';
 
 @Component({
   selector: 'sc-icon-tile',
-  standalone: true,
   imports: [ScIconComponent],
   template: `
     @if (icon(); as name) {
@@ -37,7 +36,6 @@ export type ScIconTileTone = 'default' | 'strong' | 'brand';
     <ng-content />
   `,
   styleUrl: './sc-icon-tile.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-icon-tile',

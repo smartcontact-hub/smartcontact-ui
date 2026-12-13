@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { LanguageService, ScLang } from './language.service';
 
@@ -14,7 +14,6 @@ import { LanguageService, ScLang } from './language.service';
  */
 @Component({
   selector: 'app-language-toggle',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="lt" role="group" aria-label="Idioma / Language">
       @for (l of langs; track l.code) {

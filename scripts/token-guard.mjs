@@ -38,6 +38,9 @@ const THEME_SMOKE = 'projects/sc-docs/src/app/pages/theme/';
  * paleta cruda en sus muestras) y las réplicas también (DD-35). */
 const THEMED_APP = 'projects/supervisor/src/';
 const DS_COMPONENTS = 'projects/ui-smartcontact/src/lib/components/';
+/* Reglas 9 y 10 (tokens y clases de texto que existen): además del Supervisor y los componentes, todo el DS y sc-docs.
+ * La 8 no: sc-docs pinta la paleta cruda en sus muestras. Las réplicas, fuera (DD-35). */
+const EXISTENCIA = ['projects/ui-smartcontact/', 'projects/sc-docs/'];
 const FONT_ALLOW = new Set([]);
 
 /**
@@ -194,29 +197,32 @@ for (const f of files) {
     }
     // 8 — color que no sigue al tema, en el Supervisor y en los componentes del DS.
     const enTema = f.startsWith(THEMED_APP) || f.startsWith(DS_COMPONENTS);
-    if (enTema && !/^\s*(\/\/|\*|\/\*)/.test(line)) {
+    const enExistencia = enTema || EXISTENCIA.some((p) => f.startsWith(p));
+    if (enExistencia && !/^\s*(\/\/|\*|\/\*)/.test(line)) {
       const codigo = line.replace(/\/\*.*?\*\//g, '').replace(/\s\/\/.*$/, '');
       const css = /\.(scss|css)$/.test(f);
-      if (/var\(\s*--sc-color-[a-z]/.test(codigo)) {
-        fail(`${at} usa una primitiva de color (--sc-color-*): no cambia en oscuro → usa el rol (--sc-text-*, --sc-bg-*, --sc-border-*, --sc-icon-*, --sc-label-*).`);
-        log(`      ${line.trim()}`);
-      }
-      if (css && /(\.sc-dark\b|:host-context\(\s*\.sc-dark)/.test(codigo)) {
-        fail(`${at} escribe el modo oscuro a mano → el oscuro vive en la capa 7 (07-dark.css); usa un rol que ya cambie con el tema.`);
-        log(`      ${line.trim()}`);
-      }
-      const propColor = /^[\s-]*[a-z-]*(color|background|border|outline|shadow|fill|stroke|caret)[a-z-]*\s*:/.test(codigo);
-      if (css && propColor && /var\(\s*--sc-[a-z0-9-]+\s*,/.test(codigo)) {
-        fail(`${at} da un valor de reserva a un token --sc-*: si el token existe no se usa nunca, y si no existe es un color suelto → quita la reserva.`);
-        log(`      ${line.trim()}`);
-      }
-      if (
-        css &&
-        propColor &&
-        /(#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?)\(\s*\d|\b(white|black)\b)/.test(codigo)
-      ) {
-        fail(`${at} escribe un color a pelo: no cambia en oscuro ni cae en cascada → usa un token --sc-*.`);
-        log(`      ${line.trim()}`);
+      if (enTema) {
+        if (/var\(\s*--sc-color-[a-z]/.test(codigo)) {
+          fail(`${at} usa una primitiva de color (--sc-color-*): no cambia en oscuro → usa el rol (--sc-text-*, --sc-bg-*, --sc-border-*, --sc-icon-*, --sc-label-*).`);
+          log(`      ${line.trim()}`);
+        }
+        if (css && /(\.sc-dark\b|:host-context\(\s*\.sc-dark)/.test(codigo)) {
+          fail(`${at} escribe el modo oscuro a mano → el oscuro vive en la capa 7 (07-dark.css); usa un rol que ya cambie con el tema.`);
+          log(`      ${line.trim()}`);
+        }
+        const propColor = /^[\s-]*[a-z-]*(color|background|border|outline|shadow|fill|stroke|caret)[a-z-]*\s*:/.test(codigo);
+        if (css && propColor && /var\(\s*--sc-[a-z0-9-]+\s*,/.test(codigo)) {
+          fail(`${at} da un valor de reserva a un token --sc-*: si el token existe no se usa nunca, y si no existe es un color suelto → quita la reserva.`);
+          log(`      ${line.trim()}`);
+        }
+        if (
+          css &&
+          propColor &&
+          /(#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?)\(\s*\d|\b(white|black)\b)/.test(codigo)
+        ) {
+          fail(`${at} escribe un color a pelo: no cambia en oscuro ni cae en cascada → usa un token --sc-*.`);
+          log(`      ${line.trim()}`);
+        }
       }
       // 10 — una clase de texto que no existe, en una plantilla (`class="… sc-text-x"` o `[class.sc-text-x]`).
       if (/\.(html|ts)$/.test(f)) {

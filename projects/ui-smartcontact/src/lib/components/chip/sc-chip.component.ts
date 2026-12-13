@@ -1,7 +1,6 @@
 import {
     afterRenderEffect,
     booleanAttribute,
-    ChangeDetectionStrategy,
     Component,
     computed,
     ElementRef,
@@ -18,11 +17,9 @@ import { LabelColor } from '@smartcontact-hub/components/core';
 
 @Component({
     selector: 'sc-chip',
-    standalone: true,
     imports: [ChipModule, ScIconComponent],
     templateUrl: './sc-chip.component.html',
     styleUrl: './sc-chip.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScChipComponent {
     readonly label = input<string | null>(null);

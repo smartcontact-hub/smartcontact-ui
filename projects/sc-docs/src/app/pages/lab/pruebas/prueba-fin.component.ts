@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ScButtonComponent, ScSelectButtonComponent, ScTextareaComponent } from '@smartcontact-hub/components';
@@ -19,7 +19,6 @@ const ORDINALES = ['La primera', 'La segunda', 'La tercera', 'La cuarta'];
 @Component({
   selector: 'app-prueba-fin',
   imports: [ScButtonComponent, ScSelectButtonComponent, ScTextareaComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="puerta">
       @if (medido(); as r) {

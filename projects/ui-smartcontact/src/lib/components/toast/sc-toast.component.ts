@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { booleanAttribute, Component, input, output } from '@angular/core';
 import { ToastModule } from 'primeng/toast';
 
 import { ScToastMessage } from './sc-toast.service';
@@ -19,10 +19,8 @@ export type ScToastCloseEvent = {
 
 @Component({
     selector: 'sc-toast',
-    standalone: true,
     imports: [ToastModule],
     templateUrl: './sc-toast.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScToastComponent {
     readonly key = input<string | null>(null);

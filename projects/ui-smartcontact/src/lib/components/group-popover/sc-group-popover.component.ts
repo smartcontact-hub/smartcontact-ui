@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
@@ -38,7 +37,6 @@ const MAX_NAMES = 15;
   imports: [TooltipModule, TranslateModule],
   templateUrl: './sc-group-popover.component.html',
   styleUrl: './sc-group-popover.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.group-popover--single]': 'single()',
   },

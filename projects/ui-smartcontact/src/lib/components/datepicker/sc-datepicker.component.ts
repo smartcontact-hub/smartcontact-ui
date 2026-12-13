@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -104,11 +103,9 @@ export interface ScDatepickerPreset {
  */
 @Component({
   selector: 'sc-datepicker',
-  standalone: true,
   imports: [DatePickerModule, FormsModule, ScButtonComponent, ScFieldLabelComponent, ScFieldMsgComponent, TranslateModule],
   templateUrl: './sc-datepicker.component.html',
   styleUrl: './sc-datepicker.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-datepicker',

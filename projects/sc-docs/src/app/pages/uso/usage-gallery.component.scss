@@ -22,7 +22,7 @@
 /* ── Por componente ─────────────────────────────────────────────── */
 .uso-comp {
   padding: var(--sc-spacing-1) 0 var(--sc-spacing-1-5);
-  border-top: 1px solid var(--sc-border, #e4e4e7);
+  border-top: 1px solid var(--sc-border-default);
 
   /* `.sc-text-h3-semibold` en la plantilla (18/24). */
   h2 {
@@ -33,7 +33,7 @@
   }
 
   &--note p {
-    color: var(--sc-text-muted);
+    color: var(--sc-text-secondary);
     max-width: 48rem;
     margin: 0 0 var(--sc-spacing-0-75);
   }
@@ -41,7 +41,7 @@
 
 /* `.sc-text-caption-regular` en la plantilla (12/18). */
 .uso-count {
-  color: var(--sc-text-muted);
+  color: var(--sc-text-secondary);
 }
 
 .uso-thumbs {
@@ -55,7 +55,7 @@
   flex-direction: column;
   gap: var(--sc-spacing-0-25);
   text-decoration: none;
-  color: var(--sc-text-muted);
+  color: var(--sc-text-secondary);
   font-size: var(--sc-font-size-200); /* 14 — era `--sc-font-size-sm`, que NO EXISTE: la declaración era inválida y el texto heredaba estos mismos 14. Medido. */
 
   img {
@@ -63,9 +63,9 @@
     aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top left;
-    border: 1px solid var(--sc-border, #e4e4e7);
+    border: 1px solid var(--sc-border-default);
     border-radius: var(--sc-radius-md, 6px);
-    background: var(--sc-surface, #fff);
+    background: var(--sc-bg-surface);
     transition: border-color 0.15s ease;
   }
 
@@ -86,7 +86,7 @@
 /* ── Por pantalla ───────────────────────────────────────────────── */
 .uso-screen {
   padding: var(--sc-spacing-1-5) 0;
-  border-top: 1px solid var(--sc-border, #e4e4e7);
+  border-top: 1px solid var(--sc-border-default);
 
   /* `.sc-text-h3-semibold` en la plantilla (18/24). */
   h2 {
@@ -98,7 +98,7 @@
 }
 
 .uso-route code {
-  color: var(--sc-text-muted);
+  color: var(--sc-text-secondary);
   font-weight: var(--sc-font-weight-regular, 400);
 }
 
@@ -119,9 +119,9 @@
 
   img {
     width: 100%;
-    border: 1px solid var(--sc-border, #e4e4e7);
+    border: 1px solid var(--sc-border-default);
     border-radius: var(--sc-radius-md, 6px);
-    background: var(--sc-surface, #fff);
+    background: var(--sc-bg-surface);
   }
 }
 
@@ -136,6 +136,6 @@
 
   li {
     padding: var(--sc-spacing-0-25) 0;
-    border-bottom: 1px solid var(--sc-border, #f4f4f5);
+    border-bottom: 1px solid var(--sc-border-subtle);
   }
 }

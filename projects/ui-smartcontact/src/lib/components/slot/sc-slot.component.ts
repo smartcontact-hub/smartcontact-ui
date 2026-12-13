@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input, signal } from '@angular/core';
+import { Component, booleanAttribute, computed, input, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { SC_ICON_SIZE_LG, ScIconComponent } from '@smartcontact-hub/icons';
 
@@ -21,7 +21,6 @@ import { SC_ICON_SIZE_LG, ScIconComponent } from '@smartcontact-hub/icons';
   imports: [TranslateModule, ScIconComponent],
   templateUrl: './sc-slot.component.html',
   styleUrl: './sc-slot.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScSlotComponent {
   /** Clave de traducción del título. */

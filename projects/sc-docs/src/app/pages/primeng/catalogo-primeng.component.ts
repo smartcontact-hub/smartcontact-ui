@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import {
   ScSearchComponent,
   ScSelectButtonComponent,
@@ -53,11 +53,9 @@ const plano = (s: string): string =>
  */
 @Component({
   selector: 'app-catalogo-primeng',
-  standalone: true,
   imports: [CabeceraComponent, ScSearchComponent, ScSelectButtonComponent, ScSkeletonComponent, ScTagComponent],
   templateUrl: './catalogo-primeng.component.html',
   styleUrl: './catalogo-primeng.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogoPrimengComponent {
   protected readonly familias = signal<readonly Familia[] | null>(null);

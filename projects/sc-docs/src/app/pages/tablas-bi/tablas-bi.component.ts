@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
+import { Component, computed, effect, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import {
@@ -74,7 +74,6 @@ function leerChecklistGuardado(): Record<number, Marca> {
   ],
   templateUrl: './tablas-bi.component.html',
   styleUrl: './tablas-bi.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablasBiComponent {
   protected readonly agentes = AGENTES;

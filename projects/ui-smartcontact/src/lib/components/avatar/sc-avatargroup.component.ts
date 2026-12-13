@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { AvatarGroupModule } from 'primeng/avatargroup';
 
 /**
@@ -7,11 +7,10 @@ import { AvatarGroupModule } from 'primeng/avatargroup';
  */
 @Component({
     selector: 'sc-avatargroup',
-    standalone: true,
     imports: [AvatarGroupModule],
     template: `
         <p-avatar-group>
-            <ng-content></ng-content>
+            <ng-content />
         </p-avatar-group>
     `,
     // El offset estructural de PrimeUIX (.p-avatar + .p-avatar) no atraviesa
@@ -28,6 +27,5 @@ import { AvatarGroupModule } from 'primeng/avatargroup';
             margin-left: var(--sc-spacing-neg-1-5);
         }
     `,
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScAvatarGroupComponent {}

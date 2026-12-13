@@ -1,12 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 
 @Component({
     selector: 'sc-progressspinner',
-    standalone: true,
     imports: [ProgressSpinnerModule],
     templateUrl: './sc-progressspinner.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScProgressSpinnerComponent {
     readonly strokeWidth = input('2');

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
@@ -29,7 +28,6 @@ import { AskAiService } from './ask-ai.service';
   imports: [AskAiPanelComponent, TranslatePipe, ScIconComponent],
   templateUrl: './ask-ai.component.html',
   styleUrl: './ask-ai.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AskAiComponent {
   /** La ruta abierta, sin consulta: el panel la usa para la ficha y las preguntas sugeridas. */

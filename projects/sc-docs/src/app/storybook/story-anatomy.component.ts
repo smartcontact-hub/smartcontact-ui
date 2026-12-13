@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   afterNextRender,
@@ -24,7 +23,6 @@ import { anatomiaDe } from './anatomy';
 @Component({
   selector: 'app-story-anatomy',
   styleUrl: './storybook.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (lineas().length) {
       <div class="sb-anatomy" data-testid="sb-anatomy">

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, signal, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { FilterMetadata, SortMeta } from 'primeng/api';
 import type { TableLazyLoadEvent } from 'primeng/table';
@@ -149,7 +149,6 @@ protected readonly listRowClassFn: ScRowStyleClassFn<Agent> = () => 'sc-row--cli
   ],
   templateUrl: './datatable-demo.component.html',
   styleUrl: './datatable-demo.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatatableDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

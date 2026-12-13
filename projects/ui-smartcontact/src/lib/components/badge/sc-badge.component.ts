@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { BadgeModule } from 'primeng/badge';
 
 import { ScBadgeSize, ScBadgeVariant } from '@smartcontact-hub/components/core';
@@ -8,10 +8,8 @@ type PrimeBadgeSize = 'small' | 'large' | 'xlarge' | undefined;
 
 @Component({
     selector: 'sc-badge',
-    standalone: true,
     imports: [BadgeModule],
     templateUrl: './sc-badge.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScBadgeComponent {
     /** Lo que se pinta dentro: normalmente un número o un rótulo muy corto. */

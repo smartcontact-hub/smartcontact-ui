@@ -1,6 +1,5 @@
 import {
     booleanAttribute,
-    ChangeDetectionStrategy,
     Component,
     computed,
     DestroyRef,
@@ -25,11 +24,9 @@ type PrimeTextareaSize = 'small' | 'large' | undefined;
 
 @Component({
     selector: 'sc-textarea',
-    standalone: true,
     imports: [TextareaModule, ScButtonComponent, ScFieldLabelComponent, ScFieldMsgComponent, TranslateModule],
     templateUrl: './sc-textarea.component.html',
     styleUrl: './sc-textarea.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.sc-textarea--copyable]': 'copyable()',
         '[class.sc-textarea--fluid]': 'fluid()',

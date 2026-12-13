@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -29,11 +29,9 @@ export interface BulkActionEntityLabels {
  */
 @Component({
   selector: 'sc-bulk-action-bar',
-  standalone: true,
   imports: [ScButtonComponent, ScIconComponent, ScMessageComponent, TranslateModule],
   templateUrl: './sc-bulk-action-bar.component.html',
   styleUrl: './sc-bulk-action-bar.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScBulkActionBarComponent {
   /**

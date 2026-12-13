@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 export type PestanaFicha = 'resumen' | 'pautas' | 'accesibilidad';
@@ -17,7 +17,6 @@ export const PESTANAS_FICHA: readonly { readonly id: PestanaFicha; readonly text
 @Component({
   selector: 'app-ficha-pestanas',
   imports: [RouterLink],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="pestanas" aria-label="Partes de la ficha">
       @for (p of pestanas; track p.id) {
