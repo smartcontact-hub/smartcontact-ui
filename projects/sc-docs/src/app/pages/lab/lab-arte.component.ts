@@ -163,6 +163,32 @@ import { Component, input } from '@angular/core';
             <circle class="arte__raya--claro" cx="396" cy="168" r="6" />
           </g>
         }
+        @case ('lab-simulador') {
+          <!-- Centralita simulada (DD-283): un horario a la izquierda escribe, el Dashboard a la derecha lee; arriba, el
+               reloj del mundo. -->
+          <g class="arte__formas">
+            <circle cx="60" cy="180" r="90" fill="url(#lab-grad-esfera)" />
+            <circle cx="410" cy="30" r="60" fill="url(#lab-grad-lima)" />
+          </g>
+          <g class="arte__capa">
+            <rect class="arte__ventana" x="40" y="58" width="130" height="120" rx="12" />
+            <rect class="arte__raya arte__raya--fuerte" x="56" y="76" width="56" height="7" rx="3.5" />
+            @for (y of [98, 116, 134]; track y; let i = $index) {
+              <rect class="arte__raya" x="56" [attr.y]="y" width="30" height="6" rx="3" />
+              <rect [class]="i === 1 ? 'arte__acento' : 'arte__campo'" x="96" [attr.y]="y - 4" width="58" height="14" rx="7" />
+            }
+            <circle class="arte__acento" cx="190" cy="118" r="5" />
+            <rect class="arte__ventana" x="206" y="34" width="234" height="190" rx="14" />
+            <rect class="arte__panel arte__panel--borde" x="350" y="48" width="76" height="20" rx="10" />
+            <rect class="arte__raya" x="362" y="55" width="40" height="6" rx="3" />
+            @for (x of [222, 290]; track x) {
+              <rect class="arte__campo" [attr.x]="x" y="84" width="56" height="34" rx="8" />
+            }
+            @for (b of barras; track $index; let i = $index) {
+              <rect [class]="i === barras.length - 1 ? 'arte__acento' : 'arte__raya arte__raya--fuerte'" [attr.x]="226 + i * 24" [attr.y]="206 - b" width="14" [attr.height]="b" rx="4" />
+            }
+          </g>
+        }
         @case ('prueba') {
           <!-- Pruebas con usuarios (DD-256): dos versiones lado a lado, una con su ✓, y la barra de la prueba debajo. -->
           <g class="arte__formas">
@@ -302,4 +328,6 @@ export class LabArteComponent {
 
   /** Los ocho colores del laboratorio de color de atención, de la paleta del DS. */
   protected readonly muestras = ['sky', 'blue', 'violet', 'purple', 'emerald', 'teal', 'amber', 'orange'] as const;
+  /** Las barras del Dashboard de la centralita: el día creciendo hasta la hora del mundo (la última, en acento). */
+  protected readonly barras = [28, 46, 64, 52, 74, 88, 60, 40] as const;
 }

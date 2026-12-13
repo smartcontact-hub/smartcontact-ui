@@ -5,6 +5,26 @@
 >
 > ⚠️ Un hand-off es una **pista, no un hecho**. Confirma antes de construir encima.
 
+## 🧪 2026-12-13 · El Dashboard lee de una centralita simulada (DD-283, rama experimental)
+
+> **Sello:** rama `claude/simulador-centralita`, sobre `origin/main` `bbf1eaf` (#714). Experimental: no se funde sin un sí
+> expreso. Preview: `claude-simulador-centralita.sc-supervisor.pages.dev/dashboard`.
+
+**Qué cambia.** Con el mundo encendido (por defecto en un navegador de persona; en uno automático solo con `?simulador=1`),
+`DashboardStore` no aplica el ruido de `live-tick.ts`: `data/simulacion.ts` traduce cada widget a lo que dice el mundo
+(`SimuladorService.foto()`), y el detalle de en espera y en curso sale de sus contactos. El panel de grupos suma «Fuera de
+horario» (`outOfHours`, de dos en dos con las otras tres causas). La hora de «actualizado a las» es la del mundo. Campañas,
+igual que antes.
+
+**Dónde mirar.** Motor puro en `features/simulador/centralita.core.mjs` (+ `.d.mts`, pruebas en
+`scripts/__tests__/centralita.test.mjs`); reloj en `reloj-simulado.ts`; el mundo del Supervisor en `simulador.service.ts`;
+el mando en la barra (`mando-simulacion.component.ts`, vía `TopBarSlotService.tool`); Conversaciones en
+`conversaciones-del-mundo.ts`. e2e: `simulador-centralita.spec.ts`.
+
+**Siguiente.** El estado del agente en el Dashboard sigue siendo el de Administración (DD-139): falta decidir si un agente
+disponible que está hablando se enseña «en conversación». Y cada pestaña lee sus almacenes al abrir: un cambio en otra
+pestaña no llega hasta recargar.
+
 ## ✅ 2026-10-05 · El panel de agentes del Monitor se lleva el foco, y Escape lo cierra (DD-168, actualización)
 
 > **Sello:** rama `areses/sweet-fermat-r9cxzw`, sobre `origin/main` `5f27ad84` (#339), en el PR de los lotes 5 a 9.
