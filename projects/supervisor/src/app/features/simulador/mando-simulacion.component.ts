@@ -44,6 +44,7 @@ const MAS_DIAS = (dia: string, n: number) => momentoDe(instanteEnMadrid(dia, 12 
       [attr.aria-expanded]="abierto()"
       [attr.aria-label]="'Mundo simulado: ' + hora() + ', ' + ritmo() + '. ' + (abierto() ? 'Cerrar el mando' : 'Abrir el mando')"
       [pTooltip]="abierto() ? '' : 'Mundo simulado: ' + hora() + ', ' + ritmo()"
+      tooltipEvent="both"
       tooltipPosition="bottom"
       (click)="abierto.update((v) => !v)"
     >
