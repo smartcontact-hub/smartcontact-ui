@@ -29,9 +29,7 @@ test('cerrar el lunes de un horario manda sus chats a «Fuera de horario» en el
   await goto(page, `dashboard?${LUNES_A_MEDIODIA}`);
   const antes = await fueraDeHorario(page);
 
-  const { HORARIOS_SEMILLA } = (await import('../../projects/supervisor/src/app/features/admin/repositories/state/horarios.semilla.mjs')) as {
-    HORARIOS_SEMILLA: { id: number; week: unknown[][]; closedDays?: number[] }[];
-  };
+  const { HORARIOS_SEMILLA } = await import('../../projects/supervisor/src/app/features/admin/repositories/state/horarios.semilla.mjs');
   const conElLunesCerrado = HORARIOS_SEMILLA.map((h) => (h.id === 9 ? { ...h, week: [[], ...h.week.slice(1)], closedDays: [0] } : h));
   await page.evaluate((horarios) => {
     localStorage.setItem('sc-horarios-repo-v', '1');
