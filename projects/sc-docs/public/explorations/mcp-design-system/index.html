@@ -46,7 +46,29 @@ button:active{transform:scale(.96)}
 button:focus-visible{outline:2px solid #abceff;outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
 #tools{position:fixed;top:10px;right:max(4vw,16px);display:flex;gap:8px;align-items:center}
-#snd[aria-pressed=true]{background:rgba(20,100,254,.85)}
+#tools [aria-pressed=true]{background:rgba(20,100,254,.85)}
+#play[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#fff;animation:pulso 1.6s ease-in-out infinite}
+@keyframes pulso{50%{opacity:.35}}
+.card{position:fixed;left:max(4vw,16px);top:96px;width:min(400px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:rgba(11,19,34,.74);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#dbe3ef;font-size:14px;line-height:1.4;opacity:0;transform:translateY(-6px);transition:opacity .45s ease-out,transform .45s ease-out;pointer-events:none}
+.card.on{opacity:1;transform:none}
+#card-peticion{left:auto;right:max(4vw,16px);top:auto;bottom:100px}
+.card h2{margin:0 0 10px;font:500 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#aab6c8}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs>div{display:grid;gap:8px;align-content:start;padding:12px;border-radius:10px;background:rgba(255,255,255,.06)}
+.vs b{font-weight:600;color:#fff;font-size:13px}
+.vs code{font:500 12px/1.4 "Geist Mono",ui-monospace,Menlo,monospace;color:#aab6c8}
+.vs .antes code{color:#ffb38a;text-decoration:line-through;text-decoration-color:rgba(255,179,138,.6)}
+.vs .despues code{color:#abceff}
+.btn-antes{justify-self:start;padding:8px 16px;border-radius:999px;background:linear-gradient(135deg,#9b5cf6,#e05ab4);color:#fff;font:700 13px/1 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 6px 16px rgba(155,92,246,.45)}
+.btn-despues{justify-self:start;padding:8px 14px;border-radius:6px;border:1px solid #f1a39a;background:#fff;color:#b3261e;font:500 13px/1 Inter,system-ui,sans-serif}
+.val{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.val li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+.val li::before{content:"✕";font-weight:700;color:#ff8a7a;text-align:center}
+.val li.aviso::before{content:"!";color:#ffd27a}
+.val code{font:500 12px/1.45 "Geist Mono",ui-monospace,Menlo,monospace;color:#fff}
+.val span{display:block;color:#aab6c8;font-size:13px}
+.val i{font-style:normal;color:#abceff}
+.card .pie{margin:10px 0 0;font-size:12px;color:#8e9bb0}
 .foot{position:fixed;left:max(4vw,16px);right:max(4vw,16px);bottom:30px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px 28px;flex-wrap:wrap;pointer-events:none}
 .foot>*{pointer-events:auto}
 #cap{max-width:560px;transition:opacity .4s ease-out,transform .4s ease-out}
@@ -62,6 +84,7 @@ button:disabled{opacity:.4;cursor:default}
 #steps code{font:500 13px/1.4 "Geist Mono",ui-monospace,Menlo,monospace;color:#abceff;overflow-wrap:anywhere}
 #steps .url button{min-height:36px;padding:0 12px;font-size:14px;border-radius:8px}
 #steps p{margin:12px 0 0;font-size:13px;color:#aab6c8}
+#steps p.idea{font-size:15px;color:#fff}
 #nav{display:flex;align-items:center;gap:10px}
 #count{min-width:4.8em;text-align:center;font-variant-numeric:tabular-nums;color:#e6ecf5;text-shadow:0 1px 8px rgba(10,20,40,.4)}
 #bar{position:fixed;left:max(4vw,16px);right:max(4vw,16px);bottom:2px;display:flex;gap:6px}
@@ -71,7 +94,7 @@ button:disabled{opacity:.4;cursor:default}
 #bar button.on::after{background:#fff}
 #hint{position:fixed;left:50%;top:64px;transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:999px;background:rgba(11,19,34,.5);font-size:14px;color:#e6ecf5;transition:opacity .6s;white-space:nowrap}
 #hint.off{opacity:0}
-#load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#3a74e0,#8db6f2 55%,#e3edf9);transition:opacity .9s ease-out;z-index:5}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(rgba(11,19,34,.35),rgba(11,19,34,.35)),url(portada.jpg) center/cover,linear-gradient(#3a74e0,#8db6f2 55%,#e3edf9);transition:opacity .9s ease-out;z-index:5}
 #load.off{opacity:0;pointer-events:none}
 #load p{margin:0;font:400 28px/1.2 "Instrument Serif",Georgia,serif;color:#fff;text-align:center}
 #load small{display:block;margin-top:8px;font:400 14px/1.4 Inter,system-ui,sans-serif;color:#eef4ff}
@@ -90,6 +113,10 @@ button:disabled{opacity:.4;cursor:default}
   .lb.big b{font-size:28px}
   .lb.big span{display:none}
   #hint{top:58px}
+  .card,#card-peticion{left:16px;right:auto;top:104px;bottom:auto;font-size:13px;padding:12px}
+  .vs{gap:8px}.vs>div{padding:10px}
+  #tools{gap:6px}#tools button{padding-left:12px;padding-right:12px}
+  #fs{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -101,19 +128,40 @@ button:disabled{opacity:.4;cursor:default}
 <div id="labels" aria-hidden="true"></div>
 <p id="brand">MCP del Design System de SmartContact</p>
 <p id="credits">Cielos y texturas: Poly Haven (CC0). Kloofendal 48d Partly Cloudy (Pure Sky), White Stucco 02 y Large Floor Tiles 02.</p>
-
-<div id="tools"><button id="snd" type="button" aria-pressed="false">Sonido</button><button id="fs" type="button">Pantalla completa</button></div>
+<div id="tools">
+  <button id="play" type="button" aria-pressed="false">Presentar</button>
+  <button id="snd" type="button" aria-pressed="false">Tu música</button>
+  <input id="sndfile" type="file" accept="audio/*" hidden>
+  <button id="fs" type="button">Pantalla completa</button>
+</div>
+<section class="card" id="card-solucion" aria-label="Antes y después">
+  <h2>La misma petición: «un botón para quitar el horario»</h2>
+  <div class="vs">
+    <div class="antes"><b>Sin el MCP</b><span class="btn-antes">BORRAR</span><code>&lt;p-button&gt;</code><code>#9b5cf6</code></div>
+    <div class="despues"><b>Con el MCP</b><span class="btn-despues">Eliminar horario</span><code>&lt;sc-button&gt;</code><code>--sc-*</code></div>
+  </div>
+</section>
+<section class="card" id="card-peticion" aria-label="Respuesta del validador">
+  <h2>Lo que contesta el validador, tal cual</h2>
+  <ul class="val">
+    <li><div><code>&lt;p-button&gt;</code><span>Usa <i>&lt;sc-button&gt;</i>: ya trae tokens, tallas y accesibilidad.</span></div></li>
+    <li><div><code>calendar_montly</code><span>No es un icono. ¿<i>calendar_month</i>?</span></div></li>
+    <li><div><code>color: #181d26</code><span>En claro es <i>--sc-text-primary</i>. Elige por rol, no por color.</span></div></li>
+    <li class="aviso"><div><code>«Borrar horario»</code><span>En el producto se dice <i>«Eliminar horario»</i>.</span></div></li>
+  </ul>
+  <p class="pie">Cada aviso cita su decisión del Design System.</p>
+</section>
 <div class="foot">
   <section id="cap" aria-live="polite">
     <h1 id="t">El Design System, dentro del chat</h1>
     <p id="s">Con ChatGPT o Claude, una idea pasa a pantalla en minutos, con nuestras piezas, tokens y reglas.</p>
     <div id="steps" hidden>
       <ol>
-        <li><b>Añade el servidor</b><span>En ChatGPT: Plugins › + › «Add custom MCP server», con el modo desarrollador. En Claude: Customize › Connectors › «Add custom connector».</span></li>
+        <li><b>Añade el servidor</b><span>En ChatGPT: Plugins › + › «Add custom MCP server», con el modo desarrollador. En Claude: Customize › Connectors › «Add custom connector» y, si pregunta por el cliente OAuth, «Register automatically».</span></li>
         <li><b>Pega la dirección y elige OAuth</b><div class="url"><code id="url">https://sc-ds-mcp.rafaelareses.workers.dev/mcp</code><button id="copy" type="button">Copiar</button></div></li>
         <li><b>Escribe el código de acceso</b><span>Lo da diseño. Después, «Conectar».</span></li>
       </ol>
-      <p>Si Claude pregunta por el cliente OAuth, elige «Register automatically».</p>
+      <p class="idea">¿Tienes una idea? Bocétala y tráenosla: la trabajamos contigo.</p>
     </div>
   </section>
   <nav id="nav" aria-label="Capítulos"><button id="prev" type="button" aria-label="Anterior">←</button><span id="count">1 de 10</span><button id="next" type="button" aria-label="Siguiente">→</button></nav>
@@ -198,6 +246,7 @@ button:disabled{opacity:.4;cursor:default}
     $('#prev').disabled = i === 0; $('#next').disabled = i === N - 1;
     try { history.replaceState(null, '', '#' + items[i].k); } catch (e) { /* sin historial */ }
     if (ui.enter) ui.enter(i, prev);
+    if (ui.onChapter) ui.onChapter(i, prev);
   }
   ui.setChapter = setChapter;
   const h0 = items.findIndex((it) => '#' + it.k === location.hash);
@@ -239,49 +288,42 @@ button:disabled{opacity:.4;cursor:default}
     catch (err) { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Seleccionada'; }
     setTimeout(() => { b.textContent = 'Copiar'; }, 1800);
   });
-  // Música: un colchón de cielo sintetizado aquí mismo (Web Audio), sin ficheros ni derechos. Apagado al entrar.
-  const snd = $('#snd');
+  // Tarjetas de algunas escenas: el antes y después, y la respuesta real del validador.
+  const cards = [...document.querySelectorAll('.card')].map((el) => [el.id.replace('card-', ''), el]);
+  // Tu música: un fichero de tu ordenador que suena en este navegador; no se sube a ningún sitio. Sube un poco en
+  // cada cambio de escena, para ir con la cámara.
+  const snd = $('#snd'), sndfile = $('#sndfile');
   let au = null;
-  function startPad() {
-    const C = window.AudioContext || window.webkitAudioContext; if (!C) { snd.hidden = true; return null; }
-    const ctx = new C(), out = ctx.createGain(); out.gain.value = 0;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = 0.4;
-    const rv = ctx.createConvolver(), len = ctx.sampleRate * 4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
-    rv.buffer = ir; const wet = ctx.createGain(); wet.gain.value = 0.55; const dry = ctx.createGain(); dry.gain.value = 0.45;
-    lp.connect(dry).connect(out); lp.connect(rv).connect(wet).connect(out); out.connect(ctx.destination);
-    const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = 0.07; lfoG.gain.value = 500; lfo.connect(lfoG).connect(lp.frequency); lfo.start();
-    const chords = [[57, 64, 67, 71, 76], [53, 60, 64, 69, 72], [48, 55, 62, 64, 71], [55, 62, 66, 69, 74]];
-    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    let k = 0;
-    function chord() {
-      const t = ctx.currentTime, dur = 9;
-      chords[k++ % chords.length].forEach((m, i) => {
-        [-6, 6].forEach((det) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = i === 0 ? 'sine' : 'triangle'; o.frequency.value = hz(m); o.detune.value = det;
-          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(i === 0 ? 0.07 : 0.035, t + 3.5); g.gain.linearRampToValueAtTime(0, t + dur + 3);
-          o.connect(g).connect(lp); o.start(t); o.stop(t + dur + 3.2);
-        });
-      });
-      // Una campanita suelta de vez en cuando, como un destello entre las nubes.
-      const b = ctx.createOscillator(), bg = ctx.createGain(), bt = t + 2 + Math.random() * 4;
-      b.type = 'sine'; b.frequency.value = hz(chords[(k - 1) % chords.length][4] + 12);
-      bg.gain.setValueAtTime(0, bt); bg.gain.linearRampToValueAtTime(0.03, bt + 0.02); bg.gain.exponentialRampToValueAtTime(0.0001, bt + 3);
-      b.connect(bg).connect(lp); b.start(bt); b.stop(bt + 3.1);
-    }
-    chord(); const timer = setInterval(chord, 9000);
-    return { ctx, out, timer };
+  function fundido(v, s) { if (!au) return; const t = au.ctx.currentTime; au.g.gain.cancelScheduledValues(t); au.g.gain.setValueAtTime(au.g.gain.value, t); au.g.gain.linearRampToValueAtTime(v, t + s); }
+  function sonar(on) {
+    if (!au) return;
+    if (on) { au.ctx.resume(); au.el.play().catch(() => {}); fundido(0.7, 2); }
+    else { fundido(0, 0.8); setTimeout(() => { if (snd.getAttribute('aria-pressed') !== 'true') au.el.pause(); }, 900); }
+    snd.setAttribute('aria-pressed', String(on)); snd.textContent = on ? 'Silencio' : 'Tu música';
   }
   snd.addEventListener('click', () => {
-    const on = snd.getAttribute('aria-pressed') !== 'true';
-    snd.setAttribute('aria-pressed', String(on)); snd.textContent = on ? 'Silencio' : 'Sonido';
-    if (on && !au) au = startPad();
-    if (!au) return;
-    if (on) au.ctx.resume();
-    const t = au.ctx.currentTime; au.out.gain.cancelScheduledValues(t); au.out.gain.setValueAtTime(au.out.gain.value, t);
-    au.out.gain.linearRampToValueAtTime(on ? 0.9 : 0, t + (on ? 2.5 : 0.8));
+    if (!au) { sndfile.click(); return; }
+    sonar(snd.getAttribute('aria-pressed') !== 'true');
   });
+  sndfile.addEventListener('change', () => {
+    const f = sndfile.files && sndfile.files[0]; if (!f) return;
+    const C = window.AudioContext || window.webkitAudioContext;
+    const el = new Audio(URL.createObjectURL(f)); el.loop = true;
+    if (C) { const ctx = new C(), g = ctx.createGain(); g.gain.value = 0; ctx.createMediaElementSource(el).connect(g).connect(ctx.destination); au = { ctx, g, el }; }
+    else { au = { el, ctx: { resume() {}, currentTime: 0 }, g: { gain: { value: 1, cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime() {} } } }; }
+    sonar(true);
+  });
+  // Modo presentador: avanza solo, una escena cada 9 s (la última, quieta). Tocar cualquier cosa no lo para: lo
+  // para el mismo botón o la tecla P.
+  const play = $('#play'); let auto = null;
+  function presentar(on) {
+    clearInterval(auto); auto = null;
+    if (on) { if (Math.round(ui.target) >= N - 1) go(0); auto = setInterval(() => { const r = Math.round(ui.target); if (r >= N - 1) presentar(false); else go(r + 1); }, 9000); }
+    play.setAttribute('aria-pressed', String(on)); play.textContent = on ? 'Presentando' : 'Presentar';
+  }
+  play.addEventListener('click', () => presentar(!auto));
+  addEventListener('keydown', (e) => { if ((e.key === 'p' || e.key === 'P') && !e.metaKey && !e.ctrlKey) presentar(!auto); });
+  ui.onChapter = (i, prev) => { if (prev >= 0 && au && snd.getAttribute('aria-pressed') === 'true') { fundido(1, 0.6); setTimeout(() => { if (snd.getAttribute('aria-pressed') === 'true') fundido(0.7, 2.4); }, 900); } };
   const fs = $('#fs');
   if (!document.documentElement.requestFullscreen) fs.hidden = true;
   fs.addEventListener('click', () => {
@@ -298,6 +340,7 @@ button:disabled{opacity:.4;cursor:default}
     setChapter(r);
     ui.settle = 1 - Math.min(1, Math.abs(ui.p - r) / 0.18);
     cap.classList.toggle('off', ui.settle < 0.35);
+    for (const [k, el] of cards) el.classList.toggle('on', items[r].k === k && ui.settle > 0.6);
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
