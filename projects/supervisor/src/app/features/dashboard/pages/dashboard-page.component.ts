@@ -1,11 +1,9 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
   ElementRef,
-  HostListener,
   inject,
   signal,
   untracked,
@@ -83,6 +81,9 @@ interface MonitorAlert {
  */
 @Component({
   selector: 'sc-dashboard-page',
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+  },
   imports: [
     TranslateModule,
     MenuModule,
@@ -108,7 +109,6 @@ interface MonitorAlert {
   ],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardPageComponent {
   /** La Toolbar de la cabecera sin su caja: sobre el suelo de la página, sin relleno ni esquinas. La raya
@@ -435,7 +435,6 @@ export class DashboardPageComponent {
   }
 
   /** Teclado del modo pared: espacio pausa, flechas cambian de monitor, Esc sale (sin pantalla completa). */
-  @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.wall()) return;
     this.pokeWallControls();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, viewChild } from '@angular/core';
 
 import { ScFactRowComponent, ScTagComponent } from '@smartcontact-hub/components';
 import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../storybook';
@@ -29,7 +29,6 @@ const TRUNCATE_SNIPPET = `<dl>
   selector: 'app-factrow-demo',
   imports: [ScFactRowComponent, ScTagComponent, StoryHostComponent],
   templateUrl: './factrow-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FactRowDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

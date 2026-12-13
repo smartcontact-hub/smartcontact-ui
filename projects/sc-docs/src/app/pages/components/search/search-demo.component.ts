@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -22,7 +21,6 @@ const VARIANTS_SNIPPET = `<sc-search placeholder="Con atajo" shortcutHint="/" />
   selector: 'app-search-demo',
   imports: [ScSearchComponent, StoryHostComponent],
   templateUrl: './search-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SearchDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -69,7 +68,6 @@ const PANEL_MIN_REM = 28;
   ],
   templateUrl: './group-agents-panel.component.html',
   styleUrl: './group-agents-panel.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupAgentsPanelComponent {
   private readonly linksStore = inject(GroupAgentLinksStore);

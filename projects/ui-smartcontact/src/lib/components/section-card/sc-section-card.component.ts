@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, numberAttribute, signal } from '@angular/core';
+import { booleanAttribute, Component, computed, input, numberAttribute, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { SC_ICON_SIZE_DEFAULT, ScIconComponent } from '@smartcontact-hub/icons';
@@ -30,7 +30,6 @@ import { SC_ICON_SIZE_DEFAULT, ScIconComponent } from '@smartcontact-hub/icons';
     '[class.sc-section-card--page]': 'headingLevel() === 1',
     '[class.sc-section-card--card]': "surface() === 'card'",
   },
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScSectionCardComponent {
   /** Clave de traducción del título de la tarjeta. */

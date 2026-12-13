@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -71,7 +70,6 @@ const COLUMN_PREF_KEY = 'sc-agents-columns-v6';
   ],
   templateUrl: './agents-list-page.component.html',
   styleUrl: './agents-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentsListPageComponent {
   private readonly agentsStore = inject(AgentsStore);
@@ -357,7 +355,7 @@ export class AgentsListPageComponent {
   private comparePresence(a: PresenceStatus | undefined, b: PresenceStatus | undefined): number {
     const rank = (p: PresenceStatus | undefined) => (p ? PRESENCE_SORT_RANK[p] : Number.MAX_SAFE_INTEGER);
     const name = (p: PresenceStatus | undefined) => (p ? this.translate.instant(this.presenceKeys[p]) : '');
-    return rank(a) - rank(b) || name(a).localeCompare(name(b), this.translate.currentLang);
+    return rank(a) - rank(b) || name(a).localeCompare(name(b), this.translate.getCurrentLang());
   }
 
   /**
@@ -406,7 +404,7 @@ export class AgentsListPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.onRowDelete(agent),
+        command: () => void this.onRowDelete(agent),
       },
     ];
   }

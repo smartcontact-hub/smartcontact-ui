@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, signal, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, signal, viewChild } from '@angular/core';
 
 import { ScInputTagsComponent } from '@smartcontact-hub/components';
 import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../storybook';
@@ -32,7 +32,6 @@ const DISABLED_SNIPPET = `<sc-inputtags label="Dominios permitidos" disabled [va
   selector: 'app-inputtags-demo',
   imports: [ScInputTagsComponent, StoryHostComponent],
   templateUrl: './inputtags-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputTagsDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

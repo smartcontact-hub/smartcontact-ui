@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScButtonComponent as ButtonComponent, ScCheckboxComponent as CheckboxComponent, ScInputNumberComponent as InputNumberComponent, ScInputTextComponent as InputTextComponent, ScMessageComponent, ScPasswordComponent as PasswordComponent, ScSectionCardComponent as SectionCardComponent, ScSelectComponent as SelectComponent } from '@smartcontact-hub/components';
@@ -59,7 +59,6 @@ const VACIO: MailboxDraft = {
   ],
   templateUrl: './email-cuenta-editor-page.component.html',
   styleUrl: './emails-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -69,7 +68,6 @@ const MENOS_VISTOS_SNIPPET = `<!-- "invalid" marca el campo SIN texto de error: 
   selector: 'app-select-demo',
   imports: [ScSelectComponent, StoryHostComponent],
   templateUrl: './select-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

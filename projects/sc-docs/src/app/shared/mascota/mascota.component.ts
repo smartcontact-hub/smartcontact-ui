@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   afterNextRender,
@@ -94,7 +93,6 @@ const SALUDO: KeyframeAnimationOptions = { duration: 900, easing: 'cubic-bezier(
     </svg>
   `,
   styleUrl: './mascota.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MascotaComponent {
   /** Cae con un rebote y saluda al aparecer. Apágalo donde ya estaba y solo se repinta. */

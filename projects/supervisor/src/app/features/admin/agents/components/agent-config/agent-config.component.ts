@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type {
   ScMatrixColumn,
@@ -66,7 +66,6 @@ import { sameValues, type AgentFormState, type CambioDeAgente } from '../../stat
   ],
   templateUrl: './agent-config.component.html',
   styleUrl: './agent-config.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentConfigComponent {
   private readonly translate = inject(TranslateService);

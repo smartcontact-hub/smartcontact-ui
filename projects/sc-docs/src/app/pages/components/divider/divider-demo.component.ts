@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -26,7 +25,6 @@ const VERTICAL_SNIPPET = `<div class="row" style="height: 4rem">
   selector: 'app-divider-demo',
   imports: [ScDividerComponent, StoryHostComponent],
   templateUrl: './divider-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DividerDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

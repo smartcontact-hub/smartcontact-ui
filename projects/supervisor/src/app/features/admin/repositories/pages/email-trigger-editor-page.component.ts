@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -62,7 +62,6 @@ const VACIO: TriggerDraft = {
   imports: [ButtonComponent, InputTextComponent, SectionCardComponent, SelectComponent, TranslateModule],
   templateUrl: './email-trigger-editor-page.component.html',
   styleUrl: './emails-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

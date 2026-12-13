@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -28,7 +27,6 @@ const TRIGGERS_SNIPPET = `<sc-toast />
   imports: [ScButtonComponent, ScToastComponent, StoryHostComponent],
   providers: [provideScToast()],
   templateUrl: './toast-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToastDemoComponent {
   private readonly toast = inject(ScToastService);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 /**
  * Etiqueta compartida de los campos del DS (B2).
@@ -20,7 +20,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
  */
 @Component({
   selector: 'sc-field-label',
-  standalone: true,
   template: `
     <label [class]="labelClass()" [attr.for]="for()" [attr.id]="labelId()">
       {{ text() }}
@@ -30,7 +29,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     </label>
   `,
   styles: ':host { display: contents; }',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScFieldLabelComponent {
   /** Nombre del bloque BEM del componente anfitrión, p.ej. `sc-inputtext`. */

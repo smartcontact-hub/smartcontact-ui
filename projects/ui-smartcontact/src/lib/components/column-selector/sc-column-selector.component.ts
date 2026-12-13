@@ -1,6 +1,5 @@
 import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -58,7 +57,6 @@ type OrderedVisible = readonly string[];
   imports: [TooltipModule, CdkDrag, CdkDropList, ScIconComponent, PopoverModule],
   templateUrl: './sc-column-selector.component.html',
   styleUrl: './sc-column-selector.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScColumnSelectorComponent {
   /** Las columnas que se pueden enseñar u ocultar, con su estado actual. */

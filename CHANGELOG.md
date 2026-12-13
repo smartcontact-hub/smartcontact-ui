@@ -26,6 +26,12 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Changed
 
+- **`@smartcontact-hub/icons`** — `sc-icon` y los iconos de los componentes ya no cargan el mapa de los 4.250 nombres de
+  Material Symbols: era una tabla que traducía cada nombre a sí mismo (la fuente dibuja por ligadura). Ahora solo se
+  traducen los alias y los PrimeIcons heredados, y el aviso de un nombre que no existe, que sí la consulta, se queda en
+  desarrollo. Los iconos que se pintan son los mismos (comprobado nombre a nombre, con y sin opciones). Carga inicial
+  del Supervisor: 293 → 267 kB comprimidos. `resolveScIconName`, `isScMaterialSymbolName` y `SC_ICON_GLYPHS` siguen
+  exportados.
 - **`@smartcontact-hub/components`** — El paquete se publica en un trozo por componente (más `core`, `config`, `theme`
   e `internal`) y la raíz solo los reúne. Se sigue importando de `@smartcontact-hub/components` y la API es la misma;
   lo que cambia es que el bundler de la app deja cada componente con la pantalla que lo usa. JS inicial medido en las
@@ -42,6 +48,13 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Fixed
 
+- **`@smartcontact-hub/components`** — `sc-datepicker` con `timeOnly` lee la hora como se escribe ([DD-278](docs/DECISIONS.md)):
+  «8», «830», «8.30», «8h», «20», «2030» o «24:00» se leen al salir del campo o con Intro y se enseñan como `08:30`
+  («24:00», el final del día, se guarda como 00:00). Antes solo valía `h:mm`: lo demás vaciaba el campo, sin aviso, y enseñaba
+  `dd/mm/aaaa`. Lo que no es una hora se queda escrito, en rojo y con «Escribe la hora como 08:30» (debajo con `label`;
+  sin él, para el lector de pantalla y por el output nuevo `timeRejected`). El campo vacío dice `hh:mm`, y el panel de
+  horas y minutos ya no se abre al entrar en el campo, solo con su icono. Los espacios seguidos cuentan como uno y un texto
+  de más de 12 caracteres no se intenta leer: con miles de espacios, la lectura tardaba segundos.
 - **`@smartcontact-hub/components`** — el tooltip mide lo que su texto (hasta su tope, `tooltip.maxWidth`) esté donde
   esté. Junto al borde derecho de la ventana, PrimeNG lo encogía hasta caber en el hueco que quedaba a la derecha y salía en
   vertical, una o dos letras por línea; con su ancho real no cabe ahí y pasa al lado que tiene sitio. Sin cambio de API.

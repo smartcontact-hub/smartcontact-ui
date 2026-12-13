@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -75,7 +74,6 @@ import { ResultadoAccionService } from '@core/services';
   ],
   templateUrl: './conversation-player-modal.component.html',
   styleUrl: './conversation-player-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConversationPlayerModalComponent {
   private readonly resultado = inject(ResultadoAccionService);

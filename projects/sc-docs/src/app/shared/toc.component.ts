@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, effect, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, effect, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /** Una entrada del índice: un `h2` de la página, con el id que lleva (o que se le pone). */
@@ -29,7 +29,6 @@ function slug(texto: string): string {
 @Component({
   selector: 'app-toc',
   imports: [TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (entradas().length > 1) {
       <nav class="toc" [class.toc--compacto]="compacto()" [attr.aria-label]="'chrome.toc.title' | translate">

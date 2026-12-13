@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -54,7 +53,6 @@ const CHANNEL_ICON: Readonly<Record<DetailChannel, string>> = { calls: 'call', c
   imports: [TooltipModule, TranslateModule, BadgeComponent, DatatableComponent, DrawerComponent, IconComponent],
   templateUrl: './detail-drawer.component.html',
   styleUrl: './detail-drawer.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DetailDrawerComponent {
   readonly request = input<DetailRequest | null>(null);

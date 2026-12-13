@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, type TemplateRef, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -36,7 +36,6 @@ const ACCIONES = 'acciones';
   ],
   templateUrl: './emails-page.component.html',
   styleUrl: './emails-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmailsPageComponent {
   private readonly router = inject(Router);

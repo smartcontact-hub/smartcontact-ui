@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 /**
  * Mensaje de pie de los campos del DS (B2) — el que muestra el error o el
@@ -13,12 +13,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
  */
 @Component({
   selector: 'sc-field-msg',
-  standalone: true,
   template: ` <span [class]="msgClass()" [id]="msgId()">{{ text() }}</span> `,
   /* La ayuda no deja una palabra sola en su última línea («pretty»): una ayuda que se alarga una línea por una
    * palabra se lee como un salto de más (DD-176). */
   styles: ':host { display: contents; } span { text-wrap: pretty; }',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScFieldMsgComponent {
   /** Nombre del bloque BEM del componente anfitrión, p.ej. `sc-inputtext`. */

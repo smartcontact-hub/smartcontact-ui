@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -8,17 +7,16 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 import { FormsModule } from '@angular/forms';
-import { map, startWith } from 'rxjs';
 
 import { ScCustomModalComponent as DialogComponent } from '@smartcontact-hub/components';
 import { ScToggleSwitchComponent as ToggleSwitchComponent } from '@smartcontact-hub/components';
 
 import type { Conversation } from '../../data/conversation.types';
+import { injectLangChange } from '@core/utils/lang-change';
 
 /**
  * Bulk transcription modal · Memory iter 6b v26.
@@ -63,7 +61,6 @@ import type { Conversation } from '../../data/conversation.types';
   ],
   templateUrl: './bulk-transcription-modal.component.html',
   styleUrl: './bulk-transcription-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BulkTranscriptionModalComponent {
   /** Inputs con default — necesario para que el effect del constructor
@@ -127,13 +124,7 @@ export class BulkTranscriptionModalComponent {
   /** Reactive lang dependency for computed subtitles — patrón S49
    *  (feedback_i18n_reactive_pattern). `translate.instant()` aislado
    *  no re-evalúa al cambiar idioma; el signal lo fuerza. */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang),
-    ),
-    { initialValue: this.translate.currentLang },
-  );
+  private readonly currentLang = injectLangChange();
 
   /**
    * Subtitle dinámico para el header del modal: contexto de selección.

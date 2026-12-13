@@ -403,7 +403,6 @@ function objetoQueEnvuelve(fuente, i) {
  */
 export const PENDIENTES = {
     'projects/supervisor/src/app/features/admin/groups/pages/group-form-page.component.html': 1,
-    'projects/supervisor/src/app/features/admin/groups/components/group-distribution/group-distribution.component.html': 1,
 };
 
 /* ── main ──────────────────────────────────────────────────────────────────── */

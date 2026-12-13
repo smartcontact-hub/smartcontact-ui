@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -11,8 +10,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map, startWith } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   ScConfirmService,
@@ -39,12 +36,14 @@ import {
   FAMILY_LABEL_KEYS,
   GroupChannel,
   LEVEL_OPTIONS,
+  NO_LEVEL,
 } from '@features/admin/groups/data/groups-data';
 import {
   Channel,
   GroupAgentLink,
 } from '@features/admin/services/group-agent-links.types';
 import { clampLinksToChannels, familiesOf, isLastChannel, newLinkFor, permittedFamilies, toggleLinkChannel } from '@features/admin/services/group-channels.core.mjs';
+import { injectLangChange } from '@core/utils/lang-change';
 
 /** Lightweight agent reference accepted by the table. */
 export interface AgentChannelTableAgent {
@@ -101,7 +100,6 @@ export function columnsRem(
  */
 @Component({
   selector: 'sc-agent-channel-table',
-  standalone: true,
   imports: [
     LlegaAlPieDirective,
     SelectComponent,
@@ -116,7 +114,6 @@ export function columnsRem(
   ],
   templateUrl: './agent-channel-table.component.html',
   styleUrl: './agent-channel-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.agent-channel-table--compact]': 'compact()' },
 })
 export class AgentChannelTableComponent {
@@ -126,13 +123,7 @@ export class AgentChannelTableComponent {
    * llamada, no una señal: sin esto las cabeceras se calculan una vez y se
    * quedan congeladas al cambiar de idioma (el pipe `| translate` que había
    * antes sí reaccionaba). Lo vigila `audit:datatables` §6. */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang)
-    ),
-    { initialValue: this.translate.currentLang }
-  );
+  private readonly currentLang = injectLangChange();
 
   private readonly agentTpl =
     viewChild<TemplateRef<ScColumnCellContext<VisibleRow>>>('agentTpl');
@@ -436,8 +427,10 @@ export class AgentChannelTableComponent {
   }
 
   protected readonly familyLabelKeys = FAMILY_LABEL_KEYS;
-  /** Del 1 al 10, en el desplegable de cada «Nivel {canal}». */
-  protected readonly levelOptions = LEVEL_OPTIONS.map((value) => ({ label: String(value), value }));
+  /** Del 1 al 10 y «—» al final (DD-276), en el desplegable de cada «Nivel {canal}». */
+  protected readonly levelOptions = LEVEL_OPTIONS.map((value) => ({ label: value === NO_LEVEL ? '—' : String(value), value }));
+  /** Sin nivel elegido, el agente sale con «—» (DD-276; antes, 1). */
+  protected readonly noLevel = NO_LEVEL;
 
   protected setLevel(agentId: number, field: string, value: unknown): void {
     if (typeof value !== 'number' || !LEVEL_OPTIONS.includes(value)) return;

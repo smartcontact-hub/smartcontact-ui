@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { fichaDe } from '../pages/components/fichas';
@@ -12,7 +12,6 @@ import { ComponentApiService, ComponenteContrato } from './component-api.service
 @Component({
   selector: 'app-ficha-relacionados',
   imports: [RouterLink],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (g of grupos(); track g.titulo) {
       <div class="grupo">

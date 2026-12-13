@@ -3,7 +3,7 @@ import { ScCheckboxComponent as CheckboxComponent } from '@smartcontact-hub/comp
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 import { ScBadgeComponent as BadgeComponent } from '@smartcontact-hub/components';
 import { ScSelectButtonComponent as SelectButtonComponent } from '@smartcontact-hub/components';
-import { ChangeDetectionStrategy, Component, computed, inject, model } from '@angular/core';
+import { Component, computed, inject, model } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { injectLangChange } from '@core/utils/lang-change';
@@ -43,7 +43,6 @@ let typeFilterIdCounter = 0;
   imports: [BadgeComponent, CheckboxComponent, ButtonComponent, IconComponent, PopoverModule, SelectButtonComponent, TranslateModule],
   templateUrl: './type-filter-button.component.html',
   styleUrl: './type-filter-button.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TypeFilterButtonComponent {
   readonly filters = model.required<MemoryConversationFilters>();

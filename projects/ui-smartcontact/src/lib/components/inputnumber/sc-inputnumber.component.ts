@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -34,11 +33,9 @@ export type ScInputNumberSize = ScFieldSize;
  */
 @Component({
   selector: 'sc-inputnumber',
-  standalone: true,
   imports: [InputTextModule, ScFieldLabelComponent, ScFieldMsgComponent],
   templateUrl: './sc-inputnumber.component.html',
   styleUrl: './sc-inputnumber.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-inputnumber',

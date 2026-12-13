@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { ScButtonComponent, ScCommandPaletteService } from '@smartcontact-hub/components';
@@ -21,7 +21,6 @@ import { MascotaComponent } from '../../shared/mascota/mascota.component';
   imports: [MascotaComponent, RouterLink, ScButtonComponent, ScIconComponent],
   templateUrl: './no-encontrada.component.html',
   styleUrl: './no-encontrada.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NoEncontradaComponent {
   private readonly palette = inject(ScCommandPaletteService);

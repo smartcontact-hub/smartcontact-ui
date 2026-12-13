@@ -92,6 +92,26 @@ test('Email reparte por Niveles como Teléfono: su «Dentro de cada nivel» y su
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sc-group-agent-links')!)[0].levels.email)).toBe(7);
 });
 
+// «—» es el nivel 11, como en Voice (DD-276): sale en el agente sin nivel, va al final y se guarda sin error.
+test('sin nivel sale «—», va después del 10 y se guarda como 11', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('sc-groups')) return;
+    localStorage.setItem('sc-groups-v', '4');
+    localStorage.setItem('sc-groups', JSON.stringify([{ id: 11, code: '20011', name: 'Sin nivel', phone: '917945449', priority: 'Baja', channels: ['phone', 'email'], strategy: 'Niveles', emailStrategy: 'Niveles' }]));
+    localStorage.setItem('sc-group-agent-links-v', '1');
+    localStorage.setItem('sc-group-agent-links', JSON.stringify([{ agentId: 1, groupId: 11, channels: ['phone', 'email'], active: true, levels: { email: 3 } }]));
+  });
+  await goto(page, 'admin/grupos/editar/11?seccion=agentes');
+  await expect(level(page, 'Teléfono')).toHaveText('—');
+  await level(page, 'Email').click();
+  await expect(page.locator('.p-select-overlay').getByRole('option')).toHaveText(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '—']);
+  await page.locator('.p-select-overlay').getByRole('option', { name: '—', exact: true }).click();
+  await expect(level(page, 'Email')).toHaveText('—');
+  await expect(page.locator('sc-agent-channel-table .p-invalid, sc-agent-channel-table [aria-invalid="true"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sc-group-agent-links')!)[0].levels.email)).toBe(11);
+});
+
 for (const theme of ['light', 'dark']) {
   for (const width of [1024, 1440]) {
     test(`columnas y ancho con ambos niveles: ${theme} ${width}`, async ({ page }) => {

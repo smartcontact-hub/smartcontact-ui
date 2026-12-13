@@ -16,8 +16,7 @@
       variant="secondary"
       appearance="text"
       [rounded]="true"
-      (clicked)="close()">
-    </sc-button>
+      (clicked)="close()" />
   </header>
 
   <div class="sc-bulk-modal__body">
@@ -66,15 +65,14 @@
             [checked]="analysisChecked()"
             [disabled]="analysisDisabled()"
             [ariaLabel]="'sc.bulkTranscriptionModal.includeAnalysisAriaLabel' | translate"
-            (checkedChange)="onAnalysisChange($event)">
-          </sc-toggleswitch>
+            (checkedChange)="onAnalysisChange($event)" />
         </div>
       </div>
     </section>
   </div>
 
   <footer class="sc-bulk-modal__footer">
-    <sc-button [label]="'sc.bulkTranscriptionModal.closeLabel' | translate" variant="secondary" appearance="text" (clicked)="close()"></sc-button>
-    <sc-button [label]="'sc.bulkTranscriptionModal.processLabel' | translate" [disabled]="!canSubmit()" (clicked)="process()"></sc-button>
+    <sc-button [label]="'sc.bulkTranscriptionModal.closeLabel' | translate" variant="secondary" appearance="text" (clicked)="close()" />
+    <sc-button [label]="'sc.bulkTranscriptionModal.processLabel' | translate" [disabled]="!canSubmit()" (clicked)="process()" />
   </footer>
 </section>

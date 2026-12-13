@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
@@ -28,7 +28,6 @@ import { TooltipModule } from 'primeng/tooltip';
   ],
   templateUrl: './theme.component.html',
   styleUrl: './theme.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThemeComponent {
   checked = true;

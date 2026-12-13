@@ -83,9 +83,6 @@ export const CAMPOS_OPCIONALES = SECCIONES_DE_CONTACTO.flatMap((s) => s.campos).
  *  valiendo) y luego el resto, en el orden del formulario. */
 export const CAMPOS_DEL_CSV = ['name', 'phone', ...CAMPOS_OPCIONALES];
 
-/** Los cinco campos personalizados. */
-export const CAMPOS_PERSONALIZADOS = ['custom1', 'custom2', 'custom3', 'custom4', 'custom5'];
-
 /** Un contacto a partir de lo escrito: nombre y teléfono, y de los demás campos solo los que llevan algo. */
 export function contactoDeValores(valores) {
   const contacto = { name: String(valores.name ?? '').trim(), phone: String(valores.phone ?? '').trim() };

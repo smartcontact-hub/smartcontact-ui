@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { SC_ICON_RESERVADOS, SC_ICONS, ScIconComponent, ScIconTono } from '@smartcontact-hub/icons';
@@ -14,11 +14,9 @@ import { CabeceraComponent } from '../../shared/cabecera.component';
  */
 @Component({
   selector: 'app-iconos',
-  standalone: true,
   imports: [CabeceraComponent, ScButtonComponent, ScIconComponent, TranslatePipe],
   templateUrl: './iconos.component.html',
   styleUrl: './iconos.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IconosComponent {
   protected readonly reservados = Object.entries(SC_ICON_RESERVADOS).map(([icono, r]) => ({ icono, ...r }));

@@ -45,8 +45,6 @@ export const SECCIONES_DE_CONTACTO: readonly { readonly seccion: string; readonl
 export const CAMPOS_OPCIONALES: readonly CampoOpcional[];
 /** Las columnas de la plantilla y del CSV: nombre, teléfono y el resto. */
 export const CAMPOS_DEL_CSV: readonly string[];
-/** Los cinco campos personalizados, cuya etiqueta se edita en cada agenda. */
-export const CAMPOS_PERSONALIZADOS: readonly string[];
 /** Un contacto (sin id) a partir de lo escrito: nombre y teléfono, y de los demás solo los que llevan algo. */
 export function contactoDeValores(valores: Readonly<Record<string, string | undefined>>): Omit<AgendaContact, 'id'>;
 /** Lo que se compara de un teléfono: solo las cifras, y el `+` de delante si lo lleva. */

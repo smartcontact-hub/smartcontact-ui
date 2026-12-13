@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -57,7 +56,6 @@ import { injectBorradoSimple } from '@features/admin/services/confirmar-borrado'
   ],
   templateUrl: './templates-page.component.html',
   styleUrl: './templates-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TemplatesPageComponent {
   private readonly templatesStore = inject(TemplatesStore);

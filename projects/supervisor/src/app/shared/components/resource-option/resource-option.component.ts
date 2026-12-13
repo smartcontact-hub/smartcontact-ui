@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TooltipModule } from 'primeng/tooltip';
 
 /** Un recurso asignado, ya resuelto para pintarlo: lo prepara `ResourceRowsService`. */
@@ -28,7 +28,6 @@ export interface ResourceRow {
   imports: [TooltipModule],
   template: `<span class="resource-option__name sc-text-body-regular" [pTooltip]="contenido()" tooltipPosition="right">{{ name() }}</span>`,
   styleUrl: './resource-option.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResourceOptionComponent {
   /** El nombre del recurso, el texto de la opción. */

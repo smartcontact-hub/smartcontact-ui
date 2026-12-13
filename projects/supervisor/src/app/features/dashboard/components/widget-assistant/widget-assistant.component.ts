@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ListboxModule } from 'primeng/listbox';
@@ -57,7 +57,6 @@ import { WidgetViewComponent } from '../widget-view/widget-view.component';
   ],
   templateUrl: './widget-assistant.component.html',
   styleUrl: './widget-assistant.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WidgetAssistantComponent {
   private readonly translate = inject(TranslateService);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 
 import { AgentsStore } from '@features/admin/agents/state/agents.store';
 
@@ -78,7 +78,6 @@ export const AGENDA_FIELDS: readonly RepoFieldDef[] = [
   selector: 'sc-agendas-page',
   imports: [RepoListPageComponent],
   template: `<sc-repo-list-page [config]="config" [store]="store" />`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgendasPageComponent {
   protected readonly store = inject(AgendasStore);

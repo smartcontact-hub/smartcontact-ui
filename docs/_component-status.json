@@ -1,6 +1,6 @@
 {
   "generated": "component-audit.mjs",
-  "summary": "64 componentes · 22 custom · 10 standard · 32 extended · 48 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.",
+  "summary": "64 componentes · 22 custom · 10 standard · 32 extended · 47 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.",
   "components": [
     {
       "name": "alert-modal",
@@ -294,7 +294,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 188,
+      "usedInSupervisor": 187,
       "cuando": "Para una ACCIÓN. Si navega a otro sitio sin cambiar nada, debería ser un enlace.",
       "sobreObsoleto": [
         {
@@ -351,7 +351,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 37,
+      "usedInSupervisor": 40,
       "cuando": "Para un sí/no independiente, o para la casilla de un grupo elegido A MEDIAS (tiene tercer estado). Para activar algo al instante, `sc-toggleswitch`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/checkbox/sc-checkbox.component.ts"
@@ -409,7 +409,7 @@
         "kit"
       ],
       "retirado": null,
-      "usedInSupervisor": 4,
+      "usedInSupervisor": 3,
       "cuando": "Para elegir un color de una paleta corta y cerrada, con su nombre — el color solo no se puede oír.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/color-dot-picker/sc-color-dot-picker.component.ts"
@@ -634,7 +634,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 20,
+      "usedInSupervisor": 21,
       "cuando": "Para datos tabulares con columnas comparables. Si cada fila es en realidad un formulario, NO es una tabla.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/datatable/sc-datatable.component.ts"
@@ -679,6 +679,7 @@
         "size",
         "stepMinute",
         "timeOnly",
+        "timeRejected",
         "value",
         "valueChange",
         "view"
@@ -693,7 +694,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 8,
+      "usedInSupervisor": 7,
       "cuando": "Para elegir una fecha del calendario, cuando importa el día concreto y no un rango relativo («últimos 7 días»).",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/datepicker/sc-datepicker.component.ts"
@@ -982,7 +983,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 2,
+      "usedInSupervisor": 0,
       "cuando": "Para subir uno o varios archivos con zona de soltar (audios, importaciones, adjuntos). La foto de una persona o entidad, con su recorte, es `sc-photo-upload`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/fileupload/sc-fileupload.component.ts"
@@ -1534,7 +1535,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 1,
+      "usedInSupervisor": 6,
       "cuando": "Para un bloque con cabecera propia, plegable y con acciones.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/panel/sc-panel.component.ts"
@@ -1670,7 +1671,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 0,
+      "usedInSupervisor": 1,
       "cuando": "Para el avance de una tarea de la que SÍ se sabe cuánto queda. Si no se sabe, `sc-progressspinner`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/progressbar/sc-progressbar.component.ts"
@@ -1725,7 +1726,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 3,
+      "usedInSupervisor": 4,
       "cuando": "Para elegir UNA de pocas opciones excluyentes, todas a la vista. Si son muchas, `sc-select`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/radiobutton/sc-radiobutton.component.ts"
@@ -1850,7 +1851,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 72,
+      "usedInSupervisor": 76,
       "cuando": "Para elegir UNA de muchas. Si son pocas y caben a la vista, `sc-radiobutton` o `sc-selectbutton` ahorran un clic.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/select/sc-select.component.ts"
@@ -1916,7 +1917,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 1,
+      "usedInSupervisor": 4,
       "cuando": "Para el hueco de lo que está cargando, con su forma. Evita el salto que da aparecer de golpe.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/skeleton/sc-skeleton.component.ts"
@@ -1998,7 +1999,7 @@
       "estado": "deprecated",
       "faltas": [],
       "retirado": "RETENIDO PARA ROLLBACK (S59, Supervisor DD#65). Ya NO lo usa ningún form de la app: los 3 form shells migraron al modelo \"todo arriba\" (acciones al TopBar + la ficha del panel para la identidad). Se conserva intacto —exportado + showcased en la demo— como red de seguridad por si se revierte el \"todo arriba\". NO borrar sin decisión explícita (ver DD#65 § \"Cómo revertir\").",
-      "usedInSupervisor": 2,
+      "usedInSupervisor": 0,
       "cuando": "Para la cabecera fija de un formulario largo, con guardar y cancelar siempre a mano.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/sticky-form-header/sc-sticky-form-header.component.ts"
@@ -2125,7 +2126,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 7,
+      "usedInSupervisor": 6,
       "cuando": "Para texto que puede ocupar varias líneas: una descripción, una nota, el motivo de algo. Si siempre cabe en una, `sc-inputtext`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/textarea/sc-textarea.component.ts"
@@ -2184,7 +2185,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 50,
+      "usedInSupervisor": 46,
       "cuando": "Para encender o apagar algo CON EFECTO INMEDIATO. Si el cambio se guarda al enviar el formulario, `sc-checkbox`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/toggleswitch/sc-toggleswitch.component.ts"

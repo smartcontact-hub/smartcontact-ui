@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, viewChild } from '@angular/core';
 
 import { ScIconTileComponent } from '@smartcontact-hub/components';
 import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../storybook';
@@ -13,7 +13,6 @@ const SIZES_SNIPPET = `<sc-icon-tile icon="call" />
   selector: 'app-icontile-demo',
   imports: [ScIconTileComponent, StoryHostComponent],
   templateUrl: './icontile-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IconTileDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

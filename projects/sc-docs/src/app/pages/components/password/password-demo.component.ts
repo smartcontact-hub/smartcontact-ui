@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -44,7 +43,6 @@ const I18N_SNIPPET = `<sc-password
   selector: 'app-password-demo',
   imports: [ScPasswordComponent, StoryHostComponent],
   templateUrl: './password-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PasswordDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

@@ -42,6 +42,10 @@
 >
 > | Tema | DD |
 > |---|---|
+> | El editor de Horarios tras las recomendaciones del estrés: un clic en cualquier punto de una franja abre sus horas (bordes de un tercio como mucho) · «+» siempre a la vista · con una hora rechazada el globo no se cierra y Esc la descarta · la raya sobre una franja, sin tijeras · ⌘V pega donde está el foco · el ejemplo «Postventa» es solo su semana (enmienda DD-271 y DD-277 §1 y §5) | DD-281 |
+> | `sc-datepicker` con `timeOnly` lee la hora como se escribe («8», «830», «8.30», «8h», «20», «24:00»), deja a la vista y en rojo lo que no es una hora con cómo escribirla (`timeRejected` para quien lo enseña en otro sitio), dice `hh:mm` vacío y no abre el panel al entrar en el campo | DD-278 |
+> | El editor de Horarios tras estresarlo: un clic en el mapa con un globo abierto solo lo cierra (arrastrar sí dibuja) · ⌘Z deshace la semana y la zona, no el nombre ni la descripción · «Descartar cambios» se recupera con ⌘Z · el aviso del nombre no salta al salir del campo donde el cursor se puso solo · el foco no se pierde al borrar una franja y Tab al final de un globo lo cierra · la copia guardada dice sus propios usos (enmienda DD-271, DD-272 §3 y DD-273 §1) | DD-277 |
+> | Nivel de un agente en un grupo: «—» es el nivel 11, al final del desplegable, sin error; el agente sin nivel sale con «—» (sustituye a DD-148 en el valor por defecto) | DD-276 |
 > | Los listados, como sus COA: las columnas se ordenan solo arrastrando (fuera Alt+↑/↓), exportar no lleva toast y el Excel sale en el orden de los datos, no en el de la tabla (enmienda DD-162, DD-203 y DD-211 §5) | DD-274 |
 > | La barra de guardar de los editores: con cambios, «Descartar cambios» y «Guardar», sin «Cambios sin guardar» · descartar vuelve a lo guardado sin preguntar · el resultado de guardar, solo en el toast de éxito, también en Numeración especial (enmienda DD-100 §6, DD-122 §6 y DD-211 §7) | DD-273 |
 > | El nombre de las fichas de grupo y agente se cambia en su campo de General: el título es texto en el alta, al duplicar y al editar, como en Usuarios · fuera `sc-name-inplace` (enmienda DD-170 y DD-176) | DD-258 |
@@ -187,6 +191,296 @@
 
 ---
 
+## DD-282 · 2026-12-13 — El DS y sc-docs, con el mismo lint que el Supervisor
+
+**Contexto** · DD-279 dejó el lint estricto solo en el Supervisor y apuntó que el DS y sc-docs se sumarían cuando estuvieran
+limpios. Probado sobre los dos con las mismas reglas: ni una promesa suelta, ni una señal sin llamar, ni un decorador de
+entradas o consultas. Lo que salía era forma vieja: 190 `changeDetection: ChangeDetectionStrategy.OnPush` y 79
+`standalone: true` que Angular 22 da por hechos, tres `@HostListener`, 21 etiquetas vacías sin cerrar en sí mismas, cuatro
+`@if` que hacían de `@empty`, `withFetch()` (la descarga con `fetch` ya es la de serie) y `translate.currentLang`.
+
+**Decisión** · El bloque de DD-279 (Angular de hoy, promesas atendidas, sin APIs obsoletas, control de flujo corto) cubre
+también `projects/ui-smartcontact`, `projects/ui-smartcontact-icons` y `projects/sc-docs`. Lo de arriba se corrige; lo obsoleto
+que sigue a propósito lo dice en su línea: el alias `iconAriaLabel` leído por el propio botón (DD-200), el `MultiSelect` de
+PrimeNG que envuelve `sc-multiselect`, la reserva de copiar al portapapeles sin `navigator.clipboard` y las fichas de sc-docs
+de las piezas obsoletas, que las enseñan mientras existan.
+
+**Razón** · Los paquetes del DS piden Angular 22 (`peerDependencies`), así que quitar OnPush y `standalone` no cambia nada para
+quien los usa: el compilador ya no los emite. Con las reglas puestas, una pieza nueva no puede copiar la forma vieja.
+
+**Descartadas** ·
+- *Las réplicas (agent, agent-mini, cuscare, cuscare-ds)*: copian el producto externo tal cual (DD-35) y están en reposo.
+- *Pasar `sc-multiselect` a `p-select multiple` ahora*: es otra pieza con su propio cambio visible; se mide aparte.
+
+**Consecuencias** · Ninguna pantalla cambia. El DS y sc-docs ya no escriben `standalone: true` ni `changeDetection: OnPush`.
+
+---
+
+## DD-281 · 2026-12-13 — El editor de Horarios tras las recomendaciones del estrés
+
+**Contexto** · El estrés del editor de Horarios (DD-277) dejó seis puntos de gravedad media o baja que cambiaban lo que se ve o lo
+decidido en DD-271, así que quedaron como recomendación. Medido a 1.280 px sobre un build de producción:
+1. Una franja de 30 minutos mide 21,6 px y sus dos bordes que se agarran se comían casi todo: solo a ±3 px del centro un clic
+   abría sus horas; más allá, el clic agarraba un borde y no pasaba nada. Las pausas de media hora son lo más común.
+2. En un horario con franjas, sin el ratón encima no se veía ningún «+» ni «Repetir en…» (0 de 14): parecía de solo lectura.
+3. Una hora del globo que pisaba otra franja (o al revés, o de menos de 30 minutos, o ilegible) sacaba su aviso, pero un clic
+   fuera o Tab cerraba el globo sin aplicar nada y sin decirlo.
+4. La raya «✂ 13:00» al pasar por una franja prometía cortar; el clic abre sus horas, y partir está en el globo.
+5. Con el foco en un día y el ratón parado sobre otro, ⌘V pegaba bajo el ratón.
+6. El ejemplo «Postventa» decía «viernes corto, verano y vísperas» y guardaba periodos y fechas especiales que su editor no
+   enseña: festivos y fechas especiales van en Calendarios (DD-271).
+
+**Decisión** · Enmienda DD-271 y DD-277 §1 y §5:
+1. **Un clic sin arrastrar en cualquier punto de una franja abre sus horas, también en sus bordes**; los bordes solo estiran si se
+   arrastran, y cada uno mide como mucho un tercio de la franja.
+2. **El «+» de cada día se ve siempre**, en el gris del botón de texto; «Repetir en…» sigue saliendo al pasar por la fila, con el
+   foco o con la semana vacía.
+3. **Con una hora rechazada, el globo de horas no se cierra** con un clic fuera, un gesto en el mapa ni Tab: el foco vuelve al
+   campo que falla, y debajo del aviso dice «Corrígela o pulsa Esc para dejarla como estaba». Lo escrito sin Intro se lee antes de
+   decidir. Esc lo cierra y la franja queda como estaba. Arreglada la hora, todo vuelve a ser como en DD-277.
+4. **Sobre una franja, la raya enseña solo la hora**, sin tijeras.
+5. **⌘V pega donde está el foco**: con un tramo elegido, en el día de abajo (pegar otra vez sigue bajando); con el foco en otra
+   cosa de un día, en ese día; solo con el foco fuera del mapa, en el día bajo el ratón.
+6. **El ejemplo «Postventa» es solo su semana** («Atención de postventa, con el viernes más corto»); el verano y las vísperas de
+   su hoja de 2025 los añade la prueba del modelo, que la sigue comprobando día a día.
+
+**Razón** · Quien toca Horarios lo hace una vez al año: gana lo obvio. Un clic en una franja tiene que abrirla siempre, la página
+tiene que enseñar que se edita sin pasar el ratón, un aviso no puede quedarse en nada al cerrar y un atajo de teclado tiene que
+obedecer al teclado. El ejemplo enseña lo que el editor tiene.
+
+**Descartadas** ·
+- *Aplicar la última hora válida al cerrar*: no hay una que aplicar cuando el par entero no vale, y decidirlo por la persona es
+  justo lo que hacía mal.
+- *Quitar los bordes en franjas estrechas*: se dejan de poder estirar con el ratón; con el clic que abre las horas no hace falta.
+- *El «+» y «Repetir en…» siempre a la vista*: catorce iconos fijos llenan la columna; el que falta para empezar es el «+».
+
+**Consecuencias** · `e2e/supervisor/horarios-estres.spec.ts` suma cinco pruebas y `scripts/__tests__/horarios.test.mjs` una; las
+seis en rojo sin su arreglo. Texto nuevo `repositories.horarios.sv.fix_or_escape` en es, en, fr y pt. Nada del DS ni de tokens.
+
+---
+
+## DD-280 · 2026-12-13 — La navegación por secciones de las fichas, en una sola pieza
+
+**Contexto** · Las cuatro fichas con índice (agente, grupo, usuario y tipificación) llevaban copiado cómo se mueve uno por sus
+secciones: la sección a la vista (`activeSection`), la dirección de cada sección (`sectionUrl`), `goTo`, «Atrás» y
+«Siguiente» del alta (`anterior`, `siguiente`, `irAlLado`), ir a un campo desde el resumen (`irACampo`), el punto rojo
+(`sectionsWithErrors`) y los marcadores (`sectionStates`) del índice. La revisión de calidad del Supervisor (DD-279) midió que
+las copias ya diferían en la forma: Grupo comprobaba la sección antes de llevar el foco y las otras no; Agente y Grupo esperaban
+a la navegación para llevar a un campo y Usuario y Tipificación no; unas devolvían `Promise<boolean>` y otras nada. Hoy se
+comportan igual, porque las diferencias caen donde el alta navega en el acto; es el caso de DD-260 con el guardado de los
+editores: copiado, se separa sin que nadie lo decida.
+
+**Decisión** · `navegacionDeFicha({ alta, esAlta, seccion, slugs, antiguos?, avisos, alDejar? })`, en
+`shared/utils/navegacion-de-ficha.ts`, junto a `seccionesDeAlta()`. Devuelve `activa`, `conError`, `marcadores`, `href(id)`,
+`parametros(id)` (la sección en la dirección al abrir la edición tras crear), `ir(id)`, `siguiente()`, `anterior()` e
+`irACampo(seccion, ancla)`. Cada ficha pone solo lo suyo: sus secciones en la dirección (la primera es la de aterrizaje y va
+sin parámetro), las palabras antiguas que siguen valiendo y qué se dice en rojo al dejar una sección del alta (`alDejar`).
+Lo que cada ficha dice en el índice (`sectionErrorHints`) y qué sección tiene cambios (`sectionsWithChanges`) se quedan en la
+ficha: dependen de sus campos.
+
+**Razón** · Son 230 líneas menos en las cuatro fichas (la pieza suma 124) y una sola versión de cada gesto. Para llevar a un campo de otra sección
+se espera a la navegación en las cuatro (antes, solo en dos), que es lo que garantiza que el campo ya esté pintado.
+
+**Descartadas** ·
+- *Meterlo en `seccionesDeAlta()`*: esa pieza es solo del alta y no sabe de direcciones; la navegación es de los dos modos.
+- *El constructor de reglas*: no tiene alta con «Atrás / Siguiente» ni `seccionesDeAlta()`; de esto solo comparte los
+  enlaces del índice, que ya van por `SectionLinksService`.
+- *`linkedSignal` en los diálogos de Memoria* (punto de la misma revisión): sus efectos vacían o rellenan el formulario al
+  abrirse, guardados por `visible()`, o paran la reproducción. Un `linkedSignal` necesitaría la misma guarda y se leería peor.
+
+**Consecuencias** · Las plantillas de las cuatro fichas leen `nav.activa()`, `nav.conError()`, `nav.marcadores()` y llaman a
+`nav.ir()`, `nav.siguiente()` y `nav.anterior()`. Medido con una sonda que recorre el índice, «Siguiente» y «Atrás» del alta,
+Atrás del navegador, una dirección antigua y un enlace del resumen en las cuatro fichas, en alta y en edición: los 68 pasos
+dan la misma dirección, el mismo índice, el mismo foco y los mismos títulos que antes; con dos fallos plantados en la pieza,
+40 pasos distintos.
+
+---
+
+## DD-279 · 2026-12-13 — El Supervisor, en el Angular de hoy, y el lint lo exige
+
+**Contexto** · Una revisión de calidad del Supervisor midió que ya estaba casi entero en el Angular de hoy (señales, `inject()`,
+control de flujo nuevo, OnPush, sin módulos) pero que nada impedía volver atrás: el lint del repo solo pasaba las reglas
+recomendadas, sin tipos. Quedaban nueve `@HostListener`, dos `@ViewChild`, nueve `standalone: true` y 117
+`changeDetection: ChangeDetectionStrategy.OnPush` que Angular 22 ya da por hechos, once promesas que nadie esperaba, siete
+llamadas a APIs que ngx-translate y Angular marcan como obsoletas y dos plantillas con un `@if` que hacía de `@empty` o `@else`.
+
+**Decisión** · Un bloque de `eslint.config.js` solo para `projects/supervisor/src`, con tipos (`projectService`):
+1. **Angular de hoy**: sin decoradores de entradas, salidas, consultas ni escuchas (`prefer-signals`, `prefer-output-emitter-ref`,
+   `prefer-host-metadata-property`), sin salirse de OnPush, con `inject()` y sin módulos; las señales se llaman y los `computed`
+   devuelven algo.
+2. **Promesas atendidas**: ninguna suelta (`no-floating-promises`, `no-misused-promises`). La que se lanza sin esperar lo dice con
+   `void`, como ya hacían setenta.
+3. **Sin APIs obsoletas** (`no-deprecated`). La única excepción, comentada en su línea: el anfitrión `sc-confirmdialog`, porque el
+   globo pegado al botón sale de ahí y aún no tiene sustituto (DD-241).
+4. **Plantillas**: solo el control de flujo nuevo y en su forma corta (`@empty`, `@else`, etiquetas que se cierran solas).
+
+**Razón** · Todo se cumplía o se cumple con cambios sin efecto visible, así que la regla no cuesta nada hoy y evita que una pantalla
+nueva copie la forma vieja. Con tipos el lint del Supervisor tarda unos 16 s, medido en la nube.
+
+**Descartadas** ·
+- *El lint estricto de TypeScript entero* (`no-unnecessary-condition`, `no-non-null-assertion`, `prefer-nullish-coalescing`…):
+  unos 320 avisos, casi todos de estilo; no cambian lo que hace el código y el ruido taparía lo que importa.
+- *`switch-exhaustiveness-check`*: sus cinco avisos eran `default` puestos a propósito.
+- *Las reglas de accesibilidad de plantilla*: sus once avisos eran falsos: etiquetas que envuelven un control del DS y teclado
+  que se atiende en el padre. La accesibilidad del Supervisor pide una prueba con axe como la de sc-docs, no estas reglas.
+- *Para todo el repo*: el DS y sc-docs tienen su propia revisión pendiente; se extiende cuando esté limpia.
+
+**Consecuencias** · El Supervisor ya no escribe `standalone: true` ni `changeDetection: OnPush`: los dos son lo de serie y el
+paquete que sale es el mismo. Ninguna pantalla cambia. `token-guard` mira además, en el Supervisor y los
+componentes del DS, que cada `var(--sc-…)` y cada clase `sc-text-*` existan.
+
+---
+
+## DD-278 · 2026-12-11 — El campo de hora lee la hora como se escribe
+
+**Contexto** · El estrés del editor de Horarios (DD-277) midió el campo de hora del DS (`sc-datepicker` con `timeOnly`) con lo
+que teclea una persona. Solo entendía `h:mm`: «8», «830», «8.30», «8h», «20», «2030» y «24:00» vaciaban el campo al salir, sin
+aviso, y en su lugar quedaba el texto de ejemplo de una fecha (`dd/mm/aaaa`, recortado a «dd/mm/aa»); la franja no cambiaba y
+nada lo decía. Además el panel de horas y minutos se abría al entrar en el campo y, dentro del globo de Horarios, tapaba «Partir
+a las…», «Añadir pausa» y el propio aviso de error. Quien toca horarios lo hace una vez al año y escribe la hora; no arrastra.
+
+**Decisión** · En `sc-datepicker` con `timeOnly`:
+1. **La hora se lee como se escribe, al salir del campo o con Intro**: «8» y «20» (en punto), «830», «0830» y «2030» (las dos
+   últimas cifras son los minutos), «8:30», «8.30», «8,30», «8 30», «8h» y «8h30». Se enseña como `08:30`. «24:00» (y «24») es el
+   final del día y se guarda como 00:00, que es como ya lo lee Horarios en el fin de una franja. Los minutos de una cifra son
+   minutos («8:3» son las 08:03), como los lee PrimeNG mientras se escribe. Los espacios seguidos cuentan como uno, y lo que
+   pase de 12 caracteres no es una hora y no se intenta leer: un texto con miles de espacios tardaba segundos en leerse.
+2. **Lo que no es una hora no se borra**: se queda escrito, el campo se marca inválido y dice «Escribe la hora como 08:30». Con
+   `label`, debajo del campo, como cualquier error del DS. Sin `label` (una hora dentro de una fila que ya la nombra) no cabe
+   debajo: el aviso queda solo para el lector de pantalla y el texto sale por el output `timeRejected`, para que quien usa el
+   campo lo enseñe donde le quepa. Horarios lo pone en la línea de avisos de su globo. El error que pase el consumidor manda.
+   Arreglarlo emite el valor aunque sea la misma hora que había, para que quien enseñó el aviso lo quite. En el globo de
+   Horarios, una hora buena en un campo devuelve el otro, si estaba en rojo, a la hora que vale: lo que se ve es lo que se
+   guarda, y no queda un campo en rojo sin el aviso que lo explica. Vaciar el campo en rojo también quita el aviso, y un
+   campo vaciado vuelve a enseñar la hora que se guarda si se cambia el otro.
+3. **El campo vacío dice `hh:mm`**, no la forma de una fecha (el `placeholder` por defecto depende de `timeOnly`).
+4. **El panel de horas y minutos no se abre al entrar en el campo ni al pulsarlo**: solo con su icono. Si el consumidor quita el
+   icono (Horarios), la hora se escribe o se arrastra en el mapa.
+
+**Razón** · Un campo que borra lo escrito sin decir nada hace creer que la hora se guardó. Leer las formas en que la gente dice
+una hora cuesta una función pura; dejar a la vista lo que no se entiende, con cómo arreglarlo, es la regla de cualquier campo del
+DS. El panel que se abre solo tapaba justo lo que hay debajo mientras se escribe.
+
+**Descartadas** ·
+- *Arreglarlo solo en Horarios*: es el campo de hora de todo el DS; cualquier pantalla con una hora tendría el mismo fallo.
+- *Corregir mientras se escribe*: «8» a media escritura de «830» no es todavía una hora; se lee al salir o con Intro.
+- *«8.3» como 08:30*: ambiguo, y PrimeNG ya lo lee como 08:03 al teclear; dos lecturas del mismo texto serían peor.
+
+**Consecuencias** · `sc-datepicker` gana el output `timeRejected` y pasa `keepInvalid` y `showOnFocus` a PrimeNG según
+`timeOnly`; el resto de modos no cambia. `sc-datepicker.component.spec.ts` suma la tabla de lo que se lee y nueve pruebas del campo
+(en rojo sin el arreglo); `e2e/supervisor/horarios-estres.spec.ts`, una que teclea «830», «20», «25:00» y «2030» en el globo, arregla un campo en rojo
+con una hora en el otro y vacía otro.
+Supervisor: `repositories.horarios.sv.time_format` en los tres idiomas. El icono del campo de hora sigue siendo el del calendario.
+
+---
+
+## DD-277 · 2026-12-11 — El editor de Horarios tras estresarlo: lo que un gesto hacía sin pedirlo
+
+> **Enmendada después** · §1 y §5 por DD-281 (2026-12-13). Lo vigente es lo que dice esa entrada.
+
+**Contexto** · Una pasada de estrés sobre el editor de Horarios de `main` (build de producción de `9ff885f`, Playwright: veinte
+sondas dirigidas, 500 gestos al azar a 1024 y 1280 con la CPU frenada hasta seis veces) no encontró ningún fallo del modelo
+(sin solapes, nunca más de cuatro franjas, ninguna de menos de 30 minutos, ningún error de consola), pero sí seis gestos que
+hacían algo que nadie había pedido o dejaban el foco perdido:
+1. Un clic en el mapa para cerrar un globo (las horas de una franja, «Repetir en…», «¿Los cambias también?») lo cerraba y,
+   además, dejaba una franja de 30 minutos donde se hizo el clic, con su globo abierto: cerrar un globo creaba otro.
+2. ⌘Z guardaba el borrador entero en cada paso: deshacer un gesto del mapa devolvía también el nombre y la descripción que se
+   habían escrito después.
+3. «Descartar cambios» (DD-273), a 7 px de «Guardar», borraba además la pila de ⌘Z: un clic de más perdía el trabajo sin pregunta
+   ni vuelta atrás.
+4. En un horario nuevo el cursor se pone solo en el nombre (DD-272 §3), así que el primer clic en el mapa contaba como dejar el
+   campo vacío (DD-219) y «El nombre es obligatorio» salía en rojo antes de haber hecho nada.
+5. Al borrar una franja (Supr o la papelera de su globo), el foco caía en `body`; y Tab desde el último botón de un globo saltaba
+   al principio de la página (el globo vive al final del documento) con el globo aún abierto.
+6. «Guardar como copia» pasa a la copia sin desmontar la página, y el id del horario era un campo suelto, no una señal: la copia
+   enseñaba «Aplicado en» del original y, al guardarla, volvía a avisar de que lo usaban un grupo y cuatro calendarios.
+
+**Decisión** ·
+1. **Un clic en un hueco del mapa con un globo abierto solo cierra el globo**: no deja franja ni marca la media hora. Arrastrar sí
+   dibuja, como antes (seguir trabajando sigue contestando «no» a la pregunta abierta). Sin globo, el clic sigue poniendo media
+   hora y abriendo sus horas (DD-271). Un clic sobre otra franja sigue abriendo las suyas.
+2. **Cada paso de ⌘Z guarda solo la semana y la zona**, que es lo que deshace; el nombre y la descripción los deshace su campo.
+3. **«Descartar cambios» se deshace con ⌘Z**, entero (nombre incluido). Sigue sin preguntar y sin toast (DD-273 §1).
+4. **Salir del nombre donde el cursor se puso solo, sin haber escrito, no lo acusa**: el aviso sigue en gris hasta escribir y
+   borrar o intentar guardar. Si se entra a mano, cuenta como siempre (DD-219).
+5. **Tras borrar una franja, el foco pasa a la que ocupa su sitio, a la de antes o, si el día queda vacío, a su «+».** Tab tras el
+   último campo de un globo (o Mayús+Tab antes del primero) lo cierra y devuelve el foco a quien lo abrió.
+6. **El id del horario que se edita es una señal**: «Aplicado en» y el aviso al guardar siguen al horario que se ve.
+
+**Razón** · Un clic fuera es la forma universal de cerrar un globo, y el propio globo de PrimeNG del DS lo trata así; que además
+cree una franja convierte el gesto de «déjalo» en un cambio (medido: tres clics para cerrar dejaron tres franjas). ⌘Z y
+«Descartar» tienen que poder deshacerse sin efectos laterales, porque quien toca Horarios lo hace una vez al año y no recuerda
+qué deshace cada cosa. El resto son fallos: un aviso que acusa sin motivo, un foco que se pierde y un dato del original en la copia.
+
+**Descartadas** ·
+- *Preguntar antes de descartar*: DD-273 ya lo descartó; poder deshacerlo cuesta menos que un diálogo y no frena a quien sí quiere
+  descartar.
+- *Que el clic cierre y dibuje solo si el globo era una pregunta*: dos reglas para el mismo gesto según qué globo hubiera.
+
+**Consecuencias** · `e2e/supervisor/horarios-estres.spec.ts` suma seis pruebas, en rojo sobre `main` y en verde con el arreglo; dos
+pruebas que dibujaban con una pregunta abierta la contestan antes con Esc. Sin cambios en el DS ni en textos. Lo que la pasada dejó
+para producto o para el DS (las horas tecleadas que el campo no entiende, el selector de horas que tapa el globo, las franjas de
+media hora casi sin cuerpo y las acciones que solo se ven con el ratón encima) no entra aquí.
+
+---
+
+## DD-276 · 2026-12-04 — El nivel «—» de un agente en un grupo es el nivel 11, como en Voice
+
+**Contexto** · En la ficha de grupo, con la estrategia Niveles, cada agente lleva su nivel por canal en «Agentes
+asignados». DD-148 daba 1 al agente sin nivel y ofrecía solo de 1 a 10, y la validación de Grupos del 03/12
+(SISMAC-4058) lo mantuvo. El 04/12 desarrollo propuso seguir como en Voice, donde el guion «—» se elige, se guarda
+como 11 y no da error, y producto lo aceptó. La app de desarrollo lo implementa así; el COA no cambia.
+
+**Decisión** · Sustituye a DD-148 en el valor por defecto y en las opciones del nivel:
+- El desplegable de «Nivel {canal}» ofrece de 1 a 10 y, al final, «—» (`NO_LEVEL` = 11 en `groups-data.ts`).
+- «—» recibe después de los niveles 1 a 10. Se puede elegir, crear y guardar sin aviso de error.
+- Un agente sin nivel en una familia sale con «—», y `sameLink` compara con 11 como valor implícito.
+- La ayuda de la estrategia Niveles lo dice: los agentes con «—» reciben después del nivel 10.
+- Los datos guardados no se tocan: un nivel explícito sigue siendo el que era.
+
+**Razón** · Es el comportamiento de Voice y el de la app que entrega desarrollo; el prototipo con 1 por defecto
+contradecía a los dos.
+
+**Descartadas** · Mantener 1 por defecto (DD-148): contradice a la app y a Voice. Migrar los niveles guardados a 11:
+cambiaría decisiones ya tomadas por los supervisores.
+
+**Consecuencias** · Figma queda pendiente aparte. Prueba: `e2e/supervisor/ficha-grupo-niveles.spec.ts`, «sin nivel
+sale «—», va después del 10 y se guarda como 11».
+
+---
+
+## DD-275 · 2026-12-03 — «Mensajes en cola» de la ficha de grupo, como lo entregó desarrollo
+
+**Contexto** · Tras una reunión con desarrollo, producto decidió el 2026-12-03 que, en los puntos ya hablados, el
+prototipo sigue lo que desarrollo ha entregado en la app del Supervisor, y no al revés. «Mensajes en cola» (ficha de
+grupo › Distribución y colas › Teléfono) se queda como lo trajo desarrollo de Voice. El prototipo enseñaba
+«Identificador del grupo» y «Eres el siguiente» con Sin locución, Texto a voz y Archivo, además de Audio saliente,
+Mensajes periódicos (varios, cada uno con su frecuencia), Voz de los mensajes y tres interruptores.
+
+**Decisión** · El bloque plegable, con la ayuda «Lo que oye el cliente al entrar, al esperar y antes de que le
+atiendan», enseña en este orden:
+1. **Audio en llamada saliente**: «Agregar audio en llamada saliente», con su subida de archivo. Solo si backoffice lo
+   habilita para el cliente.
+2. **Anuncios propios**: «Anuncio periódico», un audio, con la misma subida de archivo.
+3. **Voz TTS**: desplegable de voces, a media anchura.
+4. Casillas en dos columnas: «Anunciar posición» y «Anunciar espera»; debajo, «Anunciar al agente tiempo de espera».
+5. **Frecuencia de anuncio**: entero desde 1, sin unidad (como la app), 20 por defecto.
+6. **Anuncios personalizados**: «Identificador de cola» y Locución «Eres el siguiente», cada uno con Audio o Ninguno
+   (Ninguno por defecto); con Audio, su subida de archivo.
+
+Fuera «Texto a voz», «Sin locución» y «Archivo»: «Texto a voz» es una función nueva, no una migración, y no entra ahora.
+Todas las subidas son la misma pieza («Elegir» o suelta aquí el archivo; .wav y .mp3 de menos de 10 MiB).
+
+En **Tamaño de cola**, el «Máximo de conversaciones» de la cola Variable admite de 1 a 10 con un decimal escrito con
+coma (2,5), como la app; su error, el de la app: «Introduce un número entre 1 y 10; se admite un decimal.». La Fija sigue en enteros mayores que cero.
+
+**Razón** · Lo hablado con desarrollo ya está construido; si el prototipo enseña otra cosa, las pruebas y los COA
+vuelven a abrirlo como diferencia.
+
+**Consecuencias** · El modelo guarda `periodicFile` y `announceFrequencySec`; `periodicAnnouncements`, los textos de
+TTS y `avgWaitSec` se siguen leyendo y guardando sin pantalla, para no perder lo guardado. Un origen `tts` ya guardado
+se ve como Ninguno. Si «Texto a voz» entra más adelante, va como función nueva con su propia DD.
+
 ## DD-274 · 2026-12-03 — Los listados, como sus COA: ordenar columnas solo arrastrando, exportar sin toast y el Excel en el orden de los datos
 
 **Contexto** · Al igualar las tablas de las landings (grupos, agentes, agendas…), desarrollo vio en el COA de Agentes
@@ -216,6 +510,8 @@ y entonces en todos los COA a la vez. `columnas-en-una-lista.spec.ts` comprueba 
 `agentes-como-coa-4060-4062.spec.ts` que el Excel no sigue el orden de la tabla y que no sale toast.
 
 ## DD-273 · 2026-12-01 — La barra de guardar de los editores: «Descartar cambios» en vez de «Deshacer», sin «Cambios sin guardar», y el resultado en el toast
+
+> **Enmendada después** · §1 por DD-277 (2026-12-11). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Los doce editores del Supervisor (las fichas de grupo, agente y usuario; Horarios, Festivos, Agendas,
 Tipificaciones, Triggers, Cuentas de email, Equipos y Plantillas; y Contact Center) llevaban en la barra de arriba, con
@@ -262,6 +558,8 @@ guardar».
 ---
 
 ## DD-272 · 2026-12-01 — En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo
+
+> **Enmendada después** · §3 por DD-277 (2026-12-11). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
 un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de
@@ -320,6 +618,8 @@ que sea la regla de los editores de una sola vista (Horarios, Festivos…), no u
 ---
 
 ## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
+
+> **Enmendada después** · DD-277 (2026-12-11) y DD-281 (2026-12-13). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus
 franjas: dos visibles, el resto tras un «+N», y el «+» desaparecía con dos franjas. Una prueba de estrés lo midió: la
@@ -5910,11 +6210,13 @@ el listado y las fichas. No se añade un lote de habilitación no solicitado.
 
 ## DD-148 · 2026-10-02 — Niveles independientes de Teléfono y Chat (E1b)
 
+> **Enmendada después** · el nivel por defecto y las opciones por DD-276 (2026-12-04). Lo vigente es lo que dice esa entrada.
+
 **Por qué.** La prioridad de un agente para llamadas puede ser distinta de la que tiene para Chat. Un nivel único
 no representaba esa diferencia y la comparación de enlaces ignoraba cualquier cambio de nivel de Chat.
 
 **Decisión.**
-- `GroupAgentLink.levels` conserva `phone` y `chat` independientemente; sin nivel explícito, cada familia usa 1.
+- `GroupAgentLink.levels` conserva `phone` y `chat` independientemente; sin nivel explícito, cada familia usa 1 (**desde DD-276, «—», nivel 11**).
   Los selectores ofrecen los enteros de 1 a 10. Cambiar de estrategia o de canales no borra los niveles.
 - Al leer el almacén, `linkWithFamilies` mantiene el contrato de DD-147 y `linkWithLevels` convierte `level` en
   `levels.phone`. Si coexisten ambos formatos, prevalece el nivel nuevo de Teléfono; el antiguo solo rellena su
@@ -9015,7 +9317,7 @@ número de dibujos). Pendiente de decidir: el foco de los campos (anillo y borde
 
 ## DD-95 · 2026-09-14 — Las listas hacen scroll dentro de la tabla: se ajusta a sus filas y, con muchas, solo pinta las que se ven
 
-**Contexto** · El jefe de Rafa pidió que al bajar no se pierdan el buscador ni la cabecera de columnas, y
+**Contexto** · La revisión de producto pidió que al bajar no se pierdan el buscador ni la cabecera de columnas, y
 preguntó si era mucho desarrollo frente a una tabla con scroll propio. Se midieron las dos en ramas que no se
 funden (`comparar/tabla-sticky` y `comparar/tabla-scroll`, informe en `~/Documents/Claude/2026-09
 tabla-sticky-vs-scroll/`): con la cabecera fija y scroll de página, 5.000 filas tardan 3 min 36 s y 1,37 GB;
@@ -12653,7 +12955,7 @@ frágil (cambiar miembros de un grupo o renombrar no se reflejaba). Y dirección
   derivando `servicios/grupos/agentes` planos (`deriveLegacyScope`) → listado/`scopeOverlaps` intactos.
 - **Unifica dirección + duración como campos** del builder (cierra el abierto de DD-26) → mata el bug dirección-×2
   por construcción. Operadores contextuales por kind (lista: es/no es · número: más de/menos de/entre).
-- **Estimación de procesado** (adaptada de la PPT del jefe, sticky): proyección día/mes desde el **ratio REAL**
+- **Estimación de procesado** (adaptada de la propuesta de referencia, sticky): proyección día/mes desde el **ratio REAL**
   (matched/total sobre el mock) × volumen base demo documentado (`CONVERSATIONS_PER_DAY`) → es **estimación, no dato**.
   Barra de proporción (amplia vs quirúrgica). **Rechazado** un gráfico día/mes (2 números de escala distinta = slop).
 - **Guía de errores** (`condition-validate.core.mjs`, pura+testeada): incompleta/rango inválido = **error** (bloquean
@@ -12666,8 +12968,8 @@ frágil (cambiar miembros de un grupo o renombrar no se reflejaba). Y dirección
   `duration-presets.core`) + `.d.mts` + wrapper `.ts` → cubierta por `test:unit` (node:test) en el gate. **118 tests.**
 
 **Verificado**: verify entero verde (incl. `audit:components` regenerado: `sc-select` 31→33 por los presets), AOT,
-118 tests, preview en vivo (impacto 8/34 → barra 24%, contradicción, presets, MVP sin grabación/borradores, regla del
-jefe en la lista). **Slop/impeccable**: builder limpio (0 gradient-text, 0 border-left stripes, 0 glassmorphism); el
+118 tests, preview en vivo (impacto 8/34 → barra 24%, contradicción, presets, MVP sin grabación/borradores, regla de la
+propuesta de referencia en la lista). **Slop/impeccable**: builder limpio (0 gradient-text, 0 border-left stripes, 0 glassmorphism); el
 único visual añadido (barra de proporción) es dato real, no decoración.
 
 ---

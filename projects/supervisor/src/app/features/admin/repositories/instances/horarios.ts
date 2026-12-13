@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 
 import { injectLangChange } from '@core/utils/lang-change';
@@ -57,7 +57,6 @@ const columnas = (d: Datos): readonly RepoColumnDef<Horario>[] => [
   selector: 'sc-horarios-page',
   imports: [RepoListPageComponent],
   template: `<sc-repo-list-page [config]="config" [store]="store" />`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorariosPageComponent {
   private readonly uso = inject(HorarioUsoService);

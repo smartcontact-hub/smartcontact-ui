@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScCheckboxComponent as CheckboxComponent,
   ScFactRowComponent as FactRowComponent,
@@ -30,12 +30,11 @@ import {
   avisosDelIndice,
   ayudaDeObligatorio,
   dejoElCampo,
-  llegarAAncla,
-  llegarASeccion,
   ocasionDeAvisar,
   seccionesDeAlta,
   type AvisoDeFicha,
 } from '@shared/utils/alta-secciones';
+import { navegacionDeFicha } from '@shared/utils/navegacion-de-ficha';
 import {
   accessFor,
   AVAILABLE_SERVICES,
@@ -104,13 +103,11 @@ const USER_SECTION_OF_FIELD: Readonly<Record<keyof FormState, string>> = {
   ],
   templateUrl: './user-form-page.component.html',
   styleUrl: './user-form-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserFormPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sectionLinks = inject(SectionLinksService);
-  private readonly injector = inject(Injector);
   private readonly usersStore = inject(UsersStore);
   private readonly resultado = inject(ResultadoAccionService);
   private readonly translate = inject(TranslateService);
@@ -202,7 +199,7 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
     const alta = this.mode() !== 'edit';
     return [identity, { ...access, optional: alta }, { ...services, optional: alta }].map((sec) => ({
       ...sec,
-      href: this.sectionLinks.href(this.sectionUrl(sec.id)),
+      href: this.nav.href(sec.id),
     }));
   });
 
@@ -227,47 +224,18 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
       id !== 'user-section-identity' || (this.form().name.trim().length > 0 && EMAIL_RE.test(this.form().email.trim())),
   });
 
-  /** La sección a la vista: en el alta y al duplicar, la abierta; al editar, la de la dirección (Identidad sin parámetro). */
-  protected readonly activeSection = computed<string>(() =>
-    this.mode() === 'edit'
-      ? (UserFormPageComponent.SECTION_SLUGS[this.seccion() ?? ''] ?? 'user-section-identity')
-      : this.alta.abierta(),
-  );
-
-  /** La dirección de una sección: la primera, sin parámetro (es la dirección de la ficha). */
-  private sectionUrl(id: string): UrlTree {
-    const slug = Object.entries(UserFormPageComponent.SECTION_SLUGS).find(([, v]) => v === id)?.[0] ?? null;
-    return this.sectionLinks.section(this.route, id === 'user-section-identity' ? null : slug);
-  }
-
-  /** Ir a otra sección. En el alta y al duplicar, la sección se abre sin tocar la dirección: Atrás sale (DD-122, DD-143). */
-  protected goTo(id: string): void {
-    if (this.mode() !== 'edit') {
-      // Dejar Identidad con algo vacío: desde ahora todo lo suyo se dice en rojo, como en el grupo (DD-222 §6).
-      if (id !== this.alta.abierta() && this.alta.abierta() === 'user-section-identity') {
-        for (const motivo of this.faltas()) this.ocasion.tocar(motivo);
-      }
-      this.alta.abrir(id);
-      return;
-    }
-    void this.sectionLinks.go(this.sectionUrl(id));
-  }
-
-  /** «Siguiente» y «Atrás» del alta: atajos a la sección de al lado, no puertas (la puerta es solo del grupo). Llegan
-   *  arriba, con el foco en su título (DD-143). */
-  protected siguiente(): void {
-    this.irAlLado(this.alta.siguiente());
-  }
-
-  protected anterior(): void {
-    this.irAlLado(this.alta.anterior());
-  }
-
-  private irAlLado(id: string | null): void {
-    if (!id) return;
-    this.goTo(id);
-    llegarASeccion(id, this.injector);
-  }
+  /** Cómo se mueve uno por las secciones (DD-280). Dejar Identidad con algo vacío en el alta: desde ahora todo lo suyo se
+   *  dice en rojo, como en el grupo (DD-222 §6). */
+  protected readonly nav = navegacionDeFicha({
+    alta: this.alta,
+    esAlta: () => this.mode() !== 'edit',
+    seccion: () => this.seccion(),
+    slugs: UserFormPageComponent.SECTION_SLUGS,
+    avisos: () => this.avisos(),
+    alDejar: (dejada) => {
+      if (dejada === 'user-section-identity') for (const motivo of this.faltas()) this.ocasion.tocar(motivo);
+    },
+  });
 
   /** Lo que falta en Identidad, por su aviso: el nombre y el email. */
   private readonly faltas = computed<readonly string[]>(() => {
@@ -333,13 +301,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
     return out;
   });
 
-  /** El punto rojo del índice: la sección tiene un aviso a la vista. En el alta, la que se dejó con algo por hacer (DD-222). */
-  protected readonly sectionsWithErrors = computed<ReadonlySet<string>>(() =>
-    this.mode() !== 'edit'
-      ? new Set([...this.alta.estados()].filter(([, estado]) => estado === 'error').map(([id]) => id))
-      : new Set(this.avisos().map((a) => a.seccion)),
-  );
-
   /**
    * Lo que dice cada sección en el índice, en texto. En el alta, TODO lo que le falta con la etiqueta corta («Nombre,
    * email»), en gris hasta que se deja la sección, y detrás el email mal escrito, como el agente (DD-225 §8). Al editar,
@@ -354,12 +315,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
     if (items.length === 0) return {};
     return { 'user-section-identity': items.join(', ').replace(/^./, (c) => c.toUpperCase()) };
   });
-
-  /**
-   * El marcador de cada sección, en el alta y al duplicar (DD-222, como el grupo y el agente): sin revisar, en curso,
-   * completa (o revisada) y en rojo. Al editar no hay marcadores: el punto rojo y lo que falta bajo la sección.
-   */
-  protected readonly sectionStates = computed(() => (this.mode() !== 'edit' ? this.alta.estados() : null));
 
   /** Las secciones con cambios sin guardar (DD-122), al editar. */
   protected readonly sectionsWithChanges = computed<ReadonlySet<string>>(() => {
@@ -408,12 +363,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
     if (this.duplicatingFromName()) return 'duplicate';
     return 'create';
   });
-
-  /** Mode pasado al SCDS <sc-sticky-form-header>, que solo conoce edit/create.
-   *  `duplicate` se mapea a `create` (la entidad NO existe aún hasta Guardar). */
-  protected readonly headerMode = computed<'edit' | 'create'>(() =>
-    this.mode() === 'edit' ? 'edit' : 'create',
-  );
 
   /** Hay algo que no deja crear ni guardar: lo que falta o el email mal escrito. */
   private readonly pendiente = computed(() => this.faltas().length > 0 || !!this.emailError());
@@ -615,7 +564,7 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
     if (this.pendiente()) {
       this.ocasion.intentar();
       const primero = this.avisos()[0];
-      if (primero) this.irACampo(primero.seccion, primero.ancla);
+      if (primero) this.nav.irACampo(primero.seccion, primero.ancla);
       return;
     }
 
@@ -652,11 +601,11 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
       const created = this.usersStore.addUser(payload);
       const creado = this.translate.instant('users.toasts.created', { name: created.name });
       this.dirtyState.markPristine();
-      const slug = Object.entries(UserFormPageComponent.SECTION_SLUGS).find(([, v]) => v === this.activeSection())?.[0];
+      const seccion = this.nav.parametros(this.nav.activa());
       void this.router
         .navigate(['/admin/usuarios/editar', created.id], {
           replaceUrl: true,
-          queryParams: slug && slug !== 'identidad' ? { seccion: slug } : {},
+          queryParams: seccion,
         })
         // El toast, ya en la ficha a la que se llega (DD-211 §5).
         .then(() => this.resultado.contar(creado))
@@ -671,13 +620,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
     this.ocasion.olvidar();
     // En el alta, el índice como al empezar: la sección abierta sigue abierta y las demás, sin revisar (DD-225 §8).
     if (this.mode() !== 'edit') this.alta.reiniciar();
-  }
-
-  /** Lleva a un campo de la ficha: a su sección, y en ella al campo, arriba y con el foco. */
-  private irACampo(seccion: string, ancla: string | null): void {
-    const llegar = () => (ancla ? llegarAAncla(ancla, this.injector) : llegarASeccion(seccion, this.injector));
-    if (this.activeSection() !== seccion) this.goTo(seccion);
-    llegar();
   }
 
   protected requestDelete(): void {

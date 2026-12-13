@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { ScButtonComponent, ScInputTextComponent } from '@smartcontact-hub/components';
@@ -24,7 +24,6 @@ import { pruebaPorId } from './pruebas.data';
 @Component({
   selector: 'app-prueba-inicio',
   imports: [ScButtonComponent, ScInputTextComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="puerta">
       @if (plan(); as p) {

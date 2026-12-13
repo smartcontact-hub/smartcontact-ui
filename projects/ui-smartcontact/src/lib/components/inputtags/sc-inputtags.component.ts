@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -46,11 +45,9 @@ import { createScFieldState, joinDescribedBy, type ScFieldSize } from '@smartcon
  */
 @Component({
   selector: 'sc-inputtags',
-  standalone: true,
   imports: [FormsModule, InputTagsModule, ScFieldLabelComponent, ScFieldMsgComponent],
   templateUrl: './sc-inputtags.component.html',
   styleUrl: './sc-inputtags.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'sc-inputtags' },
 })

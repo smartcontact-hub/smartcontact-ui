@@ -1,5 +1,5 @@
 import { LocationStrategy } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ScSelectButtonComponent, ScTagComponent } from '@smartcontact-hub/components';
@@ -39,7 +39,6 @@ interface Opcion {
   imports: [ScSelectButtonComponent, ScTagComponent],
   templateUrl: './color-atencion.component.html',
   styleUrl: './color-atencion.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorAtencionComponent {
   private readonly sanitizer = inject(DomSanitizer);

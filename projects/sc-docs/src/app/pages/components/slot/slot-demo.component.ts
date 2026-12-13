@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, viewChild } from '@angular/core';
 
 import { ScSlotComponent, ScSubsectionComponent } from '@smartcontact-hub/components';
 import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../storybook';
@@ -13,7 +13,6 @@ const CONTEXT_SNIPPET = `<sc-subsection titleKey="Identidad">
   selector: 'app-slot-demo',
   imports: [ScSlotComponent, ScSubsectionComponent, StoryHostComponent],
   templateUrl: './slot-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SlotDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

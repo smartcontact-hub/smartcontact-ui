@@ -1,9 +1,7 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
-  HostListener,
   effect,
   inject,
   signal,
@@ -47,7 +45,7 @@ interface FeedbackEntry {
   imports: [CabeceraComponent, ScIconComponent, TranslatePipe],
   templateUrl: './rules-walkthrough.component.html',
   styleUrl: './rules-walkthrough.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'onEscape()' },
 })
 export class RulesWalkthroughComponent {
   private readonly destroyRef = inject(DestroyRef);
@@ -112,7 +110,6 @@ export class RulesWalkthroughComponent {
     document.body.style.overflow = '';
   }
 
-  @HostListener('document:keydown.escape')
   protected onEscape(): void {
     // El lightbox tiene prioridad: si está abierto, Esc lo cierra a él primero.
     if (this.zoomed()) {

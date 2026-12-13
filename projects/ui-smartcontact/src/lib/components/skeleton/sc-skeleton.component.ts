@@ -1,14 +1,12 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { SkeletonModule } from 'primeng/skeleton';
 
 import { ScSkeletonAnimation, ScSkeletonShape } from '@smartcontact-hub/components/core';
 
 @Component({
     selector: 'sc-skeleton',
-    standalone: true,
     imports: [SkeletonModule],
     templateUrl: './sc-skeleton.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScSkeletonComponent {
     readonly shape = input<ScSkeletonShape>('rectangle');

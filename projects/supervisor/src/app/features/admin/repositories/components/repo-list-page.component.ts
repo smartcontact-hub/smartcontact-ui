@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -10,10 +9,8 @@ import {
   type TemplateRef,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { map, startWith } from 'rxjs';
 import { type MenuItem } from 'primeng/api';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import {
@@ -71,7 +68,6 @@ import { injectBorradoSimple } from '@features/admin/services/confirmar-borrado'
   ],
   templateUrl: './repo-list-page.component.html',
   styleUrl: './repo-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RepoListPageComponent<T extends RepoEntity> {
   private readonly resultado = inject(ResultadoAccionService);
@@ -140,13 +136,7 @@ export class RepoListPageComponent<T extends RepoEntity> {
    *  `entityPluralKey` del config (S51 sweep AED i18n). Patrón S49 reactive
    *  pattern — sin esta dependency `translate.instant` no se re-evalúa al
    *  cambio de idioma. */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang),
-    ),
-    { initialValue: this.translate.currentLang },
-  );
+  private readonly currentLang = injectLangChange();
 
   /** Nombre singular de la entidad, traducido. Dependency: config + lang. */
   /**

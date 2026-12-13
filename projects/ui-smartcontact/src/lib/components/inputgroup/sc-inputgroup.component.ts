@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   input,
   ViewEncapsulation,
@@ -36,11 +35,9 @@ export type ScInputGroupSize = 'sm' | 'md' | 'lg';
  */
 @Component({
   selector: 'sc-inputgroup',
-  standalone: true,
   imports: [InputGroupModule],
   templateUrl: './sc-inputgroup.component.html',
   styleUrl: './sc-inputgroup.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-inputgroup',

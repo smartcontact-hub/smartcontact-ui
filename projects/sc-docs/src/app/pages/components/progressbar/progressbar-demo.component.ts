@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -18,7 +17,6 @@ const MODES_SNIPPET = `<sc-progressbar [value]="40" ariaLabel="Subida del ficher
   selector: 'app-progressbar-demo',
   imports: [ScProgressBarComponent, StoryHostComponent],
   templateUrl: './progressbar-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgressBarDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

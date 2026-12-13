@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, linkedSignal, type OnInit, signal, type TemplateRef, untracked, viewChild } from '@angular/core';
+import { Component, computed, inject, Injector, linkedSignal, type OnInit, signal, type TemplateRef, untracked, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -212,7 +212,6 @@ const VACIO: Borrador = { name: '', description: '', agentIds: new Set() };
       color: var(--sc-text-subtle);
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquipoEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ListboxModule } from 'primeng/listbox';
@@ -41,7 +41,6 @@ import { COUNTRY_PREFIXES, type CountryPrefix } from '../data/country-prefixes';
   ],
   templateUrl: './numeracion-especial-section.component.html',
   styleUrl: './numeracion-especial-section.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NumeracionEspecialSectionComponent {
   private readonly translate = inject(TranslateService);

@@ -561,7 +561,6 @@ describe('sc-datatable · orden', () => {
 
 /** Una cabecera con algo más que su texto: la casilla de «todos» de una tabla de asignación (SISMAC-4058). */
 @Component({
-  standalone: true,
   imports: [ScDatatableComponent],
   template: `
     <ng-template #cabecera let-col>

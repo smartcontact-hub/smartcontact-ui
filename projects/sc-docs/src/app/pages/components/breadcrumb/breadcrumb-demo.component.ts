@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, viewChild } from '@angular/core';
 import type { MenuItem } from 'primeng/api';
 
 import { ScBreadcrumbComponent } from '@smartcontact-hub/components';
@@ -43,7 +43,6 @@ const FLUSH_SNIPPET = `<!-- "flush" quita el relleno propio de la miga, para cua
   selector: 'app-breadcrumb-demo',
   imports: [ScBreadcrumbComponent, StoryHostComponent],
   templateUrl: './breadcrumb-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BreadcrumbDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

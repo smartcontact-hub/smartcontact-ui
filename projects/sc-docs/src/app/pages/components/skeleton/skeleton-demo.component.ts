@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   TemplateRef,
@@ -120,7 +119,6 @@ const TARJETA_SNIPPET = `<sc-skeleton shape="circle" size="4rem" />
   ],
   templateUrl: './skeleton-demo.component.html',
   styleUrl: './skeleton-demo.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SkeletonDemoComponent {
   private readonly destroyRef = inject(DestroyRef);

@@ -83,9 +83,53 @@ module.exports = tseslint.config(
     },
   },
   {
+    // El Supervisor, el DS y sc-docs, en el Angular de hoy y sin promesas sueltas (DD-279). Todo esto ya se
+    // cumple: la regla impide que vuelva lo de antes (decoradores @Input/@Output/@ViewChild/@HostListener,
+    // componentes sin OnPush, `constructor(private x: …)`) y que una promesa rechazada se pierda sin que nadie
+    // la vea. Lleva tipos (`projectService`) porque las de promesas, señales sin llamar y APIs obsoletas los
+    // necesitan. Las réplicas quedan fuera: copian el producto externo tal cual (DD-35).
+    files: [
+      'projects/supervisor/src/**/*.ts',
+      'projects/ui-smartcontact/src/**/*.ts',
+      'projects/ui-smartcontact-icons/src/**/*.ts',
+      'projects/sc-docs/src/**/*.ts',
+    ],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: __dirname } },
+    rules: {
+      '@angular-eslint/prefer-on-push-component-change-detection': 'error',
+      '@angular-eslint/prefer-standalone': 'error',
+      '@angular-eslint/prefer-inject': 'error',
+      '@angular-eslint/prefer-signals': 'error',
+      '@angular-eslint/prefer-output-emitter-ref': 'error',
+      '@angular-eslint/prefer-output-readonly': 'error',
+      '@angular-eslint/prefer-host-metadata-property': 'error',
+      '@angular-eslint/no-uncalled-signals': 'error',
+      '@angular-eslint/computed-must-return': 'error',
+      '@angular-eslint/no-implicit-take-until-destroyed': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/no-deprecated': 'error',
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended],
     rules: {},
+  },
+  {
+    // Plantillas del Supervisor, el DS y sc-docs: solo el control de flujo nuevo, en su forma corta (DD-279).
+    files: [
+      'projects/supervisor/src/**/*.html',
+      'projects/ui-smartcontact/src/**/*.html',
+      'projects/sc-docs/src/**/*.html',
+    ],
+    rules: {
+      '@angular-eslint/template/prefer-control-flow': 'error',
+      '@angular-eslint/template/prefer-self-closing-tags': 'error',
+      '@angular-eslint/template/prefer-at-empty': 'error',
+      '@angular-eslint/template/prefer-at-else': 'error',
+      '@angular-eslint/template/no-negated-async': 'error',
+    },
   },
   {
     files: ['scripts/**/*.mjs', '**/scripts/**/*.js'],

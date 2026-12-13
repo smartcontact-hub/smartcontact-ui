@@ -13,7 +13,6 @@ import { describe, expect, it } from 'vitest';
 import { ScInputNumberComponent } from './sc-inputnumber.component';
 
 @Component({
-  standalone: true,
   imports: [ScInputNumberComponent],
   template: `<p id="fila-ayuda">Cuenta solo las entrantes</p>
     <sc-inputnumber inputId="espera" [suffix]="suffix()" [helperText]="ayuda()" [ariaDescribedBy]="deFuera()" />`,

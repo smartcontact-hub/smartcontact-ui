@@ -11,7 +11,6 @@ import {
   TemplateRef,
   contentChild,
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -118,7 +117,6 @@ export interface ScDatatableSortEvent {
   imports: [TableModule, NgClass, NgTemplateOutlet, ScButtonComponent, ScIconComponent, ScSkeletonComponent],
   templateUrl: './sc-datatable.component.html',
   styleUrl: './sc-datatable.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.sc-datatable--list]': "variant() === 'list'",
     '[class.sc-datatable--overflow-right]': 'overflowRight()',

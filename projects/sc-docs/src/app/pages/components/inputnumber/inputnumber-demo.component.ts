@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -22,7 +21,6 @@ const STATES_SNIPPET = `<sc-inputnumber label="Cantidad" placeholder="0" />
   selector: 'app-inputnumber-demo',
   imports: [ScInputNumberComponent, StoryHostComponent],
   templateUrl: './inputnumber-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputNumberDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

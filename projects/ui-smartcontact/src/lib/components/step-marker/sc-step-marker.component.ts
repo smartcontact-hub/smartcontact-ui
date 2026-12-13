@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, input, signal, untracked, ViewEncapsulation } from '@angular/core';
+import { Component, effect, input, signal, untracked, ViewEncapsulation } from '@angular/core';
 
 /** Dónde está una sección en un recorrido: sin ver, vista pero con algo nuevo, a la vista, resuelta bien o resuelta con algo por hacer. */
 export type ScStepMarkerState = 'pendiente' | 'nuevo' | 'actual' | 'hecha' | 'error';
@@ -27,7 +27,6 @@ export type ScStepMarkerState = 'pendiente' | 'nuevo' | 'actual' | 'hecha' | 'er
  */
 @Component({
   selector: 'sc-step-marker',
-  standalone: true,
   template: `
     <svg viewBox="0 0 14 14" width="14" height="14" focusable="false" aria-hidden="true">
       <circle class="sc-step-marker__disco" cx="7" cy="7" r="6.25" />
@@ -37,7 +36,6 @@ export type ScStepMarkerState = 'pendiente' | 'nuevo' | 'actual' | 'hecha' | 'er
     </svg>
   `,
   styleUrl: './sc-step-marker.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-step-marker',

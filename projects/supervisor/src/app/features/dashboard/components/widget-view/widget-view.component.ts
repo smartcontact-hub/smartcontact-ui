@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
 import type { AgentPresence, DashboardWidget } from '../../data/dashboard.types';
 import { widgetType, type DetailKind } from '../../data/widget-catalog';
@@ -21,7 +21,6 @@ export interface DetailOpen {
   imports: [AgentsTableWidgetComponent, GroupPanelWidgetComponent, KpiWidgetComponent, RankedListWidgetComponent],
   templateUrl: './widget-view.component.html',
   styleUrl: './widget-view.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WidgetViewComponent {
   readonly widget = input.required<DashboardWidget>();

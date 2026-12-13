@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { booleanAttribute, Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import {
   ScInputTextComponent as InputTextComponent,
@@ -28,7 +28,6 @@ import { GROUP_PRIORITIES, GroupPriority, PRIORITY_LABEL_KEYS } from '../../data
   imports: [InputTextComponent, SelectComponent, TranslateModule],
   templateUrl: './group-identity-fields.component.html',
   styleUrl: './group-identity-fields.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupIdentityFieldsComponent {
   /** Prefijo de los `id`: el diálogo y la ficha no deben compartirlos. */

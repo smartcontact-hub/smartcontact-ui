@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 /**
  * Las ilustraciones de las tarjetas del Lab: un esquema de lo que prueba cada una (el menú lateral, la ficha, la
@@ -293,7 +293,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       }
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabArteComponent {
   /** Qué se dibuja: el `id` de la exploración o del laboratorio. */

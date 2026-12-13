@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -17,7 +16,6 @@ import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../
   selector: 'app-columnselector-demo',
   imports: [ScColumnSelectorComponent, StoryHostComponent],
   templateUrl: './columnselector-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColumnSelectorDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');
