@@ -20,7 +20,6 @@ type PrimeButtonSize = 'small' | 'large' | undefined;
  */
 @Component({
   selector: 'sc-link-button',
-  standalone: true,
   imports: [ButtonModule, RouterLink, ScIconComponent],
   template: `
     <a

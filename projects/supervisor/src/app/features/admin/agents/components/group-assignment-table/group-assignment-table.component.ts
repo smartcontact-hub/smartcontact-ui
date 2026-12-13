@@ -94,7 +94,6 @@ const REM = { assigned: 3.5, group: 12, channel: { phone: 7, chat: 4.5, email: 4
  */
 @Component({
   selector: 'sc-group-assignment-table',
-  standalone: true,
   imports: [
     CeldaVaciaComponent,
     CheckboxComponent,

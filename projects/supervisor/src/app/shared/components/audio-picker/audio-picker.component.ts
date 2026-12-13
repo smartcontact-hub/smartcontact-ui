@@ -21,7 +21,6 @@ export interface AudioPickerFile {
  */
 @Component({
   selector: 'sc-audio-picker',
-  standalone: true,
   imports: [ScButtonComponent],
   templateUrl: './audio-picker.component.html',
   styleUrl: './audio-picker.component.scss',

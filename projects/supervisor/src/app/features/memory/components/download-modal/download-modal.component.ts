@@ -29,7 +29,6 @@ import {
  */
 @Component({
   selector: 'sc-memory-download-modal',
-  standalone: true,
   imports: [ButtonComponent, CheckboxComponent, DialogComponent, IconComponent, TranslateModule],
   templateUrl: './download-modal.component.html',
   styleUrl: './download-modal.component.scss',

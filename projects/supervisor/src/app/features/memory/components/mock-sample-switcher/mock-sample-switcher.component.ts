@@ -1,5 +1,5 @@
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
-import { ChangeDetectionStrategy, Component, computed, HostListener, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MenuModule } from 'primeng/menu';
 import { TooltipModule } from 'primeng/tooltip';
 import type { MenuItem } from 'primeng/api';
@@ -28,6 +28,9 @@ import { ConversationsStore } from '../../state/conversations.store';
  */
 @Component({
   selector: 'sc-memory-mock-sample-switcher',
+  host: {
+    '(document:keydown)': 'seguirAlFoco($event)',
+  },
   imports: [IconComponent, MenuModule, TooltipModule, TranslateModule],
   templateUrl: './mock-sample-switcher.component.html',
   styleUrl: './mock-sample-switcher.component.scss',
@@ -77,7 +80,6 @@ export class MockSampleSwitcherComponent {
    * EXCEPCIÓN (DD-205): p-menu no desplaza su lista hasta la opción enfocada, y con once conjuntos la lista desplaza
    * (tope en `main.scss`). Sin esto, quien baja con flechas pierde de vista dónde está. Solo con el menú abierto.
    */
-  @HostListener('document:keydown', ['$event'])
   protected seguirAlFoco(event: KeyboardEvent): void {
     if (!this.menuOpen() || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
     requestAnimationFrame(() =>

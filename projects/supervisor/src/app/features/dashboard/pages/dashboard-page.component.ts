@@ -5,7 +5,6 @@ import {
   DestroyRef,
   effect,
   ElementRef,
-  HostListener,
   inject,
   signal,
   untracked,
@@ -83,6 +82,9 @@ interface MonitorAlert {
  */
 @Component({
   selector: 'sc-dashboard-page',
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+  },
   imports: [
     TranslateModule,
     MenuModule,
@@ -435,7 +437,6 @@ export class DashboardPageComponent {
   }
 
   /** Teclado del modo pared: espacio pausa, flechas cambian de monitor, Esc sale (sin pantalla completa). */
-  @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.wall()) return;
     this.pokeWallControls();

@@ -19,7 +19,6 @@ import { TooltipModule } from 'primeng/tooltip';
  */
 @Component({
   selector: 'sc-presence-avatar',
-  standalone: true,
   imports: [TooltipModule, OverlayBadgeModule, IllustratedAvatarComponent, TranslateModule],
   template: `
     <p-overlay-badge badgeSize="small" [style]="dotStyle()" class="presence-avatar" [pTooltip]="label() ? (label()! | translate) : ''" tooltipPosition="top">

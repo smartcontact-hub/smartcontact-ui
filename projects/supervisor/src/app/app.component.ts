@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, HostListener, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
@@ -48,6 +48,9 @@ const APP_SHORTCUT_GROUP: ScShortcutGroup = {
 
 @Component({
   selector: 'sc-root',
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+  },
   imports: [
     ButtonComponent,
     ScCommandPaletteComponent,
@@ -129,7 +132,6 @@ export class AppComponent {
    * focus is in a text field so we don't shadow the browser's native input
    * undo (DD#2680).
    */
-  @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
     if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'z') return;
     if (event.shiftKey) return; // leave Ctrl+Shift+Z (redo) for the browser

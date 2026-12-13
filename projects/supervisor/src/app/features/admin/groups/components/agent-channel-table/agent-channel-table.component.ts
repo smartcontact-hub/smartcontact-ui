@@ -101,7 +101,6 @@ export function columnsRem(
  */
 @Component({
   selector: 'sc-agent-channel-table',
-  standalone: true,
   imports: [
     LlegaAlPieDirective,
     SelectComponent,

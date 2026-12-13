@@ -11,7 +11,7 @@ import {
   OnInit,
   output,
   signal,
-  ViewChild,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -93,8 +93,7 @@ export class RepoFormPanelComponent<T extends RepoEntity> implements OnInit, Aft
   protected readonly values = signal<Record<string, string>>({});
   protected readonly error = signal('');
 
-  @ViewChild('firstInput', { read: ElementRef })
-  private readonly firstInput?: ElementRef<HTMLElement>;
+  private readonly firstInput = viewChild<string, ElementRef<HTMLElement>>('firstInput', { read: ElementRef });
 
   ngOnInit(): void {
     const seed = this.initial();
@@ -113,7 +112,7 @@ export class RepoFormPanelComponent<T extends RepoEntity> implements OnInit, Aft
   }
 
   ngAfterViewInit(): void {
-    queueMicrotask(() => this.firstInput?.nativeElement.querySelector('input')?.focus());
+    queueMicrotask(() => this.firstInput()?.nativeElement.querySelector('input')?.focus());
   }
 
   protected onChange(key: string, value: string): void {

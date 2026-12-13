@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -185,6 +185,12 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
  */
 @Component({
   selector: 'sc-horario-semana-vista',
+  host: {
+    '(document:selectstart)': 'sinSeleccion($event)',
+    '(window:blur)': 'alPerderLaVentana()',
+    '(document:keyup)': 'soltarTecla($event)',
+    '(document:keydown)': 'teclas($event)',
+  },
   imports: [
     PopoverModule,
     ScButtonComponent,
@@ -1108,19 +1114,16 @@ export class HorarioSemanaVistaComponent {
    * Con un gesto en marcha no se selecciona texto (arrastrando fuera de la línea se seleccionaría lo de alrededor). No se anula
    * la pulsación en sí: así sigue cerrando el globo abierto, que cuenta como «no».
    */
-  @HostListener('document:selectstart', ['$event'])
   protected sinSeleccion(event: Event): void {
     if (this.arrastre()) event.preventDefault();
   }
 
   /** Si la ventana pierde el foco con el ratón apretado (otra app, un diálogo del sistema), el arrastre se olvida. */
-  @HostListener('window:blur')
   protected alPerderLaVentana(): void {
     this.arrastre.set(null);
   }
 
   /** Alt/Opción copia en vez de mover desde el momento en que se aprieta o se suelta, sin esperar a mover el ratón. */
-  @HostListener('document:keyup', ['$event'])
   protected soltarTecla(event: KeyboardEvent): void {
     this.copiarConAlt(event);
   }
@@ -1200,7 +1203,6 @@ export class HorarioSemanaVistaComponent {
    * (las horas del de abajo se cambian por las suyas; el tramo de abajo queda elegido: repetirlo baja día a día; el domingo, al lunes); Ctrl/Cmd + C / X / V, copiar, cortar y pegar (en el día bajo el ratón o en el
    * de abajo); Suprimir lo borra; las flechas lo mueven (← → de 15 en 15 minutos, ↑ ↓ de día) y con Mayús ← → cambian su final.
    */
-  @HostListener('document:keydown', ['$event'])
   protected teclas(event: KeyboardEvent): void {
     if (this.copiarConAlt(event)) return;
     const objetivo = event.target as HTMLElement | null;

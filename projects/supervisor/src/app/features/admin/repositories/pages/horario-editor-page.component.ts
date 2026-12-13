@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, HostListener, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -82,6 +82,9 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
  */
 @Component({
   selector: 'sc-horario-editor-page',
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+  },
   imports: [
     HorarioSemanaVistaComponent,
     ScButtonComponent,
@@ -559,7 +562,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   }
 
   /** ⌘Z / Ctrl+Z deshace el último gesto y ⇧⌘Z (o Ctrl+Y) lo rehace, fuera de los campos de texto, que tienen el suyo. ⌘S va por el andamiaje. */
-  @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     const mod = event.metaKey || event.ctrlKey;
     const tecla = event.key.toLowerCase();

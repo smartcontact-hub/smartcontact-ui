@@ -48,7 +48,6 @@ const ILLUSTRATION_BASE = '/assets/avatars';
  */
 @Component({
   selector: 'sc-illustrated-avatar',
-  standalone: true,
   templateUrl: './illustrated-avatar.component.html',
   styleUrl: './illustrated-avatar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
