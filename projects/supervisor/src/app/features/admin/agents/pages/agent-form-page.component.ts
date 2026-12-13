@@ -1,6 +1,6 @@
-import { Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy, NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { injectAlertModal } from '@core/services';
@@ -25,12 +25,11 @@ import {
   ayudaDeObligatorio,
   dejoElCampo,
   firmaDe,
-  llegarAAncla,
-  llegarASeccion,
   ocasionDeAvisar,
   seccionesDeAlta,
   type AvisoDeFicha,
 } from '@shared/utils/alta-secciones';
+import { navegacionDeFicha } from '@shared/utils/navegacion-de-ficha';
 import { nombreDeCopia } from '@shared/utils/copy-name';
 import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
@@ -183,7 +182,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly router = inject(Router);
   private readonly confirmarBorrado = injectConfirmarBorrado('agents.delete_dialog.title');
   private readonly sectionLinks = inject(SectionLinksService);
-  private readonly injector = inject(Injector);
   private readonly agentsStore = inject(AgentsStore);
   private readonly agentDefaults = inject(AgentDefaultsStore);
   private readonly groupsStore = inject(GroupsStore);
@@ -385,7 +383,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       // página Repositorios (DD-105).
       { id: 'agent-section-resources', labelKey: 'agents.form.section.resources', icon: 'library_books', optional: alta },
       { id: 'agent-section-groups', labelKey: 'agents.form.section.groups', icon: 'group' },
-    ].map((sec) => ({ ...sec, href: this.sectionLinks.href(this.sectionUrl(sec.id)) }));
+    ].map((sec) => ({ ...sec, href: this.nav.href(sec.id) }));
   });
 
   /** Cada sección en la dirección (`?seccion=grupos`). General, la primera, va sin parámetro. */
@@ -419,18 +417,21 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     firma: (id) => (id === 'agent-section-general' ? '' : firmaDe(this.form().allowedChannels)),
   });
 
-  /** La sección a la vista: en el alta y al duplicar, la abierta; al editar, la de la dirección (General sin parámetro). */
-  protected readonly activeSection = computed<string>(() => {
-    if (this.mode() !== 'edit') return this.alta.abierta();
-    const slug = this.seccion() ?? '';
-    return AgentFormPageComponent.SECTION_SLUGS[slug] ?? AgentFormPageComponent.OLD_SLUGS[slug] ?? 'agent-section-general';
+  /** Cómo se mueve uno por las secciones (DD-280). Dejar una sección del alta con algo obligatorio vacío: desde ahora todo
+   *  lo suyo se dice en rojo, también lo que aparezca después (el móvil al pasar la extensión a «Teléfono»), como en el
+   *  grupo (DD-222 §6). */
+  protected readonly nav = navegacionDeFicha({
+    alta: this.alta,
+    esAlta: () => this.mode() !== 'edit',
+    seccion: () => this.seccion(),
+    slugs: AgentFormPageComponent.SECTION_SLUGS,
+    antiguos: AgentFormPageComponent.OLD_SLUGS,
+    avisos: () => this.avisos(),
+    alDejar: (dejada) => {
+      if (!this.faltas().some((f) => f.seccion === dejada)) return;
+      for (const motivo of AgentFormPageComponent.OBLIGATORIOS_DE[dejada] ?? []) this.ocasion.tocar(motivo);
+    },
   });
-
-  /** La dirección de una sección: la primera, sin parámetro (es la dirección de la ficha). */
-  private sectionUrl(id: string): UrlTree {
-    const slug = Object.entries(AgentFormPageComponent.SECTION_SLUGS).find(([, v]) => v === id)?.[0] ?? null;
-    return this.sectionLinks.section(this.route, id === 'agent-section-general' ? null : slug);
-  }
 
   /**
    * Todo lo obligatorio de cada sección, falte ahora o no: al dejar una sección con algo vacío, todo lo suyo pasa a decirse
@@ -447,35 +448,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     'agent-section-groups': ['agents.errors.group_required', 'agents.errors.outbound_required'],
     'agent-section-config': ['agents.errors.iframe_url_required'],
   };
-
-  /** Ir a otra sección. En el alta y al duplicar, la sección se abre sin tocar la dirección: Atrás sale (DD-122, DD-143). */
-  protected goTo(id: string): Promise<boolean> {
-    if (this.mode() !== 'edit') {
-      const dejada = this.alta.abierta();
-      if (id !== dejada && this.faltas().some((f) => f.seccion === dejada)) {
-        for (const motivo of AgentFormPageComponent.OBLIGATORIOS_DE[dejada] ?? []) this.ocasion.tocar(motivo);
-      }
-      this.alta.abrir(id);
-      return Promise.resolve(true);
-    }
-    return this.sectionLinks.go(this.sectionUrl(id));
-  }
-
-  /** «Siguiente» y «Atrás» del alta: atajos a la sección de al lado, no puertas (la puerta es solo del grupo). Llegan
-   *  arriba, con el foco en su título (DD-143). */
-  protected siguiente(): void {
-    this.irAlLado(this.alta.siguiente());
-  }
-
-  protected anterior(): void {
-    this.irAlLado(this.alta.anterior());
-  }
-
-  private irAlLado(id: string | null): void {
-    if (!id) return;
-    void this.goTo(id);
-    llegarASeccion(id, this.injector);
-  }
 
   /**
    * LO OBLIGATORIO, en el orden de la ficha (la revisión de agentes de producto, 2026-10-09): nombre, email, extensión, el
@@ -599,13 +571,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     return out;
   });
 
-  /** El punto rojo del índice: la sección tiene un aviso a la vista. En el alta, la que se dejó con algo por hacer (DD-222). */
-  protected readonly sectionsWithErrors = computed<ReadonlySet<string>>(() =>
-    this.mode() !== 'edit'
-      ? new Set([...this.alta.estados()].filter(([, estado]) => estado === 'error').map(([id]) => id))
-      : new Set(this.avisos().map((a) => a.seccion)),
-  );
-
   /**
    * Lo que dice cada sección en el índice, en texto: TODO lo que le falta, con la etiqueta corta («Un grupo»), como en el
    * grupo (DD-222). En el alta, de todas (en gris hasta que se deja la sección); al editar, solo de las que tienen un aviso
@@ -614,15 +579,9 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   protected readonly sectionErrorHints = computed<Readonly<Record<string, string>>>(() => {
     const todas = this.faltasPorSeccion();
     if (this.mode() !== 'edit') return todas;
-    const conAviso = this.sectionsWithErrors();
+    const conAviso = this.nav.conError();
     return Object.fromEntries(Object.entries(todas).filter(([id]) => conAviso.has(id)));
   });
-
-  /**
-   * El marcador de cada sección, en el alta y al duplicar (DD-222, SISMAC-4062): sin revisar, en curso, con novedades,
-   * completa (o revisada) y en rojo. Al editar no hay marcadores: el punto rojo y lo que falta bajo la sección.
-   */
-  protected readonly sectionStates = computed(() => (this.mode() !== 'edit' ? this.alta.estados() : null));
 
   /**
    * Lo que falta en cada sección, en una línea para el índice: «Nombre, email, extensión», «Un grupo», sin «Falta:» (el
@@ -776,22 +735,10 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   }
 
   /** Lo que se pulsa en el resumen lleva a su sección y, dentro de ella, a su campo (DD-146), como en la ficha de grupo. */
-  /** Lleva a un campo de la ficha (o al título de su sección): lo que pulsar «Crear agente» con algo pendiente hace. */
-  private irACampo(seccion: string, ancla: string | null): void {
-    this.irDesdeResumen({ seccion, ancla });
+  protected irDesdeResumen(destino: DestinoDelResumen): void {
+    this.nav.irACampo(destino.seccion, destino.ancla ?? null);
   }
 
-  protected irDesdeResumen(destino: DestinoDelResumen): void {
-    const llegar = () =>
-      destino.ancla ? llegarAAncla(destino.ancla, this.injector) : llegarASeccion(destino.seccion, this.injector);
-    if (this.activeSection() === destino.seccion) {
-      llegar();
-      return;
-    }
-    void this.goTo(destino.seccion).then((llego) => {
-      if (llego && this.activeSection() === destino.seccion) llegar();
-    });
-  }
 
   /** Los estados que se pueden poner a mano, y el que tiene ahora aunque no sea de esos (Post-conversando, por ejemplo).
    *  Desconectado nunca se elige, y con él el campo se apaga: no hay sesión a la que cambiarle el estado. */
@@ -1106,7 +1053,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       this.destinoTrasGuardar = null;
       this.ocasion.intentar();
       const primero = this.avisos()[0];
-      if (primero) this.irACampo(primero.seccion, primero.ancla);
+      if (primero) this.nav.irACampo(primero.seccion, primero.ancla);
       return;
     }
     const allowed = new Set(this.form().allowedChannels);
@@ -1245,7 +1192,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
    */
   private createAgent(payload: Parameters<AgentsStore['addAgent']>[0]): void {
     const f = this.form();
-    const slug = Object.entries(AgentFormPageComponent.SECTION_SLUGS).find(([, v]) => v === this.activeSection())?.[0];
+    const seccion = this.nav.parametros(this.nav.activa());
     const created = this.agentsStore.addAgent(payload);
     this.linksStore.replaceLinksForAgent(created.id, this.normalizeLinks(f.links, created.id));
     const creado = this.translate.instant('agents.toasts.created', { name: created.name });
@@ -1255,7 +1202,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     void this.router
       .navigate(['/admin/agentes/editar', created.id], {
         replaceUrl: true,
-        queryParams: slug && slug !== 'general' ? { seccion: slug } : {},
+        queryParams: seccion,
       })
       // Si se guardó para ir a Repositorios, allí: Atrás vuelve al agente ya creado.
       .then(() => (destino ? this.router.navigateByUrl(destino) : true))

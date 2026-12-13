@@ -234,6 +234,43 @@ seis en rojo sin su arreglo. Texto nuevo `repositories.horarios.sv.fix_or_escape
 
 ---
 
+## DD-280 · 2026-12-13 — La navegación por secciones de las fichas, en una sola pieza
+
+**Contexto** · Las cuatro fichas con índice (agente, grupo, usuario y tipificación) llevaban copiado cómo se mueve uno por sus
+secciones: la sección a la vista (`activeSection`), la dirección de cada sección (`sectionUrl`), `goTo`, «Atrás» y
+«Siguiente» del alta (`anterior`, `siguiente`, `irAlLado`), ir a un campo desde el resumen (`irACampo`), el punto rojo
+(`sectionsWithErrors`) y los marcadores (`sectionStates`) del índice. La revisión de calidad del Supervisor (DD-279) midió que
+las copias ya diferían en la forma: Grupo comprobaba la sección antes de llevar el foco y las otras no; Agente y Grupo esperaban
+a la navegación para llevar a un campo y Usuario y Tipificación no; unas devolvían `Promise<boolean>` y otras nada. Hoy se
+comportan igual, porque las diferencias caen donde el alta navega en el acto; es el caso de DD-260 con el guardado de los
+editores: copiado, se separa sin que nadie lo decida.
+
+**Decisión** · `navegacionDeFicha({ alta, esAlta, seccion, slugs, antiguos?, avisos, alDejar? })`, en
+`shared/utils/navegacion-de-ficha.ts`, junto a `seccionesDeAlta()`. Devuelve `activa`, `conError`, `marcadores`, `href(id)`,
+`parametros(id)` (la sección en la dirección al abrir la edición tras crear), `ir(id)`, `siguiente()`, `anterior()` e
+`irACampo(seccion, ancla)`. Cada ficha pone solo lo suyo: sus secciones en la dirección (la primera es la de aterrizaje y va
+sin parámetro), las palabras antiguas que siguen valiendo y qué se dice en rojo al dejar una sección del alta (`alDejar`).
+Lo que cada ficha dice en el índice (`sectionErrorHints`) y qué sección tiene cambios (`sectionsWithChanges`) se quedan en la
+ficha: dependen de sus campos.
+
+**Razón** · Son 230 líneas menos en las cuatro fichas (la pieza suma 124) y una sola versión de cada gesto. Para llevar a un campo de otra sección
+se espera a la navegación en las cuatro (antes, solo en dos), que es lo que garantiza que el campo ya esté pintado.
+
+**Descartadas** ·
+- *Meterlo en `seccionesDeAlta()`*: esa pieza es solo del alta y no sabe de direcciones; la navegación es de los dos modos.
+- *El constructor de reglas*: no tiene alta con «Atrás / Siguiente» ni `seccionesDeAlta()`; de esto solo comparte los
+  enlaces del índice, que ya van por `SectionLinksService`.
+- *`linkedSignal` en los diálogos de Memoria* (punto de la misma revisión): sus efectos vacían o rellenan el formulario al
+  abrirse, guardados por `visible()`, o paran la reproducción. Un `linkedSignal` necesitaría la misma guarda y se leería peor.
+
+**Consecuencias** · Las plantillas de las cuatro fichas leen `nav.activa()`, `nav.conError()`, `nav.marcadores()` y llaman a
+`nav.ir()`, `nav.siguiente()` y `nav.anterior()`. Medido con una sonda que recorre el índice, «Siguiente» y «Atrás» del alta,
+Atrás del navegador, una dirección antigua y un enlace del resumen en las cuatro fichas, en alta y en edición: los 68 pasos
+dan la misma dirección, el mismo índice, el mismo foco y los mismos títulos que antes; con dos fallos plantados en la pieza,
+40 pasos distintos.
+
+---
+
 ## DD-279 · 2026-12-13 — El Supervisor, en el Angular de hoy, y el lint lo exige
 
 **Contexto** · Una revisión de calidad del Supervisor midió que ya estaba casi entero en el Angular de hoy (señales, `inject()`,
