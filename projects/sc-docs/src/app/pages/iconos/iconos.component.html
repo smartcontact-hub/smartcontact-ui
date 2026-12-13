@@ -125,6 +125,17 @@
     <p class="sc-text-body-regular" [innerHTML]="'fundamentos.iconos.talla.inherit' | translate"></p>
   </div>
   <p class="sc-text-body-regular" [innerHTML]="'fundamentos.iconos.talla.suelto' | translate"></p>
+  <div class="caja">
+    <ul class="caja__muestra" [attr.aria-label]="'fundamentos.iconos.talla.cajaMuestra' | translate">
+      @for (icono of cajas; track icono) {
+        <li class="caja__item">
+          <span class="caja__marco"><sc-icon [name]="icono" [size]="28" /></span>
+          <code class="sc-text-caption-regular">{{ icono }}</code>
+        </li>
+      }
+    </ul>
+    <p class="sc-text-body-regular" [innerHTML]="'fundamentos.iconos.talla.caja' | translate"></p>
+  </div>
 </section>
 
 <section class="bloque">

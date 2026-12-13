@@ -94,6 +94,10 @@ test('validar: caza lo plantado en estilos, con el token que le toca', () => {
     [':host { gap: var(--sc-spacing-7); }', 'error:token-inventado'],
     [':host { font-weight: 500; }', 'error:tipografia-a-mano'],
     [':host { --p-button-primary-background: red; }', 'error:token-primeng'],
+    ['.acciones sc-icon { scale: 1.2; }', 'aviso:icono-retocado'],
+    ['.fila {\n  .material-symbols-rounded { margin-top: -2px; }\n}', 'aviso:icono-retocado'],
+    ['<sc-icon name="close" style="transform: translateY(1px)" />', 'aviso:icono-retocado'],
+    ['<sc-icon name="edit" [style.margin-top.px]="-2" />', 'aviso:icono-retocado'],
   ];
   for (const [codigo, regla] of casos) assert.ok(reglas(codigo).includes(regla), `${codigo} → esperaba ${regla}, salió ${reglas(codigo).join(', ') || 'nada'}`);
   const hex = validar(':host { color: #181d26; }', indices(datos()))[0];
@@ -111,6 +115,12 @@ test('validar: lo que el DS da por bueno no se marca', () => {
   assert.deepEqual(reglas(limpio).filter((r) => r.startsWith('error:')), []);
   // Un color en un dato de TS entre comillas no es un color pintado a mano.
   assert.deepEqual(reglas(`const c = { color: 'orange' };`, 'x.ts'), []);
+  // Girar un icono o centrarlo en su campo es maquetar, no retocar el aire de su glifo (DD-286).
+  const maquetar = `
+    <sc-icon name="expand_more" [style.transform]="abierto ? 'rotate(180deg)' : null" />
+    <style>.campo sc-icon { position: absolute; top: 50%; translate: 0 -50%; margin-inline-start: var(--sc-spacing-0-5); }
+    a:hover sc-icon { transform: translateX(2px); }</style>`;
+  assert.ok(!reglas(maquetar).includes('aviso:icono-retocado'), reglas(maquetar).join(', '));
 });
 
 test('herramientas: todas de solo lectura y las búsquedas llegan a su pieza', () => {

@@ -182,6 +182,7 @@ const F = {
   modales: 'DD-241 · audit:modales',
   tooltips: 'DD-254 · DD-212 · audit:tooltips',
   iconos: 'DD-200 · audit:icons',
+  cajaIcono: 'DD-286 · DD-104',
   tipografia: 'Patrón «Tipografía por clase» · DD-55 · audit:text-styles',
   espaciado: 'Patrón «Agrupación por espacio» (7 · 14 · 28) · DD-123 · audit:css-literals',
   carga: 'Patrón «Estados de carga»',
@@ -196,6 +197,34 @@ const F = {
 };
 
 const DECLARACION = /(?<![\w-])([a-z-]+)\s*:\s*([^;{}\n]+?)\s*(?:;|(?=\n)|(?=}))/g;
+
+/** Un selector que apunta a un icono: `sc-icon`, su clase o la fuente de Material. */
+const SELECTOR_ICONO = /(?:^|[\s>+~,(])(?:sc-icon|\.sc-icon[\w-]*|\.material-symbols[\w-]*|\.material-icons[\w-]*|mat-icon)(?![\w-])/;
+
+/**
+ * Lo que se escribe para que un glifo «llene» su caja o se vea centrado a ojo: escalarlo, moverlo unos píxeles o tirar
+ * de él con un margen negativo. Centrar con `translate(-50%)` o colocarlo con `top`/`left` es maquetar, no retocar.
+ */
+/** Una longitud distinta de cero en px, em o rem: lo que mueve un glifo unos píxeles (un `-50%` centra, no mueve). */
+const DESPLAZA = /(?:^|[\s(,])-?(?:\d*\.\d*[1-9]\d*|[1-9]\d*(?:\.\d+)?)(?:px|em|rem)\b/;
+
+function retocaElGlifo(prop: string, valor: string): boolean {
+  if (prop === 'scale') return !/^(none|1)$/.test(valor);
+  if (prop === 'translate') return DESPLAZA.test(valor);
+  if (prop === 'transform') return /\bscale[XYZ3d]*\(|\bmatrix(3d)?\(/i.test(valor) || (/\btranslate/i.test(valor) && DESPLAZA.test(valor));
+  return /^margin(-(top|right|bottom|left|inline|block)(-(start|end))?)?$/.test(prop) && /(^|\s)-\s*(\d|\.\d|var\(|calc\()/.test(valor);
+}
+
+function retoqueDeIcono(fragmento: string): Omit<Hallazgo, 'linea'> {
+  return {
+    regla: 'icono-retocado',
+    gravedad: 'aviso',
+    fragmento,
+    mensaje: 'Retoca un icono a ojo (lo escala, lo mueve o tira de él con un margen negativo) para corregir el aire de su glifo. En el DS se mide la caja, no el dibujo: cada glifo de Material deja su propio aire.',
+    usa: 'El icono en su caja de la escala (`size`, o `size="inherit"` junto a un texto) y centrado. Si un glifo concreto se ve mal en su caja, es una excepción del DS que se decide aparte, no un ajuste de la pantalla.',
+    fuente: F.cajaIcono,
+  };
+}
 
 function reglasDeEstilo(t: string, ix: Indices, add: (h: Omit<Hallazgo, 'linea'>, i: number) => void) {
   // Colores a mano: hex.
@@ -287,6 +316,15 @@ function reglasDeEstilo(t: string, ix: Indices, add: (h: Omit<Hallazgo, 'linea'>
     }
     if (/^(transition|transition-property|animation-name)$/.test(prop) && /\b(all|top|left|right|bottom|width|height|max-height|max-width|margin|padding)\b/.test(valor)) {
       add({ regla: 'animacion-con-salto', gravedad: 'aviso', fragmento: frag, mensaje: 'Anima una propiedad que recoloca la página (o `all`).', usa: 'Anima solo `transform` y `opacity`.', fuente: F.saltos }, i);
+    }
+  }
+  // Un icono retocado a ojo para corregir el aire de su glifo: se mide la caja, no el dibujo (DD-286).
+  for (const m of t.matchAll(/([^{};]*)\{([^{}]*)\}/g)) {
+    // Con `:hover` o `:focus` es un gesto (la flecha que se adelanta al pasar el ratón), no un retoque del glifo.
+    if (!SELECTOR_ICONO.test(m[1]) || /:(hover|focus|focus-visible|focus-within|active)\b/.test(m[1])) continue;
+    const base = (m.index ?? 0) + m[1].length + 1;
+    for (const d of m[2].matchAll(DECLARACION)) {
+      if (retocaElGlifo(d[1], d[2].trim())) add(retoqueDeIcono(recorte(`${d[1]}: ${d[2].trim()}`)), base + (d.index ?? 0));
     }
   }
   // :host que pinta su lienzo con el suelo del shell.
@@ -404,6 +442,21 @@ function reglasDePlantilla(t: string, ix: Indices, add: (h: Omit<Hallazgo, 'line
       const nombre = atr('name');
       if (nombre?.literal && nombre.valor && !ix.iconos.has(nombre.valor) && !ix.alias[nombre.valor]) {
         add({ regla: 'icono-inexistente', gravedad: 'error', fragmento: `name="${nombre.valor}"`, mensaje: `«${nombre.valor}» no es un icono de Material Symbols ni un alias del DS: se pintaría como palabra.`, usa: (() => { const p = parecidos(nombre.valor, ix.iconos); return p.length ? `¿${p.map((x) => `\`${x}\``).join(', ')}?` : 'Un nombre de Material Symbols (fonts.google.com/icons).'; })(), fuente: F.iconos }, nombre.inicio);
+      }
+      for (const a of e.atributos) {
+        const valor = a.valor?.trim() ?? '';
+        const atado = /^style\.([a-z-]+)(?:\.([a-z%]+))?$/.exec(a.nombre);
+        let retocado = false;
+        if (a.nombre === 'style') retocado = [...`${valor};`.matchAll(DECLARACION)].some((d) => retocaElGlifo(d[1], d[2].trim()));
+        else if (atado) {
+          const [, prop, unidad] = atado;
+          const numero = /^-?\d*\.?\d+$/.test(valor);
+          // Atado a una expresión no se sabe el valor: escalar o mover el icono ya es el retoque (girarlo, no).
+          if (prop === 'scale' || prop === 'translate') retocado = !/^'?(none|1|0)'?$/.test(valor);
+          else if (prop === 'transform') retocado = a.literal ? retocaElGlifo(prop, valor) : /scale|translate|matrix/i.test(valor);
+          else if (a.literal || numero) retocado = retocaElGlifo(prop, numero && unidad ? `${valor}${unidad}` : valor);
+        }
+        if (retocado) add(retoqueDeIcono(recorte(a.valor === null ? a.crudo : `${a.crudo}="${a.valor}"`)), a.inicio);
       }
       const talla = atr('size');
       if (talla?.valor && /^\d+$/.test(talla.valor.trim()) && !ix.tallas.has(talla.valor.trim())) {
