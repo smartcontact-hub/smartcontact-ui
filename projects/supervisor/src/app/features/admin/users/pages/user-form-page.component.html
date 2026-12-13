@@ -49,15 +49,15 @@
 
       <sc-form-section-nav
         [sections]="navSections()"
-        [activeId]="activeSection()"
+        [activeId]="nav.activa()"
         [labelKey]="'common.form_index_aria'"
-        [sectionsWithErrors]="sectionsWithErrors()"
+        [sectionsWithErrors]="nav.conError()"
         [sectionErrorHints]="sectionErrorHints()"
         [sectionsWithChanges]="sectionsWithChanges()"
         [sectionsDone]="alta.hechas()"
-        [sectionStates]="sectionStates()"
+        [sectionStates]="nav.marcadores()"
         [flush]="true"
-        (activeChange)="goTo($event)"
+        (activeChange)="nav.ir($event)"
       />
       <!-- «Eliminar», bajo el índice (DD-144): una acción sobre la ficha entera, a 28 de la última fila del índice.
            Solo al editar. -->
@@ -70,7 +70,7 @@
 
     <div class="page__main">
 
-      @switch (activeSection()) {
+      @switch (nav.activa()) {
         @case ('user-section-identity') {
           <ng-container *ngTemplateOutlet="seccionIdentidad" />
         }
@@ -88,8 +88,8 @@
         <sc-alta-pie
           [conAnterior]="alta.anterior() !== null"
           [conSiguiente]="alta.siguiente() !== null"
-          (anterior)="anterior()"
-          (siguiente)="siguiente()"
+          (anterior)="nav.anterior()"
+          (siguiente)="nav.siguiente()"
         />
       }
     </div>
