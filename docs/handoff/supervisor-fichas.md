@@ -108,6 +108,16 @@ El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; 
 El del día que dice de dónde viene, «Grupos» con nombres y las leyes de los tooltips (2026-11-13, DD-254; sus dos trampas, la
 del tooltip que PrimeNG ya baja solo y la de `defaultDate` de `p-datepicker`, siguen ahí): `git show 9ff885f:docs/handoff/supervisor-fichas.md`.
 
+## ✅ 2026-12-13 · Horarios: las seis recomendaciones del estrés (DD-281)
+
+> **Sello:** rama `claude/horarios-recomendaciones` sobre `main` HEAD `864b58d2` (#708 fundido).
+
+- **Hecho**: un clic en cualquier punto de una franja abre sus horas (bordes de ⅓); «+» siempre a la vista; con una hora
+  rechazada el globo se queda y Esc la descarta; raya sin tijeras; ⌘V pega donde está el foco; «Postventa» solo con su semana
+  (la hoja de 2025 vive en `horarios.test.mjs`). Seis pruebas en rojo sin su arreglo.
+- **Trampa**: con `eventCoalescing`, el clic llega antes que la pasada que pone `[dismissable]` a falso; el globo se cerraba con
+  el permiso de antes. Por eso `rechazar()` llama a `detectChanges()`.
+
 ## ✅ 2026-12-11 · Horarios estresado: lo que un gesto hacía sin pedirlo (DD-277)
 
 > **Sello:** rama `claude/horarios-estres-arreglos` sobre `main` HEAD `9ff885f` (#702 fundido).

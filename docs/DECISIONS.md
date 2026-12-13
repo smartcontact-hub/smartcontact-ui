@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | El editor de Horarios tras las recomendaciones del estrés: un clic en cualquier punto de una franja abre sus horas (bordes de un tercio como mucho) · «+» siempre a la vista · con una hora rechazada el globo no se cierra y Esc la descarta · la raya sobre una franja, sin tijeras · ⌘V pega donde está el foco · el ejemplo «Postventa» es solo su semana (enmienda DD-271 y DD-277 §1 y §5) | DD-281 |
 > | `sc-datepicker` con `timeOnly` lee la hora como se escribe («8», «830», «8.30», «8h», «20», «24:00»), deja a la vista y en rojo lo que no es una hora con cómo escribirla (`timeRejected` para quien lo enseña en otro sitio), dice `hh:mm` vacío y no abre el panel al entrar en el campo | DD-278 |
 > | El editor de Horarios tras estresarlo: un clic en el mapa con un globo abierto solo lo cierra (arrastrar sí dibuja) · ⌘Z deshace la semana y la zona, no el nombre ni la descripción · «Descartar cambios» se recupera con ⌘Z · el aviso del nombre no salta al salir del campo donde el cursor se puso solo · el foco no se pierde al borrar una franja y Tab al final de un globo lo cierra · la copia guardada dice sus propios usos (enmienda DD-271, DD-272 §3 y DD-273 §1) | DD-277 |
 > | Nivel de un agente en un grupo: «—» es el nivel 11, al final del desplegable, sin error; el agente sin nivel sale con «—» (sustituye a DD-148 en el valor por defecto) | DD-276 |
@@ -190,6 +191,49 @@
 
 ---
 
+## DD-281 · 2026-12-13 — El editor de Horarios tras las recomendaciones del estrés
+
+**Contexto** · El estrés del editor de Horarios (DD-277) dejó seis puntos de gravedad media o baja que cambiaban lo que se ve o lo
+decidido en DD-271, así que quedaron como recomendación. Medido a 1.280 px sobre un build de producción:
+1. Una franja de 30 minutos mide 21,6 px y sus dos bordes que se agarran se comían casi todo: solo a ±3 px del centro un clic
+   abría sus horas; más allá, el clic agarraba un borde y no pasaba nada. Las pausas de media hora son lo más común.
+2. En un horario con franjas, sin el ratón encima no se veía ningún «+» ni «Repetir en…» (0 de 14): parecía de solo lectura.
+3. Una hora del globo que pisaba otra franja (o al revés, o de menos de 30 minutos, o ilegible) sacaba su aviso, pero un clic
+   fuera o Tab cerraba el globo sin aplicar nada y sin decirlo.
+4. La raya «✂ 13:00» al pasar por una franja prometía cortar; el clic abre sus horas, y partir está en el globo.
+5. Con el foco en un día y el ratón parado sobre otro, ⌘V pegaba bajo el ratón.
+6. El ejemplo «Postventa» decía «viernes corto, verano y vísperas» y guardaba periodos y fechas especiales que su editor no
+   enseña: festivos y fechas especiales van en Calendarios (DD-271).
+
+**Decisión** · Enmienda DD-271 y DD-277 §1 y §5:
+1. **Un clic sin arrastrar en cualquier punto de una franja abre sus horas, también en sus bordes**; los bordes solo estiran si se
+   arrastran, y cada uno mide como mucho un tercio de la franja.
+2. **El «+» de cada día se ve siempre**, en el gris del botón de texto; «Repetir en…» sigue saliendo al pasar por la fila, con el
+   foco o con la semana vacía.
+3. **Con una hora rechazada, el globo de horas no se cierra** con un clic fuera, un gesto en el mapa ni Tab: el foco vuelve al
+   campo que falla, y debajo del aviso dice «Corrígela o pulsa Esc para dejarla como estaba». Lo escrito sin Intro se lee antes de
+   decidir. Esc lo cierra y la franja queda como estaba. Arreglada la hora, todo vuelve a ser como en DD-277.
+4. **Sobre una franja, la raya enseña solo la hora**, sin tijeras.
+5. **⌘V pega donde está el foco**: con un tramo elegido, en el día de abajo (pegar otra vez sigue bajando); con el foco en otra
+   cosa de un día, en ese día; solo con el foco fuera del mapa, en el día bajo el ratón.
+6. **El ejemplo «Postventa» es solo su semana** («Atención de postventa, con el viernes más corto»); el verano y las vísperas de
+   su hoja de 2025 los añade la prueba del modelo, que la sigue comprobando día a día.
+
+**Razón** · Quien toca Horarios lo hace una vez al año: gana lo obvio. Un clic en una franja tiene que abrirla siempre, la página
+tiene que enseñar que se edita sin pasar el ratón, un aviso no puede quedarse en nada al cerrar y un atajo de teclado tiene que
+obedecer al teclado. El ejemplo enseña lo que el editor tiene.
+
+**Descartadas** ·
+- *Aplicar la última hora válida al cerrar*: no hay una que aplicar cuando el par entero no vale, y decidirlo por la persona es
+  justo lo que hacía mal.
+- *Quitar los bordes en franjas estrechas*: se dejan de poder estirar con el ratón; con el clic que abre las horas no hace falta.
+- *El «+» y «Repetir en…» siempre a la vista*: catorce iconos fijos llenan la columna; el que falta para empezar es el «+».
+
+**Consecuencias** · `e2e/supervisor/horarios-estres.spec.ts` suma cinco pruebas y `scripts/__tests__/horarios.test.mjs` una; las
+seis en rojo sin su arreglo. Texto nuevo `repositories.horarios.sv.fix_or_escape` en es, en, fr y pt. Nada del DS ni de tokens.
+
+---
+
 ## DD-279 · 2026-12-13 — El Supervisor, en el Angular de hoy, y el lint lo exige
 
 **Contexto** · Una revisión de calidad del Supervisor midió que ya estaba casi entero en el Angular de hoy (señales, `inject()`,
@@ -269,6 +313,8 @@ Supervisor: `repositories.horarios.sv.time_format` en los tres idiomas. El icono
 ---
 
 ## DD-277 · 2026-12-11 — El editor de Horarios tras estresarlo: lo que un gesto hacía sin pedirlo
+
+> **Enmendada después** · §1 y §5 por DD-281 (2026-12-13). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Una pasada de estrés sobre el editor de Horarios de `main` (build de producción de `9ff885f`, Playwright: veinte
 sondas dirigidas, 500 gestos al azar a 1024 y 1280 con la CPU frenada hasta seis veces) no encontró ningún fallo del modelo
@@ -511,7 +557,7 @@ que sea la regla de los editores de una sola vista (Horarios, Festivos…), no u
 
 ## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
 
-> **Enmendada después** · DD-277 (2026-12-11). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · DD-277 (2026-12-11) y DD-281 (2026-12-13). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus
 franjas: dos visibles, el resto tras un «+N», y el «+» desaparecía con dos franjas. Una prueba de estrés lo midió: la
