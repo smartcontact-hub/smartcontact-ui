@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { ScSkeletonComponent } from '@smartcontact-hub/components';
 
 import { ComponenteContrato, REPO_BLOB } from './component-api.service';
@@ -17,7 +17,6 @@ import { TextoFichaComponent } from './texto-ficha.component';
 @Component({
   selector: 'app-ficha-pautas',
   imports: [FichaRelacionadosComponent, ScSkeletonComponent, TextoFichaComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = componente();
     @if (hayRelaciones()) {

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -33,7 +32,6 @@ const PLAYGROUND_SNIPPET = `<!-- "visible" lo abre; "items" es lo que va a cambi
   selector: 'app-impactpreviewdialog-demo',
   imports: [ScImpactPreviewDialogComponent, StoryHostComponent],
   templateUrl: './impactpreviewdialog-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ImpactPreviewDialogDemoComponent {
   readonly open = signal(false);

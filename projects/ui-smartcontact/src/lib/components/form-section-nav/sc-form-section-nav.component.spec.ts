@@ -31,7 +31,6 @@ const SECCIONES: readonly FormNavSection[] = [
 ];
 
 @Component({
-  standalone: true,
   imports: [ScFormSectionNavComponent],
   template: `<sc-form-section-nav
     [sections]="secciones()"

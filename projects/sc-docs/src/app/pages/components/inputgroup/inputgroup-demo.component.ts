@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -32,7 +31,6 @@ const ADDONS_SNIPPET = `<sc-inputgroup>
   selector: 'app-inputgroup-demo',
   imports: [ScInputGroupComponent, InputGroupAddonModule, InputTextModule, StoryHostComponent],
   templateUrl: './inputgroup-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputGroupDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

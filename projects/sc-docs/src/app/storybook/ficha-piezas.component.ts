@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
@@ -14,7 +14,6 @@ import { EstadoComponenteComponent } from './estado-componente.component';
 @Component({
   selector: 'app-ficha-piezas',
   imports: [EstadoComponenteComponent, RouterLink, ScIconComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = componente();
     <div class="pieza">

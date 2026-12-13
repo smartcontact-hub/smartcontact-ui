@@ -4,7 +4,6 @@ import {
     afterNextRender,
     afterRenderEffect,
     booleanAttribute,
-    ChangeDetectionStrategy,
     Component,
     computed,
     contentChild,
@@ -45,10 +44,8 @@ type PrimeButtonSize = 'small' | 'large' | undefined;
  */
 @Component({
     selector: 'sc-button',
-    standalone: true,
     imports: [ButtonModule, NgTemplateOutlet, Tooltip],
     templateUrl: './sc-button.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScButtonComponent {
     readonly label = input('');
@@ -193,6 +190,7 @@ export class ScButtonComponent {
     );
 
     protected readonly iconAccessibleLabel = computed<string | null>(
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- Es la propia lectura del alias: sigue valiendo hasta que se retire (DD-200).
         () => this.iconAriaLabel()?.trim() || null
     );
 

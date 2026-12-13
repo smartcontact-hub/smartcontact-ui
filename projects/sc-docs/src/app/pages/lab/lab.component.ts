@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
+import { Component, ElementRef, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { ScAvatarComponent, ScIconTileComponent, ScTagComponent } from '@smartcontact-hub/components';
@@ -97,7 +97,6 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
   ],
   templateUrl: './lab.component.html',
   styleUrl: './lab.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

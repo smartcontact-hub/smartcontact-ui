@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -56,7 +55,6 @@ const HEADER_SNIPPET = `<sc-panel>
   selector: 'app-panel-demo',
   imports: [ScButtonComponent, ScPanelComponent, StoryHostComponent],
   templateUrl: './panel-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PanelDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

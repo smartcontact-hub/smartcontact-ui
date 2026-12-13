@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -23,7 +22,6 @@ const MATCH_SNIPPET = `<sc-bulk-edit-menu [matchable]="true" [fields]="fields" (
   selector: 'app-bulkeditmenu-demo',
   imports: [ScBulkEditMenuComponent, StoryHostComponent],
   templateUrl: './bulkeditmenu-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BulkEditMenuDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

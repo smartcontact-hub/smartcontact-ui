@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -37,11 +36,9 @@ import { registerScTranslations } from '@smartcontact-hub/components/internal';
  */
 @Component({
   selector: 'sc-sticky-form-header',
-  standalone: true,
   imports: [ScButtonComponent, FormsModule, ScIconComponent, TranslateModule],
   templateUrl: './sc-sticky-form-header.component.html',
   styleUrl: './sc-sticky-form-header.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScStickyFormHeaderComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

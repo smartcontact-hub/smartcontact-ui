@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -66,7 +66,6 @@ interface SwatchInfo {
   imports: [CabeceraComponent, ScIconComponent, TranslatePipe],
   templateUrl: './foundations.component.html',
   styleUrl: './foundations.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FoundationsComponent {
   private readonly clipboard = inject(ScClipboardService);

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -27,7 +26,6 @@ const DEMO_SNIPPET = `@if (editing()) {
   selector: 'app-inlinerenamecell-demo',
   imports: [ScInlineRenameCellComponent, StoryHostComponent],
   templateUrl: './inlinerenamecell-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InlineRenameCellDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

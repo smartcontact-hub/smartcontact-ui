@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
 import { ScSelectButtonComponent } from '@smartcontact-hub/components/selectbutton';
 
@@ -22,11 +22,9 @@ export interface ColorDotOption {
  */
 @Component({
   selector: 'sc-color-dot-picker',
-  standalone: true,
   imports: [ScSelectButtonComponent],
   templateUrl: './sc-color-dot-picker.component.html',
   styleUrl: './sc-color-dot-picker.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScColorDotPickerComponent {
   /**

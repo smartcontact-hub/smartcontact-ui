@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output } from '@angular/core';
+import { booleanAttribute, Component, computed, effect, inject, input, model, output } from '@angular/core';
 import { DialogModule } from 'primeng/dialog';
 import type { DialogPassThrough } from 'primeng/types/dialog';
 
@@ -65,11 +65,9 @@ let modalIdCounter = 0;
  */
 @Component({
   selector: 'sc-dialog',
-  standalone: true,
   imports: [DialogModule, ScIconComponent, TranslateModule],
   templateUrl: './sc-dialog.component.html',
   styleUrl: './sc-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScDialogComponent {
   /** Two-way: `[(visible)]` o `[visible]` + `(visibleChange)`. */

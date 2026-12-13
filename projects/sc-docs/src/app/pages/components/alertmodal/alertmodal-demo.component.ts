@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -165,7 +164,6 @@ const ref = this.dynamicDialog.open(ScAlertModalComponent, {
   imports: [ScAlertModalComponent, ScButtonComponent, StoryHostComponent],
   providers: [provideScDynamicDialog()],
   templateUrl: './alertmodal-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AlertModalDemoComponent {
   private readonly dynamicDialog = inject(ScDynamicDialogService);

@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { booleanAttribute, Component, computed, input } from '@angular/core';
 
 import type { ScGaugeSegment, ScGaugeSize } from '@smartcontact-hub/components/core';
 
@@ -56,11 +56,9 @@ export function buildGaugeArcs(
 
 @Component({
   selector: 'sc-gauge',
-  standalone: true,
   imports: [],
   templateUrl: './sc-gauge.component.html',
   styleUrl: './sc-gauge.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScGaugeComponent {
   /** Arcos del anillo (pesos relativos). Vacío → solo track. */

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { DividerModule } from 'primeng/divider';
 
 export type ScDividerLayout = 'horizontal' | 'vertical';
@@ -29,11 +29,9 @@ export type ScDividerAlign = 'left' | 'center' | 'right' | 'top' | 'bottom';
  */
 @Component({
   selector: 'sc-divider',
-  standalone: true,
   imports: [DividerModule],
   templateUrl: './sc-divider.component.html',
   styleUrl: './sc-divider.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScDividerComponent {
   /** Orientación. Default `horizontal` (el caso dominante). */

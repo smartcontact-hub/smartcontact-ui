@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -45,7 +44,6 @@ plans: ScOptionCardItem[] = [
     '.card-demo__label { font-weight: var(--sc-font-weight-medium); }',
   ],
   templateUrl: './radiobutton-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadioButtonDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

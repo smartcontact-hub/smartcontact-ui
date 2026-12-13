@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -36,11 +35,9 @@ export type ScInputType = 'text' | 'email' | 'password' | 'tel' | 'url' | 'searc
  */
 @Component({
   selector: 'sc-inputtext',
-  standalone: true,
   imports: [InputTextModule, ScFieldLabelComponent, ScFieldMsgComponent],
   templateUrl: './sc-inputtext.component.html',
   styleUrl: './sc-inputtext.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-inputtext',

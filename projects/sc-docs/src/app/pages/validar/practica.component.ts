@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   Injector,
@@ -131,7 +130,6 @@ interface Candidato {
   selector: 'app-validar-practica',
   templateUrl: './practica.component.html',
   styleUrl: './practica.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ValidarPracticaComponent {
   /**

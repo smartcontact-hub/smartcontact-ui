@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -28,7 +27,6 @@ const SIZES_SNIPPET = `<sc-checkbox [state]="'all'" size="sm" />
   selector: 'app-checkbox-demo',
   imports: [ScCheckboxComponent, StoryHostComponent],
   templateUrl: './checkbox-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

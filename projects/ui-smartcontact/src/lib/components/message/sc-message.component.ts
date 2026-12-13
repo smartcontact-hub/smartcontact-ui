@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { booleanAttribute, Component, computed, input, output } from '@angular/core';
 import { MessageModule } from 'primeng/message';
 
 import { resolveScComponentIconClass } from '@smartcontact-hub/components/internal';
@@ -11,10 +11,8 @@ type PrimeMessageSize = 'small' | 'large' | undefined;
 
 @Component({
     selector: 'sc-message',
-    standalone: true,
     imports: [MessageModule],
     templateUrl: './sc-message.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScMessageComponent {
     /** El texto del aviso. */

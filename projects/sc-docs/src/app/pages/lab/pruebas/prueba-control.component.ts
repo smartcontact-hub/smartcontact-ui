@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ScButtonComponent, ScTagComponent, ScTextareaComponent } from '@smartcontact-hub/components';
@@ -95,7 +95,6 @@ const ARREGLOS_A_LA_VISTA = 3;
   imports: [RouterLink, ScButtonComponent, ScIconComponent, ScTagComponent, ScTextareaComponent],
   templateUrl: './prueba-control.component.html',
   styleUrl: './prueba-control.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PruebaControlComponent {
   private readonly params = toSignal(inject(ActivatedRoute).paramMap);

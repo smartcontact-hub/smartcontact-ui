@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -43,7 +42,6 @@ const PLAYGROUND_SNIPPET = `<!-- "visible" lo abre y lo cierra; "mode" decide si
   selector: 'app-deleteentitydialog-demo',
   imports: [ScDeleteEntityDialogComponent, StoryHostComponent],
   templateUrl: './deleteentitydialog-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteEntityDialogDemoComponent {
   readonly openSingle = signal(false);

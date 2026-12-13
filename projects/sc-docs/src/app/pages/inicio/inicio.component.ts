@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -39,7 +39,6 @@ import { COMPONENT_CATALOG } from '../components/component-catalog';
   ],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InicioComponent {
   protected readonly total = COMPONENT_CATALOG.length;

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core';
+import { Component, computed, output, signal } from '@angular/core';
 
 import { Motor, Resultado } from './juego.types';
 
@@ -41,7 +41,6 @@ const BARAJA = [3, 0, 5, 1, 4, 2];
   selector: 'app-nivel-idiomas',
   templateUrl: './nivel-idiomas.component.html',
   styleUrl: './nivel-idiomas.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NivelIdiomasComponent {
   readonly tiro = output<boolean>();

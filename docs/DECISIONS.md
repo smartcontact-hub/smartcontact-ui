@@ -190,6 +190,31 @@
 
 ---
 
+## DD-282 · 2026-12-13 — El DS y sc-docs, con el mismo lint que el Supervisor
+
+**Contexto** · DD-279 dejó el lint estricto solo en el Supervisor y apuntó que el DS y sc-docs se sumarían cuando estuvieran
+limpios. Probado sobre los dos con las mismas reglas: ni una promesa suelta, ni una señal sin llamar, ni un decorador de
+entradas o consultas. Lo que salía era forma vieja: 190 `changeDetection: ChangeDetectionStrategy.OnPush` y 79
+`standalone: true` que Angular 22 da por hechos, tres `@HostListener`, 21 etiquetas vacías sin cerrar en sí mismas, cuatro
+`@if` que hacían de `@empty`, `withFetch()` (la descarga con `fetch` ya es la de serie) y `translate.currentLang`.
+
+**Decisión** · El bloque de DD-279 (Angular de hoy, promesas atendidas, sin APIs obsoletas, control de flujo corto) cubre
+también `projects/ui-smartcontact`, `projects/ui-smartcontact-icons` y `projects/sc-docs`. Lo de arriba se corrige; lo obsoleto
+que sigue a propósito lo dice en su línea: el alias `iconAriaLabel` leído por el propio botón (DD-200), el `MultiSelect` de
+PrimeNG que envuelve `sc-multiselect`, la reserva de copiar al portapapeles sin `navigator.clipboard` y las fichas de sc-docs
+de las piezas obsoletas, que las enseñan mientras existan.
+
+**Razón** · Los paquetes del DS piden Angular 22 (`peerDependencies`), así que quitar OnPush y `standalone` no cambia nada para
+quien los usa: el compilador ya no los emite. Con las reglas puestas, una pieza nueva no puede copiar la forma vieja.
+
+**Descartadas** ·
+- *Las réplicas (agent, agent-mini, cuscare, cuscare-ds)*: copian el producto externo tal cual (DD-35) y están en reposo.
+- *Pasar `sc-multiselect` a `p-select multiple` ahora*: es otra pieza con su propio cambio visible; se mide aparte.
+
+**Consecuencias** · Ninguna pantalla cambia. El DS y sc-docs ya no escriben `standalone: true` ni `changeDetection: OnPush`.
+
+---
+
 ## DD-280 · 2026-12-13 — La navegación por secciones de las fichas, en una sola pieza
 
 **Contexto** · Las cuatro fichas con índice (agente, grupo, usuario y tipificación) llevaban copiado cómo se mueve uno por sus

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core';
+import { Component, computed, output, signal } from '@angular/core';
 
 import { Motor, Resultado } from './juego.types';
 
@@ -37,7 +37,6 @@ const INICIO = 500;
   selector: 'app-nivel-trucos',
   templateUrl: './nivel-trucos.component.html',
   styleUrl: './nivel-trucos.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NivelTrucosComponent {
   readonly tiro = output<boolean>();

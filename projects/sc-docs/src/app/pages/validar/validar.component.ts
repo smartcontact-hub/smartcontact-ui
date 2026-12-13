@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -47,7 +47,6 @@ interface Piece {
   imports: [FormsModule, RouterLink],
   templateUrl: './validar.component.html',
   styleUrl: './validar.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ValidarComponent {
   protected readonly unlocked = signal(estaDesbloqueado());
