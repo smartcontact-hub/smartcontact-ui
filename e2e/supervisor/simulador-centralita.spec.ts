@@ -45,17 +45,18 @@ test('Conversaciones recibe lo que el mundo ha atendido hoy', async ({ page }) =
   await expect(page.getByRole('row', { name: /14 dic/ }).first()).toBeVisible();
 });
 
-test('el mando de la barra enseña la hora del mundo y salta a otra', async ({ page }) => {
+test('el reloj de la barra dice la hora del mundo y su mando salta a otra', async ({ page }) => {
   await goto(page, `dashboard?${LUNES_A_MEDIODIA}`);
-  const pildora = page.getByRole('button', { name: /^Mundo simulado:/ });
-  await expect(pildora).toContainText('lun, 14 dic, 12:00');
-  await expect(pildora).toContainText('Parado');
-  await pildora.click();
+  const reloj = page.getByRole('button', { name: /^Mundo simulado:/ });
+  await expect(reloj).toHaveAccessibleName(/lun, 14 dic, 12:00, Parado/);
+  await reloj.click();
+  const mando = page.locator('#mando-simulacion');
+  await expect(mando).toContainText('lun, 14 dic, 12:00');
   await page.getByRole('button', { name: 'Lunes 19:30' }).click();
-  await expect(pildora).toContainText('19:30');
+  await expect(mando).toContainText('lun, 14 dic, 19:30');
   await page.keyboard.press('Escape');
-  await expect(page.locator('#mando-simulacion')).toHaveCount(0);
-  await expect(pildora).toBeFocused();
+  await expect(mando).toHaveCount(0);
+  await expect(reloj).toBeFocused();
 });
 
 test('sin `?simulador=1`, un navegador automático no ve el mundo ni el mando', async ({ page }) => {

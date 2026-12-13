@@ -216,7 +216,7 @@ horario o desconectar a un agente no cambiaba nada fuera de su ficha.
 3. **La configuración es una línea de tiempo.** Un cambio manda desde el segundo del mundo en que se hizo: lo ya pasado no se
    reescribe. Cambiar de día o volver atrás en el reloj empieza la línea de nuevo.
 4. **Un reloj con mando.** La hora del mundo es la de Madrid, a la de verdad, ×10, ×60 o parada, con saltos a un lunes por la
-   mañana, un lunes por la tarde, un viernes y un sábado. El mando va en la barra de arriba, junto al avatar
+   mañana, un lunes por la tarde, un viernes y un sábado. El mando es un botón de solo reloj en la barra de arriba, junto al avatar, con un punto cuando el mundo no va a la hora de verdad
    (`TopBarSlotService.tool`, que pone el arranque y no la página). En la dirección: `?simulador=0|1`, `?hora=AAAA-MM-DDTHH:MM`
    y `?velocidad=0|1|10|60`; lo elegido dura lo que la pestaña.
 5. **Las pruebas de antes, intactas.** Un navegador automático no enciende el mundo salvo con `?simulador=1`, como la carga

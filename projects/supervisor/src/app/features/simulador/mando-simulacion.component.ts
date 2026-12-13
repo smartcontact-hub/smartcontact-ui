@@ -1,6 +1,7 @@
 import { Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { ScButtonComponent, ScSelectButtonComponent } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
+import { TooltipModule } from 'primeng/tooltip';
 
 import { instanteEnMadrid, momentoDe, type Velocidad, ZONA_DEL_MUNDO } from './reloj-simulado';
 import { SimuladorService } from './simulador.service';
@@ -23,12 +24,13 @@ const MAS_DIAS = (dia: string, n: number) => momentoDe(instanteEnMadrid(dia, 12 
 /**
  * EL MANDO DEL MUNDO (DD-283): la hora del mundo simulado, su velocidad y unos saltos para enseñar lo que pasa a otra
  * hora (abierto, cerrado por horario, fin de semana). No es de la app: es la herramienta de quien la enseña, y va en
- * la barra de arriba, junto al avatar, plegado en una píldora que abre su panel debajo (respuesta pegada al gesto).
+ * la barra de arriba, junto al avatar, plegado en un botón de solo reloj que abre su panel debajo (respuesta pegada al
+ * gesto). Un punto en el reloj avisa de que el mundo no va a la hora de verdad.
  * Con `?simulador=0` o en una prueba no sale.
  */
 @Component({
   selector: 'sc-mando-simulacion',
-  imports: [ScButtonComponent, ScSelectButtonComponent, ScIconComponent],
+  imports: [ScButtonComponent, ScSelectButtonComponent, ScIconComponent, TooltipModule],
   host: {
     'data-prueba': '',
     '(document:keydown.escape)': 'cerrar(true)',
@@ -37,15 +39,18 @@ const MAS_DIAS = (dia: string, n: number) => momentoDe(instanteEnMadrid(dia, 12 
   template: `
     <button
       type="button"
-      class="pildora"
+      class="reloj"
       aria-controls="mando-simulacion"
       [attr.aria-expanded]="abierto()"
       [attr.aria-label]="'Mundo simulado: ' + hora() + ', ' + ritmo() + '. ' + (abierto() ? 'Cerrar el mando' : 'Abrir el mando')"
+      [pTooltip]="abierto() ? '' : 'Mundo simulado: ' + hora() + ', ' + ritmo()"
+      tooltipPosition="bottom"
       (click)="abierto.update((v) => !v)"
     >
-      <sc-icon name="schedule" [size]="16" aria-hidden="true" />
-      <span class="pildora__hora sc-text-caption-semibold">{{ hora() }}</span>
-      <span class="pildora__ritmo sc-text-caption-semibold" [class.pildora__ritmo--parado]="simulador.velocidad() === 0">{{ ritmo() }}</span>
+      <sc-icon name="schedule" [size]="20" aria-hidden="true" />
+      @if (inventado()) {
+        <span class="reloj__aviso" aria-hidden="true"></span>
+      }
     </button>
 
     @if (abierto()) {
@@ -53,6 +58,10 @@ const MAS_DIAS = (dia: string, n: number) => momentoDe(instanteEnMadrid(dia, 12 
       <section class="mando" id="mando-simulacion" aria-labelledby="mando-titulo">
         <header class="mando__cabecera">
           <h2 id="mando-titulo" class="sc-text-body-semibold">Mundo simulado</h2>
+          <p class="mando__hora sc-text-body-regular">
+            {{ hora() }}
+            <span class="mando__ritmo sc-text-caption-semibold" [class.mando__ritmo--parado]="simulador.velocidad() === 0">{{ ritmo() }}</span>
+          </p>
           <p class="mando__explica sc-text-caption-regular">
             Lo que cambias en Administración y Repositorios cambia lo que pasa desde esa hora.
           </p>
@@ -97,13 +106,10 @@ const MAS_DIAS = (dia: string, n: number) => momentoDe(instanteEnMadrid(dia, 12 
       position: relative;
       display: inline-flex;
     }
-    .mando,
-    .pildora {
+    .mando {
       background: var(--sc-bg-elevated);
       border: 1px solid var(--sc-border-subtle);
       box-shadow: var(--sc-shadow-popover);
-    }
-    .mando {
       position: absolute;
       inset-block-start: calc(100% + var(--sc-spacing-0-5));
       inset-inline-end: 0;
@@ -149,40 +155,55 @@ const MAS_DIAS = (dia: string, n: number) => momentoDe(instanteEnMadrid(dia, 12 
       flex-wrap: wrap;
       gap: var(--sc-spacing-0-5);
     }
-    .pildora {
+    /* El ancho de un botón pequeño de solo icono del DS, como el de inicio de la barra. */
+    .reloj {
+      position: relative;
+      inline-size: var(--sc-cmp-button-sm-icon-only-width);
+      block-size: var(--sc-cmp-button-sm-icon-only-width);
       display: inline-flex;
       align-items: center;
-      gap: var(--sc-spacing-0-5);
-      min-block-size: var(--sc-cmp-button-sm-icon-only-width);
-      padding: 0 var(--sc-spacing-0-25) 0 var(--sc-spacing-0-5);
-      border-radius: var(--sc-radius-full);
-      box-shadow: none;
-      color: var(--sc-text-primary);
-      font: inherit;
+      justify-content: center;
+      padding: 0;
+      color: var(--sc-icon-subtle);
+      background: transparent;
+      border: 0;
+      border-radius: var(--sc-radius-100);
       cursor: pointer;
     }
-    .pildora:hover {
-      background: var(--sc-bg-hover);
+    .reloj:hover,
+    .reloj[aria-expanded='true'] {
+      background: var(--sc-bg-secondary-hover);
+      color: var(--sc-text-secondary);
     }
-    .pildora:focus-visible {
+    .reloj:focus-visible {
       outline: var(--sc-focus-ring-width) solid var(--sc-border-focus);
       outline-offset: var(--sc-focus-ring-offset);
     }
-    .pildora sc-icon {
-      color: var(--sc-text-secondary);
+    /* El mundo no va a la hora de verdad (parado, acelerado o en otro momento): lo que se ve es un momento elegido. */
+    .reloj__aviso {
+      position: absolute;
+      inset-block-start: var(--sc-spacing-0-25);
+      inset-inline-end: var(--sc-spacing-0-25);
+      inline-size: var(--sc-spacing-0-5);
+      block-size: var(--sc-spacing-0-5);
+      border-radius: var(--sc-radius-full);
+      background: var(--sc-icon-warning);
+      box-shadow: 0 0 0 var(--sc-spacing-0-125) var(--sc-bg-surface);
     }
-    .pildora__hora {
+    .mando__hora {
+      display: flex;
+      align-items: center;
+      gap: var(--sc-spacing-0-5);
+      color: var(--sc-text-primary);
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
     }
-    .pildora__ritmo {
+    .mando__ritmo {
       padding: 0 var(--sc-spacing-0-5);
       border-radius: var(--sc-radius-full);
       background: var(--sc-bg-subtle);
       color: var(--sc-text-secondary);
-      font-variant-numeric: tabular-nums;
     }
-    .pildora__ritmo--parado {
+    .mando__ritmo--parado {
       color: var(--sc-text-primary);
     }
   `,
@@ -198,6 +219,9 @@ export class MandoSimulacionComponent {
       .format(new Date(this.simulador.ahora().ms))
       .replace(/\./g, ''),
   );
+
+  /** Si lo que se ve es un momento elegido y no el de ahora: el reloj parado o acelerado, o más de un minuto desfasado. */
+  protected readonly inventado = computed(() => this.simulador.velocidad() !== 1 || Math.abs(this.simulador.ahora().ms - Date.now()) > 60_000);
 
   protected readonly ritmo = computed(() => {
     const v = this.simulador.velocidad();
@@ -222,7 +246,7 @@ export class MandoSimulacionComponent {
   protected cerrar(devolverFoco = false): void {
     if (!this.abierto()) return;
     this.abierto.set(false);
-    if (devolverFoco) this.anfitrion.nativeElement.querySelector<HTMLButtonElement>('.pildora')?.focus();
+    if (devolverFoco) this.anfitrion.nativeElement.querySelector<HTMLButtonElement>('.reloj')?.focus();
   }
 
   /** Un clic fuera del mando lo cierra (los globos del selector viven dentro). */
