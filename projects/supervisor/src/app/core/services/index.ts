@@ -2,8 +2,8 @@ export { BreadcrumbService } from './breadcrumb.service';
 export type { BreadcrumbItem, BreadcrumbCrumb, BreadcrumbDecl } from './breadcrumb.service';
 
 
-export { XlsxExportService } from './xlsx-export.service';
-export type { XlsxExportOptions } from './xlsx-export.service';
+export { XlsxExportService, hojaComoSeVe } from './xlsx-export.service';
+export type { CeldaExportada, CeldasExportadas, PeticionDeExportar, XlsxExportOptions } from './xlsx-export.service';
 
 export { createLocalStore } from './local-store.factory';
 export type { LocalStore, LocalStoreConfig } from './local-store.factory';

@@ -1123,13 +1123,14 @@
       "created": "Etiqueta \"{{name}}\" criada",
       "updated": "Etiqueta \"{{name}}\" atualizada",
       "deleted_single": "Etiqueta \"{{name}}\" eliminada",
-      "deleted_bulk": "{{count}} etiquetas eliminadas"
+      "deleted_bulk": "{{count}} etiquetas eliminadas",
+      "exported": "{{count}} etiquetas exportadas para Excel",
+      "exported_one": "1 etiqueta exportada para Excel"
     },
     "export": {
       "name": "Nome",
       "color": "Cor",
       "description": "Descrição",
-      "assigned_agents": "Agentes atribuídos",
       "sheet": "Etiquetas"
     },
     "actions_button": "Ações",
@@ -1230,7 +1231,9 @@
       "created": "Modelo \"{{name}}\" criado",
       "updated": "Modelo \"{{name}}\" atualizado",
       "deleted_single": "Modelo \"{{name}}\" eliminado",
-      "deleted_bulk": "{{count}} modelos eliminados"
+      "deleted_bulk": "{{count}} modelos eliminados",
+      "exported": "{{count}} modelos exportados para Excel",
+      "exported_one": "1 modelo exportado para Excel"
     },
     "search_placeholder": "Buscar modelos…"
   },
@@ -1321,7 +1324,9 @@
       "created": "Criou-se {{entity}} \"{{name}}\"",
       "updated": "Atualizou-se {{entity}} \"{{name}}\"",
       "deleted_single": "Eliminou-se {{entity}} \"{{name}}\"",
-      "deleted_bulk": "Eliminaram-se {{count}} {{entity}}"
+      "deleted_bulk": "Eliminaram-se {{count}} {{entity}}",
+      "exported": "Exportaram-se {{count}} {{entity}} para Excel",
+      "exported_one": "Exportou-se 1 {{entity}} para Excel"
     },
     "no_results": {
       "with_query": "Nenhum/a {{entity}} corresponde a “{{query}}”.",
@@ -1942,7 +1947,9 @@
       "toasts": {
         "created": "Tipificação «{{name}}» criada",
         "updated": "Tipificação «{{name}}» atualizada",
-        "deleted": "Tipificação «{{name}}» excluída"
+        "deleted": "Tipificação «{{name}}» excluída",
+        "exported": "{{count}} tipificações exportadas para Excel",
+        "exported_one": "1 tipificação exportada para Excel"
       },
       "deleted_bulk": "{{count}} tipificações eliminadas",
       "add_subcategory": "Adicionar subcategoria"
@@ -2185,7 +2192,9 @@
       "updated": "Usuário \"{{name}}\" atualizado",
       "deleted_single": "Usuário \"{{name}}\" eliminado",
       "deleted_bulk": "{{count}} usuários eliminados",
-      "duplicated": "Usuário \"{{name}}\" duplicado como rascunho"
+      "duplicated": "Usuário \"{{name}}\" duplicado como rascunho",
+      "exported": "{{count}} usuários exportados para Excel",
+      "exported_one": "1 usuário exportado para Excel"
     },
     "empty": {
       "title": "Ainda sem usuários",
@@ -2193,13 +2202,11 @@
     },
     "entity_plural": "usuários",
     "export": {
-      "code": "Código",
       "name": "Nome",
       "email": "Email",
       "identifier": "Identificador",
       "type": "Tipo",
       "status": "Estado",
-      "created_at": "Criado",
       "sheet": "Usuários"
     },
     "rename_placeholder": "Nome do usuário",
@@ -2548,7 +2555,9 @@
       "updated": "Grupo \"{{name}}\" atualizado",
       "deleted_single": "Grupo \"{{name}}\" eliminado",
       "deleted_bulk": "{{count}} grupos eliminados",
-      "duplicated": "Grupo \"{{name}}\" duplicado como rascunho"
+      "duplicated": "Grupo \"{{name}}\" duplicado como rascunho",
+      "exported": "{{count}} grupos exportados para Excel",
+      "exported_one": "1 grupo exportado para Excel"
     },
     "empty": {
       "title": "Ainda sem grupos",
@@ -2556,7 +2565,6 @@
     },
     "entity_plural": "grupos",
     "export": {
-      "code": "ID",
       "name": "Nome",
       "phone": "Telefone",
       "priority": "Prioridade",
@@ -2833,7 +2841,9 @@
       "updated": "Agente \"{{name}}\" atualizado",
       "deleted_single": "Agente \"{{name}}\" eliminado",
       "deleted_bulk": "{{count}} agentes eliminados",
-      "duplicated": "Agente \"{{name}}\" duplicado como rascunho"
+      "duplicated": "Agente \"{{name}}\" duplicado como rascunho",
+      "exported": "{{count}} agentes exportados para Excel",
+      "exported_one": "1 agente exportado para Excel"
     },
     "errors": {
       "name_required": "O nome é obrigatório",

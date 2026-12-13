@@ -177,47 +177,69 @@ test('listado · con dos marcados, el clic derecho sobre uno ofrece solo «Elimi
   await expect(page.locator('.p-toast-message')).toContainText('2 agentes eliminados');
 });
 
-test('listado · el Excel lleva todas las columnas, con Canales detrás del teléfono', async ({ page }) => {
-  await goto(page, 'admin/agentes');
+/** Exporta desde «Acciones» y devuelve la hoja «Agentes» del Excel descargado. */
+async function exportar(page: Page) {
   await page.getByRole('button', { name: 'Acciones', exact: true }).click();
   const descarga = page.waitForEvent('download');
-  await page.getByRole('menuitem', { name: 'Exportar', exact: true }).click();
-  const fichero = await (await descarga).path();
+  await page.getByRole('menuitem', { name: /^Exportar/ }).click();
   const { default: ExcelJS } = await import('exceljs');
   const libro = new ExcelJS.Workbook();
-  await libro.xlsx.readFile(fichero);
-  const hoja = libro.getWorksheet('Agentes')!;
-  const cabeceras = (hoja.getRow(1).values as unknown[]).slice(1);
-  expect(cabeceras).toEqual(['ID', 'Nombre', 'Extensión', 'Tipo de extensión', 'Email', 'Teléfono', 'Canales', 'Tipo', 'Estado', 'Grabación', 'Grupos', 'Equipos']);
-  // Los de Tom Hanks, el primero de los datos, los mismos que su celda: cada canal por su nombre.
-  const enLaTabla = await fila(page, 'Tom Hanks').locator('.sc-channel-row__item').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')).join(', '));
-  expect(enLaTabla).not.toBe('');
-  expect(hoja.getRow(2).getCell(2).value).toBe('Tom Hanks');
-  expect(hoja.getRow(2).getCell(7).value).toBe(enLaTabla);
+  await libro.xlsx.readFile(await (await descarga).path());
+  return libro.getWorksheet('Agentes')!;
+}
+
+test('listado · el Excel lleva las columnas que se ven, en su orden, con la extensión en dos (DD-284)', async ({ page }) => {
+  await goto(page, 'admin/agentes');
+  const hoja = await exportar(page);
+  // De inicio, sin ID ni Tipo, que van escondidas (DD-225 §2). La extensión, su número y su tipo (el icono de la celda).
+  expect((hoja.getRow(1).values as unknown[]).slice(1)).toEqual([
+    'Nombre', 'Extensión', 'Tipo de extensión', 'Email', 'Teléfono', 'Canales', 'Estado', 'Grabación', 'Grupos', 'Equipos',
+  ]);
+  // El primero de la tabla, con sus canales por su nombre, los mismos que su celda.
+  const primero = (await columna(page, 'Nombre'))[0]!;
+  const canales = await fila(page, primero).locator('.sc-channel-row__item').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')).join(', '));
+  expect(canales).not.toBe('');
+  expect(hoja.getRow(2).getCell(1).value).toBe(primero);
+  expect(hoja.getRow(2).getCell(6).value).toBe(canales);
+
+  // Con otra lista de columnas guardada (Grupos delante, ID a la vista y sin Email), el Excel la sigue.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'sc-agents-columns-v6',
+      JSON.stringify({
+        order: ['name', 'groups', 'code', 'extension', 'email', 'phone', 'channels', 'type', 'presence', 'recording', 'teams'],
+        visible: ['name', 'groups', 'code', 'extension', 'phone', 'channels', 'presence', 'recording', 'teams'],
+        widths: {},
+      }),
+    ),
+  );
+  await page.reload();
+  await expect(cabecera(page, 'ID')).toBeVisible();
+  const otra = await exportar(page);
+  expect((otra.getRow(1).values as unknown[]).slice(1)).toEqual([
+    'Nombre', 'Grupos', 'ID', 'Extensión', 'Tipo de extensión', 'Teléfono', 'Canales', 'Estado', 'Grabación', 'Equipos',
+  ]);
 });
 
-test('listado · el Excel sale en el orden de los datos aunque la tabla esté ordenada, y sin toast (DD-274)', async ({ page }) => {
+test('listado · el Excel sale en el orden de la tabla y lo cuenta un toast (DD-284)', async ({ page }) => {
   await goto(page, 'admin/agentes');
-  const { default: ExcelJS } = await import('exceljs');
-  const nombres = async (): Promise<unknown[]> => {
-    await page.getByRole('button', { name: 'Acciones', exact: true }).click();
-    const descarga = page.waitForEvent('download');
-    await page.getByRole('menuitem', { name: 'Exportar', exact: true }).click();
-    const libro = new ExcelJS.Workbook();
-    await libro.xlsx.readFile(await (await descarga).path());
-    const hoja = libro.getWorksheet('Agentes')!;
-    return hoja.getColumn(2).values.slice(2);
-  };
-  const deLosDatos = await nombres();
-  expect(deLosDatos.length).toBeGreaterThan(2);
-  // Nombre, de la Z a la A: la tabla cambia de orden y el Excel no.
+  // Nombre, de la Z a la A: el Excel sigue a la tabla.
   await cabecera(page, 'Nombre').click();
   await cabecera(page, 'Nombre').click();
   await expect(cabecera(page, 'Nombre')).toHaveAttribute('aria-sort', 'descending');
-  expect((await columna(page, 'Nombre'))[0]).not.toBe(deLosDatos[0]);
-  expect(await nombres()).toEqual(deLosDatos);
-  // La descarga es el resultado: ningún toast la cuenta.
-  await expect(page.locator('.p-toast-message')).toHaveCount(0);
+  // La tabla pinta solo las filas a la vista (desplazamiento virtual): el Excel empieza por ellas y sigue con las demás.
+  const enLaTabla = await columna(page, 'Nombre');
+  const hoja = await exportar(page);
+  const enElExcel = hoja.getColumn(1).values.slice(2);
+  expect(enElExcel.slice(0, enLaTabla.length)).toEqual(enLaTabla);
+  expect(enElExcel.length).toBeGreaterThan(enLaTabla.length);
+  await expect(page.locator('.p-toast-message')).toContainText(`${enElExcel.length} agentes exportados a Excel`);
+
+  // Uno marcado: solo él, y el toast en singular.
+  await fila(page, enLaTabla[1]!).locator('p-table-checkbox').click();
+  const uno = await exportar(page);
+  expect(uno.getColumn(1).values.slice(2)).toEqual([enLaTabla[1]]);
+  await expect(page.locator('.p-toast-message', { hasText: '1 agente exportado a Excel' })).toBeVisible();
 });
 
 test('duplicar · la foto y el móvil salen vacíos, y la copia nace «Desconectado»', async ({ page }) => {

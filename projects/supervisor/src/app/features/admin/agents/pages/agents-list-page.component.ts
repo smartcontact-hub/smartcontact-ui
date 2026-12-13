@@ -12,7 +12,7 @@ import { type MenuItem } from 'primeng/api';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
-import { ResultadoAccionService, XlsxExportService } from '@core/services';
+import { type CeldasExportadas, hojaComoSeVe, type PeticionDeExportar, ResultadoAccionService, XlsxExportService } from '@core/services';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { CeldaVaciaComponent, ChannelIconComponent, type LabelColor, ListPageComponent, PresenceAvatarComponent } from '@shared/components';
@@ -479,47 +479,50 @@ export class AgentsListPageComponent {
     return EXTENSION_ICONS[type];
   }
 
-  /** Exporta TODOS los campos de la tabla, se vean o no: el fichero es para trabajar con él, no una foto. Con los canales,
-   *  por su nombre, como pide SISMAC-4060 (DD-225). */
-  protected onExport(visibleRows: readonly Agent[]): void {
+  /**
+   * Lo que se ve, como se ve (DD-284, que enmienda DD-225 §10): las columnas a la vista en su orden y las filas en el de la
+   * tabla. La extensión da dos columnas, su número y su tipo, que la celda dice con el icono; los canales, por su nombre.
+   */
+  protected onExport(peticion: PeticionDeExportar<Agent>): void {
     const t = (key: string): string => this.translate.instant(key);
-    const headers = [
-      t('agents.export.code'),
-      t('agents.export.name'),
-      t('agents.export.extension'),
-      t('agents.export.extension_type'),
-      t('agents.export.email'),
-      t('agents.export.phone'),
-      t('agents.export.channels'),
-      t('agents.export.type'),
-      t('agents.export.status'),
-      t('agents.export.recording'),
-      t('agents.export.groups'),
-      t('repositories.equipos.title'),
-    ];
-    const rows = visibleRows.map((a) => [
-      a.code,
-      a.name,
-      a.extension,
-      t(`agents.ext_kind.${a.extensionType}`),
-      a.email ?? '',
-      a.phone ?? '',
-      this.channelsForAgent(a.id)
-        .map((c) => t(FAMILY_LABEL_KEYS[c]))
-        .join(', '),
-      t(this.typeKeys[a.agentType]),
-      a.presenceStatus ? t(this.presenceKeys[a.presenceStatus]) : '',
-      t(a.permissions.recording ? 'common.yes' : 'common.no'),
-      this.groupsForAgent(a.id)
-        .map((g) => g.name)
-        .join(', '),
-      this.teamsOf(a),
-    ]);
+    const celdas: CeldasExportadas<Agent> = {
+      name: [{ cabecera: t('agents.export.name'), valor: (a) => a.name }],
+      code: [{ cabecera: t('agents.export.code'), valor: (a) => a.code }],
+      extension: [
+        { cabecera: t('agents.export.extension'), valor: (a) => a.extension },
+        { cabecera: t('agents.export.extension_type'), valor: (a) => t(`agents.ext_kind.${a.extensionType}`) },
+      ],
+      email: [{ cabecera: t('agents.export.email'), valor: (a) => a.email ?? '' }],
+      phone: [{ cabecera: t('agents.export.phone'), valor: (a) => a.phone ?? '' }],
+      channels: [
+        {
+          cabecera: t('agents.export.channels'),
+          valor: (a) =>
+            this.channelsForAgent(a.id)
+              .map((c) => t(FAMILY_LABEL_KEYS[c]))
+              .join(', '),
+        },
+      ],
+      type: [{ cabecera: t('agents.export.type'), valor: (a) => t(this.typeKeys[a.agentType]) }],
+      presence: [{ cabecera: t('agents.export.status'), valor: (a) => (a.presenceStatus ? t(this.presenceKeys[a.presenceStatus]) : '') }],
+      recording: [{ cabecera: t('agents.export.recording'), valor: (a) => t(a.permissions.recording ? 'common.yes' : 'common.no') }],
+      groups: [
+        {
+          cabecera: t('agents.export.groups'),
+          valor: (a) =>
+            this.groupsForAgent(a.id)
+              .map((g) => g.name)
+              .join(', '),
+        },
+      ],
+      teams: [{ cabecera: t('repositories.equipos.title'), valor: (a) => this.teamsOf(a) }],
+    };
+    const cuantos = peticion.filas.length;
     this.xlsx.export({
-      headers,
-      rows,
+      ...hojaComoSeVe(peticion, celdas),
       sheetName: t('agents.export.sheet'),
       filePrefix: 'agentes',
+      resultado: this.translate.instant(cuantos === 1 ? 'agents.toasts.exported_one' : 'agents.toasts.exported', { count: cuantos }),
     });
   }
 }

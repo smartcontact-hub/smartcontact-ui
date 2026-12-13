@@ -1123,13 +1123,14 @@
       "created": "Label \"{{name}}\" created",
       "updated": "Label \"{{name}}\" updated",
       "deleted_single": "Label \"{{name}}\" deleted",
-      "deleted_bulk": "{{count}} labels deleted"
+      "deleted_bulk": "{{count}} labels deleted",
+      "exported": "{{count}} labels exported to Excel",
+      "exported_one": "1 label exported to Excel"
     },
     "export": {
       "name": "Name",
       "color": "Color",
       "description": "Description",
-      "assigned_agents": "Assigned agents",
       "sheet": "Labels"
     },
     "actions_button": "Actions",
@@ -1230,7 +1231,9 @@
       "created": "Template \"{{name}}\" created",
       "updated": "Template \"{{name}}\" updated",
       "deleted_single": "Template \"{{name}}\" deleted",
-      "deleted_bulk": "{{count}} templates deleted"
+      "deleted_bulk": "{{count}} templates deleted",
+      "exported": "{{count}} templates exported to Excel",
+      "exported_one": "1 template exported to Excel"
     },
     "search_placeholder": "Search templates…"
   },
@@ -1321,7 +1324,9 @@
       "created": "{{entity}} \"{{name}}\" created",
       "updated": "{{entity}} \"{{name}}\" updated",
       "deleted_single": "{{entity}} \"{{name}}\" deleted",
-      "deleted_bulk": "{{count}} {{entity}} deleted"
+      "deleted_bulk": "{{count}} {{entity}} deleted",
+      "exported": "{{count}} {{entity}} exported to Excel",
+      "exported_one": "1 {{entity}} exported to Excel"
     },
     "no_results": {
       "with_query": "No {{entity}} match “{{query}}”.",
@@ -1942,7 +1947,9 @@
       "toasts": {
         "created": "Typification \"{{name}}\" created",
         "updated": "Typification \"{{name}}\" updated",
-        "deleted": "Typification \"{{name}}\" deleted"
+        "deleted": "Typification \"{{name}}\" deleted",
+        "exported": "{{count}} typifications exported to Excel",
+        "exported_one": "1 typification exported to Excel"
       },
       "deleted_bulk": "{{count}} typifications deleted",
       "add_subcategory": "Add subcategory"
@@ -2185,7 +2192,9 @@
       "updated": "User \"{{name}}\" updated",
       "deleted_single": "User \"{{name}}\" deleted",
       "deleted_bulk": "{{count}} users deleted",
-      "duplicated": "User \"{{name}}\" duplicated as draft"
+      "duplicated": "User \"{{name}}\" duplicated as draft",
+      "exported": "{{count}} users exported to Excel",
+      "exported_one": "1 user exported to Excel"
     },
     "empty": {
       "title": "No users yet",
@@ -2193,13 +2202,11 @@
     },
     "entity_plural": "users",
     "export": {
-      "code": "Code",
       "name": "Name",
       "email": "Email",
       "identifier": "Identifier",
       "type": "Type",
       "status": "Status",
-      "created_at": "Created",
       "sheet": "Users"
     },
     "rename_placeholder": "User name",
@@ -2548,7 +2555,9 @@
       "updated": "Group \"{{name}}\" updated",
       "deleted_single": "Group \"{{name}}\" deleted",
       "deleted_bulk": "{{count}} groups deleted",
-      "duplicated": "Group \"{{name}}\" duplicated as draft"
+      "duplicated": "Group \"{{name}}\" duplicated as draft",
+      "exported": "{{count}} groups exported to Excel",
+      "exported_one": "1 group exported to Excel"
     },
     "empty": {
       "title": "No groups yet",
@@ -2556,7 +2565,6 @@
     },
     "entity_plural": "groups",
     "export": {
-      "code": "ID",
       "name": "Name",
       "phone": "Phone",
       "priority": "Priority",
@@ -2833,7 +2841,9 @@
       "updated": "Agent \"{{name}}\" updated",
       "deleted_single": "Agent \"{{name}}\" deleted",
       "deleted_bulk": "{{count}} agents deleted",
-      "duplicated": "Agent \"{{name}}\" duplicated as draft"
+      "duplicated": "Agent \"{{name}}\" duplicated as draft",
+      "exported": "{{count}} agents exported to Excel",
+      "exported_one": "1 agent exported to Excel"
     },
     "errors": {
       "name_required": "Name is required",
