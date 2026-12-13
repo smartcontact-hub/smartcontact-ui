@@ -9174,7 +9174,7 @@ número de dibujos). Pendiente de decidir: el foco de los campos (anillo y borde
 
 ## DD-95 · 2026-09-14 — Las listas hacen scroll dentro de la tabla: se ajusta a sus filas y, con muchas, solo pinta las que se ven
 
-**Contexto** · El jefe de Rafa pidió que al bajar no se pierdan el buscador ni la cabecera de columnas, y
+**Contexto** · La revisión de producto pidió que al bajar no se pierdan el buscador ni la cabecera de columnas, y
 preguntó si era mucho desarrollo frente a una tabla con scroll propio. Se midieron las dos en ramas que no se
 funden (`comparar/tabla-sticky` y `comparar/tabla-scroll`, informe en `~/Documents/Claude/2026-09
 tabla-sticky-vs-scroll/`): con la cabecera fija y scroll de página, 5.000 filas tardan 3 min 36 s y 1,37 GB;
@@ -12812,7 +12812,7 @@ frágil (cambiar miembros de un grupo o renombrar no se reflejaba). Y dirección
   derivando `servicios/grupos/agentes` planos (`deriveLegacyScope`) → listado/`scopeOverlaps` intactos.
 - **Unifica dirección + duración como campos** del builder (cierra el abierto de DD-26) → mata el bug dirección-×2
   por construcción. Operadores contextuales por kind (lista: es/no es · número: más de/menos de/entre).
-- **Estimación de procesado** (adaptada de la PPT del jefe, sticky): proyección día/mes desde el **ratio REAL**
+- **Estimación de procesado** (adaptada de la propuesta de referencia, sticky): proyección día/mes desde el **ratio REAL**
   (matched/total sobre el mock) × volumen base demo documentado (`CONVERSATIONS_PER_DAY`) → es **estimación, no dato**.
   Barra de proporción (amplia vs quirúrgica). **Rechazado** un gráfico día/mes (2 números de escala distinta = slop).
 - **Guía de errores** (`condition-validate.core.mjs`, pura+testeada): incompleta/rango inválido = **error** (bloquean
@@ -12825,8 +12825,8 @@ frágil (cambiar miembros de un grupo o renombrar no se reflejaba). Y dirección
   `duration-presets.core`) + `.d.mts` + wrapper `.ts` → cubierta por `test:unit` (node:test) en el gate. **118 tests.**
 
 **Verificado**: verify entero verde (incl. `audit:components` regenerado: `sc-select` 31→33 por los presets), AOT,
-118 tests, preview en vivo (impacto 8/34 → barra 24%, contradicción, presets, MVP sin grabación/borradores, regla del
-jefe en la lista). **Slop/impeccable**: builder limpio (0 gradient-text, 0 border-left stripes, 0 glassmorphism); el
+118 tests, preview en vivo (impacto 8/34 → barra 24%, contradicción, presets, MVP sin grabación/borradores, regla de la
+propuesta de referencia en la lista). **Slop/impeccable**: builder limpio (0 gradient-text, 0 border-left stripes, 0 glassmorphism); el
 único visual añadido (barra de proporción) es dato real, no decoración.
 
 ---
