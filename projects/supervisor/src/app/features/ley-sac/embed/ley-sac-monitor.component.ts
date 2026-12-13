@@ -236,7 +236,7 @@ export class LeySacMonitorComponent {
   });
 
   // ─── Detalle ──────────────────────────────────────────────────────────────
-  protected readonly columns: ScColumnDef[] = [
+  protected readonly columns = computed<ScColumnDef[]>(() => [
     { field: 'period', header: 'Período' },
     { field: 'calls', header: 'Llamadas', align: 'right' },
     { field: 'intentPct', header: 'Intención < 3 min', align: 'right' },
@@ -245,7 +245,7 @@ export class LeySacMonitorComponent {
     { field: 'agentAvg', header: 'T. agente', align: 'right' },
     { field: 'consentTotal', header: 'Consienten', align: 'right' },
     { field: 'consentPct', header: '% consienten', align: 'right' },
-  ];
+  ]);
   protected readonly rows = computed(() =>
     this.buckets()
       .filter((b) => b.stats.calls > 0)
@@ -308,8 +308,8 @@ export class LeySacMonitorComponent {
 
   protected download(): void {
     this.xlsx.export({
-      headers: this.columns.map((c) => c.header),
-      rows: this.rows().map((r) => this.columns.map((c) => r[c.field] ?? '')),
+      headers: this.columns().map((c) => c.header),
+      rows: this.rows().map((r) => this.columns().map((c) => r[c.field] ?? '')),
       sheetName: 'Ley SAC',
       filePrefix: `ley-sac_${this.year()}_${this.grain()}`,
     });

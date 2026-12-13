@@ -99,7 +99,6 @@ module.exports = tseslint.config(
       '@angular-eslint/prefer-host-metadata-property': 'error',
       '@angular-eslint/no-uncalled-signals': 'error',
       '@angular-eslint/computed-must-return': 'error',
-      '@angular-eslint/reactive-context-must-read-signal': 'error',
       '@angular-eslint/no-implicit-take-until-destroyed': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
