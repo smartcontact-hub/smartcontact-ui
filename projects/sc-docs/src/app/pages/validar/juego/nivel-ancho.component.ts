@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core';
+import { Component, computed, output, signal } from '@angular/core';
 
 import { Motor, Resultado } from './juego.types';
 
@@ -60,7 +60,6 @@ const TOPE = 1200;
   selector: 'app-nivel-ancho',
   templateUrl: './nivel-ancho.component.html',
   styleUrl: './nivel-ancho.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NivelAnchoComponent {
   readonly tiro = output<boolean>();

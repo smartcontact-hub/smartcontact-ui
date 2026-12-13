@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -31,7 +30,6 @@ const SIZES_SNIPPET = `<sc-inputtext label="Small" size="sm" />
   selector: 'app-inputtext-demo',
   imports: [ScInputTextComponent, FormsModule, StoryHostComponent],
   templateUrl: './inputtext-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputTextDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

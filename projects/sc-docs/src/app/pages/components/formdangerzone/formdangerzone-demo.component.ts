@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -22,7 +21,6 @@ const BASIC_SNIPPET = `<sc-form-danger-zone
   selector: 'app-formdangerzone-demo',
   imports: [ScFormDangerZoneComponent, StoryHostComponent],
   templateUrl: './formdangerzone-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormDangerZoneDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

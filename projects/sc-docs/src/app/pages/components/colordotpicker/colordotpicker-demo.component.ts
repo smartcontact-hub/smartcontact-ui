@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -21,7 +20,6 @@ const BASIC_SNIPPET = `<sc-color-dot-picker [options]="options" [(value)]="value
   selector: 'app-colordotpicker-demo',
   imports: [ScColorDotPickerComponent, StoryHostComponent],
   templateUrl: './colordotpicker-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorDotPickerDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

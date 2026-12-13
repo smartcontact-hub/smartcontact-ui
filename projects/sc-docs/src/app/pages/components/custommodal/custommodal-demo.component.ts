@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -77,7 +76,6 @@ const DECLARATIVE_SNIPPET = `<!-- Extensión nuestra: sin servicio, atado al est
       <sc-button scCustomModalFooter label="Guardar" (clicked)="save()()" />
     </sc-custom-modal>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomModalDemoContentComponent {
   static readonly scDynamicDialogDefaults = SC_CUSTOM_MODAL_DYNAMIC_DIALOG_DEFAULTS;
@@ -101,7 +99,6 @@ export class CustomModalDemoContentComponent {
   ],
   providers: [provideScDynamicDialog()],
   templateUrl: './custommodal-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomModalDemoComponent {
   private readonly dynamicDialog = inject(ScDynamicDialogService);

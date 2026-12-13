@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { isTypingTarget } from '@smartcontact-hub/components/core';
@@ -57,7 +57,7 @@ export const SC_KEYBOARD_SHORTCUTS_DEFAULT_GROUPS: readonly ScShortcutGroup[] = 
   imports: [ScCustomModalComponent, TranslateModule],
   templateUrl: './sc-keyboard-shortcuts.component.html',
   styleUrl: './sc-keyboard-shortcuts.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class ScKeyboardShortcutsComponent {
   private readonly palette = inject(ScCommandPaletteService);
@@ -75,7 +75,6 @@ export class ScKeyboardShortcutsComponent {
     registerScTranslations(translate, SC_KEYBOARD_SHORTCUTS_TRANSLATIONS);
   }
 
-  @HostListener('document:keydown', ['$event'])
   onKeydown(event: KeyboardEvent): void {
 
     /* `?` abre el cheat-sheet — pero solo cuando el usuario no está tipeando en

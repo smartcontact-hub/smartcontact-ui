@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -40,7 +39,6 @@ const BORDERLESS_SNIPPET = `<sc-tag variant="label" labelColor="blue" [bordered]
   selector: 'app-tag-demo',
   imports: [ScTagComponent, StoryHostComponent],
   templateUrl: './tag-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TagDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

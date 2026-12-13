@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { booleanAttribute, Component, computed, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import type { ToggleSwitchPassThrough } from 'primeng/types/toggleswitch';
@@ -28,11 +28,9 @@ let toggleIdCounter = 0;
  */
 @Component({
   selector: 'sc-toggleswitch',
-  standalone: true,
   imports: [FormsModule, ToggleSwitchModule],
   templateUrl: './sc-toggleswitch.component.html',
   styleUrl: './sc-toggleswitch.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScToggleSwitchComponent {
   /** Si el interruptor está encendido. */

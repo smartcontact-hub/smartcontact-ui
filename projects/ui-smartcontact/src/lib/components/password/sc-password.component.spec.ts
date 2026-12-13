@@ -13,7 +13,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { ScPasswordComponent } from './sc-password.component';
 
 @Component({
-  standalone: true,
   imports: [ScPasswordComponent],
   template: `<sc-password inputId="clave" label="Contraseña" [feedback]="feedback()" [helperText]="ayuda()" [(value)]="valor" />`,
 })

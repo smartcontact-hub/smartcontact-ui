@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CabeceraComponent } from '../../shared/cabecera.component';
@@ -17,9 +17,7 @@ interface PasoEscala {
  */
 @Component({
   selector: 'app-espaciado',
-  standalone: true,
   imports: [CabeceraComponent, RouterLink, TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-cabecera
       arte="espaciado"

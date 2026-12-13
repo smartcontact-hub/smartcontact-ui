@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -50,11 +49,9 @@ function fuerzaDe(valor: string): 0 | 1 | 2 | 3 {
  */
 @Component({
   selector: 'sc-password',
-  standalone: true,
   imports: [InputPassword, ScIconComponent, ScFieldLabelComponent, ScFieldMsgComponent, TranslateModule],
   templateUrl: './sc-password.component.html',
   styleUrl: './sc-password.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-password',

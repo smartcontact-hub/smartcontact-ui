@@ -1,6 +1,5 @@
 import {
     booleanAttribute,
-    ChangeDetectionStrategy,
     Component,
     contentChild,
     input,
@@ -25,11 +24,9 @@ let scPanelIdSeq = 0;
 
 @Component({
     selector: 'sc-panel',
-    standalone: true,
     imports: [PanelModule, NgTemplateOutlet],
     templateUrl: './sc-panel.component.html',
     styleUrl: './sc-panel.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
     host: {
         class: 'sc-panel',

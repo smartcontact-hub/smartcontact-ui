@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, viewChild } from '@angular/core';
+import { Component, TemplateRef, computed, viewChild } from '@angular/core';
 import { TooltipModule } from 'primeng/tooltip';
 
 import { ScButtonComponent, ScTagComponent } from '@smartcontact-hub/components';
@@ -40,7 +40,6 @@ const BARRA_SNIPPET = `<!-- En la barra superior (lo que una pantalla pone en su
   imports: [ScButtonComponent, ScTagComponent, StoryHostComponent, TooltipModule],
   templateUrl: './tooltip-demo.component.html',
   styleUrl: './tooltip-demo.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TooltipDemoComponent {
   protected readonly iconoTpl = viewChild<TemplateRef<StoryContext>>('icono');

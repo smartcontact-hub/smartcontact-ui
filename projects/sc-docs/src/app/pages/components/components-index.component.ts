@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -266,7 +266,6 @@ import { CabeceraComponent } from '../../shared/cabecera.component';
       }
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComponentsIndexComponent {
   /** Familias no vacías, en el orden del catálogo (mismo origen que la sidebar). */

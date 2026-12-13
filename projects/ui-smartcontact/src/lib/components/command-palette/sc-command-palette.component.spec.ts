@@ -12,7 +12,6 @@ import { ScCommandPaletteComponent } from './sc-command-palette.component';
 import { ScCommandPaletteService } from './sc-command-palette.service';
 
 @Component({
-  standalone: true,
   imports: [ScCommandPaletteComponent],
   template: `<button id="abre" type="button">Abrir</button><sc-command-palette />`,
 })

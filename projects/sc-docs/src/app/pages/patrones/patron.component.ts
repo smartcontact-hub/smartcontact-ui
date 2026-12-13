@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -21,11 +21,9 @@ import { PATRONES } from './patrones-datos';
  */
 @Component({
   selector: 'app-patron',
-  standalone: true,
   imports: [EscenaPatronComponent, RouterLink, ScIconComponent, TranslatePipe],
   templateUrl: './patron.component.html',
   styleUrl: './patron.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatronComponent {
   private readonly ruta = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('ruta') ?? '')), {

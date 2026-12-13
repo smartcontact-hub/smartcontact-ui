@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -16,7 +15,6 @@ const DEFAULT_SNIPPET = `<sc-progressspinner />`;
   selector: 'app-progressspinner-demo',
   imports: [ScProgressSpinnerComponent, StoryHostComponent],
   templateUrl: './progressspinner-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgressSpinnerDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');
