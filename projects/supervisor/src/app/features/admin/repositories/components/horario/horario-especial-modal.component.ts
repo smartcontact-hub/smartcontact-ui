@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, type OnInit, output, signal } from '@angular/core';
+import { Component, computed, inject, input, type OnInit, output, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import {
@@ -45,7 +45,6 @@ export type FechaEspecialNueva = Omit<FechaEspecial, 'id'> & { readonly id: numb
   ],
   templateUrl: './horario-especial-modal.component.html',
   styleUrl: './horario-modal.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorarioEspecialModalComponent implements OnInit {
   private readonly translate = inject(TranslateService);

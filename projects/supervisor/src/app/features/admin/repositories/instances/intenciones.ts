@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { RepoListPageComponent } from '../components/repo-list-page.component';
 import { RepoColumnDef, RepoFieldDef, RepoPageConfig } from '../components/repo-types';
@@ -62,7 +62,6 @@ const FIELDS: readonly RepoFieldDef[] = [
   selector: 'sc-intenciones-page',
   imports: [RepoListPageComponent],
   template: `<sc-repo-list-page [config]="config" [store]="store" />`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IntencionesPageComponent {
   protected readonly store = inject(IntencionesStore);

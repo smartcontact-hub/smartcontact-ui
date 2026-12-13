@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, input, TemplateRef, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScBadgeComponent as BadgeComponent, ScDatatableComponent as DatatableComponent } from '@smartcontact-hub/components';
 import type { ScColumnCellContext, ScColumnDef } from '@smartcontact-hub/components';
@@ -18,7 +18,6 @@ import { formatDuration } from '../../data/format-duration';
   imports: [TooltipModule, TranslateModule, BadgeComponent, DatatableComponent],
   templateUrl: './agents-table-widget.component.html',
   styleUrl: './agents-table-widget.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentsTableWidgetComponent {
   private readonly translate = inject(TranslateService);

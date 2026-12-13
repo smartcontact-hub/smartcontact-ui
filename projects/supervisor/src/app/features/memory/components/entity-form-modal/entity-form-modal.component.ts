@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -66,7 +65,6 @@ interface ListValueDraft {
   ],
   templateUrl: './entity-form-modal.component.html',
   styleUrl: './entity-form-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EntityFormModalComponent {
   private readonly entitiesStore = inject(EntitiesStore);

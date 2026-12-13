@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, type TemplateRef, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { type MenuItem } from 'primeng/api';
@@ -61,7 +61,6 @@ const COLUMN_PREF_KEY = 'sc-groups-columns-v4';
   ],
   templateUrl: './groups-list-page.component.html',
   styleUrl: './groups-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupsListPageComponent {
   private readonly groupsStore = inject(GroupsStore);
@@ -362,7 +361,7 @@ export class GroupsListPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.onRowDelete(group),
+        command: () => void this.onRowDelete(group),
       },
     ];
   }

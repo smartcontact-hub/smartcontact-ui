@@ -4,7 +4,6 @@ import { subcanalesConHorario } from './horario-uso.service';
 
 /** Los sitios donde se usa un horario, en el orden en que se enseñan. */
 export type TipoDeUso = 'grupos' | 'calendarios';
-export const TIPOS_DE_USO: readonly TipoDeUso[] = ['grupos', 'calendarios'];
 
 /** El icono (Material Symbols) de cada sitio. */
 export const ICONO_DE_USO: Readonly<Record<TipoDeUso, string>> = { grupos: 'groups', calendarios: 'calendar_month' };

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 
 import { RepoListPageComponent } from '../components/repo-list-page.component';
 import { RepoColumnDef, RepoPageConfig } from '../components/repo-types';
@@ -30,7 +30,6 @@ const columnas = (horariosDe: (c: CalendarioDeFestivos) => number): readonly Rep
   selector: 'sc-festivos-page',
   imports: [RepoListPageComponent],
   template: `<sc-repo-list-page [config]="config" [store]="store" />`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FestivosPageComponent {
   private readonly uso = inject(FestivosUsoService);

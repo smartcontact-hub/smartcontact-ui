@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DOCUMENT,
@@ -60,7 +59,6 @@ const BUSCADOR_DESDE = 12;
   ],
   templateUrl: './column-toggle.component.html',
   styleUrl: './column-toggle.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColumnToggleComponent {
   private readonly translate = inject(TranslateService);

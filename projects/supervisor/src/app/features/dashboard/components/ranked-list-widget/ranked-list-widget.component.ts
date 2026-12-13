@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { MeterGroupModule } from 'primeng/metergroup';
 import { TooltipModule } from 'primeng/tooltip';
@@ -15,7 +15,6 @@ import { AnimateOnChangeDirective } from '@core/directives';
   imports: [TooltipModule, TranslateModule, MeterGroupModule, AnimateOnChangeDirective],
   templateUrl: './ranked-list-widget.component.html',
   styleUrl: './ranked-list-widget.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RankedListWidgetComponent {
   readonly items = input.required<readonly RankedItem[]>();

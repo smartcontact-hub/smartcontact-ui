@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScToggleSwitchComponent } from '@smartcontact-hub/components';
 
@@ -18,7 +18,6 @@ export const DIAS_DE_LA_SEMANA = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun
   imports: [HorarioFranjasComponent, ScToggleSwitchComponent, TranslateModule],
   templateUrl: './horario-semana.component.html',
   styleUrl: './horario-semana.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorarioSemanaComponent {
   private readonly translate = inject(TranslateService);

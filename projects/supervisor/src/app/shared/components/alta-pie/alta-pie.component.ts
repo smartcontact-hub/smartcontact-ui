@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScButtonComponent } from '@smartcontact-hub/components';
 
@@ -21,7 +21,6 @@ import { ScButtonComponent } from '@smartcontact-hub/components';
 @Component({
   selector: 'sc-alta-pie',
   imports: [TranslateModule, ScButtonComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="alta-pie">
       @if (conAnterior()) {

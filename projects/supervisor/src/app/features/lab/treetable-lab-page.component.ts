@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, type Signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, type Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -199,7 +199,6 @@ type FooterCell = { readonly kind: 'label'; readonly span: number } | { readonly
   ],
   templateUrl: './treetable-lab-page.component.html',
   styleUrl: './treetable-lab-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TreetableLabPageComponent {
   protected readonly theme = inject(ThemeService);

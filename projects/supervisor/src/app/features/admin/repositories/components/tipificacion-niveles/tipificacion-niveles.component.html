@@ -9,14 +9,12 @@
     }
   </div>
 
-  @if (ramas().length === 0) {
-    <p class="arbol__vacio sc-text-body-regular">{{ 'repositories.tipificaciones.tree_empty' | translate }}</p>
-  }
-
   @for (opcion of ramas(); track opcion.id) {
     <div class="arbol__rama">
       <ng-container *ngTemplateOutlet="rama; context: { $implicit: opcion, padres: [], nivel: 0 }" />
     </div>
+  } @empty {
+    <p class="arbol__vacio sc-text-body-regular">{{ 'repositories.tipificaciones.tree_empty' | translate }}</p>
   }
 </div>
 

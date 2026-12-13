@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -59,7 +59,6 @@ import { ContactCenterBorradorService } from './contact-center-borrador.service'
   ],
   templateUrl: './aed-grupos-page.component.html',
   styleUrls: ['./aed-defaults-page.component.scss', './aed-grupos-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AedGruposPageComponent {
   private readonly translate = inject(TranslateService);
@@ -75,7 +74,7 @@ export class AedGruposPageComponent {
 
   protected durationOptions(value: number) {
     this.lang();
-    return groupDurationOptions(value, this.translate.currentLang || 'es');
+    return groupDurationOptions(value, this.translate.getCurrentLang() || 'es');
   }
 
   protected queueSizeError(queue: ChannelQueue): string | undefined {

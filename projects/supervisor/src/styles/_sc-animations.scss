@@ -11,12 +11,15 @@
  * disparen reflow (width/height/top/left). Esto es lo que las hace
  * baratas en CPU y respeta memoria `feedback_no_layout_shift`.
  *
- * | Animación   | Duración | Curva                | Uso típico                          |
- * |-------------|----------|----------------------|-------------------------------------|
- * | sc-bump     | 260ms    | --sc-ease-out        | counter cambia (cifra hero, badge)  |
- * | sc-pulse    | 360ms    | --sc-ease-out        | toggle activa/cambia (más visible)  |
- * | sc-shake    | 280ms    | ease                 | acción bloqueada (toggle disabled)  |
- * | sc-delta-fly| 750ms    | --sc-ease-out forwds | ghost "+N"/"−N" flotando arriba     |
+ * | Animación   | Duración | Curva                         | Uso típico                          |
+ * |-------------|----------|-------------------------------|-------------------------------------|
+ * | sc-bump     | 260ms    | --sc-easing-emphasized        | counter cambia (cifra hero, badge)  |
+ * | sc-pulse    | 360ms    | --sc-easing-emphasized        | toggle activa/cambia (más visible)  |
+ * | sc-shake    | 280ms    | ease                          | acción bloqueada (toggle disabled)  |
+ * | sc-delta-fly| 750ms    | --sc-easing-emphasized forwds | ghost "+N"/"−N" flotando arriba     |
+ *
+ * La curva es la del DS: `--sc-ease-out`, que se usó aquí hasta el 2026-12-13, no lo declaraba nadie y se pintaba con
+ * la reserva escrita a mano. `token-guard` (regla 9) ya no deja usar un token que no existe.
  *
  * Patrón de uso (Angular signals): re-disparar el keyframe cambiando
  * un atributo `[attr.data-anim-key]="counter()"` o toggleando una
@@ -76,7 +79,7 @@
 }
 
 .animate-sc-bump {
-  animation: sc-bump 260ms var(--sc-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  animation: sc-bump 260ms var(--sc-easing-emphasized);
 }
 
 @media (prefers-reduced-motion: reduce) {

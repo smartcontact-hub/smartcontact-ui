@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
@@ -17,7 +17,6 @@ import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
   imports: [IconComponent, TranslateModule],
   templateUrl: './seguridad-page.component.html',
   styleUrl: './seguridad-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SeguridadPageComponent {
   protected readonly shieldIcon = 'shield';

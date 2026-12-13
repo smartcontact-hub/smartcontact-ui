@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import {
   type AvatarIllustrationPool,
   buildIllustrationSrc,
@@ -48,10 +48,8 @@ const ILLUSTRATION_BASE = '/assets/avatars';
  */
 @Component({
   selector: 'sc-illustrated-avatar',
-  standalone: true,
   templateUrl: './illustrated-avatar.component.html',
   styleUrl: './illustrated-avatar.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IllustratedAvatarComponent {
   readonly name = input.required<string>();

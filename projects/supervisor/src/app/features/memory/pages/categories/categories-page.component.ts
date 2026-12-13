@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -54,7 +53,6 @@ import { RulesStore } from '../../state/rules.store';
   ],
   templateUrl: './categories-page.component.html',
   styleUrl: './categories-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CategoriesPageComponent {
   private readonly categoriesStore = inject(CategoriesStore);
@@ -200,7 +198,7 @@ export class CategoriesPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.confirmDelete(cat),
+        command: () => void this.confirmDelete(cat),
       },
     ];
   }

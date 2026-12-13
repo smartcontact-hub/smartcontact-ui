@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { SidebarComponent } from '../sidebar/sidebar.component';
@@ -14,6 +14,5 @@ import { TopBarComponent } from '../top-bar/top-bar.component';
   imports: [RouterOutlet, SidebarComponent, TopBarComponent, TranslateModule],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppShellComponent {}

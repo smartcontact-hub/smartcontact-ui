@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type {
   ScMatrixColumn,
@@ -58,7 +58,6 @@ import { ContactCenterBorradorService } from './contact-center-borrador.service'
   ],
   templateUrl: './aed-agentes-page.component.html',
   styleUrls: ['./aed-defaults-page.component.scss', './aed-agentes-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AedAgentesPageComponent {
   private readonly translate = inject(TranslateService);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal, type TemplateRef, untracked, viewChild } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal, type TemplateRef, untracked, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import {
@@ -46,7 +46,6 @@ interface Fila {
   ],
   templateUrl: './agent-assignment-table.component.html',
   styleUrl: './agent-assignment-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentAssignmentTableComponent {
   private readonly translate = inject(TranslateService);

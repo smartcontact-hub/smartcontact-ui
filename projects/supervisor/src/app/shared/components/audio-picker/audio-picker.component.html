@@ -19,10 +19,6 @@
     />
     <div class="audio-picker__row">
       <sc-button type="button" size="sm" icon="add" [label]="chooseLabel()" (clicked)="archivo.click()" />
-      @if (!file()) {
-        <!-- «o suelta aquí el archivo.» al lado de «Elegir», en la misma fila, como en la app (DD-275). -->
-        <span class="audio-picker__drop sc-text-caption-regular">{{ dropLabel() }}</span>
-      }
       @if (file(); as f) {
         <span class="audio-picker__name sc-text-body-regular">{{ f.name }}</span>
         <sc-button
@@ -36,6 +32,9 @@
           [ariaLabel]="removeLabel()"
           (clicked)="remove()"
         />
+      } @else {
+        <!-- «o suelta aquí el archivo.» al lado de «Elegir», en la misma fila, como en la app (DD-275). -->
+        <span class="audio-picker__drop sc-text-caption-regular">{{ dropLabel() }}</span>
       }
     </div>
     @if (file(); as f) {

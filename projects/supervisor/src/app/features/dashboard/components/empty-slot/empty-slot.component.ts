@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
@@ -14,7 +14,6 @@ import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/componen
   imports: [TranslateModule, ButtonComponent],
   templateUrl: './empty-slot.component.html',
   styleUrl: './empty-slot.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EmptySlotComponent {
   readonly splitAction = input<'split' | 'gather' | null>(null);

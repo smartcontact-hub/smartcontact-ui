@@ -4,7 +4,7 @@
   <span class="visually-hidden" aria-live="polite">{{ anuncio() }}</span>
   <div class="sv__rejilla">
     <div class="sv__ejes" aria-hidden="true">
-      @for (m of marcas(); track m.h) {
+      @for (m of marcas; track m.h) {
         <span class="sv__marca" [class.sc-text-caption-regular]="!m.mayor" [class.sc-text-caption-semibold]="m.mayor" [style.left.%]="m.izq" [class.sv__marca--ini]="m.ini" [class.sv__marca--fin]="m.fin" [class.sv__marca--mayor]="m.mayor" [class.sv__marca--impar]="m.impar">{{ m.h }}</span>
       }
     </div>
@@ -31,7 +31,7 @@
             (pointerenter)="ratonEnDia(d.indice)"
             (pointerleave)="ratonEnDia(null)"
           >
-            @for (r of rayas(); track r.izq) {
+            @for (r of rayas; track r.izq) {
               <span class="pista__raya" [class.pista__raya--mayor]="r.mayor" [style.left.%]="r.izq" aria-hidden="true"></span>
             }
             <!-- pieza nueva: DD-271, la raya bajo el ratón con su hora: en un hueco, dónde empezaría una franja; sobre una franja, por

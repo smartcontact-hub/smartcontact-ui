@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild, type Signal, type TemplateRef } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, viewChild, type Signal, type TemplateRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -213,7 +213,6 @@ const MAX_EXTRA_COLUMNS = 8;
   ],
   templateUrl: './table-lab-page.component.html',
   styleUrl: './table-lab-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TableLabPageComponent {
   protected readonly theme = inject(ThemeService);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -43,7 +43,6 @@ const AYUDA_URL = 'https://supervisor.smart-contact.com/#/login';
   ],
   templateUrl: './top-bar.component.html',
   styleUrl: './top-bar.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TopBarComponent {
   private readonly router = inject(Router);

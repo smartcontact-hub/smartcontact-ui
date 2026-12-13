@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { MeterGroupModule } from 'primeng/metergroup';
 import { TooltipModule } from 'primeng/tooltip';
@@ -108,7 +108,6 @@ interface ChannelRow {
   ],
   templateUrl: './group-summary.component.html',
   styleUrl: './group-summary.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupSummaryComponent {
   /** Los canales del grupo, en el orden canónico. */
