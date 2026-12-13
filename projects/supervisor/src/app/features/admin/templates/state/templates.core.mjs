@@ -10,9 +10,6 @@
 import createDOMPurify from 'dompurify';
 import { campos } from '../../repositories/state/agenda-contacts.core.mjs';
 
-/** Los canales de una plantilla. */
-export const CANALES_DE_PLANTILLA = ['chat', 'email', 'whatsapp'];
-
 /** Las plantillas que caben en una importación. */
 export const TOPE_DE_PLANTILLAS = 500;
 

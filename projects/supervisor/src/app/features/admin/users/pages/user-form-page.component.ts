@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -104,7 +104,6 @@ const USER_SECTION_OF_FIELD: Readonly<Record<keyof FormState, string>> = {
   ],
   templateUrl: './user-form-page.component.html',
   styleUrl: './user-form-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserFormPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

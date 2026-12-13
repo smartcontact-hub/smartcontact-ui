@@ -1,7 +1,6 @@
 import {
   afterNextRender,
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -119,7 +118,6 @@ let listRowMenuIdCounter = 0;
   ],
   templateUrl: './list-page.component.html',
   styleUrl: './list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListPageComponent<T extends { readonly id: number | string }> implements OnInit {
   private readonly translate = inject(TranslateService);

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -60,7 +59,6 @@ import { CeldaVaciaComponent } from '@shared/components';
   ],
   templateUrl: './entities-page.component.html',
   styleUrl: './entities-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EntitiesPageComponent {
   private readonly entitiesStore = inject(EntitiesStore);
@@ -212,7 +210,7 @@ export class EntitiesPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.confirmDelete(entity),
+        command: () => void this.confirmDelete(entity),
       },
     ];
   }

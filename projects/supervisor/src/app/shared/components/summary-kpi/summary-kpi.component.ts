@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, afterNextRender, booleanAttribute, computed, input, output, signal } from '@angular/core';
+import { Component, afterNextRender, booleanAttribute, computed, input, output, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -25,7 +25,6 @@ import { CountUpDirective } from '@core/directives';
 @Component({
   selector: 'sc-summary-kpi',
   imports: [TranslateModule, ProgressSpinnerModule, ScIconComponent, CountUpDirective],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'resumen__kpi resumen__kpi--widget', '[class.resumen__kpi--destacada]': 'destacada()' },
   template: `
     <div class="resumen__cabeza">

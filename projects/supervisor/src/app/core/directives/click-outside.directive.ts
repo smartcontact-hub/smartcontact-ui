@@ -12,7 +12,6 @@ import { filter } from 'rxjs/operators';
  */
 @Directive({
   selector: '[scClickOutside]',
-  standalone: true,
 })
 export class ClickOutsideDirective implements OnInit {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

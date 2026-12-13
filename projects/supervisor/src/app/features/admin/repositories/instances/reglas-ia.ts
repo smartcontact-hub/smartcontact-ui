@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { createRepoStore } from '@core/services/local-store.factory';
 import { RepoListPageComponent } from '../components/repo-list-page.component';
@@ -180,7 +180,6 @@ const FIELDS: readonly RepoFieldDef[] = [
   selector: 'sc-reglas-ia-page',
   imports: [RepoListPageComponent],
   template: `<sc-repo-list-page [config]="config" [store]="store" />`,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReglasIAPageComponent {
   protected readonly store = inject(ReglasIAStore);

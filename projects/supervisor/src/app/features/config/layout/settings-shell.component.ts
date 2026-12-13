@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, type TemplateRef, viewChild } from '@angular/core';
 import { Router, RouterOutlet, isActive } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -46,7 +46,6 @@ const SECCIONES = [
   providers: [ContactCenterBorradorService],
   templateUrl: './settings-shell.component.html',
   styleUrl: './settings-shell.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsShellComponent implements DirtyAware {
   private readonly router = inject(Router);

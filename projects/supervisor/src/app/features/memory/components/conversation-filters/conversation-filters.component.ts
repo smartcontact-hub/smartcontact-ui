@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import {
@@ -70,7 +70,6 @@ type ChipKey =
   ],
   templateUrl: './conversation-filters.component.html',
   styleUrl: './conversation-filters.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConversationFiltersComponent {
   private readonly translate = inject(TranslateService);

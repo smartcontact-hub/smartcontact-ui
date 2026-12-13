@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -68,7 +67,6 @@ const COLUMN_PREF_KEY = 'sc-tipificaciones-columns-v3';
   ],
   templateUrl: './tipificaciones-list-page.component.html',
   styleUrl: './tipificaciones-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TipificacionesListPageComponent {
   private readonly store = inject(TipificacionesStore);

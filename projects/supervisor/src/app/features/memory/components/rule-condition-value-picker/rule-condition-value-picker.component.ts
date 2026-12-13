@@ -1,7 +1,6 @@
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScMultiSelectComponent as MultiSelectComponent } from '@smartcontact-hub/components';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -59,7 +58,6 @@ export function refKey(ref: ConditionRef): string {
   imports: [IconComponent, MultiSelectComponent, TranslateModule],
   templateUrl: './rule-condition-value-picker.component.html',
   styleUrl: './rule-condition-value-picker.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RuleConditionValuePickerComponent {
   readonly refKind = input.required<RefKind>();

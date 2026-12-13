@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -49,7 +48,6 @@ const COLUMN_PREF_KEY = 'sc-users-columns-v1';
   ],
   templateUrl: './users-list-page.component.html',
   styleUrl: './users-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersListPageComponent {
   private readonly usersStore = inject(UsersStore);

@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -31,6 +31,10 @@ function sinTextoElegido(): void {
   if (seleccion && !seleccion.isCollapsed) seleccion.removeAllRanges();
 }
 
+/** Las horas que se ven: el día entero, siempre (ver la cabecera de la clase), y sus extremos en minutos. */
+const ESCALA = { ini: 0, fin: 24 } as const;
+const MIN_VISTO = ESCALA.ini * 60;
+const MAX_VISTO = ESCALA.fin * 60;
 /** Lo que se ajusta al mover el borde de un tramo, en minutos. */
 const PASO = 15;
 /** El hueco que se elige al apretar (como en un calendario de equipo): media hora. */
@@ -181,6 +185,12 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
  */
 @Component({
   selector: 'sc-horario-semana-vista',
+  host: {
+    '(document:selectstart)': 'sinSeleccion($event)',
+    '(window:blur)': 'alPerderLaVentana()',
+    '(document:keyup)': 'soltarTecla($event)',
+    '(document:keydown)': 'teclas($event)',
+  },
   imports: [
     PopoverModule,
     ScButtonComponent,
@@ -192,7 +202,6 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
   ],
   templateUrl: './horario-semana-vista.component.html',
   styleUrl: './horario-semana-vista.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorarioSemanaVistaComponent {
   private readonly translate = inject(TranslateService);
@@ -260,13 +269,9 @@ export class HorarioSemanaVistaComponent {
 
   /* ── La escala ────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-  /** Las horas que se ven: el día entero, siempre (ver la cabecera de la clase). */
-  private readonly rango = computed(() => ({ ini: 0, fin: 24 }));
-  private readonly minVisto = computed(() => this.rango().ini * 60);
-  private readonly maxVisto = computed(() => this.rango().fin * 60);
   /** Dónde cae un minuto en la línea, en % de su ancho. */
   private pct(m: number): number {
-    return ((m - this.minVisto()) / (this.maxVisto() - this.minVisto())) * 100;
+    return ((m - MIN_VISTO) / (MAX_VISTO - MIN_VISTO)) * 100;
   }
 
   /** El texto de un tramo que cabe en `px` (ver `RESERVA`): cuál va (`''` si ninguno) y si va justo. */
@@ -295,19 +300,20 @@ export class HorarioSemanaVistaComponent {
    * Las marcas de horas del eje: una por hora, todas al mismo paso (con poco ancho, solo las pares). Ni en el ancho más estrecho
    * llegan a pisarse la penúltima y la última, así que no se salta ninguna: un hueco en la serie se lee como una hora que falta.
    */
-  protected readonly marcas = computed(() => {
-    const { ini, fin } = this.rango();
-    const horas = fin - ini;
-    return Array.from({ length: horas + 1 }, (_, k) => ini + k)
-      .map((h) => ({ h, izq: ((h - ini) / horas) * 100, ini: h === ini, fin: h === fin, mayor: h % 6 === 0, impar: h % 2 === 1 }));
-  });
+  protected readonly marcas = Array.from({ length: ESCALA.fin - ESCALA.ini + 1 }, (_, k) => ESCALA.ini + k).map((h) => ({
+    h,
+    izq: ((h - ESCALA.ini) / (ESCALA.fin - ESCALA.ini)) * 100,
+    ini: h === ESCALA.ini,
+    fin: h === ESCALA.fin,
+    mayor: h % 6 === 0,
+    impar: h % 2 === 1,
+  }));
 
   /** Las rayas de cada hora sobre las líneas (las de cada seis, más marcadas). */
-  protected readonly rayas = computed(() => {
-    const { ini, fin } = this.rango();
-    const horas = fin - ini;
-    return Array.from({ length: horas - 1 }, (_, k) => ini + k + 1).map((h) => ({ izq: ((h - ini) / horas) * 100, mayor: h % 6 === 0 }));
-  });
+  protected readonly rayas = Array.from({ length: ESCALA.fin - ESCALA.ini - 1 }, (_, k) => ESCALA.ini + k + 1).map((h) => ({
+    izq: ((h - ESCALA.ini) / (ESCALA.fin - ESCALA.ini)) * 100,
+    mayor: h % 6 === 0,
+  }));
 
   /* ── Los días ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
@@ -828,8 +834,8 @@ export class HorarioSemanaVistaComponent {
     const hoy = this.hoy();
     const drag = this.arrastre();
     const semana = this.semana();
-    const min = this.minVisto();
-    const max = this.maxVisto();
+    const min = MIN_VISTO;
+    const max = MAX_VISTO;
     const letra = new Intl.DateTimeFormat(this.language.locale(), { weekday: 'narrow' });
     const largo = new Intl.DateTimeFormat(this.language.locale(), { weekday: 'long' });
     const cerrado = this.translate.instant('repositories.horarios.closed') as string;
@@ -927,8 +933,8 @@ export class HorarioSemanaVistaComponent {
 
   private minutoDe(event: PointerEvent, pista: HTMLElement): number {
     const r = pista.getBoundingClientRect();
-    const min = this.minVisto();
-    const max = this.maxVisto();
+    const min = MIN_VISTO;
+    const max = MAX_VISTO;
     return limitar(min + ((event.clientX - r.left) / r.width) * (max - min), min, max);
   }
 
@@ -937,8 +943,8 @@ export class HorarioSemanaVistaComponent {
    * Se frena en los tramos que ya hay (no se abre uno encima de otro); `null` si no queda sitio.
    */
   private rangoElegido(a: Arrastre): [number, number] | null {
-    const min = this.minVisto();
-    const max = this.maxVisto();
+    const min = MIN_VISTO;
+    const max = MAX_VISTO;
     const hueco = (m: number): number => limitar(Math.floor(m / HUECO) * HUECO, min, max - HUECO);
     const x = hueco(a.ancla);
     const y = hueco(a.actual);
@@ -964,15 +970,15 @@ export class HorarioSemanaVistaComponent {
 
   /** Cuánto se ha movido un tramo entero (en minutos, de 15 en 15): en su día se frena al llegar a otro tramo; en otro, sin salirse de la escala. */
   private desplazamiento(a: Arrastre, ini: number, fin: number): number {
-    const min = this.minVisto();
-    const max = this.maxVisto();
+    const min = MIN_VISTO;
+    const max = MAX_VISTO;
     const [lo, hi] = a.destino === a.dia ? this.huecoLibre(a.dia, a.idx, ini, fin, min, max) : [min, max];
     return limitar(Math.round((a.actual - a.ancla) / PASO) * PASO, lo - ini, hi - fin);
   }
 
   /** El tramo con un borde arrastrado: de 15 en 15, de un cuarto de hora como poco y frenado en los tramos de al lado. */
   private bordeMovido(a: Arrastre, ini: number, fin: number): [number, number] {
-    const [lo, hi] = this.huecoLibre(a.dia, a.idx, ini, fin, this.minVisto(), this.maxVisto());
+    const [lo, hi] = this.huecoLibre(a.dia, a.idx, ini, fin, MIN_VISTO, MAX_VISTO);
     const m = Math.round(a.actual / PASO) * PASO;
     // Nunca por debajo de la duración mínima; una que ya fuera más corta (un trozo de un turno de noche) solo puede crecer.
     return a.modo === 'ini' ? [limitar(m, lo, Math.max(lo, fin - FRANJA_MINIMA)), fin] : [ini, limitar(m, Math.min(hi, ini + FRANJA_MINIMA), hi)];
@@ -1107,19 +1113,16 @@ export class HorarioSemanaVistaComponent {
    * Con un gesto en marcha no se selecciona texto (arrastrando fuera de la línea se seleccionaría lo de alrededor). No se anula
    * la pulsación en sí: así sigue cerrando el globo abierto, que cuenta como «no».
    */
-  @HostListener('document:selectstart', ['$event'])
   protected sinSeleccion(event: Event): void {
     if (this.arrastre()) event.preventDefault();
   }
 
   /** Si la ventana pierde el foco con el ratón apretado (otra app, un diálogo del sistema), el arrastre se olvida. */
-  @HostListener('window:blur')
   protected alPerderLaVentana(): void {
     this.arrastre.set(null);
   }
 
   /** Alt/Opción copia en vez de mover desde el momento en que se aprieta o se suelta, sin esperar a mover el ratón. */
-  @HostListener('document:keyup', ['$event'])
   protected soltarTecla(event: KeyboardEvent): void {
     this.copiarConAlt(event);
   }
@@ -1152,7 +1155,7 @@ export class HorarioSemanaVistaComponent {
     const g = this.guia();
     if (!g) return null;
     // Cerca del final del día, la hora va a la izquierda de la raya (a la derecha se saldría de la línea).
-    return { ...g, izq: this.pct(g.minuto), texto: horaTexto(g.minuto), alReves: g.minuto > this.maxVisto() - 2 * 60 };
+    return { ...g, izq: this.pct(g.minuto), texto: horaTexto(g.minuto), alReves: g.minuto > MAX_VISTO - 2 * 60 };
   });
 
   /**
@@ -1169,7 +1172,7 @@ export class HorarioSemanaVistaComponent {
     const barra = sobre.closest<HTMLElement>('.barra');
     let nueva: { dia: number; minuto: number; corte: number | null } | null = null;
     if (!barra) {
-      nueva = { dia, minuto: limitar(Math.floor(m / HUECO) * HUECO, this.minVisto(), this.maxVisto() - HUECO), corte: null };
+      nueva = { dia, minuto: limitar(Math.floor(m / HUECO) * HUECO, MIN_VISTO, MAX_VISTO - HUECO), corte: null };
     } else if (barra.classList.contains('barra--movible') && !sobre.closest('.asa, .barra__quitar')) {
       const idx = Number(barra.dataset['idx']);
       const f = this.propios(dia)[idx];
@@ -1199,7 +1202,6 @@ export class HorarioSemanaVistaComponent {
    * (las horas del de abajo se cambian por las suyas; el tramo de abajo queda elegido: repetirlo baja día a día; el domingo, al lunes); Ctrl/Cmd + C / X / V, copiar, cortar y pegar (en el día bajo el ratón o en el
    * de abajo); Suprimir lo borra; las flechas lo mueven (← → de 15 en 15 minutos, ↑ ↓ de día) y con Mayús ← → cambian su final.
    */
-  @HostListener('document:keydown', ['$event'])
   protected teclas(event: KeyboardEvent): void {
     if (this.copiarConAlt(event)) return;
     const objetivo = event.target as HTMLElement | null;

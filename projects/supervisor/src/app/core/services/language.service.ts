@@ -47,7 +47,7 @@ export class LanguageService {
   constructor() {
     // Initialize ngx-translate with the persisted lang.
     this.translate.addLangs([...SUPPORTED]);
-    this.translate.setDefaultLang(DEFAULT_LANG);
+    this.translate.setFallbackLang(DEFAULT_LANG);
     this.translate.use(this.lang());
 
     // PrimeNG (el calendario) habla el idioma de la app. En `onLangChange` y no en el `effect`:

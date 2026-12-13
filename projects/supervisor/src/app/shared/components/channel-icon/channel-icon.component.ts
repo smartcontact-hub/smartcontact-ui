@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { ScIconComponent, ScIconTalla } from '@smartcontact-hub/icons';
 
 export type ChannelIconKind = 'phone' | 'chat' | 'whatsapp' | 'email';
@@ -53,7 +53,6 @@ const MATERIAL_NAMES: Readonly<Record<Exclude<ChannelIconKind, 'whatsapp'>, stri
       translate: 0 -0.5px;
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChannelIconComponent {
   readonly channel = input.required<ChannelIconKind>();

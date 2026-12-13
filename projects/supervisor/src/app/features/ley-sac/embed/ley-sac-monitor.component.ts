@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   DOCUMENT,
@@ -86,7 +85,6 @@ interface Palette {
   ],
   templateUrl: './ley-sac-monitor.component.html',
   styleUrl: './ley-sac-monitor.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LeySacMonitorComponent {
   private readonly doc = inject(DOCUMENT);

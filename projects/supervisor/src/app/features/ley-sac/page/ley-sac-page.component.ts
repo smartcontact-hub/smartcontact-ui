@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   DOCUMENT,
@@ -26,7 +25,6 @@ import { isScEmbedMessage, type ScEmbedDefinition, type ScEmbedMessage } from '.
 @Component({
   selector: 'sc-ley-sac-page',
   imports: [ScButtonComponent, ScCustomModalComponent, ScSkeletonComponent, TranslateModule],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-template #topbarActions>
       <sc-button

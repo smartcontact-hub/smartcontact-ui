@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
@@ -74,7 +74,6 @@ const VACIA: AgendaDraft = { name: '', description: '', contacts: [], agentIds: 
   ],
   templateUrl: './agenda-editor-page.component.html',
   styleUrl: './agenda-editor-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgendaEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

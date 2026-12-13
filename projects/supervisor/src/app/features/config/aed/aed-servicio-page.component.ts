@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
@@ -211,7 +210,6 @@ const BLOQUEO_RULES: readonly {
   ],
   templateUrl: './aed-servicio-page.component.html',
   styleUrls: ['./aed-defaults-page.component.scss', './aed-servicio-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AedServicioPageComponent {
   private readonly translate = inject(TranslateService);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
@@ -55,7 +55,6 @@ const aFecha = (iso: string): Date => new Date(`${iso}T12:00:00`);
   ],
   templateUrl: './festivos-editor-page.component.html',
   styleUrl: './horario-editor-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FestivosEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);

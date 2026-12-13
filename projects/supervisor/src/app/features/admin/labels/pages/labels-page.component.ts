@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -49,7 +48,6 @@ import {
   ],
   templateUrl: './labels-page.component.html',
   styleUrl: './labels-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabelsPageComponent {
   private readonly labelsStore = inject(LabelsStore);

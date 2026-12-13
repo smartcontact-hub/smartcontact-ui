@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { ScButtonComponent } from '@smartcontact-hub/components';
 
 /** Un audio ya elegido: lo que el campo necesita para pintarlo. */
@@ -21,11 +21,9 @@ export interface AudioPickerFile {
  */
 @Component({
   selector: 'sc-audio-picker',
-  standalone: true,
   imports: [ScButtonComponent],
   templateUrl: './audio-picker.component.html',
   styleUrl: './audio-picker.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AudioPickerComponent {
   /** Id del campo: de él cuelgan el `input` nativo, la ayuda y el aviso. */

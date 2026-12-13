@@ -1,5 +1,5 @@
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { NAV_ICONS } from '../../icons/nav-icons';
@@ -25,7 +25,6 @@ import type { NavItem } from './nav-data';
   imports: [IconComponent, TranslateModule],
   templateUrl: './sidebar-nav-item.component.html',
   styleUrl: './sidebar-nav-item.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     /* The sidebar paints the open first-level category as a block when collapsed. */
     '[class.nav-group--open]': 'depth() === 0 && hasChildren() && effectivelyExpanded()',

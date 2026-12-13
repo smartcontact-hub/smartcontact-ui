@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
@@ -20,7 +20,6 @@ import { injectLangChange } from '@core/utils/lang-change';
   imports: [ButtonComponent, LabelChipComponent, DialogComponent, TranslateModule],
   templateUrl: './delete-labels-dialog.component.html',
   styleUrl: './delete-labels-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteLabelsDialogComponent {
   private readonly translate = inject(TranslateService);

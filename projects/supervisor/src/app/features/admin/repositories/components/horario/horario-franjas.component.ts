@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { PopoverModule } from 'primeng/popover';
 import { ScBadgeComponent, ScButtonComponent, ScDatepickerComponent } from '@smartcontact-hub/components';
@@ -112,7 +112,6 @@ const aMinutos = (hora: Date): number => hora.getHours() * 60 + hora.getMinutes(
     }
   `,
   styleUrl: './horario-franjas.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorarioFranjasComponent {
   readonly franjas = input.required<readonly Franja[]>();

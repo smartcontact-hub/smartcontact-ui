@@ -1,6 +1,5 @@
 import {
   afterNextRender,
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -85,7 +84,6 @@ function repetidasPorId(opciones: readonly TipificacionOpcion[], out = new Set<s
   ],
   templateUrl: './tipificacion-niveles.component.html',
   styleUrl: './tipificacion-niveles.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TipificacionNivelesComponent {
   private readonly translate = inject(TranslateService);

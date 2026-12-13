@@ -45,11 +45,6 @@ export const ZONAS_CONOCIDAS: Readonly<Record<string, string>> = {
 
 type Traducir = (clave: string) => string;
 
-/** La zona del navegador de quien mira («aquí»). */
-export function zonaDelNavegador(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-}
-
 /** Lo que una zona se separa de UTC en un momento, en minutos (cambia con el horario de verano). */
 export function minutosDeDesfase(zona: string, cuando: Date): number {
   const { fecha, minutos } = ahoraEn(zona, cuando);
@@ -105,14 +100,4 @@ export function opcionesDeZona(
   });
   lista.sort((a, b) => a.orden[0] - b.orden[0] || a.orden[1] - b.orden[1] || a.label.localeCompare(b.label));
   return lista.map(({ value, label, busca }) => ({ value, label, busca }));
-}
-
-/** El instante de una fecha y hora de pared en una zona («2026-12-01», 840 min en Ciudad de México). */
-export function instanteEn(zona: string, fecha: string, minutos: number): Date {
-  const [y, m, d] = fecha.split('-').map(Number);
-  const pared = Date.UTC(y, m - 1, d, Math.floor(minutos / 60), minutos % 60);
-  // Dos pasadas: junto al cambio de hora, el desfase de la primera conjetura puede no ser el bueno.
-  let t = pared;
-  for (let i = 0; i < 2; i++) t = pared - minutosDeDesfase(zona, new Date(t)) * 60_000;
-  return new Date(t);
 }

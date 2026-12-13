@@ -1,6 +1,5 @@
 import {
   AfterViewInit,
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   effect,
@@ -62,7 +61,6 @@ interface NavigatorHints {
 
 @Component({
   selector: 'sc-login-art',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <img #img [src]="src()" alt="" width="2400" height="1683" decoding="async" fetchpriority="high" />
     <canvas #cv aria-hidden="true"></canvas>

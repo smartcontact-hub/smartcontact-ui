@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * Presets de duración (constructor v2). Valores típicos de contact center para
- * que el supervisor elija sin teclear y sin valores inválidos (idea de la PPT del
- * jefe). Lógica PURA, cubierta por `test:unit`; el builder los consume y ofrece
+ * que el supervisor elija sin teclear y sin valores inválidos (idea de la propuesta
+ * de referencia). Lógica PURA, cubierta por `test:unit`; el builder los consume y ofrece
  * además "Personalizado…" (escape a input libre).
  *
  * El modelo NO cambia (sigue siendo amount+unit, el motor intacto): cada preset
