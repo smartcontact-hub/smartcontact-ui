@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, DestroyRef, effect, ElementRef, HostListener, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
@@ -9,7 +9,6 @@ import {
   ScDatepickerComponent,
   triStateOf,
 } from '@smartcontact-hub/components';
-import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
@@ -186,7 +185,6 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
     ScButtonComponent,
     ScCheckboxComponent,
     ScDatepickerComponent,
-    ScIconComponent,
     TooltipModule,
     TranslateModule,
   ],
@@ -425,6 +423,23 @@ export class HorarioSemanaVistaComponent {
   /** El tramo cuyas horas están abiertas: su día y sus horas (se busca por ellas, que cambian al escribir). */
   protected readonly editada = signal<{ readonly dia: number; readonly franja: Franja } | null>(null);
   protected readonly avisoEditor = signal<string | null>(null);
+  /**
+   * Con una hora rechazada (el aviso a la vista), el globo no se cierra con un clic fuera, un gesto en el mapa ni Tab: se cerraba
+   * sin aplicar nada y sin decirlo. Se arregla la hora o Esc la descarta (DD-281).
+   */
+  protected readonly retenido = computed(() => this.avisoEditor() !== null);
+  /** El campo de la última hora rechazada: a él vuelve el foco cuando se intenta dejar el globo. */
+  private campoDelAviso: 0 | 1 = 0;
+  private readonly cambios = inject(ChangeDetectorRef);
+
+  /**
+   * Dice por qué no vale la hora y retiene el globo en el acto: el clic que viene después (el de un campo que se lee al salir de
+   * él) llega antes que la siguiente pasada de la pantalla, y el globo lo tomaría por un clic fuera con el permiso de antes.
+   */
+  private rechazar(clave: string): void {
+    this.avisoEditor.set(clave);
+    this.cambios.detectChanges();
+  }
   /** Cómo estaba el día al abrir sus horas: al cerrarlas, si había otros días iguales, se pregunta si se cambian también. */
   private diaAlAbrir: { readonly dia: number; readonly franjas: readonly Franja[] } | null = null;
   /** La primera franja de la semana llegó con las horas abiertas: «¿Lo repites…?» espera a que se cierren. */
@@ -501,7 +516,8 @@ export class HorarioSemanaVistaComponent {
   /** Un campo no entendió lo escrito: lo deja en rojo y el globo dice cómo escribir la hora (DD-278). */
   protected horaRechazada(extremo: 0 | 1): void {
     this.rechazadas[extremo] = true;
-    this.avisoEditor.set('repositories.horarios.sv.time_format');
+    this.campoDelAviso = extremo;
+    this.rechazar('repositories.horarios.sv.time_format');
   }
 
   /** Una hora escrita: se aplica si el tramo sigue dentro del día y no pisa otro; si no, se dice debajo y no se aplica. */
@@ -509,6 +525,7 @@ export class HorarioSemanaVistaComponent {
     const e = this.editada();
     if (!e) return;
     this.rechazadas[extremo] = false;
+    this.campoDelAviso = extremo;
     const otro = extremo === 0 ? 1 : 0;
     if (!hora) {
       // Vaciar el campo en rojo le quita el texto que no se entendía: el aviso se va si el otro tampoco está en rojo. La franja
@@ -537,23 +554,27 @@ export class HorarioSemanaVistaComponent {
     const fin = escrita(1);
     // El fin a las 00:00 es el final del día, no su principio.
     const nueva: Franja = [escrita(0) ?? e.franja[0], fin === null ? e.franja[1] : fin === 0 ? MINUTOS_DEL_DIA : fin];
-    if (iguales(nueva, e.franja)) return;
+    // Volver a las horas que ya tenía también arregla lo rechazado: el globo ya no tiene nada que retener.
+    if (iguales(nueva, e.franja)) {
+      this.avisoEditor.set(null);
+      return;
+    }
     // Empezar y acabar a la vez no es pasar de la medianoche: cada caso, con su motivo.
     if (nueva[1] === nueva[0]) {
-      this.avisoEditor.set('repositories.horarios.errors.week_vacia');
+      this.rechazar('repositories.horarios.errors.week_vacia');
       return;
     }
     if (nueva[1] < nueva[0]) {
-      this.avisoEditor.set('repositories.horarios.slot_midnight');
+      this.rechazar('repositories.horarios.slot_midnight');
       return;
     }
     if (nueva[1] - nueva[0] < FRANJA_MINIMA) {
-      this.avisoEditor.set('repositories.horarios.errors.week_corta');
+      this.rechazar('repositories.horarios.errors.week_corta');
       return;
     }
     const idx = this.propios(e.dia).findIndex((x) => iguales(x, e.franja));
     if (this.obstaculos(e.dia, idx).some(([x, y]) => nueva[0] < y && nueva[1] > x)) {
-      this.avisoEditor.set('repositories.horarios.sv.overlap');
+      this.rechazar('repositories.horarios.sv.overlap');
       return;
     }
     this.avisoEditor.set(null);
@@ -689,6 +710,21 @@ export class HorarioSemanaVistaComponent {
     this.colocarGlobo(objetivo);
     if (!(await respuesta)) return;
     this.semanaChange.emit(this.semana().map((f, i) => (otros.includes(i) ? franjas.map((x): Franja => [x[0], x[1]]) : f)));
+  }
+
+  /**
+   * Antes de dejar el globo de horas (un gesto en el mapa, Tab fuera): lo que se está escribiendo se lee primero (el campo lo
+   * entiende al salir de él) y, si queda una hora rechazada, el globo se queda y el foco vuelve a ese campo (DD-281).
+   */
+  private retenerGlobo(event?: Event): boolean {
+    if (!this.editada()) return false;
+    const activo = document.activeElement;
+    if (activo instanceof HTMLElement && activo.closest('.p-popover .editor') && activo.matches('input')) activo.blur();
+    if (!this.retenido()) return false;
+    event?.preventDefault();
+    event?.stopPropagation();
+    document.querySelectorAll<HTMLInputElement>('.p-popover .editor .editor__hora input')[this.campoDelAviso]?.focus();
+    return true;
   }
 
   /**
@@ -951,6 +987,7 @@ export class HorarioSemanaVistaComponent {
   /** Apretar en un hueco: queda elegido en el acto (media hora) y se amplía arrastrando sin soltar. Apretar sobre un tramo ya abierto no elige nada. */
   protected empezar(event: PointerEvent, dia: number): void {
     if (event.button !== 0 || (event.target as HTMLElement).closest('.barra')) return;
+    if (this.retenerGlobo(event)) return;
     sinTextoElegido();
     const cierra = hayGloboAbierto();
     this.cerrarGlobo();
@@ -981,6 +1018,7 @@ export class HorarioSemanaVistaComponent {
   /** Apretar en el cuerpo de un tramo ya abierto: queda elegido y, si se arrastra, se mueve entero. */
   protected empezarMover(event: PointerEvent, dia: number, idx: number): void {
     if (event.button !== 0) return;
+    if (this.retenerGlobo(event)) return;
     sinTextoElegido();
     event.stopPropagation();
     this.cerrarGlobo();
@@ -996,6 +1034,7 @@ export class HorarioSemanaVistaComponent {
   /** Apretar en el borde de un tramo: mueve su principio o su final. */
   protected empezarBorde(event: PointerEvent, dia: number, idx: number, modo: 'ini' | 'fin'): void {
     if (event.button !== 0) return;
+    if (this.retenerGlobo(event)) return;
     sinTextoElegido();
     event.stopPropagation();
     this.cerrarGlobo();
@@ -1064,10 +1103,11 @@ export class HorarioSemanaVistaComponent {
       return;
     }
     const f = this.propios(a.dia)[a.idx];
-    // Un clic (sin pasar del umbral) o soltar fuera del mapa: no cambia nada; el tramo queda elegido. Un clic, además, abre sus horas.
+    // Un clic (sin pasar del umbral) o soltar fuera del mapa: no cambia nada; el tramo queda elegido. Un clic, además, abre sus horas,
+    // también en un borde: en una franja de media hora los bordes son casi toda la franja, y el clic no la abría (DD-281).
     if (!f || !a.vivo || a.fuera) {
       if (f) this.enfocar(a.dia, f);
-      const barra = f && !a.vivo && !a.fuera && a.modo === 'mover' ? this.barraDe(a.dia, f) : null;
+      const barra = f && !a.vivo && !a.fuera ? this.barraDe(a.dia, f) : null;
       if (f && barra) this.abrirEditor(a.dia, f, barra, undefined, Math.round(a.actual / HUECO) * HUECO);
       return;
     }
@@ -1190,14 +1230,28 @@ export class HorarioSemanaVistaComponent {
     return !Number.isNaN(dia) && idx >= 0 ? { dia, idx } : null;
   }
 
+  /**
+   * Dónde pega Ctrl/Cmd + V: manda el foco, que es donde se está trabajando con el teclado, no el ratón que se quedó parado
+   * sobre otro día (DD-281). Con un tramo elegido, en el día de abajo (pegar otra vez sigue bajando, como Ctrl/Cmd + D); con el
+   * foco en otra cosa de un día (su «+», «Repetir en…»), en ese día. Solo con el foco fuera del mapa, en el día bajo el ratón.
+   */
+  private diaDondePegar(t: { dia: number; idx: number } | null): number | null {
+    if (t) return (t.dia + 1) % 7;
+    const foco = document.activeElement as HTMLElement | null;
+    const fila = foco && this.host.nativeElement.contains(foco) ? foco.closest('.fila') : null;
+    const dia = Number(fila?.querySelector<HTMLElement>('.pista')?.dataset['dia']);
+    if (fila && !Number.isNaN(dia)) return dia;
+    return this.diaBajoRaton;
+  }
+
   private franjaDe(t: { dia: number; idx: number }): Franja | null {
     return this.propios(t.dia)[t.idx] ?? null;
   }
 
   /**
    * Atajos sobre el tramo elegido (un clic lo elige): Intro abre sus horas; Ctrl/Cmd + D duplica su DÍA en el de abajo, tal cual
-   * (las horas del de abajo se cambian por las suyas; el tramo de abajo queda elegido: repetirlo baja día a día; el domingo, al lunes); Ctrl/Cmd + C / X / V, copiar, cortar y pegar (en el día bajo el ratón o en el
-   * de abajo); Suprimir lo borra; las flechas lo mueven (← → de 15 en 15 minutos, ↑ ↓ de día) y con Mayús ← → cambian su final.
+   * (las horas del de abajo se cambian por las suyas; el tramo de abajo queda elegido: repetirlo baja día a día; el domingo, al lunes); Ctrl/Cmd + C / X / V, copiar, cortar y pegar (dónde
+   * pega: `diaDondePegar`); Suprimir lo borra; las flechas lo mueven (← → de 15 en 15 minutos, ↑ ↓ de día) y con Mayús ← → cambian su final.
    */
   @HostListener('document:keydown', ['$event'])
   protected teclas(event: KeyboardEvent): void {
@@ -1214,10 +1268,10 @@ export class HorarioSemanaVistaComponent {
     const t = this.tramoElegido();
     const mod = event.metaKey || event.ctrlKey;
     const tecla = event.key.toLowerCase();
-    if (mod && tecla === 'v' && this.portapapeles && (t || this.diaBajoRaton !== null)) {
+    const pegarEn = mod && tecla === 'v' && this.portapapeles ? this.diaDondePegar(t) : null;
+    if (pegarEn !== null && this.portapapeles) {
       event.preventDefault();
-      const dia = this.diaBajoRaton ?? ((t?.dia ?? 0) + 1) % 7;
-      this.insertar(dia, this.portapapeles);
+      this.insertar(pegarEn, this.portapapeles);
       return;
     }
     if (!t) return;
@@ -1329,6 +1383,7 @@ export class HorarioSemanaVistaComponent {
     const sale = event.shiftKey ? activo === caja || activo === parables[0] : activo === parables.at(-1);
     if (!sale) return;
     event.preventDefault();
+    if (globo === 'editor' && this.retenerGlobo()) return;
     (globo === 'editor' ? this.editor() : this.copiar())?.hide();
   }
 
