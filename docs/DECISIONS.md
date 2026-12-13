@@ -190,6 +190,41 @@
 
 ---
 
+## DD-279 · 2026-12-13 — El Supervisor, en el Angular de hoy, y el lint lo exige
+
+**Contexto** · Una revisión de calidad del Supervisor midió que ya estaba casi entero en el Angular de hoy (señales, `inject()`,
+control de flujo nuevo, OnPush, sin módulos) pero que nada impedía volver atrás: el lint del repo solo pasaba las reglas
+recomendadas, sin tipos. Quedaban nueve `@HostListener`, dos `@ViewChild`, nueve `standalone: true` y 117
+`changeDetection: ChangeDetectionStrategy.OnPush` que Angular 22 ya da por hechos, once promesas que nadie esperaba, siete
+llamadas a APIs que ngx-translate y Angular marcan como obsoletas y dos plantillas con un `@if` que hacía de `@empty` o `@else`.
+
+**Decisión** · Un bloque de `eslint.config.js` solo para `projects/supervisor/src`, con tipos (`projectService`):
+1. **Angular de hoy**: sin decoradores de entradas, salidas, consultas ni escuchas (`prefer-signals`, `prefer-output-emitter-ref`,
+   `prefer-host-metadata-property`), sin salirse de OnPush, con `inject()` y sin módulos; las señales se llaman y los `computed`
+   devuelven algo.
+2. **Promesas atendidas**: ninguna suelta (`no-floating-promises`, `no-misused-promises`). La que se lanza sin esperar lo dice con
+   `void`, como ya hacían setenta.
+3. **Sin APIs obsoletas** (`no-deprecated`). La única excepción, comentada en su línea: el anfitrión `sc-confirmdialog`, porque el
+   globo pegado al botón sale de ahí y aún no tiene sustituto (DD-241).
+4. **Plantillas**: solo el control de flujo nuevo y en su forma corta (`@empty`, `@else`, etiquetas que se cierran solas).
+
+**Razón** · Todo se cumplía o se cumple con cambios sin efecto visible, así que la regla no cuesta nada hoy y evita que una pantalla
+nueva copie la forma vieja. Con tipos el lint del Supervisor tarda unos 16 s, medido en la nube.
+
+**Descartadas** ·
+- *El lint estricto de TypeScript entero* (`no-unnecessary-condition`, `no-non-null-assertion`, `prefer-nullish-coalescing`…):
+  unos 320 avisos, casi todos de estilo; no cambian lo que hace el código y el ruido taparía lo que importa.
+- *`switch-exhaustiveness-check`*: sus cinco avisos eran `default` puestos a propósito.
+- *Las reglas de accesibilidad de plantilla*: sus once avisos eran falsos: etiquetas que envuelven un control del DS y teclado
+  que se atiende en el padre. La accesibilidad del Supervisor pide una prueba con axe como la de sc-docs, no estas reglas.
+- *Para todo el repo*: el DS y sc-docs tienen su propia revisión pendiente; se extiende cuando esté limpia.
+
+**Consecuencias** · El Supervisor ya no escribe `standalone: true` ni `changeDetection: OnPush`: los dos son lo de serie y el
+paquete que sale es el mismo. Ninguna pantalla cambia. `token-guard` mira además, en el Supervisor y los
+componentes del DS, que cada `var(--sc-…)` y cada clase `sc-text-*` existan.
+
+---
+
 ## DD-278 · 2026-12-11 — El campo de hora lee la hora como se escribe
 
 **Contexto** · El estrés del editor de Horarios (DD-277) midió el campo de hora del DS (`sc-datepicker` con `timeOnly`) con lo
