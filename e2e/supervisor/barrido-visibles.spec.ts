@@ -4,7 +4,7 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
 
 /**
  * Los cambios visibles del barrido de PrimeNG (sección 7 de `docs/AUDIT-PRIMENG-CATALOGO.md`, DD-205): la confirmación
- * sencilla pregunta en un `p-confirmpopup` pegado a lo que la pide, los pares de «Más filtros» no se quedan vacíos y
+ * sencilla pregunta en un `p-confirmpopup` pegado a lo que la pide («Expirar contraseña» ya no: DD-285), los pares de «Más filtros» no se quedan vacíos y
  * el menú del widget agrupa Tipo y Canal en submenús de `p-tieredmenu`. Cada prueba se pone roja con la pieza de antes.
  */
 
@@ -29,19 +29,18 @@ test('tabla de agentes del grupo: la casilla de «todos» pregunta en un globo j
   await expect(todos).toBeFocused();
 });
 
-test('«Expirar contraseña» pregunta junto al botón, con el foco en Cancelar porque no se deshace', async ({ page }) => {
+test('«Expirar contraseña» pregunta en el aviso centrado, como lo construyó desarrollo (DD-285)', async ({ page }) => {
   await goto(page, 'admin/agentes/editar/1?seccion=configuracion');
   await page.locator('main').getByRole('button', { name: /Avanzado/ }).click();
-  // En `main`: el globo vive fuera, y su «Expirar contraseña» se llama igual mientras se va.
   const boton = page.locator('main').getByRole('button', { name: 'Expirar contraseña' });
   await boton.click();
 
-  const globo = page.getByRole('alertdialog', { name: '¿Expirar contraseña?' });
-  await expect(globo).toHaveClass(/p-confirmpopup/);
-  await expect(globo.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+  const aviso = page.getByRole('alertdialog', { name: '¿Expirar contraseña?' });
+  await expect(aviso).toBeVisible();
+  await expect(aviso).not.toHaveClass(/p-confirmpopup/);
+  await expect(aviso).toContainText('tendrá que establecer una nueva contraseña');
   await page.keyboard.press('Escape');
-  await expect(globo).toHaveCount(0);
-  await expect(boton).toBeFocused();
+  await expect(aviso).toHaveCount(0);
 });
 
 test('«Más filtros»: un par no se queda sin ninguno marcado', async ({ page }) => {

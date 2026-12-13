@@ -6,7 +6,7 @@ import { disableAnimations, forceLightTheme, goto, irASeccion } from './helpers'
  * AGENTES, COMO LOS CONSTRUYE DESARROLLO (DD-285, validación del 2026-12-13).
  *
  *   1. PIN, Contraseña y Regenerar contraseña, escondidas de inicio; las dos últimas, solo con el permiso de ver
- *      contraseñas (el de la demo). La contraseña va tapada, regenerar pregunta junto al botón y la nueva queda a la vista,
+ *      contraseñas (el de la demo). La contraseña va tapada, regenerar pregunta en el aviso centrado y la nueva queda a la vista,
  *      y el Excel lleva el PIN pero nunca la contraseña;
  *   2. un agente nuevo nace con el orden aleatorio de Contact Center › General;
  *   3. la extensión, sin elegir, dice «Seleccionar».
@@ -29,7 +29,7 @@ async function ordenAleatorio(page: Page) {
   return page.locator('#agent-random-order');
 }
 
-test('PIN, Contraseña y Regenerar contraseña: escondidas de inicio, la contraseña tapada y regenerar pregunta junto al botón', async ({ page }) => {
+test('PIN, Contraseña y Regenerar contraseña: escondidas de inicio, la contraseña tapada y regenerar pregunta en el aviso centrado', async ({ page }) => {
   await goto(page, 'admin/agentes');
   const antes = (await cabeceras(page)).map((t) => t.trim());
   for (const fuera of ['PIN', 'Contraseña', 'Regenerar contraseña']) expect(antes).not.toContain(fuera);
@@ -55,11 +55,12 @@ test('PIN, Contraseña y Regenerar contraseña: escondidas de inicio, la contras
   // El clic en esas celdas no abre la ficha.
   await expect(page).toHaveURL(/\/admin\/agentes$/);
 
-  // Regenerar pregunta en un globo pegado al botón; cancelar no cambia nada.
+  // Regenerar pregunta en el aviso centrado, como «Expirar contraseña»; cancelar no cambia nada.
   const regenerar = tom.getByRole('button', { name: 'Regenerar la contraseña de Tom Hanks' });
   await regenerar.click();
   const pregunta = page.getByRole('alertdialog', { name: '¿Regenerar la contraseña de Tom Hanks?' });
   await expect(pregunta).toContainText('La de ahora deja de valer');
+  await expect(pregunta).not.toHaveClass(/p-confirmpopup/);
   await pregunta.getByRole('button', { name: 'Cancelar' }).click();
   await expect(valor).toHaveText('••••••••••');
 

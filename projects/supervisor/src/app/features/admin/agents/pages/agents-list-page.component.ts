@@ -12,7 +12,7 @@ import { type MenuItem } from 'primeng/api';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
-import { type CeldasExportadas, hojaComoSeVe, type PeticionDeExportar, ResultadoAccionService, XlsxExportService } from '@core/services';
+import { type CeldasExportadas, hojaComoSeVe, injectAlertModal, type PeticionDeExportar, ResultadoAccionService, XlsxExportService } from '@core/services';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { CeldaVaciaComponent, ChannelIconComponent, type LabelColor, ListPageComponent, PresenceAvatarComponent } from '@shared/components';
@@ -20,7 +20,6 @@ import {
   type ScColumnCellContext,
   type ScColumnDef,
   ColumnDef,
-  ScConfirmService,
   ScEmptyStateComponent as EmptyStateComponent,
   ScGroupPopoverComponent as GroupPopoverComponent,
   ScTagComponent as TagComponent,
@@ -89,7 +88,7 @@ export class AgentsListPageComponent {
   private readonly router = inject(Router);
   private readonly confirmarBorrado = injectConfirmarBorrado('agents.delete_dialog.title');
   private readonly confirmarBorradoVarios = injectConfirmarBorradoVarios('agents.delete_dialog.title_bulk');
-  private readonly confirmar = inject(ScConfirmService);
+  private readonly alertModal = injectAlertModal();
 
   /** Con el permiso de ver contraseñas, la lista ofrece Contraseña y Regenerar contraseña (DD-285). */
   protected readonly conContrasenas = CON_PERMISO_CONTRASENAS;
@@ -549,17 +548,17 @@ export class AgentsListPageComponent {
   }
 
   /**
-   * Regenerar pregunta en un globo pegado al botón (como «Expirar contraseña» en la ficha): la de ahora deja de valer y no
-   * se puede deshacer. Hecho, la nueva queda a la vista en su fila y lo cuenta el toast (DD-285).
+   * Regenerar pregunta en el aviso centrado, como «Expirar contraseña» en la ficha y como lo hace desarrollo: la de ahora
+   * deja de valer y no se puede deshacer. Hecho, la nueva queda a la vista en su fila y lo cuenta el toast (DD-285).
    */
-  protected async regenerarContrasena(agent: Agent, event: MouseEvent): Promise<void> {
-    const ok = await this.confirmar.request({
+  protected async regenerarContrasena(agent: Agent): Promise<void> {
+    const ok = await this.alertModal({
+      variant: 'error',
+      surface: 'plain',
       title: this.translate.instant('agents.password.regenerate_title', { name: agent.name }),
-      body: this.translate.instant('agents.password.regenerate_body'),
-      acceptLabel: this.translate.instant('agents.password.regenerate'),
-      rejectLabel: this.translate.instant('common.cancel'),
-      acceptTone: 'danger',
-      target: event.currentTarget ?? event.target,
+      message: this.translate.instant('agents.password.regenerate_body'),
+      actionLabel: this.translate.instant('agents.password.regenerate'),
+      secondaryActionLabel: this.translate.instant('common.cancel'),
     });
     if (!ok) return;
     this.agentsStore.updateAgent(agent.id, { password: contrasenaNueva() });

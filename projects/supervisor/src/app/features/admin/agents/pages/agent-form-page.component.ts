@@ -12,7 +12,6 @@ import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { ResultadoAccionService, SectionLinksService } from '@core/services';
-import { ScConfirmService } from '@smartcontact-hub/components';
 import { EMAIL_RE } from '@core/utils/validators';
 import {
   AltaPieComponent,
@@ -203,7 +202,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly equipos = inject(EquiposStore);
   private readonly resourceRows = inject(ResourceRowsService);
   private readonly alertModal = injectAlertModal();
-  private readonly confirmHost = inject(ScConfirmService);
 
   /** Guardar/Cancelar proyectados a la TopBar (modelo "todo arriba" S59):
    * fuera la banda sticky-form-header; identidad → breadcrumb + campos del
@@ -979,21 +977,20 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     if ((EXTENSION_TYPES as readonly unknown[]).includes(value)) this.updateField('extensionType', value as ExtensionType);
   }
 
-  /** Pregunta en un globo pegado al botón (no en un diálogo centrado): pregunta y resultado, en el mismo sitio. */
-  protected async requestExpirePassword(event?: MouseEvent): Promise<void> {
+  /**
+   * Pregunta en el aviso centrado, como lo construyó desarrollo y lo aceptó producto: es el patrón de borrar y de
+   * descartar cambios (DD-285, enmienda DD-205 §2). El resultado sigue junto al botón.
+   */
+  protected async requestExpirePassword(): Promise<void> {
     const name =
       this.form().name || this.translate.instant('agents.entity_singular');
-    const ok = await this.confirmHost.request({
+    const ok = await this.alertModal({
+      variant: 'error',
+      surface: 'plain',
       title: this.translate.instant('agents.form.advanced.sesion.expire_title'),
-      body: this.translate.instant('agents.form.advanced.sesion.expire_body', {
-        name,
-      }),
-      acceptLabel: this.translate.instant(
-        'agents.form.advanced.sesion.expire_accept'
-      ),
-      rejectLabel: this.translate.instant('common.cancel'),
-      acceptTone: 'danger',
-      target: event?.currentTarget ?? event?.target ?? null,
+      message: this.translate.instant('agents.form.advanced.sesion.expire_body', { name }),
+      actionLabel: this.translate.instant('agents.form.advanced.sesion.expire_accept'),
+      secondaryActionLabel: this.translate.instant('common.cancel'),
     });
     if (!ok) return;
     this.expiraAviso.set(this.translate.instant('agents.form.advanced.sesion.expire_toast', { name }));
