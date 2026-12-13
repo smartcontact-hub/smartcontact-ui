@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map, startWith } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { injectAlertModal } from '@core/services';
@@ -90,6 +88,7 @@ import {
   AgentGroupAssignmentRef,
   GroupAssignmentTableComponent,
 } from '../components/group-assignment-table/group-assignment-table.component';
+import { injectLangChange } from '@core/utils/lang-change';
 
 /**
  * De qué sección es cada campo, para marcar en el índice las que tienen cambios sin guardar (DD-122).
@@ -197,13 +196,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
    * se calculan una vez y se congelan al cambiar de idioma. Es la §6 de
    * `audit:datatables`, que solo sabe mirar un computed llamado `columns` — el
    * defecto es el mismo se llame como se llame. */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang)
-    ),
-    { initialValue: this.translate.currentLang }
-  );
+  private readonly currentLang = injectLangChange();
 
   private readonly labelsStore = inject(LabelsStore);
   private readonly templatesStore = inject(TemplatesStore);

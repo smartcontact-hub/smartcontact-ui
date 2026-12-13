@@ -263,7 +263,7 @@ export class GroupDistributionComponent {
 
   protected durationOptions(value: number) {
     this.lang();
-    return groupDurationOptions(value, this.translate.currentLang || 'es');
+    return groupDurationOptions(value, this.translate.getCurrentLang() || 'es');
   }
 
   protected queueSizeError(queue: ChannelQueue): string | undefined {

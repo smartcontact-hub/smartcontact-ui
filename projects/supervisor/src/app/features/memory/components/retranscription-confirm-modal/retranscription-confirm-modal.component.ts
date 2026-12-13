@@ -8,15 +8,14 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScInputTextComponent as InputTextComponent } from '@smartcontact-hub/components';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
-import { map, startWith } from 'rxjs';
 
 import { ScCustomModalComponent as DialogComponent } from '@smartcontact-hub/components';
+import { injectLangChange } from '@core/utils/lang-change';
 
 /**
  * RetranscriptionConfirmModal · Memory §10 #1 (S46).
@@ -45,13 +44,7 @@ export class RetranscriptionConfirmModalComponent {
   private readonly translate = inject(TranslateService);
   /** Reactive lang dependency — el gate token se traduce per-locale
    *  (ES "CONFIRMAR", EN "CONFIRM", FR "CONFIRMER", PT "CONFIRMAR"). */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang),
-    ),
-    { initialValue: this.translate.currentLang },
-  );
+  private readonly currentLang = injectLangChange();
 
   protected readonly gateToken = computed(() => {
     this.currentLang();

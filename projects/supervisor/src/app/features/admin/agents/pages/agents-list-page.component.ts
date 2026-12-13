@@ -357,7 +357,7 @@ export class AgentsListPageComponent {
   private comparePresence(a: PresenceStatus | undefined, b: PresenceStatus | undefined): number {
     const rank = (p: PresenceStatus | undefined) => (p ? PRESENCE_SORT_RANK[p] : Number.MAX_SAFE_INTEGER);
     const name = (p: PresenceStatus | undefined) => (p ? this.translate.instant(this.presenceKeys[p]) : '');
-    return rank(a) - rank(b) || name(a).localeCompare(name(b), this.translate.currentLang);
+    return rank(a) - rank(b) || name(a).localeCompare(name(b), this.translate.getCurrentLang());
   }
 
   /**

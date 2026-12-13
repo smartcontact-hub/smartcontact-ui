@@ -11,8 +11,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map, startWith } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   ScConfirmService,
@@ -46,6 +44,7 @@ import {
   GroupAgentLink,
 } from '@features/admin/services/group-agent-links.types';
 import { clampLinksToChannels, familiesOf, isLastChannel, newLinkFor, permittedFamilies, toggleLinkChannel } from '@features/admin/services/group-channels.core.mjs';
+import { injectLangChange } from '@core/utils/lang-change';
 
 /** Lightweight agent reference accepted by the table. */
 export interface AgentChannelTableAgent {
@@ -127,13 +126,7 @@ export class AgentChannelTableComponent {
    * llamada, no una señal: sin esto las cabeceras se calculan una vez y se
    * quedan congeladas al cambiar de idioma (el pipe `| translate` que había
    * antes sí reaccionaba). Lo vigila `audit:datatables` §6. */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang)
-    ),
-    { initialValue: this.translate.currentLang }
-  );
+  private readonly currentLang = injectLangChange();
 
   private readonly agentTpl =
     viewChild<TemplateRef<ScColumnCellContext<VisibleRow>>>('agentTpl');

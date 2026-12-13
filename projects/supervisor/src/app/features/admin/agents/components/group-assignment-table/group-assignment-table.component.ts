@@ -11,8 +11,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map, startWith } from 'rxjs';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 
@@ -49,6 +47,7 @@ import {
   toggleLinkChannel,
 } from '@features/admin/services/group-channels.core.mjs';
 import { AssignBarComponent, CeldaVaciaComponent } from '@shared/components';
+import { injectLangChange } from '@core/utils/lang-change';
 
 /** Lightweight group reference accepted by this table. */
 export interface AgentGroupAssignmentRef {
@@ -117,13 +116,7 @@ export class GroupAssignmentTableComponent {
   private readonly translate = inject(TranslateService);
   private readonly confirm = inject(ScConfirmService);
   /* El idioma como DEPENDENCIA del computed de las columnas (`audit:datatables` §6). */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang),
-    ),
-    { initialValue: this.translate.currentLang },
-  );
+  private readonly currentLang = injectLangChange();
 
   private readonly assignedTpl = viewChild<TemplateRef<ScColumnCellContext<VisibleRow>>>('assignedTpl');
   private readonly groupTpl = viewChild<TemplateRef<ScColumnCellContext<VisibleRow>>>('groupTpl');

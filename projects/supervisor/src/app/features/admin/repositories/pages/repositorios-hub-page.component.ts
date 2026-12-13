@@ -13,11 +13,9 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { type Popover, PopoverModule } from 'primeng/popover';
-import { map, startWith } from 'rxjs';
 
 import {
   type LabelColor,
@@ -50,6 +48,7 @@ import { EquiposStore } from '../state/equipos.store';
 import { IntencionesStore } from '../state/intenciones.store';
 import { TipificacionesStore } from '../state/tipificaciones.store';
 import { VariablesStore } from '../state/variables.store';
+import { injectLangChange } from '@core/utils/lang-change';
 
 /** Una entrada de un repositorio, en el panel: su nombre, un dato suyo y adónde lleva. */
 interface HubEntrada {
@@ -203,13 +202,7 @@ export class RepositoriosHubPageComponent {
 
   /** Idioma vivo: `translate.instant()` no es reactivo, y sin esta dependencia el hub se quedaría
    *  en el idioma con el que se abrió la página. */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang),
-    ),
-    { initialValue: this.translate.currentLang },
-  );
+  private readonly currentLang = injectLangChange();
 
   private readonly t = (k: string, params?: object): string => this.translate.instant(k, params);
   private readonly estado = (activa: boolean): string => this.t(`repositories.status.${activa ? 'active' : 'inactive'}`);
