@@ -364,12 +364,6 @@ export class UserFormPageComponent implements DirtyAware, OnInit {
     return 'create';
   });
 
-  /** Mode pasado al SCDS <sc-sticky-form-header>, que solo conoce edit/create.
-   *  `duplicate` se mapea a `create` (la entidad NO existe aún hasta Guardar). */
-  protected readonly headerMode = computed<'edit' | 'create'>(() =>
-    this.mode() === 'edit' ? 'edit' : 'create',
-  );
-
   /** Hay algo que no deja crear ni guardar: lo que falta o el email mal escrito. */
   private readonly pendiente = computed(() => this.faltas().length > 0 || !!this.emailError());
 
