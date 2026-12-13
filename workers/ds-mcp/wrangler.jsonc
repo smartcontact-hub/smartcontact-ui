@@ -14,7 +14,7 @@
   ],
   "vars": {
     // De dónde lee `ia/ds-mcp.json`: la doc publicada, que lo genera en cada build (`scripts/ds-mcp-datos.mjs`).
-    // Mientras esto vive en su rama, la preview de la rama; al fundir, https://sc-doc.pages.dev.
-    "SITIO": "https://claude-ds-mcp.sc-doc.pages.dev"
+    // La de producción, que sirve main.
+    "SITIO": "https://sc-doc.pages.dev"
   }
 }
