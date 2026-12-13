@@ -54,6 +54,7 @@ const APP_SHORTCUT_GROUP: ScShortcutGroup = {
   imports: [
     ButtonComponent,
     ScCommandPaletteComponent,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- Lo obsoleto es el diálogo centrado (DD-241); el globo pegado al botón (`ScConfirmService.request({ target })`) aún sale de aquí y no tiene sustituto.
     ScConfirmDialogComponent,
     IconComponent,
     NgTemplateOutlet,
