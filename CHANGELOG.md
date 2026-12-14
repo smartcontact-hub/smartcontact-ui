@@ -26,6 +26,15 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Changed
 
+- **`@smartcontact-hub/icons`** — Una fuente de iconos propia del DS, `styles/fonts/sc-iconos.woff2` (65 kB), en lugar
+  de Material Symbols entera: cada glifo viene ajustado a su caja (la caja es el `font-size`), lo que Material deja entrar
+  en su margen viene encogido con el trazo igualado, y el «+» redondeado va dentro. Fuera la calibración `scale: calc(24
+  / 18)`: ningún icono sale de su caja, y por eso se ven algo más pequeños que en 1.1.0 (el cuadrado, 12,6 de 14); las
+  cajas no cambian. Ejes: peso de 400 a 600 (`weight`, que ahora va como `font-weight`) y relleno (`filled`); el grado y
+  el tamaño óptico vienen fijos. **Ojo al actualizar**: la fuente solo lleva los iconos que nombran las apps de este
+  repo (`SC_ICON_SET`, exportado); una app de fuera que pinte otros los verá como palabra hasta añadirlos con
+  `npm run icons:subset`. El paquete deja de depender de `@fontsource-variable/material-symbols-rounded`.
+  ([DD-287](docs/DECISIONS.md))
 - **`@smartcontact-hub/icons`** — `sc-icon` y los iconos de los componentes ya no cargan el mapa de los 4.250 nombres de
   Material Symbols: era una tabla que traducía cada nombre a sí mismo (la fuente dibuja por ligadura). Ahora solo se
   traducen los alias y los PrimeIcons heredados, y el aviso de un nombre que no existe, que sí la consulta, se queda en
@@ -45,6 +54,12 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 - **`@smartcontact-hub/components`** — el título de `sc-alert-modal` va en el color del modal también en la superficie
   teñida (`info`, `warning`, `error`), como en la blanca: el tono queda en el icono, el fondo, el borde y el botón
   ([DD-265](docs/DECISIONS.md)). El título rojo del `error` medía 4,45:1.
+
+### Deprecated
+
+- **`@smartcontact-hub/icons`** — `sc-icon`: `grade` y `opticalSize` (y sus tipos `ScIconGrade` y `ScIconOpticalSize`)
+  se aceptan y no cambian nada: la fuente del DS los fija. Se quitan en 2.0.0. `weight` 100 a 300 pinta 400 y 700 pinta
+  600. ([DD-287](docs/DECISIONS.md))
 
 ### Fixed
 

@@ -381,6 +381,11 @@ igual: quita la fila». Se quitan esas filas de `PENDIENTE_FIGMA`. En las tres s
 
 ## 7 · Los iconos pintan un tercio más grande en código que en Figma (2026-09-14)
 
+**Superada el 2026-12-14 por DD-287:** el código ya no calibra (fuera el `scale: calc(24 / 18)`). Cada icono viene
+ajustado a su caja en la fuente del DS (`sc-iconos.woff2`): la zona útil de Material llena la caja y lo que se saldría
+viene encogido con el trazo igualado. Lo de abajo (agrandar el glifo un 33 % en la librería de iconos) ya no vale. Figma
+se deja aparte por ahora; cuando se retome, la librería de iconos sale del mismo molde.
+
 **Repaso del 2026-11-03:** los glifos ya no van a tamaño literal (`schedule` mide 15,6 en su caja de 14), pero falta compararlos lado a lado con sc-docs: `check` mide 14 × 10.
 
 **Estado:** decidido el 2026-09-28: se agranda si el `IconSet` ata la caja · **Evidencia:** medido en código (DD-104); **mídelo antes** en el

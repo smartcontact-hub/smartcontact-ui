@@ -186,6 +186,39 @@
   }
 }
 
+/* El set: una hoja de contactos, cada icono en su caja de 20 con el nombre debajo y, si es excepción, su encogido. */
+.set {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--sc-spacing-1) var(--sc-spacing-0-5);
+  margin: var(--sc-spacing-1) 0 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sc-spacing-0-25);
+    align-items: center;
+    min-width: 0;
+    color: var(--sc-text-secondary);
+  }
+
+  &__nombre {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  &__ajuste {
+    color: var(--sc-text-subtle);
+  }
+
+  &__peso {
+    margin-top: var(--sc-spacing-0-5);
+  }
+}
+
 .tonos {
   display: flex;
   flex-wrap: wrap;
