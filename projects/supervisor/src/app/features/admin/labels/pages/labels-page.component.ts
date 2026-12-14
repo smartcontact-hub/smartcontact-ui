@@ -14,7 +14,7 @@ import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/componen
 
 import { ClickOutsideDirective } from '@core/directives';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { ResultadoAccionService, XlsxExportService } from '@core/services';
+import { type CeldasExportadas, hojaComoSeVe, type PeticionDeExportar, ResultadoAccionService, XlsxExportService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { LabelChipComponent, ListPageComponent } from '@shared/components';
 import {
@@ -223,27 +223,27 @@ export class LabelsPageComponent {
     this.editingId.set(null);
   }
 
-  protected onExport(visibleRows: readonly Label[]): void {
-    const headers = [
-      this.translate.instant('labels.export.name'),
-      this.translate.instant('labels.export.color'),
-      this.translate.instant('labels.export.description'),
-      this.translate.instant('labels.export.assigned_agents'),
-    ];
-    const counts = this.agentCountByLabel();
-    const rows = visibleRows.map((label) => [
-      label.name,
-      label.color,
-      label.description ?? '',
-      counts.get(label.id) ?? 0,
-    ]);
+  /** Lo que se ve, como se ve (DD-284): el nombre con su color, que la celda pinta, y la descripción; las filas en el
+   *  orden de la tabla. */
+  protected onExport(peticion: PeticionDeExportar<Label>): void {
+    const t = (key: string): string => this.translate.instant(key);
+    const celdas: CeldasExportadas<Label> = {
+      name: [
+        { cabecera: t('labels.export.name'), valor: (label) => label.name },
+        { cabecera: t('labels.export.color'), valor: (label) => label.color },
+      ],
+      description: [{ cabecera: t('labels.export.description'), valor: (label) => label.description ?? '' }],
+    };
     this.xlsx.export({
-      headers,
-      rows,
-      sheetName: this.translate.instant('labels.export.sheet'),
+      ...hojaComoSeVe(peticion, celdas),
+      sheetName: t('labels.export.sheet'),
       filePrefix: 'labels',
+      resultado: this.translate.instant(peticion.filas.length === 1 ? 'labels.toasts.exported_one' : 'labels.toasts.exported', {
+        count: peticion.filas.length,
+      }),
     });
   }
+
 
   private toastSuccess(key: string, params?: Record<string, string | number>): void {
     // El resultado, en un toast (DD-211 §5).

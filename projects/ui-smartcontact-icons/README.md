@@ -4,14 +4,16 @@
 ![Material Symbols](https://img.shields.io/badge/Material%20Symbols-Rounded-4285F4?logo=google&logoColor=white)
 ![License](https://img.shields.io/badge/license-Proprietary-lightgrey)
 
-Librería de iconografía SmartContact basada en Material Symbols Rounded.
+Librería de iconografía SmartContact: `sc-icon` y la fuente de iconos del DS, Material Symbols con cada glifo ajustado a
+su caja (DD-287).
 
 ## Qué expone
 
 - `ScIconComponent` con selector `sc-icon`.
 - `SC_ICON_CATALOG` con todos los iconos disponibles en `MaterialSymbolsRounded[FILL,GRAD,opsz,wght].codepoints`.
 - Helpers `resolveScIconName`, `resolveScIconGlyph` y `resolveScIconClass` para wrappers.
-- CSS global en `@smartcontact-hub/icons/styles/index.css`.
+- `SC_ICON_SET` con los iconos que lleva la fuente y, de cada excepción, cuánto se encogió y con qué peso se dibujó.
+- CSS global en `@smartcontact-hub/icons/styles/index.css`, con la fuente `styles/fonts/sc-iconos.woff2`.
 
 ## Uso en aplicaciones
 
@@ -52,6 +54,19 @@ npm run export:icons
 ```
 
 El tarball se genera en `dist/archives/`.
+
+## La fuente de iconos
+
+`styles/fonts/sc-iconos.woff2` sale del molde (`scripts/fuente-iconos.py`, en la raíz del repo): Material Symbols
+Outlined con la zona útil llenando la caja, las excepciones encogidas con el trazo igualado, los pesos 400 a 600 y el
+«+» redondeado. Lleva solo los iconos que nombran las apps del DS. Un icono nuevo:
+
+```powershell
+npm run icons:subset
+```
+
+Necesita `python3` con `fonttools` y `brotli`. Commitea la fuente, `sc-iconos.json` y `sc-icon-set.generated.ts`;
+`npm run icons:subset:check` (en `verify`) se pone en rojo mientras falten.
 
 ## Regenerar catálogo
 

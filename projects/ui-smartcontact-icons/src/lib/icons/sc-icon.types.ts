@@ -24,10 +24,16 @@ export type ScIconName = ScMaterialSymbolName | ScIconAliasName;
 
 export type ScIconSize = 'sm' | 'md' | 'lg';
 
+/**
+ * El peso del texto que acompaña (DD-189): 400, 500 o 600. La fuente del DS no tiene más (DD-188, DD-287): 100 a 300
+ * pintan 400 y 700 pinta 600. Los extremos siguen en el tipo para no romper 1.x y se quitan en 2.0.0.
+ */
 export type ScIconWeight = 100 | 200 | 300 | 400 | 500 | 600 | 700;
 
+/** @deprecated La fuente del DS fija el grado a 0 (DD-287): se acepta y no cambia nada. Se quita en 2.0.0. */
 export type ScIconGrade = -25 | 0 | 200;
 
+/** @deprecated La fuente del DS fija el tamaño óptico a 24 (DD-287): se acepta y no cambia nada. Se quita en 2.0.0. */
 export type ScIconOpticalSize = 20 | 24 | 40 | 48;
 
 export const SC_ICON_GLYPHS = SC_MATERIAL_SYMBOL_GLYPHS;

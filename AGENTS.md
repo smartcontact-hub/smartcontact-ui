@@ -199,9 +199,11 @@ no a la librería. Dos de estas reglas ya son infraestructura del sistema (aquí
 4. **Iconografía consistente.** Una sola librería, siempre vía `<sc-icon>` (Material Symbols).
    Nunca emojis en la interfaz ni un segundo juego de iconos. **Un icono que acompaña a un texto
    sigue a su estilo** (DD-130 §6, DD-189): su tamaño es el del texto (`size="inherit"` con el
-   `font-size` del texto, o su token), su peso el del texto (`weight` 600 junto a semibold) y el eje
-   óptico a su tamaño (`opticalSize` 20, el mínimo, por debajo de 20 px), que engorda el trazo en
-   pequeño hasta igualarlo con la letra. Un icono suelto o de control (chevron, cerrar) no sigue a
+   `font-size` del texto, o su token) y su peso el del texto (`weight` 600 junto a semibold); el trazo
+   ya viene igualado a la letra en la fuente. **Cada icono viene construido para su caja** (DD-286,
+   DD-287): la fuente del DS lo trae ajustado, así que en una pantalla no se retoca (ni `scale`, ni
+   desplazamientos, ni márgenes negativos) y uno nuevo entra con `npm run icons:subset`; lo vigila
+   `icons:subset:check`. Un icono suelto o de control (chevron, cerrar) no sigue a
    ningún texto y se queda en su talla. **Un icono dice una sola cosa** (DD-200): el de cada concepto
    sale de `SC_ICONS` y los reservados (`SC_ICON_RESERVADOS`: la X cierra o quita, la papelera elimina,
    la hamburguesa abre la navegación) no se usan para otra cosa. **Solo icono si se entiende en cinco

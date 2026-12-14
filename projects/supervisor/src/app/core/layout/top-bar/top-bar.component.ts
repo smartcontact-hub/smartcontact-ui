@@ -75,9 +75,6 @@ export class TopBarComponent {
    * de datos demo de Memory). Vacío en la mayoría de rutas. */
   protected readonly slotComponent = this.topBarSlot.component;
 
-  /** Herramienta de quien enseña la app (el mando del mundo simulado, DD-283), o nada. */
-  protected readonly slotTool = this.topBarSlot.tool;
-
   /** Acciones primarias de la página (CTA / Guardar-Cancelar) proyectadas vía
    * template. Modelo "todo arriba" (experiment S59). */
   protected readonly slotActions = this.topBarSlot.actions;

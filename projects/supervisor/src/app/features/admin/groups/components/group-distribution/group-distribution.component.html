@@ -359,7 +359,7 @@
              número: el campo numérico nativo escribe el decimal con el idioma del navegador, no con coma. -->
         <sc-inputtext [label]="'groups.form.advanced.queue_max' | translate" class="field__number" [inputId]="'group-' + channel + '-queue-size'" inputmode="decimal" [helperText]="'groups.form.advanced.queue_per_agent_hint' | translate: { count: conComa(queue.queueSize) }" [error]="queueSizeError(queue)" [value]="queueDecimalText(channel, queue.queueSize)" (valueChange)="setQueueDecimal(channel, $event)" />
       } @else {
-        <sc-inputnumber [label]="'groups.form.advanced.queue_max' | translate" class="field__number" [inputId]="'group-' + channel + '-queue-size'" [helperText]="(queue.queueSizeType === 'fixed' ? 'groups.form.advanced.queue_fixed_hint' : 'groups.form.advanced.queue_per_agent_hint') | translate: { count: queue.queueSize }" [min]="1" [max]="queue.queueSizeType === 'per_agent' ? 10 : undefined" [step]="1" [error]="queueSizeError(queue)" [value]="queue.queueSize" (valueChange)="setQueueNumber(channel, 'queueSize', $event)" />
+        <sc-inputnumber [label]="'groups.form.advanced.queue_max' | translate" class="field__number" [inputId]="'group-' + channel + '-queue-size'" [helperText]="(queue.queueSizeType === 'fixed' ? 'groups.form.advanced.queue_fixed_hint' : 'groups.form.advanced.queue_per_agent_hint') | translate: { count: formatQueueCount(queue.queueSize) }" [min]="1" [max]="queue.queueSizeType === 'per_agent' ? 10 : undefined" [grouping]="queue.queueSizeType === 'fixed'" [step]="1" [error]="queueSizeError(queue)" [value]="queue.queueSize" (valueChange)="setQueueNumber(channel, 'queueSize', $event)" />
       }
     </div>
   </div>

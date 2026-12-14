@@ -15,7 +15,7 @@
   [heading]="'sidebar.agents' | translate"
   [rows]="agents()"
   [columns]="columns()"
-  tableMinWidth="100.375rem"
+  tableMinWidth="128.875rem"
   [columnChoices]="columnDefs()"
   [columnStorageKey]="columnPrefKey"
   [searchPlaceholder]="'agents.search_placeholder' | translate"
@@ -72,6 +72,43 @@
     </span>
     {{ agent.extension }}
   </span>
+</ng-template>
+
+<ng-template #pinTpl let-agent>
+  @if (agent.pin) {
+    <span class="cell sc-text-body-regular">{{ agent.pin }}</span>
+  } @else {
+    <span class="cell cell--empty sc-text-body-regular"><sc-celda-vacia /></span>
+  }
+</ng-template>
+
+<!-- Solo con el permiso de ver contraseñas (DD-285). Tapada de inicio: se enseña fila a fila con el ojo. -->
+<ng-template #passwordTpl let-agent>
+  @let visible = contrasenaVisible(agent);
+  <span class="cell password sc-text-body-regular">
+    <span class="password__valor" [class.password__valor--tapada]="!visible">{{ visible ? contrasena(agent) : '••••••••••' }}</span>
+    <sc-button
+      variant="secondary"
+      appearance="text"
+      size="sm"
+      iconOnly
+      [icon]="visible ? 'visibility_off' : 'visibility'"
+      [ariaLabel]="(visible ? 'agents.password.conceal' : 'agents.password.reveal') | translate: { name: agent.name }"
+      (clicked)="alternarContrasena(agent)"
+    />
+  </span>
+</ng-template>
+
+<ng-template #regenerateTpl let-agent>
+  <sc-button
+    variant="secondary"
+    appearance="text"
+    size="sm"
+    icon="key"
+    [label]="'agents.password.regenerate' | translate"
+    [ariaLabel]="'agents.password.regenerate_aria' | translate: { name: agent.name }"
+    (clicked)="regenerarContrasena(agent)"
+  />
 </ng-template>
 
 <ng-template #emailTpl let-agent>

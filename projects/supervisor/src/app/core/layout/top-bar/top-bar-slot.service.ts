@@ -24,10 +24,6 @@ export class TopBarSlotService {
   /** Componente a renderizar en el slot de la TopBar, o `null` si vacío. */
   readonly component = signal<Type<unknown> | null>(null);
 
-  /** Herramienta de quien enseña la app, junto al avatar y en todas las páginas (el mando del mundo simulado,
-   *  DD-283). La pone el arranque de la app, no una página: no se limpia al navegar. */
-  readonly tool = signal<Type<unknown> | null>(null);
-
   /** Acciones primarias (template) a renderizar a la derecha de la TopBar. */
   readonly actions = signal<TemplateRef<unknown> | null>(null);
 

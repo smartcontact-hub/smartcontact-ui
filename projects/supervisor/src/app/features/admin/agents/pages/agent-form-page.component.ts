@@ -12,7 +12,6 @@ import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { ResultadoAccionService, SectionLinksService } from '@core/services';
-import { ScConfirmService } from '@smartcontact-hub/components';
 import { EMAIL_RE } from '@core/utils/validators';
 import {
   AltaPieComponent,
@@ -80,6 +79,7 @@ import {
   PresenceStatus,
 } from '../data/agents-data';
 import { AgentDefaultsStore } from '../state/agent-defaults.store';
+import { ContactCenterGeneralStore } from '../state/contact-center-general.store';
 import { sameValues, type AgentFormState as FormState } from '../state/agent-form-state';
 import { AgentsStore } from '../state/agents.store';
 import { AgentConfigComponent } from '../components/agent-config/agent-config.component';
@@ -184,6 +184,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly sectionLinks = inject(SectionLinksService);
   private readonly agentsStore = inject(AgentsStore);
   private readonly agentDefaults = inject(AgentDefaultsStore);
+  private readonly contactCenterGeneral = inject(ContactCenterGeneralStore);
   private readonly groupsStore = inject(GroupsStore);
   private readonly linksStore = inject(GroupAgentLinksStore);
   private readonly resultado = inject(ResultadoAccionService);
@@ -201,7 +202,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly equipos = inject(EquiposStore);
   private readonly resourceRows = inject(ResourceRowsService);
   private readonly alertModal = injectAlertModal();
-  private readonly confirmHost = inject(ScConfirmService);
 
   /** Guardar/Cancelar proyectados a la TopBar (modelo "todo arriba" S59):
    * fuera la banda sticky-form-header; identidad → breadcrumb + campos del
@@ -977,21 +977,20 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     if ((EXTENSION_TYPES as readonly unknown[]).includes(value)) this.updateField('extensionType', value as ExtensionType);
   }
 
-  /** Pregunta en un globo pegado al botón (no en un diálogo centrado): pregunta y resultado, en el mismo sitio. */
-  protected async requestExpirePassword(event?: MouseEvent): Promise<void> {
+  /**
+   * Pregunta en el aviso centrado, como lo construyó desarrollo y lo aceptó producto: es el patrón de borrar y de
+   * descartar cambios (DD-285, enmienda DD-205 §2). El resultado sigue junto al botón.
+   */
+  protected async requestExpirePassword(): Promise<void> {
     const name =
       this.form().name || this.translate.instant('agents.entity_singular');
-    const ok = await this.confirmHost.request({
+    const ok = await this.alertModal({
+      variant: 'error',
+      surface: 'plain',
       title: this.translate.instant('agents.form.advanced.sesion.expire_title'),
-      body: this.translate.instant('agents.form.advanced.sesion.expire_body', {
-        name,
-      }),
-      acceptLabel: this.translate.instant(
-        'agents.form.advanced.sesion.expire_accept'
-      ),
-      rejectLabel: this.translate.instant('common.cancel'),
-      acceptTone: 'danger',
-      target: event?.currentTarget ?? event?.target ?? null,
+      message: this.translate.instant('agents.form.advanced.sesion.expire_body', { name }),
+      actionLabel: this.translate.instant('agents.form.advanced.sesion.expire_accept'),
+      secondaryActionLabel: this.translate.instant('common.cancel'),
     });
     if (!ok) return;
     this.expiraAviso.set(this.translate.instant('agents.form.advanced.sesion.expire_toast', { name }));
@@ -1244,8 +1243,9 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     void this.router.navigateByUrl('/admin/agentes');
   }
 
-  /** El alta nace con lo que fija Contact Center › Agentes (DD-135): permisos y URL del iframe. Y «Desconectado», hasta
-   *  que el agente entra (SISMAC-4062, DD-225); hasta entonces nacía «Disponible». */
+  /** El alta nace con lo que fija Contact Center › Agentes (DD-135): permisos y URL del iframe; con el orden aleatorio de
+   *  Contact Center › General (DD-285), que hasta entonces nacía apagado. Y «Desconectado», hasta que el agente entra
+   *  (SISMAC-4062, DD-225); hasta entonces nacía «Disponible». */
   private emptyForm(): FormState {
     const defaults = this.agentDefaults.defaults();
     return {
@@ -1259,7 +1259,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       email: '',
       pin: '',
       pickupType: 'auto',
-      randomOrder: false,
+      randomOrder: this.contactCenterGeneral.valores().verAgentesAleatorio,
       maxChats: 4,
       // Nace con la URL de Contact Center › Agentes, y la sigue si allí cambia.
       iframeMode: 'general',

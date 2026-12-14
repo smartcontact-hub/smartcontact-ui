@@ -362,6 +362,11 @@ export function validQueueSize(queue: ChannelQueue): boolean {
   return Number.isFinite(n) && n >= 1 && n <= 10 && Math.abs(n * 10 - Math.round(n * 10)) < 1e-9;
 }
 
+/** `1000000` → `1.000.000`: la cifra de la cola Fija, en la frase que la lee, con los miles con punto. */
+export function formatQueueCount(n: number): string {
+  return Number.isFinite(n) ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(n);
+}
+
 /** Los subcanales de Chat. `chat` es Web Chat. */
 export type ChatSubchannel = 'chat' | 'whatsapp';
 

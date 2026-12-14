@@ -6,3 +6,4 @@ export * from './lib/icons/sc-icon.types';
 export * from './lib/icons/sc-icon-meanings';
 
 export * from './lib/icons/sc-icon-sizes';
+export * from './lib/icons/sc-icon-set.generated';

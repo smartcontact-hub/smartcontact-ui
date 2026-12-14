@@ -42,7 +42,11 @@
 >
 > | Tema | DD |
 > |---|---|
-> | Con el mundo simulado, las cifras de operación salen de la configuración (horarios, grupos, agentes) y no del azar · una herramienta de quien enseña la app va en la barra de arriba, junto al avatar (`TopBarSlotService.tool`) · un navegador automático no lo enciende sin `?simulador=1` | DD-283 |
+> | Cada icono, construido para su caja: la fuente del DS sale de Material con la zona útil llenando la caja, cada forma con su silueta y lo que se saldría encogido con el trazo igualado, a 400 y a 600 · nada se corrige al pintar (fuera la calibración 24/18) · una fuente para todas las apps del DS, con el «+» redondeado dentro · lo vigilan `icons:subset:check` y el e2e de iconos · `grade` y `opticalSize`, en desuso (enmienda DD-104 §1, §2 y §4, DD-189, DD-240, DD-264 y DD-286 §2 y §3) | DD-287 |
+> | Iconos: se mide la caja, no el dibujo · 14 × 14 de serie (la talla de la escala, o la del texto junto a un texto), centrado · el aire de cada glifo de Material es del glifo y no se compensa en una pantalla (ni `scale`, ni desplazamientos, ni márgenes negativos) · las excepciones, una a una · el contenedor con aire fijo, más adelante · lo miden el validador de flujos y el del MCP | DD-286 |
+> | Agentes como los construye desarrollo: PIN, Contraseña y Regenerar contraseña escondidas de inicio (las dos últimas, con el permiso de ver contraseñas; la contraseña tapada y nunca en el Excel) · regenerar y «Expirar contraseña» preguntan en el aviso centrado, como en la app (enmienda DD-205 §2 y DD-241) · un agente nuevo nace con el orden aleatorio de Contact Center › General · la extensión sin elegir dice «Seleccionar» | DD-285 |
+> | Exportar, como se ve, en todos los listados: las columnas a la vista en su orden, las filas en el de la tabla y un toast con la cifra («5 agentes exportados a Excel»); Tipificaciones, en su formato de importar (enmienda DD-274 §2 y §3 y DD-225 §10) | DD-284 |
+> | Con el mundo simulado, las cifras de operación salen de la configuración (horarios, grupos, agentes) y no del azar · su reloj se abre desde la línea de estado del Dashboard, como una banda que empuja las cajas y no las tapa · un navegador automático no lo enciende sin `?simulador=1` | DD-283 |
 > | El editor de Horarios tras las recomendaciones del estrés: un clic en cualquier punto de una franja abre sus horas (bordes de un tercio como mucho) · «+» siempre a la vista · con una hora rechazada el globo no se cierra y Esc la descarta · la raya sobre una franja, sin tijeras · ⌘V pega donde está el foco · el ejemplo «Postventa» es solo su semana (enmienda DD-271 y DD-277 §1 y §5) | DD-281 |
 > | `sc-datepicker` con `timeOnly` lee la hora como se escribe («8», «830», «8.30», «8h», «20», «24:00»), deja a la vista y en rojo lo que no es una hora con cómo escribirla (`timeRejected` para quien lo enseña en otro sitio), dice `hh:mm` vacío y no abre el panel al entrar en el campo | DD-278 |
 > | El editor de Horarios tras estresarlo: un clic en el mapa con un globo abierto solo lo cierra (arrastrar sí dibuja) · ⌘Z deshace la semana y la zona, no el nombre ni la descripción · «Descartar cambios» se recupera con ⌘Z · el aviso del nombre no salta al salir del campo donde el cursor se puso solo · el foco no se pierde al borrar una franja y Tab al final de un globo lo cierra · la copia guardada dice sus propios usos (enmienda DD-271, DD-272 §3 y DD-273 §1) | DD-277 |
@@ -192,6 +196,232 @@
 
 ---
 
+## DD-287 · 2026-12-14 — Cada icono, construido para su caja: la fuente de iconos del DS sale ajustada de origen
+
+**Contexto** · DD-286 fijó con desarrollo que un icono se mide por su caja, 14 × 14 de serie. Medido el 2026-12-14 en
+main: con `opsz` 24 (los iconos por clase de los botones y los de talla con nombre), 169 de los 286 iconos del
+Supervisor tienen tinta fuera de esa caja. La calibración de DD-104 (`scale: calc(24 / 18)`) se tomó sobre los glifos
+cuadrados de Material (18 de 24); los círculos (20) y los anchos que Material deja entrar en su margen (`groups`, `hub`,
+`key`, de 21 a 24) se salen. Además, el mismo icono se dibujaba distinto según cómo se pidiera su talla: con un número
+o junto a un texto el eje óptico caía a 20 (dibujo más pequeño, 48 fuera) y con un nombre se quedaba en 24. La caja
+acordada no contenía el dibujo, y DD-286 §3 dejaba las excepciones para decidirlas a mano, una a una. Producto pidió el mismo día una norma que no haya que revisar: iconos
+bien construidos que respondan igual siempre, con el criterio de los sistemas de diseño de referencia y sin Figma por
+ahora. Cómo lo hacen ellos: Carbon (IBM) dibuja cada icono dentro de una zona viva con margen fijo y no deja cambiar su
+tamaño; Material dibuja en una rejilla de 24 con una zona útil de 20 y una silueta de referencia por forma (círculo 20,
+cuadrado 18); Primer (GitHub) pasó de fuente a SVG para que el pintado no dependiera del navegador.
+
+**Decisión** ·
+1. **Una fuente de iconos del DS, construida para la caja.** `npm run icons:subset` pasa Material Symbols Outlined por
+   el molde (`scripts/fuente-iconos.py`, fontTools) y deja `sc-iconos.woff2` en el paquete de iconos. La zona útil de
+   Material (20 de 24) llena la caja: la caja es el eme, así que `font-size` = talla = caja. Cada forma conserva su
+   silueta de Material (el círculo toca la caja, el cuadrado llega a nueve décimas, la flecha a menos): es el equilibrio
+   óptico de Material y no se iguala.
+2. **Las excepciones, en origen y con una regla.** Lo que se saldría de la caja (lo que Material dibuja en su margen y, a
+   600, casi todos los círculos) se encoge lo justo para tocarla, alrededor del centro, y se dibuja con más peso para que
+   su trazo mida lo mismo que el de los demás. Lo hace el molde, no una persona, y queda escrito en el manifiesto
+   (`sc-iconos.json`) y en `SC_ICON_SET`, con su encogido y su peso. Sustituye a «una a una» de DD-286 §3.
+3. **El peso del texto, ajustado en sus dos extremos.** El eje `wght` va de 400 a 600, los pesos del texto (DD-188: sin
+   700); el icono lleva el peso de su texto (DD-189, DD-130 §6) con `weight`, que llega como `font-weight`. Cada extremo
+   se ajusta por su lado y lo de en medio interpola entre dos dibujos que caben. `opsz` queda fijo en 24 y `GRAD` en 0;
+   FILL sigue variable (`filled`).
+4. **El «+» redondeado (DD-240) va dentro de la misma fuente**, en el lugar del de Outlined: una cara, no dos.
+5. **Una sola fuente para todas las apps del DS** (Supervisor, sc-docs, CusCare DS), con los nombres que usan. Las
+   réplicas (DD-35) cargan la de Material tal cual.
+6. **Nada se corrige al pintar.** Fuera la calibración de DD-104. Ninguna hoja de estilos de una app escala, mueve, tira
+   con un margen negativo ni cambia los ejes de un icono: lo que DD-286 §2 pedía pasa a ser un control.
+7. **Lo vigilan dos controles.** `icons:subset:check`, en `verify`, comprueba:
+   - que cada nombre está en la fuente;
+   - que la fuente es la del manifiesto y sale de las instaladas;
+   - que cada glifo tiene la tinta dentro del eme, medido con otra herramienta (fontkit);
+   - que cada nombre forma un solo glifo y que el «+» es el redondeado;
+   - que ninguna hoja retoca un icono, con la misma regla que el validador del MCP (`retocaElGlifo`);
+   - y que `SC_ICON_SET` está al día.
+
+   En pantalla, `e2e/supervisor/icon-glyph-scale.spec.ts` mide en el navegador, con el peso calculado, que la tinta no
+   sale de la caja, que nadie escala el glifo, que queda a ≥ 2 px del texto y que cada nombre pinta un glifo. sc-docs
+   (Fundamentos › Iconos) enseña una forma de cada familia en la misma caja y el set entero, a 400 y a 600.
+
+**Razón** · Medido el 2026-12-14 con fontTools sobre las dos fuentes (fuera = más de medio píxel a 14 px):
+
+| | Antes (DD-104, recorte de DD-264) | Después |
+| --- | --- | --- |
+| Iconos con tinta fuera de su caja, a 400 | 169 de 286 con `opsz` 24; 48 con `opsz` 20 | 0 de 332, a 400 y a 600, con relleno y sin él |
+| Iconos con tinta fuera de su caja, a 600 | 180 con `opsz` 24; 166 con `opsz` 20 | (incluido arriba) |
+| Trazo a 14 px, a 400 | 1,40 o 1,56 px, según el `opsz` | 1,40 px siempre |
+| Trazo a 14 px, a 600 | 1,91 o 2,06 px, según el `opsz` | 1,86 px siempre |
+| Tamaño a la vista a 14 | el mismo icono, distinto según cómo se pide su talla | de 7 (el triángulo del desplegable) a 14; mediana 13,9 |
+| Fuente que carga cada app | Supervisor 244 KB + 1,7 KB del «+»; sc-docs y CusCare DS, la entera (3,9 MB) | 65 KB, la misma para las tres |
+| Excepciones | ninguna escrita (DD-286 §3) | 64 a 400 y 200 a 600, cada una con su encogido y su peso |
+
+Las excepciones más fuertes a 400 son `hub` (×0,79, dibujado a 570), `event_repeat` (×0,80), `key` (×0,80) y `groups`
+(×0,82). El molde da los mismos bytes en dos vueltas (mismo sha256). El trazo se queda donde DD-189 lo llevó (el de
+`opsz` 20 con la calibración): `opsz` 20 no engordaba el trazo, solo encogía el dibujo (el círculo mide 19,2 en vez de
+20, con el mismo trazo relativo), y el molde llega a ese trazo con un solo dibujo. Es la garantía de Carbon (nada sale de su caja) sin perder el
+equilibrio óptico de Material.
+
+**Descartadas** ·
+- *Pasar a SVG o a un contenedor de icono (IconSet)*, como Primer o SnowUI: cambia cada uso por ligadura del DS y de las
+  apps, y la fuente moldeada da la misma garantía. Si algún día se quiere el SVG, el molde lo puede sacar del mismo
+  origen.
+- *Una zona viva con margen fijo dentro de la caja* (Carbon: 14 dentro de 16): encoge todos los iconos un 30 % más. Con
+  el molde, el margen ya es el de Material.
+- *Igualar todos los glifos al mismo tamaño*: rompe el equilibrio óptico de Material (un cuadrado tan grande como un
+  círculo se ve mayor).
+- *Seguir con 24/18 y apuntar las excepciones a mano* (DD-286 §3): 169 excepciones y ninguna regla.
+- *Calibrar a 24/20 en el CSS*: 35 iconos seguían fuera (`groups`, `hub`, `key`, `event_repeat`…), y seguía siendo una
+  corrección al pintar.
+- *Un solo peso, 400*: contradice DD-189 y DD-130 §6, el icono junto a un semibold se quedaría fino.
+- *`opsz` 20*: dibuja más pequeño en el eme con el mismo trazo relativo; habría más que agrandar y nada que ganar.
+
+**Consecuencias** ·
+- Los iconos se ven algo más pequeños que con DD-104 (a 14, el cuadrado mide 12,6 en vez de 14 y el círculo 14 en vez
+  de 15,6): ya no salen de su caja. Ninguna caja cambia de tamaño, así que nada se mueve.
+- Fuera `material-symbols-supervisor.woff2` y su manifiesto (el Supervisor deja de declarar su cara) y
+  `material-symbols-rounded-add.woff2`. El paquete de iconos ya no depende de `@fontsource` para pintar; el molde lo lee
+  del repo.
+- Paquete de iconos: `grade` y `opticalSize` quedan en desuso (no cambian nada) hasta 2.0.0; un `weight` fuera de 400 a
+  600 pinta el extremo más cercano; la fuente solo lleva los iconos que nombran las apps de este repo. Anotado en el
+  CHANGELOG.
+- Un icono nuevo: `npm run icons:subset` (python3 con fontTools) y commitear la fuente, el manifiesto y
+  `sc-icon-set.generated.ts`.
+- La réplica `agent` declara su propia cara con la fuente entera de Material (DD-35). Los dos glifos SVG propios del
+  reproductor de Memoria se redibujan a la caja (iban de −0,78 a 14,78).
+- Con los iconos dentro de su caja, axe ya puede medir los botones de solo icono (antes los daba por «no se puede
+  determinar» porque el icono se salía). Salió uno: el de mostrar la contraseña de `sc-password` medía de 12 a 16, por
+  debajo del mínimo de WCAG 2.5.8. Se pulsa ahora en una caja de 24,5 centrada sobre el icono, que no se mueve.
+- Figma se deja aparte por ahora: la ficha 7 de `docs/figma-pendiente.md` (la calibración 24/18) queda superada. Cuando
+  se retome, la librería de iconos sale del mismo molde.
+- Lo acordado con desarrollo (DD-286 §1, la caja de 14 × 14) no cambia: ahora el dibujo del prototipo cabe en esa caja.
+- Las capturas de referencia de sc-docs y del Supervisor se regeneran.
+
+---
+
+## DD-286 · 2026-12-13 — Iconos: se mide la caja, no el dibujo
+
+> **Enmendada después** · §2 y §3 por DD-287 (2026-12-14): cada icono viene ajustado a su caja en la fuente, las excepciones las hace el molde con una regla y la calibración de DD-104 se quita. Lo vigente es lo que dice esa entrada.
+
+**Contexto** · En la validación con desarrollo del 2026-12-13 salió el aire de los iconos. Cada glifo de Material
+Symbols deja dentro de su caja un aire distinto (una «x» más que un lápiz), venga de la fuente o del SVG, y perseguirlo
+píxel a píxel no tiene una regla común: además, el tamaño cambia el trazo. Desarrollo coloca cada icono por su caja,
+14 × 14, y lo da por bueno. Producto no contradice lo acordado con desarrollo: la regla es esa, y la escriben el DS y los
+dos validadores.
+
+**Decisión** ·
+1. **Se mide la caja.** Un icono ocupa la caja de su talla, centrado: 14 × 14 de serie (`SC_ICON_SIZE_DEFAULT`,
+   `--sc-icon-size`), la del texto cuando lo acompaña (DD-24, DD-189) o la de su talla de la escala (DD-200). Entre
+   Figma, el prototipo y la app se compara esa caja; cuánto la llena el dibujo depende del glifo y no es un fallo.
+2. **No se persigue el aire glifo a glifo.** Ni `scale`, ni `translate`, ni márgenes negativos en una pantalla para que
+   un glifo llene su caja o se vea centrado a ojo. La calibración de DD-104 es una sola para todos los glifos, no un
+   retoque por icono, y sigue en el DS.
+3. **Las excepciones, una a una.** Un glifo que se vea mal en su caja (cortado, descentrado o claramente fuera de tono
+   con sus vecinos) se apunta con su nombre, dónde sale y la medida, y producto lo decide aparte. No hay ninguna apuntada.
+4. **El contenedor de icono con aire fijo** (el «IconSet» de otros sistemas: una caja con un margen fijo alrededor del
+   trazo) queda para más adelante, como evolutivo.
+5. **Lo miden los dos validadores.** El de flujos compara la caja de cada icono con la entrega y no el dibujo de dentro;
+   el del MCP avisa de un icono retocado a ojo (`icono-retocado`) y sigue dando error con una talla fuera de la escala.
+   sc-docs lo explica en Fundamentos › Iconos, con cuatro glifos en la misma caja.
+
+**Razón** · Es lo que se puede comprobar igual en los tres sitios. La caja la fija la talla; el dibujo de dentro lo fija
+Material, y retocarlo en cada pantalla deja una regla distinta por icono que nadie puede mantener.
+
+**Descartadas** ·
+- *Ajustar cada glifo a su caja* (recortar el aire del SVG o moverlo píxel a píxel): sin regla común, cada ajuste arregla
+  un sitio y estropea otro, y el siguiente icono vuelve a empezar.
+- *Quitar la calibración de DD-104 para que el prototipo pinte el dibujo como la app*: cambia cada icono del DS y lo que
+  se acordó mide la caja, que es la misma con calibración o sin ella.
+- *Dar la medida del dibujo en las entregas*: depende del glifo, así que no hay una cifra que dar.
+
+**Consecuencias** · Si la app no lleva la calibración de DD-104, su dibujo es más pequeño que el del prototipo con la
+misma caja: no se marca como fallo. El aviso del MCP está en `workers/ds-mcp/src/validar.ts` y su prueba en
+`scripts/__tests__/ds-mcp.test.mjs`; la receta «iconos» del MCP cita esta decisión.
+
+---
+
+## DD-285 · 2026-12-13 — Agentes como los construye desarrollo: PIN y contraseñas en la lista, el orden aleatorio de Contact Center y «Seleccionar»
+
+**Contexto** · En la validación con desarrollo del 2026-12-13 (SISMAC-4060 y SISMAC-4062) salieron tres cosas que la app de
+desarrollo ya hace y el prototipo no: la lista de agentes trae de Voice las columnas PIN, Contraseña y Regenerar
+contraseña (y quitó la de Supervisor, que el prototipo no tenía); un agente nuevo nace con «Visualizar agentes de forma
+aleatoria» de Contact Center › General, que el prototipo dejaba siempre apagado; y la extensión sin elegir decía
+«Selecciona una extensión disponible», que a 1.280 no cabe. Producto no contradice lo acordado con desarrollo: el
+prototipo lo sigue.
+
+**Decisión** ·
+1. **PIN, Contraseña y Regenerar contraseña, escondidas de inicio**, en el globo de columnas detrás de Extensión. PIN, para
+   todos, y se ordena. **Contraseña y Regenerar contraseña, solo con el permiso de ver contraseñas** (en el prototipo,
+   `CON_PERMISO_CONTRASENAS`: el usuario de la demo lo tiene).
+2. **La contraseña sale tapada** («••••••••••») y se enseña fila a fila con el ojo, en monoespaciada. **Regenerar pregunta
+   en el aviso centrado**, como «Expirar contraseña» (punto 6): «¿Regenerar la contraseña de {nombre}?», «La de ahora
+   deja de valer: tendrá que entrar con la nueva.», «Cancelar» y «Regenerar» en rojo; no se puede deshacer. Hecho, la
+   nueva queda a la vista en su fila y lo cuenta el toast «Contraseña de «{nombre}» regenerada». Ninguna de las dos
+   celdas abre la ficha.
+3. **El Excel lleva el PIN si se ve, y nunca la contraseña** (DD-284 §1: una columna que no está en `CeldasExportadas` no
+   sale); Regenerar es una acción.
+4. **Un agente nuevo nace con el orden aleatorio de Contact Center › General** («Visualizar agentes de forma aleatoria»,
+   marcado de fábrica). General lo guarda (`ContactCenterGeneralStore`, el resto de General sigue sin guardarse); los
+   agentes que ya existen guardan el suyo, y duplicar copia el del original.
+5. **La extensión sin elegir dice «Seleccionar»**, como el descuelgue de Contact Center.
+6. **«Expirar contraseña» pregunta en el aviso centrado** (`sc-alert-modal` en `error`, superficie blanca), como lo
+   construyó desarrollo y lo aceptó producto en la validación de SISMAC-4062 (caso 18): es el patrón de borrar y de
+   descartar cambios. El resultado sigue junto al botón, en verde. Enmienda DD-205 §2 y DD-241, que lo dejaban en el globo.
+
+**Razón** · Es lo que la app de desarrollo ya construye y validó producto; si el prototipo enseña otra cosa, la validación
+lo vuelve a abrir como diferencia.
+
+**Descartadas** ·
+- *La contraseña a la vista en todas las filas*: en una lista de cientos de agentes es leerla por encima del hombro. Tapada
+  con su ojo sigue siendo «ver la contraseña con permiso».
+- *Exportar también la contraseña porque se ve*: una contraseña en un Excel que viaja por correo deja de ser secreta.
+- *Inventar en la ficha de Usuarios el permiso de ver contraseñas*: su nombre y su sitio son de desarrollo; el prototipo
+  lo supone concedido hasta que producto lo cierre.
+
+**Consecuencias** · La semilla no guarda contraseñas: cada agente tiene una fija (`contrasenaInicial`) hasta que se
+regenera (`password`). La lista mide 28,5rem más con las tres columnas (`tableMinWidth`, que descuenta las ocultas).
+Las preguntas de contraseña ya no usan el globo: lo siguen usando las casillas de «todos» de las tablas de asignar.
+Pruebas: `agentes-como-desarrollo.spec.ts` y `barrido-visibles.spec.ts`. Pendiente: el permiso en la ficha de Usuarios, cuando producto diga cómo se
+llama.
+
+---
+
+## DD-284 · 2026-12-13 — Exportar, como se ve: las columnas a la vista en su orden, las filas en el de la tabla y un toast
+
+**Contexto** · DD-274 quitó el toast al exportar y sacó el Excel en el orden de los datos, para que todos los listados
+dijeran lo mismo que sus COA; DD-225 §10 hacía que Agentes exportara todas sus columnas, se vieran o no. En la validación
+con desarrollo del 2026-12-13 se acordó lo contrario, y para todas las tablas a la vez, porque todas son la misma pieza:
+exportar lo cuenta un toast («5 agentes exportados a Excel») y el Excel sale como se ve la tabla, con las columnas que se
+ven, en su orden, y las filas en el orden de la tabla. Producto no contradice lo acordado con desarrollo: el prototipo lo
+sigue.
+
+**Decisión** · Enmienda DD-274 §2 y §3 y DD-225 §10:
+1. **Las columnas, las que se ven y en su orden**: el del globo de columnas, con lo que cada persona ha escondido o
+   movido. Sin globo, todas las de la tabla. La del «⋮» no es un dato. Una columna puede dar varias en la hoja cuando su
+   celda dice algo con un icono: la extensión de un agente sale con su número y su tipo; el nombre de una label, con su
+   color.
+2. **Las filas, en el orden de la tabla**: el de la columna por la que se ordenó, también donde ordena PrimeNG sin
+   criterio propio de la pantalla (Usuarios). La búsqueda y la selección siguen decidiendo qué filas van.
+3. **Un toast con la cifra y la entidad**, en singular para una: «5 agentes exportados a Excel», «1 agente exportado a
+   Excel». Los repositorios, con su forma común: «4 equipos: se han exportado a Excel».
+4. **Tipificaciones sigue en su formato de importar** (nombre, descripción y un nivel por columna, una fila por camino del
+   árbol), con el orden de la tabla y su toast: su Excel es para volver a importarlo, y con las columnas de la tabla
+   («3 niveles», «2 grupos») no se podría.
+
+**Razón** · Lo acordado con desarrollo es lo que se construye; si el prototipo enseña otra cosa, las pruebas y la
+validación lo vuelven a abrir como diferencia. Y es lo que espera quien exporta: el Excel de la tabla que tiene delante,
+no otra.
+
+**Descartadas** ·
+- *Exportar todas las columnas, se vean o no* (DD-225 §10): el acuerdo es lo visible, y quien quiere más columnas las
+  enseña antes de exportar.
+- *Tipificaciones con las columnas de la tabla*: rompe la ida y vuelta con Importar, que es para lo que se descarga.
+
+**Consecuencias** · Lo común vive en `sc-list-page` (`PeticionDeExportar`: filas y columnas) y en `hojaComoSeVe`
+(`XlsxExportService`); cada listado dice cómo sale cada columna (`CeldasExportadas`). Fuera las claves que exportaban
+datos sin columna (el ID de Usuarios y de Grupos, la fecha de alta de Usuarios, los agentes de una label). El monitor de
+Ley SAC no es un listado y no cambia. Pruebas: `agentes-como-coa-4060-4062.spec.ts` (columnas a la vista y otra lista
+guardada; orden de la tabla y toast) y `exportar-como-se-ve.spec.ts` (Usuarios, un repositorio y Tipificaciones).
+
+---
+
 ## DD-283 · 2026-12-13 — El Supervisor con una centralita simulada: lo que se configura cambia lo que pasa
 
 **Contexto** · Una crítica a los prototipos del Supervisor es que «son solo pantallas»: cada una enseña sus propios datos y
@@ -216,8 +446,11 @@ horario o desconectar a un agente no cambiaba nada fuera de su ficha.
 3. **La configuración es una línea de tiempo.** Un cambio manda desde el segundo del mundo en que se hizo: lo ya pasado no se
    reescribe. Cambiar de día o volver atrás en el reloj empieza la línea de nuevo.
 4. **Un reloj con mando.** La hora del mundo es la de Madrid, a la de verdad, ×10, ×60 o parada, con saltos a un lunes por la
-   mañana, un lunes por la tarde, un viernes y un sábado. El mando es un botón de solo reloj en la barra de arriba, junto al avatar, con un punto cuando el mundo no va a la hora de verdad
-   (`TopBarSlotService.tool`, que pone el arranque y no la página). En la dirección: `?simulador=0|1`, `?hora=AAAA-MM-DDTHH:MM`
+   mañana, un lunes por la tarde, un viernes y un sábado. El mando se abre desde la línea de estado del Dashboard, la que dice
+   la hora de las cifras: si el mundo no va a la hora de verdad dice «Mundo simulado» en vez de «En directo», y el mando sale
+   como una banda bajo la cabecera, en el flujo de la página, que empuja las cajas y no tapa ninguna. Fuera del Dashboard no
+   está. (Hasta el 2026-12-14 era un botón de reloj en la barra de arriba, junto al avatar: molestaba en todas las pantallas y
+   su panel tapaba el bento.) En la dirección: `?simulador=0|1`, `?hora=AAAA-MM-DDTHH:MM`
    y `?velocidad=0|1|10|60`; lo elegido dura lo que la pestaña.
 5. **Las pruebas de antes, intactas.** Un navegador automático no enciende el mundo salvo con `?simulador=1`, como la carga
    simulada: los e2e existentes siguen viendo sus cifras fijas. Lo nuevo lo mide `e2e/supervisor/simulador-centralita.spec.ts`
@@ -534,6 +767,8 @@ TTS y `avgWaitSec` se siguen leyendo y guardando sin pantalla, para no perder lo
 se ve como Ninguno. Si «Texto a voz» entra más adelante, va como función nueva con su propia DD.
 
 ## DD-274 · 2026-12-03 — Los listados, como sus COA: ordenar columnas solo arrastrando, exportar sin toast y el Excel en el orden de los datos
+
+> **Enmendada después** · §2 y §3 por DD-284 (2026-12-13). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Al igualar las tablas de las landings (grupos, agentes, agendas…), desarrollo vio en el COA de Agentes
 (SISMAC-4060) tres cosas que los COA de las demás no dicen: reordenar las columnas con Alt y las flechas, el toast «2
@@ -1002,6 +1237,8 @@ exporte (`figma-pendiente.md` §73). `theme-contrast.spec.ts` pierde la excepci�
 ---
 
 ## DD-264 · 2026-11-29 — El Supervisor carga la fuente de iconos recortada a los iconos que nombra
+
+> **Enmendada después** · por DD-287 (2026-12-14): el recorte pasa al paquete de iconos, una fuente para todas las apps del DS, ajustada a la caja y con `opsz` y `GRAD` fijos; el Supervisor deja de declarar su cara. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · DD-31 eligió Material Symbols Outlined variable y dejó escrito que «el peso no se ha vuelto a medir». Medido
 el 2026-11-29: el fichero de `@fontsource-variable/material-symbols-outlined` 5.3.9 pesa 3.907 KB (woff2, ya comprimido) y
@@ -2003,7 +2240,7 @@ en la salida segura.
 
 ## DD-241 · 2026-10-29 — `sc-custom-modal` y `sc-alert-modal`, como los de ui.smart-contact.com; se retiran `sc-dialog` y el confirm centrado
 
-> **Enmendada después** · §6 por DD-242 (2026-10-31). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §6 por DD-242 (2026-10-31); el globo de «Expirar contraseña», por DD-285 (2026-12-13). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El DS de los devs (ui.smart-contact.com) tiene dos componentes propios que hicieron para los errores del Agent (sin
 micrófono, conexión caída, sesión caducada) y que ya usan en toda la plataforma: `sc-custom-modal`, una carcasa con cabecera, cuerpo
@@ -2064,6 +2301,8 @@ prototipo hablan un solo idioma. Arreglar sin cambiar su API deja que ellos adop
 ---
 
 ## DD-240 · 2026-10-29 — El «+» se dibuja con las puntas redondeadas; el botón que lo lleva conserva la esquina del Kit
+
+> **Enmendada después** · por DD-287 (2026-12-14): el «+» redondeado va dentro de la fuente de iconos del DS, sin familia aparte ni `sc-icon--add`. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · La revisión de producto del 2026-10-26 pidió el «+» redondeado: el glifo `add` de Material Symbols
 Outlined (DD-31) acaba en esquinas vivas. DD-229 lo leyó como «el botón con «+» es redondo» y puso en círculo o píldora
@@ -2498,6 +2737,8 @@ fondo, sin borde, y texto sky/600, como Conversación sin su borde (DD-225, lo m
 congelada 4062 sirve aún el `tag` Info hasta que avance a este commit.
 
 ## DD-225 · 2026-10-23 — Agentes como sus borradores de COA: borrar varios, Teléfono y Estado de inicio, Estado ordenable y por familias de color, el índice del alta con marcadores y lo que no se copia al duplicar
+
+> **Enmendada después** · §10 por DD-284 (2026-12-13). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Los borradores de «SOLUCIÓN SISMAC-4060 Sección Agentes» y «SOLUCIÓN SISMAC-4062 Creación/Edición
 Agentes» (2026-10-23) se escribieron frase a frase contra el prototipo y Figma. Producto decidió doce puntos en los que
@@ -3696,6 +3937,8 @@ hueco de `sc-textarea` y «ayuda de campo»).
 
 ## DD-205 · 2026-10-15 — Fase 1, PrimeNG como referencia: confirmar en un globo junto a lo que se pulsa, filtros por pares que no se vacían y el menú del widget en submenús
 
+> **Enmendada después** · §2 por DD-285 (2026-12-13): «Expirar contraseña» pregunta en el aviso centrado. Lo vigente es lo que dice esa entrada.
+
 **Contexto** · El barrido de usos del catálogo de PrimeNG (`docs/AUDIT-PRIMENG-CATALOGO.md` §7, 2026-10-14) dejó cinco
 candidatos que cambian cómo se ve la pantalla: 10, 11, 13, 21 y 24. Se enseñaron el antes y el después, y la decisión de
 producto (2026-10-15) fue una estrategia en tres fases: primero PrimeNG como estándar, después el design system
@@ -4402,6 +4645,8 @@ llega a Figma). La tabla del inventario gana la columna «Estado». Pruebas en `
 ---
 
 ## DD-189 · 2026-10-09 — El icono que acompaña a un texto sigue a su estilo: tamaño, peso y eje óptico
+
+> **Enmendada después** · el eje óptico por DD-287 (2026-12-14): `opsz` queda fijo en 24 en la fuente del DS y el trazo sale igual que con `opsz` 20; el tamaño y el peso del texto siguen como aquí. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Al subir el título de página a 20 (DD-188), el icono de la cabecera de `sc-section-card` se quedó en 14,
 corto y fino a su lado (visto en la revisión previa de `config/aed/agentes`). La regla de producto es que un icono siga
@@ -8990,6 +9235,8 @@ PrimeNG corrige `selectAll`, el `null` sigue siendo correcto.
 ---
 
 ## DD-104 · 2026-09-14 — Un icono pinta el tamaño que promete: el glifo de Material se calibra a la rejilla de PrimeIcons
+
+> **Enmendada después** · §1, §2 y §4 por DD-287 (2026-12-14): fuera la calibración `scale: calc(24 / 18)`; el glifo viene ajustado a su caja en la fuente y el e2e vigila que no salga de ella. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Rafa, en la ficha de un agente, vio iconos mal escalados, claramente más pequeños de lo debido. Medido: la
 papelera de un botón `sm` de solo icono tenía la caja de 12px en un botón de 28 y pintaba **9**. No era de esa

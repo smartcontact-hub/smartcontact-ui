@@ -40,6 +40,7 @@ import {
   groupDurationOptions,
   validAnnounceFrequency,
   validQueueSize,
+  formatQueueCount,
   type AudioFile,
   type ChannelQueue,
   type ChatQueueMessages,
@@ -269,6 +270,8 @@ export class GroupDistributionComponent {
     return validQueueSize(queue) ? undefined : this.translate.instant(queue.queueSizeType === 'per_agent'
       ? 'groups.form.advanced.queue_variable_error' : 'groups.form.advanced.queue_integer_error');
   }
+
+  protected readonly formatQueueCount = formatQueueCount;
 
   protected setQueueType(channel: QueueChannel, value: unknown): void {
     if (value !== 'fixed' && value !== 'per_agent') return;

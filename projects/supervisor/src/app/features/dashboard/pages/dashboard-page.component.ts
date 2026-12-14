@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -38,6 +39,7 @@ import { WidgetCardComponent } from '../components/widget-card/widget-card.compo
 import { WidgetViewComponent, type DetailOpen } from '../components/widget-view/widget-view.component';
 import { alertFor, type WidgetAlert } from '../data/alerts';
 import { applyFilter } from '../data/apply-filter';
+import { MandoSimulacionComponent } from '@features/simulador/mando-simulacion.component';
 import { SimuladorService } from '@features/simulador/simulador.service';
 import { ZONA_DEL_MUNDO } from '@features/simulador/reloj-simulado';
 import type { DashboardBox, DashboardMonitor, DashboardWidget, WidgetFilter } from '../data/dashboard.types';
@@ -87,6 +89,7 @@ interface MonitorAlert {
     '(document:keydown)': 'onKeydown($event)',
   },
   imports: [
+    MandoSimulacionComponent,
     TranslateModule,
     MenuModule,
     PopoverModule,
@@ -123,7 +126,7 @@ export class DashboardPageComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly lang = injectLangChange();
   protected readonly store = inject(DashboardStore);
-  private readonly simulador = inject(SimuladorService);
+  protected readonly simulador = inject(SimuladorService);
 
   protected readonly typeTitleKey = typeTitleKey;
   /** En pantalla táctil, arrastrar espera un toque largo: si no, deslizar para hacer scroll movería widgets. */
@@ -172,6 +175,9 @@ export class DashboardPageComponent {
     return unseen.some((a) => a.alert.level === 'danger') ? 'danger' : unseen.length ? 'warning' : null;
   });
 
+  /** El mando del reloj (DD-283), abierto desde la línea de estado. */
+  protected readonly mandoAbierto = signal(false);
+  private readonly disparadorMando = viewChild<ElementRef<HTMLButtonElement>>('disparadorMando');
   protected readonly intro = signal(true);
   private readonly updatedAt = signal(new Date());
   /** La hora de la última lectura; con el mundo, la del mundo (DD-283), que puede no ser la de verdad. */
@@ -187,6 +193,12 @@ export class DashboardPageComponent {
   // ─── Asistente ───
 
   protected readonly assistantOpen = signal(false);
+
+  /** La cruz o Esc cierran el mando y el foco vuelve a la línea de estado que lo abrió. */
+  protected cerrarMando(): void {
+    this.mandoAbierto.set(false);
+    this.disparadorMando()?.nativeElement.focus();
+  }
   protected readonly assistantTarget = signal<SlotRef | null>(null);
   protected readonly assistantEditing = signal<DashboardWidget | null>(null);
   protected readonly assistantSize = computed<WidgetSize>(() => {

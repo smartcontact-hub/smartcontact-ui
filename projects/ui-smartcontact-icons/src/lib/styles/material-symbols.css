@@ -1,27 +1,21 @@
-/* No @import de fontsource: su @font-face trae `font-display: swap`, que durante
- * la descarga pinta el nombre crudo del glifo (el companion es texto, "home",
- * ver sc-icon.component.html) con el sans-serif de sistema — se lee como
- * "el sidebar no tiene iconos" un instante. `block` oculta ese texto (hasta
- * 3s, spec) y solo lo muestra ya convertido en glifo; para un icon font es
- * el comportamiento esperado (medido 2026-09-18: swap se ve, block no). */
+/* La fuente de iconos del DS (DD-287): Material Symbols pasada por el molde (`npm run icons:subset`), una sola para
+ * todas las apps. Cada glifo viene ya en su caja: la caja del icono ES su `font-size` (el eme), la zona útil de
+ * Material la llena y lo que Material deja entrar en su margen viene encogido y con el trazo igualado. Por eso aquí no
+ * hay calibración: ni `scale`, ni ejes que tocar a mano. El peso es el del texto (400 a 600, DD-189) y entra por
+ * `font-weight`; FILL lo pone `sc-icon` con `filled`; `opsz` 24 y `GRAD` 0 vienen fijados en la fuente. El «+»
+ * redondeado (DD-240) viene dentro.
+ *
+ * La familia conserva el nombre de antes para no romper a quien la carga por nombre (pruebas, capturas).
+ *
+ * Sin @import de fontsource: su @font-face trae `font-display: swap`, que durante la descarga pinta el nombre crudo
+ * del glifo (el companion es texto, "home", ver sc-icon.component.html) con el sans-serif de sistema. `block` oculta
+ * ese texto (hasta 3s, spec) y solo lo muestra ya convertido en glifo (medido 2026-09-18: swap se ve, block no). */
 @font-face {
   font-family: 'Material Symbols Outlined Variable';
   font-style: normal;
   font-display: block;
-  font-weight: 100 700; /* rango del axis variable que soporta el archivo (idéntico al de fontsource), no una elección de font-weight de diseño */
-  src: url('@fontsource-variable/material-symbols-outlined/files/material-symbols-outlined-latin-full-normal.woff2')
-    format('woff2-variations');
-}
-
-/* El «+» (`add`) sale de Material Symbols Rounded, con las puntas redondeadas; el resto de iconos sigue en Outlined
- * (DD-31). Es la fuente Rounded recortada a ese glifo y a su ligadura (1,7 KB, con los cuatro ejes): la entera pesa
- * 5,3 MB. Revisión de producto del 2026-10-26 (DD-240). */
-@font-face {
-  font-family: 'Material Symbols Rounded Add';
-  font-style: normal;
-  font-display: block;
-  font-weight: 100 700; /* el rango del axis variable, como la de arriba; no es un font-weight de diseño */
-  src: url('./fonts/material-symbols-rounded-add.woff2') format('woff2-variations');
+  font-weight: 400 600; /* el rango del eje de la fuente (los pesos del texto): un descriptor, no un font-weight que admita token */
+  src: url('./fonts/sc-iconos.woff2') format('woff2-variations');
 }
 
 .sc-icon,
@@ -31,6 +25,7 @@
   font-size: 1em;
   font-style: normal;
   font-weight: normal;
+  font-synthesis: none; /* un peso por encima de 600 pinta 600, nunca una negrita inventada por el navegador */
   line-height: 1;
   letter-spacing: normal;
   text-transform: none;
@@ -40,21 +35,7 @@
   font-feature-settings: 'liga';
   -webkit-font-feature-settings: 'liga';
   -webkit-font-smoothing: antialiased;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  /* Calibración del glifo. Los tamaños de icono del DS (DD-24: el companion mide
-   * su font-size; `--sc-icon-size-*`) vienen del Kit, que dibuja con PrimeIcons, y
-   * PrimeIcons llena su caja: un icono de 12 pinta 12. Material Symbols deja aire
-   * dentro de la suya: su glifo típico ocupa 18 de las 24 unidades (`delete`,
-   * `search`, `edit`, medidos con `measureText` el 2026-09-14), así que el mismo 12
-   * pintaba 9 y los botones de icono se veían enanos. `scale` agranda el DIBUJO a
-   * lo que ese tamaño promete sin tocar la caja: nada se mueve, no hay saltos. Va
-   * como propiedad propia y no en `transform` para no pisar el giro de `--spin`. */
-  scale: calc(24 / 18);
-}
-
-.sc-icon--add,
-.sc-icon-font--add::before {
-  font-family: 'Material Symbols Rounded Add', 'Material Symbols Outlined Variable';
+  font-variation-settings: 'FILL' 0;
 }
 
 .sc-icon-font {
@@ -77,5 +58,5 @@
 }
 
 .sc-icon-font--filled::before {
-  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings: 'FILL' 1;
 }
