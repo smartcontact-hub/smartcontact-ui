@@ -49,7 +49,7 @@ existe: [docs/consumer-onboarding.md](docs/consumer-onboarding.md).
 | Paquete | Proyecto | Contenido |
 | ------- | -------- | --------- |
 | `@smartcontact-hub/styles` | [`projects/design-tokens`](projects/design-tokens/README.md) | Tokens `--sc-*` (7 capas, escala 14-base en rem), reset y globals |
-| `@smartcontact-hub/icons` | [`projects/ui-smartcontact-icons`](projects/ui-smartcontact-icons/README.md) | `<sc-icon>` y los Material Symbols generados |
+| `@smartcontact-hub/icons` | [`projects/ui-smartcontact-icons`](projects/ui-smartcontact-icons/README.md) | `<sc-icon>` y la fuente de iconos del DS: Material Symbols con cada glifo ajustado a su caja (DD-287) |
 | `@smartcontact-hub/components` | [`projects/ui-smartcontact`](projects/ui-smartcontact/README.md) | `provideSmartContactUi()`, el preset modular y los componentes `sc-*` ([inventario](docs/inventory.md)) |
 
 ## Las apps del repo
@@ -90,7 +90,7 @@ npm run export:all     # tarballs npm en dist/archives/
 <!--sc:sec=verify-->
 
 ```bash
-npm run verify         # los 53 checks estáticos encadenados (~40s)
+npm run verify         # las 53 comprobaciones encadenadas (~90 s en el CI)
 npm run e2e            # smoke en navegador (Playwright)
 npm run preflight      # gates + builds AOT (~8 min), antes de pushear; las capturas las compara el CI
 ```
@@ -130,6 +130,7 @@ El mismo gate corre en CI ([.github/workflows/ci.yml](.github/workflows/ci.yml))
 | [docs/customs-catalog.md](docs/customs-catalog.md) | Divergencias conscientes con Figma |
 | [docs/migration-safety.md](docs/migration-safety.md) | Patrones de cambio seguro sobre PrimeNG |
 | [AGENTS.md](AGENTS.md) | Convenciones de contribución y del pipeline de agente |
+| [workers/ds-mcp/README.md](workers/ds-mcp/README.md) | El MCP del DS: un chat (ChatGPT, Claude) construye y revisa pantallas con los componentes, tokens y reglas del DS sin tener el repo |
 
 ## Licencia
 <!--sc:sec=license-->
