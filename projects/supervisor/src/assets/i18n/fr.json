@@ -87,6 +87,9 @@
       "add": "Ajouter un widget"
     },
     "live": "En direct",
+    "simulated": "Monde simulé",
+    "simulated_open": "Monde simulé : {{time}}, {{pace}}. Ouvrir les commandes",
+    "simulated_close": "Monde simulé : {{time}}, {{pace}}. Fermer les commandes",
     "toast": {
       "removed": "Vous avez retiré « {{title}} »",
       "monitor_removed": "Vous avez supprimé « {{name}} »"

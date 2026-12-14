@@ -87,6 +87,9 @@
       "add": "Add widget"
     },
     "live": "Live",
+    "simulated": "Simulated world",
+    "simulated_open": "Simulated world: {{time}}, {{pace}}. Open the controls",
+    "simulated_close": "Simulated world: {{time}}, {{pace}}. Close the controls",
     "toast": {
       "removed": "You removed “{{title}}”",
       "monitor_removed": "You deleted “{{name}}”"

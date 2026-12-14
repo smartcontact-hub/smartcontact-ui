@@ -69,19 +69,6 @@
     }
   }
 
-  /* La herramienta de quien enseña (mando del mundo simulado, DD-283): pegada al avatar, tras las acciones. */
-  &__tool {
-    display: flex;
-    align-items: center;
-    margin-left: auto;
-    margin-right: var(--sc-spacing-1);
-
-    .top-bar__actions + &,
-    .top-bar__slot + & {
-      margin-left: 0;
-    }
-  }
-
   &__home {
     /* El ancho de un botón pequeño de solo icono del DS (28). */
     width: var(--sc-cmp-button-sm-icon-only-width);
