@@ -177,6 +177,16 @@ las 38 ranuras— se cerraron el mismo día en DD-73.)
 3. **La deuda de código de [`AUDIT-DEUDA-2026-06.md`](../AUDIT-DEUDA-2026-06.md)** que quede tras
    s34, y **los cabos de DD-24** (round-trip de iconos) en [`ROADMAP.md`](../ROADMAP.md).
 
+## ✅ 2026-12-14 · Método más ligero: los rojos del CI medidos, Chromium sin cerrojo, DECISIONS en dos ficheros, «Si no estoy»
+
+**Sello:** rama `claude/si-no-estoy`, sobre `origin/main` HEAD `965e02b2`. Sale el tramo del 2026-11-03 (hub de
+Repositorios; su pendiente sigue en `figma-pendiente.md`): `git show ac116d8c:docs/handoff/design-system.md`.
+
+Los 15 rojos de `ci` del 30/11 al 14/12: 4 de verdad, 5 por pruebas atadas al día (#687, #723), 2 carreras de sc-docs
+(#682, #684), 1 choque de cola (#680), 2 de Chromium (#727, cerrojo de dpkg), 1 sin arrancar. #728, #731 (DD-288), §0 de `traspaso.md`.
+**Pendiente:** desplegar a mano el Worker del MCP (enlace a la entrada entera); publicar la release v1.2.0
+(`npm run release -- v1.2.0 --publish`); qué comprobaciones de `verify` quitar, a la espera de Rafa.
+
 ## ✅ 2026-12-02 · sc-docs: las preguntas sugeridas de «Pregunta a la IA» tienen respuesta, y la página «Instalar»
 
 **Sello:** rama `claude/ia-propiedades-primero`, sobre `origin/main` HEAD `d9628916` (#694 fundido). Sale el tramo del 2026-11-04 (el panel): `git show 22dd02db:docs/handoff/design-system.md`.
@@ -189,16 +199,6 @@ de CommandPalette y ConfirmDialog leída de su `*.service.ts`, que ahora abre co
 el modelo se saltaba la tabla); Color con texto, borde e icono (`rolesDeColor`); sin `?historia=` inventado. `docs-ia.test.mjs`.
 
 **Pendiente.** El Worker se publica a mano (`deploy` de `workers/sc-docs-ask/`); estos cambios no lo tocan.
-
-## ✅ 2026-11-03 · El hub de Repositorios: el borde al pasar en el tono fuerte, y su Figma medido contra el prototipo
-
-**Sello:** rama `areses/dazzling-pascal-dh9kve`, sobre `4c4f9aa2`. Sale el tramo del 2026-10-30: `git show 4c4f9aa2:docs/handoff/design-system.md`.
-
-**Lo que cambia.** DD-246: al pasar, el borde en `--sc-label-<color>-dot`, también en «Próximamente»; halo de la marcada igual
-(`repositorios-hub.spec.ts` §10). Figma: paso 07, Comunicación a 146 y el filtro, en los siete hubs (`figma-pendiente.md` §64).
-
-**Pendiente.** DD-247 lo cerró: Comunicación en `sky` y `azure` fuera (código y Kit). Queda la cabecera del Kit:
-58 frente a 56 del código (`container buttons` 32,5); componente compartido, mira quién lo usa antes de tocarlo.
 
 ## 🗄️ Histórico de la lista SIGUIENTE — ya cerrado
 

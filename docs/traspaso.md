@@ -4,7 +4,7 @@
 > persona: los accesos, cuentas y servicios externos que hoy dependen de Rafa,
 > más el mapa para que otra persona pueda operar o contribuir sin él. El *cómo
 > funciona* el sistema vive en otros docs (ver [`DOCS-INDEX.md`](DOCS-INDEX.md));
-> esto es el *quién tiene la llave*.
+> esto es el *quién tiene la llave*, y en §0, lo mínimo para mantener el DS sin él.
 >
 > ⚠️ **SIN SECRETOS.** Aquí NO se escribe ningún token, contraseña ni valor de
 > credencial. Solo QUÉ existe, PARA QUÉ, DÓNDE vive su config, y QUIÉN tiene
@@ -14,6 +14,45 @@
 > bien *cómo* funciona todo, pero nada respondía "si Rafa no está, ¿qué se
 > rompe y a qué hay que acceder?". Ese es el riesgo real de depender de una
 > sola persona, y es invisible en el código.
+
+---
+
+## 0. Si no estoy: mantener el DS
+
+Para diseño y desarrollo: lo justo para que el DS siga vivo sin Rafa. El porqué de cada punto está en su enlace; lo
+de accesos y cuentas, en §1 y §2.
+
+**Lo que va solo**
+
+- Fundir a `main` publica las seis apps en Cloudflare, y `deploy-record` apunta en *Deployments* qué sirve cada sitio
+  después de comprobarlo.
+- El CI decide si un PR entra (`verify`, los builds y los e2e). En verde, se funde con squash.
+- Un cambio de tokens desde el plugin Theme Designer llega como PR del robot (`tokens-sync`), con la paridad comprobada
+  y su preview ([`colaboracion.md`](colaboracion.md)).
+- La auditoría semanal abre su PR y se funde sola si sale verde; el zip del tema para el equipo externo se rehace solo
+  (`tema-zip`).
+
+**Qué se puede tocar, y cómo**
+
+| Quiero… | Dónde y cómo |
+| --- | --- |
+| Cambiar un color, un espacio, un radio o la tipografía | En el Kit de Figma, y «Push Tokens» del plugin. En el código nunca a mano: `npm run tokens:import` rehace los bloques `@sc-gen:*` |
+| Arreglar o mejorar un componente | En `projects/ui-smartcontact/src/lib/`, con su página en sc-docs. `npm run verify` y PR; si cambia cómo se ve, el workflow `visual-baselines` rehace las capturas |
+| Una pantalla del Supervisor | En `projects/supervisor/`, solo con `sc-*` y tokens `--sc-*` ([`AGENTS.md`](../AGENTS.md) §«UX de pantalla») |
+| Apuntar una decisión | Entera en [`DECISIONS-HISTORIAL.md`](DECISIONS-HISTORIAL.md) y en una línea en [`DECISIONS.md`](DECISIONS.md) |
+| Publicar una versión para desarrollo | Los pasos del principio de [`CHANGELOG.md`](../CHANGELOG.md): `version:bump`, la nota y el PR. Ya en `main`, `npm run release -- vX.Y.Z --publish` crea la release, y `publish-packages` sube los tres paquetes a GitHub Packages. Desarrollo los instala con [`consumer-onboarding.md`](consumer-onboarding.md) |
+
+**Qué no se toca**
+
+- Los bloques `@sc-gen:*` de los CSS de tokens, ni `--p-*` fuera de `theme/sc-preset/`: salen del Kit.
+- Quitar o renombrar un `sc-*` o un `--sc-*`: son estables desde 1.0.0, y romperlos es una versión mayor.
+- Las réplicas (`agent`, `agent-mini`, `cuscare`): no usan el DS a propósito, porque se parecen al original (DD-35).
+- Las ramas de los robots (`design-tokens-sync`, `tokens-sync-capturas`, `docs-capturas-sync`, `tema-zip`), y las
+  experimentales, que no se funden ni se borran sin quien las abrió.
+- Ajustes, secretos y accesos del repo y de Cloudflare: son de admin (§1).
+
+**Si el CI sale rojo**: `npm run ci:verdict` dice qué paso falló. Relanzar los jobs fallidos una vez está bien; si
+vuelve a fallar igual, es un fallo de verdad.
 
 ---
 
@@ -61,7 +100,7 @@ credenciales aquí**, solo dónde viven.
 | **Figma: fichero del DS** (`khNq9dJKNi13pNllrqm6dx`) | Source of truth del diseño; origen del export de tokens | `figma.config.json`, `code-connect/` | Rafa | Marta (diseño): con acceso (2026-08-31) | _(cuenta Figma)_ | Gestor de Rafa |
 | **Plugin Theme Designer** (token que empuja a `design-tokens-sync`) | Loop Figma to código: empuja el export DTCG | Rama `design-tokens-sync` (NO borrar); `tokens-sync.yml` | Rafa | Marta: con acceso (2026-08-31) | _(token GitHub del plugin, en la máquina)_ | Gestor de Rafa (token en su máquina) |
 | **Jira `jira.dvtech.io`** (proyecto SISMAC) | Tickets y contexto de producto (org externa: dvtech) | Referencias en `docs/` y commits | _(rellenar)_ | VAP, Lucas (backend) _(confirmar)_ | _(cuenta dvtech)_ | Vía dvtech (cuenta de empresa) |
-| **GitHub Packages** (`npm.pkg.github.com`) | Publicar los 3 paquetes del DS. **DORMIDO** (DD-17: las apps consumen el DS local) | `.npmrc` (usa `GITHUB_TOKEN` del entorno) | Rafa _(confirmar)_ | _(rellenar)_ | _(token en variable de entorno)_ | n/a mientras esté dormido |
+| **GitHub Packages** (`npm.pkg.github.com`) | Los 3 paquetes del DS: cada release los publica (`publish-packages.yml`). Las apps de este repo siguen usando el DS de `dist/` (DD-17) | `publish-packages.yml` (publica con el `GITHUB_TOKEN` de Actions); `.npmrc` para instalar | Rafa _(confirmar)_ | _(rellenar)_ | Ninguna personal: el token lo pone Actions en cada pasada | n/a |
 
 **Política de co-acceso (decisión de Rafa, 2026-08-31):** Marta tiene GitHub
 (Maintain) + Figma + Theme Designer, que cubre el desarrollo y el loop de diseño.
@@ -109,8 +148,9 @@ entorno o en el gestor de contraseñas.
    plugin **Desktop Bridge** (WebSocket en `localhost:9223`) y el plugin **Theme
    Designer**. Las trampas de los tres servers MCP de Figma están en
    [`AGENTS.md`](../AGENTS.md) (sección de trampas conocidas).
-5. **Paquetes (solo si se reactivan):** `.npmrc` necesita un `GITHUB_TOKEN` con
-   permiso de lectura de packages en el entorno. Hoy no hace falta (dormido).
+5. **Paquetes (solo para instalarlos fuera de este repo):** `.npmrc` necesita un
+   `GITHUB_TOKEN` con permiso de lectura de packages en el entorno
+   ([`consumer-onboarding.md`](consumer-onboarding.md)). Dentro del repo no hace falta.
 
 ---
 
@@ -123,7 +163,8 @@ sucesor no parte de cero; parte de esta ruta de lectura, en orden:
 2. [`docs/DOCS-INDEX.md`](DOCS-INDEX.md) — el mapa: qué documento manda sobre qué.
 3. [`AGENTS.md`](../AGENTS.md) — cómo se trabaja aquí + las trampas conocidas.
 4. [`LEARNINGS.md`](../LEARNINGS.md) — reglas de proceso ganadas con errores reales.
-5. [`docs/DECISIONS.md`](DECISIONS.md) — las 46 decisiones grandes, con su porqué.
+5. [`docs/DECISIONS.md`](DECISIONS.md) — lo que manda hoy, en una línea por decisión; cada una
+   entera, con su porqué, en [`DECISIONS-HISTORIAL.md`](DECISIONS-HISTORIAL.md).
 6. El **hand-off del frente** que vaya a tocar ([`docs/handoff/`](handoff/)).
 
 Para **diseño**: [`docs/colaboracion.md`](colaboracion.md) pone a la diseñadora a
