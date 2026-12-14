@@ -63,6 +63,10 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ### Fixed
 
+- **`@smartcontact-hub/components`** — `sc-password`: el botón de mostrar la contraseña se pulsa en una caja de 24,5
+  (`--sc-spacing-1-75`, el mínimo de WCAG 2.5.8) centrada sobre el icono, que no se mueve; medía de 12 a 16. Salió al
+  quedar los iconos dentro de su caja: con la calibración de 1.1.0 el icono se salía del botón y axe no podía medirlo.
+  ([DD-287](docs/DECISIONS.md))
 - **`@smartcontact-hub/components`** — `sc-datepicker` con `timeOnly` lee la hora como se escribe ([DD-278](docs/DECISIONS.md)):
   «8», «830», «8.30», «8h», «20», «2030» o «24:00» se leen al salir del campo o con Intro y se enseñan como `08:30`
   («24:00», el final del día, se guarda como 00:00). Antes solo valía `h:mm`: lo demás vaciaba el campo, sin aviso, y enseñaba

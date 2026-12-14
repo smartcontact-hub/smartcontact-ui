@@ -286,6 +286,9 @@ equilibrio óptico de Material.
   `sc-icon-set.generated.ts`.
 - La réplica `agent` declara su propia cara con la fuente entera de Material (DD-35). Los dos glifos SVG propios del
   reproductor de Memoria se redibujan a la caja (iban de −0,78 a 14,78).
+- Con los iconos dentro de su caja, axe ya puede medir los botones de solo icono (antes los daba por «no se puede
+  determinar» porque el icono se salía). Salió uno: el de mostrar la contraseña de `sc-password` medía de 12 a 16, por
+  debajo del mínimo de WCAG 2.5.8. Se pulsa ahora en una caja de 24,5 centrada sobre el icono, que no se mueve.
 - Figma se deja aparte por ahora: la ficha 7 de `docs/figma-pendiente.md` (la calibración 24/18) queda superada. Cuando
   se retome, la librería de iconos sale del mismo molde.
 - Lo acordado con desarrollo (DD-286 §1, la caja de 14 × 14) no cambia: ahora el dibujo del prototipo cabe en esa caja.
