@@ -29,6 +29,8 @@ import { DISPATCH_TOAST_KEY } from '@core/utils/toast-life';
 import { ScConfirmDialogComponent } from '@smartcontact-hub/components';
 import { pruebaEnCurso } from '@core/prueba/prueba-arranque';
 import { PruebaCapaComponent } from '@core/prueba/prueba-capa.component';
+import { simuladorEncendido } from '@features/simulador/reloj-simulado';
+import { TopBarSlotService } from '@core/layout/top-bar/top-bar-slot.service';
 
 type ToastSeverity = 'success' | 'info' | 'warn' | 'error' | 'secondary' | 'contrast';
 
@@ -108,6 +110,12 @@ export class AppComponent {
   protected readonly dispatchToastKey = DISPATCH_TOAST_KEY;
 
   constructor() {
+    // El mando del mundo simulado (DD-283), junto al avatar: con el mundo encendido y fuera de una prueba. Se descarga
+    // aparte, después de la primera pintura.
+    if (simuladorEncendido() && !this.enPrueba) {
+      const barra = inject(TopBarSlotService);
+      void import('@features/simulador/mando-simulacion.component').then((m) => barra.tool.set(m.MandoSimulacionComponent));
+    }
     // Alimenta el renderer publicado `<sc-command-palette>` con los comandos
     // derivados de la nav (servicio de la app, mapeando el icono nav→Material).
     // Re-publica en `onLangChange` para que los labels reflejen el idioma

@@ -55,6 +55,13 @@
       padding-left: var(--sc-spacing-0-75);
       border-left: 1px solid var(--sc-border-subtle);
     }
+
+    /* Con el mundo simulado (DD-283) entra una cuarta causa, «Fuera de horario»: en fila no cabe junto a los
+       totales, así que las cuatro van de dos en dos. */
+    &--secondary-four {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, minmax(min-content, 1fr));
+    }
   }
 
   /* En el DOM va la etiqueta primero (`dt` antes que `dd`, lo pide `<dl>`); a la vista, la

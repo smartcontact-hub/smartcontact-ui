@@ -42,6 +42,8 @@
 >
 > | Tema | DD |
 > |---|---|
+> | Exportar, como se ve, en todos los listados: las columnas a la vista en su orden, las filas en el de la tabla y un toast con la cifra («5 agentes exportados a Excel»); Tipificaciones, en su formato de importar (enmienda DD-274 §2 y §3 y DD-225 §10) | DD-284 |
+> | Con el mundo simulado, las cifras de operación salen de la configuración (horarios, grupos, agentes) y no del azar · una herramienta de quien enseña la app va en la barra de arriba, junto al avatar (`TopBarSlotService.tool`) · un navegador automático no lo enciende sin `?simulador=1` | DD-283 |
 > | El editor de Horarios tras las recomendaciones del estrés: un clic en cualquier punto de una franja abre sus horas (bordes de un tercio como mucho) · «+» siempre a la vista · con una hora rechazada el globo no se cierra y Esc la descarta · la raya sobre una franja, sin tijeras · ⌘V pega donde está el foco · el ejemplo «Postventa» es solo su semana (enmienda DD-271 y DD-277 §1 y §5) | DD-281 |
 > | `sc-datepicker` con `timeOnly` lee la hora como se escribe («8», «830», «8.30», «8h», «20», «24:00»), deja a la vista y en rojo lo que no es una hora con cómo escribirla (`timeRejected` para quien lo enseña en otro sitio), dice `hh:mm` vacío y no abre el panel al entrar en el campo | DD-278 |
 > | El editor de Horarios tras estresarlo: un clic en el mapa con un globo abierto solo lo cierra (arrastrar sí dibuja) · ⌘Z deshace la semana y la zona, no el nombre ni la descripción · «Descartar cambios» se recupera con ⌘Z · el aviso del nombre no salta al salir del campo donde el cursor se puso solo · el foco no se pierde al borrar una franja y Tab al final de un globo lo cierra · la copia guardada dice sus propios usos (enmienda DD-271, DD-272 §3 y DD-273 §1) | DD-277 |
@@ -188,6 +190,96 @@
 > | Siete divergencias deliberadas entre flujos, que NO se unifican | DD-36 |
 > | `--sc-bg-default` es el suelo del shell, nunca una superficie | DD-34 |
 > | El título de página vive en el cuerpo; la identidad, en el breadcrumb | DD-33 |
+
+---
+
+## DD-284 · 2026-12-13 — Exportar, como se ve: las columnas a la vista en su orden, las filas en el de la tabla y un toast
+
+**Contexto** · DD-274 quitó el toast al exportar y sacó el Excel en el orden de los datos, para que todos los listados
+dijeran lo mismo que sus COA; DD-225 §10 hacía que Agentes exportara todas sus columnas, se vieran o no. En la validación
+con desarrollo del 2026-12-13 se acordó lo contrario, y para todas las tablas a la vez, porque todas son la misma pieza:
+exportar lo cuenta un toast («5 agentes exportados a Excel») y el Excel sale como se ve la tabla, con las columnas que se
+ven, en su orden, y las filas en el orden de la tabla. Producto no contradice lo acordado con desarrollo: el prototipo lo
+sigue.
+
+**Decisión** · Enmienda DD-274 §2 y §3 y DD-225 §10:
+1. **Las columnas, las que se ven y en su orden**: el del globo de columnas, con lo que cada persona ha escondido o
+   movido. Sin globo, todas las de la tabla. La del «⋮» no es un dato. Una columna puede dar varias en la hoja cuando su
+   celda dice algo con un icono: la extensión de un agente sale con su número y su tipo; el nombre de una label, con su
+   color.
+2. **Las filas, en el orden de la tabla**: el de la columna por la que se ordenó, también donde ordena PrimeNG sin
+   criterio propio de la pantalla (Usuarios). La búsqueda y la selección siguen decidiendo qué filas van.
+3. **Un toast con la cifra y la entidad**, en singular para una: «5 agentes exportados a Excel», «1 agente exportado a
+   Excel». Los repositorios, con su forma común: «4 equipos: se han exportado a Excel».
+4. **Tipificaciones sigue en su formato de importar** (nombre, descripción y un nivel por columna, una fila por camino del
+   árbol), con el orden de la tabla y su toast: su Excel es para volver a importarlo, y con las columnas de la tabla
+   («3 niveles», «2 grupos») no se podría.
+
+**Razón** · Lo acordado con desarrollo es lo que se construye; si el prototipo enseña otra cosa, las pruebas y la
+validación lo vuelven a abrir como diferencia. Y es lo que espera quien exporta: el Excel de la tabla que tiene delante,
+no otra.
+
+**Descartadas** ·
+- *Exportar todas las columnas, se vean o no* (DD-225 §10): el acuerdo es lo visible, y quien quiere más columnas las
+  enseña antes de exportar.
+- *Tipificaciones con las columnas de la tabla*: rompe la ida y vuelta con Importar, que es para lo que se descarga.
+
+**Consecuencias** · Lo común vive en `sc-list-page` (`PeticionDeExportar`: filas y columnas) y en `hojaComoSeVe`
+(`XlsxExportService`); cada listado dice cómo sale cada columna (`CeldasExportadas`). Fuera las claves que exportaban
+datos sin columna (el ID de Usuarios y de Grupos, la fecha de alta de Usuarios, los agentes de una label). El monitor de
+Ley SAC no es un listado y no cambia. Pruebas: `agentes-como-coa-4060-4062.spec.ts` (columnas a la vista y otra lista
+guardada; orden de la tabla y toast) y `exportar-como-se-ve.spec.ts` (Usuarios, un repositorio y Tipificaciones).
+
+---
+
+## DD-283 · 2026-12-13 — El Supervisor con una centralita simulada: lo que se configura cambia lo que pasa
+
+**Contexto** · Una crítica a los prototipos del Supervisor es que «son solo pantallas»: cada una enseña sus propios datos y
+ninguna lee lo que escribe otra. Medido en `main`: el Dashboard se movía con ruido al azar cada 8 s
+(`features/dashboard/data/live-tick.ts`) y no leía Horarios, Grupos ni Agentes; Conversaciones era una lista fija. Cerrar un
+horario o desconectar a un agente no cambiaba nada fuera de su ficha.
+
+**Decisión** · El Supervisor lleva una centralita simulada en el navegador, en la rama experimental
+`claude/simulador-centralita`:
+
+1. **Un mundo coherente.** `features/simulador/centralita.core.mjs` simula el día de los grupos de Administración con su
+   configuración de verdad: llegadas por hora, día de la semana, prioridad y canal; colas por familia con su tamaño (fijo o
+   por agente) y su espera máxima (la llamada entrante se desborda); paciencia y abandono; rechazo y transferencia; dos chats a
+   la vez por agente; y solo reciben los agentes de la sala (los diez de la demo, DD-139) que están **Disponibles** en
+   Administración y asignados al grupo en ese canal. La misma semilla, el mismo día y la misma configuración dan siempre el
+   mismo día.
+2. **Las pantallas de configuración escriben y las de operación leen.** Los horarios y festivos de Repositorios cierran el Web
+   Chat y el WhatsApp de cada grupo (DD-152; el teléfono es del IVR y no se simula): lo que llega cerrado sale como «Fuera de
+   horario», una cuarta causa en el panel de grupos del Dashboard. El Dashboard (cifras, series, tabla de agentes, panel de
+   grupos, detalle de en espera y en curso) y Conversaciones (lo atendido hoy entra arriba del histórico al terminar) leen del
+   mundo. Las campañas siguen fijas.
+3. **La configuración es una línea de tiempo.** Un cambio manda desde el segundo del mundo en que se hizo: lo ya pasado no se
+   reescribe. Cambiar de día o volver atrás en el reloj empieza la línea de nuevo.
+4. **Un reloj con mando.** La hora del mundo es la de Madrid, a la de verdad, ×10, ×60 o parada, con saltos a un lunes por la
+   mañana, un lunes por la tarde, un viernes y un sábado. El mando es un botón de solo reloj en la barra de arriba, junto al avatar, con un punto cuando el mundo no va a la hora de verdad
+   (`TopBarSlotService.tool`, que pone el arranque y no la página). En la dirección: `?simulador=0|1`, `?hora=AAAA-MM-DDTHH:MM`
+   y `?velocidad=0|1|10|60`; lo elegido dura lo que la pestaña.
+5. **Las pruebas de antes, intactas.** Un navegador automático no enciende el mundo salvo con `?simulador=1`, como la carga
+   simulada: los e2e existentes siguen viendo sus cifras fijas. Lo nuevo lo mide `e2e/supervisor/simulador-centralita.spec.ts`
+   (cerrar el lunes de «Postventa» manda chats de «Reclamaciones» a «Fuera de horario») y `scripts/__tests__/centralita.test.mjs`.
+
+**Razón** · Con un mundo, una COA o una demo enseña consecuencias, no capturas: cerrar un horario a las 18:00 y ver los chats de
+las 19:30 fuera de horario es la especificación del comportamiento, y desarrollo recibe el contrato de qué lee cada widget.
+Todo vive en el navegador, sin servidor ni cuentas, así que la preview pública de la rama funciona sin nada más.
+
+**Descartadas** ·
+- *Un servidor de verdad sobre una plantilla comercial de Rails con autenticación, cuentas y pagos*: su licencia prohíbe su código
+  y su arquitectura en un repo público, y lo que trae (altas, invitaciones, permisos, cuentas) es justo lo que el Supervisor no
+  quiere enseñar. Queda como fase 2 solo si hacen falta datos compartidos en vivo entre personas.
+- *Alimentar el Supervisor con los datos de otra aplicación en producción*: son conversaciones privadas de personas reales y no
+  son de un contact center (sin colas, agentes ni grupos).
+- *Seguir con ruido al azar y más juegos de datos*: mueve las cifras, pero ninguna tiene causa; el juego de datos (DD-124) sigue
+  sirviendo para estados extremos y convive con el mundo.
+- *Mundo siempre encendido, también en las pruebas*: cambiaría las cifras que miden decenas de e2e por razones que no son suyas.
+
+**Consecuencias** · Rama experimental: no se funde a `main` sin un sí expreso. Pendiente: que la ocupación del agente (en
+llamada, en posconversación) se vea en su estado del Dashboard, y que una pestaña vea lo que cambia otra (hoy cada pestaña
+lee sus almacenes al abrir). Entrada «Centralita simulada» en los laboratorios del Lab de sc-docs.
 
 ---
 
@@ -482,6 +574,8 @@ TTS y `avgWaitSec` se siguen leyendo y guardando sin pantalla, para no perder lo
 se ve como Ninguno. Si «Texto a voz» entra más adelante, va como función nueva con su propia DD.
 
 ## DD-274 · 2026-12-03 — Los listados, como sus COA: ordenar columnas solo arrastrando, exportar sin toast y el Excel en el orden de los datos
+
+> **Enmendada después** · §2 y §3 por DD-284 (2026-12-13). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Al igualar las tablas de las landings (grupos, agentes, agendas…), desarrollo vio en el COA de Agentes
 (SISMAC-4060) tres cosas que los COA de las demás no dicen: reordenar las columnas con Alt y las flechas, el toast «2
@@ -2446,6 +2540,8 @@ fondo, sin borde, y texto sky/600, como Conversación sin su borde (DD-225, lo m
 congelada 4062 sirve aún el `tag` Info hasta que avance a este commit.
 
 ## DD-225 · 2026-10-23 — Agentes como sus borradores de COA: borrar varios, Teléfono y Estado de inicio, Estado ordenable y por familias de color, el índice del alta con marcadores y lo que no se copia al duplicar
+
+> **Enmendada después** · §10 por DD-284 (2026-12-13). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Los borradores de «SOLUCIÓN SISMAC-4060 Sección Agentes» y «SOLUCIÓN SISMAC-4062 Creación/Edición
 Agentes» (2026-10-23) se escribieron frase a frase contra el prototipo y Figma. Producto decidió doce puntos en los que

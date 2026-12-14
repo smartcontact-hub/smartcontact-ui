@@ -91,6 +91,8 @@ export class GroupPanelWidgetComponent {
       { key: 'abandoned', value: String(d.abandoned) },
       { key: 'overflowed', value: String(d.overflowed) },
       { key: 'disconnected', value: String(d.disconnected) },
+      // Con el mundo simulado (DD-283): los chats que llegaron con su horario cerrado.
+      ...(d.outOfHours === undefined ? [] : [{ key: 'out_of_hours', value: String(d.outOfHours) }]),
     ];
   });
 

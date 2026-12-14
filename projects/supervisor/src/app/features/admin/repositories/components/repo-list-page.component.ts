@@ -20,7 +20,7 @@ import {
 import { ClickOutsideDirective } from '@core/directives/click-outside.directive';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { LanguageService } from '@core/services/language.service';
-import { XlsxExportService } from '@core/services/xlsx-export.service';
+import { type CeldasExportadas, hojaComoSeVe, type PeticionDeExportar, XlsxExportService } from '@core/services/xlsx-export.service';
 import { CeldaVaciaComponent, ListPageComponent } from '@shared/components';
 import {
   type ColumnDef,
@@ -468,25 +468,38 @@ export class RepoListPageComponent<T extends RepoEntity> {
     this.editingId.set(null);
   }
 
-  protected onExport(visibleRows: readonly T[]): void {
+  /** Lo que se ve, como se ve (DD-284): las columnas a la vista en su orden y las filas en el de la tabla. */
+  protected onExport(peticion: PeticionDeExportar<T>): void {
     const cfg = this.config();
-    const headers = cfg.columns.map((c) => this.translate.instant(c.labelKey));
-    const rows = visibleRows.map((item) =>
-      cfg.columns.map((c) => {
-        if (c.kind === 'status' && c.statusMap) {
-          const entry = c.statusMap[c.accessor(item)];
-          return entry ? this.translate.instant(entry.labelKey) : c.accessor(item);
-        }
-        return c.accessor(item);
-      }),
+    const celdas: CeldasExportadas<T> = Object.fromEntries(
+      cfg.columns.map((c) => [
+        c.key,
+        [
+          {
+            cabecera: this.translate.instant(c.labelKey),
+            valor: (item: T) => {
+              if (c.kind === 'status' && c.statusMap) {
+                const entry = c.statusMap[c.accessor(item)];
+                return entry ? this.translate.instant(entry.labelKey) : c.accessor(item);
+              }
+              return c.accessor(item);
+            },
+          },
+        ],
+      ]),
     );
+    const cuantos = peticion.filas.length;
     this.xlsx.export({
-      headers,
-      rows,
+      ...hojaComoSeVe(peticion, celdas),
       sheetName: this.translate.instant(cfg.sheetNameKey),
       filePrefix: cfg.filePrefix,
+      resultado: this.translate.instant(cuantos === 1 ? 'repositories.toasts.exported_one' : 'repositories.toasts.exported', {
+        count: cuantos,
+        entity: cuantos === 1 ? this.entitySingular() : this.entityPlural(),
+      }),
     });
   }
+
 
   /** El aviso propio de la instancia, si lo declara (`toastsKey`); si no, el genérico. */
   private toastKey(corto: 'created' | 'updated' | 'deleted' | 'deleted_bulk', generico: string): string {
