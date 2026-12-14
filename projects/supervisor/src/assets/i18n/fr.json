@@ -1124,13 +1124,14 @@
       "created": "Étiquette \"{{name}}\" créée",
       "updated": "Étiquette \"{{name}}\" mise à jour",
       "deleted_single": "Étiquette \"{{name}}\" supprimée",
-      "deleted_bulk": "{{count}} étiquettes supprimées"
+      "deleted_bulk": "{{count}} étiquettes supprimées",
+      "exported": "{{count}} étiquettes exportées vers Excel",
+      "exported_one": "1 étiquette exportée vers Excel"
     },
     "export": {
       "name": "Nom",
       "color": "Couleur",
       "description": "Description",
-      "assigned_agents": "Agents assignés",
       "sheet": "Étiquettes"
     },
     "actions_button": "Actions",
@@ -1231,7 +1232,9 @@
       "created": "Modèle \"{{name}}\" créé",
       "updated": "Modèle \"{{name}}\" mis à jour",
       "deleted_single": "Modèle \"{{name}}\" supprimé",
-      "deleted_bulk": "{{count}} modèles supprimés"
+      "deleted_bulk": "{{count}} modèles supprimés",
+      "exported": "{{count}} modèles exportés vers Excel",
+      "exported_one": "1 modèle exporté vers Excel"
     },
     "search_placeholder": "Rechercher des modèles…"
   },
@@ -1322,7 +1325,9 @@
       "created": "Création effectuée : {{entity}} \"{{name}}\"",
       "updated": "Mise à jour effectuée : {{entity}} \"{{name}}\"",
       "deleted_single": "Suppression effectuée : {{entity}} \"{{name}}\"",
-      "deleted_bulk": "Suppression effectuée : {{count}} {{entity}}"
+      "deleted_bulk": "Suppression effectuée : {{count}} {{entity}}",
+      "exported": "Export vers Excel effectué : {{count}} {{entity}}",
+      "exported_one": "Export vers Excel effectué : 1 {{entity}}"
     },
     "no_results": {
       "with_query": "Aucun(e) {{entity}} ne correspond à « {{query}} ».",
@@ -1943,7 +1948,9 @@
       "toasts": {
         "created": "Typification « {{name}} » créée",
         "updated": "Typification « {{name}} » mise à jour",
-        "deleted": "Typification « {{name}} » supprimée"
+        "deleted": "Typification « {{name}} » supprimée",
+        "exported": "{{count}} typifications exportées vers Excel",
+        "exported_one": "1 typification exportée vers Excel"
       },
       "deleted_bulk": "{{count}} typifications supprimées",
       "add_subcategory": "Ajouter une sous-catégorie"
@@ -2186,7 +2193,9 @@
       "updated": "Utilisateur \"{{name}}\" mis à jour",
       "deleted_single": "Utilisateur \"{{name}}\" supprimé",
       "deleted_bulk": "{{count}} utilisateurs supprimés",
-      "duplicated": "Utilisateur \"{{name}}\" dupliqué comme brouillon"
+      "duplicated": "Utilisateur \"{{name}}\" dupliqué comme brouillon",
+      "exported": "{{count}} utilisateurs exportés vers Excel",
+      "exported_one": "1 utilisateur exporté vers Excel"
     },
     "empty": {
       "title": "Pas encore d'utilisateurs",
@@ -2194,13 +2203,11 @@
     },
     "entity_plural": "utilisateurs",
     "export": {
-      "code": "Code",
       "name": "Nom",
       "email": "Email",
       "identifier": "Identifiant",
       "type": "Type",
       "status": "État",
-      "created_at": "Créé",
       "sheet": "Utilisateurs"
     },
     "rename_placeholder": "Nom de l'utilisateur",
@@ -2549,7 +2556,9 @@
       "updated": "Groupe \"{{name}}\" mis à jour",
       "deleted_single": "Groupe \"{{name}}\" supprimé",
       "deleted_bulk": "{{count}} groupes supprimés",
-      "duplicated": "Groupe \"{{name}}\" dupliqué comme brouillon"
+      "duplicated": "Groupe \"{{name}}\" dupliqué comme brouillon",
+      "exported": "{{count}} groupes exportés vers Excel",
+      "exported_one": "1 groupe exporté vers Excel"
     },
     "empty": {
       "title": "Pas encore de groupes",
@@ -2557,7 +2566,6 @@
     },
     "entity_plural": "groupes",
     "export": {
-      "code": "ID",
       "name": "Nom",
       "phone": "Téléphone",
       "priority": "Priorité",
@@ -2834,7 +2842,9 @@
       "updated": "Agent \"{{name}}\" mis à jour",
       "deleted_single": "Agent \"{{name}}\" supprimé",
       "deleted_bulk": "{{count}} agents supprimés",
-      "duplicated": "Agent \"{{name}}\" dupliqué comme brouillon"
+      "duplicated": "Agent \"{{name}}\" dupliqué comme brouillon",
+      "exported": "{{count}} agents exportés vers Excel",
+      "exported_one": "1 agent exporté vers Excel"
     },
     "errors": {
       "name_required": "Le nom est obligatoire",
