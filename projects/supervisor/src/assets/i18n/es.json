@@ -2607,7 +2607,10 @@
       "presence": "Estado",
       "recording": "Grabación",
       "recording_off": "Sin grabación",
-      "groups": "Grupos"
+      "groups": "Grupos",
+      "pin": "PIN",
+      "password": "Contraseña",
+      "regenerate": "Regenerar contraseña"
     },
     "type": {
       "normal": "Normal",
@@ -2730,7 +2733,7 @@
         "type": "Tipo de agente",
         "extension": "Extensión",
         "extension_hint": "Tel: en su móvil. WebRTC: en el navegador, con Smart Contact Agent.",
-        "extension_placeholder": "Selecciona una extensión disponible",
+        "extension_placeholder": "Seleccionar",
         "extension_empty": "Sin extensión",
         "email_empty": "Sin email",
         "pickup": "Tipo de descolgado",
@@ -2847,7 +2850,8 @@
       "deleted_bulk": "{{count}} agentes eliminados",
       "duplicated": "Agente «{{name}}» duplicado como borrador",
       "exported": "{{count}} agentes exportados a Excel",
-      "exported_one": "1 agente exportado a Excel"
+      "exported_one": "1 agente exportado a Excel",
+      "password_regenerated": "Contraseña de «{{name}}» regenerada"
     },
     "errors": {
       "name_required": "El nombre es obligatorio",
@@ -2879,7 +2883,16 @@
       "recording": "Grabación",
       "groups": "Grupos",
       "sheet": "Agentes",
-      "channels": "Canales"
+      "channels": "Canales",
+      "pin": "PIN"
+    },
+    "password": {
+      "reveal": "Mostrar la contraseña de {{name}}",
+      "conceal": "Ocultar la contraseña de {{name}}",
+      "regenerate": "Regenerar",
+      "regenerate_aria": "Regenerar la contraseña de {{name}}",
+      "regenerate_title": "¿Regenerar la contraseña de {{name}}?",
+      "regenerate_body": "La de ahora deja de valer: tendrá que entrar con la nueva."
     }
   },
   "config": {

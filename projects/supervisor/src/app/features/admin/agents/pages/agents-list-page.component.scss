@@ -52,6 +52,23 @@
   }
 }
 
+.password {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+
+  /* Monoespaciada: cada carácter de la contraseña se distingue (l, I, 1 no salen, pero O y 0 tampoco se confunden). */
+  &__valor {
+    font-family: var(--sc-font-family-mono);
+    color: var(--sc-text-primary);
+
+    &--tapada {
+      color: var(--sc-text-secondary);
+      letter-spacing: var(--sc-spacing-0-125);
+    }
+  }
+}
+
 .ext {
   display: inline-flex;
   align-items: center;

@@ -86,8 +86,8 @@ export class AgentConfigComponent {
   readonly editar = output<CambioDeAgente>();
   /** Se dejó la URL del iframe: la ficha decide si desde ahora se dice en rojo. */
   readonly dejarUrl = output<FocusEvent>();
-  /** Se pulsó «Caducar contraseña»: la ficha pregunta en un globo pegado al botón. */
-  readonly caducar = output<MouseEvent>();
+  /** Se pulsó «Caducar contraseña»: la ficha pregunta en el aviso centrado (DD-285). */
+  readonly caducar = output<void>();
 
   protected readonly keyIcon = 'key';
 

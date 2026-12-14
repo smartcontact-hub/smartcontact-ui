@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | Agentes como los construye desarrollo: PIN, Contraseña y Regenerar contraseña escondidas de inicio (las dos últimas, con el permiso de ver contraseñas; la contraseña tapada y nunca en el Excel) · regenerar y «Expirar contraseña» preguntan en el aviso centrado, como en la app (enmienda DD-205 §2 y DD-241) · un agente nuevo nace con el orden aleatorio de Contact Center › General · la extensión sin elegir dice «Seleccionar» | DD-285 |
 > | Exportar, como se ve, en todos los listados: las columnas a la vista en su orden, las filas en el de la tabla y un toast con la cifra («5 agentes exportados a Excel»); Tipificaciones, en su formato de importar (enmienda DD-274 §2 y §3 y DD-225 §10) | DD-284 |
 > | Con el mundo simulado, las cifras de operación salen de la configuración (horarios, grupos, agentes) y no del azar · su reloj se abre desde la línea de estado del Dashboard, como una banda que empuja las cajas y no las tapa · un navegador automático no lo enciende sin `?simulador=1` | DD-283 |
 > | El editor de Horarios tras las recomendaciones del estrés: un clic en cualquier punto de una franja abre sus horas (bordes de un tercio como mucho) · «+» siempre a la vista · con una hora rechazada el globo no se cierra y Esc la descarta · la raya sobre una franja, sin tijeras · ⌘V pega donde está el foco · el ejemplo «Postventa» es solo su semana (enmienda DD-271 y DD-277 §1 y §5) | DD-281 |
@@ -190,6 +191,52 @@
 > | Siete divergencias deliberadas entre flujos, que NO se unifican | DD-36 |
 > | `--sc-bg-default` es el suelo del shell, nunca una superficie | DD-34 |
 > | El título de página vive en el cuerpo; la identidad, en el breadcrumb | DD-33 |
+
+---
+
+## DD-285 · 2026-12-13 — Agentes como los construye desarrollo: PIN y contraseñas en la lista, el orden aleatorio de Contact Center y «Seleccionar»
+
+**Contexto** · En la validación con desarrollo del 2026-12-13 (SISMAC-4060 y SISMAC-4062) salieron tres cosas que la app de
+desarrollo ya hace y el prototipo no: la lista de agentes trae de Voice las columnas PIN, Contraseña y Regenerar
+contraseña (y quitó la de Supervisor, que el prototipo no tenía); un agente nuevo nace con «Visualizar agentes de forma
+aleatoria» de Contact Center › General, que el prototipo dejaba siempre apagado; y la extensión sin elegir decía
+«Selecciona una extensión disponible», que a 1.280 no cabe. Producto no contradice lo acordado con desarrollo: el
+prototipo lo sigue.
+
+**Decisión** ·
+1. **PIN, Contraseña y Regenerar contraseña, escondidas de inicio**, en el globo de columnas detrás de Extensión. PIN, para
+   todos, y se ordena. **Contraseña y Regenerar contraseña, solo con el permiso de ver contraseñas** (en el prototipo,
+   `CON_PERMISO_CONTRASENAS`: el usuario de la demo lo tiene).
+2. **La contraseña sale tapada** («••••••••••») y se enseña fila a fila con el ojo, en monoespaciada. **Regenerar pregunta
+   en el aviso centrado**, como «Expirar contraseña» (punto 6): «¿Regenerar la contraseña de {nombre}?», «La de ahora
+   deja de valer: tendrá que entrar con la nueva.», «Cancelar» y «Regenerar» en rojo; no se puede deshacer. Hecho, la
+   nueva queda a la vista en su fila y lo cuenta el toast «Contraseña de «{nombre}» regenerada». Ninguna de las dos
+   celdas abre la ficha.
+3. **El Excel lleva el PIN si se ve, y nunca la contraseña** (DD-284 §1: una columna que no está en `CeldasExportadas` no
+   sale); Regenerar es una acción.
+4. **Un agente nuevo nace con el orden aleatorio de Contact Center › General** («Visualizar agentes de forma aleatoria»,
+   marcado de fábrica). General lo guarda (`ContactCenterGeneralStore`, el resto de General sigue sin guardarse); los
+   agentes que ya existen guardan el suyo, y duplicar copia el del original.
+5. **La extensión sin elegir dice «Seleccionar»**, como el descuelgue de Contact Center.
+6. **«Expirar contraseña» pregunta en el aviso centrado** (`sc-alert-modal` en `error`, superficie blanca), como lo
+   construyó desarrollo y lo aceptó producto en la validación de SISMAC-4062 (caso 18): es el patrón de borrar y de
+   descartar cambios. El resultado sigue junto al botón, en verde. Enmienda DD-205 §2 y DD-241, que lo dejaban en el globo.
+
+**Razón** · Es lo que la app de desarrollo ya construye y validó producto; si el prototipo enseña otra cosa, la validación
+lo vuelve a abrir como diferencia.
+
+**Descartadas** ·
+- *La contraseña a la vista en todas las filas*: en una lista de cientos de agentes es leerla por encima del hombro. Tapada
+  con su ojo sigue siendo «ver la contraseña con permiso».
+- *Exportar también la contraseña porque se ve*: una contraseña en un Excel que viaja por correo deja de ser secreta.
+- *Inventar en la ficha de Usuarios el permiso de ver contraseñas*: su nombre y su sitio son de desarrollo; el prototipo
+  lo supone concedido hasta que producto lo cierre.
+
+**Consecuencias** · La semilla no guarda contraseñas: cada agente tiene una fija (`contrasenaInicial`) hasta que se
+regenera (`password`). La lista mide 28,5rem más con las tres columnas (`tableMinWidth`, que descuenta las ocultas).
+Las preguntas de contraseña ya no usan el globo: lo siguen usando las casillas de «todos» de las tablas de asignar.
+Pruebas: `agentes-como-desarrollo.spec.ts` y `barrido-visibles.spec.ts`. Pendiente: el permiso en la ficha de Usuarios, cuando producto diga cómo se
+llama.
 
 ---
 
@@ -2048,7 +2095,7 @@ en la salida segura.
 
 ## DD-241 · 2026-10-29 — `sc-custom-modal` y `sc-alert-modal`, como los de ui.smart-contact.com; se retiran `sc-dialog` y el confirm centrado
 
-> **Enmendada después** · §6 por DD-242 (2026-10-31). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §6 por DD-242 (2026-10-31); el globo de «Expirar contraseña», por DD-285 (2026-12-13). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El DS de los devs (ui.smart-contact.com) tiene dos componentes propios que hicieron para los errores del Agent (sin
 micrófono, conexión caída, sesión caducada) y que ya usan en toda la plataforma: `sc-custom-modal`, una carcasa con cabecera, cuerpo
@@ -3742,6 +3789,8 @@ hueco de `sc-textarea` y «ayuda de campo»).
 ---
 
 ## DD-205 · 2026-10-15 — Fase 1, PrimeNG como referencia: confirmar en un globo junto a lo que se pulsa, filtros por pares que no se vacían y el menú del widget en submenús
+
+> **Enmendada después** · §2 por DD-285 (2026-12-13): «Expirar contraseña» pregunta en el aviso centrado. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El barrido de usos del catálogo de PrimeNG (`docs/AUDIT-PRIMENG-CATALOGO.md` §7, 2026-10-14) dejó cinco
 candidatos que cambian cómo se ve la pantalla: 10, 11, 13, 21 y 24. Se enseñaron el antes y el después, y la decisión de
