@@ -75,6 +75,19 @@ export function leerHoraEscrita(texto: string): ScHoraEscrita | null {
 }
 
 /**
+ * El día `dia` a esa hora, para el campo de solo hora. El día en que se adelanta el reloj, una hora de las que se saltan (en
+ * Madrid, de 2:00 a 2:59; en Chile, de 0:00 a 0:59 del domingo) se movía sola una hora más: «0:30» se guardaba como 01:30. Un
+ * campo de solo hora vive de su hora, no de su día, así que entonces la hora se pone en un día sin cambio de hora (el 1 de
+ * enero de 2000 no lo tiene en ninguna zona). Medido con el navegador en Santiago de Chile el 6 de septiembre de 2026.
+ */
+export function horaEnUnDia(dia: Date, horas: number, minutos: number): Date {
+  const leida = new Date(dia);
+  leida.setHours(horas, minutos, 0, 0);
+  if (leida.getHours() === horas && leida.getMinutes() === minutos) return leida;
+  return new Date(2000, 0, 1, horas, minutos, 0, 0);
+}
+
+/**
  * Atajo del pie del calendario («Hoy», «Últimos 7 días»). `resolve` se evalúa AL PULSAR, no al
  * montar: «Hoy» es el día en que se usa, aunque la pantalla lleve abierta desde ayer.
  * Devuelve un día o un rango `[inicio, fin]`; en modo `single` de un rango se toma el inicio.
@@ -342,8 +355,7 @@ export class ScDatepickerComponent {
       return;
     }
     const antes = this.value();
-    const leida = antes ? new Date(antes) : new Date();
-    leida.setHours(hora.horas % 24, hora.minutos, 0, 0);
+    const leida = horaEnUnDia(antes ?? new Date(), hora.horas % 24, hora.minutos);
     // El campo enseña ya la hora leída. El valor se emite si es otro, o si arregla algo rechazado aunque sea el mismo:
     // quien enseñó el aviso de `timeRejected` tiene que enterarse de que ya vale.
     const arreglaUnRechazo = this.horaNoEntendida();
