@@ -20,6 +20,14 @@ publica la release (`npm run release -- vX.Y.Z`).
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-14
+
+Versión menor: no se quita nada de la API `sc-*` ni de los tokens `--sc-*` de 1.1.0 (medido contra el tag: exports,
+selectores, entradas y sus tipos, y tokens). `grade` y `opticalSize` de `sc-icon` quedan en desuso hasta 2.0.0. Lo que
+conviene mirar al actualizar es la fuente de iconos (*Changed*): trae los 332 iconos que usan las apps de este repo, y
+uno que no esté se ve como palabra hasta que se añade al set. Desaparecen cuatro variables internas que `sc-icon` (peso,
+grado y tamaño óptico) y `sc-alert-modal` (color del título) se ponían a sí mismos y que nunca se documentaron.
+
 ### Added
 
 - **`@smartcontact-hub/components`** — `sc-inputnumber` gana `grouping` (por defecto apagado): agrupa los miles con

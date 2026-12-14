@@ -105,27 +105,43 @@ test('navegador: ningún workflow del repo instala Chromium a pelo, y todo job d
 });
 
 /**
- * Corre el script de verdad con `sudo`, `timeout` y `npx` de mentira: `npx` falla las `fallos` primeras veces. Devuelve
- * el código de salida, la salida y cuántas veces se llamó a `npx`.
+ * Corre el script de verdad con `sudo`, `timeout` y `npx` de mentira: `npx` falla las `fallos` primeras veces. Con
+ * `cerrojo`, el primer intento hace lo que hizo el runner el 2026-12-03 y el 2026-12-08: se corta por tiempo y deja vivo un
+ * `apt-get` con el cerrojo de dpkg, y cualquier intento que lo encuentre echado falla como apt («Could not get lock»), hasta
+ * que un `sudo pkill -x apt-get` lo suelta. Devuelve el código de salida, la salida, cuántas veces se llamó a `npx` y lo
+ * que se pidió a `sudo`.
  */
-function correInstalador(fallos) {
+function correInstalador(fallos, { cerrojo = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'sc-navegador-'));
   try {
     const contador = join(dir, 'llamadas');
+    const ordenes = join(dir, 'sudo');
+    const echado = join(dir, 'cerrojo-echado');
     writeFileSync(contador, '');
+    writeFileSync(ordenes, '');
     const bin = (nombre, cuerpo) => {
       writeFileSync(join(dir, nombre), `#!/usr/bin/env bash\n${cuerpo}\n`);
       chmodSync(join(dir, nombre), 0o755);
     };
-    bin('sudo', 'cat > /dev/null; exit 0');
+    // `sudo` no ejecuta nada de verdad: apunta la orden y, si es la que para al `apt-get` huérfano, suelta el cerrojo.
+    bin('sudo', `echo "$*" >> "${ordenes}"; [ "$1" = tee ] && cat > /dev/null; [ "$*" = "pkill -x apt-get" ] && rm -f "${echado}"; exit 0`);
     bin('timeout', 'shift 2; exec "$@"'); // `--kill-after=30 300`: el tope lo pone coreutils, aquí no se mide.
-    bin('npx', `echo x >> "${contador}"; [ "$(wc -l < "${contador}")" -gt ${fallos} ]`);
+    bin(
+      'npx',
+      cerrojo
+        ? `echo x >> "${contador}"
+[ -e "${echado}" ] && { echo 'E: Could not get lock /var/lib/dpkg/lock-frontend' >&2; exit 100; }
+[ "$(wc -l < "${contador}")" -eq 1 ] && { touch "${echado}"; exit 124; }
+exit 0`
+        : `echo x >> "${contador}"; [ "$(wc -l < "${contador}")" -gt ${fallos} ]`,
+    );
     const r = spawnSync('bash', [script], {
       encoding: 'utf8',
       env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, SC_PAUSA_NAVEGADOR: '0' },
     });
     const llamadas = readFileSync(contador, 'utf8').split('\n').filter(Boolean).length;
-    return { codigo: r.status, salida: r.stdout + r.stderr, llamadas };
+    const sudo = readFileSync(ordenes, 'utf8').split('\n').filter(Boolean);
+    return { codigo: r.status, salida: r.stdout + r.stderr, llamadas, sudo };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -147,4 +163,14 @@ test('instalador: tres fallos ponen el job rojo, y el error dice que es la red, 
   const r = correInstalador(99);
   assert.deepEqual([r.codigo, r.llamadas], [1, 3]);
   assert.match(r.salida, /::error::.*es la red del runner/);
+});
+
+test('instalador: un intento cortado por tiempo no deja el cerrojo de dpkg a los siguientes', () => {
+  const r = correInstalador(0, { cerrojo: true });
+  assert.deepEqual([r.codigo, r.llamadas], [0, 2], r.salida);
+  assert.doesNotMatch(r.salida, /Could not get lock/);
+  // Primero para al `apt-get` huérfano y después repara dpkg, por si quedó a medias; y apt espera al cerrojo en vez de rendirse.
+  const tras = r.sudo.slice(r.sudo.findIndex((o) => o.startsWith('tee ')) + 1);
+  assert.deepEqual(tras, ['pkill -x apt-get', 'dpkg --configure -a']);
+  assert.match(readFileSync(script, 'utf8'), /'DPkg::Lock::Timeout "\d+";'/);
 });
