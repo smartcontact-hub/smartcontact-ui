@@ -32,10 +32,16 @@
 /* Iconos: Material Symbols Outlined self-hospedado (para <sc-icon>). */
 @import "../../../ui-smartcontact-icons/src/lib/styles/material-symbols.css";
 
-/* La réplica no calibra el glifo (DD-35): sus `[size]` se midieron sobre el
- * Comunicador en vivo, que pinta Material Symbols a su tamaño literal. */
-.sc-icon {
-  scale: none;
+/* La réplica pinta Material Symbols tal cual, como el Comunicador en vivo (DD-35): sus `[size]` se midieron allí.
+ * Por eso carga la fuente entera de Material, sin el molde del DS (DD-287), con los mismos descriptores que la del DS
+ * para que gane la de aquí. El tamaño óptico lo pone el navegador (`font-optical-sizing: auto`, opsz = la talla). */
+@font-face {
+  font-family: 'Material Symbols Outlined Variable';
+  font-style: normal;
+  font-display: block;
+  font-weight: 400 600; /* los de la cara del DS, para sustituirla; no es un peso de diseño */
+  src: url('@fontsource-variable/material-symbols-outlined/files/material-symbols-outlined-latin-full-normal.woff2')
+    format('woff2-variations');
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

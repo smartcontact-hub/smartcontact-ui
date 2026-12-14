@@ -3,35 +3,23 @@ import { expect, test } from '@playwright/test';
 import { disableAnimations, forceLightTheme, goto } from './helpers';
 
 /**
- * LOS ICONOS PINTAN EL TAMAÑO QUE PROMETEN, Y NINGUNO PISA SU TEXTO.
+ * CADA ICONO PINTA DENTRO DE SU CAJA, NADIE LO RETOCA Y NINGUNO PISA SU TEXTO (DD-287, antes DD-104).
  *
- * Qué vigila y por qué existe (2026-09-14). Los tamaños de icono del DS vienen
- * del Kit, que dibuja con PrimeIcons, y PrimeIcons llena su caja. Material
- * Symbols no: su glifo típico ocupa 18 de las 24 unidades, así que un icono de
- * 12 pintaba 9 y todos los botones de icono de la app se veían enanos. El
- * arreglo es UNA regla, `scale: calc(24 / 18)` en `material-symbols.css`, que
- * agranda el dibujo sin tocar la caja. Este spec vigila los dos modos en que
- * eso se rompe sin que ningún gate estático lo vea:
+ * La caja de un icono es su `font-size` (DD-286), y la fuente del DS trae cada glifo ajustado a ella desde el molde
+ * (`npm run icons:subset`): la zona útil de Material la llena y lo que Material deja entrar en su margen viene encogido
+ * y con el trazo igualado. Hasta DD-287 la calibración era una regla de CSS (`scale: calc(24 / 18)`) que agrandaba
+ * todos los glifos por igual y sacaba de la caja a 169 de 286. El gate estático (`icons:subset:check`) mide la fuente
+ * y las hojas de estilo; este spec mide lo que PINTA la página, en las pantallas con más iconos:
  *
- *  1. **Un icono sin calibrar.** Alguien pinta Material con su propia clase o
- *     pisa `scale` → vuelve a verse enano. Se mide el `scale` COMPUTADO de cada
- *     glifo, no la regla escrita.
- *  2. **Un icono que roza su texto.** Con la calibración, un tamaño fijado a
- *     ojo para compensar lo enano (`[size]="20"` junto a una etiqueta de 14)
- *     compensa dos veces y el dibujo se come el hueco. Pasó en el menú de AED
- *     el mismo día: el glifo `groups` quedó a 1,9px de «Grupos».
- *
- * La tinta se mide con `measureText` sobre la fuente real, no con la caja: la
- * caja no cambia (esa es la gracia de `scale`), lo que crece es el dibujo.
- * El umbral de 2px sale del barrido de ese día: el hueco legítimo más estrecho
- * de la app era 2,9 (`groups`, glifo ancho, en AED) y el roto, 1,9.
- *
- *  3. **Un icono que se pinta como palabra** (DD-264). El Supervisor carga la
- *     fuente recortada a los iconos que nombra su código; uno que no esté en
- *     ella sale escrito («pets» en vez de la huella). Un glifo de Material mide
- *     un carácter de ancho (`measureText` = su font-size); la palabra, uno por
- *     letra. Cubre lo que el gate estático (`icons:subset:check`) no puede ver:
- *     el icono que se elige por dato al pintar la pantalla.
+ *  1. **Un icono retocado.** Un `scale` o un `transform` que escala, COMPUTADOS (no la regla escrita): el dibujo ya
+ *     viene en su caja y cualquier ajuste lo saca.
+ *  2. **Un icono fuera de su caja.** La tinta, medida con `measureText` sobre la fuente real y el peso que pinta, dentro
+ *     de la caja con medio píxel de antialias.
+ *  3. **Un icono que roza su texto.** Un tamaño fijado a ojo (`[size]="20"` junto a una etiqueta de 14) se come el
+ *     hueco. El umbral de 2px sale del barrido del 2026-09-14: el hueco legítimo más estrecho era 2,9 y el roto, 1,9.
+ *  4. **Un icono que se pinta como palabra** (DD-264). La fuente lleva solo los iconos que nombra el código; uno que no
+ *     esté sale escrito («pets» en vez de la huella). Un glifo mide un carácter de ancho (`measureText` = su
+ *     font-size); la palabra, uno por letra. Cubre el icono que se elige por dato al pintar la pantalla.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -41,10 +29,10 @@ test.beforeEach(async ({ page }) => {
   await disableAnimations(page);
 });
 
-/** 24 unidades de rejilla / 18 de glifo típico. Escrito, no leído del CSS: es el control. */
-const ESCALA = 24 / 18;
 /** Hueco mínimo entre la tinta del icono y el texto de su misma línea. */
 const HUECO_MINIMO = 2;
+/** El antialias de un borde: lo que la tinta puede asomar de su caja sin salirse. */
+const ANTIALIAS = 0.5;
 
 /* Las pantallas con más iconos de cada familia: listas, fichas, AED y Conversaciones. */
 const RUTAS = [
@@ -66,20 +54,18 @@ const RUTAS = [
   'admin/horarios/editar/9',
 ];
 
-type Hallazgos = { medidos: number; sinCalibrar: string[]; rozan: string[]; palabras: string[] };
+type Hallazgos = { medidos: number; retocados: string[]; fuera: string[]; rozan: string[]; palabras: string[] };
 
 for (const ruta of RUTAS) {
-  test(`iconos calibrados y sin rozar su texto · /${ruta}`, async ({ page }) => {
+  test(`iconos en su caja, sin retocar y sin rozar su texto · /${ruta}`, async ({ page }) => {
     await goto(page, ruta);
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => document.fonts.ready);
 
     const h = await page.evaluate(
-      ({ escala, huecoMinimo }): Hallazgos => {
+      ({ huecoMinimo, antialias }): Hallazgos => {
         const FUENTE = '"Material Symbols Outlined Variable"';
-        /* Que haya cargado la cara que pinta la página, no `document.fonts.check`: la familia tiene dos caras (la
-         * entera del DS y, encima, la recortada del Supervisor, DD-264) y `check` exige las dos, aunque la entera no
-         * se use nunca. */
+        /* Que haya cargado la cara que pinta la página. */
         const cargada = [...document.fonts].some((f) => f.family.replace(/"/g, '') === FUENTE.replace(/"/g, '') && f.status === 'loaded');
         if (!cargada) {
           throw new Error('La fuente de iconos no ha cargado: measureText mediría la de reserva.');
@@ -92,7 +78,7 @@ for (const ruta of RUTAS) {
           }
           return partes.join(' > ');
         };
-        const out: Hallazgos = { medidos: 0, sinCalibrar: [], rozan: [], palabras: [] };
+        const out: Hallazgos = { medidos: 0, retocados: [], fuera: [], rozan: [], palabras: [] };
 
         document.querySelectorAll('.sc-icon, .sc-icon-font').forEach((el) => {
           const pseudo = el.classList.contains('sc-icon-font') ? '::before' : null;
@@ -103,20 +89,28 @@ for (const ruta of RUTAS) {
           if (!glifo || glifo === 'none' || !caja.width || !el.checkVisibility()) return;
           out.medidos++;
 
-          const s = cs.scale === 'none' ? 1 : parseFloat(cs.scale);
-          if (Math.abs(s - escala) > 0.001) {
-            out.sinCalibrar.push(`${ruta(el)} "${glifo}" scale=${cs.scale}`);
+          /* Girar (el spinner) no cambia el tamaño; escalar sí: el determinante de la transformación dice cuál. */
+          const t = cs.transform === 'none' ? null : new DOMMatrix(cs.transform);
+          if (cs.scale !== 'none' || (t && Math.abs(t.a * t.d - t.b * t.c - 1) > 0.01)) {
+            out.retocados.push(`${ruta(el)} "${glifo}" scale=${cs.scale} transform=${cs.transform}`);
             return;
           }
 
-          ctx.font = `${cs.fontSize} ${FUENTE}`;
+          ctx.font = `${cs.fontWeight} ${cs.fontSize} ${FUENTE}`;
           const m = ctx.measureText(glifo);
+          const talla = parseFloat(cs.fontSize);
           /* Un glifo ocupa un carácter: 1em. Una ligadura que la fuente no tiene, una letra por carácter. */
-          if (Math.abs(m.width - parseFloat(cs.fontSize)) > 0.5) {
+          if (Math.abs(m.width - talla) > 0.5) {
             out.palabras.push(`${ruta(el)} "${glifo}" mide ${m.width.toFixed(1)} a ${cs.fontSize}`);
             return;
           }
-          const tinta = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * s;
+          /* La tinta respecto al eme: de 0 a la talla en horizontal, y de la línea base (el pie de la caja, con
+           * `line-height: 1`) a la talla en vertical. */
+          const asoma = Math.max(m.actualBoundingBoxLeft, m.actualBoundingBoxRight - talla, m.actualBoundingBoxAscent - talla, m.actualBoundingBoxDescent);
+          if (asoma > antialias) {
+            out.fuera.push(`${ruta(el)} "${glifo}" a ${cs.fontSize} ${cs.fontWeight}: asoma ${asoma.toFixed(2)}px de su caja`);
+          }
+          const tinta = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
           const cx = caja.x + caja.width / 2;
           const cy = caja.y + caja.height / 2;
 
@@ -148,11 +142,12 @@ for (const ruta of RUTAS) {
         });
         return out;
       },
-      { escala: ESCALA, huecoMinimo: HUECO_MINIMO },
+      { huecoMinimo: HUECO_MINIMO, antialias: ANTIALIAS },
     );
 
     expect(h.medidos, 'no se midió ningún icono: el selector o la página cambiaron').toBeGreaterThan(0);
-    expect(h.sinCalibrar, 'iconos Material sin la calibración del glifo (se verán enanos)').toEqual([]);
+    expect(h.retocados, 'iconos escalados o deformados al pintar: el dibujo ya viene en su caja (DD-287)').toEqual([]);
+    expect(h.fuera, 'iconos con tinta fuera de su caja').toEqual([]);
     expect(h.rozan, `iconos a menos de ${HUECO_MINIMO}px de su texto`).toEqual([]);
     expect(h.palabras, 'iconos que se pintan como palabra: no están en la fuente recortada (npm run icons:subset)').toEqual([]);
   });

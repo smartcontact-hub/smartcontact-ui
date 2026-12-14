@@ -361,8 +361,8 @@ export const RECETAS = [
   {
     clave: 'iconos',
     titulo: 'Iconos',
-    resumen: 'Un icono por concepto, los reservados, el botón de solo icono y la caja: se mide la caja, no el dibujo.',
-    dd: ['DD-200', 'DD-240', 'DD-286'],
+    resumen: 'Un icono por concepto, los reservados, el botón de solo icono y la caja: se mide la caja, y cada icono viene construido para ella.',
+    dd: ['DD-200', 'DD-240', 'DD-286', 'DD-287'],
     filas: /icono/i,
   },
   {

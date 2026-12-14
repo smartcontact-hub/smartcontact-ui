@@ -182,7 +182,7 @@ const F = {
   modales: 'DD-241 · audit:modales',
   tooltips: 'DD-254 · DD-212 · audit:tooltips',
   iconos: 'DD-200 · audit:icons',
-  cajaIcono: 'DD-286 · DD-104',
+  cajaIcono: 'DD-286 · DD-287',
   tipografia: 'Patrón «Tipografía por clase» · DD-55 · audit:text-styles',
   espaciado: 'Patrón «Agrupación por espacio» (7 · 14 · 28) · DD-123 · audit:css-literals',
   carga: 'Patrón «Estados de carga»',
@@ -198,8 +198,8 @@ const F = {
 
 const DECLARACION = /(?<![\w-])([a-z-]+)\s*:\s*([^;{}\n]+?)\s*(?:;|(?=\n)|(?=}))/g;
 
-/** Un selector que apunta a un icono: `sc-icon`, su clase o la fuente de Material. */
-const SELECTOR_ICONO = /(?:^|[\s>+~,(])(?:sc-icon|\.sc-icon[\w-]*|\.material-symbols[\w-]*|\.material-icons[\w-]*|mat-icon)(?![\w-])/;
+/** Un selector que apunta a un icono: `sc-icon`, su clase o la fuente de Material. También lo usa `icons:subset:check`. */
+export const SELECTOR_ICONO = /(?:^|[\s>+~,(])(?:sc-icon|\.sc-icon[\w-]*|\.material-symbols[\w-]*|\.material-icons[\w-]*|mat-icon)(?![\w-])/;
 
 /**
  * Lo que se escribe para que un glifo «llene» su caja o se vea centrado a ojo: escalarlo, moverlo unos píxeles o tirar
@@ -208,7 +208,7 @@ const SELECTOR_ICONO = /(?:^|[\s>+~,(])(?:sc-icon|\.sc-icon[\w-]*|\.material-sym
 /** Una longitud distinta de cero en px, em o rem: lo que mueve un glifo unos píxeles (un `-50%` centra, no mueve). */
 const DESPLAZA = /(?:^|[\s(,])-?(?:\d*\.\d*[1-9]\d*|[1-9]\d*(?:\.\d+)?)(?:px|em|rem)\b/;
 
-function retocaElGlifo(prop: string, valor: string): boolean {
+export function retocaElGlifo(prop: string, valor: string): boolean {
   if (prop === 'scale') return !/^(none|1)$/.test(valor);
   if (prop === 'translate') return DESPLAZA.test(valor);
   if (prop === 'transform') return /\bscale[XYZ3d]*\(|\bmatrix(3d)?\(/i.test(valor) || (/\btranslate/i.test(valor) && DESPLAZA.test(valor));
@@ -220,8 +220,8 @@ function retoqueDeIcono(fragmento: string): Omit<Hallazgo, 'linea'> {
     regla: 'icono-retocado',
     gravedad: 'aviso',
     fragmento,
-    mensaje: 'Retoca un icono a ojo (lo escala, lo mueve o tira de él con un margen negativo) para corregir el aire de su glifo. En el DS se mide la caja, no el dibujo: cada glifo de Material deja su propio aire.',
-    usa: 'El icono en su caja de la escala (`size`, o `size="inherit"` junto a un texto) y centrado. Si un glifo concreto se ve mal en su caja, es una excepción del DS que se decide aparte, no un ajuste de la pantalla.',
+    mensaje: 'Retoca un icono a ojo (lo escala, lo mueve o tira de él con un margen negativo) para corregir el aire de su glifo. En el DS se mide la caja, no el dibujo, y cada icono viene ya construido para su caja en la fuente del DS.',
+    usa: 'El icono en su caja de la escala (`size`, o `size="inherit"` junto a un texto) y centrado. Si un glifo concreto se ve mal en su caja, se arregla en la fuente del DS (el molde de `npm run icons:subset`), no en la pantalla.',
     fuente: F.cajaIcono,
   };
 }
@@ -318,7 +318,7 @@ function reglasDeEstilo(t: string, ix: Indices, add: (h: Omit<Hallazgo, 'linea'>
       add({ regla: 'animacion-con-salto', gravedad: 'aviso', fragmento: frag, mensaje: 'Anima una propiedad que recoloca la página (o `all`).', usa: 'Anima solo `transform` y `opacity`.', fuente: F.saltos }, i);
     }
   }
-  // Un icono retocado a ojo para corregir el aire de su glifo: se mide la caja, no el dibujo (DD-286).
+  // Un icono retocado a ojo para corregir el aire de su glifo: se mide la caja, no el dibujo (DD-286, DD-287).
   for (const m of t.matchAll(/([^{};]*)\{([^{}]*)\}/g)) {
     // Con `:hover` o `:focus` es un gesto (la flecha que se adelanta al pasar el ratón), no un retoque del glifo.
     if (!SELECTOR_ICONO.test(m[1]) || /:(hover|focus|focus-visible|focus-within|active)\b/.test(m[1])) continue;

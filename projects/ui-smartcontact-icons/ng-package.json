@@ -10,9 +10,6 @@
       "input": "src/lib/styles",
       "output": "styles"
     }
-  ],
-  "allowedNonPeerDependencies": [
-    "@fontsource-variable/material-symbols-rounded"
   ]
 }
 
