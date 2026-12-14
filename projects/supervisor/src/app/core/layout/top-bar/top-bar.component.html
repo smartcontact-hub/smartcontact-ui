@@ -44,13 +44,6 @@
     </div>
   }
 
-  <!-- Herramienta de quien enseña la app (el mando del mundo simulado, DD-283): la pone el arranque, no la página. -->
-  @if (slotTool(); as tool) {
-    <div class="top-bar__tool">
-      <ng-container *ngComponentOutlet="tool" />
-    </div>
-  }
-
   <div class="top-bar__user">
     <button
       type="button"

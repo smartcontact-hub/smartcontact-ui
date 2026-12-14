@@ -5,6 +5,22 @@
 >
 > ⚠️ Un hand-off es una **pista, no un hecho**. Confirma antes de construir encima.
 
+## ✅ 2026-12-14 · El bento no se sale con la ventana baja, y el reloj se abre desde la línea de estado (DD-283)
+
+> **Sello:** rama `claude/simulador-arreglos`, sobre `origin/main` `3f65a377` (#719).
+
+**Qué cambia.** Con la ventana baja (1440×700), la cifra de «Conversaciones en curso» y el anillo de «Agentes disponibles»
+se salían de su tarjeta: la caja partida en cuatro encogía sus filas hasta 0. Ahora ninguna fila de la rejilla baja de lo
+que miden sus widgets pequeños (`minmax(auto, 1fr)`); si no cabe, la página hace scroll y una tercera fila de alto 0 deja el
+aire de abajo. El mando del reloj ya no está en la barra de arriba: lo abre la línea de estado del Dashboard («Mundo
+simulado, actualizado a las…», con la insignia en aviso si no es la hora de verdad) como banda bajo la cabecera.
+
+**Dónde mirar.** La rejilla en `dashboard-page.component.scss` (§Rejilla); la prueba que lo mide, «con la ventana baja y el
+mando abierto…» en `e2e/supervisor/simulador-centralita.spec.ts` (en rojo con la rejilla de antes).
+
+**Siguiente.** Conversaciones escribe «Hoy» y «Ayer» según el día de verdad, no el del mundo: con el reloj en otro día, la
+tabla no dice «hoy» a lo que el mundo ha atendido hoy.
+
 ## 🧪 2026-12-13 · El Dashboard lee de una centralita simulada (DD-283, rama experimental)
 
 > **Sello:** rama `claude/simulador-centralita`, sobre `origin/main` `bbf1eaf` (#714). Experimental: no se funde sin un sí
@@ -18,7 +34,7 @@ igual que antes.
 
 **Dónde mirar.** Motor puro en `features/simulador/centralita.core.mjs` (+ `.d.mts`, pruebas en
 `scripts/__tests__/centralita.test.mjs`); reloj en `reloj-simulado.ts`; el mundo del Supervisor en `simulador.service.ts`;
-el mando en la barra (`mando-simulacion.component.ts`, vía `TopBarSlotService.tool`); Conversaciones en
+el mando (`mando-simulacion.component.ts`), que abre la línea de estado del Dashboard como banda bajo la cabecera; Conversaciones en
 `conversaciones-del-mundo.ts`. e2e: `simulador-centralita.spec.ts`.
 
 **Siguiente.** El estado del agente en el Dashboard sigue siendo el de Administración (DD-139): falta decidir si un agente

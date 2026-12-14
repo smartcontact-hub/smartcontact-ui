@@ -29,6 +29,7 @@ import {
   relojInicial,
   simuladorEncendido,
   type Velocidad,
+  ZONA_DEL_MUNDO,
 } from './reloj-simulado';
 
 /** Cada cuánto (tiempo real) se vuelve a mirar el mundo. */
@@ -132,6 +133,17 @@ export class SimuladorService {
     this.latido();
     return momentoDe(instanteDelMundo(this.reloj()));
   });
+
+  /** Si lo que se ve es un momento elegido y no el de ahora: el reloj parado o acelerado, o más de un minuto desfasado. */
+  readonly elegido = computed(() => this.velocidad() !== 1 || Math.abs(this.ahora().ms - Date.now()) > 60_000);
+  /** «lun 14 dic, 10:42», en la hora de Madrid del mundo: la dicen la línea de estado del Dashboard y el mando. */
+  readonly horaCorta = computed(() =>
+    new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: ZONA_DEL_MUNDO })
+      .format(new Date(this.ahora().ms))
+      .replace(/\./g, ''),
+  );
+  /** «Parado» o «×10». */
+  readonly ritmo = computed(() => (this.velocidad() === 0 ? 'Parado' : `×${this.velocidad()}`));
 
   /** La configuración de ahora, como la entiende el simulador. */
   readonly mundo = computed<MundoDelSupervisor>(() => {
