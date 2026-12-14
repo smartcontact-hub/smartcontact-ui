@@ -128,7 +128,8 @@ The documents below are written in Spanish; this README is the English entry poi
 | -------- | -------- |
 | [docs/DOCS-INDEX.md](docs/DOCS-INDEX.md) | **Master index**: which document owns which topic |
 | [docs/guardarrailes.md](docs/guardarrailes.md) | What each gate guarantees, and `preflight` in depth |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decisions (DD-\*), with the alternatives that were ruled out |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decisions (DD-\*): what rules today, one line per decision |
+| [docs/DECISIONS-HISTORIAL.md](docs/DECISIONS-HISTORIAL.md) | Every decision in full, with the alternatives that were ruled out |
 | [docs/guia-tokens.md](docs/guia-tokens.md) | Token system guide, for designers |
 | [docs/customs-catalog.md](docs/customs-catalog.md) | Deliberate divergences from Figma |
 | [docs/migration-safety.md](docs/migration-safety.md) | Safe-change patterns on top of PrimeNG |

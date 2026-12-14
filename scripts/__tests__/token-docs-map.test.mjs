@@ -54,7 +54,7 @@ test('cada fila dice de verdad cuándo se usa', () => {
 });
 
 test('los DD citados existen en el log de decisiones', () => {
-  const dec = readFileSync('docs/DECISIONS.md', 'utf8');
+  const dec = readFileSync('docs/DECISIONS-HISTORIAL.md', 'utf8');
   for (const r of TOKEN_DOCS) {
     if (!r.dd) continue;
     assert.match(dec, new RegExp(`^## ${r.dd} `, 'm'), `--${r.token} cita ${r.dd}, que no existe`);

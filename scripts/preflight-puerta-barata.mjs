@@ -70,6 +70,7 @@ export { ddsAnadidas };
 import { localizarMemoria, leerMemoria, revisarMemoria } from "./memory-shape.mjs";
 import { revisarHandoff } from "./handoff-shape.mjs";
 import { revisarLearnings } from "./learnings-shape.mjs";
+import { HISTORIAL, VIGENTES } from "./decisions-enmiendas.mjs";
 
 /**
  * Los problemas que se pueden ver SIN construir nada. Devuelve la lista (vacía = puerta abierta).
@@ -463,7 +464,7 @@ export function avisarCarga({ escribir = escribirEnStderr, env = process.env, ..
  * sin `gh`, calla. */
 
 /** Los ledgers de LEARNINGS #21, por ruta desde la raíz. */
-export const LEDGERS = [/^docs\/DECISIONS\.md$/, /^LEARNINGS\.md$/, /^docs\/inventory\.md$/, /^docs\/handoff\/[^/]+$/, /^AGENTS\.md$/];
+export const LEDGERS = [/^docs\/DECISIONS(-HISTORIAL)?\.md$/, /^LEARNINGS\.md$/, /^docs\/inventory\.md$/, /^docs\/handoff\/[^/]+$/, /^AGENTS\.md$/];
 
 export const esLedger = (fichero) => LEDGERS.some((re) => re.test(fichero));
 
@@ -571,16 +572,34 @@ export function ddsQueChocanConMain({ parche = "", main = "" } = {}) {
   return choques.map(([dd, titulo]) => ({ dd, titulo, enMain: enMain.get(dd), libre: ++siguiente }));
 }
 
+/**
+ * Las entradas `## DD-N` viven en el historial desde DD-288; antes, en `DECISIONS.md`. Se leen las dos rutas a la vez:
+ * una rama vieja que aún añade su entrada en `DECISIONS.md` se sigue viendo, y la entrada que solo cambia de fichero
+ * (sale de uno y entra en el otro) no cuenta como nueva.
+ */
+const FICHEROS_DD = [VIGENTES, HISTORIAL];
+
+/** Las cabeceras de DD de `origin/main`, de los dos ficheros (el que no exista, vacío). */
+function ddsEnMainTexto(g) {
+  return FICHEROS_DD.map((f) => {
+    try {
+      return g(["show", `origin/main:${f}`]);
+    } catch {
+      return "";
+    }
+  }).join("\n");
+}
+
 /** Los choques de tu rama con `origin/main`, como problemas de la puerta. Sin git o sin `origin/main`, nada. */
 function ddsCogidasEnMain(cwd) {
   try {
     const g = (args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 * 1024 * 1024 });
     const base = g(["merge-base", "HEAD", "origin/main"]).trim();
-    const parche = g(["diff", base, "--", "docs/DECISIONS.md"]);
+    const parche = g(["diff", base, "--", ...FICHEROS_DD]);
     if (!parche) return [];
-    return ddsQueChocanConMain({ parche, main: g(["show", "origin/main:docs/DECISIONS.md"]) }).map(
+    return ddsQueChocanConMain({ parche, main: ddsEnMainTexto(g) }).map(
       (c) =>
-        `docs/DECISIONS.md — DD-${c.dd} ya está en origin/main con otro título («${c.enMain}»): ` +
+        `${HISTORIAL} — DD-${c.dd} ya está en origin/main con otro título («${c.enMain}»): ` +
         `renumera a DD-${c.libre} con todas sus citas: solo las líneas que no están en main.`,
     );
   } catch {
@@ -588,13 +607,15 @@ function ddsCogidasEnMain(cwd) {
   }
 }
 
-/** Las DD que añade tu rama respecto a `origin/main`, y la mayor de `origin/main`. Sin git legible, nada. */
+/** Las DD que añade tu rama respecto a `origin/main` (no las que solo cambian de fichero), y la mayor de `origin/main`. Sin git legible, nada. */
 export function ddsDeRama(cwd = process.cwd()) {
   try {
     const g = (args) => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 * 1024 * 1024 });
     const base = g(["merge-base", "HEAD", "origin/main"]).trim();
-    const mias = ddsAnadidas(g(["diff", base, "--", "docs/DECISIONS.md"]));
-    const enMain = [...g(["show", "origin/main:docs/DECISIONS.md"]).matchAll(/^## DD-(\d+)\b/gm)].map((m) => Number(m[1]));
+    const parche = g(["diff", base, "--", ...FICHEROS_DD]);
+    const quitadas = cabecerasDeDds(parche, "-");
+    const mias = ddsAnadidas(parche).filter((n) => !quitadas.has(n));
+    const enMain = [...ddsEnMainTexto(g).matchAll(/^## DD-(\d+)\b/gm)].map((m) => Number(m[1]));
     return { mias, maxMain: Math.max(0, ...enMain) };
   } catch {
     return { mias: [], maxMain: 0 };

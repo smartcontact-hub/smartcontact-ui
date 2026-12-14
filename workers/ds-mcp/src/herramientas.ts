@@ -152,7 +152,9 @@ export const HERRAMIENTAS: Definicion[] = [
 // ── Utilidades de texto ────────────────────────────────────────────────────────────────────────
 
 const urlFicha = (d: Datos, c: Componente) => (c.ficha ? `${d.sitio}/#/components/${c.ficha}` : null);
-const urlDecision = (dd: Decision) => `https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs/DECISIONS.md?plain=1#L${dd.linea}`;
+const REPO_DOCS = 'https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs';
+const urlDecision = (dd: Decision) =>
+  dd.lineaHistorial ? `${REPO_DOCS}/DECISIONS-HISTORIAL.md?plain=1#L${dd.lineaHistorial}` : `${REPO_DOCS}/DECISIONS.md?plain=1#L${dd.linea}`;
 
 function buscarComponente(d: Datos, nombre: string): Componente | undefined {
   const n = normal(nombre.trim()).replace(/^<|>$/g, '');

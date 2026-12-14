@@ -105,6 +105,19 @@ test('ddsDePr: los DD que añade el docs/DECISIONS.md de un PR, por su parche', 
   assert.deepEqual(cliente({ gh, git }).ddsDePr(340), [173, 172]);
 });
 
+test('ddsDePr: tras DD-288, los del historial; una entrada que solo cambia de fichero no es nueva', () => {
+  const movidas = '@@ -1,4 +1,1 @@\n # Decisiones\n-## DD-171 · vieja\n-## DD-170 · más vieja';
+  const alHistorial = '@@ -1,1 +1,5 @@\n # Historial\n+## DD-174 · 2026-10-06 — Nueva\n+## DD-171 · vieja\n+## DD-170 · más vieja';
+  const { gh } = ghFalso([
+    ['pulls/341/files', [{ filename: 'docs/DECISIONS.md', patch: movidas }, { filename: 'docs/DECISIONS-HISTORIAL.md', patch: alHistorial }]],
+  ]);
+  assert.deepEqual(cliente({ gh, git }).ddsDePr(341), [174]);
+});
+
+test('el historial de decisiones también es un ledger', () => {
+  assert.ok(esLedger('docs/DECISIONS-HISTORIAL.md'));
+});
+
 test('choqueDeDds: nombra el PR con el que chocas y propone el mayor de main y de los PR, más uno', () => {
   const prs = [
     { number: 340, headRefName: 'tipificaciones', dds: [172, 173, 174] },

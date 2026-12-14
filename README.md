@@ -125,7 +125,8 @@ El mismo gate corre en CI ([.github/workflows/ci.yml](.github/workflows/ci.yml))
 | --------- | -------- |
 | [docs/DOCS-INDEX.md](docs/DOCS-INDEX.md) | **Índice maestro**: qué documento manda en cada tema |
 | [docs/guardarrailes.md](docs/guardarrailes.md) | Qué garantiza cada gate, y `preflight` a fondo |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Decisiones de arquitectura (DD-\*), con las alternativas descartadas |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Decisiones de arquitectura (DD-\*): lo que manda hoy, una línea por decisión |
+| [docs/DECISIONS-HISTORIAL.md](docs/DECISIONS-HISTORIAL.md) | Cada decisión entera, con las alternativas descartadas |
 | [docs/guia-tokens.md](docs/guia-tokens.md) | Guía del sistema de tokens, para diseño |
 | [docs/customs-catalog.md](docs/customs-catalog.md) | Divergencias conscientes con Figma |
 | [docs/migration-safety.md](docs/migration-safety.md) | Patrones de cambio seguro sobre PrimeNG |

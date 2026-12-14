@@ -485,7 +485,8 @@ DesignOps en un repo que lee cualquiera:
 - **La excepción es el nombre como DATO**, nunca como firma: el agente de demo con el nombre del
   autor está puesto a propósito (`audit-seed-pii.mjs`). Cada caso va declarado con su motivo en
   `DATO_PERMITIDO`.
-- **Todo sigue ubicable.** Para volver a una decisión, en este orden: su DD en `docs/DECISIONS.md`;
+- **Todo sigue ubicable.** Para volver a una decisión, en este orden: su DD en `docs/DECISIONS.md` (entera, en
+  `docs/DECISIONS-HISTORIAL.md`);
   `git grep -n -i "de producto"` lista las que solo viven en el código; `git blame` lleva al commit
   y al PR (GitHub salta solo los barridos de `.git-blame-ignore-revs`; en local, añade
   `--ignore-revs-file .git-blame-ignore-revs`); el hand-off del frente, por la fecha; y
@@ -645,9 +646,10 @@ this wrap-up routine **without asking permission first**:
    literally instructed it. Separate files cannot clobber each other and git merges them without
    a conflict, so this holds without anyone having to remember it.
 4. If the session locked in a **load-bearing decision** (changes architecture, discards
-   an alternative, sets a project-wide rule), add an entry to [`docs/DECISIONS.md`](docs/DECISIONS.md)
-   in DD-N format with **WHY** and **WHAT-WAS-DISCARDED-AND-WHY**. (The old build journals (`DECISIONS-LOG(-B).md`
-   is the historical construction journal — closed; new decisions go to `docs/DECISIONS.md`.)
+   an alternative, sets a project-wide rule), add the full entry at the top of
+   [`docs/DECISIONS-HISTORIAL.md`](docs/DECISIONS-HISTORIAL.md) in DD-N format with **WHY** and
+   **WHAT-WAS-DISCARDED-AND-WHY**, and its one line in [`docs/DECISIONS.md`](docs/DECISIONS.md) (by topic if it
+   changes how a screen is composed, otherwise in «El resto»; DD-288, `docs:coherence` checks every DD has its line).
 5. **Work that is RETIRED gets archived with a tag, never just deleted.** If the session drops
    a branch that will not be merged, tag it first and push the tag:
    `git tag -a archive/<nombre> <sha>` with a message saying **what it is, why it existed, and

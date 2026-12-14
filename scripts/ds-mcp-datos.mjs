@@ -17,7 +17,8 @@
  *                 importar, opciones del Playground y el código de sus stories)
  *   bifurcaciones AGENTS.md, la tabla «Bifurcaciones al componer»
  *   patrones      la página Fundamentos → Patrones (`es.json` de sc-docs)
- *   decisiones    docs/DECISIONS.md: cada DD con su «Decisión» y, si la hay, su enmienda; y el índice temático
+ *   decisiones    docs/DECISIONS-HISTORIAL.md: cada DD con su «Decisión» y, si la hay, su enmienda; y de
+ *                 docs/DECISIONS.md (lo que manda hoy, DD-288) el índice temático y la línea de cada DD
  *   recetas       RECETAS, abajo: QUÉ decisiones y filas forman cada receta (la elección es editorial; el texto, del repo)
  *   textos        el patrón de copy, las frases que ya decidió una DD, y el glosario CONTADO en el `es.json` del
  *                 Supervisor (qué verbo se usa y cuál nunca)
@@ -275,7 +276,13 @@ function datosPatrones() {
 const MAX_DECISION = 2200;
 
 /** Cada DD: título, fecha, su «Decisión» (recortada) y la nota de enmienda o sustitución si la lleva. */
-export function decisiones(md) {
+/**
+ * Cada DD del historial (`md`). `lineaHistorial` es la línea de su entrada entera; `linea`, la de su fila en lo que manda
+ * hoy (`vigentes`, DD-288), que es a donde enlazaba el Worker antes de leer `lineaHistorial`: un Worker sin volver a
+ * desplegar sigue llevando a la decisión, aunque sea a su línea y no a su entrada.
+ */
+export function decisiones(md, vigentes = '') {
+  const filaDe = lineasEnVigentes(vigentes);
   const cabeceras = [...md.matchAll(/^## (DD-\d+) · (\d{4}-\d{2}-\d{2}) — (.+)$/gm)];
   return cabeceras.map((m, i) => {
     const texto = md.slice(m.index, cabeceras[i + 1]?.index ?? md.length);
@@ -288,9 +295,22 @@ export function decisiones(md) {
       titulo: m[3].trim(),
       enmienda: enmienda ? enUnaLinea(enmienda.replace(/^>\s?/gm, ''), 400) : null,
       decision: decision.length > MAX_DECISION ? `${decision.slice(0, MAX_DECISION).trimEnd()}…` : decision,
-      linea: md.slice(0, m.index).split('\n').length,
+      linea: filaDe.get(m[1]) ?? 1,
+      lineaHistorial: md.slice(0, m.index).split('\n').length,
     };
   });
+}
+
+/** `DD-N → línea` de su fila en `DECISIONS.md`: la última celda en el índice, la primera en «El resto». */
+function lineasEnVigentes(md) {
+  const filas = new Map();
+  md.split('\n').forEach((l, i) => {
+    if (!l.startsWith('|')) return;
+    const c = celdas(l);
+    const suya = c.length === 2 ? c[1] : /^DD-\d+$/.test(c[0]) ? c[0] : '';
+    for (const d of suya.matchAll(/DD-\d+/g)) if (!filas.has(d[0])) filas.set(d[0], i + 1);
+  });
+  return filas;
 }
 
 /** El índice temático de DECISIONS.md: «tema → DD». */
@@ -313,7 +333,7 @@ export function indiceTematico(md) {
 
 /**
  * Las recetas que se piden por nombre. La ELECCIÓN de qué decisiones y filas forman cada una es lo único escrito aquí;
- * el texto sale de DECISIONS.md, de AGENTS.md y de los patrones en cada build. Una DD que desaparece lo dice el test.
+ * el texto sale del historial de decisiones, de AGENTS.md y de los patrones en cada build. Una DD que desaparece lo dice el test.
  */
 export const RECETAS = [
   {
@@ -583,13 +603,13 @@ function datosValidador(componentes) {
 export function datosMcp(fichas, fecha = new Date().toISOString().slice(0, 10)) {
   const agents = leer('AGENTS.md');
   const ddMd = leer('docs/DECISIONS.md');
-  const lista = decisiones(ddMd);
+  const lista = decisiones(leer('docs/DECISIONS-HISTORIAL.md'), ddMd);
   const ids = new Set(lista.map((d) => d.id));
   const filas = bifurcaciones(agents);
   const componentes = datosComponentes(fichas);
   const recetas = RECETAS.map((r) => {
     const faltan = r.dd.filter((d) => !ids.has(d));
-    if (faltan.length) throw new Error(`la receta «${r.clave}» cita ${faltan.join(', ')}, que ya no está en DECISIONS.md`);
+    if (faltan.length) throw new Error(`la receta «${r.clave}» cita ${faltan.join(', ')}, que ya no está en DECISIONS-HISTORIAL.md`);
     return { clave: r.clave, titulo: r.titulo, resumen: r.resumen, dd: r.dd, filas: filas.flatMap((f, i) => (r.filas.test(f.quieres) ? [i] : [])) };
   });
   const package_ = leerJson('projects/ui-smartcontact/package.json');
