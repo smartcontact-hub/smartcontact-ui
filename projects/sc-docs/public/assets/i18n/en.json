@@ -513,10 +513,15 @@
       },
       "talla": {
         "title": "Size",
-        "inherit": "Next to text, <code>size=\"inherit\"</code>, with the text's weight and optical axis (DD-24, DD-189).",
+        "inherit": "Next to text, <code>size=\"inherit\"</code>, with the text's weight: 400, 500 or 600 (DD-24, DD-189). The stroke already matches the lettering in the font (DD-287).",
         "suelto": "On its own, a size from the scale: 8 to 20 and 28, and 32 to 64 for illustration. An in-between size (13, 15, 24) does not compile.",
-        "caja": "<strong>Measure the box, not the drawing.</strong> An icon fills the box of its size, centred: 14 × 14 by default. Each Material Symbols glyph leaves its own air (<code>close</code> more than <code>edit</code>, which the DD-104 calibration pushes past its box), and it is not offset icon by icon with margins, <code>scale</code> or nudges: Figma, the prototype and the app are compared by the box. A glyph that looks wrong in its box is an exception, decided one at a time (DD-286).",
-        "cajaMuestra": "Four icons with the same 28 box and different air inside"
+        "caja": "<strong>Measure the box, not the drawing, and every icon is built for its box.</strong> An icon fills the box of its size, centred: 14 × 14 by default. The DS font ships each Material glyph already fitted: Material's live area fills the box and each shape keeps its silhouette (the circle touches it, the square reaches nine tenths, the arrow less). What Material lets into its margin, such as <code>groups</code>, comes shrunk just enough, with its stroke matched. Nothing is retouched on a screen: no margins, no <code>scale</code>, no nudges (DD-286, DD-287).",
+        "cajaMuestra": "One shape from each family in the same 28 box: circle, square, arrow and wide"
+      },
+      "set": {
+        "title": "The set",
+        "lead": "The {{total}} icons the DS font carries: the ones the apps name, and no others. A new one comes in with <code>npm run icons:subset</code>, which fits it to its box, and <code>verify</code> stays red until it does. Under the name of an exception, how much it was shrunk at that weight.",
+        "peso": "Icon weight"
       },
       "color": {
         "title": "Color with meaning",
@@ -533,7 +538,7 @@
         "boton": "Icon-only button: <code>ariaLabel</code>. The button shows the tooltip, also on focus; a <code>title</code> is redundant.",
         "contraste": "Contrast of at least 3:1 and a target of at least 24 px."
       },
-      "foot": "Checked against <a href=\"https://www.nngroup.com/articles/icon-usability/\" target=\"_blank\" rel=\"noopener\">NN/g, Icon Usability</a> and <a href=\"https://primer.style/product/components/icon-button/\" target=\"_blank\" rel=\"noopener\">Primer's IconButton</a>. Decisions: DD-200 and DD-286.",
+      "foot": "Checked against <a href=\"https://www.nngroup.com/articles/icon-usability/\" target=\"_blank\" rel=\"noopener\">NN/g, Icon Usability</a> and <a href=\"https://primer.style/product/components/icon-button/\" target=\"_blank\" rel=\"noopener\">Primer's IconButton</a>. Decisions: DD-200, DD-286 and DD-287.",
       "note": "The rule lives in the icons package (<code>SC_ICONS</code> and <code>SC_ICON_RESERVADOS</code>) and <code>audit:icons</code> enforces it."
     },
     "spacing": {

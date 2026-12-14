@@ -55,7 +55,7 @@ export interface ScTab {
         @for (tab of tabs(); track tab.value) {
           <p-tab [value]="tab.value" [disabled]="!!tab.disabled" [class.sc-tabs__tab--icon]="!!tab.icon" [pt]="tabPt">
             @if (tab.icon) {
-              <sc-icon class="sc-tabs__icon" [name]="tab.icon" size="inherit" [weight]="600" [opticalSize]="20" aria-hidden="true" />
+              <sc-icon class="sc-tabs__icon" [name]="tab.icon" size="inherit" [weight]="600" aria-hidden="true" />
             }
             {{ tab.label }}
           </p-tab>

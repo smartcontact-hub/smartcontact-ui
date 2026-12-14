@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | Cada icono, construido para su caja: la fuente del DS sale de Material con la zona útil llenando la caja, cada forma con su silueta y lo que se saldría encogido con el trazo igualado, a 400 y a 600 · nada se corrige al pintar (fuera la calibración 24/18) · una fuente para todas las apps del DS, con el «+» redondeado dentro · lo vigilan `icons:subset:check` y el e2e de iconos · `grade` y `opticalSize`, en desuso (enmienda DD-104 §1, §2 y §4, DD-189, DD-240, DD-264 y DD-286 §2 y §3) | DD-287 |
 > | Iconos: se mide la caja, no el dibujo · 14 × 14 de serie (la talla de la escala, o la del texto junto a un texto), centrado · el aire de cada glifo de Material es del glifo y no se compensa en una pantalla (ni `scale`, ni desplazamientos, ni márgenes negativos) · las excepciones, una a una · el contenedor con aire fijo, más adelante · lo miden el validador de flujos y el del MCP | DD-286 |
 > | Agentes como los construye desarrollo: PIN, Contraseña y Regenerar contraseña escondidas de inicio (las dos últimas, con el permiso de ver contraseñas; la contraseña tapada y nunca en el Excel) · regenerar y «Expirar contraseña» preguntan en el aviso centrado, como en la app (enmienda DD-205 §2 y DD-241) · un agente nuevo nace con el orden aleatorio de Contact Center › General · la extensión sin elegir dice «Seleccionar» | DD-285 |
 > | Exportar, como se ve, en todos los listados: las columnas a la vista en su orden, las filas en el de la tabla y un toast con la cifra («5 agentes exportados a Excel»); Tipificaciones, en su formato de importar (enmienda DD-274 §2 y §3 y DD-225 §10) | DD-284 |
@@ -195,7 +196,109 @@
 
 ---
 
+## DD-287 · 2026-12-14 — Cada icono, construido para su caja: la fuente de iconos del DS sale ajustada de origen
+
+**Contexto** · DD-286 fijó con desarrollo que un icono se mide por su caja, 14 × 14 de serie. Medido el 2026-12-14 en
+main: con `opsz` 24 (los iconos por clase de los botones y los de talla con nombre), 169 de los 286 iconos del
+Supervisor tienen tinta fuera de esa caja. La calibración de DD-104 (`scale: calc(24 / 18)`) se tomó sobre los glifos
+cuadrados de Material (18 de 24); los círculos (20) y los anchos que Material deja entrar en su margen (`groups`, `hub`,
+`key`, de 21 a 24) se salen. Además, el mismo icono se dibujaba distinto según cómo se pidiera su talla: con un número
+o junto a un texto el eje óptico caía a 20 (dibujo más pequeño, 48 fuera) y con un nombre se quedaba en 24. La caja
+acordada no contenía el dibujo, y DD-286 §3 dejaba las excepciones para decidirlas a mano, una a una. Producto pidió el mismo día una norma que no haya que revisar: iconos
+bien construidos que respondan igual siempre, con el criterio de los sistemas de diseño de referencia y sin Figma por
+ahora. Cómo lo hacen ellos: Carbon (IBM) dibuja cada icono dentro de una zona viva con margen fijo y no deja cambiar su
+tamaño; Material dibuja en una rejilla de 24 con una zona útil de 20 y una silueta de referencia por forma (círculo 20,
+cuadrado 18); Primer (GitHub) pasó de fuente a SVG para que el pintado no dependiera del navegador.
+
+**Decisión** ·
+1. **Una fuente de iconos del DS, construida para la caja.** `npm run icons:subset` pasa Material Symbols Outlined por
+   el molde (`scripts/fuente-iconos.py`, fontTools) y deja `sc-iconos.woff2` en el paquete de iconos. La zona útil de
+   Material (20 de 24) llena la caja: la caja es el eme, así que `font-size` = talla = caja. Cada forma conserva su
+   silueta de Material (el círculo toca la caja, el cuadrado llega a nueve décimas, la flecha a menos): es el equilibrio
+   óptico de Material y no se iguala.
+2. **Las excepciones, en origen y con una regla.** Lo que se saldría de la caja (lo que Material dibuja en su margen y, a
+   600, casi todos los círculos) se encoge lo justo para tocarla, alrededor del centro, y se dibuja con más peso para que
+   su trazo mida lo mismo que el de los demás. Lo hace el molde, no una persona, y queda escrito en el manifiesto
+   (`sc-iconos.json`) y en `SC_ICON_SET`, con su encogido y su peso. Sustituye a «una a una» de DD-286 §3.
+3. **El peso del texto, ajustado en sus dos extremos.** El eje `wght` va de 400 a 600, los pesos del texto (DD-188: sin
+   700); el icono lleva el peso de su texto (DD-189, DD-130 §6) con `weight`, que llega como `font-weight`. Cada extremo
+   se ajusta por su lado y lo de en medio interpola entre dos dibujos que caben. `opsz` queda fijo en 24 y `GRAD` en 0;
+   FILL sigue variable (`filled`).
+4. **El «+» redondeado (DD-240) va dentro de la misma fuente**, en el lugar del de Outlined: una cara, no dos.
+5. **Una sola fuente para todas las apps del DS** (Supervisor, sc-docs, CusCare DS), con los nombres que usan. Las
+   réplicas (DD-35) cargan la de Material tal cual.
+6. **Nada se corrige al pintar.** Fuera la calibración de DD-104. Ninguna hoja de estilos de una app escala, mueve, tira
+   con un margen negativo ni cambia los ejes de un icono: lo que DD-286 §2 pedía pasa a ser un control.
+7. **Lo vigilan dos controles.** `icons:subset:check`, en `verify`, comprueba:
+   - que cada nombre está en la fuente;
+   - que la fuente es la del manifiesto y sale de las instaladas;
+   - que cada glifo tiene la tinta dentro del eme, medido con otra herramienta (fontkit);
+   - que cada nombre forma un solo glifo y que el «+» es el redondeado;
+   - que ninguna hoja retoca un icono, con la misma regla que el validador del MCP (`retocaElGlifo`);
+   - y que `SC_ICON_SET` está al día.
+
+   En pantalla, `e2e/supervisor/icon-glyph-scale.spec.ts` mide en el navegador, con el peso calculado, que la tinta no
+   sale de la caja, que nadie escala el glifo, que queda a ≥ 2 px del texto y que cada nombre pinta un glifo. sc-docs
+   (Fundamentos › Iconos) enseña una forma de cada familia en la misma caja y el set entero, a 400 y a 600.
+
+**Razón** · Medido el 2026-12-14 con fontTools sobre las dos fuentes (fuera = más de medio píxel a 14 px):
+
+| | Antes (DD-104, recorte de DD-264) | Después |
+| --- | --- | --- |
+| Iconos con tinta fuera de su caja, a 400 | 169 de 286 con `opsz` 24; 48 con `opsz` 20 | 0 de 332, a 400 y a 600, con relleno y sin él |
+| Iconos con tinta fuera de su caja, a 600 | 180 con `opsz` 24; 166 con `opsz` 20 | (incluido arriba) |
+| Trazo a 14 px, a 400 | 1,40 o 1,56 px, según el `opsz` | 1,40 px siempre |
+| Trazo a 14 px, a 600 | 1,91 o 2,06 px, según el `opsz` | 1,86 px siempre |
+| Tamaño a la vista a 14 | el mismo icono, distinto según cómo se pide su talla | de 7 (el triángulo del desplegable) a 14; mediana 13,9 |
+| Fuente que carga cada app | Supervisor 244 KB + 1,7 KB del «+»; sc-docs y CusCare DS, la entera (3,9 MB) | 65 KB, la misma para las tres |
+| Excepciones | ninguna escrita (DD-286 §3) | 64 a 400 y 200 a 600, cada una con su encogido y su peso |
+
+Las excepciones más fuertes a 400 son `hub` (×0,79, dibujado a 570), `event_repeat` (×0,80), `key` (×0,80) y `groups`
+(×0,82). El molde da los mismos bytes en dos vueltas (mismo sha256). El trazo se queda donde DD-189 lo llevó (el de
+`opsz` 20 con la calibración): `opsz` 20 no engordaba el trazo, solo encogía el dibujo (el círculo mide 19,2 en vez de
+20, con el mismo trazo relativo), y el molde llega a ese trazo con un solo dibujo. Es la garantía de Carbon (nada sale de su caja) sin perder el
+equilibrio óptico de Material.
+
+**Descartadas** ·
+- *Pasar a SVG o a un contenedor de icono (IconSet)*, como Primer o SnowUI: cambia cada uso por ligadura del DS y de las
+  apps, y la fuente moldeada da la misma garantía. Si algún día se quiere el SVG, el molde lo puede sacar del mismo
+  origen.
+- *Una zona viva con margen fijo dentro de la caja* (Carbon: 14 dentro de 16): encoge todos los iconos un 30 % más. Con
+  el molde, el margen ya es el de Material.
+- *Igualar todos los glifos al mismo tamaño*: rompe el equilibrio óptico de Material (un cuadrado tan grande como un
+  círculo se ve mayor).
+- *Seguir con 24/18 y apuntar las excepciones a mano* (DD-286 §3): 169 excepciones y ninguna regla.
+- *Calibrar a 24/20 en el CSS*: 35 iconos seguían fuera (`groups`, `hub`, `key`, `event_repeat`…), y seguía siendo una
+  corrección al pintar.
+- *Un solo peso, 400*: contradice DD-189 y DD-130 §6, el icono junto a un semibold se quedaría fino.
+- *`opsz` 20*: dibuja más pequeño en el eme con el mismo trazo relativo; habría más que agrandar y nada que ganar.
+
+**Consecuencias** ·
+- Los iconos se ven algo más pequeños que con DD-104 (a 14, el cuadrado mide 12,6 en vez de 14 y el círculo 14 en vez
+  de 15,6): ya no salen de su caja. Ninguna caja cambia de tamaño, así que nada se mueve.
+- Fuera `material-symbols-supervisor.woff2` y su manifiesto (el Supervisor deja de declarar su cara) y
+  `material-symbols-rounded-add.woff2`. El paquete de iconos ya no depende de `@fontsource` para pintar; el molde lo lee
+  del repo.
+- Paquete de iconos: `grade` y `opticalSize` quedan en desuso (no cambian nada) hasta 2.0.0; un `weight` fuera de 400 a
+  600 pinta el extremo más cercano; la fuente solo lleva los iconos que nombran las apps de este repo. Anotado en el
+  CHANGELOG.
+- Un icono nuevo: `npm run icons:subset` (python3 con fontTools) y commitear la fuente, el manifiesto y
+  `sc-icon-set.generated.ts`.
+- La réplica `agent` declara su propia cara con la fuente entera de Material (DD-35). Los dos glifos SVG propios del
+  reproductor de Memoria se redibujan a la caja (iban de −0,78 a 14,78).
+- Con los iconos dentro de su caja, axe ya puede medir los botones de solo icono (antes los daba por «no se puede
+  determinar» porque el icono se salía). Salió uno: el de mostrar la contraseña de `sc-password` medía de 12 a 16, por
+  debajo del mínimo de WCAG 2.5.8. Se pulsa ahora en una caja de 24,5 centrada sobre el icono, que no se mueve.
+- Figma se deja aparte por ahora: la ficha 7 de `docs/figma-pendiente.md` (la calibración 24/18) queda superada. Cuando
+  se retome, la librería de iconos sale del mismo molde.
+- Lo acordado con desarrollo (DD-286 §1, la caja de 14 × 14) no cambia: ahora el dibujo del prototipo cabe en esa caja.
+- Las capturas de referencia de sc-docs y del Supervisor se regeneran.
+
+---
+
 ## DD-286 · 2026-12-13 — Iconos: se mide la caja, no el dibujo
+
+> **Enmendada después** · §2 y §3 por DD-287 (2026-12-14): cada icono viene ajustado a su caja en la fuente, las excepciones las hace el molde con una regla y la calibración de DD-104 se quita. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · En la validación con desarrollo del 2026-12-13 salió el aire de los iconos. Cada glifo de Material
 Symbols deja dentro de su caja un aire distinto (una «x» más que un lápiz), venga de la fuente o del SVG, y perseguirlo
@@ -1134,6 +1237,8 @@ exporte (`figma-pendiente.md` §73). `theme-contrast.spec.ts` pierde la excepci�
 ---
 
 ## DD-264 · 2026-11-29 — El Supervisor carga la fuente de iconos recortada a los iconos que nombra
+
+> **Enmendada después** · por DD-287 (2026-12-14): el recorte pasa al paquete de iconos, una fuente para todas las apps del DS, ajustada a la caja y con `opsz` y `GRAD` fijos; el Supervisor deja de declarar su cara. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · DD-31 eligió Material Symbols Outlined variable y dejó escrito que «el peso no se ha vuelto a medir». Medido
 el 2026-11-29: el fichero de `@fontsource-variable/material-symbols-outlined` 5.3.9 pesa 3.907 KB (woff2, ya comprimido) y
@@ -2196,6 +2301,8 @@ prototipo hablan un solo idioma. Arreglar sin cambiar su API deja que ellos adop
 ---
 
 ## DD-240 · 2026-10-29 — El «+» se dibuja con las puntas redondeadas; el botón que lo lleva conserva la esquina del Kit
+
+> **Enmendada después** · por DD-287 (2026-12-14): el «+» redondeado va dentro de la fuente de iconos del DS, sin familia aparte ni `sc-icon--add`. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · La revisión de producto del 2026-10-26 pidió el «+» redondeado: el glifo `add` de Material Symbols
 Outlined (DD-31) acaba en esquinas vivas. DD-229 lo leyó como «el botón con «+» es redondo» y puso en círculo o píldora
@@ -4538,6 +4645,8 @@ llega a Figma). La tabla del inventario gana la columna «Estado». Pruebas en `
 ---
 
 ## DD-189 · 2026-10-09 — El icono que acompaña a un texto sigue a su estilo: tamaño, peso y eje óptico
+
+> **Enmendada después** · el eje óptico por DD-287 (2026-12-14): `opsz` queda fijo en 24 en la fuente del DS y el trazo sale igual que con `opsz` 20; el tamaño y el peso del texto siguen como aquí. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Al subir el título de página a 20 (DD-188), el icono de la cabecera de `sc-section-card` se quedó en 14,
 corto y fino a su lado (visto en la revisión previa de `config/aed/agentes`). La regla de producto es que un icono siga
@@ -9126,6 +9235,8 @@ PrimeNG corrige `selectAll`, el `null` sigue siendo correcto.
 ---
 
 ## DD-104 · 2026-09-14 — Un icono pinta el tamaño que promete: el glifo de Material se calibra a la rejilla de PrimeIcons
+
+> **Enmendada después** · §1, §2 y §4 por DD-287 (2026-12-14): fuera la calibración `scale: calc(24 / 18)`; el glifo viene ajustado a su caja en la fuente y el e2e vigila que no salga de ella. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Rafa, en la ficha de un agente, vio iconos mal escalados, claramente más pequeños de lo debido. Medido: la
 papelera de un botón `sm` de solo icono tenía la caja de 12px en un botón de 28 y pintaba **9**. No era de esa

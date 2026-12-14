@@ -201,16 +201,17 @@ test.describe('sc-button', () => {
       expect(caja.width, `${talla}: el ancho del solo icono del Kit`).toBeCloseTo(parseFloat(kitPx(ancho)), 1);
       const campo = (await page.getByTestId(id).locator('xpath=..').locator('.p-select').boundingBox())!;
       expect(caja.height, `${talla}: tan alto como su campo`).toBeCloseTo(campo.height, 1);
-      // El botón conserva la esquina del Kit; lo redondeado es el trazo del «+», de Material Symbols Rounded (DD-240).
+      // El botón conserva la esquina del Kit; lo redondeado es el trazo del «+», de Material Symbols Rounded (DD-240), que
+      // viene dentro de la fuente del DS (DD-287): la misma cara que el resto de iconos.
       const familia = await mas.locator('.sc-icon-font--add').evaluate((el) => getComputedStyle(el, '::before').fontFamily);
-      expect(familia, `${talla}: el «+» en Rounded`).toMatch(/^"Material Symbols Rounded Add"/);
+      expect(familia, `${talla}: el «+» en la fuente del DS`).toMatch(/^"Material Symbols Outlined Variable"/);
     }
-    // Que cargue no basta: un recorte sin su ligadura (`rlig`) carga y pinta «add» en letras. Con ella, «add» es un
-    // solo glifo de 1 em.
+    // Que cargue no basta: una fuente sin su ligadura (`rlig`) carga y pinta «add» en letras. Con ella, «add» es un solo
+    // glifo de 1 em. Que sea el redondeado lo mide `icons:subset:check` (su trazo tiene curvas; el de Outlined, no).
     const ancho = await page.evaluate(async () => {
-      await document.fonts.load('24px "Material Symbols Rounded Add"', 'add');
+      await document.fonts.load('24px "Material Symbols Outlined Variable"', 'add');
       const ctx = document.createElement('canvas').getContext('2d')!;
-      ctx.font = '24px "Material Symbols Rounded Add"';
+      ctx.font = '24px "Material Symbols Outlined Variable"';
       return ctx.measureText('add').width;
     });
     expect(ancho, 'el «+» es un glifo, no la palabra «add»').toBeCloseTo(24, 0);
