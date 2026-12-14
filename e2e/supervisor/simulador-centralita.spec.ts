@@ -41,6 +41,9 @@ test('cerrar el lunes de un horario manda sus chats a «Fuera de horario» en el
 });
 
 test('Conversaciones recibe lo que el mundo ha atendido hoy', async ({ page }) => {
+  // La tabla dice el día contra la fecha real del navegador («Hoy», «Ayer»): el 14 y el 15 de diciembre de 2026 la fila
+  // no decía «14 dic». Con el reloj del navegador un mes después, la fila del mundo se lee siempre por su fecha.
+  await page.clock.setFixedTime(new Date('2027-01-14T12:00:00'));
   await goto(page, `conversaciones?simulador=1&hora=2026-12-14T10:30&velocidad=0`);
   await expect(page.getByRole('row', { name: /14 dic/ }).first()).toBeVisible();
 });
