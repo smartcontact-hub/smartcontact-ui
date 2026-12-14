@@ -107,6 +107,12 @@ export function diaDeLaSemana(iso: string): number;
 export function fechasEntre(desde: string, hasta: string): string[];
 export function rejillaDelAnio(anio: number): { mes: number; huecos: number; fechas: string[] }[];
 export function ahoraEn(zona: string, cuando?: Date): Momento;
+/** Lo que una zona se separa de UTC en ese instante, en minutos (DD-289). */
+export function desfaseEn(zona: string, cuando?: Date): number;
+/** Cuánto va el reloj de `zona` por delante (positivo) o por detrás del de `otra`, en minutos (DD-289). */
+export function diferenciaDeRelojes(zona: string, otra: string, cuando?: Date): number;
+/** La zona de un horario nuevo: la más usada de la cuenta; sin ninguna, la de quien mira (DD-289). */
+export function zonaParaUnoNuevo(enUso: readonly string[], deQuienMira: string): string;
 
 export function periodoCubre(periodo: Pick<Periodo, 'from' | 'to' | 'year'>, iso: string): boolean;
 export function duenoDe(horario: Reglas, iso: string, calendarios?: readonly CalendarioDeFestivos[]): Dueno;
@@ -116,6 +122,12 @@ export function estadoEn(
   horario: Reglas,
   iso: string,
   minutos: number,
+  calendarios?: readonly CalendarioDeFestivos[],
+): { abierto: boolean; cambia: Momento | null };
+/** Cómo está en un instante real, en la zona del horario y con los días de cambio de hora resueltos (DD-289). */
+export function estadoEnInstante(
+  horario: Reglas & { readonly timezone: string },
+  instante: number | Date,
   calendarios?: readonly CalendarioDeFestivos[],
 ): { abierto: boolean; cambia: Momento | null };
 
