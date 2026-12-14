@@ -13,7 +13,7 @@
 ## Los comandos
 
 ```bash
-npm run verify         # los 53 checks estáticos encadenados (~40s)
+npm run verify         # las 53 comprobaciones encadenadas (~90 s en el CI)
 npm run e2e            # smoke en navegador (Playwright)
 npm run e2e:contrast   # carril rápido para cambios de COLOR (~80s)
 npm run preflight      # gates + builds AOT (~8 min), antes de pushear; las capturas las compara el CI

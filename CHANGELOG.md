@@ -14,7 +14,9 @@ publicar-versionar-instalar: las apps de este repo consumen el DS desde `dist/`
 ([DD-17](docs/DECISIONS.md), [DD-58](docs/DECISIONS.md)).
 
 Para cortar una versión: `npm run version:bump -- <x.y.z|minor> --write`, escribe la nota
-de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
+de abajo, sube la versión a mano donde se cita (insignia e instalación de `README.md` y
+`README.en.md`, y `V=` de `docs/consumer-onboarding.md`: `version:bump` no las toca), commitea, y
+publica la release (`npm run release -- vX.Y.Z`).
 
 ## [Unreleased]
 

@@ -49,7 +49,7 @@ app: [docs/consumer-onboarding.md](docs/consumer-onboarding.md) (in Spanish).
 | Package | Project | Contents |
 | ------- | ------- | -------- |
 | `@smartcontact-hub/styles` | [`projects/design-tokens`](projects/design-tokens/README.md) | `--sc-*` tokens (7 layers, 14-base scale in rem), reset and globals |
-| `@smartcontact-hub/icons` | [`projects/ui-smartcontact-icons`](projects/ui-smartcontact-icons/README.md) | `<sc-icon>` and the generated Material Symbols |
+| `@smartcontact-hub/icons` | [`projects/ui-smartcontact-icons`](projects/ui-smartcontact-icons/README.md) | `<sc-icon>` and the DS icon font: Material Symbols with every glyph fitted to its box (DD-287) |
 | `@smartcontact-hub/components` | [`projects/ui-smartcontact`](projects/ui-smartcontact/README.md) | `provideSmartContactUi()`, the modular preset and the `sc-*` components ([inventory](docs/inventory.md)) |
 
 ## The apps in this repo
@@ -91,7 +91,7 @@ npm run export:all     # npm tarballs into dist/archives/
 <!--sc:sec=verify-->
 
 ```bash
-npm run verify         # the 53 chained static checks (~40s)
+npm run verify         # the 53 chained checks (~90 s in CI)
 npm run e2e            # browser smoke test (Playwright)
 npm run preflight      # gates + AOT builds (~8 min), before pushing; screenshots are compared in CI
 ```
@@ -133,6 +133,7 @@ The documents below are written in Spanish; this README is the English entry poi
 | [docs/customs-catalog.md](docs/customs-catalog.md) | Deliberate divergences from Figma |
 | [docs/migration-safety.md](docs/migration-safety.md) | Safe-change patterns on top of PrimeNG |
 | [AGENTS.md](AGENTS.md) | Contribution conventions and the agent pipeline |
+| [workers/ds-mcp/README.md](workers/ds-mcp/README.md) | The DS MCP server: a chat (ChatGPT, Claude) builds and reviews screens with the DS components, tokens and rules without the repo |
 
 ## License
 <!--sc:sec=license-->
