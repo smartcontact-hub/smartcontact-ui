@@ -13,6 +13,67 @@
 
 ---
 
+## 2026-12-14
+
+> Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
+> los cuatro idiomas) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel
+> de Cloudflare). Contra AGENTS.md/.impeccable.md/customs-catalog.md/DOCS-INDEX.md.
+> Fuentes comparadas: `git log` desde la pasada del 2026-12-07 (#702 a #719 en `main`, 16 commits:
+> DD-276 a DD-283, el MCP del Design System, la centralita simulada); las claves i18n cambiadas en la
+> semana (cuatro por idioma: `out_of_hours`, `sv.fix_or_escape`, `sv.time_format` y el `levels` de la
+> ficha de grupo; fuera las `period_*`), leídas en los cuatro idiomas y buscadas en `projects/`; el
+> diccionario propio de `sc-datepicker` y sus siete usos en el Supervisor; `workers/ds-mcp/README.md`
+> contra `wrangler.jsonc` y `src/` (siete herramientas, los dos frenos y la vida de los tokens cuadran);
+> DD-280 contra las cuatro fichas (ya no queda ninguna copia de la navegación); DD-283 y su hand-off
+> contra el PR #719; el script `verify` de `package.json` partido por `&&` (53, como dicen los docs);
+> los hand-offs de `docs/handoff/` contra `NEXT-SESSION.md` (10 y 10); PRs abiertos por la API de
+> GitHub; `npm run audit:cf-config` con token (los seis proyectos, como el repo espera). El mando de la
+> centralita en castellano no se marca: es la herramienta de quien enseña la demo, como la barra del
+> modo prueba (DD-256), que tampoco se traduce. Las casillas abiertas del 2026-12-07 siguen abiertas
+> (medido hoy: `es.json:1487`, `:1517` y `:1573`, `ley-sac-page.component.ts:34` y `:70`,
+> `pt.json:1552` y `:1708`).
+
+### Deuda de código
+
+- [ ] **P2** `sc-datepicker` pone su texto de ejemplo por defecto en castellano en los cuatro idiomas:
+      `dd/mm/aaaa` (`projects/ui-smartcontact/src/lib/components/datepicker/sc-datepicker.component.ts:298`),
+      aunque el componente ya trae su propio diccionario por idioma para el resto de su copy
+      (`i18n/sc-datepicker.translations.ts:9`). En el Supervisor lo ve, en inglés, francés y portugués,
+      la fecha de un día especial de Horarios (`horario-especial-modal.component.html:11`, sin
+      `placeholder`). En el mismo editor, además, la hora vacía se enseña de dos formas: `hh:mm` en la
+      semana (`horario-semana-vista.component.html:146`, el defecto) y `--:--` en las franjas de un día
+      especial (`horario-franjas.component.ts:38`, `repositories.horarios.time_placeholder`).
+      → llevar los dos defectos al diccionario del componente (en `dd/mm/yyyy`, fr `jj/mm/aaaa`,
+      pt `dd/mm/aaaa`) y que las franjas usen el mismo `hh:mm` que la semana. [arréglalo]
+- [ ] **P3** La frase de DD-278 para una hora mal escrita es un calco en inglés y en francés, y vive
+      copiada en dos diccionarios: `sc-datepicker.translations.ts:14` y `projects/supervisor/src/assets/i18n/en.json:1551`
+      («Type the time like 08:30»), `sc-datepicker.translations.ts:30` y `fr.json:1551` («Saisissez l'heure
+      comme 08:30»). → «Enter the time as 08:30» y «Saisissez l'heure au format 08:30», y que
+      `horario-semana-vista.component.ts:526` lea `sc.datepicker.time_format` en vez de su copia
+      `repositories.horarios.sv.time_format`, para que no diverjan. [arréglalo]
+
+### Deriva de docs
+
+- [ ] DD-283 dice que la centralita simulada vive «en la rama experimental `claude/simulador-centralita`»
+      (`docs/DECISIONS.md:202-203`) y que «no se funde a `main` sin un sí expreso» (`:241`), y su hand-off
+      lo repite con el sello de la rama y su preview (`docs/handoff/supervisor-dashboard.md:8-11`), pero el
+      PR #719 se fundió en `main` el 2026-12-13 y `features/simulador/` ya está ahí. → una línea en las
+      Consecuencias de DD-283 que diga que entró en `main` (como la nota de DD-272 en `DECISIONS.md:619`) y
+      el sello del hand-off sobre `main`; si no debía entrar, revertir #719. [arréglalo]
+- [x] El README del MCP decía que `SITIO` apunta a la preview de su rama hasta llevarlo a main
+      (`workers/ds-mcp/README.md:61`), cuando ya está en `main` y `wrangler.jsonc:18` apunta a
+      `https://sc-doc.pages.dev`. → corregido en este PR.
+
+### Trabajo sin mergear
+
+- [ ] PR #698 «Grupos: cola Variable capada a 2–10 sin error y cola Fija con punto de miles» — abierto
+      hace 11 d, no es borrador, mergeable, CI verde → fundir o cerrar.
+- [ ] PR #679 «Entrega a desarrollo sacada del prototipo, sin maqueta de Figma (piloto: editor de
+      Horarios)» — borrador, abierto hace 14 d, mergeable, CI verde → decidir: fundirlo, archivarlo
+      (`archive/<nombre>` y cerrar) o cerrarlo.
+
+---
+
 ## 2026-12-07
 
 > Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en

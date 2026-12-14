@@ -58,7 +58,7 @@ npx -y wrangler@4 secret put CODIGO_ACCESO < .codigo-acceso
 El código queda en `.codigo-acceso` (ignorado por git) para pasárselo a quien vaya a conectarse. Para cambiarlo, se
 repiten las dos últimas líneas. La dirección del conector es `https://sc-ds-mcp.<cuenta>.workers.dev/mcp`.
 
-Mientras viva en su rama, `SITIO` apunta a la preview de esa rama; al llevarlo a main, pasa a `https://sc-doc.pages.dev`.
+`SITIO` apunta a la doc de producción, la que sirve main: `https://sc-doc.pages.dev`.
 
 ## Conectarlo
 
