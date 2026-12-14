@@ -23,7 +23,7 @@ import {
   ScSelectButtonComponent,
   ScSelectComponent,
 } from '@smartcontact-hub/components';
-import { ScIconComponent } from '@smartcontact-hub/icons';
+import { SC_ICONS, ScIconComponent } from '@smartcontact-hub/icons';
 import { XlsxExportService } from '@core/services/xlsx-export.service';
 import { ThemeService } from '@core/services/theme.service';
 
@@ -34,17 +34,16 @@ import {
   fmtPct,
   fmtTime,
   heatmap,
+  porMes,
   SAC_CLIENT_TYPES,
   SAC_KPIS,
   SAC_LANGUAGES,
   SAC_SERVICES,
   SAC_WEEKDAYS,
   SAC_YEARS,
-  sameSpanPreviousYear,
   sacStats,
   type SacFilters,
   type SacGrain,
-  type SacKpiDef,
   total,
 } from '../data/ley-sac-data';
 import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
@@ -63,8 +62,10 @@ interface Palette {
 
 /**
  * MONITOR LEY SAC — lo que va DENTRO del iframe (`/embed/ley-sac`). Es la reinterpretación con el DS del prototipo de
- * BI «SAC Pulse»: filtros, seis indicadores con su variación interanual, actividad, cumplimiento, tiempos, mapa de
- * carga y detalle. No lleva título ni CTA: los pone la página del Supervisor que lo aloja (`LeySacPageComponent`).
+ * BI «SAC Pulse»: filtros; lo del ejercicio entero (seis indicadores, actividad y mapa de carga); y, bajo «Agrupar por»,
+ * lo que agrupa (cumplimiento, tiempos y el detalle, que se exporta desde su panel). No lleva título: lo pone la página
+ * del Supervisor que lo aloja (`LeySacPageComponent`). Sin comparación con el ejercicio anterior: no hay datos con qué
+ * hacerla (DD-290).
  *
  * Excepción acotada: gráficas (`p-chart` de PrimeNG sobre Chart.js) y mapa de calor no existen en el DS; se pintan
  * aquí con tokens `--sc-*` leídos en tiempo de ejecución, sin registrar piezas nuevas.
@@ -129,34 +130,32 @@ export class LeySacMonitorComponent {
   }));
 
   private readonly totals = computed(() => total(sacStats(this.filters())));
-  private readonly prevTotals = computed(() => {
-    const prev = sameSpanPreviousYear(this.filters());
-    return prev ? total(prev) : null;
-  });
   private readonly buckets = computed(() => agrupar(this.filters(), this.grain()));
+  /* La línea pequeña de cada indicador va por meses del ejercicio, siempre: «Agrupar por» queda debajo de los
+   * indicadores y no los cambia (DD-290). */
+  private readonly months = computed(() => porMes(this.filters()));
 
   // ─── Indicadores ──────────────────────────────────────────────────────────
   protected readonly kpis = computed(() => {
     const now = this.totals();
-    const prev = this.prevTotals();
-    const buckets = this.buckets();
+    const months = this.months();
     return SAC_KPIS.map((def) => {
       const value = def.value(now);
-      const before = prev ? def.value(prev) : null;
-      const delta = value != null && before != null ? value - before : null;
-      const good = delta == null || Math.abs(delta) < 0.05 ? null : delta > 0 === def.higherIsBetter;
+      /* Lo que falta para el umbral de la ley, en pp; `null` si lo cumple o no tiene umbral. */
+      const gap = def.target != null && value != null && value < def.target ? def.target - value : null;
+      const cut = def.label.lastIndexOf(' ') + 1;
       return {
         def,
+        labelHead: def.label.slice(0, cut),
+        labelTail: def.label.slice(cut),
         value: fmtKpi(def.format, value),
-        delta: delta == null ? null : this.fmtDelta(def, delta),
-        deltaIcon: delta == null || Math.abs(delta) < 0.05 ? 'trending_flat' : delta > 0 ? 'trending_up' : 'trending_down',
-        /* Bajo el umbral manda el aviso: la tendencia pasa a gris para no competir con él. */
-        tone: good == null || (def.target != null && value != null && value < def.target) ? 'neutral' : good ? 'success' : 'danger',
-        belowTarget: def.target != null && value != null && value < def.target,
-        /* Lo que falta para el umbral de la ley, en pp, con el formato de la variación. */
-        gap: def.target != null && value != null && value < def.target ? fmtPct(def.target - value).replace(' %', '') : null,
-        /* La línea pequeña sigue a «Agrupar por», como las gráficas; la cifra es del período entero. */
-        spark: buckets.map((b) => def.value(b.stats)),
+        belowTarget: gap != null,
+        gap: gap == null ? null : fmtPct(gap).replace(' %', ''),
+        /* Un recuento, en media por día del mes: si no, el mes en curso (a medias) y febrero parecerían caídas. */
+        spark: months.map((m) => {
+          const v = def.value(m.stats);
+          return def.format === 'count' && v != null && m.days ? v / m.days : v;
+        }),
       };
     });
   });
@@ -256,6 +255,7 @@ export class LeySacMonitorComponent {
       }),
   );
   protected readonly grainLabel = computed(() => this.grainOpts.find((g) => g.value === this.grain())?.label ?? '');
+  protected readonly downloadIcon = SC_ICONS.descargar;
 
   constructor() {
     const win = this.doc.defaultView;
@@ -272,7 +272,6 @@ export class LeySacMonitorComponent {
       if (e.source !== win.parent || !isScEmbedMessage(e.data)) return;
       const msg = e.data;
       if (msg.type === 'sc-embed:theme') this.theme.set(msg.mode);
-      if (msg.type === 'sc-embed:download') this.download();
     };
     win.addEventListener('message', onMessage);
 
@@ -294,18 +293,7 @@ export class LeySacMonitorComponent {
     });
   }
 
-  /** El modal lo abre el Supervisor: dentro del iframe se centraría en su alto y no taparía la pantalla. */
-  protected openDefinitions(): void {
-    const win = this.doc.defaultView;
-    if (!win || win.parent === win) return;
-    const msg: ScEmbedMessage = {
-      type: 'sc-embed:definitions',
-      title: 'Definición de indicadores',
-      items: SAC_KPIS.map((k) => ({ term: k.label, description: k.formula, note: k.base })),
-    };
-    win.parent.postMessage(msg, '*');
-  }
-
+  /** «Exportar», en el panel del detalle: el Excel de esa tabla tal como se ve, sin aviso (la descarga es el resultado). */
   protected download(): void {
     this.xlsx.export({
       headers: this.columns().map((c) => c.header),
@@ -313,14 +301,6 @@ export class LeySacMonitorComponent {
       sheetName: 'Ley SAC',
       filePrefix: `ley-sac_${this.year()}_${this.grain()}`,
     });
-  }
-
-  private fmtDelta(def: SacKpiDef, d: number): string {
-    const sign = d > 0 ? '+' : d < 0 ? '−' : '';
-    const abs = Math.abs(d);
-    if (def.format === 'pct') return `${sign}${fmtPct(abs).replace(' %', '')} pp`;
-    if (def.format === 'time') return `${sign}${Math.round(abs)} s`;
-    return `${sign}${fmtCount(abs)}`;
   }
 
   private baseOptions(tick: (v: number) => string, y: { min?: number; max?: number }): ChartOptions {

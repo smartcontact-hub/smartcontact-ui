@@ -182,14 +182,6 @@ export function sacStats(f: SacFilters): readonly SacHour[] {
   return out;
 }
 
-/** El mismo período del año anterior (para comparar un YTD con su YTD). */
-export function sameSpanPreviousYear(f: SacFilters): readonly SacHour[] | null {
-  if (f.year <= SAC_YEARS[0]) return null;
-  const prev = sacStats({ ...f, year: f.year - 1 });
-  if (f.year !== 2026) return prev;
-  return prev.filter((h) => h.month < CUT_MONTH || (h.month === CUT_MONTH && h.day <= CUT_DAY));
-}
-
 export const total = (hours: readonly SacHour[]): SacStats => hours.reduce((acc, h) => addInto(acc, h.stats), emptyStats());
 
 export interface SacBucket {
@@ -217,6 +209,23 @@ export function agrupar(f: SacFilters, grain: SacGrain): readonly SacBucket[] {
     .filter((b) => grain !== 'month' || b.stats.calls > 0);
 }
 
+/** Un mes del ejercicio con los días que lleva: el mes en curso va a medias, y febrero tiene menos. */
+export interface SacMonth {
+  readonly days: number;
+  readonly stats: SacStats;
+}
+
+/** Los meses del ejercicio con datos, en orden: la línea pequeña de cada indicador. */
+export function porMes(f: SacFilters): readonly SacMonth[] {
+  const stats = Array.from({ length: 12 }, emptyStats);
+  const days = Array.from({ length: 12 }, () => new Set<number>());
+  for (const h of sacStats(f)) {
+    addInto(stats[h.month], h.stats);
+    days[h.month].add(h.day);
+  }
+  return stats.map((s, m) => ({ days: days[m].size, stats: s })).filter((m) => m.stats.calls > 0);
+}
+
 /** Matriz día de la semana × franja de 2 h (7 × 12), en llamadas. */
 export function heatmap(f: SacFilters): number[][] {
   const grid = Array.from({ length: 7 }, () => new Array<number>(12).fill(0));
@@ -235,8 +244,6 @@ export interface SacKpiDef {
   readonly base: string;
   readonly formula: string;
   readonly format: SacKpiFormat;
-  /** `true` si subir es bueno (decide el color de la variación). */
-  readonly higherIsBetter: boolean;
   /** Umbral de la Ley SAC, si lo hay: por debajo, la cifra va en rojo y lo dice con texto. */
   readonly target?: number;
   readonly value: (s: SacStats) => number | null;
@@ -245,12 +252,12 @@ export interface SacKpiDef {
 const pct = (n: number, d: number) => (d > 0 ? (100 * n) / d : null);
 
 export const SAC_KPIS: readonly SacKpiDef[] = [
-  { id: 'intentPct', label: 'Intención en menos de 3 min', base: 'Sobre llamadas recibidas', formula: 'Intenciones en < 3 min / llamadas recibidas', format: 'pct', higherIsBetter: true, target: 95, value: (s) => pct(s.intent3, s.calls) },
-  { id: 'agentPct', label: 'Atendidas por agente en menos de 3 min', base: 'Sobre solicitudes de agente', formula: 'Descuelgues en < 3 min / solicitudes de agente', format: 'pct', higherIsBetter: true, target: 95, value: (s) => pct(s.agent3, s.agentReq) },
-  { id: 'consentTotal', label: 'Llamadas con consentimiento de grabación', base: 'Total de consentimientos', formula: 'Suma de consentimientos aceptados', format: 'count', higherIsBetter: true, value: (s) => s.consentYes },
-  { id: 'intentAvg', label: 'Tiempo medio hasta presentar intención', base: 'Desde el inicio de la llamada', formula: 'Segundos hasta la intención / intenciones', format: 'time', higherIsBetter: false, value: (s) => (s.intention ? s.intentSecs / s.intention : null) },
-  { id: 'agentAvg', label: 'Tiempo medio hasta el descuelgue del agente', base: 'Desde la solicitud de agente', formula: 'Segundos hasta el descuelgue / llamadas atendidas', format: 'time', higherIsBetter: false, value: (s) => (s.agentServed ? s.agentSecs / s.agentServed : null) },
-  { id: 'consentPct', label: 'Porcentaje que consiente la grabación', base: 'De llamadas con solicitud', formula: 'Consentimientos / solicitudes de consentimiento', format: 'pct', higherIsBetter: true, value: (s) => pct(s.consentYes, s.consentAsked) },
+  { id: 'intentPct', label: 'Intención en menos de 3 min', base: 'Sobre llamadas recibidas', formula: 'Intenciones en < 3 min / llamadas recibidas', format: 'pct', target: 95, value: (s) => pct(s.intent3, s.calls) },
+  { id: 'agentPct', label: 'Atendidas por agente en menos de 3 min', base: 'Sobre solicitudes de agente', formula: 'Descuelgues en < 3 min / solicitudes de agente', format: 'pct', target: 95, value: (s) => pct(s.agent3, s.agentReq) },
+  { id: 'consentTotal', label: 'Llamadas con consentimiento de grabación', base: 'Total de consentimientos', formula: 'Suma de consentimientos aceptados', format: 'count', value: (s) => s.consentYes },
+  { id: 'intentAvg', label: 'Tiempo medio hasta presentar intención', base: 'Desde el inicio de la llamada', formula: 'Segundos hasta la intención / intenciones', format: 'time', value: (s) => (s.intention ? s.intentSecs / s.intention : null) },
+  { id: 'agentAvg', label: 'Tiempo medio hasta el descuelgue del agente', base: 'Desde la solicitud de agente', formula: 'Segundos hasta el descuelgue / llamadas atendidas', format: 'time', value: (s) => (s.agentServed ? s.agentSecs / s.agentServed : null) },
+  { id: 'consentPct', label: 'Porcentaje que consiente la grabación', base: 'De llamadas con solicitud', formula: 'Consentimientos / solicitudes de consentimiento', format: 'pct', value: (s) => pct(s.consentYes, s.consentAsked) },
 ];
 
 const nf0 = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 });

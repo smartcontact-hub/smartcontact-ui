@@ -111,7 +111,7 @@
       → borrarlas de los cuatro ficheros. [arréglalo; gate-able en parte, como la casilla de DD-250
       del 2026-11-23: un guard que busque cada clave nueva por su ruta y su hoja, con la lista de
       prefijos que se componen en código]
-- [ ] **P2** La página de la Ley SAC, la parte que es del Supervisor y no de BI, deja dos textos en
+- [x] **P2** La página de la Ley SAC, la parte que es del Supervisor y no de BI, deja dos textos en
       castellano en una app de cuatro idiomas, en el mismo fichero que traduce los `aria-label`:
       «Descargar informe» (`projects/supervisor/src/app/features/ley-sac/page/ley-sac-page.component.ts:36`)
       y `closeAriaLabel="Cerrar"` (`:72`), donde el resto del Supervisor usa `common.close`
@@ -119,7 +119,8 @@
       el título del modal llega del monitor escrito a mano
       (`projects/supervisor/src/app/features/ley-sac/embed/ley-sac-monitor.component.ts:305`).
       → una clave `ley_sac.download` en los cuatro idiomas, `'common.close' | translate` en el modal,
-      y o se usa `ley_sac.definitions` o se borra. [arréglalo]
+      y o se usa `ley_sac.definitions` o se borra. [arréglalo] · Cerrado con DD-290: la página ya no tiene
+      botón ni modal (exportar y las definiciones viven dentro del monitor) y `ley_sac.definitions` se borró.
 - [ ] **P3** El portugués de Horarios vuelve a tutear en dos textos de la semana, junto a otros del
       mismo editor que tratan de usted (`pt.json:1569` «Escreva», `:1619` «adicione»): `pt.json:1549`
       («Arrasta sobre um dia para adicionar uma faixa e clica nela…», la ayuda bajo la semana) y
