@@ -303,6 +303,12 @@
   color: var(--sc-text-secondary);
 }
 
+/* Bajo el campo de la zona, en su columna: qué hora es allí cuando no es la de quien mira (DD-289). */
+.zona__reloj {
+  grid-column: 2;
+  color: var(--sc-text-secondary);
+}
+
 .aplicado {
   display: flex;
   flex-wrap: wrap;

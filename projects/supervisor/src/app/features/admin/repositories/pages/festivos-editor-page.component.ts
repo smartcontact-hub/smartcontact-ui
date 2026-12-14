@@ -27,6 +27,7 @@ import { type ColumnaDeHorario, type FilaDeHorario, HorarioFilasTableComponent }
 import { type CalendarioDeFestivos, FestivosStore } from '../state/festivos.store';
 import { ahoraEn, type FechaEspecial, siguienteId } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
+import { zonaDeQuienMira } from '../state/zonas-horarias';
 
 type Borrador = Omit<CalendarioDeFestivos, 'id'>;
 
@@ -123,8 +124,8 @@ export class FestivosEditorPageComponent implements DirtyAware, OnInit {
   });
 
   /* Los de un año que ya pasó, aparte: «Próximos» por defecto, como las fechas especiales del horario. Un calendario no
-   * tiene zona (la pone cada horario que lo aplica): se mira la del navegador. */
-  private readonly hoy = ahoraEn(Intl.DateTimeFormat().resolvedOptions().timeZone).fecha;
+   * tiene zona (la pone cada horario que lo aplica): se mira la de quien mira (DD-289). */
+  private readonly hoy = ahoraEn(zonaDeQuienMira()).fecha;
   private readonly esPasado = (d: { readonly yearly: boolean; readonly date: string }): boolean => !d.yearly && d.date < this.hoy;
   protected readonly verPasados = signal(false);
   protected readonly filtroDeDias = computed(() => {

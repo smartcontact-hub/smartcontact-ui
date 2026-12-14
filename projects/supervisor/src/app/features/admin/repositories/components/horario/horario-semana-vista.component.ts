@@ -14,6 +14,7 @@ import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
 
 import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, FRANJA_MINIMA, FRANJAS_POR_DIA, MINUTOS_DEL_DIA, type Semana, sumarDias } from '../../state/horarios.core.mjs';
+import { lugarSiEsOtroReloj } from '../../state/zonas-horarias';
 
 /**
  * Lo que se deja a cada lado del texto de un tramo, en rem: el medio borde que se agarra (su muesca) y un respiro. Primero el texto
@@ -263,6 +264,14 @@ export class HorarioSemanaVistaComponent {
   private readonly medidas = new Map<string, number>();
   private readonly momento = computed(() => ahoraEn(this.zona(), new Date(this.ahora())));
   private readonly hoy = computed(() => this.momento().fecha);
+  /**
+   * El lugar de la zona del horario si su reloj no marca lo mismo que el de quien mira: entonces «Hoy» y la raya roja dicen de
+   * dónde son (desde México a las 20:30 del lunes, un horario de Madrid tiene «Hoy» en el martes y la raya a las 3:30). DD-289.
+   */
+  private readonly otroReloj = computed(() => {
+    this.lang();
+    return lugarSiEsOtroReloj(this.zona(), new Date(this.ahora()), (clave) => this.translate.instant(clave) as string);
+  });
   private readonly lunes = computed(() => sumarDias(this.hoy(), -diaDeLaSemana(this.hoy())));
 
   /* ── La escala ────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -943,13 +952,20 @@ export class HorarioSemanaVistaComponent {
       const minutos = todos.reduce((s, t) => s + (t.b - t.a), 0);
       const ahoraMin = this.momento().minutos;
       const ahoraVisible = fecha === hoy && ahoraMin >= min && ahoraMin <= max;
+      const lugar = this.otroReloj();
       return {
         indice: i,
         fecha,
         letra: letra.format(aFecha(fecha)),
         esHoy: fecha === hoy,
         ahora: ahoraVisible ? this.pct(ahoraMin) : null,
-        ahoraTexto: fecha === hoy ? horaTexto(ahoraMin) : '',
+        tipHoy: fecha !== hoy ? '' : lugar ? (this.translate.instant('repositories.horarios.sv.today_in', { place: lugar }) as string) : (this.translate.instant('repositories.horarios.sv.today') as string),
+        tipAhora:
+          fecha !== hoy
+            ? ''
+            : lugar
+              ? (this.translate.instant('repositories.horarios.sv.now_at_in', { place: lugar, time: horaTexto(ahoraMin) }) as string)
+              : (this.translate.instant('repositories.horarios.sv.now_at', { time: horaTexto(ahoraMin) }) as string),
         barras,
         fantasma,
         seleccion,

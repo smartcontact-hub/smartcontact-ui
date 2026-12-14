@@ -71,8 +71,10 @@ export const HORARIOS_SEMILLA = [
     id: 6,
     name: 'Horario LATAM',
     timezone: 'America/Mexico_City',
-    description: 'Adaptado al horario de Latinoamérica',
-    week: semana([[840, 1320]]),
+    // Sus horas son de Ciudad de México, como dice su zona (DD-289). Antes eran 14:00–22:00, las de Madrid escritas con la zona de
+    // México: el apaño de cuando un horario no tenía zona, que es justo lo que la zona viene a quitar.
+    description: 'Atención a Latinoamérica en hora de Ciudad de México',
+    week: semana([[480, 1020]]),
     holidayCalendarIds: [2],
   },
   { ...base, id: 7, name: '24/7 Emergencias', description: 'Cobertura continua sin interrupciones', week: semana([[0, 1440]], [[0, 1440]]) },
