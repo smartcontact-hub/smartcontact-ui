@@ -40,9 +40,20 @@ test('cerrar el lunes de un horario manda sus chats a «Fuera de horario» en el
   expect(await fueraDeHorario(page)).toBeGreaterThan(antes);
 });
 
+/**
+ * Cómo nombra la columna Fecha de Conversaciones el lunes del mundo. «Hoy» y «Ayer» salen del reloj del navegador, no del
+ * del mundo: el 14 de diciembre de 2026 de verdad, la fila dice «Hoy»; el 15, «Ayer»; cualquier otro día, «lun, 14 dic».
+ */
+function lunesDelMundo(): string {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const dias = Math.round((hoy.getTime() - new Date(2026, 11, 14).getTime()) / 86_400_000);
+  return dias === 0 ? 'Hoy' : dias === 1 ? 'Ayer' : '14 dic';
+}
+
 test('Conversaciones recibe lo que el mundo ha atendido hoy', async ({ page }) => {
   await goto(page, `conversaciones?simulador=1&hora=2026-12-14T10:30&velocidad=0`);
-  await expect(page.getByRole('row', { name: /14 dic/ }).first()).toBeVisible();
+  await expect(page.getByRole('row', { name: new RegExp(`${lunesDelMundo()}, 10:`) }).first()).toBeVisible();
 });
 
 test('el reloj de la barra dice la hora del mundo y su mando salta a otra', async ({ page }) => {
