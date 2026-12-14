@@ -71,7 +71,16 @@ import { resolve } from 'node:path';
 import { compararPatrones } from './patrones-parity.mjs';
 import { revisarLearnings } from './learnings-shape.mjs';
 import { revisarHandoff } from './handoff-shape.mjs';
-import { enmiendasSinAviso, explicar, ddsSinLinea, explicarSinLinea, VIGENTES, HISTORIAL } from './decisions-enmiendas.mjs';
+import {
+  enmiendasSinAviso,
+  explicar,
+  ddsSinLinea,
+  explicarSinLinea,
+  fueraDeSitio,
+  explicarFueraDeSitio,
+  VIGENTES,
+  HISTORIAL,
+} from './decisions-enmiendas.mjs';
 import { localizarMemoria, leerMemoria, revisarMemoria } from './memory-shape.mjs';
 import { BASE, TAGS_PERMANENTES, faltaBase, revisarSello } from './handoff-seal.mjs';
 
@@ -349,7 +358,9 @@ for (const { path, lines } of files) {
 // Y ninguna se pierde (DD-288, 2026-12-14): desde que el registro se partió en lo que manda hoy
 // (`DECISIONS.md`, una línea por DD) y el historial entero, cada `## DD-N` del historial tiene su
 // fila en `DECISIONS.md`. Sin esto, una decisión nueva que solo entra al historial no la ve quien
-// lee lo vigente, que es justo el problema que llevó a partirlo.
+// lee lo vigente, que es justo el problema que llevó a partirlo. Y al revés: en `DECISIONS.md` no
+// se escribe una entrada entera (la costumbre de antes, que ninguna otra comprobación ve) ni una
+// fila que apunte a una DD que el historial no tiene.
 {
   const dec = readFileSync(resolve(root, HISTORIAL), 'utf8');
   const cabeceras = [...dec.matchAll(/^## DD-(\d+)(·)?/gm)];
@@ -367,7 +378,9 @@ for (const { path, lines } of files) {
     fail(
       `${HISTORIAL} — DD-${repetido} está dos veces: dos decisiones no comparten número. Renumera la que entró después al siguiente libre, con todas sus citas.`,
     );
-  for (const n of ddsSinLinea(dec, readFileSync(resolve(root, VIGENTES), 'utf8'))) fail(explicarSinLinea(n));
+  const vigentes = readFileSync(resolve(root, VIGENTES), 'utf8');
+  for (const n of ddsSinLinea(dec, vigentes)) fail(explicarSinLinea(n));
+  for (const m of explicarFueraDeSitio(fueraDeSitio(dec, vigentes))) fail(m);
 }
 
 // ── CHECK R — cada decisión enmendada lo avisa bajo su título ─────────────────────

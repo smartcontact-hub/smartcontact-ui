@@ -4,7 +4,16 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { enmiendasSinAviso, explicar, ddsSinLinea, explicarSinLinea, VIGENTES, HISTORIAL } from '../decisions-enmiendas.mjs';
+import {
+  enmiendasSinAviso,
+  explicar,
+  ddsSinLinea,
+  explicarSinLinea,
+  fueraDeSitio,
+  explicarFueraDeSitio,
+  VIGENTES,
+  HISTORIAL,
+} from '../decisions-enmiendas.mjs';
 
 // El gate se prueba EN VERDE con el registro real y EN ROJO con el caso que dejó 31 decisiones mudas
 // hasta el 2026-11-29: la entrada nueva declara la enmienda en el índice y la vieja no lo avisa
@@ -55,6 +64,10 @@ test('rojo: «sustituye DD-N», sin «a», y en el título de la entrada nueva',
     enmiendasSinAviso(registro({ indice: 'Otra forma', titulo20: 'Lo nuevo, que revierte DD-10' })),
     [{ de: 20, a: 10 }],
   );
+});
+
+test('el registro real: lo que manda hoy no lleva entradas enteras ni filas que apunten a nada', () => {
+  assert.deepEqual(explicarFueraDeSitio(fueraDeSitio(leer(HISTORIAL), leer(VIGENTES))), []);
 });
 
 test('verde: el aviso bajo el título nombra a la que enmienda, en cualquier línea del bloque de cita', () => {
@@ -108,4 +121,23 @@ test('ddsSinLinea: rojo si una DD solo entra al historial', () => {
 test('ddsSinLinea: nombrarla en un tema o en «Después» no es su línea', () => {
   const soloNombrada = VIG.replace(/^\| DD-10 \|.*\n/m, '').replace('| Otra forma (enmienda DD-10 §2) | DD-20 |', '| Otra forma (enmienda DD-10 §2) | DD-20 |\n| DD-30 | 2026-11-03 | Otra | DD-10 |');
   assert.deepEqual(ddsSinLinea(HIST, soloNombrada), [10]);
+});
+
+test('fueraDeSitio: verde con cada entrada en el historial y cada fila con su entrada', () => {
+  assert.deepEqual(fueraDeSitio(HIST, VIG), { entradas: [], huerfanas: [] });
+});
+
+test('fueraDeSitio: rojo si una decisión se escribe entera en lo que manda hoy, aunque tenga su fila', () => {
+  // La costumbre de antes de DD-288: la entrada arriba del todo. ddsSinLinea no la ve (no está en el historial).
+  const conEntrada = VIG.replace('# Lo que manda hoy\n', '# Lo que manda hoy\n\n## DD-30 · 2026-11-03 — Algo más nuevo\n\n**Contexto** · Cuerpo.\n').concat('| DD-30 | 2026-11-03 | Algo más nuevo | |\n');
+  assert.deepEqual(ddsSinLinea(HIST, conEntrada), []);
+  const r = fueraDeSitio(HIST, conEntrada);
+  assert.deepEqual(r.entradas, [30]);
+  assert.match(explicarFueraDeSitio(r)[0], /DD-30 está escrita entera aquí: la entrada va en docs\/DECISIONS-HISTORIAL\.md/);
+});
+
+test('fueraDeSitio: rojo si una fila apunta a una DD que el historial no tiene', () => {
+  const conErrata = VIG.concat('| DD-31 | 2026-11-03 | Número mal escrito | |\n');
+  assert.deepEqual(fueraDeSitio(HIST, conErrata).huerfanas, [31]);
+  assert.match(explicarFueraDeSitio(fueraDeSitio(HIST, conErrata))[0], /la fila de DD-31 apunta a una decisión que docs\/DECISIONS-HISTORIAL\.md no tiene/);
 });
