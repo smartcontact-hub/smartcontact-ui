@@ -15,6 +15,7 @@ import {
   VOICE_OPTIONS,
   groupDurationOptions,
   validQueueSize,
+  formatQueueCount,
   type ChannelQueue,
 } from '@features/admin/groups/data/groups-data';
 import { GroupDefaultsStore } from '@features/admin/groups/state/group-defaults.store';
@@ -81,6 +82,8 @@ export class AedGruposPageComponent {
     return validQueueSize(queue) ? undefined : this.translate.instant(queue.queueSizeType === 'per_agent'
       ? 'groups.form.advanced.queue_variable_error' : 'groups.form.advanced.queue_integer_error');
   }
+
+  protected readonly formatQueueCount = formatQueueCount;
 
   protected setQueueType(channel: 'phone' | 'chat', value: unknown): void {
     if (value !== 'fixed' && value !== 'per_agent') return;

@@ -18,6 +18,12 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
 
 ## [Unreleased]
 
+### Added
+
+- **`@smartcontact-hub/components`** — `sc-inputnumber` gana `grouping` (por defecto apagado): agrupa los miles con
+  punto mientras se escribe (`1.000.000`), con el cursor estable. Solo para enteros: el campo pasa a ser de texto con
+  teclado numérico y pierde las flechas del nativo. Lo estrena el tamaño de cola Fija del Supervisor.
+
 ### Changed
 
 - **`@smartcontact-hub/icons`** — `sc-icon` y los iconos de los componentes ya no cargan el mapa de los 4.250 nombres de

@@ -23,7 +23,7 @@ for (const surface of ['ficha', 'defaults'] as const) {
     await expect.poll(() => stored(page, surface)).toMatchObject({ phoneQueue: { transferSec: 120 }, chat: { inactivityMinutes: 45 } });
   });
 
-  test(`${surface}: cola Variable nace en 2, admite de 1 a 10 con un decimal y Fija no tiene tope`, async ({ page }) => {
+  test(`${surface}: cola Variable nace en 2, admite de 1 a 10 con un decimal; Fija, sin tope y con los miles con punto`, async ({ page }) => {
     await goto(page, route);
     // En la ficha, el modo va en tarjetas de radio (DD-204); en Contact Center, en su desplegable de fila de ajuste.
     const modo = (nombre: 'Fija' | 'Variable') =>
@@ -52,9 +52,10 @@ for (const surface of ['ficha', 'defaults'] as const) {
     }
     await modo('Fija');
     if (surface === 'defaults') await expect(size).not.toHaveAttribute('max', /./);
-    await size.fill('125'); await size.press('Tab');
+    await size.fill('1000000'); await size.press('Tab');
+    await expect(size).toHaveValue('1.000.000');
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
-    await expect.poll(() => stored(page, surface)).toMatchObject({ phoneQueue: { queueSizeType: 'fixed', queueSize: 125 } });
+    await expect.poll(() => stored(page, surface)).toMatchObject({ phoneQueue: { queueSizeType: 'fixed', queueSize: 1000000 } });
   });
 }
 
