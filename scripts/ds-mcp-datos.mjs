@@ -327,7 +327,7 @@ export const RECETAS = [
     clave: 'toast',
     titulo: 'El resultado de una acción (toast)',
     resumen: 'Cuándo se cuenta algo en un toast y cuándo junto a lo que se hizo.',
-    dd: ['DD-211', 'DD-196', 'DD-274'],
+    dd: ['DD-211', 'DD-196', 'DD-284'],
     filas: /toast|resultado/i,
   },
   {
@@ -361,15 +361,15 @@ export const RECETAS = [
   {
     clave: 'iconos',
     titulo: 'Iconos',
-    resumen: 'Un icono por concepto, los reservados y el botón de solo icono.',
-    dd: ['DD-200', 'DD-240'],
+    resumen: 'Un icono por concepto, los reservados, el botón de solo icono y la caja: se mide la caja, no el dibujo.',
+    dd: ['DD-200', 'DD-240', 'DD-286'],
     filas: /icono/i,
   },
   {
     clave: 'tablas-y-listados',
     titulo: 'Tablas y listados',
     resumen: 'La tabla que llega al pie, ordenar, columnas, exportar y la barra de las tablas de asignar.',
-    dd: ['DD-160', 'DD-274', 'DD-243'],
+    dd: ['DD-160', 'DD-284', 'DD-274', 'DD-243'],
     filas: /tabla|lista|columna|celda/i,
   },
   {

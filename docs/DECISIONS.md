@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | Iconos: se mide la caja, no el dibujo · 14 × 14 de serie (la talla de la escala, o la del texto junto a un texto), centrado · el aire de cada glifo de Material es del glifo y no se compensa en una pantalla (ni `scale`, ni desplazamientos, ni márgenes negativos) · las excepciones, una a una · el contenedor con aire fijo, más adelante · lo miden el validador de flujos y el del MCP | DD-286 |
 > | Agentes como los construye desarrollo: PIN, Contraseña y Regenerar contraseña escondidas de inicio (las dos últimas, con el permiso de ver contraseñas; la contraseña tapada y nunca en el Excel) · regenerar y «Expirar contraseña» preguntan en el aviso centrado, como en la app (enmienda DD-205 §2 y DD-241) · un agente nuevo nace con el orden aleatorio de Contact Center › General · la extensión sin elegir dice «Seleccionar» | DD-285 |
 > | Exportar, como se ve, en todos los listados: las columnas a la vista en su orden, las filas en el de la tabla y un toast con la cifra («5 agentes exportados a Excel»); Tipificaciones, en su formato de importar (enmienda DD-274 §2 y §3 y DD-225 §10) | DD-284 |
 > | Con el mundo simulado, las cifras de operación salen de la configuración (horarios, grupos, agentes) y no del azar · su reloj se abre desde la línea de estado del Dashboard, como una banda que empuja las cajas y no las tapa · un navegador automático no lo enciende sin `?simulador=1` | DD-283 |
@@ -191,6 +192,45 @@
 > | Siete divergencias deliberadas entre flujos, que NO se unifican | DD-36 |
 > | `--sc-bg-default` es el suelo del shell, nunca una superficie | DD-34 |
 > | El título de página vive en el cuerpo; la identidad, en el breadcrumb | DD-33 |
+
+---
+
+## DD-286 · 2026-12-13 — Iconos: se mide la caja, no el dibujo
+
+**Contexto** · En la validación con desarrollo del 2026-12-13 salió el aire de los iconos. Cada glifo de Material
+Symbols deja dentro de su caja un aire distinto (una «x» más que un lápiz), venga de la fuente o del SVG, y perseguirlo
+píxel a píxel no tiene una regla común: además, el tamaño cambia el trazo. Desarrollo coloca cada icono por su caja,
+14 × 14, y lo da por bueno. Producto no contradice lo acordado con desarrollo: la regla es esa, y la escriben el DS y los
+dos validadores.
+
+**Decisión** ·
+1. **Se mide la caja.** Un icono ocupa la caja de su talla, centrado: 14 × 14 de serie (`SC_ICON_SIZE_DEFAULT`,
+   `--sc-icon-size`), la del texto cuando lo acompaña (DD-24, DD-189) o la de su talla de la escala (DD-200). Entre
+   Figma, el prototipo y la app se compara esa caja; cuánto la llena el dibujo depende del glifo y no es un fallo.
+2. **No se persigue el aire glifo a glifo.** Ni `scale`, ni `translate`, ni márgenes negativos en una pantalla para que
+   un glifo llene su caja o se vea centrado a ojo. La calibración de DD-104 es una sola para todos los glifos, no un
+   retoque por icono, y sigue en el DS.
+3. **Las excepciones, una a una.** Un glifo que se vea mal en su caja (cortado, descentrado o claramente fuera de tono
+   con sus vecinos) se apunta con su nombre, dónde sale y la medida, y producto lo decide aparte. No hay ninguna apuntada.
+4. **El contenedor de icono con aire fijo** (el «IconSet» de otros sistemas: una caja con un margen fijo alrededor del
+   trazo) queda para más adelante, como evolutivo.
+5. **Lo miden los dos validadores.** El de flujos compara la caja de cada icono con la entrega y no el dibujo de dentro;
+   el del MCP avisa de un icono retocado a ojo (`icono-retocado`) y sigue dando error con una talla fuera de la escala.
+   sc-docs lo explica en Fundamentos › Iconos, con cuatro glifos en la misma caja.
+
+**Razón** · Es lo que se puede comprobar igual en los tres sitios. La caja la fija la talla; el dibujo de dentro lo fija
+Material, y retocarlo en cada pantalla deja una regla distinta por icono que nadie puede mantener.
+
+**Descartadas** ·
+- *Ajustar cada glifo a su caja* (recortar el aire del SVG o moverlo píxel a píxel): sin regla común, cada ajuste arregla
+  un sitio y estropea otro, y el siguiente icono vuelve a empezar.
+- *Quitar la calibración de DD-104 para que el prototipo pinte el dibujo como la app*: cambia cada icono del DS y lo que
+  se acordó mide la caja, que es la misma con calibración o sin ella.
+- *Dar la medida del dibujo en las entregas*: depende del glifo, así que no hay una cifra que dar.
+
+**Consecuencias** · Si la app no lleva la calibración de DD-104, su dibujo es más pequeño que el del prototipo con la
+misma caja: no se marca como fallo. El aviso del MCP está en `workers/ds-mcp/src/validar.ts` y su prueba en
+`scripts/__tests__/ds-mcp.test.mjs`; la receta «iconos» del MCP cita esta decisión.
 
 ---
 

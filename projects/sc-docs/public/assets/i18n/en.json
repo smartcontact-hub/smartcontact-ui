@@ -514,7 +514,9 @@
       "talla": {
         "title": "Size",
         "inherit": "Next to text, <code>size=\"inherit\"</code>, with the text's weight and optical axis (DD-24, DD-189).",
-        "suelto": "On its own, a size from the scale: 8 to 20 and 28, and 32 to 64 for illustration. An in-between size (13, 15, 24) does not compile."
+        "suelto": "On its own, a size from the scale: 8 to 20 and 28, and 32 to 64 for illustration. An in-between size (13, 15, 24) does not compile.",
+        "caja": "<strong>Measure the box, not the drawing.</strong> An icon fills the box of its size, centred: 14 × 14 by default. Each Material Symbols glyph leaves its own air (<code>close</code> more than <code>edit</code>, which the DD-104 calibration pushes past its box), and it is not offset icon by icon with margins, <code>scale</code> or nudges: Figma, the prototype and the app are compared by the box. A glyph that looks wrong in its box is an exception, decided one at a time (DD-286).",
+        "cajaMuestra": "Four icons with the same 28 box and different air inside"
       },
       "color": {
         "title": "Color with meaning",
@@ -531,7 +533,7 @@
         "boton": "Icon-only button: <code>ariaLabel</code>. The button shows the tooltip, also on focus; a <code>title</code> is redundant.",
         "contraste": "Contrast of at least 3:1 and a target of at least 24 px."
       },
-      "foot": "Checked against <a href=\"https://www.nngroup.com/articles/icon-usability/\" target=\"_blank\" rel=\"noopener\">NN/g, Icon Usability</a> and <a href=\"https://primer.style/product/components/icon-button/\" target=\"_blank\" rel=\"noopener\">Primer's IconButton</a>. Decision: DD-200.",
+      "foot": "Checked against <a href=\"https://www.nngroup.com/articles/icon-usability/\" target=\"_blank\" rel=\"noopener\">NN/g, Icon Usability</a> and <a href=\"https://primer.style/product/components/icon-button/\" target=\"_blank\" rel=\"noopener\">Primer's IconButton</a>. Decisions: DD-200 and DD-286.",
       "note": "The rule lives in the icons package (<code>SC_ICONS</code> and <code>SC_ICON_RESERVADOS</code>) and <code>audit:icons</code> enforces it."
     },
     "spacing": {
