@@ -310,6 +310,8 @@
   servido en RAÍZ (Cloudflare); si algún día va a subpath, pasar a `APP_BASE_HREF`/ruta relativa.
 
 ## Operador / sesiones aparte
+- ✅ **1.2.0 cortada** (2026-12-14) — menor: contrato medido contra `v1.1.0` sin nada quitado; la fuente de iconos
+  del DS ajustada a su caja (DD-287), con el set de 332 iconos; `grade` y `opticalSize` en desuso hasta 2.0.0.
 - ✅ **1.1.0 cortada** (2026-11-26) — menor, sin roturas: antes del corte se midió el contrato contra el tag
   `v1.0.0` (tokens `--sc-*`, exports, selectores, entradas y sus tipos) y lo único que faltaba (la familia `azure`
   y el `null` de `appendTo` en `sc-select`) vuelve en desuso hasta 2.0.0, como los 31 tokens de #417.

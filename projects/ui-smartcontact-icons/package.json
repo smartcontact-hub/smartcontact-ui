@@ -1,6 +1,6 @@
 {
   "name": "@smartcontact-hub/icons",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Smart Contact Design System — the <sc-icon> component and the DS icon font (Material Symbols fitted to its box).",
   "keywords": [
     "angular",
