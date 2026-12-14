@@ -3301,7 +3301,7 @@
     "compliance_chart": "Pourcentage d'intention et d'agent en moins de 3 minutes",
     "times_chart": "Temps moyen jusqu'à l'intention et jusqu'au décroché de l'agent",
     "heatmap": "Appels par jour de la semaine et tranche de deux heures",
-    "definitions": "Définition des indicateurs",
+    "formula": "Mode de calcul : {{formula}}",
     "monitor": "Moniteur loi SAC"
   }
 }

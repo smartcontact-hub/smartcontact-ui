@@ -3301,7 +3301,7 @@
     "compliance_chart": "Percentagem de intenção e de agente em menos de 3 minutos",
     "times_chart": "Tempo médio até à intenção e até o agente atender",
     "heatmap": "Chamadas por dia da semana e faixa de duas horas",
-    "definitions": "Definição de indicadores",
+    "formula": "Como se calcula: {{formula}}",
     "monitor": "Monitor Lei SAC"
   }
 }

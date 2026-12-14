@@ -42,6 +42,7 @@
 >
 > | Tema | DD |
 > |---|---|
+> | Ley SAC tras la revisión con posventa y BI: arriba lo del ejercicio (indicadores, actividad, mapa) y «Agrupar por» justo encima de lo que agrupa (gráficas y detalle) · la línea de cada indicador, por meses · sin comparación con el ejercicio anterior · «Exportar» en el panel del detalle y las definiciones en un tooltip junto a cada indicador: el contrato del iframe queda en alto y tema · la actividad baja a 1207 px | DD-290 |
 > | Cada icono, construido para su caja: la fuente del DS sale de Material con la zona útil llenando la caja, cada forma con su silueta y lo que se saldría encogido con el trazo igualado, a 400 y a 600 · nada se corrige al pintar (fuera la calibración 24/18) · una fuente para todas las apps del DS, con el «+» redondeado dentro · lo vigilan `icons:subset:check` y el e2e de iconos · `grade` y `opticalSize`, en desuso (enmienda DD-104 §1, §2 y §4, DD-189, DD-240, DD-264 y DD-286 §2 y §3) | DD-287 |
 > | Iconos: se mide la caja, no el dibujo · 14 × 14 de serie (la talla de la escala, o la del texto junto a un texto), centrado · el aire de cada glifo de Material es del glifo y no se compensa en una pantalla (ni `scale`, ni desplazamientos, ni márgenes negativos) · las excepciones, una a una · el contenedor con aire fijo, más adelante · lo miden el validador de flujos y el del MCP | DD-286 |
 > | Agentes como los construye desarrollo: PIN, Contraseña y Regenerar contraseña escondidas de inicio (las dos últimas, con el permiso de ver contraseñas; la contraseña tapada y nunca en el Excel) · regenerar y «Expirar contraseña» preguntan en el aviso centrado, como en la app (enmienda DD-205 §2 y DD-241) · un agente nuevo nace con el orden aleatorio de Contact Center › General · la extensión sin elegir dice «Seleccionar» | DD-285 |
@@ -193,6 +194,60 @@
 > | Siete divergencias deliberadas entre flujos, que NO se unifican | DD-36 |
 > | `--sc-bg-default` es el suelo del shell, nunca una superficie | DD-34 |
 > | El título de página vive en el cuerpo; la identidad, en el breadcrumb | DD-33 |
+
+---
+
+## DD-290 · 2026-12-14 — Ley SAC tras la revisión con posventa y BI: «Agrupar por» encima de lo que agrupa, sin comparar con el año anterior, «Exportar» con su tabla y las definiciones junto a cada indicador
+
+**Contexto** · En la revisión del monitor de la Ley SAC con posventa y con BI, que lo construye, salieron cinco cosas:
+1. Quien lo probaba cambiaba «Agrupar por» y esperaba que cambiaran las cifras de los indicadores, que no cambian. El
+   selector iba entre los filtros y los indicadores, y parecía la cabecera de todo lo de debajo.
+2. La variación frente al mismo período del año anterior no se puede calcular: no hay datos del ejercicio anterior. Lo
+   que falta para el 95 % sí, porque sale de la propia cifra.
+3. «Descargar informe», en la cabecera del Supervisor, parecía bajar el monitor entero, y solo baja la tabla de detalle.
+   Además, BI no puede poner nada en esa cabecera: el botón dependía de un mensaje que el Supervisor manda al iframe.
+4. El modal de definiciones lo abría el Supervisor a petición del monitor. Eso pide trabajo al equipo del marco, y abierto
+   dentro del iframe se descentra respecto a la cabecera. Para la revisión, un tooltip basta.
+5. El iframe más estrecho del Supervisor de producción mide 1207 px. Con el salto a 1200, la fila de indicadores y
+   actividad no saltaba nunca.
+
+**Decisión** · Enmienda los requerimientos para BI (`docs/handoff-ley-sac-bi.md`: R-9 a R-14, R-21, R-30 y §6; retira
+R-6, R-7, R-13 y R-22):
+1. **Dos zonas.** Arriba, lo del ejercicio entero: filtros, indicadores, actividad y mapa de carga. Debajo, «Agrupar por»
+   y justo después lo único que agrupa: las dos gráficas y la tabla de detalle. El mapa sube por encima de «Agrupar
+   por» porque tampoco cambia con él.
+2. **La línea pequeña de cada indicador va por meses del ejercicio**, siempre, para que nada de lo de arriba dependa del
+   selector de abajo. En un recuento, cada punto es la media diaria del mes: si no, el mes en curso y febrero parecen
+   caídas.
+3. **Sin comparación con el ejercicio anterior**: fuera la variación interanual, su color y su icono. Se queda el aviso
+   del 95 % (cifra y borde en rojo, «−X,X pp para el 95 %»).
+4. **«Exportar» en la cabecera del panel del detalle**, dentro del monitor, sin aviso (la descarga es el resultado). La
+   página del Supervisor ya no tiene botón y el mensaje `sc-embed:download` desaparece.
+5. **Cada indicador lleva un icono `info` unido a la última palabra de su nombre**, con la fórmula en un tooltip que sale
+   también con el teclado. Fuera el botón «Definición de indicadores», el modal y el mensaje `sc-embed:definitions`: el
+   contrato del iframe queda en dos mensajes, alto y tema.
+6. **La actividad baja debajo de los indicadores con el iframe a 1207 px o menos** (`75.4375rem`). En una fila de
+   tarjetas, nombre, cifra y base se alinean aunque un nombre parta en dos líneas (`subgrid`).
+
+**Razón** · Un control va encima de lo que cambia y de nada más: así se lee su alcance sin probarlo. Una cifra sin
+datos detrás no se enseña. Lo que se abre (la descarga, una definición) va anclado a lo suyo, y así no necesita al
+Supervisor ni se descentra en el iframe. Y el salto se mide en el iframe real más estrecho, no en un número redondo.
+
+**Descartadas** ·
+- *Bajar los filtros en vez de «Agrupar por»*: los filtros sí cambian todo el monitor, así que su sitio es arriba.
+- *Dejar la línea pequeña siguiendo a «Agrupar por»*: un selector de abajo cambiaría algo de arriba, que es la confusión
+  que se quería quitar.
+- *Dejar la variación a cero o con «—»*: ocupa sitio para decir que no hay dato.
+- *El modal dentro del iframe*: se centra en el alto del iframe (unos 2000 px), lejos de la vista.
+- *Un solo tooltip con las seis definiciones en el botón*: seis fórmulas no caben en un tooltip.
+- *El toast de exportar de los listados (DD-284)*: dentro del iframe sale arriba del monitor, lejos del botón; el monitor
+  sigue fuera de esa regla.
+
+**Consecuencias** · `embed-protocol.ts` queda en `sc-embed:height` y `sc-embed:theme`; la página de la Ley SAC solo pone
+título y tema; fuera `ley_sac.definitions` de los cuatro idiomas (cierra el P2 del 2026-12-07 de la auditoría
+semanal) y entra `ley_sac.formula`, el nombre accesible del icono de cada definición. Queda como evolutivo, sin fecha: los dos tiempos medios frente a los 3 minutos, con un aviso como el del 95 %.
+Cuando el iframe esté montado, BI ajusta los contenedores a las resoluciones reales y se repasa el responsive. Prueba:
+`e2e/supervisor/ley-sac.spec.ts`.
 
 ---
 

@@ -1,5 +1,5 @@
 <main class="sac">
-  <!-- Filtros: recalculan todo. Las definiciones, a su derecha. -->
+  <!-- Filtros: recalculan todo el monitor. -->
   <section class="sac__filters" [attr.aria-label]="'ley_sac.filters' | translate">
     <div class="sac__fields">
       <sc-select label="Servicio" [options]="serviceOpts" optionValue="value" [value]="service()" (valueChange)="service.set($any($event))" />
@@ -7,59 +7,40 @@
       <sc-select label="Idioma" [options]="langOpts" optionValue="value" [value]="language()" (valueChange)="language.set($any($event))" />
       <sc-select label="Ejercicio" [options]="yearOpts" optionValue="value" [value]="year()" (valueChange)="year.set($any($event))" />
     </div>
-    <sc-button
-      class="sac__defs"
-      variant="secondary"
-      appearance="text"
-      icon="info"
-      label="Definición de indicadores"
-      ariaHasPopup="dialog"
-      (clicked)="openDefinitions()"
-    />
   </section>
 
-  <!-- La agrupación, fuera de la caja de filtros y encima de todo lo que agrupa. -->
-  <div class="sac__grain">
-    <span class="sac__grain-label sc-text-caption-semibold" id="sac-grain">Agrupar por</span>
-    <sc-selectbutton
-      [options]="grainOpts"
-      optionValue="value"
-      [allowEmpty]="false"
-      ariaLabelledBy="sac-grain"
-      [value]="grain()"
-      (valueChange)="grain.set($any($event))"
-    />
-  </div>
-
+  <!-- Lo del ejercicio entero: indicadores, actividad y mapa. «Agrupar por» no los cambia, así que va debajo de ellos. -->
   <section class="sac__overview" [attr.aria-label]="'ley_sac.indicators' | translate">
     <ul class="sac__kpis">
       @for (k of kpis(); track k.def.id) {
         <li class="sac__kpi" [class.sac__kpi--alert]="k.belowTarget">
-          <p class="sac__kpi-label sc-text-caption-regular">{{ k.def.label }}</p>
+          <!-- La definición, pegada a su indicador: un tooltip anclado al icono, sin capa que centrar fuera del iframe.
+               El icono va unido a la última palabra del rótulo: si el rótulo parte en dos líneas, no baja solo. -->
+          <p class="sac__kpi-label sc-text-caption-regular">{{ k.labelHead }}<span class="sac__kpi-tail">{{ k.labelTail }}<span
+                class="sac__kpi-info"
+                role="img"
+                tabindex="0"
+                [attr.aria-label]="'ley_sac.formula' | translate: { formula: k.def.formula }"
+                [pTooltip]="k.def.formula"
+                tooltipPosition="top"
+                tooltipEvent="both"
+              ><sc-icon name="info" size="inherit" aria-hidden="true" /></span></span>
+          </p>
           <div class="sac__kpi-figure">
             <span class="sac__kpi-value sc-text-h2-semibold" [class.sac__kpi-value--alert]="k.belowTarget">{{ k.value }}</span>
             <div class="sac__spark" aria-hidden="true">
               <p-chart type="line" [data]="sparkData(k.spark)" [options]="sparkOptions" height="100%" />
             </div>
           </div>
-          <div class="sac__kpi-foot">
-            @if (k.delta; as d) {
-              <span class="sac__delta sac__delta--{{ k.tone }} sc-text-caption-semibold">
-                <sc-icon [name]="k.deltaIcon" size="inherit" aria-hidden="true" />
-                {{ d }}
-                <span class="visually-hidden">frente al mismo período del año anterior</span>
-              </span>
-            }
-            <!-- Bajo el umbral de la ley, la base cede el sitio a lo que falta para llegar: icono y texto, nunca solo el rojo. -->
-            @if (k.belowTarget) {
-              <span class="sac__kpi-base sac__kpi-base--alert sc-text-caption-semibold">
-                <sc-icon name="error" size="inherit" aria-hidden="true" />
-                −{{ k.gap }} pp para el {{ k.def.target }} %
-              </span>
-            } @else {
-              <span class="sac__kpi-base sc-text-caption-regular">{{ k.def.base }}</span>
-            }
-          </div>
+          <!-- Bajo el umbral de la ley, la base cede el sitio a lo que falta para llegar: icono y texto, nunca solo el rojo. -->
+          @if (k.belowTarget) {
+            <span class="sac__kpi-base sac__kpi-base--alert sc-text-caption-semibold">
+              <sc-icon name="error" size="inherit" aria-hidden="true" />
+              −{{ k.gap }} pp para el {{ k.def.target }} %
+            </span>
+          } @else {
+            <span class="sac__kpi-base sc-text-caption-regular">{{ k.def.base }}</span>
+          }
         </li>
       }
     </ul>
@@ -79,19 +60,6 @@
           </li>
         }
       </ul>
-    </sc-panel>
-  </section>
-
-  <section class="sac__charts" [attr.aria-label]="'ley_sac.charts' | translate">
-    <sc-panel class="sac__panel" header="Cumplimiento por {{ grainLabel().toLowerCase() }}">
-      <div class="sac__chart">
-        <p-chart type="bar" [data]="complianceData()" [options]="complianceOptions()" height="100%" [ariaLabel]="'ley_sac.compliance_chart' | translate" />
-      </div>
-    </sc-panel>
-    <sc-panel class="sac__panel" header="Tiempos medios de respuesta">
-      <div class="sac__chart">
-        <p-chart type="line" [data]="timesData()" [options]="timesOptions()" height="100%" [ariaLabel]="'ley_sac.times_chart' | translate" />
-      </div>
     </sc-panel>
   </section>
 
@@ -119,7 +87,37 @@
     </div>
   </sc-panel>
 
+  <!-- «Agrupar por», justo encima de lo único que agrupa: las gráficas y el detalle. -->
+  <div class="sac__grain">
+    <span class="sac__grain-label sc-text-caption-semibold" id="sac-grain">Agrupar por</span>
+    <sc-selectbutton
+      [options]="grainOpts"
+      optionValue="value"
+      [allowEmpty]="false"
+      ariaLabelledBy="sac-grain"
+      [value]="grain()"
+      (valueChange)="grain.set($any($event))"
+    />
+  </div>
+
+  <section class="sac__charts" [attr.aria-label]="'ley_sac.charts' | translate">
+    <sc-panel class="sac__panel" header="Cumplimiento por {{ grainLabel().toLowerCase() }}">
+      <div class="sac__chart">
+        <p-chart type="bar" [data]="complianceData()" [options]="complianceOptions()" height="100%" [ariaLabel]="'ley_sac.compliance_chart' | translate" />
+      </div>
+    </sc-panel>
+    <sc-panel class="sac__panel" header="Tiempos medios de respuesta">
+      <div class="sac__chart">
+        <p-chart type="line" [data]="timesData()" [options]="timesOptions()" height="100%" [ariaLabel]="'ley_sac.times_chart' | translate" />
+      </div>
+    </sc-panel>
+  </section>
+
+  <!-- Exportar va con la tabla que descarga: en la cabecera de la página parecía que bajaba el monitor entero. -->
   <sc-panel class="sac__panel sac__panel--table" header="Detalle por {{ grainLabel().toLowerCase() }}">
+    <ng-template #icons>
+      <sc-button variant="secondary" appearance="text" size="sm" [icon]="downloadIcon" label="Exportar" (clicked)="download()" />
+    </ng-template>
     <sc-datatable [value]="rows()" [columns]="columns()" dataKey="id" size="sm" scrollable tableMinWidth="52rem" />
   </sc-panel>
 </main>
