@@ -44,7 +44,7 @@
 > |---|---|
 > | Agentes como los construye desarrollo: PIN, Contraseña y Regenerar contraseña escondidas de inicio (las dos últimas, con el permiso de ver contraseñas; la contraseña tapada y nunca en el Excel) · regenerar y «Expirar contraseña» preguntan en el aviso centrado, como en la app (enmienda DD-205 §2 y DD-241) · un agente nuevo nace con el orden aleatorio de Contact Center › General · la extensión sin elegir dice «Seleccionar» | DD-285 |
 > | Exportar, como se ve, en todos los listados: las columnas a la vista en su orden, las filas en el de la tabla y un toast con la cifra («5 agentes exportados a Excel»); Tipificaciones, en su formato de importar (enmienda DD-274 §2 y §3 y DD-225 §10) | DD-284 |
-> | Con el mundo simulado, las cifras de operación salen de la configuración (horarios, grupos, agentes) y no del azar · una herramienta de quien enseña la app va en la barra de arriba, junto al avatar (`TopBarSlotService.tool`) · un navegador automático no lo enciende sin `?simulador=1` | DD-283 |
+> | Con el mundo simulado, las cifras de operación salen de la configuración (horarios, grupos, agentes) y no del azar · su reloj se abre desde la línea de estado del Dashboard, como una banda que empuja las cajas y no las tapa · un navegador automático no lo enciende sin `?simulador=1` | DD-283 |
 > | El editor de Horarios tras las recomendaciones del estrés: un clic en cualquier punto de una franja abre sus horas (bordes de un tercio como mucho) · «+» siempre a la vista · con una hora rechazada el globo no se cierra y Esc la descarta · la raya sobre una franja, sin tijeras · ⌘V pega donde está el foco · el ejemplo «Postventa» es solo su semana (enmienda DD-271 y DD-277 §1 y §5) | DD-281 |
 > | `sc-datepicker` con `timeOnly` lee la hora como se escribe («8», «830», «8.30», «8h», «20», «24:00»), deja a la vista y en rojo lo que no es una hora con cómo escribirla (`timeRejected` para quien lo enseña en otro sitio), dice `hh:mm` vacío y no abre el panel al entrar en el campo | DD-278 |
 > | El editor de Horarios tras estresarlo: un clic en el mapa con un globo abierto solo lo cierra (arrastrar sí dibuja) · ⌘Z deshace la semana y la zona, no el nombre ni la descripción · «Descartar cambios» se recupera con ⌘Z · el aviso del nombre no salta al salir del campo donde el cursor se puso solo · el foco no se pierde al borrar una franja y Tab al final de un globo lo cierra · la copia guardada dice sus propios usos (enmienda DD-271, DD-272 §3 y DD-273 §1) | DD-277 |
@@ -303,8 +303,11 @@ horario o desconectar a un agente no cambiaba nada fuera de su ficha.
 3. **La configuración es una línea de tiempo.** Un cambio manda desde el segundo del mundo en que se hizo: lo ya pasado no se
    reescribe. Cambiar de día o volver atrás en el reloj empieza la línea de nuevo.
 4. **Un reloj con mando.** La hora del mundo es la de Madrid, a la de verdad, ×10, ×60 o parada, con saltos a un lunes por la
-   mañana, un lunes por la tarde, un viernes y un sábado. El mando es un botón de solo reloj en la barra de arriba, junto al avatar, con un punto cuando el mundo no va a la hora de verdad
-   (`TopBarSlotService.tool`, que pone el arranque y no la página). En la dirección: `?simulador=0|1`, `?hora=AAAA-MM-DDTHH:MM`
+   mañana, un lunes por la tarde, un viernes y un sábado. El mando se abre desde la línea de estado del Dashboard, la que dice
+   la hora de las cifras: si el mundo no va a la hora de verdad dice «Mundo simulado» en vez de «En directo», y el mando sale
+   como una banda bajo la cabecera, en el flujo de la página, que empuja las cajas y no tapa ninguna. Fuera del Dashboard no
+   está. (Hasta el 2026-12-14 era un botón de reloj en la barra de arriba, junto al avatar: molestaba en todas las pantallas y
+   su panel tapaba el bento.) En la dirección: `?simulador=0|1`, `?hora=AAAA-MM-DDTHH:MM`
    y `?velocidad=0|1|10|60`; lo elegido dura lo que la pestaña.
 5. **Las pruebas de antes, intactas.** Un navegador automático no enciende el mundo salvo con `?simulador=1`, como la carga
    simulada: los e2e existentes siguen viendo sus cifras fijas. Lo nuevo lo mide `e2e/supervisor/simulador-centralita.spec.ts`
