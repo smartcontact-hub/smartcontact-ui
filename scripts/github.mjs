@@ -182,10 +182,17 @@ export function cliente({ gh = ghReal, git = gitReal } = {}) {
     ficherosDePr(numero) {
       return api(`pulls/${numero}/files?per_page=100`).map((f) => f.filename);
     },
-    /** Los `## DD-N` que añade el `docs/DECISIONS.md` de un PR, sacados de su parche (DD-175). */
+    /**
+     * Los `## DD-N` que añade un PR, sacados de su parche (DD-175): del historial de decisiones o, en una rama de antes
+     * de DD-288, de `docs/DECISIONS.md`. Una entrada que solo cambia de fichero no es nueva.
+     */
     ddsDePr(numero) {
-      const f = api(`pulls/${numero}/files?per_page=100`).find((x) => x.filename === 'docs/DECISIONS.md');
-      return ddsAnadidas(f?.patch);
+      const parche = api(`pulls/${numero}/files?per_page=100`)
+        .filter((x) => x.filename === 'docs/DECISIONS-HISTORIAL.md' || x.filename === 'docs/DECISIONS.md')
+        .map((x) => x.patch ?? '')
+        .join('\n');
+      const quitadas = new Set([...parche.matchAll(/^-## DD-(\d+)\b/gm)].map((m) => Number(m[1])));
+      return ddsAnadidas(parche).filter((n) => !quitadas.has(n));
     },
     /** Los últimos PRs fundidos (el REST no filtra por fundido: se piden cerrados y se quedan los que tienen fecha). */
     prsFundidos(cuantos = 40) {

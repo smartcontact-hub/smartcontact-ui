@@ -46,7 +46,8 @@
  *      (LEARNINGS #2 y #6: «un gate que no enrojece no es un gate»). Los que nacieron sin él están
  *      en una lista que solo puede ENCOGER: si un legado gana test, sale de la lista en el mismo commit.
  *   H. Un doc que declara "caduca el YYYY-MM-DD" y ya venció → hay que decidir, no ignorarlo.
- *   I. `DECISIONS.md` cumple el "newest first" que promete su propia cabecera.
+ *   I. El historial de decisiones cumple el "newest first" que promete su cabecera, sin números repetidos, y
+ *      cada DD suya tiene su línea en `DECISIONS.md`, lo que manda hoy (DD-288).
  *   R. Cada decisión que el índice o un título declara enmendada lo avisa bajo su propio título
  *      (`scripts/decisions-enmiendas.mjs`): quien llega a ella por un enlace lee la vieja, no el índice.
  *   J. "el CI son N pasos" cuadra con los pasos con `name:` de `ci.yml`. Esa cifra vive en 5
@@ -70,7 +71,7 @@ import { resolve } from 'node:path';
 import { compararPatrones } from './patrones-parity.mjs';
 import { revisarLearnings } from './learnings-shape.mjs';
 import { revisarHandoff } from './handoff-shape.mjs';
-import { enmiendasSinAviso, explicar } from './decisions-enmiendas.mjs';
+import { enmiendasSinAviso, explicar, ddsSinLinea, explicarSinLinea, VIGENTES, HISTORIAL } from './decisions-enmiendas.mjs';
 import { localizarMemoria, leerMemoria, revisarMemoria } from './memory-shape.mjs';
 import { BASE, TAGS_PERMANENTES, faltaBase, revisarSello } from './handoff-seal.mjs';
 
@@ -334,7 +335,7 @@ for (const { path, lines } of files) {
   }
 }
 
-// ── CHECK I — DECISIONS.md promete "newest first" y tiene que cumplirlo ────────────
+// ── CHECK I — el historial de decisiones promete "newest first" y tiene que cumplirlo ──
 // Su cabecera dice "Formato DD-N, newest first". Estuvo roto desde el 2026-06-30 —los DD-21..34
 // se anexaron ASCENDENTE al final— y estaba anotado como pendiente en DOCS-INDEX todo ese
 // tiempo, creciendo. Un doc que declara una regla y la incumple enseña que sus reglas son
@@ -344,14 +345,19 @@ for (const { path, lines } of files) {
 // llamaron DD-122 a su decisión. El conflicto de git se resuelve quedándose con las dos, y el
 // orden no ve un empate: dos DD-122 seguidas pasaban. Los apéndices repiten número a propósito
 // y no cuentan como repetidos.
+//
+// Y ninguna se pierde (DD-288, 2026-12-14): desde que el registro se partió en lo que manda hoy
+// (`DECISIONS.md`, una línea por DD) y el historial entero, cada `## DD-N` del historial tiene su
+// fila en `DECISIONS.md`. Sin esto, una decisión nueva que solo entra al historial no la ve quien
+// lee lo vigente, que es justo el problema que llevó a partirlo.
 {
-  const dec = readFileSync(resolve(root, 'docs/DECISIONS.md'), 'utf8');
+  const dec = readFileSync(resolve(root, HISTORIAL), 'utf8');
   const cabeceras = [...dec.matchAll(/^## DD-(\d+)(·)?/gm)];
   const nums = cabeceras.map((m) => Number(m[1]));
   for (let i = 1; i < nums.length; i++)
     if (nums[i] > nums[i - 1]) {
       fail(
-        `docs/DECISIONS.md — rompe su propio "newest first": DD-${nums[i]} va DESPUÉS de DD-${nums[i - 1]}. Mueve el bloque arriba (los apéndices \`DD-N·x\` van pegados a su DD-N).`,
+        `${HISTORIAL} — rompe su propio "newest first": DD-${nums[i]} va DESPUÉS de DD-${nums[i - 1]}. Mueve el bloque arriba (los apéndices \`DD-N·x\` van pegados a su DD-N).`,
       );
       break; // uno basta: el arreglo es reordenar, no ir uno a uno
     }
@@ -359,8 +365,9 @@ for (const { path, lines } of files) {
   const repetido = principales.find((n, i) => principales.indexOf(n) !== i);
   if (repetido !== undefined)
     fail(
-      `docs/DECISIONS.md — DD-${repetido} está dos veces: dos decisiones no comparten número. Renumera la que entró después al siguiente libre, con todas sus citas.`,
+      `${HISTORIAL} — DD-${repetido} está dos veces: dos decisiones no comparten número. Renumera la que entró después al siguiente libre, con todas sus citas.`,
     );
+  for (const n of ddsSinLinea(dec, readFileSync(resolve(root, VIGENTES), 'utf8'))) fail(explicarSinLinea(n));
 }
 
 // ── CHECK R — cada decisión enmendada lo avisa bajo su título ─────────────────────
@@ -368,7 +375,7 @@ for (const { path, lines } of files) {
 // enlace o una búsqueda lee la vieja. El 2026-11-29 había 31 enmendadas sin aviso, y 29 más que solo
 // lo decían en el cuerpo. Las reglas y el motivo viven en `scripts/decisions-enmiendas.mjs`.
 {
-  const dec = readFileSync(resolve(root, 'docs/DECISIONS.md'), 'utf8');
+  const dec = [VIGENTES, HISTORIAL].map((f) => readFileSync(resolve(root, f), 'utf8')).join('\n');
   for (const r of enmiendasSinAviso(dec)) fail(explicar(r));
 }
 

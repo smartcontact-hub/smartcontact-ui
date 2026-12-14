@@ -67,9 +67,9 @@ estaban puestos. Por eso «Cierra con» nombra lo que en local vigilan los ganch
 1. **Una pantalla, un hilo.** Dos hilos no tocan a la vez la misma pantalla ni el mismo componente del DS: lo que
    comparte ficheros va en serie.
 2. **El número de DD lo reparte el coordinador**: el siguiente libre en `origin/main` más los ya repartidos a hilos
-   vivos. Si aun así chocan, renumera el que funde después (cabecera de [`DECISIONS.md`](./DECISIONS.md)).
-3. **Cada hilo escribe solo su tramo** del hand-off de su frente. Los registros compartidos (`DECISIONS.md`,
-   `CHANGELOG.md`, `LEARNINGS.md`) van en el PR del hilo; si chocan, los resuelve el que funde después, trayendo `main`.
+   vivos. Si aun así chocan, renumera el que funde después (cabecera de [`DECISIONS-HISTORIAL.md`](./DECISIONS-HISTORIAL.md)).
+3. **Cada hilo escribe solo su tramo** del hand-off de su frente. Los registros compartidos (`DECISIONS.md` y su
+   historial, `CHANGELOG.md`, `LEARNINGS.md`) van en el PR del hilo; si chocan, los resuelve el que funde después, trayendo `main`.
 
 ## Cuándo no abrir hilo
 

@@ -666,12 +666,12 @@ function sitemapXml(fichas, fund, fecha) {
 
 /**
  * Las decisiones (DD) que nombran a cada componente, de la más nueva a la más vieja, para la pestaña «Pautas» de su
- * ficha: una DD cuenta si cita su selector entre comillas invertidas (`sc-button`, `<sc-button>`). Se lee de
- * `docs/DECISIONS.md`, un `## DD-NNN · fecha — título` por decisión; si algún día se parte en un fichero por DD, esta
- * es la función que hay que tocar. PURA respecto al texto → testeable.
+ * ficha: una DD cuenta si cita su selector entre comillas invertidas (`sc-button`, `<sc-button>`). Se lee del historial,
+ * `docs/DECISIONS-HISTORIAL.md` (DD-288), un `## DD-NNN · fecha — título` por decisión con su entrada entera; si algún
+ * día se parte en un fichero por DD, esta es la función que hay que tocar. PURA respecto al texto → testeable.
  */
 export function decisionesPorSelector(decisiones, selectores) {
-  // Cada cabecera con su línea (para enlazar a `DECISIONS.md?plain=1#L<línea>`) y su texto hasta la siguiente.
+  // Cada cabecera con su línea (para enlazar a `DECISIONS-HISTORIAL.md?plain=1#L<línea>`) y su texto hasta la siguiente.
   const cabeceras = [...decisiones.matchAll(/^## (DD-\d+) · (\d{4}-\d{2}-\d{2}) — (.+)$/gm)].map((m, i, todas) => ({
     id: m[1],
     fecha: m[2],
@@ -735,7 +735,7 @@ export function generar() {
   const fund = fundamentos(fecha);
   const inicio = empezar(fecha);
   const llms = llmsTxt(fichas, fecha, fund, inicio);
-  const ddTxt = join(root, 'docs/DECISIONS.md');
+  const ddTxt = join(root, 'docs/DECISIONS-HISTORIAL.md');
   const decisiones = existsSync(ddTxt)
     ? decisionesPorSelector(readFileSync(ddTxt, 'utf8'), api.components.map((c) => c.selector))
     : {};
@@ -755,7 +755,7 @@ function escribir(dirBase, { fichas, fundamentos: fund, empezar: inicio, llms, f
     mkdirSync(join(dirBase, 'components'), { recursive: true });
     // La página «Instalar» lee de aquí la versión publicada y los requisitos (no se commitea: sale en cada build).
     writeFileSync(join(dirBase, 'components/_instalar.json'), JSON.stringify({ version: inicio.version, peers: inicio.peers }, null, 1) + '\n');
-    // La pestaña «Pautas» de cada ficha lee de aquí sus decisiones (no se commitea: sale de DECISIONS.md en cada build).
+    // La pestaña «Pautas» de cada ficha lee de aquí sus decisiones (no se commitea: sale del historial de decisiones en cada build).
     writeFileSync(join(dirBase, 'components/_decisiones.json'), JSON.stringify({ generado: fecha, porSelector: decisiones }, null, 1) + '\n');
     writeFileSync(join(dirBase, 'robots.txt'), robotsTxt());
     writeFileSync(join(dirBase, 'sitemap.xml'), sitemapXml(fichas, fund, fecha));

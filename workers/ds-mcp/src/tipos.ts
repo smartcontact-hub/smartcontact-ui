@@ -66,7 +66,10 @@ export interface Decision {
   titulo: string;
   enmienda: string | null;
   decision: string;
+  /** Su fila en `docs/DECISIONS.md`, lo que manda hoy. */
   linea: number;
+  /** Su entrada entera en `docs/DECISIONS-HISTORIAL.md` (DD-288); falta en los datos de antes de partir el registro. */
+  lineaHistorial?: number;
 }
 
 export interface Arquetipo {
