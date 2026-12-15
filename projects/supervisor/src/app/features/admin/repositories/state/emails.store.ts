@@ -93,7 +93,7 @@ const TRIGGER_SEED: readonly EmailTrigger[] = [
   },
   {
     id: 2,
-    name: 'Prueba de cola',
+    name: 'Urgentes',
     description: '',
     label: '',
     createdAt: '2026-10-05T15:52:23',
@@ -117,7 +117,8 @@ export const MailboxesStore = createRepoStore<Mailbox>('MailboxesStore', {
 export const EmailTriggersStore = createRepoStore<EmailTrigger>('EmailTriggersStore', {
   storageKey: 'sc-email-triggers-repo',
   versionKey: 'sc-email-triggers-repo-v',
-  currentVersion: 1,
+  // 2: el segundo trigger de fábrica se llama como un caso de verdad, «Urgentes» (DD-291), ahora que sale en el hub.
+  currentVersion: 2,
   defaults: TRIGGER_SEED,
 });
 

@@ -108,6 +108,17 @@ El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; 
 El del día que dice de dónde viene, «Grupos» con nombres y las leyes de los tooltips (2026-11-13, DD-254; sus dos trampas, la
 del tooltip que PrimeNG ya baja solo y la de `defaultDate` de `p-datepicker`, siguen ahí): `git show 9ff885f:docs/handoff/supervisor-fichas.md`.
 El de Variables fuera de «Próximamente» (2026-11-16, DD-255; su «No hecho» sigue en pie): `git show 864b58d2:docs/handoff/supervisor-fichas.md`.
+El del nombre de grupo y agente en General (2026-11-23, DD-258; su «No hecho» sigue en pie): `git show ffb65a9d:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-15 · Email sale de «Próximamente» en el hub de Repositorios (DD-291)
+
+> **Sello:** rama `claude/activar-email-repositorios` sobre `main` HEAD `2c50c557` (#730 fundido).
+
+- **Hecho**: la tarjeta Email abre su panel, con una entrada por cuenta y otra por trigger, cada una a su editor y con
+  «Cuenta de correo» o «Trigger» de detalle. El trigger de fábrica «Prueba de cola» pasa a «Urgentes» (almacén v2).
+- **No hecho**: el COA de 4064 y Figma (`figma-pendiente` §64); «Contraseña» de `sc-password` rotula a 14/500 y sus
+  vecinas a 12/600 (DS); el trigger rotula su acción «Acción por defecto».
+- **Trampa**: el panel pinta con `track e.id`, y cuentas y triggers cuentan desde 1: el id lleva el tipo (`cuenta-1`).
 
 ## ✅ 2026-12-13 · Horarios: las seis recomendaciones del estrés (DD-281)
 
@@ -137,17 +148,6 @@ El de Variables fuera de «Próximamente» (2026-11-16, DD-255; su «No hecho» 
   Numeración especial cuenta su guardado en el toast y descarta a lo guardado. `andamiaje-editores.spec.ts` mide la barra.
 - **No hecho**: Figma (la barra de las fichas) y los COA que digan «Deshacer». El editor de Horarios (DD-272) ya lo
   hacía; su clave propia pasa a la común.
-
-## ✅ 2026-11-23 · El nombre de grupo y agente se cambia en General, no en el título (DD-258)
-
-> **Sello:** rama `claude/quitar-nombre-editable` sobre `main` HEAD `49ff8aac` (#639 fundido).
-
-- **Hecho**: el título de las fichas de grupo y agente es texto en los tres modos, como el de Usuarios; fuera
-  `sc-name-inplace`, su mapeo de Code Connect y su prueba. En el Figma Supervisor, la fila 2 de la edición de grupo y de
-  agente dice que el título es texto, y los mapas pierden `p-inplace` (registro en `docs/guia-tokens.md`). Las congeladas
-  de SISMAC-4058, 4062 y 4064 avanzan al commit fundido (`docs/PROTOTIPOS.md`).
-- **No hecho**: los COA de SISMAC-4058 y SISMAC-4062 viven fuera del repo y piden su sesión; y el mapeo ya publicado de
-  Code Connect se quita con `figma connect unpublish` y token (`docs/code-connect.md`).
 
 ## SIGUIENTE — sin preguntar
 
