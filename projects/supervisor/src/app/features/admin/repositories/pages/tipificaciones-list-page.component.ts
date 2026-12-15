@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -23,7 +22,7 @@ import {
 } from '@smartcontact-hub/components';
 
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { ResultadoAccionService, XlsxExportService } from '@core/services';
+import { type PeticionDeExportar, ResultadoAccionService, XlsxExportService } from '@core/services';
 import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
 import { injectConfirmarBorradoVarios } from '@features/admin/services/confirmar-borrado';
@@ -68,7 +67,6 @@ const COLUMN_PREF_KEY = 'sc-tipificaciones-columns-v3';
   ],
   templateUrl: './tipificaciones-list-page.component.html',
   styleUrl: './tipificaciones-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TipificacionesListPageComponent {
   private readonly store = inject(TipificacionesStore);
@@ -266,17 +264,23 @@ export class TipificacionesListPageComponent {
     return [t('name'), t('description'), t('level_1'), t('level_2'), t('level_3')];
   }
 
-  /** Descarga lo que se ve, con las columnas de la plantilla: una fila por camino del árbol. */
-  protected onExport(visibleRows: readonly Tipificacion[]): void {
+  /**
+   * Descarga lo que se ve, en el orden de la tabla y con su toast (DD-284), pero con las columnas de la plantilla de
+   * importar y no las de la tabla: una fila por camino del árbol, para que lo descargado se pueda volver a importar.
+   */
+  protected onExport(peticion: PeticionDeExportar<Tipificacion>): void {
     const tr = (k: string) => this.translate.instant(k);
-    const filas = filasParaDescargar(visibleRows);
     this.xlsx.export({
       headers: this.cabecera(),
-      rows: filas,
+      rows: filasParaDescargar(peticion.filas),
       sheetName: tr('repositories.tipificaciones.title'),
       filePrefix: 'tipificaciones',
+      resultado: this.translate.instant(peticion.filas.length === 1 ? 'repositories.tipificaciones.toasts.exported_one' : 'repositories.tipificaciones.toasts.exported', {
+        count: peticion.filas.length,
+      }),
     });
   }
+
 
   private static readonly ERRORES_A_LA_VISTA = 20;
   protected readonly importOpen = signal(false);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
 /**
@@ -15,7 +15,6 @@ import { ScIconComponent } from '@smartcontact-hub/icons';
 @Component({
   selector: 'app-theme-toggle',
   imports: [ScIconComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
       type="button"

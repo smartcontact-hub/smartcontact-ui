@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -21,7 +20,6 @@ const STATES_SNIPPET = `<sc-toggleswitch [checked]="a()" (checkedChange)="a.set(
   selector: 'app-toggleswitch-demo',
   imports: [ScToggleSwitchComponent, StoryHostComponent],
   templateUrl: './toggleswitch-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToggleSwitchDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

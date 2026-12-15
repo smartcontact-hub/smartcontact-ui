@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -58,7 +57,6 @@ const ESTADOS_SNIPPET = `<sc-datepicker label="Fecha de inicio" />
   selector: 'app-datepicker-demo',
   imports: [ScDatepickerComponent, StoryHostComponent],
   templateUrl: './datepicker-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatepickerDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

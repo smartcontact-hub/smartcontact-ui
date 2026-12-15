@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -13,7 +12,7 @@ import { type MenuItem } from 'primeng/api';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
-import { ResultadoAccionService, XlsxExportService } from '@core/services';
+import { type CeldasExportadas, hojaComoSeVe, type PeticionDeExportar, ResultadoAccionService, XlsxExportService } from '@core/services';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 
@@ -49,7 +48,6 @@ const COLUMN_PREF_KEY = 'sc-users-columns-v1';
   ],
   templateUrl: './users-list-page.component.html',
   styleUrl: './users-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersListPageComponent {
   private readonly usersStore = inject(UsersStore);
@@ -307,30 +305,24 @@ export class UsersListPageComponent {
     this.deleteTarget.set(null);
   }
 
-  protected onExport(rows: readonly User[]): void {
-    const headers = [
-      this.translate.instant('users.export.code'),
-      this.translate.instant('users.export.name'),
-      this.translate.instant('users.export.email'),
-      this.translate.instant('users.export.identifier'),
-      this.translate.instant('users.export.type'),
-      this.translate.instant('users.export.status'),
-      this.translate.instant('users.export.created_at'),
-    ];
-    const data = rows.map((u) => [
-      u.code,
-      u.name,
-      u.email,
-      u.identifier,
-      this.typeLabel(u.type),
-      this.translate.instant(`users.status.${u.status}`),
-      u.createdAt,
-    ]);
+  /** Lo que se ve, como se ve (DD-284): las columnas a la vista en su orden y las filas en el de la tabla. */
+  protected onExport(peticion: PeticionDeExportar<User>): void {
+    const t = (key: string): string => this.translate.instant(key);
+    const celdas: CeldasExportadas<User> = {
+      name: [{ cabecera: t('users.export.name'), valor: (u) => u.name }],
+      email: [{ cabecera: t('users.export.email'), valor: (u) => u.email }],
+      identifier: [{ cabecera: t('users.export.identifier'), valor: (u) => u.identifier }],
+      type: [{ cabecera: t('users.export.type'), valor: (u) => this.typeLabel(u.type) }],
+      status: [{ cabecera: t('users.export.status'), valor: (u) => t(`users.status.${u.status}`) }],
+    };
     this.xlsx.export({
-      headers,
-      rows: data,
-      sheetName: this.translate.instant('users.export.sheet'),
+      ...hojaComoSeVe(peticion, celdas),
+      sheetName: t('users.export.sheet'),
       filePrefix: 'usuarios',
+      resultado: this.translate.instant(peticion.filas.length === 1 ? 'users.toasts.exported_one' : 'users.toasts.exported', {
+        count: peticion.filas.length,
+      }),
     });
   }
+
 }

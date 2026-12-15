@@ -46,7 +46,7 @@ test('grupo · encender «Tipificar» no acusa, tampoco al dejar General: gris y
   await expect(avisos(page, 'group-section-general')).toHaveCount(0);
   await expect(conPunto(page)).toHaveCount(0);
   // Hay un cambio, pero falta la tipificación: «Guardar» apagado. Sin línea de estado sobre el resumen (DD-222).
-  await expect(page.locator('.form-save-reason')).toHaveText('Cambios sin guardar');
+  await expect(page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios' })).toBeVisible();
   const guardar = page.locator('sc-top-bar').getByRole('button', { name: 'Guardar' });
   await expect(guardar).toBeDisabled();
   await expect(estado(page)).toHaveCount(0);

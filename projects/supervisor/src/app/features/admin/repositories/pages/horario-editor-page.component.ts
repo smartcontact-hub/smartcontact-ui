@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, HostListener, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, type ElementRef, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -38,9 +38,10 @@ import {
   type Semana,
   unirMedianoche,
   validarSemana,
+  zonaParaUnoNuevo,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
-import { opcionesDeZona, sinAcentos } from '../state/zonas-horarias';
+import { opcionesDeZona, relojDeAlli, sinAcentos, zonaDeQuienMira } from '../state/zonas-horarias';
 
 type Borrador = Omit<Horario, 'id'>;
 
@@ -78,10 +79,13 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
 /**
  * El editor de un horario: cuándo se atiende. A la izquierda, sus reglas (la semana habitual, los periodos y las
  * fechas especiales y festivos); a la derecha, el año resultante, que se repinta con cada cambio y dice de cada día sus
- * horas y quién las decide. Va en su ruta, como las fichas: Guardar y Deshacer suben a la barra de arriba.
+ * horas y quién las decide. Va en su ruta, como las fichas: Guardar y «Descartar cambios» suben a la barra de arriba.
  */
 @Component({
   selector: 'sc-horario-editor-page',
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+  },
   imports: [
     HorarioSemanaVistaComponent,
     ScButtonComponent,
@@ -96,7 +100,6 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
   ],
   templateUrl: './horario-editor-page.component.html',
   styleUrl: './horario-editor-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -122,7 +125,9 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   }
 
   protected readonly mode = signal<'create' | 'edit'>('create');
-  private horarioId: number | null = null;
+  /** El horario que se edita. Señal: la misma página pasa a otro horario sin desmontarse (al guardar como copia), y «Aplicado en»
+   *  tiene que seguirlo; como campo suelto, la copia enseñaba los sitios del original (DD-277). */
+  private readonly horarioId = signal<number | null>(null);
 
   /** La miga de la edición dice el nombre guardado (DD-238); al crear, el de la ruta. */
   private readonly nombreGuardado = signal<string | null>(null);
@@ -170,7 +175,17 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     return this.faltaElNombre() && !this.ocasion.acusa(FALTA_NOMBRE) ? ayudaDeObligatorio(this.translate.instant(FALTA_NOMBRE)) : undefined;
   });
 
+  /**
+   * El cursor se pone solo en el nombre de un horario nuevo (DD-272 §3). Salir de ahí sin haber escrito, que es lo que hace el
+   * primer clic en el mapa, no es dejar el campo vacío: el aviso sigue en gris hasta que se escriba y se borre, o se intente
+   * guardar (DD-277). Si se entra a mano, cuenta como siempre (DD-219).
+   */
+  private nombreAutoenfocado = false;
   protected dejarNombre(event: FocusEvent): void {
+    if (this.nombreAutoenfocado) {
+      this.nombreAutoenfocado = false;
+      return;
+    }
     if (this.faltaElNombre() && dejoElCampo(event)) this.ocasion.tocar(FALTA_NOMBRE);
   }
 
@@ -202,19 +217,31 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   protected readonly zonas = computed(() => {
     this.lang();
     const enUso = [this.zonaElegida(), ...this.store.items().map((h) => h.timezone)];
-    return opcionesDeZona(enUso, this.traducir, new Date());
+    return opcionesDeZona(enUso, this.traducir, new Date(), this.language.locale());
+  });
+
+  /** El instante de ahora, al minuto: lo que marca el reloj de la zona del horario. */
+  private readonly ahora = signal(Date.now());
+  /**
+   * Bajo la zona, cuando su reloj no marca lo mismo que el de quien mira, qué hora es allí y cuánto va de un reloj a otro
+   * («Ahora allí: 5:00 (7 h menos que tú)», DD-289): la cuenta que posventa hacía a mano con cada servicio de otro país. Con la
+   * misma hora, nada (DD-272 §4: cada dato, una vez).
+   */
+  protected readonly relojAlli = computed(() => {
+    this.lang();
+    return relojDeAlli(this.zonaElegida(), new Date(this.ahora()), this.traducir, this.language.locale());
   });
 
 
   /** Las cabeceras de las dos tablas, en el idioma de la app. */
   /** Los grupos que atienden con este horario (DD-152): cambiarlo les cambia a ellos. */
   protected readonly grupos = computed(() => {
-    const id = this.horarioId;
+    const id = this.horarioId();
     if (id === null || this.mode() !== 'edit') return [];
     return this.groupsStore.groups().filter((g) => subcanalesConHorario(g).some((s) => s.id === id));
   });
   /** Dónde se usa: por sitios (grupos y calendarios), cada uno con sus nombres. */
-  protected readonly usos = computed(() => usosDelHorario(this.mode() === 'edit' ? this.horarioId : null, this.groupsStore.groups()));
+  protected readonly usos = computed(() => usosDelHorario(this.mode() === 'edit' ? this.horarioId() : null, this.groupsStore.groups()));
 
   /** Cuántos sitios usan este horario (para el aviso al guardar). */
   private readonly cuantosDe = (tipo: TipoDeUso): number => this.usos().find((u) => u.tipo === tipo)?.items.length ?? 0;
@@ -315,8 +342,18 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
 
   /* ── Deshacer paso a paso (Ctrl/Cmd + Z) y «Descartar cambios» (todo) ──────────────────────────────────────────── */
 
-  private atras: Borrador[] = [];
-  private adelante: Borrador[] = [];
+  /**
+   * Cada paso guarda solo lo que deshace: la semana y la zona. Guardar el borrador entero devolvía también el nombre y la
+   * descripción de antes, escritos después del gesto que se deshacía (DD-277). «Descartar cambios» sí guarda todo: ⌘Z lo
+   * recupera entero.
+   */
+  private atras: Partial<Borrador>[] = [];
+  private adelante: Partial<Borrador>[] = [];
+  /** De un borrador, lo mismo que guarda el paso (sus claves). */
+  private lo(claves: Partial<Borrador>): Partial<Borrador> {
+    const f = this.form();
+    return Object.fromEntries(Object.keys(claves).map((k) => [k, f[k as keyof Borrador]])) as Partial<Borrador>;
+  }
   protected readonly ayudaDescartar = computed(() => {
     this.lang();
     return this.translate.instant('repositories.horarios.discard_hint', { key: ES_MAC ? '⌘Z' : 'Ctrl+Z' }) as string;
@@ -326,15 +363,15 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private deshacer(): void {
     const previo = this.atras.pop();
     if (!previo) return;
-    this.adelante.push(this.form());
-    this.form.set(previo);
+    this.adelante.push(this.lo(previo));
+    this.form.update((f) => ({ ...f, ...previo }));
   }
 
   private rehacer(): void {
     const siguiente = this.adelante.pop();
     if (!siguiente) return;
-    this.atras.push(this.form());
-    this.form.set(siguiente);
+    this.atras.push(this.lo(siguiente));
+    this.form.update((f) => ({ ...f, ...siguiente }));
   }
 
   private olvidarPasos(): void {
@@ -394,16 +431,29 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   ngOnInit(): void {
     // La misma página sirve otro horario sin desmontarse (al guardar como copia se pasa a la copia): se carga cada vez que cambia el id.
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => this.cargar(p.get('id')));
+    const reloj = setInterval(() => this.ahora.set(Date.now()), 60_000);
+    this.destroyRef.onDestroy(() => clearInterval(reloj));
   }
 
   private cargar(raw: string | null): void {
     this.olvidarPasos();
     this.ocasion.olvidar();
     if (raw === null) {
+      // Un horario nuevo nace en la zona que más usa la cuenta (sin ninguno, en la de quien lo crea), no en una fija (DD-289).
+      this.form.set({ ...VACIO, timezone: zonaParaUnoNuevo(this.store.items().map((h) => h.timezone), zonaDeQuienMira()) });
       this.seedFromDuplicate();
       this.dirtyState.markPristine();
       // Un horario nuevo empieza por su nombre: el cursor, en el título (DD-272).
-      afterNextRender(() => document.getElementById('horario-name')?.focus({ preventScroll: true }), { injector: this.injector });
+      afterNextRender(
+        () => {
+          const campo = document.getElementById('horario-name');
+          if (!campo) return;
+          campo.focus({ preventScroll: true });
+          // Solo si el cursor llegó de verdad: si no, la primera salida del campo cuenta como siempre.
+          this.nombreAutoenfocado = document.activeElement === campo;
+        },
+        { injector: this.injector },
+      );
       return;
     }
     const horario = this.store.items().find((h) => h.id === Number(raw));
@@ -412,7 +462,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       return;
     }
     this.mode.set('edit');
-    this.horarioId = horario.id;
+    this.horarioId.set(horario.id);
     this.nombreGuardado.set(horario.name);
     const { id: _id, ...datos } = normalizarHorario(horario as unknown as Record<string, unknown>) as Horario;
     // En el mapa, una noche (23–7) se edita en sus dos trozos; al guardar vuelve a ser una (`paraEditar`, `paraGuardar`).
@@ -437,9 +487,11 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   protected update<K extends keyof Borrador>(key: K, value: Borrador[K]): void {
     // Cada gesto sobre la semana (o la zona) es un paso que Ctrl/Cmd + Z deshace; el nombre y la descripción los deshace su campo.
     if (key !== 'name' && key !== 'description') {
-      this.atras = [...this.atras.slice(-(MAX_PASOS - 1)), this.form()];
+      const { week, timezone } = this.form();
+      this.atras = [...this.atras.slice(-(MAX_PASOS - 1)), { week, timezone }];
       this.adelante = [];
     }
+    if (key === 'name') this.nombreAutoenfocado = false;
     this.form.update((f) => ({ ...f, [key]: value }));
   }
 
@@ -505,7 +557,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       void this.router.navigateByUrl(destino, { replaceUrl: destino !== '/admin/festivos' }).then(() => this.resultado.contar(creado));
       return;
     }
-    this.store.updateItem(this.horarioId!, draft);
+    this.store.updateItem(this.horarioId()!, draft);
     this.nombreGuardado.set(draft.name);
     this.guardado.set(draft);
     this.form.set(paraEditar(draft));
@@ -517,14 +569,15 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     }
   }
 
+  /** Vuelve a lo guardado sin preguntar (DD-273), pero no sin vuelta atrás: está a un paso de «Guardar», y ⌘Z lo recupera todo (DD-277). */
   protected discard(): void {
+    this.atras = [...this.atras.slice(-(MAX_PASOS - 1)), { ...this.form() }];
+    this.adelante = [];
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();
-    this.olvidarPasos();
   }
 
   /** ⌘Z / Ctrl+Z deshace el último gesto y ⇧⌘Z (o Ctrl+Y) lo rehace, fuera de los campos de texto, que tienen el suyo. ⌘S va por el andamiaje. */
-  @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     const mod = event.metaKey || event.ctrlKey;
     const tecla = event.key.toLowerCase();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 import { ScChipComponent as ChipComponent } from '@smartcontact-hub/components';
 
@@ -20,7 +20,6 @@ export interface LabelChipModel {
   selector: 'sc-label-chip',
   imports: [ChipComponent],
   templateUrl: './label-chip.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabelChipComponent {
   readonly label = input.required<LabelChipModel>();

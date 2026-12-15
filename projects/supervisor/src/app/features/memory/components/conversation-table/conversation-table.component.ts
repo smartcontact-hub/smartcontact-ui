@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -74,7 +73,6 @@ function claveFecha(conv: Conversation): string {
   imports: [BadgeComponent, TagComponent, TooltipModule, TranslateModule, MemoryStatusIconComponent],
   templateUrl: './conversation-table.component.html',
   styleUrl: './conversation-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConversationTableComponent {
   private readonly translate = inject(TranslateService);

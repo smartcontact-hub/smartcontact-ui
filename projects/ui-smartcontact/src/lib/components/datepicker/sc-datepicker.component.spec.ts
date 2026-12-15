@@ -8,10 +8,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { ScDatepickerComponent } from './sc-datepicker.component';
+import { horaEnUnDia, leerHoraEscrita, ScDatepickerComponent } from './sc-datepicker.component';
 
 @Component({
-  standalone: true,
   imports: [ScDatepickerComponent],
   template: `<sc-datepicker inputId="fecha" label="Fecha" [required]="true" [helperText]="ayuda()" [error]="error()" />`,
 })
@@ -51,7 +50,6 @@ describe('sc-datepicker · los aria del campo', () => {
 
 /* Los dos modos que pasan tal cual al nativo: días sueltos (su valor va en `dates`) y solo la hora. */
 @Component({
-  standalone: true,
   imports: [ScDatepickerComponent],
   template: `
     <sc-datepicker inline selectionMode="multiple" ariaLabel="Festivos" [(dates)]="dias" />
@@ -104,7 +102,6 @@ describe('sc-datepicker · días sueltos y solo la hora', () => {
 
 /* El mes con el que abre, sin marcar nada (DD-254): un diálogo que añade fechas abre en el mes que ya se miraba. */
 @Component({
-  standalone: true,
   imports: [ScDatepickerComponent],
   // Como el diálogo de fechas especiales: lo que emite, a una lista, y vacía si no hay nada (`$event ?? []`).
   template: `<sc-datepicker inline selectionMode="multiple" ariaLabel="Fechas" [defaultDate]="junio" [dates]="dias()" (datesChange)="dias.set($event ?? [])" />`,
@@ -151,5 +148,195 @@ describe('sc-datepicker · el mes con el que abre (DD-254)', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.dias()).toEqual([]);
     expect(mes()).toBe(antes);
+  });
+});
+
+/* La hora escrita a mano (DD-278): se lee como se dice y, si no es una hora, se queda escrita y se dice cómo escribirla. */
+describe('sc-datepicker · la hora escrita a mano (DD-278)', () => {
+  it.each([
+    ['8', 8, 0],
+    ['08', 8, 0],
+    ['20', 20, 0],
+    ['830', 8, 30],
+    ['0830', 8, 30],
+    ['2030', 20, 30],
+    ['8:30', 8, 30],
+    ['8.30', 8, 30],
+    ['8,30', 8, 30],
+    ['8h', 8, 0],
+    ['8h30', 8, 30],
+    ['20 h', 20, 0],
+    ['8 30', 8, 30],
+    ['8:', 8, 0],
+    ['8:3', 8, 3],
+    ['23:59', 23, 59],
+    ['24:00', 24, 0],
+    ['24', 24, 0],
+    ['0', 0, 0],
+    ['20 : 30 h', 20, 30],
+    ['08    h    30', 8, 30],
+  ])('«%s» es %i:%i', (texto, horas, minutos) => {
+    expect(leerHoraEscrita(texto)).toEqual({ horas, minutos });
+  });
+
+  it.each(['25', '25:00', '24:30', '8:60', '860', 'ocho', '8:30:00', '12345', ':30', ''])('«%s» no es una hora', (texto) => {
+    expect(leerHoraEscrita(texto)).toBeNull();
+  });
+
+  it('el día en que se adelanta el reloj, una hora de las que se saltan no se mueve sola (DD-289)', () => {
+    // Las pruebas corren en Node: su zona se cambia con TZ. En Santiago de Chile, el 6 de septiembre de 2026 se pasa de las
+    // 23:59 del sábado a la 1:00 del domingo; «0:30» de ese domingo no existe y `setHours` lo dejaba en 01:30.
+    const proceso = (globalThis as { process?: { env: Record<string, string | undefined> } }).process;
+    expect(proceso).toBeDefined();
+    const antes = proceso!.env['TZ'];
+    proceso!.env['TZ'] = 'America/Santiago';
+    try {
+      const domingo = horaEnUnDia(new Date(2026, 8, 6, 12, 0), 0, 30);
+      expect([domingo.getHours(), domingo.getMinutes()]).toEqual([0, 30]);
+      // Un día normal se queda en su día.
+      const martes = horaEnUnDia(new Date(2026, 8, 8, 12, 0), 0, 30);
+      expect([martes.getDate(), martes.getHours(), martes.getMinutes()]).toEqual([8, 0, 30]);
+    } finally {
+      if (antes === undefined) delete proceso!.env['TZ'];
+      else proceso!.env['TZ'] = antes;
+    }
+  });
+
+  it('un texto largo con muchos espacios se lee sin pararse', () => {
+    // Con las expresiones solas, 50.000 espacios entre una cifra y una letra costaban unos 4 s; ahora, milésimas. El tope
+    // de 250 ms deja margen de sobra a una máquina cargada.
+    const inicio = performance.now();
+    expect(leerHoraEscrita('8' + ' '.repeat(50_000) + 'x')).toBeNull();
+    expect(leerHoraEscrita('8' + ' '.repeat(50_000) + '30')).toEqual({ horas: 8, minutos: 30 });
+    expect(performance.now() - inicio).toBeLessThan(250);
+  });
+
+  async function montarHora() {
+    const fixture = TestBed.createComponent(HostDeModos);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const input = raiz.querySelector<HTMLInputElement>('input#hora')!;
+    const escribir = async (texto: string, salida: 'blur' | 'Enter' = 'blur') => {
+      input.value = texto;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (salida === 'blur') input.dispatchEvent(new FocusEvent('blur'));
+      else input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    return { fixture, raiz, input, escribir };
+  }
+
+  it('«830» al salir del campo es las 08:30, en el valor y en el campo', async () => {
+    const { fixture, input, escribir } = await montarHora();
+    await escribir('830');
+    expect(input.value).toBe('08:30');
+    const hora = fixture.componentInstance.hora();
+    expect([hora?.getHours(), hora?.getMinutes()]).toEqual([8, 30]);
+  });
+
+  it('«20» con Intro es las 20:00', async () => {
+    const { fixture, input, escribir } = await montarHora();
+    await escribir('20', 'Enter');
+    expect(input.value).toBe('20:00');
+    expect(fixture.componentInstance.hora()?.getHours()).toBe(20);
+  });
+
+  it('«24:00» es el final del día: se guarda como 00:00', async () => {
+    const { fixture, escribir } = await montarHora();
+    await escribir('24:00');
+    const hora = fixture.componentInstance.hora();
+    expect([hora?.getHours(), hora?.getMinutes()]).toEqual([0, 0]);
+  });
+
+  it('lo que no es una hora se queda escrito, en rojo y con cómo escribirla; el valor no cambia', async () => {
+    const { fixture, raiz, input, escribir } = await montarHora();
+    await escribir('25:00');
+    expect(input.value).toBe('25:00');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    const describedby = input.getAttribute('aria-describedby');
+    expect(raiz.querySelector(`[id="${describedby!}"]`)?.textContent).toContain('Escribe la hora como 08:30');
+    const hora = fixture.componentInstance.hora();
+    expect([hora?.getHours(), hora?.getMinutes()]).toEqual([9, 30]);
+
+    await escribir('8.30');
+    expect(input.value).toBe('08:30');
+    expect(input.getAttribute('aria-invalid')).toBeNull();
+  });
+
+  it('arreglar algo rechazado con la misma hora que había también se emite: quien enseñó el aviso lo quita', async () => {
+    const { fixture, escribir } = await montarHora();
+    const antes = fixture.componentInstance.hora();
+    await escribir('ocho');
+    expect(fixture.componentInstance.hora()).toBe(antes);
+    await escribir('930');
+    const despues = fixture.componentInstance.hora();
+    expect(despues).not.toBe(antes);
+    expect([despues?.getHours(), despues?.getMinutes()]).toEqual([9, 30]);
+  });
+
+  it('el campo de hora vacío enseña «hh:mm», no la forma de una fecha', async () => {
+    const { fixture, input } = await montarHora();
+    fixture.componentInstance.hora.set(null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(input.getAttribute('placeholder')).toBe('hh:mm');
+  });
+
+  it('entrar en el campo de hora no abre el panel de horas y minutos', async () => {
+    const { fixture, input } = await montarHora();
+    input.dispatchEvent(new FocusEvent('focus'));
+    input.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.querySelector('.p-datepicker-time-picker')).toBeNull();
+  });
+});
+
+/* Dónde se dice cómo escribir la hora (DD-278): debajo, con etiqueta; sin ella (una hora dentro de una fila), solo al
+ * lector de pantalla y por `timeRejected`, para que quien usa el campo lo enseñe donde le quepa. */
+@Component({
+  imports: [ScDatepickerComponent],
+  template: `
+    <sc-datepicker inputId="con" label="Apertura" timeOnly />
+    <sc-datepicker inputId="sin" ariaLabel="Cierre" timeOnly (timeRejected)="rechazos.push($event)" />
+  `,
+})
+class HostDeAvisos {
+  readonly rechazos: string[] = [];
+}
+
+describe('sc-datepicker · dónde se dice cómo escribir la hora (DD-278)', () => {
+  async function rechazar(id: string) {
+    const fixture = TestBed.createComponent(HostDeAvisos);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const input = raiz.querySelector<HTMLInputElement>(`input#${id}`)!;
+    input.value = 'ocho';
+    input.dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const aviso = raiz.querySelector(`[id="${input.getAttribute('aria-describedby')!}"]`);
+    return { fixture, aviso };
+  }
+
+  it('con etiqueta, el aviso se ve debajo del campo', async () => {
+    const { aviso } = await rechazar('con');
+    expect(aviso?.textContent).toContain('Escribe la hora como 08:30');
+    expect(aviso?.closest('.sc-datepicker__sr')).toBeNull();
+  });
+
+  it('sin etiqueta, el aviso es solo para el lector y el texto rechazado sale por `timeRejected`', async () => {
+    const { fixture, aviso } = await rechazar('sin');
+    expect(aviso?.textContent).toContain('Escribe la hora como 08:30');
+    expect(aviso?.closest('.sc-datepicker__sr')).not.toBeNull();
+    expect(fixture.componentInstance.rechazos).toEqual(['ocho']);
   });
 });

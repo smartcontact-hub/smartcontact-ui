@@ -1,7 +1,6 @@
 import {
   afterNextRender,
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -94,11 +93,9 @@ let customModalIdCounter = 0;
  */
 @Component({
   selector: 'sc-custom-modal',
-  standalone: true,
   imports: [NgTemplateOutlet, DialogModule, ScIconComponent, ScButtonComponent, TranslateModule],
   templateUrl: './sc-custom-modal.component.html',
   styleUrl: './sc-custom-modal.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'sc-custom-modal-host',
     '[class]': 'surfaceClass()',
@@ -293,9 +290,9 @@ function setOrRemove(el: HTMLElement, name: string, value: string | null): void 
 }
 
 /** Marca el contenido que va al cuerpo del modal: `<div scCustomModalBody>…</div>`. */
-@Directive({ selector: '[scCustomModalBody]', standalone: true })
+@Directive({ selector: '[scCustomModalBody]' })
 export class ScCustomModalBodyDirective {}
 
 /** Marca lo que va al pie (los botones): `<sc-button scCustomModalFooter … />`. Sin nada en el pie, no se pinta. */
-@Directive({ selector: '[scCustomModalFooter]', standalone: true })
+@Directive({ selector: '[scCustomModalFooter]' })
 export class ScCustomModalFooterDirective {}

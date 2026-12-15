@@ -103,6 +103,40 @@ El de Horarios con periodos, fechas especiales y festivos (2026-11-12, DD-251; s
 8f0fa7e2:docs/handoff/supervisor-fichas.md`; sus dos trampas suben a «Trampas del frente».
 El de Horarios con las piezas de las fichas (2026-11-12, DD-252; su trampa de sonda ya está en LEARNINGS #6): `git show
 49ff8aac:docs/handoff/supervisor-fichas.md`.
+El del año sin trazos y el diálogo de fecha que no salta (2026-11-13, DD-253; sus tres trampas, de `p-datepicker`, de
+`sticky` y de línea base, siguen ahí): `git show fbe64bb3:docs/handoff/supervisor-fichas.md`.
+El del día que dice de dónde viene, «Grupos» con nombres y las leyes de los tooltips (2026-11-13, DD-254; sus dos trampas, la
+del tooltip que PrimeNG ya baja solo y la de `defaultDate` de `p-datepicker`, siguen ahí): `git show 9ff885f:docs/handoff/supervisor-fichas.md`.
+El de Variables fuera de «Próximamente» (2026-11-16, DD-255; su «No hecho» sigue en pie): `git show 864b58d2:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-13 · Horarios: las seis recomendaciones del estrés (DD-281)
+
+> **Sello:** rama `claude/horarios-recomendaciones` sobre `main` HEAD `864b58d2` (#708 fundido).
+
+- **Hecho**: un clic en cualquier punto de una franja abre sus horas (bordes de ⅓); «+» siempre a la vista; con una hora
+  rechazada el globo se queda y Esc la descarta; raya sin tijeras; ⌘V pega donde está el foco; «Postventa» solo con su semana
+  (la hoja de 2025 vive en `horarios.test.mjs`). Seis pruebas en rojo sin su arreglo.
+- **Trampa**: con `eventCoalescing`, el clic llega antes que la pasada que pone `[dismissable]` a falso: `rechazar()` lo fuerza.
+
+## ✅ 2026-12-11 · Horarios estresado: lo que un gesto hacía sin pedirlo (DD-277)
+
+> **Sello:** rama `claude/horarios-estres-arreglos` sobre `main` HEAD `9ff885f` (#702 fundido).
+
+- **Hecho**: veinte sondas y 500 gestos al azar sobre el build de producción (0 fallos del modelo ni de consola; con la CPU a
+  1/6, p95 de 33 ms por cuadro). Seis arreglos sin tocar el DS, con seis pruebas en rojo sobre `main` (`horarios-estres.spec.ts`).
+- **No hecho** (producto o DS): `sc-datepicker timeOnly` solo entiende «H:MM» («8», «830», «24:00» lo vacían sin avisar, con
+  «dd/mm/aa») y su selector tapa el globo; la franja de media hora solo abre a ±3 px del centro; sin ratón no se ve ningún botón.
+- **Trampa de sonda**: el globo de PrimeNG tarda unos 150 ms en irse; `isVisible()` al cerrarlo da `true`. Usar `toHaveCount(0)`.
+
+## ✅ 2026-12-01 · La barra de guardar: «Descartar cambios», sin «Cambios sin guardar» (DD-273)
+
+> **Sello:** rama `claude/descartar-cambios` sobre `main` HEAD `fbe64bb3` (#685 fundido).
+
+- **Hecho**: en los doce editores, «Descartar cambios» donde estaba «Deshacer» (`common.discard_changes`) y fuera
+  «Cambios sin guardar» (también en el constructor de reglas); Equipos, con los botones de la talla de los demás.
+  Numeración especial cuenta su guardado en el toast y descarta a lo guardado. `andamiaje-editores.spec.ts` mide la barra.
+- **No hecho**: Figma (la barra de las fichas) y los COA que digan «Deshacer». El editor de Horarios (DD-272) ya lo
+  hacía; su clave propia pasa a la común.
 
 ## ✅ 2026-11-23 · El nombre de grupo y agente se cambia en General, no en el título (DD-258)
 
@@ -114,37 +148,6 @@ El de Horarios con las piezas de las fichas (2026-11-12, DD-252; su trampa de so
   de SISMAC-4058, 4062 y 4064 avanzan al commit fundido (`docs/PROTOTIPOS.md`).
 - **No hecho**: los COA de SISMAC-4058 y SISMAC-4062 viven fuera del repo y piden su sesión; y el mapeo ya publicado de
   Code Connect se quita con `figma connect unpublish` y token (`docs/code-connect.md`).
-
-## ✅ 2026-11-16 · Variables sale de «Próximamente» en el hub y abre su panel (DD-255)
-
-> **Sello:** rama `claude/reactivar-variables` sobre `main` HEAD `82314519` (#622 fundido).
-
-- **Hecho**: la tarjeta Variables abre su panel (una entrada por variable, que abre la lista buscando su clave) y
-  «Abrir repositorio» lleva a `/admin/variables`. La página ya existía; solo la tapaba la marca de DD-245.
-- **No hecho**: el COA de SISMAC-4064 y el hub en Figma siguen con Variables en «Próximamente» (`figma-pendiente` §64).
-
-## ✅ 2026-11-13 · El día dice de dónde viene, «Grupos» con nombres y las leyes de los tooltips (DD-254)
-
-> **Sello:** rama `claude/calendarios-horarios-especiales-l3z4wx`, rehecha sobre `main` `3e8c2201` (#610 fundido).
-
-- **Hecho**: el día elegido ofrece su origen y «Cambiar solo este día»; «Nueva fecha especial» abre en el mes elegido
-  (`sc-datepicker` con `defaultDate`); «Grupos» con nombres; leyes de tooltips con `audit:tooltips`; tope a 252 en Figma.
-- **No hecho**: el export del Kit (Theme Designer, el usuario); al llegar, sonda de «El nombre es obligatorio» en una línea.
-- **Trampa de sonda**: en la barra superior PrimeNG ya baja solo un tooltip `top`: «sale debajo» no enrojece; lo vigila el gate.
-- **Trampa de PrimeNG**: `p-datepicker` recalcula el mes con cada valor nuevo y solo usa `defaultDate` si el valor es falso.
-
-## ✅ 2026-11-13 · El año sin trazos, el editor a lo ancho y un diálogo de fecha que no salta (DD-253)
-
-> **Sello:** rama `claude/calendarios-horarios-especiales-l3z4wx`, rehecha sobre `main` `1f086aca` (#609 fundido).
-
-- **Hecho**: año sin cajas (cerrado en gris y tachado, decidido con el usuario), cabecera del año fija arriba con el día
-  elegido, editor a 1600 desde 1340, días con objetivo de 24. DS: `sc-datepicker` en línea sin cambio de vista y con seis
-  semanas fijas; `sc-section-card` y `sc-subsection` recortan con `clip`. Los diálogos no acusan el nombre de primeras.
-- **No hecho**: las reglas de los tooltips (el del botón apagado parte «El nombre es obligatorio»; tope del Kit, 175).
-- **Trampa de sonda**: pinchar un día de un `p-datepicker` en línea NO quita el foco del campo que lo tenía (PrimeNG lo
-  retiene); para probar un «salir del campo» usa un control que sí lo tome, como la flecha del mes.
-- **Trampa de entorno**: `overflow: hidden` en un antecesor anula un `position: sticky` aunque nada haga scroll en él.
-- **Trampa de línea base**: una demo que pinta el mes en curso marca «hoy» y su línea base cae al día siguiente.
 
 ## SIGUIENTE — sin preguntar
 

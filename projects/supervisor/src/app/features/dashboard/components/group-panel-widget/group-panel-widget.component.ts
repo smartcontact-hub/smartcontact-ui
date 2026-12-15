@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { MeterGroupModule } from 'primeng/metergroup';
@@ -46,7 +46,6 @@ const toneFor = (pct: number): Stat['tone'] => (pct >= LEVEL_OK ? 'success' : pc
   imports: [NgTemplateOutlet, TranslateModule, MeterGroupModule, AnimateOnChangeDirective],
   templateUrl: './group-panel-widget.component.html',
   styleUrl: './group-panel-widget.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupPanelWidgetComponent {
   readonly data = input.required<GroupPanelWidget>();
@@ -92,6 +91,8 @@ export class GroupPanelWidgetComponent {
       { key: 'abandoned', value: String(d.abandoned) },
       { key: 'overflowed', value: String(d.overflowed) },
       { key: 'disconnected', value: String(d.disconnected) },
+      // Con el mundo simulado (DD-283): los chats que llegaron con su horario cerrado.
+      ...(d.outOfHours === undefined ? [] : [{ key: 'out_of_hours', value: String(d.outOfHours) }]),
     ];
   });
 

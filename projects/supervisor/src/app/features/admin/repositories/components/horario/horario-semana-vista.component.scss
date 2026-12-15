@@ -83,14 +83,18 @@
   align-items: center;
 }
 
-/* «+» y «Repetir en…», iguales en todos los días y en la misma columna. Se ven en la fila bajo el ratón, con el foco dentro o
-   con uno de sus globos abierto; con la semana vacía (o sin ratón), siempre. Su sitio está reservado: al aparecer, nada salta. */
+/* «+» y «Repetir en…», iguales en todos los días y en la misma columna. El «+» se ve siempre, en el gris del botón de texto: sin el
+   ratón encima, la semana enseña que se edita (DD-281). «Repetir en…» sale en la fila bajo el ratón, con el foco dentro o con uno
+   de sus globos abierto; con la semana vacía (o sin ratón), siempre. Su sitio está reservado: al aparecer, nada salta. */
 .fila__acciones {
   grid-column: 3;
   grid-row: 1;
   display: flex;
   align-items: center;
   gap: var(--sc-spacing-0-25);
+}
+
+.fila__repetir {
   opacity: 0;
   transition: opacity 150ms ease-out;
 
@@ -202,7 +206,8 @@
   pointer-events: none;
 }
 
-/* Sobre una franja, la raya es por dónde se partiría: blanca, con tijeras y la hora; el texto de la franja se aparta mientras. */
+/* Sobre una franja, la raya es por dónde se partiría: blanca y con la hora, sin tijeras (un clic abre sus horas, no corta: partir
+   está en el globo, DD-281); el texto de la franja se aparta mientras. */
 .guia--corte {
   z-index: 2;
   background: var(--sc-text-on-info);
@@ -280,14 +285,14 @@
   color: var(--sc-text-secondary);
 }
 
-/* Un tramo: sus bordes se agarran (cursor de redimensionar) y su × lo quita al pasar el ratón o llegar con el foco. */
+/* Un tramo: sus bordes se agarran (cursor de redimensionar); se quita desde el globo de sus horas o con Supr. */
 .barra {
   cursor: default;
   touch-action: none;
 
   /* El tramo elegido (con un clic o con el teclado): sobre él actúan los atajos. */
   &:focus {
-    outline: 2px solid var(--sc-border-focus);
+    outline: var(--sc-focus-ring-width) solid var(--sc-border-focus);
     outline-offset: 1px;
   }
 }
@@ -315,12 +320,12 @@
 /* Los bordes que se agarran, como en la propuesta de referencia: una píldora blanca con el contorno del azul oscuro del tramo,
    centrada en el borde. Salen al pasar el ratón por la fila, con el foco en el tramo y sobre el propio borde: se ve que se puede
    estirar antes de intentarlo. La zona que se agarra sale poco del tramo (un 30 %, unos 3 px): centrada, como en la referencia,
-   apretar a 6 px de su final para abrir una franja nueva estiraba esta. En un tramo estrecho, cada zona mide como mucho la mitad
-   del tramo, para que quede cuerpo que apretar (abrir sus horas o moverlo). */
+   apretar a 6 px de su final para abrir una franja nueva estiraba esta. En un tramo estrecho, cada zona mide como mucho un tercio
+   del tramo, para que quede cuerpo que apretar (moverlo); y un clic sin arrastrar, también en un borde, abre sus horas (DD-281). */
 .asa {
   position: absolute;
   inset-block: 0;
-  inline-size: min(var(--sc-spacing-0-875), 50%);
+  inline-size: min(var(--sc-spacing-0-875), 33%);
   cursor: ew-resize;
 
   &::after {
@@ -483,9 +488,20 @@
   align-self: flex-start;
 }
 
+/* Lo que falla, en rojo, y cómo salir, debajo y en gris: una sola pieza, sin separación entre las dos líneas. */
+.editor__avisos {
+  display: flex;
+  flex-direction: column;
+}
+
 .editor__aviso {
   margin: 0;
   color: var(--sc-text-danger);
+}
+
+.editor__salida {
+  margin: 0;
+  color: var(--sc-text-secondary);
 }
 
 /* «Copiar a…»: los días en una columna, la nota y el botón al pie. */

@@ -398,5 +398,482 @@
       "usoEn": "Pressed state of the soft violet layer.",
       "noEn": null
     }
-  ]
+  ],
+  "roles": {
+    "text": [
+      {
+        "token": "--sc-text-primary",
+        "valor": "slate-900",
+        "rol": "El texto principal.",
+        "rolEn": "Main text.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-heading",
+        "valor": "slate-900",
+        "rol": "Los títulos.",
+        "rolEn": "Headings.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-secondary",
+        "valor": "slate-700",
+        "rol": "El texto de apoyo: descripciones, metadatos y ayudas.",
+        "rolEn": "Supporting text: descriptions, metadata and help.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-subtle",
+        "valor": "slate-700",
+        "rol": "Las pistas y los placeholders.",
+        "rolEn": "Hints and placeholders.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-disabled",
+        "valor": "slate-500",
+        "rol": "El texto apagado.",
+        "rolEn": "Disabled text.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-inverse",
+        "valor": "slate-0",
+        "rol": "El texto sobre un fondo invertido (oscuro en claro, claro en oscuro).",
+        "rolEn": "Text on an inverted background (dark in light mode, light in dark).",
+        "fondo": "--sc-text-primary"
+      },
+      {
+        "token": "--sc-text-link",
+        "valor": "sky-600",
+        "rol": "Los enlaces.",
+        "rolEn": "Links.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-accent",
+        "valor": "--sc-text-violet",
+        "rol": "El texto de acento.",
+        "rolEn": "Accent text.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-success",
+        "valor": "green-700",
+        "rol": "El texto de éxito.",
+        "rolEn": "Success text.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-warning",
+        "valor": "yellow-700",
+        "rol": "El texto de aviso.",
+        "rolEn": "Warning text.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-danger",
+        "valor": "red-600",
+        "rol": "El texto de error.",
+        "rolEn": "Error text.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-info",
+        "valor": "sky-600",
+        "rol": "El texto de información.",
+        "rolEn": "Info text.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-violet",
+        "valor": "violet-700",
+        "rol": "El texto violeta.",
+        "rolEn": "Violet text.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-text-on-primary",
+        "valor": "slate-0",
+        "rol": "El texto encima de `--sc-bg-primary`.",
+        "rolEn": "Text on top of `--sc-bg-primary`.",
+        "fondo": "--sc-bg-primary"
+      },
+      {
+        "token": "--sc-text-on-secondary",
+        "valor": "slate-800",
+        "rol": "El texto encima de `--sc-bg-secondary`.",
+        "rolEn": "Text on top of `--sc-bg-secondary`.",
+        "fondo": "--sc-bg-secondary"
+      },
+      {
+        "token": "--sc-text-on-accent",
+        "valor": "slate-0",
+        "rol": "El texto encima de `--sc-bg-accent`.",
+        "rolEn": "Text on top of `--sc-bg-accent`.",
+        "fondo": "--sc-bg-accent"
+      },
+      {
+        "token": "--sc-text-on-error",
+        "valor": "slate-0",
+        "rol": "El texto encima de `--sc-bg-danger`.",
+        "rolEn": "Text on top of `--sc-bg-danger`.",
+        "fondo": "--sc-bg-danger"
+      },
+      {
+        "token": "--sc-text-on-success",
+        "valor": "slate-0",
+        "rol": "El texto encima de `--sc-bg-success`.",
+        "rolEn": "Text on top of `--sc-bg-success`.",
+        "fondo": "--sc-bg-success"
+      },
+      {
+        "token": "--sc-text-on-warning",
+        "valor": "slate-0",
+        "rol": "El texto encima de `--sc-bg-warning`.",
+        "rolEn": "Text on top of `--sc-bg-warning`.",
+        "fondo": "--sc-bg-warning"
+      },
+      {
+        "token": "--sc-text-on-info",
+        "valor": "slate-0",
+        "rol": "El texto encima de `--sc-bg-info`.",
+        "rolEn": "Text on top of `--sc-bg-info`.",
+        "fondo": "--sc-bg-info"
+      },
+      {
+        "token": "--sc-text-on-violet",
+        "valor": "slate-0",
+        "rol": "El texto encima de `--sc-bg-violet`.",
+        "rolEn": "Text on top of `--sc-bg-violet`.",
+        "fondo": "--sc-bg-violet"
+      }
+    ],
+    "border": [
+      {
+        "token": "--sc-border-default",
+        "valor": "slate-200",
+        "rol": "El borde de siempre: tarjetas, campos y separadores.",
+        "rolEn": "The everyday border: cards, fields and dividers.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-strong",
+        "valor": "slate-400",
+        "rol": "El borde con más peso, cuando el de siempre no se ve.",
+        "rolEn": "The heavier border, when the everyday one doesn't show.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-subtle",
+        "valor": "slate-100",
+        "rol": "El borde suave, dentro de una superficie.",
+        "rolEn": "The soft border, inside a surface.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-disabled",
+        "valor": "slate-100",
+        "rol": "El borde de lo apagado.",
+        "rolEn": "The border of disabled elements.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-focus",
+        "valor": "sky-500",
+        "rol": "El anillo de foco del teclado.",
+        "rolEn": "The keyboard focus ring.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-primary",
+        "valor": "blue-700",
+        "rol": "El borde que acompaña a `--sc-bg-primary`.",
+        "rolEn": "The border that goes with `--sc-bg-primary`.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-primary-hover",
+        "valor": "blue-600",
+        "rol": "El borde que acompaña a `--sc-bg-primary`. Al pasar el ratón.",
+        "rolEn": "The border that goes with `--sc-bg-primary`. On hover.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-primary-active",
+        "valor": "blue-800",
+        "rol": "El borde que acompaña a `--sc-bg-primary`. Al pulsar.",
+        "rolEn": "The border that goes with `--sc-bg-primary`. When pressed.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-secondary",
+        "valor": "blue-200",
+        "rol": "El borde que acompaña a `--sc-bg-secondary`.",
+        "rolEn": "The border that goes with `--sc-bg-secondary`.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-secondary-hover",
+        "valor": "blue-300",
+        "rol": "El borde que acompaña a `--sc-bg-secondary`. Al pasar el ratón.",
+        "rolEn": "The border that goes with `--sc-bg-secondary`. On hover.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-secondary-active",
+        "valor": "blue-400",
+        "rol": "El borde que acompaña a `--sc-bg-secondary`. Al pulsar.",
+        "rolEn": "The border that goes with `--sc-bg-secondary`. When pressed.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-accent",
+        "valor": "sky-500",
+        "rol": "El borde que acompaña a `--sc-bg-accent`.",
+        "rolEn": "The border that goes with `--sc-bg-accent`.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-accent-hover",
+        "valor": "sky-600",
+        "rol": "El borde que acompaña a `--sc-bg-accent`. Al pasar el ratón.",
+        "rolEn": "The border that goes with `--sc-bg-accent`. On hover.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-accent-active",
+        "valor": "sky-700",
+        "rol": "El borde que acompaña a `--sc-bg-accent`. Al pulsar.",
+        "rolEn": "The border that goes with `--sc-bg-accent`. When pressed.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-danger",
+        "valor": "red-600",
+        "rol": "El borde que acompaña a `--sc-bg-danger`.",
+        "rolEn": "The border that goes with `--sc-bg-danger`.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-danger-hover",
+        "valor": "red-700",
+        "rol": "El borde que acompaña a `--sc-bg-danger`. Al pasar el ratón.",
+        "rolEn": "The border that goes with `--sc-bg-danger`. On hover.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-danger-active",
+        "valor": "red-800",
+        "rol": "El borde que acompaña a `--sc-bg-danger`. Al pulsar.",
+        "rolEn": "The border that goes with `--sc-bg-danger`. When pressed.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-success",
+        "valor": "green-600",
+        "rol": "El borde de éxito.",
+        "rolEn": "Success border.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-success-subtle",
+        "valor": "green-200",
+        "rol": "El borde de éxito. La versión suave, para un fondo `-subtle`.",
+        "rolEn": "Success border. The soft version, for a `-subtle` background.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-warning",
+        "valor": "yellow-500",
+        "rol": "El borde de aviso.",
+        "rolEn": "Warning border.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-warning-subtle",
+        "valor": "yellow-200",
+        "rol": "El borde de aviso. La versión suave, para un fondo `-subtle`.",
+        "rolEn": "Warning border. The soft version, for a `-subtle` background.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-error",
+        "valor": "red-400",
+        "rol": "El borde de error.",
+        "rolEn": "Error border.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-info",
+        "valor": "sky-500",
+        "rol": "El borde de información.",
+        "rolEn": "Info border.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-info-subtle",
+        "valor": "sky-200",
+        "rol": "El borde de información. La versión suave, para un fondo `-subtle`.",
+        "rolEn": "Info border. The soft version, for a `-subtle` background.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-violet",
+        "valor": "violet-500",
+        "rol": "El borde violeta.",
+        "rolEn": "Violet border.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-border-violet-subtle",
+        "valor": "violet-200",
+        "rol": "El borde violeta. La versión suave, para un fondo `-subtle`.",
+        "rolEn": "Violet border. The soft version, for a `-subtle` background.",
+        "fondo": null
+      }
+    ],
+    "icon": [
+      {
+        "token": "--sc-icon-primary",
+        "valor": "slate-800",
+        "rol": "El icono principal.",
+        "rolEn": "Main icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-secondary",
+        "valor": "slate-600",
+        "rol": "El icono de apoyo.",
+        "rolEn": "Supporting icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-subtle",
+        "valor": "slate-600",
+        "rol": "El icono discreto, el de las pistas.",
+        "rolEn": "The quiet icon, for hints.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-disabled",
+        "valor": "slate-300",
+        "rol": "El icono apagado.",
+        "rolEn": "Disabled icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-inverse",
+        "valor": "slate-0",
+        "rol": "El icono claro sobre un fondo oscuro o una foto (no voltea en oscuro).",
+        "rolEn": "The light icon on a dark background or a photo (it doesn't flip in dark mode).",
+        "fondo": "--sc-color-slate-900"
+      },
+      {
+        "token": "--sc-icon-link",
+        "valor": "sky-600",
+        "rol": "El icono de un enlace.",
+        "rolEn": "Link icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-accent",
+        "valor": "--sc-text-accent",
+        "rol": "El icono de acento.",
+        "rolEn": "Accent icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-success",
+        "valor": "green-600",
+        "rol": "El icono de éxito.",
+        "rolEn": "Success icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-warning",
+        "valor": "yellow-700",
+        "rol": "El icono de aviso.",
+        "rolEn": "Warning icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-error",
+        "valor": "red-600",
+        "rol": "El icono de error.",
+        "rolEn": "Error icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-info",
+        "valor": "sky-600",
+        "rol": "El icono de información.",
+        "rolEn": "Info icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-violet",
+        "valor": "violet-500",
+        "rol": "El icono violeta.",
+        "rolEn": "Violet icon.",
+        "fondo": null
+      },
+      {
+        "token": "--sc-icon-on-primary",
+        "valor": "slate-0",
+        "rol": "El icono encima de `--sc-bg-primary`.",
+        "rolEn": "Icon on top of `--sc-bg-primary`.",
+        "fondo": "--sc-bg-primary"
+      },
+      {
+        "token": "--sc-icon-on-secondary",
+        "valor": "slate-800",
+        "rol": "El icono encima de `--sc-bg-secondary`.",
+        "rolEn": "Icon on top of `--sc-bg-secondary`.",
+        "fondo": "--sc-bg-secondary"
+      },
+      {
+        "token": "--sc-icon-on-accent",
+        "valor": "slate-0",
+        "rol": "El icono encima de `--sc-bg-accent`.",
+        "rolEn": "Icon on top of `--sc-bg-accent`.",
+        "fondo": "--sc-bg-accent"
+      },
+      {
+        "token": "--sc-icon-on-danger",
+        "valor": "slate-0",
+        "rol": "El icono encima de `--sc-bg-danger`.",
+        "rolEn": "Icon on top of `--sc-bg-danger`.",
+        "fondo": "--sc-bg-danger"
+      },
+      {
+        "token": "--sc-icon-on-success",
+        "valor": "slate-0",
+        "rol": "El icono encima de `--sc-bg-success`.",
+        "rolEn": "Icon on top of `--sc-bg-success`.",
+        "fondo": "--sc-bg-success"
+      },
+      {
+        "token": "--sc-icon-on-warning",
+        "valor": "slate-800",
+        "rol": "El icono encima de `--sc-bg-warning`.",
+        "rolEn": "Icon on top of `--sc-bg-warning`.",
+        "fondo": "--sc-bg-warning"
+      },
+      {
+        "token": "--sc-icon-on-info",
+        "valor": "--sc-icon-on-accent",
+        "rol": "El icono encima de `--sc-bg-info`.",
+        "rolEn": "Icon on top of `--sc-bg-info`.",
+        "fondo": "--sc-bg-info"
+      },
+      {
+        "token": "--sc-icon-on-violet",
+        "valor": "violet-50",
+        "rol": "El icono encima de `--sc-bg-violet`.",
+        "rolEn": "Icon on top of `--sc-bg-violet`.",
+        "fondo": "--sc-bg-violet"
+      }
+    ]
+  }
 }

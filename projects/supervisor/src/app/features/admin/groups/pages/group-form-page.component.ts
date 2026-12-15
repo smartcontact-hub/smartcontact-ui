@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
-import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
+import { Component, computed, inject, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { TipificacionArbolComponent } from '@features/admin/repositories/components/tipificacion-arbol/tipificacion-arbol.component';
@@ -23,12 +23,11 @@ import {
   ayudaDeObligatorio,
   dejoElCampo,
   firmaDe,
-  llegarAAncla,
-  llegarASeccion,
   ocasionDeAvisar,
   seccionesDeAlta,
   type AvisoDeFicha,
 } from '@shared/utils/alta-secciones';
+import { navegacionDeFicha } from '@shared/utils/navegacion-de-ficha';
 import {
   type FormNavSection,
   ScInputTextComponent as InputTextComponent,
@@ -58,6 +57,7 @@ import {
   DEFAULT_ANNOUNCEMENTS,
   audioFileOf,
   GroupAdvanced,
+  validAnnounceFrequency,
   validQueueSize,
   type ChatSettings,
   DEFAULT_CHAT_SETTINGS,
@@ -188,10 +188,8 @@ const RESUMEN_RECURSOS = { agendas: 'group-agendas', chat: 'group-templates-chat
   ],
   templateUrl: './group-form-page.component.html',
   styleUrl: './group-form-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupFormPageComponent implements DirtyAware, OnInit {
-  private readonly injector = inject(Injector);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly confirmarBorrado = injectConfirmarBorrado('groups.delete_dialog.title');
@@ -211,7 +209,7 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   private readonly defaultsStore = inject(GroupDefaultsStore);
   private readonly alertModal = injectAlertModal();
 
-  /** Guardar y Deshacer proyectados a la TopBar (modelo "todo arriba" S59). */
+  /** Guardar y «Descartar cambios» proyectados a la TopBar (modelo "todo arriba" S59). */
   private readonly topbarActions = viewChild<TemplateRef<unknown>>('topbarActions');
 
   constructor() {
@@ -263,7 +261,7 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
       // Lo que se le asigna desde Repositorios, como «Recursos» en la ficha de agente.
       { id: 'group-section-resources', labelKey: 'groups.form.section.resources', icon: 'library_books', optional: alta },
       { id: 'group-section-agents', labelKey: 'groups.form.section.agents', icon: 'headphones', optional: alta },
-    ].map((s) => ({ ...s, href: this.sectionLinks.href(this.sectionUrl(s.id)) }));
+    ].map((s) => ({ ...s, href: this.nav.href(s.id) }));
   });
 
   /**
@@ -289,20 +287,31 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
    */
   readonly seccion = input<string | undefined>();
 
-  /**
-   * La sección a la vista: en el alta, la abierta (DD-143); al editar, la de la dirección. Sin `?seccion=`, General:
-   * abre en General en los dos modos, es la que decide lo demás.
-   */
-  protected readonly activeSection = computed<string>(() =>
-    this.mode() === 'create'
-      ? this.alta.abierta()
-      : (GroupFormPageComponent.SECTION_SLUGS[this.seccion() ?? ''] ?? 'group-section-general'),
-  );
+  /** Cada sección en la dirección (`?seccion=agentes`): el índice enlaza a ellas, y al crear se abre la edición en
+   *  la sección abierta (DD-143). */
+  private static readonly SECTION_SLUGS: Readonly<Record<string, string>> = {
+    general: 'group-section-general',
+    distribucion: 'group-section-distribution',
+    recursos: 'group-section-resources',
+    agentes: 'group-section-agents',
+  };
 
-  /** Se pinta la sección elegida en el índice, y solo esa. */
-  protected showSection(id: string): boolean {
-    return id === this.activeSection();
-  }
+  /**
+   * Cómo se mueve uno por las secciones (DD-280). Sin `?seccion=`, General: abre en General en los dos modos, es la que
+   * decide lo demás. Dejar una sección del alta con algo obligatorio vacío es dejarla en rojo: TODOS sus obligatorios
+   * pasan a decirlo, también los que se enciendan luego.
+   */
+  protected readonly nav = navegacionDeFicha({
+    alta: this.alta,
+    esAlta: () => this.mode() === 'create',
+    seccion: () => this.seccion(),
+    slugs: GroupFormPageComponent.SECTION_SLUGS,
+    avisos: () => this.avisos(),
+    alDejar: (dejada) => {
+      const propios = this.obligatorios().filter((o) => o.seccion === dejada);
+      if (propios.some((o) => o.falta)) for (const o of propios) this.ocasion.tocar(o.clave);
+    },
+  });
 
   /** Alta o edición: la MISMA ficha (DD-121). El alta no tiene id hasta que se crea. */
   protected readonly mode = computed<'create' | 'edit'>(() => (this.editingId() === null ? 'create' : 'edit'));
@@ -438,15 +447,11 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
     if (cola) {
       out.push({ seccion: 'group-section-distribution', texto: t('groups.form.advanced.queue_invalid'), ancla: `group-${cola}-queue-size` });
     }
+    if (this.frecuenciaMal()) {
+      out.push({ seccion: 'group-section-distribution', texto: t('groups.form.announcements.frequency_error'), ancla: 'group-announce-frequency' });
+    }
     return out;
   });
-
-  /** El punto rojo del índice: la sección tiene un aviso a la vista. En el alta, la que se dejó con algo por hacer. */
-  protected readonly sectionsWithErrors = computed<ReadonlySet<string>>(() =>
-    this.mode() === 'create'
-      ? new Set([...this.alta.estados()].filter(([, estado]) => estado === 'error').map(([id]) => id))
-      : new Set(this.avisos().map((a) => a.seccion)),
-  );
 
   /**
    * Lo que dice cada sección en el índice, en texto: TODO lo que le falta. En el alta, de todas (en gris hasta que se
@@ -455,17 +460,9 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   protected readonly sectionErrorHints = computed<Readonly<Record<string, string>>>(() => {
     const todas = this.faltasPorSeccion();
     if (this.mode() === 'create') return todas;
-    const conAviso = this.sectionsWithErrors();
+    const conAviso = this.nav.conError();
     return Object.fromEntries(Object.entries(todas).filter(([id]) => conAviso.has(id)));
   });
-
-  /**
-   * El marcador de cada sección, solo en el alta (el recorrido: pendiente, nuevo, actual, hecha, error). Al editar todo
-   * está guardado: el índice va como siempre, sin marcadores, con el punto rojo y lo que falta bajo la sección.
-   */
-  protected readonly sectionStates = computed<ReadonlyMap<string, 'pendiente' | 'nuevo' | 'actual' | 'hecha' | 'error'> | null>(() =>
-    this.mode() === 'create' ? this.alta.estados() : null,
-  );
 
   /**
    * Lo que falta en cada sección, entero y en una línea para el índice del alta: «Nombre, tipificación», sin «Falta:» (el
@@ -512,61 +509,6 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
     return this.errorDe('name');
   });
 
-  /**
-   * Ir a otra sección, libre en los dos modos (DD-217). En el alta, la sección se abre sin tocar la dirección: Atrás
-   * sale del alta (DD-122, DD-143).
-   *
-   * Dice si llegó: al editar, cuando acaba la navegación; en el alta, en el acto (el resumen espera a ese momento
-   * para llevar a un sitio dentro de la sección).
-   */
-  protected goTo(id: string): Promise<boolean> {
-    if (this.mode() === 'create') {
-      // Dejar una sección con algo obligatorio vacío es dejarla en rojo: al volver, sus campos lo dicen en rojo, no en gris.
-      const dejada = this.alta.abierta();
-      if (id !== dejada) {
-        // Con algo vacío, TODOS los obligatorios de la sección pasan a decirlo en rojo, también los que se enciendan luego.
-        const propios = this.obligatorios().filter((o) => o.seccion === dejada);
-        if (propios.some((o) => o.falta)) for (const o of propios) this.ocasion.tocar(o.clave);
-      }
-      this.alta.abrir(id);
-      return Promise.resolve(true);
-    }
-    return this.sectionLinks.go(this.sectionUrl(id));
-  }
-
-  /** Lleva a un campo de la ficha: a su sección, y en ella al campo, arriba y con el foco. */
-  private irACampo(seccion: string, ancla: string | null): void {
-    const llegar = () => (ancla ? llegarAAncla(ancla, this.injector) : llegarASeccion(seccion, this.injector));
-    if (this.activeSection() === seccion) {
-      llegar();
-      return;
-    }
-    void this.goTo(seccion).then((llego) => {
-      if (llego && this.activeSection() === seccion) llegar();
-    });
-  }
-
-  /** «Siguiente» y «Atrás» del alta: la sección de al lado, arriba y con el foco en su título. */
-  protected siguiente(): void {
-    this.irAlLado(this.alta.siguiente());
-  }
-
-  protected anterior(): void {
-    this.irAlLado(this.alta.anterior());
-  }
-
-  private irAlLado(id: string | null): void {
-    if (!id) return;
-    void this.goTo(id);
-    if (this.activeSection() === id) llegarASeccion(id, this.injector);
-  }
-
-  /** La dirección de una sección de esta ficha: General, la de aterrizaje, sin parámetro. */
-  private sectionUrl(id: string): UrlTree {
-    const slug = this.sectionSlug(id);
-    return this.sectionLinks.section(this.route, slug === 'general' ? null : slug);
-  }
-
   protected readonly editingId = signal<number | null>(null);
   protected readonly initial = signal<Group | null>(null);
   protected readonly form = signal<FormState>(this.emptyForm());
@@ -605,7 +547,10 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   protected readonly ringAllBlocked = signal(false);
   /** «Copiar» pasa a «Copiado» dos segundos, como Primer (DD-191). */
 
-  protected readonly queueInvalid = computed(() =>
+  /** «Frecuencia de anuncio» mal escrita (DD-275): es de Teléfono, así que solo cuenta con Teléfono. */
+  private readonly frecuenciaMal = computed(() => this.hasPhone() && !validAnnounceFrequency(this.form().announcements));
+
+  protected readonly queueInvalid = computed(() => this.frecuenciaMal() ||
     (this.hasPhone() && !validQueueSize(this.form().phoneQueue)) ||
     (this.hasChatFamily() && !validQueueSize(this.form().chatQueue)) ||
     (this.hasEmail() && !validQueueSize(this.form().emailQueue)));
@@ -760,11 +705,11 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
       // General aunque la dirección pida otra sección, y se quita el parámetro: en el alta la sección abierta no vive
       // en la dirección (DD-143). El duplicado conserva su `seedFromId`.
       if (this.route.snapshot.queryParamMap.has('seccion')) {
-        void this.sectionLinks.go(this.sectionUrl('group-section-general'), { replace: true });
+        void this.sectionLinks.go(this.sectionLinks.section(this.route, null), { replace: true });
       }
       // DUPLICAR es un alta rellena (SISMAC-4056), como la de un agente: «Online Support (1)» y todo lo del original,
       // agentes incluidos, salvo lo que no se copia (`duplicateGroupDraft`). El grupo no existe hasta «Crear grupo»; la
-      // copia es el punto de partida: «Deshacer» vuelve a ella y salir sin tocar nada no pregunta.
+      // copia es el punto de partida: «Descartar cambios» vuelve a ella y salir sin tocar nada no pregunta.
       const seedFromId = this.route.snapshot.queryParamMap.get('seedFromId');
       if (seedFromId) {
         const source = this.groupsStore.getGroup(Number(seedFromId));
@@ -842,20 +787,6 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
     this.initialChannels.set(new Set(group.channels));
     this.initialLinks.set(seedLinks);
     this.dirtyState.markPristine();
-  }
-
-  /** Cada sección en la dirección (`?seccion=agentes`): el índice enlaza a ellas, y al crear se abre la edición en
-   *  la sección abierta (DD-143). */
-  private static readonly SECTION_SLUGS: Readonly<Record<string, string>> = {
-    general: 'group-section-general',
-    distribucion: 'group-section-distribution',
-    recursos: 'group-section-resources',
-    agentes: 'group-section-agents',
-  };
-
-  private sectionSlug(id: string): string | null {
-    const entry = Object.entries(GroupFormPageComponent.SECTION_SLUGS).find(([, value]) => value === id);
-    return entry ? entry[0] : null;
   }
 
   protected updateField<K extends keyof FormState>(key: K, value: FormState[K]): void {
@@ -951,9 +882,9 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
 
   /** La dirección de cada sección a la que lleva el resumen, como la escribe el índice (DD-146). */
   protected readonly summaryHrefs = computed<Readonly<Record<GroupSummarySeccion, string>>>(() => ({
-    agentes: this.sectionLinks.href(this.sectionUrl(RESUMEN_SECCIONES.agentes)),
-    distribucion: this.sectionLinks.href(this.sectionUrl(RESUMEN_SECCIONES.distribucion)),
-    recursos: this.sectionLinks.href(this.sectionUrl(RESUMEN_SECCIONES.recursos)),
+    agentes: this.nav.href(RESUMEN_SECCIONES.agentes),
+    distribucion: this.nav.href(RESUMEN_SECCIONES.distribucion),
+    recursos: this.nav.href(RESUMEN_SECCIONES.recursos),
   }));
 
   /**
@@ -970,14 +901,7 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
         : destino.recurso
           ? RESUMEN_RECURSOS[destino.recurso]
           : null;
-    const llegar = () => (ancla ? llegarAAncla(ancla, this.injector) : llegarASeccion(id, this.injector));
-    if (this.activeSection() === id) {
-      llegar();
-      return;
-    }
-    void this.goTo(id).then((llego) => {
-      if (llego && this.activeSection() === id) llegar();
-    });
+    this.nav.irACampo(id, ancla);
   }
 
   /** Los recursos del grupo por tipo, con cuántos tiene, para Recursos del resumen: Agendas siempre, y las plantillas de
@@ -1029,7 +953,7 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
       this.destinoTrasGuardar = null;
       this.ocasion.intentar();
       const primero = this.avisos()[0];
-      if (primero) this.irACampo(primero.seccion, primero.ancla);
+      if (primero) this.nav.irACampo(primero.seccion, primero.ancla);
       return;
     }
 
@@ -1122,18 +1046,18 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
    * pestañas. La ficha se marca limpia antes, para que el guardián de salida no pregunte.
    */
   private createGroup(payload: Omit<Group, 'id' | 'code'>): void {
-    const slug = this.sectionSlug(this.activeSection());
+    const seccion = this.nav.parametros(this.nav.activa());
     const created = this.groupsStore.addGroup(payload);
     this.linksStore.replaceLinksForGroup(created.id, this.normalizeLinks(this.withoutOrphans(this.linksVistos()), created.id));
     const creado = this.translate.instant('groups.toasts.created', { name: created.name });
     this.dirtyState.markPristine();
     const destino = this.destinoTrasGuardar;
     this.destinoTrasGuardar = null;
-    // `saving` sigue encendido hasta que se va (ver `activeSection`).
+    // `saving` sigue encendido hasta que se va.
     void this.router
       .navigate(['/admin/grupos/editar', created.id], {
         replaceUrl: true,
-        queryParams: slug && slug !== 'general' ? { seccion: slug } : {},
+        queryParams: seccion,
       })
       // Si se guardó para ir a Repositorios, allí: Atrás vuelve al grupo ya creado.
       .then(() => (destino ? this.router.navigateByUrl(destino) : true))
@@ -1190,7 +1114,7 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   }
 
   /** Vuelve al último estado guardado (o al formulario vacío, en un alta). Es el
-   *  «Deshacer» de Contact Center: vuelve atrás, no navega. */
+   *  «Descartar cambios» de Contact Center: vuelve atrás, no navega. */
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();

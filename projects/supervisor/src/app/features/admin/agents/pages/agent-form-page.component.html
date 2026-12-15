@@ -1,20 +1,16 @@
 <!-- Las acciones suben a la barra de arriba vía TopBarSlotService (ver el .ts), con los
-     mismos botones que Contact Center: «Deshacer» SOLO si hay algo que deshacer, y
-     Guardar. Hasta el 2026-09-14 aquí había un «Cancelar» siempre visible que volvía a la
+     mismos botones que Contact Center: «Descartar cambios» SOLO si hay algo que descartar, y
+     Guardar (DD-273). Hasta el 2026-09-14 aquí había un «Cancelar» siempre visible que volvía a la
      lista; para salir ya están la miga y el menú, y el guardián de cambios avisa si dejas
      algo sin guardar. -->
 <ng-template #topbarActions>
-  <!-- Con cambios, lo dice en palabras: un solo «Guardar» para toda la ficha, y el índice marca dónde están (DD-122).
-       `role="status"`: se anuncia una vez, al aparecer. Apagado mientras falte algo: su tooltip y el índice dicen qué
-       (DD-219, DD-222). -->
-  @if (mode() === 'edit' && formDirty()) {
-    <span class="form-save-reason sc-text-caption-regular" role="status">{{ 'common.unsaved_changes' | translate }}</span>
-  }
+  <!-- Un solo «Guardar» para toda la ficha; el índice marca dónde hay cambios (DD-122) y el resultado lo dice el toast
+       (DD-273). Apagado mientras falte algo: su tooltip y el índice dicen qué (DD-219, DD-222). -->
   @if (formDirty()) {
     <sc-button
       variant="secondary"
       appearance="outlined"
-      [label]="'common.undo' | translate"
+      [label]="'common.discard_changes' | translate"
       (clicked)="discard()"
     />
   }
@@ -66,15 +62,15 @@
 
       <sc-form-section-nav
         [sections]="navSections()"
-        [activeId]="activeSection()"
+        [activeId]="nav.activa()"
         [labelKey]="'common.form_index_aria'"
-        [sectionsWithErrors]="sectionsWithErrors()"
+        [sectionsWithErrors]="nav.conError()"
         [sectionErrorHints]="sectionErrorHints()"
         [sectionsWithChanges]="sectionsWithChanges()"
         [sectionsDone]="alta.hechas()"
-        [sectionStates]="sectionStates()"
+        [sectionStates]="nav.marcadores()"
         [flush]="true"
-        (activeChange)="goTo($event)"
+        (activeChange)="nav.ir($event)"
       />
       <!-- «Eliminar», bajo el índice (DD-144): una acción sobre la ficha entera, a 28 de la última fila del índice.
            Solo al editar. -->
@@ -87,7 +83,7 @@
 
     <div class="page__main">
 
-      @switch (activeSection()) {
+      @switch (nav.activa()) {
         @case ('agent-section-general') {
           <ng-container *ngTemplateOutlet="seccionGeneral" />
         }
@@ -106,8 +102,8 @@
         <sc-alta-pie
           [conAnterior]="alta.anterior() !== null"
           [conSiguiente]="alta.siguiente() !== null"
-          (anterior)="anterior()"
-          (siguiente)="siguiente()"
+          (anterior)="nav.anterior()"
+          (siguiente)="nav.siguiente()"
         />
       }
     </div>
@@ -370,7 +366,7 @@
     [expiraAviso]="expiraAviso()"
     (editar)="form.update($event)"
     (dejarUrl)="dejar($event, 'agents.errors.iframe_url_required')"
-    (caducar)="requestExpirePassword($event)"
+    (caducar)="requestExpirePassword()"
   />
 </ng-template>
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 
@@ -20,7 +20,6 @@ type PrimeButtonSize = 'small' | 'large' | undefined;
  */
 @Component({
   selector: 'sc-link-button',
-  standalone: true,
   imports: [ButtonModule, RouterLink, ScIconComponent],
   template: `
     <a
@@ -36,7 +35,6 @@ type PrimeButtonSize = 'small' | 'large' | undefined;
       <sc-icon [name]="icon()" pButtonIcon />
     </a>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScLinkButtonComponent {
   readonly icon = input.required<string>();

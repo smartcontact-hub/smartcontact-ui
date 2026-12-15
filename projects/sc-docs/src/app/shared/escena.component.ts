@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 /**
  * Una escena: componentes `sc-*` de verdad dentro de una ventana, sobre un panel gris. Es la ilustración de la portada
@@ -11,7 +11,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  */
 @Component({
   selector: 'app-escena',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="escena" role="img" [attr.aria-label]="descripcion()">
       <div class="escena__ventana" inert>

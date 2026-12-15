@@ -15,7 +15,7 @@ import { irARuta } from './shared/navegar';
  * se sale, para no tener que buscarlo a mano.
  */
 
-const OTRAS = ['/fundamentos/tipografia', '/fundamentos/espaciado', '/color-de-atencion', '/conexion', '/aviso-legal'];
+const OTRAS = ['/fundamentos/tipografia', '/fundamentos/espaciado', '/components/instalar', '/color-de-atencion', '/conexion', '/aviso-legal'];
 
 test('a 390 px ninguna página de sc-docs se desplaza de lado ni pinta una imagen rota', async ({ page }) => {
   test.setTimeout(10 * 60_000);

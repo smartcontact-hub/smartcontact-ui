@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MenuModule } from 'primeng/menu';
@@ -43,7 +43,6 @@ let monitorTabsMenuIdCounter = 0;
   ],
   templateUrl: './monitor-tabs.component.html',
   styleUrl: './monitor-tabs.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MonitorTabsComponent {
   /** La tira sin el fondo de contenido de `p-tabs`: sobre el suelo de la página, como el resto de la cabecera. */

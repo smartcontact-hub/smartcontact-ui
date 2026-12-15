@@ -92,6 +92,8 @@ export interface GroupPanelWidget extends WidgetBase {
   readonly abandoned: number;
   readonly overflowed: number;
   readonly disconnected: number;
+  /** Chats que llegaron con su horario cerrado (DD-283). Solo lo cuenta el mundo simulado: sin él, no se pinta. */
+  readonly outOfHours?: number;
   readonly avgTalkSeconds: number;
   readonly avgPostSeconds: number;
   readonly avgWaitSeconds: number;

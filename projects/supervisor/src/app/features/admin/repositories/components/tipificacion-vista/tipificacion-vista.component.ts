@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
+import { Component, computed, effect, input, signal } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent, ScSelectComponent } from '@smartcontact-hub/components';
@@ -25,7 +25,6 @@ import { TooltipModule } from 'primeng/tooltip';
   imports: [TooltipModule, IconComponent, ScButtonComponent, ScSelectComponent, TranslateModule],
   templateUrl: './tipificacion-vista.component.html',
   styleUrl: './tipificacion-vista.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TipificacionVistaComponent {
   readonly options = input.required<readonly TipificacionOpcion[]>();

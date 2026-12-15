@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, linkedSignal, type OnInit, signal, type TemplateRef, untracked, viewChild } from '@angular/core';
+import { Component, computed, inject, Injector, linkedSignal, type OnInit, signal, type TemplateRef, untracked, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -62,14 +62,10 @@ const VACIO: Borrador = { name: '', description: '', agentIds: new Set() };
   ],
   template: `
     <ng-template #topbarActions>
-      @if (mode() === 'edit' && formDirty()) {
-        <span class="form-save-reason sc-text-caption-regular" role="status">{{ 'common.unsaved_changes' | translate }}</span>
-      }
       @if (formDirty()) {
-        <sc-button size="sm" variant="secondary" appearance="outlined" [label]="'common.undo' | translate" (clicked)="discard()" />
+        <sc-button variant="secondary" appearance="outlined" [label]="'common.discard_changes' | translate" (clicked)="discard()" />
       }
       <sc-button
-        size="sm"
         variant="primary"
         [disabled]="!canSave()"
         [pTooltip]="motivoApagado()" tooltipPosition="bottom"
@@ -216,7 +212,6 @@ const VACIO: Borrador = { name: '', description: '', agentIds: new Set() };
       color: var(--sc-text-subtle);
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EquipoEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -381,7 +376,7 @@ export class EquipoEditorPageComponent implements DirtyAware, OnInit {
     const raw = this.route.snapshot.paramMap.get('id');
     if (raw === null) {
       // DUPLICAR es un alta rellena, como en Grupos y Agentes: «Francés (1)» con la descripción y los agentes del
-      // original. El equipo no existe hasta «Crear equipo»; la copia es el punto de partida («Deshacer» vuelve a ella y
+      // original. El equipo no existe hasta «Crear equipo»; la copia es el punto de partida («Descartar cambios» vuelve a ella y
       // salir sin tocar nada no pregunta).
       const seedFromId = this.route.snapshot.queryParamMap.get('seedFromId');
       if (seedFromId) {

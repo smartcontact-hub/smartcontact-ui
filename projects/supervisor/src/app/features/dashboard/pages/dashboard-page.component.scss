@@ -24,10 +24,11 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: var(--sc-spacing-1) var(--sc-spacing-2) var(--sc-spacing-1-25);
+  /* Abajo, el aire es el hueco de la rejilla más este poco: ver la fila de cierre de `.dashboard`. */
+  padding: var(--sc-spacing-1) var(--sc-spacing-2) var(--sc-spacing-0-25);
 
   .page--wall & {
-    padding: var(--sc-spacing-1) var(--sc-spacing-1-5) var(--sc-spacing-1-5);
+    padding: var(--sc-spacing-1) var(--sc-spacing-1-5) var(--sc-spacing-0-5);
   }
 }
 
@@ -71,6 +72,35 @@
     content: ',';
   }
 
+  /* Con el mundo simulado (DD-283) la línea de estado es un botón: abre el mando del reloj bajo la cabecera.
+     Se lee igual que la línea de siempre; la flecha dice que se despliega. */
+  &__live--boton {
+    padding: var(--sc-spacing-0-25) var(--sc-spacing-0-5);
+    background: transparent;
+    border: 0;
+    border-radius: var(--sc-radius-100);
+    cursor: pointer;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      background: var(--sc-bg-secondary-hover);
+      color: var(--sc-text-primary);
+    }
+
+    &:focus-visible {
+      outline: var(--sc-focus-ring-width) solid var(--sc-border-focus);
+      outline-offset: var(--sc-focus-ring-offset);
+    }
+  }
+
+  &__chevron {
+    transition: rotate var(--sc-transition-fast) var(--sc-easing-default);
+
+    [aria-expanded='true'] > & {
+      rotate: 180deg;
+    }
+  }
+
   &__carousel {
     display: flex;
     align-items: center;
@@ -83,6 +113,12 @@
     align-self: center;
     block-size: var(--sc-spacing-1-25);
   }
+}
+
+/* El mando del reloj (DD-283): entre la cabecera y las cajas, con el mismo aire que las separa. */
+.dashboard-mando {
+  flex: none;
+  margin-block-end: var(--sc-spacing-0-75);
 }
 
 /* Vacío del modo pared: centrado en el sitio de las cajas. */
@@ -117,24 +153,42 @@
   }
 }
 
-/* ─── Rejilla ─── */
+/* ─── Rejilla ───
+ * Las dos filas se reparten el alto, pero ninguna baja de lo que necesita: una caja grande, su mínimo
+ * (la tabla y la lista hacen scroll dentro); una partida en cuatro, lo que miden sus widgets pequeños, que
+ * no hacen scroll. Antes las cuatro se encogían hasta 0 y, con la ventana baja, la cifra y el anillo se
+ * salían de su tarjeta. Si no caben, la rejilla sobresale y la página hace scroll.
+ * La tercera fila, de alto 0, es el cierre: su hueco y la pieza `::after` dan el aire de abajo también
+ * cuando la rejilla sobresale, porque el relleno del marco no cuenta para el scroll. */
 .dashboard {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(var(--sc-spacing-18), 1fr));
+  grid-template-rows: repeat(2, minmax(auto, 1fr)) 0;
   gap: var(--sc-spacing-1);
   min-height: 0;
+
+  &::after {
+    content: '';
+    grid-row: 3;
+    grid-column: 1 / -1;
+    block-size: var(--sc-spacing-0-25);
+  }
 
   &__box {
     display: grid;
     min-width: 0;
-    min-height: 0;
+    min-height: var(--sc-spacing-18);
 
     &--split {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(auto, 1fr));
       gap: var(--sc-spacing-1);
+      min-height: auto;
+
+      > .dashboard__cell {
+        min-height: auto;
+      }
     }
   }
 
@@ -427,6 +481,15 @@ sc-dashboard-widget-card.cdk-drag-placeholder {
     min-height: 100%;
   }
 
+  /* En columna la página crece con las cajas: el relleno del marco vuelve a dar el aire de abajo. */
+  .dashboard-frame {
+    padding-block-end: var(--sc-spacing-1-25);
+
+    .page--wall & {
+      padding-block-end: var(--sc-spacing-1-5);
+    }
+  }
+
   .dashboard-head {
     flex-wrap: wrap;
     row-gap: var(--sc-spacing-0-5);
@@ -451,6 +514,10 @@ sc-dashboard-widget-card.cdk-drag-placeholder {
     flex: none;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
+
+    &::after {
+      content: none;
+    }
 
     &__box {
       min-block-size: var(--sc-spacing-25);

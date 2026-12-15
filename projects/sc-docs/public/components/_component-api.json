@@ -833,7 +833,7 @@
       "cuando": "Para un contador o un rótulo muy corto PEGADO a otra cosa. Si va suelto en la fila, es `sc-tag`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/badge/sc-badge.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=330-13237",
-      "usosSupervisor": 8,
+      "usosSupervisor": 9,
       "relaciones": {
         "alternativas": [
           "sc-tag"
@@ -1364,7 +1364,7 @@
       "cuando": "Para una ACCIÓN. Si navega a otro sitio sin cambiar nada, debería ser un enlace.",
       "fuente": "projects/ui-smartcontact/src/lib/components/button/sc-button.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=7596-35989",
-      "usosSupervisor": 188,
+      "usosSupervisor": 191,
       "relaciones": {
         "alternativas": [],
         "usa": [],
@@ -1772,7 +1772,7 @@
       "cuando": "Para un sí/no independiente, o para la casilla de un grupo elegido A MEDIAS (tiene tercer estado). Para activar algo al instante, `sc-toggleswitch`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/checkbox/sc-checkbox.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=148-6321",
-      "usosSupervisor": 37,
+      "usosSupervisor": 40,
       "relaciones": {
         "alternativas": [
           "sc-toggleswitch"
@@ -2043,7 +2043,7 @@
       "cuando": "Para elegir un color de una paleta corta y cerrada, con su nombre — el color solo no se puede oír.",
       "fuente": "projects/ui-smartcontact/src/lib/components/color-dot-picker/sc-color-dot-picker.component.ts",
       "figma": null,
-      "usosSupervisor": 4,
+      "usosSupervisor": 3,
       "relaciones": {
         "alternativas": [],
         "usa": [
@@ -2311,7 +2311,7 @@
       "cuando": "Para un modal con contenido propio (un formulario, una tabla, un reproductor): la carcasa que comparten los dos DS. Se abre por `ScDynamicDialogService`, como en ui.smart-contact.com, o con `[(visible)]` si su formulario se ata al estado de la pantalla. Para un aviso con una acción, `sc-alert-modal`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/custom-modal/sc-custom-modal.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=14238-4140",
-      "usosSupervisor": 22,
+      "usosSupervisor": 21,
       "relaciones": {
         "alternativas": [
           "sc-alert-modal"
@@ -2615,7 +2615,7 @@
       "cuando": "Para datos tabulares con columnas comparables. Si cada fila es en realidad un formulario, NO es una tabla.",
       "fuente": "projects/ui-smartcontact/src/lib/components/datatable/sc-datatable.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=15374-66885",
-      "usosSupervisor": 20,
+      "usosSupervisor": 21,
       "relaciones": {
         "alternativas": [],
         "usa": [
@@ -3733,7 +3733,7 @@
       "cuando": "Para elegir una fecha del calendario, cuando importa el día concreto y no un rango relativo («últimos 7 días»).",
       "fuente": "projects/ui-smartcontact/src/lib/components/datepicker/sc-datepicker.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=109-10137",
-      "usosSupervisor": 8,
+      "usosSupervisor": 7,
       "relaciones": {
         "alternativas": [],
         "usa": [
@@ -3823,9 +3823,9 @@
           "nombre": "placeholder",
           "clase": "input",
           "tipo": "string",
-          "porDefecto": "'dd/mm/aaaa'",
+          "porDefecto": null,
           "requerido": false,
-          "descripcion": null,
+          "descripcion": "Lo que se ve con el campo vacío. Por defecto `dd/mm/aaaa`, o `hh:mm` con `timeOnly`.",
           "origen": "nativo",
           "nativo": {
             "descripcion": "Placeholder text for the input.",
@@ -4055,7 +4055,7 @@
           "tipo": "boolean",
           "porDefecto": "false",
           "requerido": false,
-          "descripcion": "Solo la hora (`timeOnly` nativo): el campo se escribe como `hh:mm` y el panel trae las horas y los minutos. El valor sigue siendo un `Date` en `value`, del que solo cuentan la hora y los minutos.",
+          "descripcion": "Solo la hora (`timeOnly` nativo). El valor sigue siendo un `Date` en `value`, del que solo cuentan la hora y los minutos. Se escribe como se dice (DD-278): «8», «830», «8.30», «8h» o «20» se leen al salir del campo o con Intro y se enseñan como `08:30`; «24:00» es el final del día y se guarda como 00:00. Lo que no es una hora se queda escrito, en rojo y con cómo escribirla. El panel de horas y minutos no se abre al entrar en el campo (taparía lo que hay debajo mientras se escribe): solo con su icono.",
           "origen": "nativo",
           "nativo": {
             "descripcion": "Whether to display timepicker only.",
@@ -4151,6 +4151,16 @@
           "porDefecto": null,
           "requerido": false,
           "descripcion": "El campo ha perdido el foco. Es el momento en el que suele validarse.",
+          "origen": "nuestro",
+          "nativo": null
+        },
+        {
+          "nombre": "timeRejected",
+          "clase": "output",
+          "tipo": "string",
+          "porDefecto": null,
+          "requerido": false,
+          "descripcion": "Con `timeOnly`, lo escrito al salir del campo (o con Intro) no es una hora (DD-278). Trae el texto. El campo ya se marca en rojo; con `label`, dice debajo cómo escribirla. Sin `label` (una hora dentro de una fila que ya la nombra) ese aviso no cabe debajo y solo lo oye el lector de pantalla: quien usa el campo lo enseña donde le quepa.",
           "origen": "nuestro",
           "nativo": null
         }
@@ -4632,7 +4642,7 @@
       "cuando": "Para separar visualmente dos bloques cuando el espacio no basta.",
       "fuente": "projects/ui-smartcontact/src/lib/components/divider/sc-divider.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=302-11810",
-      "usosSupervisor": 23,
+      "usosSupervisor": 22,
       "relaciones": {
         "alternativas": [],
         "usa": [],
@@ -5250,7 +5260,7 @@
       "cuando": "Para subir uno o varios archivos con zona de soltar (audios, importaciones, adjuntos). La foto de una persona o entidad, con su recorte, es `sc-photo-upload`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/fileupload/sc-fileupload.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=505-29350",
-      "usosSupervisor": 2,
+      "usosSupervisor": 0,
       "relaciones": {
         "alternativas": [
           "sc-photo-upload"
@@ -6563,6 +6573,16 @@
           "nativo": null
         },
         {
+          "nombre": "grouping",
+          "clase": "input",
+          "tipo": "boolean",
+          "porDefecto": "false",
+          "requerido": false,
+          "descripcion": "Agrupa los miles con punto mientras se escribe: `1.000.000`, no `1000000` ni `1,000,000`. Solo para enteros: el campo pasa a ser de texto con teclado numérico, así que pierde las flechas del nativo.",
+          "origen": "nuestro",
+          "nativo": null
+        },
+        {
           "nombre": "value",
           "clase": "model",
           "tipo": "number | null",
@@ -7224,7 +7244,7 @@
       "cuando": "Para un aviso EN LA PÁGINA, junto a lo que explica. Si es el resultado de una acción y puede desaparecer, `sc-toast`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/message/sc-message.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=393-39252",
-      "usosSupervisor": 7,
+      "usosSupervisor": 6,
       "relaciones": {
         "alternativas": [
           "sc-toast"
@@ -8109,7 +8129,7 @@
       "cuando": "Para un bloque con cabecera propia, plegable y con acciones.",
       "fuente": "projects/ui-smartcontact/src/lib/components/panel/sc-panel.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=229-10217",
-      "usosSupervisor": 1,
+      "usosSupervisor": 6,
       "relaciones": {
         "alternativas": [],
         "usa": [],
@@ -8692,7 +8712,7 @@
       "cuando": "Para el avance de una tarea de la que SÍ se sabe cuánto queda. Si no se sabe, `sc-progressspinner`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/progressbar/sc-progressbar.component.ts",
       "figma": null,
-      "usosSupervisor": 0,
+      "usosSupervisor": 1,
       "relaciones": {
         "alternativas": [
           "sc-progressspinner"
@@ -8885,7 +8905,7 @@
       "cuando": "Para elegir UNA de pocas opciones excluyentes, todas a la vista. Si son muchas, `sc-select`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/radiobutton/sc-radiobutton.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=140-5820",
-      "usosSupervisor": 3,
+      "usosSupervisor": 4,
       "relaciones": {
         "alternativas": [
           "sc-select"
@@ -9300,7 +9320,7 @@
       "cuando": "Para elegir UNA de muchas. Si son pocas y caben a la vista, `sc-radiobutton` o `sc-selectbutton` ahorran un clic.",
       "fuente": "projects/ui-smartcontact/src/lib/components/select/sc-select.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=156-5882",
-      "usosSupervisor": 72,
+      "usosSupervisor": 76,
       "relaciones": {
         "alternativas": [
           "sc-radiobutton",
@@ -9811,7 +9831,7 @@
       "cuando": "Para elegir una opción de 2-4 que se explican solas, todas visibles. Si cambia de COLECCIÓN en vez de filtrar, son pestañas (DD-113).",
       "fuente": "projects/ui-smartcontact/src/lib/components/selectbutton/sc-selectbutton.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=191-6703",
-      "usosSupervisor": 26,
+      "usosSupervisor": 27,
       "relaciones": {
         "alternativas": [],
         "usa": [
@@ -10049,7 +10069,7 @@
       "cuando": "Para el hueco de lo que está cargando, con su forma. Evita el salto que da aparecer de golpe.",
       "fuente": "projects/ui-smartcontact/src/lib/components/skeleton/sc-skeleton.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=373-13726",
-      "usosSupervisor": 1,
+      "usosSupervisor": 4,
       "relaciones": {
         "alternativas": [],
         "usa": [],
@@ -10273,7 +10293,7 @@
       "cuando": "Para la cabecera fija de un formulario largo, con guardar y cancelar siempre a mano.",
       "fuente": "projects/ui-smartcontact/src/lib/components/sticky-form-header/sc-sticky-form-header.component.ts",
       "figma": null,
-      "usosSupervisor": 2,
+      "usosSupervisor": 0,
       "relaciones": {
         "alternativas": [],
         "usa": [
@@ -10689,7 +10709,7 @@
       "cuando": "Para texto que puede ocupar varias líneas: una descripción, una nota, el motivo de algo. Si siempre cabe en una, `sc-inputtext`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/textarea/sc-textarea.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=6209-7402",
-      "usosSupervisor": 7,
+      "usosSupervisor": 6,
       "relaciones": {
         "alternativas": [
           "sc-inputtext"
@@ -11090,7 +11110,7 @@
       "cuando": "Para encender o apagar algo CON EFECTO INMEDIATO. Si el cambio se guarda al enviar el formulario, `sc-checkbox`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/toggleswitch/sc-toggleswitch.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=260-11899",
-      "usosSupervisor": 50,
+      "usosSupervisor": 46,
       "relaciones": {
         "alternativas": [
           "sc-checkbox"

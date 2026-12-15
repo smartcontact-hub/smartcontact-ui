@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   booleanAttribute,
   input,
@@ -65,7 +64,6 @@ export type ScMatrixCellFn = (rowId: string, columnId: string) => boolean;
   imports: [ScCheckboxComponent],
   templateUrl: './sc-permission-matrix.component.html',
   styleUrl: './sc-permission-matrix.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScPermissionMatrixComponent {
   /** Las filas de la matriz: lo que recibe permisos. */

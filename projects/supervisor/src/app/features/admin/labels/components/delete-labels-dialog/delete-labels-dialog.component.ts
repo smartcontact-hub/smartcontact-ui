@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
@@ -11,7 +11,7 @@ import { injectLangChange } from '@core/utils/lang-change';
  * Confirmation dialog for deleting one or many labels. Renders as a single
  * sentence in single mode, or a stack of chips with totals in bulk mode.
  *
- * Renders through the canonical `sc-dialog` shell (Figma 1037:34069) — same
+ * Renders through the canonical `sc-custom-modal` shell (Figma 1037:34069) — same
  * focus trap, ESC handling, header chrome and footer geometry as every other
  * dialog in the app.
  */
@@ -20,7 +20,6 @@ import { injectLangChange } from '@core/utils/lang-change';
   imports: [ButtonComponent, LabelChipComponent, DialogComponent, TranslateModule],
   templateUrl: './delete-labels-dialog.component.html',
   styleUrl: './delete-labels-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteLabelsDialogComponent {
   private readonly translate = inject(TranslateService);

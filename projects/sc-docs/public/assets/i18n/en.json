@@ -25,6 +25,7 @@
       "aria": "{{seccion}} pages",
       "search": "Search the docs",
       "empezar": "Getting started",
+      "instalar": "Install",
       "todos": "All components",
       "estado": "Component status",
       "base": "Raw material",
@@ -58,7 +59,8 @@
       "fichas": {
         "tokens": "Tokens",
         "patrones": "Patterns",
-        "iconos": "Icons"
+        "iconos": "Icons",
+        "instalar": "Install"
       },
       "sug": {
         "uso": "How do I use {{tema}}?",
@@ -411,6 +413,13 @@
       "semanticTitle": "Semantic color",
       "semanticHint": "What each background MEANS and when to use it. The system already knew what each token is worth; this was the missing half. It comes from <code>scripts/token-docs-map.mjs</code>, the same source that feeds the Figma description batch, so the two can't tell different stories.",
       "semanticError": "Couldn't load the list. Regenerate it with <code>tokens:docs</code>.",
+      "rolesTitle": "Text, border and icon",
+      "rolesHint": "The color of what sits <em>on top of</em> a background. Here the name already says the role: <code>secondary</code> is supporting text, <code>on-primary</code> what goes on <code>--sc-bg-primary</code>, <code>-hover</code> on hover. Like backgrounds, they flip on their own in dark mode: ask for the role, never a palette color.",
+      "rolesType": {
+        "text": "Text",
+        "border": "Border",
+        "icon": "Icon"
+      },
       "primitive": {
         "blue": "Blue (brand)",
         "slate": "Slate (neutrals)",
@@ -504,8 +513,15 @@
       },
       "talla": {
         "title": "Size",
-        "inherit": "Next to text, <code>size=\"inherit\"</code>, with the text's weight and optical axis (DD-24, DD-189).",
-        "suelto": "On its own, a size from the scale: 8 to 20 and 28, and 32 to 64 for illustration. An in-between size (13, 15, 24) does not compile."
+        "inherit": "Next to text, <code>size=\"inherit\"</code>, with the text's weight: 400, 500 or 600 (DD-24, DD-189). The stroke already matches the lettering in the font (DD-287).",
+        "suelto": "On its own, a size from the scale: 8 to 20 and 28, and 32 to 64 for illustration. An in-between size (13, 15, 24) does not compile.",
+        "caja": "<strong>Measure the box, not the drawing, and every icon is built for its box.</strong> An icon fills the box of its size, centred: 14 × 14 by default. The DS font ships each Material glyph already fitted: Material's live area fills the box and each shape keeps its silhouette (the circle touches it, the square reaches nine tenths, the arrow less). What Material lets into its margin, such as <code>groups</code>, comes shrunk just enough, with its stroke matched. Nothing is retouched on a screen: no margins, no <code>scale</code>, no nudges (DD-286, DD-287).",
+        "cajaMuestra": "One shape from each family in the same 28 box: circle, square, arrow and wide"
+      },
+      "set": {
+        "title": "The set",
+        "lead": "The {{total}} icons the DS font carries: the ones the apps name, and no others. A new one comes in with <code>npm run icons:subset</code>, which fits it to its box, and <code>verify</code> stays red until it does. Under the name of an exception, how much it was shrunk at that weight.",
+        "peso": "Icon weight"
       },
       "color": {
         "title": "Color with meaning",
@@ -522,7 +538,7 @@
         "boton": "Icon-only button: <code>ariaLabel</code>. The button shows the tooltip, also on focus; a <code>title</code> is redundant.",
         "contraste": "Contrast of at least 3:1 and a target of at least 24 px."
       },
-      "foot": "Checked against <a href=\"https://www.nngroup.com/articles/icon-usability/\" target=\"_blank\" rel=\"noopener\">NN/g, Icon Usability</a> and <a href=\"https://primer.style/product/components/icon-button/\" target=\"_blank\" rel=\"noopener\">Primer's IconButton</a>. Decision: DD-200.",
+      "foot": "Checked against <a href=\"https://www.nngroup.com/articles/icon-usability/\" target=\"_blank\" rel=\"noopener\">NN/g, Icon Usability</a> and <a href=\"https://primer.style/product/components/icon-button/\" target=\"_blank\" rel=\"noopener\">Primer's IconButton</a>. Decisions: DD-200, DD-286 and DD-287.",
       "note": "The rule lives in the icons package (<code>SC_ICONS</code> and <code>SC_ICON_RESERVADOS</code>) and <code>audit:icons</code> enforces it."
     },
     "spacing": {

@@ -1,14 +1,13 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
   ElementRef,
-  HostListener,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -40,6 +39,9 @@ import { WidgetCardComponent } from '../components/widget-card/widget-card.compo
 import { WidgetViewComponent, type DetailOpen } from '../components/widget-view/widget-view.component';
 import { alertFor, type WidgetAlert } from '../data/alerts';
 import { applyFilter } from '../data/apply-filter';
+import { MandoSimulacionComponent } from '@features/simulador/mando-simulacion.component';
+import { SimuladorService } from '@features/simulador/simulador.service';
+import { ZONA_DEL_MUNDO } from '@features/simulador/reloj-simulado';
 import type { DashboardBox, DashboardMonitor, DashboardWidget, WidgetFilter } from '../data/dashboard.types';
 import type { DetailRequest } from '../data/detail';
 import { typeTitleKey, widgetType, type WidgetSize } from '../data/widget-catalog';
@@ -83,7 +85,11 @@ interface MonitorAlert {
  */
 @Component({
   selector: 'sc-dashboard-page',
+  host: {
+    '(document:keydown)': 'onKeydown($event)',
+  },
   imports: [
+    MandoSimulacionComponent,
     TranslateModule,
     MenuModule,
     PopoverModule,
@@ -108,7 +114,6 @@ interface MonitorAlert {
   ],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardPageComponent {
   /** La Toolbar de la cabecera sin su caja: sobre el suelo de la página, sin relleno ni esquinas. La raya
@@ -121,6 +126,7 @@ export class DashboardPageComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly lang = injectLangChange();
   protected readonly store = inject(DashboardStore);
+  protected readonly simulador = inject(SimuladorService);
 
   protected readonly typeTitleKey = typeTitleKey;
   /** En pantalla táctil, arrastrar espera un toque largo: si no, deslizar para hacer scroll movería widgets. */
@@ -139,7 +145,8 @@ export class DashboardPageComponent {
         ...box,
         slots: box.slots.map((w) => {
           if (!w) return null;
-          const shown = applyFilter(w);
+          // Con el mundo (DD-283), cada widget ya llega contado con su filtro.
+          const shown = this.store.simulado ? w : applyFilter(w);
           return { widget: shown, alert: alertFor(shown) };
         }),
       })),
@@ -153,7 +160,7 @@ export class DashboardPageComponent {
       m.boxes.flatMap((box) =>
         box.slots.flatMap((w) => {
           if (!w) return [];
-          const alert = alertFor(applyFilter(w));
+          const alert = alertFor(this.store.simulado ? w : applyFilter(w));
           if (!alert) return [];
           const key = `${m.id}|${w.id}|${alert.level}|${alert.reasonKey}`;
           return [{ key, seen: seen.has(key), monitorId: m.id, monitorName: m.name, widgetId: w.id, widget: w, alert }];
@@ -168,11 +175,17 @@ export class DashboardPageComponent {
     return unseen.some((a) => a.alert.level === 'danger') ? 'danger' : unseen.length ? 'warning' : null;
   });
 
+  /** El mando del reloj (DD-283), abierto desde la línea de estado. */
+  protected readonly mandoAbierto = signal(false);
+  private readonly disparadorMando = viewChild<ElementRef<HTMLButtonElement>>('disparadorMando');
   protected readonly intro = signal(true);
   private readonly updatedAt = signal(new Date());
-  protected readonly updatedAtLabel = computed(() =>
-    new Intl.DateTimeFormat(this.language.locale(), { timeStyle: 'medium' }).format(this.updatedAt()),
-  );
+  /** La hora de la última lectura; con el mundo, la del mundo (DD-283), que puede no ser la de verdad. */
+  protected readonly updatedAtLabel = computed(() => {
+    const lectura = this.store.lectura();
+    const cuando = lectura ? new Date(this.simulador.ahora().ms) : this.updatedAt();
+    return new Intl.DateTimeFormat(this.language.locale(), { timeStyle: 'medium', timeZone: lectura ? ZONA_DEL_MUNDO : undefined }).format(cuando);
+  });
 
   /** Widget recién elegido desde la lista de alertas: parpadea un momento para encontrarlo. */
   protected readonly flashId = signal<string | null>(null);
@@ -180,6 +193,12 @@ export class DashboardPageComponent {
   // ─── Asistente ───
 
   protected readonly assistantOpen = signal(false);
+
+  /** La cruz o Esc cierran el mando y el foco vuelve a la línea de estado que lo abrió. */
+  protected cerrarMando(): void {
+    this.mandoAbierto.set(false);
+    this.disparadorMando()?.nativeElement.focus();
+  }
   protected readonly assistantTarget = signal<SlotRef | null>(null);
   protected readonly assistantEditing = signal<DashboardWidget | null>(null);
   protected readonly assistantSize = computed<WidgetSize>(() => {
@@ -435,7 +454,6 @@ export class DashboardPageComponent {
   }
 
   /** Teclado del modo pared: espacio pausa, flechas cambian de monitor, Esc sale (sin pantalla completa). */
-  @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
     if (!this.wall()) return;
     this.pokeWallControls();

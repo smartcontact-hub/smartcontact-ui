@@ -53,7 +53,7 @@
       "attended": "Attended",
       "rejected": "Rejected",
       "transferred": "Transferred",
-      "avg_time": "Avg.\u00a0time",
+      "avg_time": "Avg. time",
       "totals": "Totals"
     },
     "group_panel": {
@@ -69,6 +69,7 @@
       "abandoned": "Abandoned",
       "overflowed": "Overflowed",
       "disconnected": "Disconnected",
+      "out_of_hours": "After hours",
       "times": "Average times",
       "talk": "Conversation",
       "post": "Post-conversation",
@@ -86,6 +87,9 @@
       "add": "Add widget"
     },
     "live": "Live",
+    "simulated": "Simulated world",
+    "simulated_open": "Simulated world: {{time}}, {{pace}}. Open the controls",
+    "simulated_close": "Simulated world: {{time}}, {{pace}}. Close the controls",
     "toast": {
       "removed": "You removed “{{title}}”",
       "monitor_removed": "You deleted “{{name}}”"
@@ -225,7 +229,7 @@
       "col_conversation": "Conversation",
       "col_time": "Time",
       "col_agent": "Agent",
-      "col_in_state": "In\u00a0this\u00a0state"
+      "col_in_state": "In this state"
     },
     "assistant": {
       "title_new": "Create widget",
@@ -948,7 +952,6 @@
     "yes": "Yes",
     "no": "No",
     "optional": "optional",
-    "export_success": "{{count}} {{sheet}} exported to Excel",
     "copied_to_clipboard": "Name copied to clipboard",
     "copy_failed": "Could not copy to clipboard",
     "click_to_copy": "Click to copy",
@@ -965,6 +968,7 @@
     "discard_body": "Unsaved changes will be lost.",
     "discard_confirm": "Discard",
     "discard_keep": "Keep editing",
+    "discard_changes": "Discard changes",
     "undo": "Undo",
     "change_reverted": "Change reverted",
     "empty_cell": "No data",
@@ -996,7 +1000,6 @@
     },
     "delete_gate": "Delete…",
     "no_changes": "No changes to save",
-    "unsaved_changes": "Unsaved changes",
     "summary": "Summary",
     "summary_missing": "Missing: {{items}}",
     "summary_missing_label": "Missing:",
@@ -1124,13 +1127,14 @@
       "created": "Label \"{{name}}\" created",
       "updated": "Label \"{{name}}\" updated",
       "deleted_single": "Label \"{{name}}\" deleted",
-      "deleted_bulk": "{{count}} labels deleted"
+      "deleted_bulk": "{{count}} labels deleted",
+      "exported": "{{count}} labels exported to Excel",
+      "exported_one": "1 label exported to Excel"
     },
     "export": {
       "name": "Name",
       "color": "Color",
       "description": "Description",
-      "assigned_agents": "Assigned agents",
       "sheet": "Labels"
     },
     "actions_button": "Actions",
@@ -1231,7 +1235,9 @@
       "created": "Template \"{{name}}\" created",
       "updated": "Template \"{{name}}\" updated",
       "deleted_single": "Template \"{{name}}\" deleted",
-      "deleted_bulk": "{{count}} templates deleted"
+      "deleted_bulk": "{{count}} templates deleted",
+      "exported": "{{count}} templates exported to Excel",
+      "exported_one": "1 template exported to Excel"
     },
     "search_placeholder": "Search templates…"
   },
@@ -1322,7 +1328,9 @@
       "created": "{{entity}} \"{{name}}\" created",
       "updated": "{{entity}} \"{{name}}\" updated",
       "deleted_single": "{{entity}} \"{{name}}\" deleted",
-      "deleted_bulk": "{{count}} {{entity}} deleted"
+      "deleted_bulk": "{{count}} {{entity}} deleted",
+      "exported": "{{count}} {{entity}} exported to Excel",
+      "exported_one": "1 {{entity}} exported to Excel"
     },
     "no_results": {
       "with_query": "No {{entity}} match “{{query}}”.",
@@ -1535,6 +1543,8 @@
         "next": "Next week",
         "today": "Today",
         "now_at": "Current time: {{time}}",
+        "today_in": "Today in {{place}}",
+        "now_at_in": "Current time in {{place}}: {{time}}",
         "days_range": "{{from}} to {{to}}",
         "also_title": "Change {{days}} too?",
         "also_body": "{{days}} had the same hours. Change them too?",
@@ -1544,9 +1554,11 @@
         "add_full": "{{day}} has no free time left",
         "copy_day": "Repeat {{day}} on other days",
         "copy_title": "Repeat {{day}} on",
-        "copy_note": "Their hours are replaced with {{day}}'s, exactly.",
+        "copy_note": "The selected days take {{day}}'s hours.",
         "copy_apply": "Repeat",
         "overlap": "It overlaps another slot that day",
+        "fix_or_escape": "Fix it or press Esc to leave it as it was.",
+        "time_format": "Type the time like 08:30",
         "how_to": "Drag across a day to add a time slot, then click it to type its hours.",
         "add_break": "Add break",
         "add_break_at": "Split at {{time}}",
@@ -1586,6 +1598,11 @@
       "next_day": "Next day",
       "active": "Active",
       "timezone_help": "The schedule's hours are read in this time zone.",
+      "zone_now": "Now there: {{time}} ({{diff}})",
+      "zone_now_day": "Now there: {{day}}, {{time}} ({{diff}})",
+      "zone_ahead": "{{diff}} ahead of you",
+      "zone_behind": "{{diff}} behind you",
+      "zone_summary": "{{summary}} ({{place}} time)",
       "section_identity": "Identity",
       "section_general": "General",
       "section_week": "Regular week",
@@ -1623,14 +1640,6 @@
       "copy_to": "To the days",
       "copy_to_placeholder": "Choose the days",
       "copy": "Copy",
-      "period_add": "New period",
-      "period_edit": "Edit period",
-      "period_name_placeholder": "E.g. Summer",
-      "period_dates": "Dates",
-      "period_dates_placeholder": "From – to",
-      "period_color": "Colour in the calendar",
-      "period_week": "Week of the period",
-      "period_days": "{{count}} days in {{year}}",
       "periods_empty": "No periods",
       "repeat_yearly": "Repeats every year",
       "special_add": "New special date",
@@ -1706,8 +1715,8 @@
       "period_deleted": "Period “{{name}}” deleted",
       "special_delete_title": "Delete the special date “{{name}}”?",
       "special_deleted": "Special date “{{name}}” deleted",
-      "in_use": "{{count}} groups use it: they will be always open.",
-      "in_use_one": "1 group uses it: it will be always open.",
+      "in_use": "{{count}} groups use it: they will have no schedule and be open at any time.",
+      "in_use_one": "1 group uses it: it will have no schedule and be open at any time.",
       "inactive_hint": "{{count}} groups use it: turned off, they keep it, but it can't be chosen elsewhere.",
       "inactive_hint_one": "1 group uses it: turned off, it keeps it, but it can't be chosen elsewhere.",
       "inactive": "Inactive",
@@ -1717,14 +1726,13 @@
       "periods_empty_body": "The regular week applies all year.",
       "specials_empty_body": "Each day follows its period or the regular week.",
       "active_hint": "Only active schedules can be chosen in a group.",
-      "in_use_bulk": "{{count}} groups use them: they will be always open.",
-      "in_use_bulk_one": "1 group uses them: it will be always open.",
+      "in_use_bulk": "{{count}} groups use them: they will have no schedule and be open at any time.",
+      "in_use_bulk_one": "1 group uses them: it will have no schedule and be open at any time.",
       "festivos_leave": {
         "title": "Save the changes?",
         "body": "To go to Holidays, save the schedule first."
       },
       "applied_in": "Applied in",
-      "discard_changes": "Discard changes",
       "discard_hint": "To undo just the last change: {{key}}",
       "save_in_use": {
         "title": "Change it in all {{count}} places?",
@@ -1760,6 +1768,9 @@
         "caracas": "Caracas",
         "la_paz": "La Paz",
         "santiago": "Santiago",
+        "punta_arenas": "Punta Arenas",
+        "coyhaique": "Coyhaique",
+        "easter": "Easter Island",
         "buenos_aires": "Buenos Aires",
         "asuncion": "Asunción",
         "montevideo": "Montevideo",
@@ -1950,7 +1961,9 @@
       "toasts": {
         "created": "Typification \"{{name}}\" created",
         "updated": "Typification \"{{name}}\" updated",
-        "deleted": "Typification \"{{name}}\" deleted"
+        "deleted": "Typification \"{{name}}\" deleted",
+        "exported": "{{count}} typifications exported to Excel",
+        "exported_one": "1 typification exported to Excel"
       },
       "deleted_bulk": "{{count}} typifications deleted",
       "add_subcategory": "Add subcategory"
@@ -2193,7 +2206,9 @@
       "updated": "User \"{{name}}\" updated",
       "deleted_single": "User \"{{name}}\" deleted",
       "deleted_bulk": "{{count}} users deleted",
-      "duplicated": "User \"{{name}}\" duplicated as draft"
+      "duplicated": "User \"{{name}}\" duplicated as draft",
+      "exported": "{{count}} users exported to Excel",
+      "exported_one": "1 user exported to Excel"
     },
     "empty": {
       "title": "No users yet",
@@ -2201,13 +2216,11 @@
     },
     "entity_plural": "users",
     "export": {
-      "code": "Code",
       "name": "Name",
       "email": "Email",
       "identifier": "Identifier",
       "type": "Type",
       "status": "Status",
-      "created_at": "Created",
       "sheet": "Users"
     },
     "rename_placeholder": "User name",
@@ -2352,7 +2365,7 @@
         "balanced": "Spreads evenly across the agents.",
         "fewest_conversations": "Goes to the agent who has handled the fewest conversations.",
         "longest_idle": "To the available agent idle the longest.",
-        "levels": "The conversation is routed to the highest-level agent. Levels are set in Agents.",
+        "levels": "The conversation is routed to the highest-level agent; agents with «—» receive after level 10. Levels are set in Agents.",
         "ring_all": "Rings several agents at once.",
         "exclusive": "To the agent the customer dials in the IVR, where it is set up.",
         "ring_all_not_available": "Option not available. Contact your administrator to enable it."
@@ -2388,40 +2401,43 @@
         "hold_music": "Hold/transfer music",
         "default_music": "Default",
         "use_default": "Use the default",
-        "queue_id": "Group identifier",
+        "queue_id": "Queue identifier",
         "queue_id_info": "What plays when the call comes in, before the wait.",
-        "next_in_line": "“You are next”",
+        "next_in_line": "“You are next” message",
         "next_in_line_info": "What plays right before the call reaches the agent.",
         "source_none": "None",
-        "source_tts": "Text to speech",
-        "source_file": "File",
-        "tts_text": "Text the voice reads",
+        "source_file": "Audio",
         "choose_file": "Upload file",
         "pick_audio": "Choose",
         "drop_file": "or drop the file here.",
         "remove_file": "Remove file",
-        "audio_formats": "Accepts .wav and .mp3 files.",
-        "periodic": "Periodic messages",
+        "audio_formats": "Accepts .wav and .mp3 files under 10 MiB.",
+        "periodic": "Periodic announcement",
         "periodic_info": "Repeats during the wait. You can add several, each with its own frequency.",
         "periodic_count": "messages",
         "remove_periodic_aria": "Remove {{file}}",
         "every": "Every",
-        "outbound_audio": "Outbound audio",
+        "outbound_audio": "Add outbound call audio",
         "outbound_audio_info": "What the customer hears when an agent of the group calls them.",
-        "voice": "Message voice",
+        "voice": "TTS voice",
         "voice_hint": "The synthetic voice that reads the group's messages.",
         "notices_title": "Notices",
-        "avg_wait": "Announce the average waiting time",
+        "avg_wait": "Announce wait",
         "avg_wait_info": "Tells the caller how long the wait usually takes. You type that number; the system does not calculate it.",
         "avg_wait_hint": "The customer hears how long the wait usually lasts.",
-        "position": "Announce the queue position",
+        "position": "Announce position",
         "position_info": "Tells the caller their place in the queue. This one is calculated live.",
         "position_hint": "The customer hears their place in the queue.",
-        "wait_to_agent": "Announce to the agent how long the customer has waited",
+        "wait_to_agent": "Announce wait time to the agent",
         "wait_to_agent_info": "The caller never hears this: it tells the agent, right before the call connects.",
         "wait_to_agent_hint": "Said before the call is handed over.",
         "invalid_type": "{0}: invalid file. ",
-        "invalid_type_detail": "Only .wav and .mp3 files are accepted."
+        "invalid_type_detail": "Only .wav and .mp3 files are accepted.",
+        "outbound_title": "Outbound call audio",
+        "own_title": "Own announcements",
+        "frequency": "Announcement frequency",
+        "custom_title": "Custom announcements",
+        "frequency_error": "Enter a whole number greater than zero."
       },
       "advanced": {
         "defaults_hint": "Starts with the group defaults.",
@@ -2431,8 +2447,8 @@
         "queue_fixed_desc": "Conversations waiting in total.",
         "queue_per_agent_desc": "Conversations in queue per connected agent.",
         "queue_max": "Maximum conversations",
-        "queue_fixed_hint": "Up to {{count}} conversations waiting in total.",
-        "queue_per_agent_hint": "{{count}} conversations in queue per connected agent.",
+        "queue_fixed_hint": "Maximum number of conversations waiting in total.",
+        "queue_per_agent_hint": "Number of queued conversations per connected agent.",
         "max_queue_wait": "Maximum queue wait time",
         "max_queue_wait_hint": "If unanswered in this time, it moves to the next destination in VUI Designer; if none, it ends.",
         "transfer": "Ringing time",
@@ -2460,7 +2476,7 @@
         "script_copy": "Copy code",
         "script_copied": "Code copied",
         "queue_type": "Queue type",
-        "queue_variable_error": "Enter a whole number from 1 to 10.",
+        "queue_variable_error": "Enter a number from 1 to 10; one decimal is allowed.",
         "queue_integer_error": "Enter a whole number greater than zero.",
         "queue_invalid": "Check the queue sizes.",
         "transfer_hint": "Ringing time of a conversation to an agent.",
@@ -2491,7 +2507,7 @@
         "routing": "Distribution",
         "queue": "Queue",
         "queue_messages": "Queue messages",
-        "queue_messages_hint": "What the caller hears on entering, while waiting and before being answered; rarely changed",
+        "queue_messages_hint": "What the caller hears on entering, while waiting and before being answered",
         "jump_label": "Go to",
         "jump_aria": "Channels in this section",
         "outbound": "Outbound calls",
@@ -2553,7 +2569,9 @@
       "updated": "Group \"{{name}}\" updated",
       "deleted_single": "Group \"{{name}}\" deleted",
       "deleted_bulk": "{{count}} groups deleted",
-      "duplicated": "Group \"{{name}}\" duplicated as draft"
+      "duplicated": "Group \"{{name}}\" duplicated as draft",
+      "exported": "{{count}} groups exported to Excel",
+      "exported_one": "1 group exported to Excel"
     },
     "empty": {
       "title": "No groups yet",
@@ -2561,7 +2579,6 @@
     },
     "entity_plural": "groups",
     "export": {
-      "code": "ID",
       "name": "Name",
       "phone": "Phone",
       "priority": "Priority",
@@ -2600,7 +2617,10 @@
       "presence": "Status",
       "recording": "Recording",
       "recording_off": "Not recorded",
-      "groups": "Groups"
+      "groups": "Groups",
+      "pin": "PIN",
+      "password": "Password",
+      "regenerate": "Regenerate password"
     },
     "type": {
       "normal": "Normal",
@@ -2720,7 +2740,7 @@
         "type": "Agent type",
         "extension": "Extension",
         "extension_hint": "Tel: on their mobile. WebRTC: in the browser, with Smart Contact Agent.",
-        "extension_placeholder": "Select an available extension",
+        "extension_placeholder": "Select",
         "extension_empty": "No extension",
         "email_empty": "No email",
         "pickup": "Pickup type",
@@ -2838,7 +2858,10 @@
       "updated": "Agent \"{{name}}\" updated",
       "deleted_single": "Agent \"{{name}}\" deleted",
       "deleted_bulk": "{{count}} agents deleted",
-      "duplicated": "Agent \"{{name}}\" duplicated as draft"
+      "duplicated": "Agent \"{{name}}\" duplicated as draft",
+      "exported": "{{count}} agents exported to Excel",
+      "exported_one": "1 agent exported to Excel",
+      "password_regenerated": "Password of \"{{name}}\" regenerated"
     },
     "errors": {
       "name_required": "Name is required",
@@ -2870,7 +2893,16 @@
       "recording": "Recording",
       "groups": "Groups",
       "sheet": "Agents",
-      "channels": "Channels"
+      "channels": "Channels",
+      "pin": "PIN"
+    },
+    "password": {
+      "reveal": "Show the password of {{name}}",
+      "conceal": "Hide the password of {{name}}",
+      "regenerate": "Regenerate",
+      "regenerate_aria": "Regenerate the password of {{name}}",
+      "regenerate_title": "Regenerate the password of {{name}}?",
+      "regenerate_body": "The current one stops working: they will have to sign in with the new one."
     }
   },
   "config": {
@@ -3271,5 +3303,15 @@
       "total": "Total",
       "empty": "No team or agent matches."
     }
+  },
+  "ley_sac": {
+    "filters": "Filters",
+    "indicators": "Indicators and activity",
+    "charts": "Charts",
+    "compliance_chart": "Percentage of intent and agent within 3 minutes",
+    "times_chart": "Average time to intent and to agent pickup",
+    "heatmap": "Calls by weekday and two-hour slot",
+    "formula": "How it is calculated: {{formula}}",
+    "monitor": "SAC Law monitor"
   }
 }

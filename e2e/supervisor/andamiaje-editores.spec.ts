@@ -13,6 +13,8 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  *   navegador);
  * - al editar, la miga acaba en el nombre GUARDADO (SISMAC-4058, DD-238; Usuarios desde DD-269): no cambia al teclear y
  *   sí al guardar. Contact Center dice su sección.
+ * - la barra de guardar es la misma (DD-273): con cambios, «Descartar cambios» y «Guardar», sin «Cambios sin guardar»
+ *   ni «Deshacer»; descartar vuelve a lo guardado sin preguntar, y guardar lo dice el toast de éxito.
  *
  * El cierre de la pestaña es el de verdad: `page.close({ runBeforeUnload: true })` hace que Chromium lance
  * `beforeunload` y, si la página lo cancela, abra su diálogo. Para el atajo, una escucha en `window` (la última en
@@ -123,5 +125,54 @@ for (const editor of EDITORES) {
     await expect(page.locator('sc-top-bar').getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();
     // Recién guardado, cerrar no pregunta.
     expect(await cerrarPestana(page)).toEqual([]);
+  });
+}
+
+/** Deja un cambio sin guardar, tecleado o pulsado como lo haría la persona. */
+const tocar = async (page: Page, editor: Editor): Promise<void> => {
+  const campo = editor.campo(page);
+  await campo.click();
+  if (editor.texto) {
+    await campo.press('End');
+    await page.keyboard.type(' Norte');
+  }
+};
+
+/** Lo que el campo vale ahora: su texto, o si el interruptor está encendido. */
+const valor = async (page: Page, editor: Editor): Promise<string | boolean> =>
+  editor.texto ? editor.campo(page).inputValue() : editor.campo(page).isChecked();
+
+for (const editor of EDITORES) {
+  test(`editor · ${editor.que}: la barra ofrece «Descartar cambios», sin «Cambios sin guardar»; descartar vuelve a lo guardado y guardar lo dice el toast`, async ({
+    page,
+  }) => {
+    await goto(page, editor.ruta);
+    await expect(editor.campo(page)).toBeVisible();
+    const barra = page.locator('sc-top-bar');
+    const descartar = barra.getByRole('button', { name: 'Descartar cambios', exact: true });
+    const guardar = barra.getByRole('button', { name: 'Guardar', exact: true });
+    const exito = page.locator('.sc-toast[data-severity="success"]');
+    await expect(descartar, 'sin cambios no hay nada que descartar').toHaveCount(0);
+    const guardado = await valor(page, editor);
+
+    // Con cambios: «Descartar cambios» y «Guardar», y nada más en palabras.
+    await tocar(page, editor);
+    await expect(descartar).toBeVisible();
+    await expect(guardar).toBeEnabled();
+    await expect(barra.getByRole('button', { name: 'Deshacer', exact: true })).toHaveCount(0);
+    await expect(barra.getByText('Cambios sin guardar', { exact: true })).toHaveCount(0);
+
+    // Descartar vuelve a lo guardado sin preguntar, y el botón se va.
+    await descartar.click();
+    await expect(page.getByText('¿Descartar cambios?')).toHaveCount(0);
+    await expect.poll(() => valor(page, editor)).toBe(guardado);
+    await expect(descartar).toHaveCount(0);
+    await expect(exito, 'descartar no es un resultado que contar').toHaveCount(0);
+
+    // Guardar: el resultado, en el toast de éxito.
+    await tocar(page, editor);
+    await guardar.click();
+    await expect(exito).toBeVisible();
+    await expect(descartar).toHaveCount(0);
   });
 }

@@ -1,0 +1,1950 @@
+{
+  "_": "Generado por `npm run icons:subset` (scripts/fuente-iconos.mjs, DD-287). No editar a mano.",
+  "origen": {
+    "paquete": "@fontsource-variable/material-symbols-outlined@5.3.9",
+    "fichero": "material-symbols-outlined-latin-full-normal.woff2",
+    "sha256": "66187cd42fe1d24d3ea6be77da7466c4fc6c1cd1d0870b685e041d8402680063",
+    "bytes": 4001276
+  },
+  "redondo": {
+    "paquete": "@fontsource-variable/material-symbols-rounded@5.3.9",
+    "fichero": "material-symbols-rounded-latin-full-normal.woff2",
+    "sha256": "1f8b34a4a7c54eb110b4e51f5233b3d459cbbec2f7ef4e3e1047751918ec5a66",
+    "bytes": 5397756
+  },
+  "molde": {
+    "zonaUtil": "20 de 24 → la caja",
+    "ejes": "wght 400–600 (ajustados los dos extremos) · FILL 0–1 · opsz 24 y GRAD 0 fijos",
+    "mas": "Rounded (DD-240)"
+  },
+  "sha256": "67221c4034dec4dbc873fb9b0076442a5a62d9a8b8866f32f0764fa78f195621",
+  "bytes": 66052,
+  "iconos": [
+    "123",
+    "2d",
+    "360",
+    "accessibility_new",
+    "account_tree",
+    "add",
+    "ads_click",
+    "alt_route",
+    "alternate_email",
+    "analytics",
+    "anchor",
+    "animation",
+    "archive",
+    "arrow_back",
+    "arrow_drop_down",
+    "arrow_forward",
+    "arrow_outward",
+    "arrow_upward",
+    "article",
+    "assignment",
+    "assistant",
+    "auto_awesome",
+    "avg_time",
+    "badge",
+    "balance",
+    "bar_chart",
+    "bathroom",
+    "block",
+    "bolt",
+    "bookmark",
+    "border_outer",
+    "box",
+    "brush",
+    "build",
+    "business",
+    "calendar_month",
+    "calendar_today",
+    "call",
+    "call_made",
+    "campaign",
+    "cancel",
+    "cards",
+    "category",
+    "cell_tower",
+    "chat",
+    "chat_bubble",
+    "check",
+    "check_circle",
+    "checklist",
+    "chevron_right",
+    "chips",
+    "circle",
+    "class",
+    "clear",
+    "close",
+    "code",
+    "comment",
+    "commit",
+    "communication",
+    "compare",
+    "confirmation_number",
+    "contacts",
+    "content_copy",
+    "content_cut",
+    "contrast",
+    "conversation",
+    "copyright",
+    "create",
+    "crop_square",
+    "css",
+    "dark_mode",
+    "dashboard",
+    "dashboard_customize",
+    "data_object",
+    "database",
+    "delete",
+    "deployed_code",
+    "description",
+    "desktop_windows",
+    "devices",
+    "dialpad",
+    "directions",
+    "dock",
+    "done",
+    "done_all",
+    "download",
+    "drag_handle",
+    "drag_indicator",
+    "draw",
+    "dropdown",
+    "edit",
+    "edit_note",
+    "email",
+    "enable",
+    "enterprise",
+    "error",
+    "event",
+    "event_busy",
+    "event_repeat",
+    "expand",
+    "expand_more",
+    "extension",
+    "fact_check",
+    "favorite",
+    "fax",
+    "feedback",
+    "file_copy",
+    "filter",
+    "filter_alt",
+    "filter_alt_off",
+    "filter_list",
+    "flag",
+    "fluid",
+    "folder_open",
+    "format_align_left",
+    "format_bold",
+    "format_italic",
+    "forum",
+    "forward_10",
+    "front_hand",
+    "fullscreen",
+    "fullscreen_exit",
+    "function",
+    "gate",
+    "gavel",
+    "grid_view",
+    "group",
+    "group_work",
+    "groups",
+    "headphones",
+    "height",
+    "help",
+    "highlight",
+    "history",
+    "home",
+    "host",
+    "html",
+    "hub",
+    "iframe",
+    "image",
+    "inbox",
+    "info",
+    "input",
+    "insights",
+    "interests",
+    "inventory_2",
+    "keep",
+    "keep_off",
+    "key",
+    "keyboard",
+    "keyboard_arrow_down",
+    "label",
+    "language",
+    "layers",
+    "leaderboard",
+    "left_panel_open",
+    "library_books",
+    "light",
+    "light_mode",
+    "link",
+    "list",
+    "lock",
+    "login",
+    "logout",
+    "mail",
+    "manage_accounts",
+    "margin",
+    "mark_email_read",
+    "memory",
+    "menu",
+    "menu_book",
+    "merge",
+    "message",
+    "mic",
+    "mobile",
+    "mode",
+    "monitor",
+    "monitor_heart",
+    "monitoring",
+    "more",
+    "more_vert",
+    "move",
+    "move_to_inbox",
+    "navigation",
+    "neurology",
+    "new_releases",
+    "new_window",
+    "north_east",
+    "note",
+    "notes",
+    "notifications",
+    "notifications_active",
+    "numbers",
+    "opacity",
+    "open_in_full",
+    "open_in_new",
+    "outbound",
+    "outbox",
+    "output",
+    "padding",
+    "palette",
+    "password",
+    "pattern",
+    "pause",
+    "pause_circle",
+    "pending",
+    "percent",
+    "person",
+    "person_add",
+    "phone",
+    "photo",
+    "photo_camera",
+    "pin",
+    "play_arrow",
+    "playground",
+    "post",
+    "power",
+    "preview",
+    "priority",
+    "progress_activity",
+    "psychology",
+    "push_pin",
+    "queue",
+    "radio",
+    "radio_button_checked",
+    "record_voice_over",
+    "rectangle",
+    "refresh",
+    "remove",
+    "replay_10",
+    "report",
+    "resize",
+    "restart_alt",
+    "right_panel_close",
+    "robot",
+    "robot_2",
+    "rocket_launch",
+    "rotate_left",
+    "route",
+    "rule",
+    "save",
+    "scale",
+    "scan_delete",
+    "schedule",
+    "science",
+    "script",
+    "search",
+    "search_off",
+    "security",
+    "select",
+    "select_all",
+    "sell",
+    "settings",
+    "shadow",
+    "shapes",
+    "shield",
+    "skeleton",
+    "skip_next",
+    "skip_previous",
+    "smartphone",
+    "sms_failed",
+    "sort",
+    "source",
+    "space_dashboard",
+    "square",
+    "star",
+    "start",
+    "step",
+    "stop",
+    "store",
+    "straighten",
+    "strategy",
+    "style",
+    "subdirectory_arrow_right",
+    "subheader",
+    "subject",
+    "support_agent",
+    "swap_horiz",
+    "swap_vert",
+    "switch",
+    "sync_alt",
+    "tab",
+    "table",
+    "table_chart",
+    "table_eye",
+    "table_rows",
+    "tablet",
+    "tabs",
+    "tag",
+    "target",
+    "task_alt",
+    "terminal",
+    "text_fields",
+    "theater_comedy",
+    "timeline",
+    "timer",
+    "title",
+    "toast",
+    "toc",
+    "today",
+    "toggle_on",
+    "toolbar",
+    "tooltip",
+    "transcribe",
+    "transform",
+    "translate",
+    "trending_down",
+    "trending_flat",
+    "trending_up",
+    "try",
+    "tune",
+    "undo",
+    "unfold_less",
+    "unfold_more",
+    "upload",
+    "variables",
+    "verified_user",
+    "view_agenda",
+    "view_carousel",
+    "view_column",
+    "view_in_ar",
+    "view_list",
+    "visibility",
+    "visibility_off",
+    "warning",
+    "waving_hand",
+    "weight",
+    "widgets",
+    "width",
+    "window",
+    "workflow",
+    "x_circle"
+  ],
+  "excepciones": {
+    "360": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "accessibility_new": {
+      "400": null,
+      "600": {
+        "ajuste": 0.93,
+        "peso": 640
+      }
+    },
+    "account_tree": {
+      "400": null,
+      "600": {
+        "ajuste": 0.896,
+        "peso": 660
+      }
+    },
+    "ads_click": {
+      "400": {
+        "ajuste": 0.941,
+        "peso": 445
+      },
+      "600": {
+        "ajuste": 0.877,
+        "peso": 675
+      }
+    },
+    "alt_route": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "alternate_email": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "anchor": {
+      "400": null,
+      "600": {
+        "ajuste": 0.896,
+        "peso": 660
+      }
+    },
+    "animation": {
+      "400": null,
+      "600": {
+        "ajuste": 0.963,
+        "peso": 620
+      }
+    },
+    "assignment": {
+      "400": {
+        "ajuste": 0.89,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.84,
+        "peso": 700
+      }
+    },
+    "assistant": {
+      "400": {
+        "ajuste": 0.883,
+        "peso": 495
+      },
+      "600": {
+        "ajuste": 0.816,
+        "peso": 700
+      }
+    },
+    "auto_awesome": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "avg_time": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "badge": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "balance": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "bathroom": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "block": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "bolt": {
+      "400": null,
+      "600": {
+        "ajuste": 0.93,
+        "peso": 640
+      }
+    },
+    "brush": {
+      "400": null,
+      "600": {
+        "ajuste": 0.908,
+        "peso": 655
+      }
+    },
+    "business": {
+      "400": null,
+      "600": {
+        "ajuste": 0.945,
+        "peso": 630
+      }
+    },
+    "calendar_month": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "calendar_today": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "campaign": {
+      "400": null,
+      "600": {
+        "ajuste": 0.877,
+        "peso": 675
+      }
+    },
+    "cancel": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "category": {
+      "400": null,
+      "600": {
+        "ajuste": 0.877,
+        "peso": 675
+      }
+    },
+    "cell_tower": {
+      "400": null,
+      "600": {
+        "ajuste": 0.93,
+        "peso": 640
+      }
+    },
+    "chat": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "chat_bubble": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "check_circle": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "checklist": {
+      "400": null,
+      "600": {
+        "ajuste": 0.95,
+        "peso": 630
+      }
+    },
+    "circle": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "class": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "code": {
+      "400": null,
+      "600": {
+        "ajuste": 0.908,
+        "peso": 655
+      }
+    },
+    "comment": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "commit": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "communication": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "compare": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "confirmation_number": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "contacts": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "content_copy": {
+      "400": null,
+      "600": {
+        "ajuste": 0.888,
+        "peso": 665
+      }
+    },
+    "content_cut": {
+      "400": null,
+      "600": {
+        "ajuste": 0.978,
+        "peso": 610
+      }
+    },
+    "contrast": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "conversation": {
+      "400": {
+        "ajuste": 0.898,
+        "peso": 485
+      },
+      "600": {
+        "ajuste": 0.873,
+        "peso": 675
+      }
+    },
+    "copyright": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "data_object": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "deployed_code": {
+      "400": null,
+      "600": {
+        "ajuste": 0.943,
+        "peso": 630
+      }
+    },
+    "description": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "desktop_windows": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "devices": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "dialpad": {
+      "400": {
+        "ajuste": 0.893,
+        "peso": 485
+      },
+      "600": {
+        "ajuste": 0.85,
+        "peso": 695
+      }
+    },
+    "directions": {
+      "400": null,
+      "600": {
+        "ajuste": 0.945,
+        "peso": 630
+      }
+    },
+    "dock": {
+      "400": {
+        "ajuste": 0.888,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "done_all": {
+      "400": {
+        "ajuste": 0.896,
+        "peso": 485
+      },
+      "600": {
+        "ajuste": 0.849,
+        "peso": 695
+      }
+    },
+    "draw": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "edit_note": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "email": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "enable": {
+      "400": null,
+      "600": {
+        "ajuste": 0.959,
+        "peso": 625
+      }
+    },
+    "enterprise": {
+      "400": null,
+      "600": {
+        "ajuste": 0.869,
+        "peso": 680
+      }
+    },
+    "error": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "event": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "event_busy": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "event_repeat": {
+      "400": {
+        "ajuste": 0.799,
+        "peso": 560
+      },
+      "600": {
+        "ajuste": 0.762,
+        "peso": 700
+      }
+    },
+    "expand": {
+      "400": null,
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "extension": {
+      "400": {
+        "ajuste": 0.888,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "fact_check": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "favorite": {
+      "400": null,
+      "600": {
+        "ajuste": 0.937,
+        "peso": 635
+      }
+    },
+    "fax": {
+      "400": null,
+      "600": {
+        "ajuste": 0.855,
+        "peso": 690
+      }
+    },
+    "feedback": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "file_copy": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "filter": {
+      "400": null,
+      "600": {
+        "ajuste": 0.888,
+        "peso": 665
+      }
+    },
+    "filter_alt_off": {
+      "400": {
+        "ajuste": 0.926,
+        "peso": 460
+      },
+      "600": {
+        "ajuste": 0.856,
+        "peso": 690
+      }
+    },
+    "fluid": {
+      "400": {
+        "ajuste": 0.891,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.842,
+        "peso": 700
+      }
+    },
+    "folder_open": {
+      "400": {
+        "ajuste": 0.851,
+        "peso": 520
+      },
+      "600": {
+        "ajuste": 0.818,
+        "peso": 700
+      }
+    },
+    "forum": {
+      "400": null,
+      "600": {
+        "ajuste": 0.877,
+        "peso": 675
+      }
+    },
+    "forward_10": {
+      "400": {
+        "ajuste": 0.891,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.844,
+        "peso": 700
+      }
+    },
+    "front_hand": {
+      "400": {
+        "ajuste": 0.888,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "function": {
+      "400": null,
+      "600": {
+        "ajuste": 0.992,
+        "peso": 605
+      }
+    },
+    "gate": {
+      "400": null,
+      "600": {
+        "ajuste": 0.848,
+        "peso": 695
+      }
+    },
+    "gavel": {
+      "400": null,
+      "600": {
+        "ajuste": 0.914,
+        "peso": 650
+      }
+    },
+    "group": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "group_work": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "groups": {
+      "400": {
+        "ajuste": 0.819,
+        "peso": 545
+      },
+      "600": {
+        "ajuste": 0.803,
+        "peso": 700
+      }
+    },
+    "help": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "highlight": {
+      "400": null,
+      "600": {
+        "ajuste": 0.884,
+        "peso": 670
+      }
+    },
+    "host": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "html": {
+      "400": {
+        "ajuste": 0.83,
+        "peso": 535
+      },
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "hub": {
+      "400": {
+        "ajuste": 0.788,
+        "peso": 570
+      },
+      "600": {
+        "ajuste": 0.746,
+        "peso": 700
+      }
+    },
+    "iframe": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "info": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "input": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "insights": {
+      "400": {
+        "ajuste": 0.899,
+        "peso": 480
+      },
+      "600": {
+        "ajuste": 0.879,
+        "peso": 675
+      }
+    },
+    "interests": {
+      "400": null,
+      "600": {
+        "ajuste": 0.797,
+        "peso": 700
+      }
+    },
+    "inventory_2": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "keep": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "keep_off": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "key": {
+      "400": {
+        "ajuste": 0.804,
+        "peso": 555
+      },
+      "600": {
+        "ajuste": 0.77,
+        "peso": 700
+      }
+    },
+    "keyboard": {
+      "400": null,
+      "600": {
+        "ajuste": 0.914,
+        "peso": 650
+      }
+    },
+    "label": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "language": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "layers": {
+      "400": null,
+      "600": {
+        "ajuste": 0.896,
+        "peso": 660
+      }
+    },
+    "leaderboard": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "library_books": {
+      "400": null,
+      "600": {
+        "ajuste": 0.888,
+        "peso": 665
+      }
+    },
+    "light_mode": {
+      "400": {
+        "ajuste": 0.896,
+        "peso": 485
+      },
+      "600": {
+        "ajuste": 0.863,
+        "peso": 685
+      }
+    },
+    "link": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "lock": {
+      "400": {
+        "ajuste": 0.895,
+        "peso": 485
+      },
+      "600": {
+        "ajuste": 0.857,
+        "peso": 690
+      }
+    },
+    "mail": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "manage_accounts": {
+      "400": null,
+      "600": {
+        "ajuste": 0.927,
+        "peso": 640
+      }
+    },
+    "mark_email_read": {
+      "400": {
+        "ajuste": 0.899,
+        "peso": 480
+      },
+      "600": {
+        "ajuste": 0.879,
+        "peso": 675
+      }
+    },
+    "menu_book": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "message": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "mic": {
+      "400": null,
+      "600": {
+        "ajuste": 0.959,
+        "peso": 625
+      }
+    },
+    "mobile": {
+      "400": {
+        "ajuste": 0.89,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.84,
+        "peso": 700
+      }
+    },
+    "monitor": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "monitor_heart": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "more": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "move": {
+      "400": {
+        "ajuste": 0.923,
+        "peso": 460
+      },
+      "600": {
+        "ajuste": 0.906,
+        "peso": 655
+      }
+    },
+    "navigation": {
+      "400": null,
+      "600": {
+        "ajuste": 0.877,
+        "peso": 675
+      }
+    },
+    "new_releases": {
+      "400": {
+        "ajuste": 0.885,
+        "peso": 495
+      },
+      "600": {
+        "ajuste": 0.823,
+        "peso": 700
+      }
+    },
+    "note": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "notifications": {
+      "400": null,
+      "600": {
+        "ajuste": 0.915,
+        "peso": 650
+      }
+    },
+    "notifications_active": {
+      "400": {
+        "ajuste": 0.989,
+        "peso": 410
+      },
+      "600": {
+        "ajuste": 0.853,
+        "peso": 690
+      }
+    },
+    "opacity": {
+      "400": null,
+      "600": {
+        "ajuste": 0.908,
+        "peso": 655
+      }
+    },
+    "outbound": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "output": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "palette": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "password": {
+      "400": {
+        "ajuste": 0.896,
+        "peso": 485
+      },
+      "600": {
+        "ajuste": 0.863,
+        "peso": 685
+      }
+    },
+    "pause_circle": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "pending": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "person_add": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "photo_camera": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "pin": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "playground": {
+      "400": {
+        "ajuste": 0.888,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "progress_activity": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "psychology": {
+      "400": {
+        "ajuste": 0.994,
+        "peso": 405
+      },
+      "600": {
+        "ajuste": 0.941,
+        "peso": 635
+      }
+    },
+    "push_pin": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "queue": {
+      "400": null,
+      "600": {
+        "ajuste": 0.888,
+        "peso": 665
+      }
+    },
+    "radio": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "radio_button_checked": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "record_voice_over": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.842,
+        "peso": 700
+      }
+    },
+    "rectangle": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "replay_10": {
+      "400": {
+        "ajuste": 0.891,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.844,
+        "peso": 700
+      }
+    },
+    "restart_alt": {
+      "400": null,
+      "600": {
+        "ajuste": 0.937,
+        "peso": 635
+      }
+    },
+    "rocket_launch": {
+      "400": {
+        "ajuste": 0.974,
+        "peso": 420
+      },
+      "600": {
+        "ajuste": 0.848,
+        "peso": 695
+      }
+    },
+    "rotate_left": {
+      "400": {
+        "ajuste": 0.896,
+        "peso": 485
+      },
+      "600": {
+        "ajuste": 0.849,
+        "peso": 695
+      }
+    },
+    "rule": {
+      "400": null,
+      "600": {
+        "ajuste": 0.95,
+        "peso": 630
+      }
+    },
+    "scale": {
+      "400": null,
+      "600": {
+        "ajuste": 0.991,
+        "peso": 605
+      }
+    },
+    "scan_delete": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "schedule": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "script": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "search_off": {
+      "400": null,
+      "600": {
+        "ajuste": 0.93,
+        "peso": 640
+      }
+    },
+    "security": {
+      "400": null,
+      "600": {
+        "ajuste": 0.937,
+        "peso": 635
+      }
+    },
+    "sell": {
+      "400": null,
+      "600": {
+        "ajuste": 0.938,
+        "peso": 635
+      }
+    },
+    "settings": {
+      "400": {
+        "ajuste": 0.988,
+        "peso": 410
+      },
+      "600": {
+        "ajuste": 0.913,
+        "peso": 650
+      }
+    },
+    "shadow": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "shapes": {
+      "400": null,
+      "600": {
+        "ajuste": 0.964,
+        "peso": 620
+      }
+    },
+    "shield": {
+      "400": null,
+      "600": {
+        "ajuste": 0.937,
+        "peso": 635
+      }
+    },
+    "skeleton": {
+      "400": null,
+      "600": {
+        "ajuste": 0.927,
+        "peso": 640
+      }
+    },
+    "smartphone": {
+      "400": {
+        "ajuste": 0.89,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.84,
+        "peso": 700
+      }
+    },
+    "sms_failed": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "source": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "star": {
+      "400": null,
+      "600": {
+        "ajuste": 0.821,
+        "peso": 700
+      }
+    },
+    "start": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "step": {
+      "400": null,
+      "600": {
+        "ajuste": 0.921,
+        "peso": 645
+      }
+    },
+    "straighten": {
+      "400": null,
+      "600": {
+        "ajuste": 0.945,
+        "peso": 630
+      }
+    },
+    "strategy": {
+      "400": null,
+      "600": {
+        "ajuste": 0.937,
+        "peso": 635
+      }
+    },
+    "style": {
+      "400": {
+        "ajuste": 0.992,
+        "peso": 405
+      },
+      "600": {
+        "ajuste": 0.935,
+        "peso": 635
+      }
+    },
+    "support_agent": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "swap_horiz": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "swap_vert": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "switch": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "sync_alt": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "tab": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "table_eye": {
+      "400": {
+        "ajuste": 0.888,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "tablet": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "target": {
+      "400": null,
+      "600": {
+        "ajuste": 0.875,
+        "peso": 675
+      }
+    },
+    "task_alt": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "terminal": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "text_fields": {
+      "400": null,
+      "600": {
+        "ajuste": 0.945,
+        "peso": 630
+      }
+    },
+    "theater_comedy": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "timeline": {
+      "400": {
+        "ajuste": 0.899,
+        "peso": 480
+      },
+      "600": {
+        "ajuste": 0.879,
+        "peso": 675
+      }
+    },
+    "timer": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "today": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "toggle_on": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "tooltip": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "transcribe": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.842,
+        "peso": 700
+      }
+    },
+    "transform": {
+      "400": {
+        "ajuste": 0.887,
+        "peso": 495
+      },
+      "600": {
+        "ajuste": 0.828,
+        "peso": 700
+      }
+    },
+    "translate": {
+      "400": {
+        "ajuste": 0.88,
+        "peso": 500
+      },
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "trending_down": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "trending_flat": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "trending_up": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "try": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "verified_user": {
+      "400": null,
+      "600": {
+        "ajuste": 0.937,
+        "peso": 635
+      }
+    },
+    "view_carousel": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "view_in_ar": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    },
+    "view_list": {
+      "400": {
+        "ajuste": 0.945,
+        "peso": 440
+      },
+      "600": {
+        "ajuste": 0.925,
+        "peso": 645
+      }
+    },
+    "visibility": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "visibility_off": {
+      "400": {
+        "ajuste": 0.892,
+        "peso": 490
+      },
+      "600": {
+        "ajuste": 0.847,
+        "peso": 695
+      }
+    },
+    "warning": {
+      "400": {
+        "ajuste": 0.893,
+        "peso": 485
+      },
+      "600": {
+        "ajuste": 0.85,
+        "peso": 695
+      }
+    },
+    "waving_hand": {
+      "400": {
+        "ajuste": 0.885,
+        "peso": 495
+      },
+      "600": {
+        "ajuste": 0.83,
+        "peso": 700
+      }
+    },
+    "widgets": {
+      "400": {
+        "ajuste": 0.958,
+        "peso": 430
+      },
+      "600": {
+        "ajuste": 0.867,
+        "peso": 680
+      }
+    },
+    "x_circle": {
+      "400": null,
+      "600": {
+        "ajuste": 0.939,
+        "peso": 635
+      }
+    }
+  }
+}

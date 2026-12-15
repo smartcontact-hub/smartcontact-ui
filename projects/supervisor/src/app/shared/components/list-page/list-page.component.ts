@@ -1,7 +1,6 @@
 import {
   afterNextRender,
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -41,7 +40,7 @@ import {
   ScSearchComponent,
 } from '@smartcontact-hub/components';
 import { LlegaAlPieDirective } from '@core/directives';
-import { CargaSimuladaService, ResultadoAccionService, UndoStackService } from '@core/services';
+import { CargaSimuladaService, type PeticionDeExportar, ResultadoAccionService, UndoStackService } from '@core/services';
 import { almacenLocal } from '@core/utils/almacen';
 import { escapeSearch } from '@core/utils/escape-search';
 import { injectLangChange } from '@core/utils/lang-change';
@@ -73,6 +72,18 @@ const ANCHO_TOPE = 20;
  */
 const VERSION_MEDIDOS = 2;
 
+/**
+ * El orden de p-table cuando la pantalla no trae el suyo (`sortFn`): el mismo criterio que su `sortSingle`, para que el
+ * Excel salga en el orden que se ve (DD-284). Vacío delante; texto con `localeCompare`; lo demás, menor y mayor.
+ */
+function compararComoLaTabla(a: unknown, b: unknown, campo: string): number {
+  const x = (a as Record<string, unknown>)[campo];
+  const y = (b as Record<string, unknown>)[campo];
+  if (x == null || y == null) return x == null ? (y == null ? 0 : -1) : 1;
+  if (typeof x === 'string' && typeof y === 'string') return x.localeCompare(y);
+  return (x as number) < (y as number) ? -1 : (x as number) > (y as number) ? 1 : 0;
+}
+
 let listRowMenuIdCounter = 0;
 
 /**
@@ -89,7 +100,7 @@ let listRowMenuIdCounter = 0;
  *     `cellTemplate`); `sortFn` si ordena por algo que no es un campo tal cual;
  *   - si busca (`searchPlaceholder` + `searchFn`, y `[(query)]` si necesita lo tecleado), si elige columnas
  *     (`columnChoices` + `columnStorageKey`) y si exporta (`exportable` → `(exportRequest)` con las filas en
- *     el orden visible);
+ *     el orden de la tabla y las columnas que se ven, en su orden: DD-284);
  *   - el menú de cada fila (`rowMenu`, con «⋮» o solo con clic derecho: `rowMenuColumn`) y, si actúa sobre varias, el de
  *     la selección (`selectionMenu`, con el clic derecho sobre una marcada), qué pasa al abrir una
  *     (`rowOpenable` → `(rowOpen)`), sus clases propias (`rowClass`) y las de su tabla (`tableClass`);
@@ -119,7 +130,6 @@ let listRowMenuIdCounter = 0;
   ],
   templateUrl: './list-page.component.html',
   styleUrl: './list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListPageComponent<T extends { readonly id: number | string }> implements OnInit {
   private readonly translate = inject(TranslateService);
@@ -220,7 +230,7 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
   readonly tableMinWidth = input<string | undefined>(undefined);
 
   readonly rowOpen = output<T>();
-  readonly exportRequest = output<readonly T[]>();
+  readonly exportRequest = output<PeticionDeExportar<T>>();
   readonly importRequest = output<void>();
 
   protected readonly filtered = computed(() => {
@@ -234,12 +244,22 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
   private readonly sortState = signal<{ readonly field: string; readonly order: 1 | -1 } | null>(null);
 
   /* COPIA a propósito: p-table ordena en el sitio el array que recibe, y sin copia ordenaría los datos de
-   * la pantalla. Es la misma copia que ve la persona, así que exportar sale en el orden visible. */
+   * la pantalla. El orden solo se lee con `sortFn`: sin él ordena p-table, y la lista lo apunta para exportar. */
   protected readonly displayed = computed<T[]>(() => {
     const list = [...this.filtered()];
     const compare = this.sortFn();
+    if (!compare) return list;
     const state = this.sortState();
-    if (compare && state) list.sort((a, b) => compare(a, b, state.field) * state.order);
+    if (state) list.sort((a, b) => compare(a, b, state.field) * state.order);
+    return list;
+  });
+
+  /** Las filas en el orden que se ven: el de la pantalla (`displayed`) o, si ordena p-table, el mismo que el suyo. */
+  private readonly enElOrdenDeLaTabla = computed<readonly T[]>(() => {
+    if (this.sortFn()) return this.displayed();
+    const state = this.sortState();
+    const list = [...this.filtered()];
+    if (state) list.sort((a, b) => compararComoLaTabla(a, b, state.field) * state.order);
     return list;
   });
 
@@ -247,13 +267,12 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
    * Que no reordene encima lo dice `externalSort` en la plantilla: sin él, p-table volvía a ordenar por el
    * valor crudo del campo y la prioridad salía alfabética (medido en Grupos, 2026-09-26). */
   protected readonly tableSortField = computed(() => (this.sortFn() ? this.sortState()?.field : undefined));
-  protected readonly tableSortOrder = computed(() => this.sortState()?.order ?? 1);
+  protected readonly tableSortOrder = computed(() => (this.sortFn() ? this.sortState()?.order ?? 1 : 1));
 
   /* Solo si CAMBIA: p-table vuelve a emitir el orden cada vez que recibe filas nuevas, y `displayed` da filas
    * nuevas en cada cambio de estado. Guardar el mismo orden como objeto nuevo era un bucle que colgaba la
    * pestaña al primer clic en una cabecera (medido en Agentes y Grupos). */
   protected onSortChange(event: ScDatatableSortEvent): void {
-    if (!this.sortFn()) return;
     const order = event.order === -1 ? -1 : 1;
     const current = this.sortState();
     if (current && current.field === event.field && current.order === order) return;
@@ -572,7 +591,7 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
     this.savePrefs(normalizePrefs(choices, undefined));
   }
 
-  /** Mueve una columna de un puesto a otro de la lista, arrastrando o con Alt+↑/↓. Las visibles son las mismas; las fijas
+  /** Mueve una columna de un puesto a otro de la lista, arrastrando. Las visibles son las mismas; las fijas
    *  vuelven a su sitio aunque se suelten encima (`normalizePrefs`). */
   protected reorderColumns(from: number, to: number): void {
     const prefs = this.columnPrefs();
@@ -807,9 +826,15 @@ export class ListPageComponent<T extends { readonly id: number | string }> imple
     return filas;
   });
 
-  /** Descarga la selección si la hay y, si no, lo que se ve. */
+  /**
+   * Descarga lo que se ve (DD-284, que enmienda DD-274 §3): la selección si la hay y, si no, lo que sale con la búsqueda,
+   * en el orden de la tabla; y las columnas a la vista, en el orden del globo de columnas. Sin globo, todas las de la
+   * tabla. La columna del «⋮» no es un dato.
+   */
   protected onExport(): void {
-    const seleccion = this.selectedRows();
-    this.exportRequest.emit(seleccion.length > 0 ? seleccion : this.displayed());
+    const ids = this.selectedIds();
+    const filas = this.enElOrdenDeLaTabla();
+    const columnas = (this.visibleColumns() ?? this.columns().map((c) => c.field)).filter((f) => f !== ACTIONS_FIELD);
+    this.exportRequest.emit({ filas: ids.size > 0 ? filas.filter((row) => ids.has(row.id)) : filas, columnas });
   }
 }

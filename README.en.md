@@ -7,7 +7,7 @@
   </picture>
 </a>
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.1.0-0B2C5C)](https://github.com/smartcontact-hub/smartcontact-ui/releases/latest)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-1.2.0-0B2C5C)](https://github.com/smartcontact-hub/smartcontact-ui/releases/latest)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![PrimeNG](https://img.shields.io/badge/PrimeNG-22-10B981)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
@@ -32,7 +32,7 @@ Every version ships as a [GitHub release](https://github.com/smartcontact-hub/sm
 with the three packages attached as tarballs. No need to clone or compile:
 
 ```bash
-npm i https://github.com/smartcontact-hub/smartcontact-ui/releases/download/v1.1.0/smartcontact-hub-styles-1.1.0.tgz
+npm i https://github.com/smartcontact-hub/smartcontact-ui/releases/download/v1.2.0/smartcontact-hub-styles-1.2.0.tgz
 ```
 
 If you already have access to the `smartcontact-hub` org, those same three packages are on
@@ -49,7 +49,7 @@ app: [docs/consumer-onboarding.md](docs/consumer-onboarding.md) (in Spanish).
 | Package | Project | Contents |
 | ------- | ------- | -------- |
 | `@smartcontact-hub/styles` | [`projects/design-tokens`](projects/design-tokens/README.md) | `--sc-*` tokens (7 layers, 14-base scale in rem), reset and globals |
-| `@smartcontact-hub/icons` | [`projects/ui-smartcontact-icons`](projects/ui-smartcontact-icons/README.md) | `<sc-icon>` and the generated Material Symbols |
+| `@smartcontact-hub/icons` | [`projects/ui-smartcontact-icons`](projects/ui-smartcontact-icons/README.md) | `<sc-icon>` and the DS icon font: Material Symbols with every glyph fitted to its box (DD-287) |
 | `@smartcontact-hub/components` | [`projects/ui-smartcontact`](projects/ui-smartcontact/README.md) | `provideSmartContactUi()`, the modular preset and the `sc-*` components ([inventory](docs/inventory.md)) |
 
 ## The apps in this repo
@@ -91,7 +91,7 @@ npm run export:all     # npm tarballs into dist/archives/
 <!--sc:sec=verify-->
 
 ```bash
-npm run verify         # the 53 chained static checks (~40s)
+npm run verify         # the 53 chained checks (~90 s in CI)
 npm run e2e            # browser smoke test (Playwright)
 npm run preflight      # gates + AOT builds (~8 min), before pushing; screenshots are compared in CI
 ```
@@ -128,11 +128,13 @@ The documents below are written in Spanish; this README is the English entry poi
 | -------- | -------- |
 | [docs/DOCS-INDEX.md](docs/DOCS-INDEX.md) | **Master index**: which document owns which topic |
 | [docs/guardarrailes.md](docs/guardarrailes.md) | What each gate guarantees, and `preflight` in depth |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decisions (DD-\*), with the alternatives that were ruled out |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decisions (DD-\*): what rules today, one line per decision |
+| [docs/DECISIONS-HISTORIAL.md](docs/DECISIONS-HISTORIAL.md) | Every decision in full, with the alternatives that were ruled out |
 | [docs/guia-tokens.md](docs/guia-tokens.md) | Token system guide, for designers |
 | [docs/customs-catalog.md](docs/customs-catalog.md) | Deliberate divergences from Figma |
 | [docs/migration-safety.md](docs/migration-safety.md) | Safe-change patterns on top of PrimeNG |
 | [AGENTS.md](AGENTS.md) | Contribution conventions and the agent pipeline |
+| [workers/ds-mcp/README.md](workers/ds-mcp/README.md) | The DS MCP server: a chat (ChatGPT, Claude) builds and reviews screens with the DS components, tokens and rules without the repo |
 
 ## License
 <!--sc:sec=license-->

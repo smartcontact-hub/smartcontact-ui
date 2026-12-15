@@ -8,10 +8,13 @@ import {
   abiertoEn,
   ahoraEn,
   coberturaAnual,
+  desfaseEn,
   diaDeLaSemana,
+  diferenciaDeRelojes,
   diaRepetido,
   duracionDe,
   estadoEn,
+  estadoEnInstante,
   fechasEntre,
   horaDe,
   minutosDe,
@@ -26,10 +29,29 @@ import {
   validarFranjas,
   validarPeriodo,
   validarSemana,
+  zonaParaUnoNuevo,
 } from '../../projects/supervisor/src/app/features/admin/repositories/state/horarios.core.mjs';
 import { FESTIVOS_SEMILLA, HORARIOS_SEMILLA } from '../../projects/supervisor/src/app/features/admin/repositories/state/horarios.semilla.mjs';
 
-const postventa = HORARIOS_SEMILLA.find((h) => h.name === 'Postventa');
+const semana5 = (laborables, finde = []) => [laborables, laborables, laborables, laborables, laborables, finde, finde];
+
+/**
+ * La hoja de postventa de 2025: la semana del ejemplo, con su verano de junio a agosto y tres vísperas con jornada reducida. El
+ * ejemplo de la app es solo la semana (su editor no enseña más: DD-281); el resto de la hoja vive aquí. La hoja no trae horas:
+ * las de aquí son de ejemplo.
+ */
+const postventaSemilla = HORARIOS_SEMILLA.find((h) => h.name === 'Postventa');
+const postventa = {
+  ...postventaSemilla,
+  periods: [{ id: 1, name: 'Verano', color: 'blue', from: '06-01', to: '08-31', year: null, week: semana5([[480, 900]]) }],
+  specials: [
+    { id: 1, name: 'Nochebuena', date: '2000-12-24', yearly: true, slots: [[540, 840]] },
+    { id: 2, name: 'Nochevieja', date: '2000-12-31', yearly: true, slots: [[540, 840]] },
+    { id: 3, name: 'Jueves Santo', date: '2025-04-17', yearly: false, slots: [[540, 840]] },
+    { id: 4, name: 'Jueves Santo', date: '2026-04-02', yearly: false, slots: [[540, 840]] },
+    { id: 5, name: 'Jueves Santo', date: '2027-03-25', yearly: false, slots: [[540, 840]] },
+  ],
+};
 const noche = HORARIOS_SEMILLA.find((h) => h.name === 'Turno Noche');
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -75,6 +97,13 @@ test('la hoja transcrita distingue los cinco tipos de día (la sonda no es ciega
     return (r.tramos.length === 0) !== ['rojo', 'naranja'].includes(colorDeLaHoja(iso));
   });
   assert.equal(sinFestivos.length, ROJOS.length + NARANJAS.length);
+});
+
+test('el ejemplo «Postventa» es solo su semana: ni periodos ni fechas especiales que su editor no enseña (DD-281)', () => {
+  assert.deepEqual(postventaSemilla.periods, []);
+  assert.deepEqual(postventaSemilla.specials, []);
+  assert.doesNotMatch(postventaSemilla.description, /verano|vísperas/i);
+  assert.deepEqual(postventaSemilla.week[4], [[540, 900]]);
 });
 
 /* ── De quién es cada fecha ─────────────────────────────────────────────────────────────────────────────────────── */
@@ -161,6 +190,68 @@ test('la hora de ahora se pide en la zona del horario', () => {
   assert.deepEqual(ahoraEn('Europe/Madrid', cuando), { fecha: '2026-01-01', minutos: 210 });
   assert.deepEqual(ahoraEn('America/Mexico_City', cuando), { fecha: '2025-12-31', minutos: 1230 });
   assert.deepEqual(ahoraEn('No/Existe', cuando), { fecha: '2026-01-01', minutos: 150 });
+});
+
+/* ── Zonas horarias y cambios de hora (DD-289) ──────────────────────────────────────────────────────────────────── */
+
+test('el desfase de una zona cambia con su horario de verano; el de México ya no (desde 2022)', () => {
+  const invierno = new Date('2026-12-14T12:00:00Z');
+  const verano = new Date('2026-07-01T12:00:00Z');
+  assert.deepEqual([desfaseEn('Europe/Madrid', invierno), desfaseEn('Europe/Madrid', verano)], [60, 120]);
+  assert.deepEqual([desfaseEn('America/Santiago', invierno), desfaseEn('America/Santiago', verano)], [-180, -240]);
+  assert.deepEqual([desfaseEn('America/Mexico_City', invierno), desfaseEn('America/Mexico_City', verano)], [-360, -360]);
+  // De Madrid a Santiago hay 4 horas en diciembre y 6 en julio: la diferencia no es fija.
+  assert.equal(diferenciaDeRelojes('America/Santiago', 'Europe/Madrid', invierno), -240);
+  assert.equal(diferenciaDeRelojes('America/Santiago', 'Europe/Madrid', verano), -360);
+  assert.equal(diferenciaDeRelojes('Europe/Madrid', 'America/Mexico_City', invierno), 420);
+});
+
+test('un horario nuevo nace en la zona que más usa la cuenta, no en una fija', () => {
+  assert.equal(zonaParaUnoNuevo([], 'America/Santiago'), 'America/Santiago');
+  assert.equal(zonaParaUnoNuevo(['America/Santiago', 'America/Santiago', 'Europe/Madrid'], 'Europe/Madrid'), 'America/Santiago');
+  // A igualdad, la de quien mira si está entre ellas; si no, la primera.
+  assert.equal(zonaParaUnoNuevo(['America/Santiago', 'Europe/Madrid'], 'Europe/Madrid'), 'Europe/Madrid');
+  assert.equal(zonaParaUnoNuevo(['America/Lima', 'America/Bogota'], 'Europe/Madrid'), 'America/Lima');
+});
+
+/** Lo que está abierto de verdad entre dos instantes, minuto a minuto: los minutos y cuántas veces abre. */
+function abiertoDeVerdad(horario, desde, hasta) {
+  let minutos = 0;
+  let aperturas = 0;
+  let antes = false;
+  for (let t = Date.parse(desde); t < Date.parse(hasta); t += 60_000) {
+    const abierto = estadoEnInstante(horario, t, []).abierto;
+    if (abierto) minutos++;
+    if (abierto && !antes) aperturas++;
+    antes = abierto;
+  }
+  return { minutos, aperturas };
+}
+const soloEl = (dia, franja, timezone) =>
+  normalizarHorario({ id: 1, name: 'x', timezone, week: Array.from({ length: 7 }, (_, d) => (d === dia ? [franja] : [])) });
+
+test('la noche en que se atrasa la hora, una franja que ya cerró no vuelve a abrir en la hora repetida', () => {
+  // Madrid, 25 de octubre de 2026: a las 3:00 vuelven a ser las 2:00. Sábado de 20:00 a 2:30 = 6 h 30 min, una sola vez.
+  const madrid = soloEl(5, [1200, 150], 'Europe/Madrid');
+  assert.deepEqual(abiertoDeVerdad(madrid, '2026-10-24T12:00:00Z', '2026-10-25T12:00:00Z'), { minutos: 390, aperturas: 1 });
+  // A las 2:15 de la segunda vuelta (01:15 UTC) sigue cerrado; por la hora de reloj, abría otra vez.
+  assert.equal(estadoEnInstante(madrid, Date.parse('2026-10-25T01:15:00Z'), []).abierto, false);
+  assert.equal(estadoEn(madrid, '2026-10-25', 135, []).abierto, true);
+  // Chile, 5 de abril de 2026: el sábado a las 24:00 vuelven a ser las 23:00. Sábado de 9:00 a 23:30, una sola vez.
+  const chile = soloEl(5, [540, 1410], 'America/Santiago');
+  assert.deepEqual(abiertoDeVerdad(chile, '2026-04-04T10:00:00Z', '2026-04-05T10:00:00Z'), { minutos: 870, aperturas: 1 });
+  // Lo que sigue abierto al atrasar el reloj sigue abierto en la segunda vuelta: una noche de 22:00 a 6:00 dura 9 h.
+  const nocheMadrid = normalizarHorario({ id: 2, name: 'n', timezone: 'Europe/Madrid', week: Array.from({ length: 7 }, () => [[1320, 360]]) });
+  assert.equal(abiertoDeVerdad(nocheMadrid, '2026-10-24T18:00:00Z', '2026-10-25T08:00:00Z').minutos, 540);
+});
+
+test('el día en que se adelanta la hora, la que no existe se salta', () => {
+  // Madrid, 28 de marzo de 2027: de 1:59 a 3:00. Domingo de 2:30 a 6:00 abre a las 3:00 (01:00 UTC): 3 h.
+  assert.deepEqual(abiertoDeVerdad(soloEl(6, [150, 360], 'Europe/Madrid'), '2027-03-27T20:00:00Z', '2027-03-28T08:00:00Z'), { minutos: 180, aperturas: 1 });
+  // Chile, 6 de septiembre de 2026: del sábado a las 23:59 al domingo a la 1:00. Domingo de 0:00 a 8:00 abre a la 1:00: 7 h.
+  assert.deepEqual(abiertoDeVerdad(soloEl(6, [0, 480], 'America/Santiago'), '2026-09-05T20:00:00Z', '2026-09-06T14:00:00Z'), { minutos: 420, aperturas: 1 });
+  // México no cambia la hora desde 2022: L de 9:00 a 18:00 son 9 h también el domingo en que cambiaba.
+  assert.equal(abiertoDeVerdad(soloEl(0, [540, 1080], 'America/Mexico_City'), '2026-04-06T06:00:00Z', '2026-04-07T06:00:00Z').minutos, 540);
 });
 
 /* ── Resúmenes ──────────────────────────────────────────────────────────────────────────────────────────────────── */

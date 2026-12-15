@@ -39,7 +39,6 @@ afterEach(() => vi.unstubAllGlobals());
 
 /** El molde de primeng.dev: `#header` + `#body` con `let-fila`, pegado tal cual. */
 @Component({
-  standalone: true,
   imports: [ScDatatableComponent],
   template: `<sc-datatable [value]="filas" [columns]="columnas" dataKey="id">
     <ng-template #header>
@@ -66,7 +65,6 @@ class ConPlantillasDePrimeNg {
 
 /** Sin plantillas: el modelo data-driven de siempre. */
 @Component({
-  standalone: true,
   imports: [ScDatatableComponent],
   template: `<sc-datatable [value]="filas" [columns]="columnas" dataKey="id" />`,
 })

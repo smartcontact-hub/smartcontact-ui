@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 /**
@@ -22,7 +22,6 @@ import { TranslateModule } from '@ngx-translate/core';
       color: var(--sc-text-subtle);
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CeldaVaciaComponent {
   /** Lo que oye el lector de pantalla en lugar del guion. Sin él, «Sin dato». */

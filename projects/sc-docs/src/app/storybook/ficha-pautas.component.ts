@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { ScSkeletonComponent } from '@smartcontact-hub/components';
 
 import { ComponenteContrato, REPO_BLOB } from './component-api.service';
@@ -9,15 +9,14 @@ import { TextoFichaComponent } from './texto-ficha.component';
 /**
  * La pestaña «Pautas» de una ficha, como la «Guidelines» de Primer, con lo que el repo ya sabe del componente: con qué
  * se relaciona (lo que nombra su «cuándo», lo que usa, dónde aparece) y las decisiones (DD) que lo nombran, de la más
- * nueva a la más vieja, cada una enlazada a su sitio en `DECISIONS.md`. Nada escrito a mano aquí: todo sale del
- * contrato y de `DECISIONS.md`, así que una DD nueva aparece sola en el siguiente build.
+ * nueva a la más vieja, cada una enlazada a su entrada en `DECISIONS-HISTORIAL.md`. Nada escrito a mano aquí: todo sale
+ * del contrato y del historial de decisiones, así que una DD nueva aparece sola en el siguiente build.
  *
  * Los `h2` llevan `sb-host__h2` para que «En esta página» los recoja como los de la pestaña «Resumen».
  */
 @Component({
   selector: 'app-ficha-pautas',
   imports: [FichaRelacionadosComponent, ScSkeletonComponent, TextoFichaComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = componente();
     @if (hayRelaciones()) {
@@ -131,9 +130,9 @@ export class FichaPautasComponent {
     return r.alternativas.length + r.usa.length + r.usadoEn.length > 0;
   });
 
-  /** La DD en `DECISIONS.md`, por su línea: el fichero pesa casi 1 MB y su vista de texto sí llega a la línea. */
+  /** La DD entera en el historial, por su línea: el fichero pesa más de 1 MB y su vista de texto sí llega a la línea. */
   protected enlace(linea: number): string {
-    return `${REPO_BLOB}docs/DECISIONS.md?plain=1#L${linea}`;
+    return `${REPO_BLOB}docs/DECISIONS-HISTORIAL.md?plain=1#L${linea}`;
   }
 
   /** «2026-10-29» → «29/10/2026». */

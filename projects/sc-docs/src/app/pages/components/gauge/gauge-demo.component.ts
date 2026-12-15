@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -33,7 +32,6 @@ const MAX_SNIPPET = `<sc-gauge [segments]="available" [max]="9" size="md" label=
   selector: 'app-gauge-demo',
   imports: [ScGaugeComponent, StoryHostComponent],
   templateUrl: './gauge-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GaugeDemoComponent {
   /** Mayoría verde + minoría roja (KPI "234 / 54 no atendidas"). */

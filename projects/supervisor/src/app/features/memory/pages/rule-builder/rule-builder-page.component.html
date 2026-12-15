@@ -15,11 +15,8 @@
        mecanismo que ya usa el listado. -->
   <ng-template #topbarActions>
     <div class="rule-builder__actions">
-      <!-- Un solo «Guardar» para las tres secciones: al editar, lo que hay por guardar se dice en
-           palabras y el índice marca dónde está (DD-122). -->
-      @if (isEditMode() && formDirty()) {
-        <span class="form-save-reason sc-text-caption-regular" role="status">{{ 'common.unsaved_changes' | translate }}</span>
-      }
+      <!-- Un solo «Guardar» para las tres secciones: el índice marca dónde hay cambios (DD-122), sin decirlo además en
+           palabras junto a los botones (DD-273). -->
       <sc-button type="button" variant="secondary" (clicked)="onCancel()">
         <span>{{ 'common.cancel' | translate }}</span>
       </sc-button>

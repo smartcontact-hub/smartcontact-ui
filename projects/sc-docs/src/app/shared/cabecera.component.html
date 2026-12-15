@@ -59,7 +59,7 @@
           <span class="cab__aa sc-text-h1-semibold cab__pieza">Aa</span>
           <span class="cab__rampa">
             <span class="sc-text-h3-semibold cab__pieza">Título</span>
-            <span class="sc-text-subtitle-regular cab__pieza">Subtítulo</span>
+            <span class="sc-text-subtitle-semibold cab__pieza">Subtítulo</span>
             <span class="sc-text-body-regular cab__pieza">Cuerpo de texto</span>
             <span class="sc-text-caption-regular cab__pieza">Nota</span>
           </span>
@@ -110,6 +110,23 @@
             <sc-tag value="Disponible" severity="success" />
             <sc-toggleswitch [checked]="true" ariaLabel="Activo" />
           </div>
+        }
+        @case ('instalar') {
+          <!-- Los tres paquetes instalados en una consola y, encima, el primer componente ya pintado. -->
+          <span class="cab__lienzo">
+            <div class="cab__ventana cab__pieza">
+              <span class="cab__puntos"><i></i><i></i><i></i></span>
+              <div class="cab__ventana-cuerpo cab__consola">
+                @for (p of paquetes; track p) {
+                  <span class="cab__linea sc-text-caption-regular">
+                    <sc-icon name="check" [size]="14" />
+                    <code>&#64;smartcontact-hub/{{ p }}</code>
+                  </span>
+                }
+              </div>
+            </div>
+            <sc-button class="cab__flota cab__pieza" label="Crear grupo" icon="add" size="sm" />
+          </span>
         }
         @case ('estado') {
           @for (e of estados; track e.nombre) {

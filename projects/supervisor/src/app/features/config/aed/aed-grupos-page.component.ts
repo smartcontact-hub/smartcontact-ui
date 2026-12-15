@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
@@ -15,6 +15,7 @@ import {
   VOICE_OPTIONS,
   groupDurationOptions,
   validQueueSize,
+  formatQueueCount,
   type ChannelQueue,
 } from '@features/admin/groups/data/groups-data';
 import { GroupDefaultsStore } from '@features/admin/groups/state/group-defaults.store';
@@ -59,7 +60,6 @@ import { ContactCenterBorradorService } from './contact-center-borrador.service'
   ],
   templateUrl: './aed-grupos-page.component.html',
   styleUrls: ['./aed-defaults-page.component.scss', './aed-grupos-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AedGruposPageComponent {
   private readonly translate = inject(TranslateService);
@@ -75,13 +75,15 @@ export class AedGruposPageComponent {
 
   protected durationOptions(value: number) {
     this.lang();
-    return groupDurationOptions(value, this.translate.currentLang || 'es');
+    return groupDurationOptions(value, this.translate.getCurrentLang() || 'es');
   }
 
   protected queueSizeError(queue: ChannelQueue): string | undefined {
     return validQueueSize(queue) ? undefined : this.translate.instant(queue.queueSizeType === 'per_agent'
       ? 'groups.form.advanced.queue_variable_error' : 'groups.form.advanced.queue_integer_error');
   }
+
+  protected readonly formatQueueCount = formatQueueCount;
 
   protected setQueueType(channel: 'phone' | 'chat', value: unknown): void {
     if (value !== 'fixed' && value !== 'per_agent') return;

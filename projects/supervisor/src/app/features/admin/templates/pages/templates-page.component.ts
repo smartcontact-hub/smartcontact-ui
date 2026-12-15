@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -19,7 +18,7 @@ import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/componen
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { LanguageService } from '@core/services/language.service';
-import { XlsxExportService } from '@core/services/xlsx-export.service';
+import { type CeldasExportadas, hojaComoSeVe, type PeticionDeExportar, XlsxExportService } from '@core/services/xlsx-export.service';
 import { AgentsStore } from '@features/admin/agents/state/agents.store';
 
 import { CeldaVaciaComponent, ImportDialogComponent, ListPageComponent } from '@shared/components';
@@ -57,7 +56,6 @@ import { injectBorradoSimple } from '@features/admin/services/confirmar-borrado'
   ],
   templateUrl: './templates-page.component.html',
   styleUrl: './templates-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TemplatesPageComponent {
   private readonly templatesStore = inject(TemplatesStore);
@@ -315,17 +313,28 @@ export class TemplatesPageComponent {
 
   /* ── Descargar e importar ─────────────────────────────────────────────── */
 
-  /** Descarga lo que se ve, o lo marcado (COA SISMAC-4438): nombre, canal, contenido en texto plano (sin las etiquetas del
-   *  HTML), agentes asignados y modificada. */
-  protected onExport(visibleRows: readonly Template[]): void {
+  /** Descarga lo que se ve, o lo marcado (COA SISMAC-4438), como se ve (DD-284): las columnas a la vista en su orden, el
+   *  contenido en texto plano (sin las etiquetas del HTML), y las filas en el orden de la tabla. */
+  protected onExport(peticion: PeticionDeExportar<Template>): void {
     const t = (k: string) => this.translate.instant(k);
+    const [nombre, canal, contenido] = this.cabecera();
+    const celdas: CeldasExportadas<Template> = {
+      title: [{ cabecera: nombre!, valor: (r) => r.title }],
+      type: [{ cabecera: canal!, valor: (r) => t(`templates.type.${r.type}`) }],
+      body: [{ cabecera: contenido!, valor: (r) => textoPlano(r.body) }],
+      agents: [{ cabecera: t('templates.table.agents_assigned'), valor: (r) => this.agentCount(r) }],
+      updatedAt: [{ cabecera: t('templates.table.updated'), valor: (r) => this.fecha(r) }],
+    };
     this.xlsx.export({
-      headers: this.cabeceraExportada(),
-      rows: visibleRows.map((r) => [r.title, t(`templates.type.${r.type}`), textoPlano(r.body), this.agentCount(r), this.fecha(r)]),
+      ...hojaComoSeVe(peticion, celdas),
       sheetName: t('templates.breadcrumb'),
       filePrefix: 'plantillas',
+      resultado: this.translate.instant(peticion.filas.length === 1 ? 'templates.toasts.exported_one' : 'templates.toasts.exported', {
+        count: peticion.filas.length,
+      }),
     });
   }
+
 
   /** La cabecera de la plantilla y de lo descargado, en el idioma de la app. */
   private cabecera(): string[] {

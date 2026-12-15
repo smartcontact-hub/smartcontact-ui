@@ -24,7 +24,6 @@ export type SortDirection = 'asc' | 'desc' | null;
  */
 @Directive({
   selector: '[scSortable]',
-  standalone: true,
   host: {
     role: 'button',
     tabindex: '0',

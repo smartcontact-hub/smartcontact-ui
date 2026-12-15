@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -20,7 +19,6 @@ import { StoryContext, StoryDef, StoryHostComponent, StoryMeta } from '../../../
   selector: 'app-commandpalette-demo',
   imports: [ScCommandPaletteComponent, StoryHostComponent],
   templateUrl: './commandpalette-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   // El shell (`app.component`) ya monta un `<sc-command-palette>` global sobre el servicio
   // ROOT. Esta demo monta OTRO para el playground, así que se le da su PROPIA instancia del
   // servicio (scoped): su palette y sus comandos quedan aislados del global y no hay dos
@@ -37,7 +35,9 @@ export class CommandPaletteDemoComponent {
     tag: 'sc-command-palette',
     title: 'CommandPalette',
     description:
-      'Paleta de comandos global (⌘K / Ctrl K), data-driven: `ScCommandPaletteService` no conoce rutas ni navegación; el consumidor publica comandos con `setCommands()` y cablea cada `action`. El host se monta una vez en el shell. Atajos: ↑↓ navegar · ↵ ejecutar · Esc cerrar · / enfoca el buscador.',
+      'Paleta de comandos global (⌘K / Ctrl K), data-driven: `ScCommandPaletteService` no conoce rutas ni navegación; el consumidor publica comandos con `setCommands()` y cablea cada `action`. El host se monta una vez en el shell. ' +
+      'Sus propiedades son las de cada comando, un `ScPaletteCommand`: `id`, `label` (ya traducida), `category`, y opcionales `icon` y `keywords`, más su `action`. `open()`, `close()` y `toggle()` la abren a mano. ' +
+      'Atajos: ↑↓ navegar · ↵ ejecutar · Esc cerrar · / enfoca el buscador.',
     argTypes: [],
     defaultArgs: {},
   };

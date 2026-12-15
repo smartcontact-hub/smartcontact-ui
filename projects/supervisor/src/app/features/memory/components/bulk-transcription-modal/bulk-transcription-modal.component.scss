@@ -15,9 +15,7 @@
 }
 
 /* El cuerpo va a ras (grid 720×200 que ocupa todo el body; cada celda paga su
- * padding interno). Antes esto era un `::ng-deep .sc-dialog__body { padding:0 }`
- * que alcanzaba el interior del sc-dialog; ahora se pide con el input `flushBody`
- * del propio componente (ver bulk-transcription-modal.component.html). */
+ * padding interno). Lo pide `bodyClass="sc-custom-modal__body--flush"` (ver bulk-transcription-modal.component.html). */
 .bulkv26 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -82,7 +80,7 @@
   /* Hero counter cambia al togglear → pulse 1.08 / 360ms (réplica legacy
    * `BulkTranscriptionModal.tsx`). Sincronizado con `is-pulsing` en caption. */
   &.is-pulsing {
-    animation: sc-pulse 360ms var(--sc-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+    animation: sc-pulse 360ms var(--sc-easing-emphasized);
   }
 }
 
@@ -93,7 +91,7 @@
   margin-left: var(--sc-spacing-0-875);
   font-variant-numeric: tabular-nums;
   pointer-events: none;
-  animation: sc-delta-fly 750ms var(--sc-ease-out, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+  animation: sc-delta-fly 750ms var(--sc-easing-emphasized) forwards;
 
   &.is-positive {
     color: var(--sc-label-teal-text);
@@ -241,7 +239,7 @@
   }
 
   &.is-pulsing {
-    animation: sc-pulse 360ms var(--sc-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+    animation: sc-pulse 360ms var(--sc-easing-emphasized);
   }
 }
 

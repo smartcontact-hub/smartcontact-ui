@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, type TemplateRef, viewChild } from '@angular/core';
 import { Router, RouterOutlet, isActive } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
@@ -37,7 +37,7 @@ const SECCIONES = [
  *
  * UN SOLO GUARDAR (DD-211 §7): las tres secciones se editan como una ficha. Su borrador vive aquí
  * (`ContactCenterBorradorService`), así que cambiar de sección no pregunta ni pierde nada, el índice marca las que
- * tienen cambios y «Guardar» y «Deshacer» van en la barra para las tres. El guardián de cambios está en la ruta de
+ * tienen cambios y «Guardar» y «Descartar cambios» van en la barra para las tres. El guardián de cambios está en la ruta de
  * Contact Center, no en cada sección: avisa al salir de Contact Center.
  */
 @Component({
@@ -46,7 +46,6 @@ const SECCIONES = [
   providers: [ContactCenterBorradorService],
   templateUrl: './settings-shell.component.html',
   styleUrl: './settings-shell.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsShellComponent implements DirtyAware {
   private readonly router = inject(Router);

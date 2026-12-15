@@ -1,7 +1,8 @@
 /**
  * Copy fijo del componente, colocado (convención del DS: los componentes con texto propio registran SOLO su
  * diccionario). Aquí vive el rótulo del botón que vacía la fecha en el pie con atajos: sin un defecto en el idioma de la app, un lector de pantalla
- * anuncia el texto en otro idioma cuando el consumidor no pasa el suyo.
+ * anuncia el texto en otro idioma cuando el consumidor no pasa el suyo. Y cómo escribir una hora, que se enseña cuando lo
+ * escrito en el campo de solo hora no lo es (DD-278).
  */
 import type { TranslationObject } from '@ngx-translate/core';
 
@@ -10,6 +11,7 @@ export const SC_DATEPICKER_TRANSLATIONS: Record<string, TranslationObject> = {
     sc: {
       datepicker: {
         clear: 'Clear',
+        time_format: 'Type the time like 08:30',
       },
     },
   },
@@ -17,6 +19,7 @@ export const SC_DATEPICKER_TRANSLATIONS: Record<string, TranslationObject> = {
     sc: {
       datepicker: {
         clear: 'Limpiar',
+        time_format: 'Escribe la hora como 08:30',
       },
     },
   },
@@ -24,6 +27,7 @@ export const SC_DATEPICKER_TRANSLATIONS: Record<string, TranslationObject> = {
     sc: {
       datepicker: {
         clear: 'Effacer',
+        time_format: "Saisissez l'heure comme 08:30",
       },
     },
   },
@@ -31,6 +35,7 @@ export const SC_DATEPICKER_TRANSLATIONS: Record<string, TranslationObject> = {
     sc: {
       datepicker: {
         clear: 'Limpar',
+        time_format: 'Escreva a hora como 08:30',
       },
     },
   },

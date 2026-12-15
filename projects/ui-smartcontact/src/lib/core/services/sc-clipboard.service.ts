@@ -30,6 +30,7 @@ export class ScClipboardService {
       textarea.style.pointerEvents = 'none';
       document.body.appendChild(textarea);
       textarea.select();
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- Es la reserva para cuando `navigator.clipboard` no existe (página sin HTTPS): no tiene sustituto.
       const ok = document.execCommand('copy');
       document.body.removeChild(textarea);
       return ok;

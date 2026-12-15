@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type {
   ScMatrixColumn,
@@ -66,7 +66,6 @@ import { sameValues, type AgentFormState, type CambioDeAgente } from '../../stat
   ],
   templateUrl: './agent-config.component.html',
   styleUrl: './agent-config.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentConfigComponent {
   private readonly translate = inject(TranslateService);
@@ -87,8 +86,8 @@ export class AgentConfigComponent {
   readonly editar = output<CambioDeAgente>();
   /** Se dejó la URL del iframe: la ficha decide si desde ahora se dice en rojo. */
   readonly dejarUrl = output<FocusEvent>();
-  /** Se pulsó «Caducar contraseña»: la ficha pregunta en un globo pegado al botón. */
-  readonly caducar = output<MouseEvent>();
+  /** Se pulsó «Caducar contraseña»: la ficha pregunta en el aviso centrado (DD-285). */
+  readonly caducar = output<void>();
 
   protected readonly keyIcon = 'key';
 

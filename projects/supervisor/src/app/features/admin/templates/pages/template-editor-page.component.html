@@ -1,11 +1,8 @@
-<!-- Guardar y Deshacer suben a la barra de arriba, como en las fichas: apagado mientras falte algo, con el motivo en su
-     tooltip (DD-219); «Deshacer», solo si hay algo que deshacer. -->
+<!-- Guardar y «Descartar cambios» suben a la barra de arriba, como en las fichas: apagado mientras falte algo, con el motivo en su
+     tooltip (DD-219); «Descartar cambios», solo si hay algo que descartar. -->
 <ng-template #topbarActions>
-  @if (mode() === 'edit' && formDirty()) {
-    <span class="form-save-reason sc-text-caption-regular" role="status">{{ 'common.unsaved_changes' | translate }}</span>
-  }
   @if (formDirty()) {
-    <sc-button variant="secondary" appearance="outlined" [label]="'common.undo' | translate" (clicked)="discard()" />
+    <sc-button variant="secondary" appearance="outlined" [label]="'common.discard_changes' | translate" (clicked)="discard()" />
   }
   <sc-button
     variant="primary"

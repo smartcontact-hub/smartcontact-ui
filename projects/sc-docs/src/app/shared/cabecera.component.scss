@@ -281,6 +281,30 @@
   box-shadow: var(--sc-shadow-card);
 }
 
+/* Instalar: la consola con los tres paquetes y el primer componente pintado encima, asomando por la esquina de abajo a
+ * la derecha sin tapar ninguna línea. */
+.cab__consola {
+  gap: var(--sc-spacing-0-25);
+}
+
+.cab__linea {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+  color: var(--sc-text-secondary);
+
+  sc-icon {
+    color: var(--sc-icon-success);
+  }
+}
+
+.cab__arte[data-arte='instalar'] .cab__flota {
+  right: var(--sc-spacing-neg-1-5);
+  bottom: var(--sc-spacing-neg-1-5);
+  white-space: nowrap;
+  box-shadow: var(--sc-shadow-card);
+}
+
 /* Uso real: la pantalla del Supervisor asoma desde arriba y se corta en el borde de abajo, como en la portada. */
 .cab__arte[data-arte='uso'] .cab__motivo {
   align-items: flex-start;

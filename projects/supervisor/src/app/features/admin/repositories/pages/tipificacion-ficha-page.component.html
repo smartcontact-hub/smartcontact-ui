@@ -1,10 +1,7 @@
-<!-- Guardar y Deshacer suben a la barra, como en las fichas. Apagado mientras falte algo, y su tooltip dice qué (DD-219). -->
+<!-- Guardar y «Descartar cambios» suben a la barra, como en las fichas. Apagado mientras falte algo, y su tooltip dice qué (DD-219). -->
 <ng-template #topbarActions>
-  @if (mode() === 'edit' && formDirty()) {
-    <span class="form-save-reason sc-text-caption-regular" role="status">{{ 'common.unsaved_changes' | translate }}</span>
-  }
   @if (formDirty()) {
-    <sc-button variant="secondary" appearance="outlined" [label]="'common.undo' | translate" (clicked)="discard()" />
+    <sc-button variant="secondary" appearance="outlined" [label]="'common.discard_changes' | translate" (clicked)="discard()" />
   }
   <sc-button
     variant="primary"
@@ -29,15 +26,15 @@
 
       <sc-form-section-nav
         [sections]="navSections()"
-        [activeId]="activeSection()"
+        [activeId]="nav.activa()"
         [labelKey]="'common.form_index_aria'"
-        [sectionsWithErrors]="sectionsWithErrors()"
+        [sectionsWithErrors]="nav.conError()"
         [sectionErrorHints]="sectionErrorHints()"
         [sectionsWithChanges]="sectionsWithChanges()"
         [sectionsDone]="alta.hechas()"
-        [sectionStates]="sectionStates()"
+        [sectionStates]="nav.marcadores()"
         [flush]="true"
-        (activeChange)="goTo($event)"
+        (activeChange)="nav.ir($event)"
       />
       @if (mode() === 'edit') {
         <div class="ficha-eliminar">
@@ -48,7 +45,7 @@
 
     <div class="page__main">
 
-      @switch (activeSection()) {
+      @switch (nav.activa()) {
         @case ('tip-section-general') {
           <ng-container *ngTemplateOutlet="seccionGeneral" />
         }
@@ -60,8 +57,8 @@
         <sc-alta-pie
           [conAnterior]="alta.anterior() !== null"
           [conSiguiente]="alta.siguiente() !== null"
-          (anterior)="anterior()"
-          (siguiente)="siguiente()"
+          (anterior)="nav.anterior()"
+          (siguiente)="nav.siguiente()"
         />
       }
     </div>

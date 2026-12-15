@@ -86,8 +86,11 @@ export const RING_ALL_OPTIONS: readonly number[] = [2, 3, 4, 5, 6, 7, 8, 9, 10];
  *  2026-10-15), y esta demo no lo tiene activado. */
 export const RING_ALL_ALLOWED_MAX = 2;
 
-/** Niveles de reparto por familia: enteros de 1 a 10. */
-export const LEVEL_OPTIONS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+/** Sin nivel: el «—» del desplegable, que se guarda como 11 y recibe después del nivel 10, como en Voice (DD-276). */
+export const NO_LEVEL = 11;
+
+/** Niveles de reparto por familia: enteros de 1 a 10 y, al final, «—» (`NO_LEVEL`). */
+export const LEVEL_OPTIONS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, NO_LEVEL];
 
 /* ── Anuncios y avanzado: los campos del grupo en el manual de Voice (p. 10 y 13-14) ── */
 
@@ -156,6 +159,9 @@ export interface GroupAnnouncements {
   /** «Audio saliente»: lo que suena en las llamadas que hace el grupo (el aviso legal que el agente pone al cliente).
    *  Solo lo ve quien lo tiene habilitado en backoffice (revisión del 2026-10-15). */
   readonly outboundAudioFile: AudioFile | null;
+  /** «Anuncio periódico»: un audio que se repite durante la espera, cada «Frecuencia de anuncio» segundos (DD-275). */
+  readonly periodicFile: AudioFile | null;
+  readonly announceFrequencySec: number;
   readonly announceAvgWait: boolean;
   readonly avgWaitSec: number;
   readonly announcePosition: boolean;
@@ -213,6 +219,8 @@ export const DEFAULT_ANNOUNCEMENTS: GroupAnnouncements = {
   voice: 'Monica (femenino, Español)',
   periodicAnnouncements: [],
   outboundAudioFile: null,
+  periodicFile: null,
+  announceFrequencySec: 20,
   announceAvgWait: false,
   avgWaitSec: 60,
   announcePosition: false,
@@ -340,8 +348,23 @@ export function groupDurationOptions(current: number, locale: string): readonly 
 }
 
 /** Las colas cuentan conversaciones enteras; solo Variable limita la cifra a diez. */
+/** «Frecuencia de anuncio»: un entero desde 1, como en la app (DD-275). Un grupo guardado sin ella vale. */
+export function validAnnounceFrequency(announcements: { readonly announceFrequencySec?: number } | undefined): boolean {
+  const n = announcements?.announceFrequencySec;
+  return n === undefined || (Number.isInteger(n) && n >= 1);
+}
+
+/** Fija: un entero mayor que cero. Variable: de 1 a 10 por agente, con un decimal como mucho (2,5), como en la app
+ *  (DD-275). */
 export function validQueueSize(queue: ChannelQueue): boolean {
-  return Number.isInteger(queue.queueSize) && queue.queueSize >= 1 && (queue.queueSizeType === 'fixed' || queue.queueSize <= 10);
+  const n = queue.queueSize;
+  if (queue.queueSizeType === 'fixed') return Number.isInteger(n) && n >= 1;
+  return Number.isFinite(n) && n >= 1 && n <= 10 && Math.abs(n * 10 - Math.round(n * 10)) < 1e-9;
+}
+
+/** `1000000` → `1.000.000`: la cifra de la cola Fija, en la frase que la lee, con los miles con punto. */
+export function formatQueueCount(n: number): string {
+  return Number.isFinite(n) ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : String(n);
 }
 
 /** Los subcanales de Chat. `chat` es Web Chat. */

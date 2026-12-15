@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -27,7 +26,6 @@ const SIZES_SNIPPET = `<sc-badge label="s" size="sm" />
   selector: 'app-badge-demo',
   imports: [ScBadgeComponent, StoryHostComponent],
   templateUrl: './badge-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BadgeDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');

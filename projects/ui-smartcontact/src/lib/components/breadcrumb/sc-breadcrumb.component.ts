@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { booleanAttribute, Component, computed, input, output } from '@angular/core';
 import type { MenuItem, MenuItemCommandEvent } from 'primeng/api';
 import { BreadcrumbModule } from 'primeng/breadcrumb';
 
@@ -54,11 +54,9 @@ const comoEnlace = (item: MenuItem): MenuItem =>
  */
 @Component({
   selector: 'sc-breadcrumb',
-  standalone: true,
   imports: [BreadcrumbModule],
   templateUrl: './sc-breadcrumb.component.html',
   styleUrl: './sc-breadcrumb.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScBreadcrumbComponent {
   /** Los tramos de la ruta, en orden. El último es la página actual. */

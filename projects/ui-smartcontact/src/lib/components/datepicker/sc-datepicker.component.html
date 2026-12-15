@@ -11,7 +11,7 @@
   class="sc-datepicker__control"
   [inputId]="resolvedId()"
   [ariaLabel]="ariaLabel()"
-  [placeholder]="placeholder()"
+  [placeholder]="placeholderVisible()"
   [disabled]="disabled()"
   [dateFormat]="dateFormat()"
   [view]="view()"
@@ -25,6 +25,8 @@
   [showButtonBar]="showButtonBar() || hasPresets()"
   [selectionMode]="selectionMode()"
   [timeOnly]="timeOnly()"
+  [keepInvalid]="timeOnly()"
+  [showOnFocus]="!timeOnly()"
   [stepMinute]="stepMinute()"
   [size]="pSize()"
   [panelStyleClass]="panelStyleClass()"
@@ -52,10 +54,16 @@
 </p-datepicker>
 
 @if (footerText()) {
-  <sc-field-msg
-    block="sc-datepicker"
-    [text]="footerText()"
-    [isError]="!!error()"
-    [msgId]="msgId()"
-  />
+  @if (avisoSoloLector()) {
+    <span class="sc-datepicker__sr">
+      <sc-field-msg block="sc-datepicker" [text]="footerText()" [isError]="true" [msgId]="msgId()" />
+    </span>
+  } @else {
+    <sc-field-msg
+      block="sc-datepicker"
+      [text]="footerText()"
+      [isError]="footerIsError()"
+      [msgId]="msgId()"
+    />
+  }
 }

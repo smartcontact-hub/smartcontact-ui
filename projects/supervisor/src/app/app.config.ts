@@ -7,7 +7,7 @@ import {
   withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import {
   provideScConfirm,
@@ -59,7 +59,7 @@ export const appConfig: ApplicationConfig = {
       // instant — no per-route fetch + parse delay on click.
       withPreloading(PreloadAllModules)
     ),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),
     // Lo que «tardan» los datos la primera vez que se abre una pantalla, para que se vea su esqueleto.
     { provide: ESPERA_SIMULADA_MS, useFactory: esperaDeLaDemo },
     // SCDS theme frontier — `provideSmartContactUi` envuelve `providePrimeNG`

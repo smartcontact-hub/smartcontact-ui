@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScButtonComponent } from '@smartcontact-hub/components';
 
@@ -9,7 +9,7 @@ import { ScButtonComponent } from '@smartcontact-hub/components';
  *
  * Su forma es la del Stepper vertical de primeng.dev con los botones del DS (DD-158): juntos a la izquierda, «Atrás»
  * secundario y «Siguiente» el principal, los dos rellenos, sin icono y a su tamaño. Entre ellos, los 10,5 de una
- * botonera del DS (el pie de `sc-dialog`), no los 8 del ejemplo: dos filas de botones no miden distinto.
+ * botonera del DS (el pie de `sc-custom-modal`), no los 8 del ejemplo: dos filas de botones no miden distinto.
  *
  * Lo que hace cada botón lo decide la ficha: en la de grupo, «Siguiente» no sale de General sin nombre ni canales
  * (DD-121), ni de Distribución y colas sin teléfono saliente (DD-158), y en las tres lleva el foco al título de la
@@ -21,7 +21,6 @@ import { ScButtonComponent } from '@smartcontact-hub/components';
 @Component({
   selector: 'sc-alta-pie',
   imports: [TranslateModule, ScButtonComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="alta-pie">
       @if (conAnterior()) {

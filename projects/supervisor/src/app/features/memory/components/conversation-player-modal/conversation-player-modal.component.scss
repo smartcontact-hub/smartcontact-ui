@@ -69,13 +69,12 @@
   gap: var(--sc-spacing-0-25);
 }
 
-/* Glifo propio dentro de `sc-button` (`#scButtonIcon`): mide lo que la talla de icono del botón,
- * y el dibujo de la librería ya trae la ampliación 24/18 (DD-104) y asoma un poco de su caja. */
+/* Glifo propio dentro de `sc-button` (`#scButtonIcon`): mide lo que la talla de icono del botón, y su dibujo está en
+ * la caja como los de la fuente del DS (DD-287). */
 .player-tabs__glyph {
   display: block;
   width: 1em;
   height: 1em;
-  overflow: visible;
 }
 
 /* ─── Tab body ─────────────────────────────────────────────── */

@@ -14,8 +14,12 @@
  *                                             y su enlace, anatomía, dónde se usa y su captura
  *   projects/sc-docs/public/ia/{tokens,patrones,iconos}.md   los Fundamentos: qué token es para qué, la barra de calidad
  *                                             de una pantalla y qué icono dice cada cosa, leídos de donde los lee la web
+ *   projects/sc-docs/public/ia/instalar.md     cómo llevar el DS a una app (instalar, arrancar el tema, importar), de la
+ *                                             misma fuente que la página «Instalar» (`instalar.core.mjs`); su resumen va
+ *                                             además en `llms.txt`, que el asistente lee en TODAS las preguntas
  *   projects/sc-docs/public/llms-full.txt      todo lo anterior en un solo fichero, para quien lo quiere de una vez
  *   projects/sc-docs/public/{robots.txt,sitemap.xml}   sin ellos el SPA respondía su `index.html` a quien los pedía
+ *   projects/sc-docs/public/ia/ds-mcp.json     lo que sirve el MCP del DS (`workers/ds-mcp/`): `scripts/ds-mcp-datos.mjs`
  * Con `--paquete`, además, lo mismo dentro de `dist/ui-smartcontact/` (`llms.txt` + `ia/`): así viaja con el paquete del
  * DS, y el agente de un repo que lo instala lo lee en `node_modules` sin internet.
  *
@@ -34,6 +38,8 @@ import vm from 'node:vm';
 
 import ts from 'typescript';
 
+import { guiaInstalar, guiaInstalarMd, guiaInstalarResumen } from '../projects/sc-docs/src/app/pages/instalar/instalar.core.mjs';
+import { escribirDatosMcp } from './ds-mcp-datos.mjs';
 import { etiquetaDe, serializeArgs } from '../projects/sc-docs/src/app/storybook/serialize-args.core.mjs';
 import { slugHistoria, urlDeHistoria } from '../projects/sc-docs/src/app/storybook/story-url.core.mjs';
 
@@ -202,6 +208,174 @@ export function clasesPorSelector(dir = join(root, 'projects/ui-smartcontact/src
   return mapa;
 }
 
+/**
+ * Lo que se maneja por un servicio, no por `input()`: los `*.service.ts` de la carpeta de cada componente, leídos con el
+ * compilador de TypeScript. Por selector, cada servicio con sus tipos exportados (los campos de cada interfaz y su
+ * JSDoc), su clase `@Injectable` (los métodos y señales públicos) y sus funciones `provide…`. Sin esto la ficha de
+ * CommandPalette decía «no tiene propiedades» y el asistente no contaba qué lleva cada comando (medido el 2026-12-02).
+ */
+export function serviciosPorSelector(dir = join(root, 'projects/ui-smartcontact/src/lib/components')) {
+  const mapa = new Map();
+  const recorrer = (d) => {
+    const entradas = readdirSync(d, { withFileTypes: true });
+    const servicios = entradas.filter((e) => e.isFile() && e.name.endsWith('.service.ts')).map((e) => apiDeServicio(join(d, e.name)));
+    for (const e of entradas) {
+      const ruta = join(d, e.name);
+      if (e.isDirectory()) recorrer(ruta);
+      else if (servicios.length && e.name.endsWith('.component.ts')) {
+        // Lo que el propio host llama (su `.ts` y su plantilla) se dice: no es una llamada que el consumidor tenga que hacer.
+        const host = [ruta, ruta.replace(/\.ts$/, '.html')]
+          .filter(existsSync)
+          .map((r) => readFileSync(r, 'utf8'))
+          .join('\n')
+          .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '')
+          .replace(/\/\/.*$/gm, '');
+        for (const [, sel] of host.matchAll(/selector:\s*'([^']+)'/g)) {
+          if (mapa.has(sel)) continue;
+          const llama = (m) => new RegExp(`\\.${m.firma.split('(')[0]}\\(`).test(host);
+          mapa.set(
+            sel,
+            servicios.map((sv) => ({
+              ...sv,
+              clases: sv.clases.map((c) => ({
+                ...c,
+                miembros: c.miembros.map((m) => (m.firma.includes('(') && llama(m) ? { ...m, doc: `${m.doc} Lo llama el propio \`<${sel}>\`.`.trim() } : m)),
+              })),
+            })),
+          );
+        }
+      }
+    }
+  };
+  recorrer(dir);
+  return mapa;
+}
+
+/** La API pública de un `*.service.ts`. Exportada para su prueba. */
+export function apiDeServicio(ruta, texto = readFileSync(ruta, 'utf8')) {
+  const f = ts.createSourceFile(ruta, texto, ts.ScriptTarget.Latest, true);
+  const doc = (n) =>
+    ts
+      .getJSDocCommentsAndTags(n)
+      .filter(ts.isJSDoc)
+      .map((j) => ts.getTextOfJSDocComment(j.comment) ?? '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const primerParrafo = (n) =>
+    (ts.getJSDocCommentsAndTags(n).filter(ts.isJSDoc).map((j) => ts.getTextOfJSDocComment(j.comment) ?? '')[0] ?? '')
+      .split(/\n\s*\n/)[0]
+      .replace(/\s+/g, ' ')
+      .trim();
+  const exportado = (n) => (ts.canHaveModifiers(n) ? ts.getModifiers(n) : undefined)?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword);
+  const firma = (nombre, n) => `${nombre}(${n.parameters.map((x) => x.getText(f)).join(', ')})${n.type ? `: ${n.type.getText(f)}` : ''}`;
+  const publico = (m) =>
+    !!m.name &&
+    !ts.isPrivateIdentifier(m.name) &&
+    !m.name.getText(f).startsWith('_') &&
+    !(ts.canHaveModifiers(m) ? ts.getModifiers(m) : undefined)?.some((x) => x.kind === ts.SyntaxKind.PrivateKeyword || x.kind === ts.SyntaxKind.ProtectedKeyword);
+
+  const api = { tipos: [], clases: [], funciones: [] };
+  for (const s of f.statements) {
+    if (!exportado(s)) continue;
+    if (ts.isInterfaceDeclaration(s)) {
+      api.tipos.push({
+        nombre: s.name.text,
+        doc: doc(s),
+        hereda: (s.heritageClauses ?? []).map((h) => h.getText(f)).join(' '),
+        campos: s.members.filter(ts.isPropertySignature).map((m) => ({
+          nombre: m.name.getText(f),
+          opcional: !!m.questionToken,
+          tipo: m.type?.getText(f) ?? '',
+          doc: doc(m),
+        })),
+      });
+    } else if (ts.isTypeAliasDeclaration(s)) {
+      api.tipos.push({ nombre: s.name.text, doc: doc(s), alias: s.type.getText(f) });
+    } else if (ts.isClassDeclaration(s) && s.name) {
+      const miembros = [];
+      for (const m of s.members) {
+        if (!publico(m)) continue;
+        if (ts.isMethodDeclaration(m)) miembros.push({ firma: firma(m.name.getText(f), m), doc: doc(m) });
+        else if (ts.isPropertyDeclaration(m)) {
+          // Una señal expuesta con `.asReadonly()` sin JSDoc: al menos, qué es.
+          const senal = /\.asReadonly\(\)$/.test(m.initializer?.getText(f) ?? '') ? 'Señal de solo lectura.' : '';
+          miembros.push({ firma: m.name.getText(f), doc: doc(m) || senal });
+        }
+      }
+      api.clases.push({ nombre: s.name.text, doc: primerParrafo(s), miembros });
+    } else if (ts.isFunctionDeclaration(s) && s.name) {
+      // `provideX()` sin JSDoc: la convención de Angular ya dice dónde va.
+      const provee = /^provide[A-Z]/.test(s.name.text) ? 'Va en los `providers` de la app (`app.config.ts`).' : '';
+      api.funciones.push({ firma: firma(s.name.text, s), doc: doc(s) || provee });
+    }
+  }
+  return api;
+}
+
+/** «a», «a y b», «a, b y c». */
+const enLista = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`);
+
+/** `ScPaletteCommand` (`id`, `label`, `category` y `action`; opcionales, `icon` y `keywords`). */
+function camposEnUnaLinea(t) {
+  const codigo = (cs) => cs.map((c) => `\`${c.nombre}\``);
+  const partes = [
+    enLista(codigo(t.campos.filter((c) => !c.opcional))),
+    t.campos.some((c) => c.opcional) ? `opcionales, ${enLista(codigo(t.campos.filter((c) => c.opcional)))}` : '',
+  ].filter(Boolean);
+  return `\`${t.nombre}\` (${t.hereda ? 'lo que hereda y ' : ''}${partes.join('; ')})`;
+}
+
+/**
+ * La sección «Propiedades» de un componente que se maneja por su servicio: lo que lleva cada llamada.
+ *
+ * Abre con la respuesta —los campos de cada tipo— y no con lo que falta. Abría con «no tiene propiedades (`input()`)», y
+ * a «¿Qué propiedades tiene CommandPalette?» el modelo copiaba esa frase y contaba los métodos del servicio, sin la tabla
+ * de `ScPaletteCommand` que venía justo debajo (medido en vivo el 2026-12-02, con #694 publicado).
+ */
+function propiedadesDeServicio(etiqueta, servicios) {
+  const clases = servicios.flatMap((s) => s.clases.map((c) => `\`${c.nombre}\``));
+  const conCampos = servicios.flatMap((s) => s.tipos.filter((t) => t.campos?.length));
+  const servicio = `${enLista(clases)}, que se inyecta con \`inject()\` y se importa de \`${PAQUETE}\``;
+  const l = [
+    '## Propiedades',
+    '',
+    conCampos.length
+      ? `Las propiedades de \`<${etiqueta}>\` son los campos de ${enLista(conCampos.map(camposEnUnaLinea))}. No se ponen ` +
+        `en la etiqueta, que no tiene \`input()\` y se monta una vez: se pasan a ${servicio}. Las tablas salen de su código.`
+      : `\`<${etiqueta}>\` no tiene \`input()\`: se monta una vez y se maneja con ${servicio}. Esto es lo que lleva ` +
+        'cada llamada, leído de su código.',
+    '',
+  ];
+  for (const s of servicios) {
+    for (const t of s.tipos) {
+      l.push(`### \`${t.nombre}\``, '');
+      if (t.doc) l.push(t.doc, '');
+      if (t.alias) {
+        l.push('```ts', `type ${t.nombre} = ${t.alias};`, '```', '');
+        continue;
+      }
+      if (t.hereda) l.push(`\`${t.nombre} ${t.hereda}\`: lleva lo de ese tipo, y además:`, '');
+      l.push('| Campo | Tipo | Obligatorio | Qué hace |', '|---|---|---|---|');
+      for (const c of t.campos) l.push(`| \`${c.nombre}\` | \`${celda(c.tipo)}\` | ${c.opcional ? 'no' : 'sí'} | ${celda(c.doc)} |`);
+      l.push('');
+    }
+    for (const c of s.clases) {
+      l.push(`### \`${c.nombre}\``, '');
+      if (c.doc) l.push(c.doc, '');
+      l.push('| Método o señal | Qué hace |', '|---|---|');
+      for (const m of c.miembros) l.push(`| \`${celda(m.firma)}\` | ${celda(m.doc)} |`);
+      l.push('');
+    }
+    if (s.funciones.length) {
+      l.push('### Para registrarlo', '', '| Función | Qué hace |', '|---|---|');
+      for (const fn of s.funciones) l.push(`| \`${celda(fn.firma)}\` | ${celda(fn.doc)} |`);
+      l.push('');
+    }
+  }
+  return l;
+}
+
 const CLASE_ES = { input: 'entrada', model: 'dos sentidos', output: 'salida' };
 const ESTADO_ES = {
   ready: 'listo: tiene maestro en el Kit de Figma y página de demo',
@@ -222,7 +396,7 @@ function control(a) {
 
 // ── La ficha en Markdown ───────────────────────────────────────────────────────────────────────
 
-export function fichaMd({ pagina, meta, historias, componente, clase, usos, capturas, fecha }) {
+export function fichaMd({ pagina, meta, historias, componente, clase, servicios, usos, capturas, fecha }) {
   const l = [];
   const titulo = meta.title ?? meta.tag;
   const enlace = (h, solo = false) => `${SITIO}/${urlDeHistoria({ pagina, historia: slugHistoria(h.name), solo })}`;
@@ -258,6 +432,8 @@ export function fichaMd({ pagina, meta, historias, componente, clase, usos, capt
       l.push(`| \`${m.nombre}\` | ${CLASE_ES[m.clase] ?? m.clase} | \`${celda(m.tipo)}\` | ${m.porDefecto ? `\`${celda(m.porDefecto)}\`` : ''} | ${celda(desc)}${req} |`);
     }
     l.push('');
+  } else if (servicios?.length) {
+    l.push(...propiedadesDeServicio(etiquetaDe(meta.tag), servicios));
   }
 
   l.push('## Stories', '');
@@ -305,7 +481,11 @@ export function fichaMd({ pagina, meta, historias, componente, clase, usos, capt
   return l.join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
-export function llmsTxt(fichas, fecha, fundamentos = []) {
+/**
+ * `empezar`: la guía «Instalar» (`{ resumen, linea }`). Su resumen va ARRIBA, antes de la lista: el asistente de la doc
+ * lee el índice en cada pregunta, así que «¿cómo importo un componente?» tiene respuesta desde cualquier página.
+ */
+export function llmsTxt(fichas, fecha, fundamentos = [], empezar = null) {
   const l = [
     '# Smart Contact UI',
     '',
@@ -315,9 +495,9 @@ export function llmsTxt(fichas, fecha, fundamentos = []) {
     '',
     `Generado el ${fecha} por \`scripts/docs-ia.mjs\`. Para personas: ${SITIO}`,
     '',
-    '## Componentes',
-    '',
   ];
+  if (empezar) l.push(empezar.resumen, '', '## Empezar', '', empezar.linea, '');
+  l.push('## Componentes', '');
   for (const f of fichas) l.push(`- [${f.titulo} (\`<${etiquetaDe(f.tag)}>\`)](ia/${f.pagina}.md)${f.cuando ? `: ${f.cuando}` : ''}`);
   if (fundamentos.length) {
     l.push('', '## Fundamentos', '');
@@ -342,9 +522,14 @@ export function llmsTxt(fichas, fecha, fundamentos = []) {
 
 // ── Fundamentos: lo que un agente necesita además de las fichas ────────────────────────────────
 
-/** Qué token es para qué: `_semantic-docs.json`, el mismo que pinta Fundamentos → Escala y color. */
+/** `slate-700`, o `el mismo que \`--sc-text-accent\`` cuando el token es un alias de otro. */
+const valorEnClaro = (v) => (v.startsWith('--sc-') ? `el mismo que \`${v}\`` : v);
+
+/** Qué token es para qué: `_semantic-docs.json` (los fondos y, desde el nombre, los roles de texto, borde e icono), el
+ *  mismo que pinta Fundamentos → Color. */
 function tokensMd(fecha) {
   const docs = JSON.parse(readFileSync(join(root, 'projects/sc-docs/public/tokens/_semantic-docs.json'), 'utf8'));
+  const roles = docs.roles;
   const l = [
     '# Tokens semánticos `--sc-*`',
     '',
@@ -352,7 +537,7 @@ function tokensMd(fecha) {
       'paleta (`--sc-color-slate-200`): el rol voltea solo en oscuro, la paleta no. Los tamaños y espacios salen de ' +
       '`--sc-spacing-*` y la letra de las clases `.sc-text-*`.',
     '',
-    `Generado el ${fecha} de \`tokens/_semantic-docs.json\`. En la web: ${SITIO}/#/fundamentos/color`,
+    `Generado el ${fecha} de \`tokens/_semantic-docs.json\` y de \`02-semantic.css\`. En la web: ${SITIO}/#/fundamentos/color`,
     '',
   ];
   const familias = new Map();
@@ -363,6 +548,18 @@ function tokensMd(fecha) {
       l.push(`- \`--${t.token}\`: ${t.uso}${t.no ? ` ${t.no}` : ''}${t.dd ? ` (${t.dd})` : ''}`);
     }
     l.push('');
+  }
+  l.push(
+    '## Texto, borde e icono',
+    '',
+    'Leídos de `02-semantic.css`, con el color al que apuntan en claro (en oscuro voltean solos). El nombre dice el rol: ' +
+      '`primary` es el texto principal y `heading` el de los títulos; `secondary`, el de apoyo (descripciones, metadatos, ' +
+      'ayudas); `subtle`, las pistas y los placeholders; `disabled`, lo apagado; `link`, los enlaces; `on-<fondo>`, lo que ' +
+      'va encima de ese fondo; y `success`, `warning`, `danger`/`error` e `info`, el color de un estado.',
+    '',
+  );
+  for (const [tipo, titulo] of [['text', 'Texto'], ['border', 'Borde'], ['icon', 'Icono']]) {
+    l.push(`### ${titulo}`, '', ...roles[tipo].map((r) => `- \`${r.token}\`: ${r.rol} En claro, ${valorEnClaro(r.valor)}.`), '');
   }
   return l.join('\n');
 }
@@ -424,9 +621,31 @@ export function fundamentos(fecha) {
   ];
 }
 
+/**
+ * La guía «Instalar», de la misma fuente que su página (`instalar.core.mjs`). La versión es la última publicada (la
+ * primera de `_novedades.json`, que sale del CHANGELOG) y los requisitos, las `peerDependencies` del paquete de
+ * componentes: así la guía nunca enseña una versión que no se puede instalar.
+ */
+export function empezar(fecha) {
+  const novedades = JSON.parse(readFileSync(join(root, 'projects/sc-docs/public/novedades/_novedades.json'), 'utf8'));
+  const version = novedades.versiones?.[0]?.version;
+  if (!version) throw new Error('`novedades/_novedades.json` no trae ninguna versión publicada');
+  const peers = JSON.parse(readFileSync(join(root, 'projects/ui-smartcontact/package.json'), 'utf8')).peerDependencies ?? {};
+  const guia = guiaInstalar({ version, peers });
+  return {
+    pagina: 'instalar',
+    titulo: guia.titulo,
+    version,
+    peers,
+    md: guiaInstalarMd(guia, { sitio: SITIO, fecha }),
+    resumen: guiaInstalarResumen(guia, version),
+    linea: `- [${guia.titulo}](ia/instalar.md): instalar los paquetes, arrancar el tema y las traducciones, cargar los estilos y la letra, importar un componente, y qué falta cuando algo no sale.`,
+  };
+}
+
 /** `llms-full.txt`: el índice y, detrás, cada página entera, para leerlo todo de una vez. */
-export function llmsFull(llms, fichas, fund) {
-  return [llms, ...fund.map((f) => f.md), ...fichas.map((f) => f.md)].join('\n\n---\n\n');
+export function llmsFull(llms, fichas, fund, inicio = null) {
+  return [llms, ...(inicio ? [inicio.md] : []), ...fund.map((f) => f.md), ...fichas.map((f) => f.md)].join('\n\n---\n\n');
 }
 
 /** El sitio es un SPA por `#`: lo que un buscador puede leer como página son los ficheros de texto. */
@@ -435,7 +654,7 @@ function robotsTxt() {
 }
 
 function sitemapXml(fichas, fund, fecha) {
-  const urls = ['/', '/llms.txt', '/llms-full.txt', ...fund.map((f) => `/ia/${f.pagina}.md`), ...fichas.map((f) => `/ia/${f.pagina}.md`)];
+  const urls = ['/', '/llms.txt', '/llms-full.txt', '/ia/instalar.md', ...fund.map((f) => `/ia/${f.pagina}.md`), ...fichas.map((f) => `/ia/${f.pagina}.md`)];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -447,12 +666,12 @@ function sitemapXml(fichas, fund, fecha) {
 
 /**
  * Las decisiones (DD) que nombran a cada componente, de la más nueva a la más vieja, para la pestaña «Pautas» de su
- * ficha: una DD cuenta si cita su selector entre comillas invertidas (`sc-button`, `<sc-button>`). Se lee de
- * `docs/DECISIONS.md`, un `## DD-NNN · fecha — título` por decisión; si algún día se parte en un fichero por DD, esta
- * es la función que hay que tocar. PURA respecto al texto → testeable.
+ * ficha: una DD cuenta si cita su selector entre comillas invertidas (`sc-button`, `<sc-button>`). Se lee del historial,
+ * `docs/DECISIONS-HISTORIAL.md` (DD-288), un `## DD-NNN · fecha — título` por decisión con su entrada entera; si algún
+ * día se parte en un fichero por DD, esta es la función que hay que tocar. PURA respecto al texto → testeable.
  */
 export function decisionesPorSelector(decisiones, selectores) {
-  // Cada cabecera con su línea (para enlazar a `DECISIONS.md?plain=1#L<línea>`) y su texto hasta la siguiente.
+  // Cada cabecera con su línea (para enlazar a `DECISIONS-HISTORIAL.md?plain=1#L<línea>`) y su texto hasta la siguiente.
   const cabeceras = [...decisiones.matchAll(/^## (DD-\d+) · (\d{4}-\d{2}-\d{2}) — (.+)$/gm)].map((m, i, todas) => ({
     id: m[1],
     fecha: m[2],
@@ -484,6 +703,7 @@ export function generar() {
   const indiceTxt = join(root, 'projects/sc-docs/public/ia/capturas/_indice.json');
   const indice = existsSync(indiceTxt) ? JSON.parse(readFileSync(indiceTxt, 'utf8')) : { fichas: {} };
   const clases = clasesPorSelector();
+  const servicios = serviciosPorSelector();
   const fecha = new Date().toISOString().slice(0, 10);
 
   const registro = readFileSync(join(root, PAGINAS, 'component-pages.ts'), 'utf8');
@@ -508,34 +728,39 @@ export function generar() {
       tag: leida.meta.tag,
       titulo: leida.meta.title ?? leida.meta.tag,
       cuando: componente?.cuando ?? null,
-      md: fichaMd({ pagina, ...leida, componente, clase: clases.get(leida.meta.tag) ?? null, usos, capturas, fecha }),
+      md: fichaMd({ pagina, ...leida, componente, clase: clases.get(leida.meta.tag) ?? null, servicios: servicios.get(leida.meta.tag), usos, capturas, fecha }),
       historias: leida.historias.length,
     });
   }
   const fund = fundamentos(fecha);
-  const llms = llmsTxt(fichas, fecha, fund);
-  const ddTxt = join(root, 'docs/DECISIONS.md');
+  const inicio = empezar(fecha);
+  const llms = llmsTxt(fichas, fecha, fund, inicio);
+  const ddTxt = join(root, 'docs/DECISIONS-HISTORIAL.md');
   const decisiones = existsSync(ddTxt)
     ? decisionesPorSelector(readFileSync(ddTxt, 'utf8'), api.components.map((c) => c.selector))
     : {};
-  return { fichas, fundamentos: fund, problemas, entradas: entradas.length, llms, fecha, decisiones };
+  return { fichas, fundamentos: fund, empezar: inicio, problemas, entradas: entradas.length, llms, fecha, decisiones };
 }
 
 /** `web`: lo que solo tiene sentido servido en el sitio (`robots.txt`, `sitemap.xml`); el paquete no lo lleva. */
-function escribir(dirBase, { fichas, fundamentos: fund, llms, fecha, decisiones }, { web = false } = {}) {
+function escribir(dirBase, { fichas, fundamentos: fund, empezar: inicio, llms, fecha, decisiones }, { web = false } = {}) {
   const ia = join(dirBase, 'ia');
   mkdirSync(ia, { recursive: true });
   // Las fichas de componentes que ya no existen, fuera (las capturas, no: son de `docs:capturas`).
   for (const f of readdirSync(ia)) if (f.endsWith('.md')) rmSync(join(ia, f));
-  for (const f of [...fund, ...fichas]) writeFileSync(join(ia, `${f.pagina}.md`), f.md);
+  for (const f of [inicio, ...fund, ...fichas]) writeFileSync(join(ia, `${f.pagina}.md`), f.md);
   writeFileSync(join(dirBase, 'llms.txt'), llms);
-  writeFileSync(join(dirBase, 'llms-full.txt'), llmsFull(llms, fichas, fund));
+  writeFileSync(join(dirBase, 'llms-full.txt'), llmsFull(llms, fichas, fund, inicio));
   if (web) {
-    // La pestaña «Pautas» de cada ficha lee de aquí sus decisiones (no se commitea: sale de DECISIONS.md en cada build).
     mkdirSync(join(dirBase, 'components'), { recursive: true });
+    // La página «Instalar» lee de aquí la versión publicada y los requisitos (no se commitea: sale en cada build).
+    writeFileSync(join(dirBase, 'components/_instalar.json'), JSON.stringify({ version: inicio.version, peers: inicio.peers }, null, 1) + '\n');
+    // La pestaña «Pautas» de cada ficha lee de aquí sus decisiones (no se commitea: sale del historial de decisiones en cada build).
     writeFileSync(join(dirBase, 'components/_decisiones.json'), JSON.stringify({ generado: fecha, porSelector: decisiones }, null, 1) + '\n');
     writeFileSync(join(dirBase, 'robots.txt'), robotsTxt());
     writeFileSync(join(dirBase, 'sitemap.xml'), sitemapXml(fichas, fund, fecha));
+    // Lo que sirve el MCP del DS (`workers/ds-mcp/`), que lo lee de aquí: las fichas y las reglas, en un JSON.
+    escribirDatosMcp(dirBase, fichas, fecha);
   }
 }
 
@@ -559,6 +784,6 @@ if (process.argv[1] && process.argv[1].endsWith('docs-ia.mjs')) {
   }
   const stories = resultado.fichas.reduce((n, f) => n + f.historias, 0);
   console.log(
-    `✔ docs:ia — ${resultado.fichas.length} fichas, ${stories} stories y ${resultado.fundamentos.length} páginas de Fundamentos, en ${destinos}`,
+    `✔ docs:ia — ${resultado.fichas.length} fichas, ${stories} stories, ${resultado.fundamentos.length} páginas de Fundamentos y la guía «Instalar» (${resultado.empezar.version}), en ${destinos}`,
   );
 }

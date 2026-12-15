@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-/** Una decisión que nombra al componente, con su línea en `DECISIONS.md` para enlazarla. */
+/** Una decisión que nombra al componente, con su línea en `DECISIONS-HISTORIAL.md` para enlazarla. */
 export interface DecisionFicha {
   readonly id: string;
   readonly fecha: string;

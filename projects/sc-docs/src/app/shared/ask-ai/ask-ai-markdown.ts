@@ -12,18 +12,11 @@ import createDOMPurify from 'dompurify';
  * pasan a la ruta `#/…`, la página para personas, sin salir a producción cuando se mira en local.
  */
 
+import { rutaDeFicha, tieneHistorias } from './fichas.core.mjs';
+
+export { rutaDeFicha };
+
 const DOM_PURIFY = typeof window === 'undefined' ? null : createDOMPurify(window);
-
-/** Las fichas de Fundamentos tienen su página fuera de `/components`. */
-const RUTA_DE_FICHA: Readonly<Record<string, string>> = {
-  tokens: '/fundamentos/color',
-  patrones: '/fundamentos/patrones',
-  iconos: '/fundamentos/iconos',
-};
-
-export function rutaDeFicha(ficha: string): string {
-  return RUTA_DE_FICHA[ficha] ?? `/components/${ficha}`;
-}
 
 function escapar(texto: string): string {
   return texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -34,9 +27,11 @@ function destino(url: string): { href: string; fuera: boolean } | null {
   if (ficha) return { href: '#' + rutaDeFicha(ficha[1]), fuera: false };
   const doc = /^(?:https:\/\/sc-doc\.pages\.dev\/?)?(#\/.*)$/.exec(url);
   if (!doc) return /^https?:\/\//.test(url) ? { href: url, fuera: true } : null;
-  // Las fichas de Fundamentos tienen su página fuera de `/components`, aunque el modelo las enlace ahí.
-  const fundamento = /^#\/components\/(tokens|patrones|iconos)$/.exec(doc[1]);
-  return { href: fundamento ? '#' + rutaDeFicha(fundamento[1]) : doc[1], fuera: false };
+  // Una ficha sin stories (Fundamentos, «Instalar») va a su página y sin el `?historia=` que el modelo le invente; las de
+  // Fundamentos viven fuera de `/components`, aunque el modelo las enlace ahí.
+  const sinHistorias = /^#\/components\/([a-z0-9-]+)(?:\?.*)?$/.exec(doc[1]);
+  if (sinHistorias && !tieneHistorias(sinHistorias[1])) return { href: '#' + rutaDeFicha(sinHistorias[1]), fuera: false };
+  return { href: doc[1], fuera: false };
 }
 
 /** Lo de dentro de una línea: `código`, **negrita** y [enlaces](url). Recibe texto YA escapado. */

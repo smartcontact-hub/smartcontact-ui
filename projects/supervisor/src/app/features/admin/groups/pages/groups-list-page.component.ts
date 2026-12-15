@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, type TemplateRef, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { type MenuItem } from 'primeng/api';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
-import { ResultadoAccionService, XlsxExportService } from '@core/services';
+import { type CeldasExportadas, hojaComoSeVe, type PeticionDeExportar, ResultadoAccionService, XlsxExportService } from '@core/services';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { CeldaVaciaComponent, ChannelIconComponent, ListPageComponent } from '@shared/components';
@@ -61,7 +61,6 @@ const COLUMN_PREF_KEY = 'sc-groups-columns-v4';
   ],
   templateUrl: './groups-list-page.component.html',
   styleUrl: './groups-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupsListPageComponent {
   private readonly groupsStore = inject(GroupsStore);
@@ -362,7 +361,7 @@ export class GroupsListPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.onRowDelete(group),
+        command: () => void this.onRowDelete(group),
       },
     ];
   }
@@ -405,34 +404,27 @@ export class GroupsListPageComponent {
 
 
 
-  protected onExport(visibleRows: readonly Group[]): void {
-    const headers = [
-      this.translate.instant('groups.export.code'),
-      this.translate.instant('groups.export.name'),
-      this.translate.instant('groups.export.phone'),
-      this.translate.instant('groups.export.priority'),
-      this.translate.instant('groups.export.strategy_phone'),
-      this.translate.instant('groups.export.strategy_chat'),
-      this.translate.instant('groups.export.channels'),
-      this.translate.instant('groups.export.services'),
-      this.translate.instant('groups.export.agent_count'),
-    ];
-    const rows = visibleRows.map((g) => [
-      g.code,
-      g.name,
-      this.hasPhone(g) ? g.phone : '',
-      this.translate.instant(this.priorityKeys[g.priority]),
-      phoneStrategyOf(g) ?? '',
-      chatStrategyOf(g) ?? '',
-      g.channels.map((c) => this.translate.instant(this.channelKeys[c])).join(', '),
-      (g.services ?? []).join(', '),
-      this.assignedCountForGroup(g.id),
-    ]);
+  /** Lo que se ve, como se ve (DD-284): las columnas a la vista en su orden y las filas en el de la tabla. */
+  protected onExport(peticion: PeticionDeExportar<Group>): void {
+    const t = (key: string): string => this.translate.instant(key);
+    const celdas: CeldasExportadas<Group> = {
+      name: [{ cabecera: t('groups.export.name'), valor: (g) => g.name }],
+      phone: [{ cabecera: t('groups.export.phone'), valor: (g) => (this.hasPhone(g) ? g.phone : '') }],
+      channels: [{ cabecera: t('groups.export.channels'), valor: (g) => g.channels.map((c) => t(this.channelKeys[c])).join(', ') }],
+      priority: [{ cabecera: t('groups.export.priority'), valor: (g) => t(this.priorityKeys[g.priority]) }],
+      strategy: [{ cabecera: t('groups.export.strategy_phone'), valor: (g) => phoneStrategyOf(g) ?? '' }],
+      chatStrategy: [{ cabecera: t('groups.export.strategy_chat'), valor: (g) => chatStrategyOf(g) ?? '' }],
+      services: [{ cabecera: t('groups.export.services'), valor: (g) => (g.services ?? []).join(', ') }],
+      agents: [{ cabecera: t('groups.export.agent_count'), valor: (g) => this.assignedCountForGroup(g.id) }],
+    };
     this.xlsx.export({
-      headers,
-      rows,
-      sheetName: this.translate.instant('groups.export.sheet'),
+      ...hojaComoSeVe(peticion, celdas),
+      sheetName: t('groups.export.sheet'),
       filePrefix: 'grupos',
+      resultado: this.translate.instant(peticion.filas.length === 1 ? 'groups.toasts.exported_one' : 'groups.toasts.exported', {
+        count: peticion.filas.length,
+      }),
     });
   }
+
 }

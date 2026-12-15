@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -67,7 +66,6 @@ let agendaContactMenuIdCounter = 0;
   ],
   templateUrl: './agenda-contacts-table.component.html',
   styleUrl: './agenda-contacts-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgendaContactsTableComponent {
   private readonly translate = inject(TranslateService);
@@ -93,7 +91,7 @@ export class AgendaContactsTableComponent {
     return q.trim() ? todos.filter((c) => contactoCoincide(c, q)) : todos;
   });
 
-  /** Los marcados, por id: si un contacto desaparece de la agenda (borrado, Deshacer), se va también de la selección. */
+  /** Los marcados, por id: si un contacto desaparece de la agenda (borrado, «Descartar cambios»), se va también de la selección. */
   protected readonly selectedIds = linkedSignal<readonly AgendaContact[], ReadonlySet<number>>({
     source: () => this.contacts(),
     computation: (contactos, antes) => {
@@ -279,7 +277,7 @@ export class AgendaContactsTableComponent {
       },
       { separator: true },
       {
-        // Sin puntos suspensivos: borra en el acto, y Deshacer lo devuelve hasta que se guarda.
+        // Sin puntos suspensivos: borra en el acto, y «Descartar cambios» lo devuelve hasta que se guarda.
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',

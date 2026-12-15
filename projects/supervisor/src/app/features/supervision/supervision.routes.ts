@@ -28,7 +28,18 @@ export const supervisionRoutes: Routes = [
   },
   { path: 'informes', loadComponent: placeholder },
   { path: 'analizador', loadComponent: placeholder },
-  { path: 'ley-sac', loadComponent: placeholder },
+  {
+    path: 'ley-sac',
+    data: {
+      breadcrumb: [
+        // Secciones del menú, no rutas: sin `link`.
+        { labelKey: 'sidebar.supervision', link: false },
+        { labelKey: 'sidebar.estadisticas', link: false },
+        { labelKey: 'sidebar.ley_sac' },
+      ],
+    },
+    loadComponent: () => import('../ley-sac/page/ley-sac-page.component').then((m) => m.LeySacPageComponent),
+  },
   { path: 'scc', loadComponent: placeholder },
   { path: 'vui-designer', loadComponent: placeholder },
   { path: 'centro-control', loadComponent: placeholder },

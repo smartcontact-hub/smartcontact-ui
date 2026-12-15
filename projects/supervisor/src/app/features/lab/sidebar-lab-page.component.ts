@@ -1,12 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
   effect,
   type ElementRef,
-  HostListener,
   inject,
   signal,
   untracked,
@@ -93,6 +91,10 @@ function writeStored(key: string, value: string): void {
  */
 @Component({
   selector: 'sc-sidebar-lab-page',
+  host: {
+    '(document:keydown.escape)': 'onEscape()',
+    '(document:click)': 'onDocumentClick($event)',
+  },
   imports: [
     ButtonModule,
     NgTemplateOutlet,
@@ -111,7 +113,6 @@ function writeStored(key: string, value: string): void {
   ],
   templateUrl: './sidebar-lab-page.component.html',
   styleUrl: './sidebar-lab-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SidebarLabPageComponent {
   private readonly router = inject(Router);
@@ -356,13 +357,11 @@ export class SidebarLabPageComponent {
     if (value === 'drawer' || value === 'slim') this.collapsedMode.set(value);
   }
 
-  @HostListener('document:keydown.escape')
   protected onEscape(): void {
     this.closeFlyout();
   }
 
   /** Clic fuera del panel y de los padres de primer nivel: se cierra. */
-  @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
     if (this.flyoutKey() === null) return;
     const target = event.target as Element | null;

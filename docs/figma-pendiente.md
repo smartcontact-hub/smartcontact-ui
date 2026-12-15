@@ -381,6 +381,11 @@ igual: quita la fila». Se quitan esas filas de `PENDIENTE_FIGMA`. En las tres s
 
 ## 7 · Los iconos pintan un tercio más grande en código que en Figma (2026-09-14)
 
+**Superada el 2026-12-14 por DD-287:** el código ya no calibra (fuera el `scale: calc(24 / 18)`). Cada icono viene
+ajustado a su caja en la fuente del DS (`sc-iconos.woff2`): la zona útil de Material llena la caja y lo que se saldría
+viene encogido con el trazo igualado. Lo de abajo (agrandar el glifo un 33 % en la librería de iconos) ya no vale. Figma
+se deja aparte por ahora; cuando se retome, la librería de iconos sale del mismo molde.
+
 **Repaso del 2026-11-03:** los glifos ya no van a tamaño literal (`schedule` mide 15,6 en su caja de 14), pero falta compararlos lado a lado con sc-docs: `check` mide 14 × 10.
 
 **Estado:** decidido el 2026-09-28: se agranda si el `IconSet` ata la caja · **Evidencia:** medido en código (DD-104); **mídelo antes** en el
@@ -1072,6 +1077,94 @@ Hecho en el fichero el 2026-11-29, con el conector de Figma (solo repuntes a var
 Falta, y es de una persona: **publicar la librería** (para que el fichero del Supervisor reciba el cambio) y **empujar
 el export** con el plugin del tema; el PR del robot trae los valores y la sesión de código quita las cuatro filas de
 `EXCLUDE` y el bloque a mano de `04-component.css` (customs-catalog §1.12).
+
+---
+
+## 74 · La barra de guardar de los editores: «Descartar cambios» y sin «Cambios sin guardar» (DD-273; 2026-12-01)
+
+**Estado:** abierta · **Dónde:** fichero del Supervisor, las pantallas de edición con cambios (grupo, agente, usuario,
+Repositorios, Plantillas y Contact Center) · **Cómo se comprueba:** ninguna barra con cambios dice «Deshacer» ni lleva el
+texto «Cambios sin guardar» a la izquierda de los botones.
+
+- El botón secundario con borde de la barra de arriba se llama **«Descartar cambios»** (antes «Deshacer»). Mismo sitio,
+  misma instancia de `sc-button`; solo cambia su `Label`.
+- Fuera el texto «Cambios sin guardar» (caption, gris) que iba a su izquierda.
+- En Equipos, los dos botones de la barra en la talla normal, como en las demás (iban en pequeña).
+
+---
+
+## 75 · Horarios: las piezas nuevas del mapa de la semana, a la espera del Kit (DD-271, DD-272; SISMAC-4455; 2026-12-01)
+
+**Estado:** abierta · **Dónde:** fichero del Supervisor, página «Componentes del Supervisor», sección «Horarios: piezas
+nuevas para el Kit» (`5493:114`); su ficha para desarrollo, en el Spec de la página «↳ Horarios» (`5483:17250`) ·
+**Cómo se comprueba:** las ocho piezas están en el Kit con las mismas propiedades, sus colores apuntan a variables del Kit
+y la sección local queda vacía.
+
+- Ocho piezas locales, montadas desde la versión congelada `proto/SISMAC-4455` (`252d8d4e`):
+  - **Franja** (`5495:134`): Estado (Reposo, Hover, Foco, Abierta, Cortando), Horas (texto) y Con horas (sí/no; sin
+    horas, la franja estrecha, que las lleva en el tooltip);
+  - **Día de la semana** (`5495:261`): Hoy (no/sí), Día (letra), Acciones (el «+» y el de repetir) y Hora actual;
+  - **Eje de horas** (`5495:153`) y **Ahora** (`5495:136`);
+  - **Guía de la semana** (`5495:111`): Tipo (Hueco, Corte), Lado (Derecha, Izquierda) y Hora;
+  - **Sombra de arrastre** (`5495:147`): Tipo (Dibujar, Mover) y Cabe; sin sitio, «Máximo 4» al dibujar una quinta y
+    «No cabe» al mover (o «Máximo 4» si el día de destino ya tiene cuatro);
+  - **Título editable** (`5501:166`): Campo (Título, Descripción) y Estado (Reposo, Hover, Foco, Vacío, Error);
+  - **Uso en «Aplicado en»** (`5500:144`): Estado (Reposo, Hover, Foco, Abierto).
+- Una semana de ejemplo hecha solo con instancias (`5501:167`), igual que el prototipo congelado.
+- Sus colores van en la colección local «Horarios: piezas para el Kit»: 27 variables, todas alias de una variable del
+  Kit, con su ámbito y su nombre CSS. Al subirlas al Kit se copian tal cual.
+- Lo que el Kit no tiene y hace falta para subirlas:
+  - tres iconos en la librería de iconos: `content_cut` (las tijeras del corte), `event_repeat` (repetir un día) y
+    `calendar_month` (los calendarios de «Aplicado en»); hoy son glifos locales (`5495:87`, `5495:90`, `5500:108`);
+  - un radio `border/radius/full` en Primitive para las píldoras (las asas, el círculo de hoy, el punto de ahora): la
+    escala del Kit acaba en `xl`.
+- Los globos (las horas de una franja, «Repetir el lunes en» y la lista de «Aplicado en») no son piezas nuevas: son el
+  Popover del Kit con sus campos dentro.
+- Cuándo subirlas: cuando Calendarios sea su segundo uso. Hasta entonces el tema de desarrollo (el zip del Theme
+  Designer) no cambia.
+
+---
+
+## 76 · Horarios en Figma: lo que sus pantallas ajustan a mano hasta que el Kit lo traiga (SISMAC-4455; 2026-12-02)
+
+**Estado:** abierta · **Dónde:** fichero del Supervisor, página «↳ Horarios» (`5483:1755`): «1. Listado de horarios»
+(`5527:29435`), «2. Alta de horario» (`5546:5741`) y «3. Edición de horario» (`5539:2629`), 16 pantallas sacadas del
+prototipo congelado `proto/SISMAC-4455` · **Cómo se comprueba:** `node tools/figma-revision.mjs <nodo de la sección>`
+en las tres, con todas las listas vacías, y ninguno de los ajustes de abajo en las pantallas.
+
+Revisión del 2026-12-02, sección a sección (la página entera pasa del minuto de `use_figma`): `costuras`, `sinEstilo`,
+`menusApretados`, `camposAMano`, `sinVariable`, `fueraDelKit` y `componentesFueraDelKit`, vacías en las tres. Ese día
+se quitaron 25 retoques fantasma de las cabeceras de la tabla (el mismo text style que el componente, marcado como
+cambiado) y la miga pasó a la variante `Current=True` de `breadcrumb-item` en vez de pintar a mano su último tramo.
+Ojo: de las tres pasadas sobre el listado, solo una listó los retoques del menú de fila; se ven en la propia capa.
+
+Lo que queda ajustado a mano, y lo que le falta al Kit para quitarlo:
+- **Menú de fila** (listado, paso 02): las tres filas de `menu-item` llevan Body/body-regular, porque el componente
+  trae el interlineado al 100 % (fila de 21 en vez de 27), y «Eliminar» lleva pintado el rojo de peligro, porque no hay
+  variante de peligro. Es lo de la ficha 53, «Menú».
+- **Toast** (listado 04, alta 04, edición 07): el `toast` del Kit es el de PrimeNG, con título y detalle; el de la app
+  lleva un solo texto (ficha 53, «Piezas»). Va con `Mostrar detalle` apagado y el mensaje escrito sobre el título, que
+  no es propiedad del componente: la propiedad `Text` solo cambia el detalle, que va oculto.
+- **Tooltip de la semana** (listado 05): el `tooltip` corta el texto a una línea y el de la semana lleva siete. La capa
+  de texto va sin el corte (`textTruncation`), un ajuste que la revisión no mira. La copia del DS ya tiene el tooltip
+  con un máximo de 157,5 de ancho (ficha 53).
+- **Pregunta de repetir** (alta 02): el `confirmpopup` es una demo con su botón disparador dentro y la flecha arriba; el
+  disparador va oculto. Falta la pieza sin disparador y con la flecha abajo: la app lo pone encima de la franja, centrado
+  sobre ella (la variante «flipped» de PrimeNG).
+- **Guardar un horario en uso** (edición 05): el `Alert modal` lleva dos botones fijos en el pie y la app añade un
+  tercero a la izquierda, «Guardar como copia» (de texto). En la pantalla va como anotación sobre el diálogo. Falta un
+  tercer botón opcional en el pie del `Custom modal` (su interruptor y su texto).
+- **Los globos** (edición 02, las horas de una franja; edición 03, «Repetir el lunes en»): no hay una instancia de
+  popover con hueco para su contenido. Son marcos atados a `popover/background`, `popover/border/color`,
+  `popover/border/radius`, `popover/content/padding` y al efecto `popover/shadow`, con instancias del DS dentro.
+- **Campos de hora** (edición 02): el `inputtext` no tiene estado con valor; «09:00» y «18:00» salen con
+  `inputtext/placeholder/color`, en gris, y en la app van en el color del texto.
+- **Zona horaria** (alta y edición): el `select` no tiene talla pequeña; la app usa la `sm` y la pantalla, la normal
+  (32,5 de alto).
+- **Mapa de la semana**: la pista de `Día de la semana` (pieza local, ficha 75) mide 1152 fija y en la pantalla de 1920
+  el mapa se queda corto; en la app llena el molde (hasta 1600). Al subir la pieza al Kit, la pista va en `FILL`.
+- **Título editable** (alta 01): la pieza (ficha 75) no tiene foco vacío; el alta abre con el cursor en el nombre y la
+  pantalla usa `Vacío`.
 
 ---
 

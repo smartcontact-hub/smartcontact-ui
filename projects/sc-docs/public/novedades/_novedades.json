@@ -2,6 +2,48 @@
   "fuente": "CHANGELOG.md",
   "versiones": [
     {
+      "version": "1.2.0",
+      "fecha": "2026-12-14",
+      "intro": [
+        "Versión menor: no se quita nada de la API <code>sc-*</code> ni de los tokens <code>--sc-*</code> de 1.1.0 (medido contra el tag: exports, selectores, entradas y sus tipos, y tokens). <code>grade</code> y <code>opticalSize</code> de <code>sc-icon</code> quedan en desuso hasta 2.0.0. Lo que conviene mirar al actualizar es la fuente de iconos (*Changed*): trae los 332 iconos que usan las apps de este repo, y uno que no esté se ve como palabra hasta que se añade al set. Desaparecen cuatro variables internas que <code>sc-icon</code> (peso, grado y tamaño óptico) y <code>sc-alert-modal</code> (color del título) se ponían a sí mismos y que nunca se documentaron."
+      ],
+      "secciones": [
+        {
+          "titulo": "Novedades",
+          "items": [
+            "<strong><code>@smartcontact-hub/components</code></strong> — <code>sc-inputnumber</code> gana <code>grouping</code> (por defecto apagado): agrupa los miles con punto mientras se escribe (<code>1.000.000</code>), con el cursor estable. Solo para enteros: el campo pasa a ser de texto con teclado numérico y pierde las flechas del nativo. Lo estrena el tamaño de cola Fija del Supervisor."
+          ]
+        },
+        {
+          "titulo": "Cambios",
+          "items": [
+            "<strong><code>@smartcontact-hub/icons</code></strong> — Una fuente de iconos propia del DS, <code>styles/fonts/sc-iconos.woff2</code> (65 kB), en lugar de Material Symbols entera: cada glifo viene ajustado a su caja (la caja es el <code>font-size</code>), lo que Material deja entrar en su margen viene encogido con el trazo igualado, y el «+» redondeado va dentro. Fuera la calibración <code>scale: calc(24 / 18)</code>: ningún icono sale de su caja, y por eso se ven algo más pequeños que en 1.1.0 (el cuadrado, 12,6 de 14); las cajas no cambian. Ejes: peso de 400 a 600 (<code>weight</code>, que ahora va como <code>font-weight</code>) y relleno (<code>filled</code>); el grado y el tamaño óptico vienen fijos. <strong>Ojo al actualizar</strong>: la fuente solo lleva los iconos que nombran las apps de este repo (<code>SC_ICON_SET</code>, exportado); una app de fuera que pinte otros los verá como palabra hasta añadirlos con <code>npm run icons:subset</code>. El paquete deja de depender de <code>@fontsource-variable/material-symbols-rounded</code>. (<a href=\"https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs/DECISIONS.md\" target=\"_blank\" rel=\"noopener\">DD-287</a>)",
+            "<strong><code>@smartcontact-hub/icons</code></strong> — <code>sc-icon</code> y los iconos de los componentes ya no cargan el mapa de los 4.250 nombres de Material Symbols: era una tabla que traducía cada nombre a sí mismo (la fuente dibuja por ligadura). Ahora solo se traducen los alias y los PrimeIcons heredados, y el aviso de un nombre que no existe, que sí la consulta, se queda en desarrollo. Los iconos que se pintan son los mismos (comprobado nombre a nombre, con y sin opciones). Carga inicial del Supervisor: 293 → 267 kB comprimidos. <code>resolveScIconName</code>, <code>isScMaterialSymbolName</code> y <code>SC_ICON_GLYPHS</code> siguen exportados.",
+            "<strong><code>@smartcontact-hub/components</code></strong> — El paquete se publica en un trozo por componente (más <code>core</code>, <code>config</code>, <code>theme</code> e <code>internal</code>) y la raíz solo los reúne. Se sigue importando de <code>@smartcontact-hub/components</code> y la API es la misma; lo que cambia es que el bundler de la app deja cada componente con la pantalla que lo usa. JS inicial medido en las apps de este repo: Supervisor 2,83 → 1,60 MB, sc-docs 2,89 → 1,29 MB, cuscare 1,57 MB → 766 kB, cuscare-ds 2,17 → 1,19 MB. (<a href=\"https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs/DECISIONS.md\" target=\"_blank\" rel=\"noopener\">DD-266</a>)",
+            "<strong><code>@smartcontact-hub/design-tokens</code></strong> — dos textos llegan a AA subiendo un escalón (<a href=\"https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs/DECISIONS.md\" target=\"_blank\" rel=\"noopener\">DD-265</a>): la etiqueta de <code>sc-button</code> <code>secondary</code> sólido (<code>--sc-cmp-button-secondary-color</code>, slate-600 → slate-700, 3,92 → 6,40:1 sobre su fondo), que es el «Cancelar» de avisos y diálogos, y el texto de <code>sc-message</code> <code>success</code> (<code>--sc-cmp-message-success-color</code>, <code>-simple-color</code> y <code>-outlined-color</code>, green-600 → green-700, 3,30 → 5,02:1 sobre blanco). Solo en claro; el oscuro ya cumplía.",
+            "<strong><code>@smartcontact-hub/components</code></strong> — el título de <code>sc-alert-modal</code> va en el color del modal también en la superficie teñida (<code>info</code>, <code>warning</code>, <code>error</code>), como en la blanca: el tono queda en el icono, el fondo, el borde y el botón (<a href=\"https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs/DECISIONS.md\" target=\"_blank\" rel=\"noopener\">DD-265</a>). El título rojo del <code>error</code> medía 4,45:1."
+          ]
+        },
+        {
+          "titulo": "En retirada",
+          "items": [
+            "<strong><code>@smartcontact-hub/icons</code></strong> — <code>sc-icon</code>: <code>grade</code> y <code>opticalSize</code> (y sus tipos <code>ScIconGrade</code> y <code>ScIconOpticalSize</code>) se aceptan y no cambian nada: la fuente del DS los fija. Se quitan en 2.0.0. <code>weight</code> 100 a 300 pinta 400 y 700 pinta 600. (<a href=\"https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs/DECISIONS.md\" target=\"_blank\" rel=\"noopener\">DD-287</a>)"
+          ]
+        },
+        {
+          "titulo": "Arreglos",
+          "items": [
+            "<strong><code>@smartcontact-hub/components</code></strong> — <code>sc-password</code>: el botón de mostrar la contraseña se pulsa en una caja de 24,5 (<code>--sc-spacing-1-75</code>, el mínimo de WCAG 2.5.8) centrada sobre el icono, que no se mueve; medía de 12 a 16. Salió al quedar los iconos dentro de su caja: con la calibración de 1.1.0 el icono se salía del botón y axe no podía medirlo. (<a href=\"https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs/DECISIONS.md\" target=\"_blank\" rel=\"noopener\">DD-287</a>)",
+            "<strong><code>@smartcontact-hub/components</code></strong> — <code>sc-datepicker</code> con <code>timeOnly</code> lee la hora como se escribe (<a href=\"https://github.com/smartcontact-hub/smartcontact-ui/blob/main/docs/DECISIONS.md\" target=\"_blank\" rel=\"noopener\">DD-278</a>): «8», «830», «8.30», «8h», «20», «2030» o «24:00» se leen al salir del campo o con Intro y se enseñan como <code>08:30</code> («24:00», el final del día, se guarda como 00:00). Antes solo valía <code>h:mm</code>: lo demás vaciaba el campo, sin aviso, y enseñaba <code>dd/mm/aaaa</code>. Lo que no es una hora se queda escrito, en rojo y con «Escribe la hora como 08:30» (debajo con <code>label</code>; sin él, para el lector de pantalla y por el output nuevo <code>timeRejected</code>). El campo vacío dice <code>hh:mm</code>, y el panel de horas y minutos ya no se abre al entrar en el campo, solo con su icono. Los espacios seguidos cuentan como uno y un texto de más de 12 caracteres no se intenta leer: con miles de espacios, la lectura tardaba segundos.",
+            "<strong><code>@smartcontact-hub/components</code></strong> — el tooltip mide lo que su texto (hasta su tope, <code>tooltip.maxWidth</code>) esté donde esté. Junto al borde derecho de la ventana, PrimeNG lo encogía hasta caber en el hueco que quedaba a la derecha y salía en vertical, una o dos letras por línea; con su ancho real no cabe ahí y pasa al lado que tiene sitio. Sin cambio de API.",
+            "<strong><code>@smartcontact-hub/components</code></strong> — Accesibilidad sin cambio visual ni de API. <code>sc-chip</code>: el ✕ de la variante por defecto ya no queda oculto al lector de pantalla y lleva el nombre de <code>removeAriaLabel</code>, que antes solo llegaba a la variante <code>label</code>. <code>sc-gauge</code> sin <code>ariaLabel</code> queda oculto al lector, como decía su documentación. <code>sc-tabs</code> deja de apuntar a paneles que no existen (<code>aria-controls</code>). La lista de etiquetas de <code>sc-inputtags</code> toma el nombre del campo.",
+            "<strong><code>@smartcontact-hub/components</code></strong> — <code>sc-photo-upload</code>: el texto de ayuda («JPG, PNG o GIF, máx 800 KB») va en el gris de las ayudas de los demás campos y no en el de apagado. En claro pasa de 2,95:1 a 7,38:1; el oscuro no cambia.",
+            "<strong><code>@smartcontact-hub/components</code></strong> — los 22 componentes que traen sus textos (<code>sc-search</code>, <code>sc-select</code>, <code>sc-dialog</code>, <code>sc-group-popover</code>…) los registran una vez por <code>TranslateService</code>, no una vez por instancia. Cada registro fusionaba el diccionario entero del idioma y marcaba para revisar todos los <code>translate</code> de la app; en una lista con una cifra de grupos por fila, el scroll pagaba tres registros por fila nueva. Requiere lo que ya piden las apps del repo: <code>extend: true</code> si hay loader."
+          ]
+        }
+      ]
+    },
+    {
       "version": "1.1.0",
       "fecha": "2026-11-26",
       "intro": [

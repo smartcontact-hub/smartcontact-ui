@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, input, output, signal, type TemplateRef, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type { MenuItem } from 'primeng/api';
 import { MenuModule } from 'primeng/menu';
@@ -48,7 +48,6 @@ let menuIdCounter = 0;
   imports: [MenuModule, ScButtonComponent, ScDatatableComponent, ScEmptyStateComponent, ScTagComponent, TooltipModule, TranslateModule],
   templateUrl: './horario-filas-table.component.html',
   styleUrl: './horario-filas-table.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HorarioFilasTableComponent {
   private readonly translate = inject(TranslateService);
@@ -119,7 +118,7 @@ export class HorarioFilasTableComponent {
       { label: this.translate.instant('common.edit'), icon: 'sc-icon-font sc-icon-font--edit', command: () => this.abrir.emit(fila.id) },
       { separator: true },
       {
-        // Sin puntos suspensivos: quita en el acto, y Deshacer lo devuelve hasta que se guarda.
+        // Sin puntos suspensivos: quita en el acto, y «Descartar cambios» lo devuelve hasta que se guarda.
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',

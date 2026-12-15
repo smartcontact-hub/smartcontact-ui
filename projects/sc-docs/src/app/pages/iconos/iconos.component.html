@@ -119,12 +119,51 @@
   <h2 class="bloque__title sc-text-subtitle-semibold">{{ 'fundamentos.iconos.talla.title' | translate }}</h2>
   <div class="talla">
     <p class="talla__ejemplo sc-text-subtitle-semibold">
-      <sc-icon name="headphones" size="inherit" [weight]="600" [opticalSize]="20" />
+      <sc-icon name="headphones" size="inherit" [weight]="600" />
       {{ 'fundamentos.iconos.conceptos.nombres.agentes' | translate }}
     </p>
     <p class="sc-text-body-regular" [innerHTML]="'fundamentos.iconos.talla.inherit' | translate"></p>
   </div>
   <p class="sc-text-body-regular" [innerHTML]="'fundamentos.iconos.talla.suelto' | translate"></p>
+  <div class="caja">
+    <ul class="caja__muestra" [attr.aria-label]="'fundamentos.iconos.talla.cajaMuestra' | translate">
+      @for (c of cajas; track c.nombre) {
+        <li class="caja__item">
+          <span class="caja__marco"><sc-icon [name]="c.nombre" [size]="28" /></span>
+          <code class="sc-text-caption-regular">{{ c.nombre }}</code>
+        </li>
+      }
+    </ul>
+    <p class="sc-text-body-regular" [innerHTML]="'fundamentos.iconos.talla.caja' | translate"></p>
+  </div>
+</section>
+
+<!-- El set: lo que lleva la fuente del DS, cada icono en su caja al peso elegido (DD-287). -->
+<section class="bloque">
+  <h2 class="bloque__title sc-text-subtitle-semibold">{{ 'fundamentos.iconos.set.title' | translate }}</h2>
+  <p class="bloque__lead sc-text-body-regular" [innerHTML]="'fundamentos.iconos.set.lead' | translate: { total: set.length }"></p>
+  <div class="set__peso">
+    <sc-selectbutton
+      size="sm"
+      [options]="pesos"
+      optionValue="value"
+      [allowEmpty]="false"
+      [value]="peso()"
+      (valueChange)="peso.set($event === 600 ? 600 : 400)"
+      [ariaLabel]="'fundamentos.iconos.set.peso' | translate"
+    />
+  </div>
+  <ul class="set" [attr.aria-label]="'fundamentos.iconos.set.title' | translate">
+    @for (i of set; track i.nombre) {
+      <li class="set__item">
+        <span class="caja__marco"><sc-icon [name]="i.nombre" [size]="20" [weight]="peso()" /></span>
+        <code class="set__nombre sc-text-caption-regular">{{ i.nombre }}</code>
+        @if (ajusteDe(i.excepcion); as ajuste) {
+          <span class="set__ajuste sc-text-caption-regular">{{ ajuste }}</span>
+        }
+      </li>
+    }
+  </ul>
 </section>
 
 <section class="bloque">

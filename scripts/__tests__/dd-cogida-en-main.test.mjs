@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { cabecerasDeDds, ddsQueChocanConMain, puertaBarata } from '../preflight-puerta-barata.mjs';
+import { cabecerasDeDds, ddsDeRama, ddsQueChocanConMain, puertaBarata } from '../preflight-puerta-barata.mjs';
 
 // LEARNINGS #21: el 2026-10-29 el #555 tomó DD-239, que ya era del #549, y después DD-240, que el #554 fundió antes. Las
 // dos veces lo vio tarde `docs:coherence`. La puerta del preflight compara ahora las cabeceras que añade la rama con las
@@ -107,5 +107,59 @@ test('puertaBarata: la misma DD a los dos lados, o sin git, deja la puerta abier
   } finally {
     rmSync(raiz, { recursive: true, force: true });
     rmSync(sinGit, { recursive: true, force: true });
+  }
+});
+
+/** DD-288: `main` ya partió el registro (historial + lo que manda hoy) y una rama de antes añade su DD al fichero viejo. */
+function repoPartido({ rama }) {
+  const raiz = mkdtempSync(join(tmpdir(), 'sc-dd-partido-'));
+  const git = (...args) => execFileSync('git', args, { cwd: raiz, stdio: 'ignore' });
+  const escribir = (f, texto) => writeFileSync(join(raiz, 'docs', f), texto);
+  mkdirSync(join(raiz, 'docs'));
+  git('init', '-q', '-b', 'main');
+  git('config', 'user.email', 'prueba@example.com');
+  git('config', 'user.name', 'prueba');
+  escribir('DECISIONS.md', '# Decisiones\n\n## DD-239 · 2026-10-28 — Agendas\n');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  git('checkout', '-qb', 'rama');
+  rama(escribir);
+  git('add', '.');
+  git('commit', '-qm', 'rama');
+  git('checkout', '-q', 'main');
+  escribir('DECISIONS.md', '# Lo que manda hoy\n\n| DD-240 | 2026-10-29 | El «+» redondeado | |\n| DD-239 | 2026-10-28 | Agendas | |\n');
+  escribir('DECISIONS-HISTORIAL.md', '# Historial\n\n## DD-240 · 2026-10-29 — El «+» redondeado\n\n## DD-239 · 2026-10-28 — Agendas\n');
+  git('add', '.');
+  git('commit', '-qm', 'main parte el registro y funde su DD-240');
+  git('update-ref', 'refs/remotes/origin/main', 'main');
+  git('checkout', '-q', 'rama');
+  return raiz;
+}
+
+test('puertaBarata tras DD-288: una rama vieja que añade su DD en DECISIONS.md choca con la del historial de main', () => {
+  const raiz = repoPartido({
+    rama: (escribir) => escribir('DECISIONS.md', '# Decisiones\n\n## DD-240 · 2026-10-29 — Modales\n\n## DD-239 · 2026-10-28 — Agendas\n'),
+  });
+  try {
+    const problemas = puertaSinMemoria(raiz);
+    assert.equal(problemas.length, 1);
+    assert.match(problemas[0], /DD-240 ya está en origin\/main con otro título \(«El «\+» redondeado»\)/);
+  } finally {
+    rmSync(raiz, { recursive: true, force: true });
+  }
+});
+
+test('ddsDeRama tras DD-288: las entradas que solo cambian de fichero no son de la rama; la nueva, sí', () => {
+  const raiz = repoPartido({
+    rama: (escribir) => {
+      escribir('DECISIONS.md', '# Lo que manda hoy\n\n| DD-241 | 2026-10-30 | Nueva | |\n| DD-239 | 2026-10-28 | Agendas | |\n');
+      escribir('DECISIONS-HISTORIAL.md', '# Historial\n\n## DD-241 · 2026-10-30 — Nueva\n\n## DD-239 · 2026-10-28 — Agendas\n');
+    },
+  });
+  try {
+    assert.deepEqual(ddsDeRama(raiz), { mias: [241], maxMain: 240 });
+    assert.deepEqual(puertaSinMemoria(raiz), []);
+  } finally {
+    rmSync(raiz, { recursive: true, force: true });
   }
 });

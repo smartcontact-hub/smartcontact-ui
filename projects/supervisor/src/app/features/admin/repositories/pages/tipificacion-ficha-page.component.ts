@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, input, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   ScButtonComponent as ButtonComponent,
@@ -20,12 +20,11 @@ import {
   avisosDelIndice,
   ayudaDeObligatorio,
   dejoElCampo,
-  llegarAAncla,
-  llegarASeccion,
   ocasionDeAvisar,
   seccionesDeAlta,
   type AvisoDeFicha,
 } from '@shared/utils/alta-secciones';
+import { navegacionDeFicha } from '@shared/utils/navegacion-de-ficha';
 import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 import { nombreDeCopia } from '@shared/utils/copy-name';
@@ -96,13 +95,11 @@ const SECCION_DEL_CAMPO: Readonly<Record<keyof Borrador, string>> = {
   ],
   templateUrl: './tipificacion-ficha-page.component.html',
   styleUrl: './tipificacion-ficha-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sectionLinks = inject(SectionLinksService);
-  private readonly injector = inject(Injector);
   private readonly store = inject(TipificacionesStore);
   private readonly groupsStore = inject(GroupsStore);
   private readonly uso = inject(TipificacionUsoService);
@@ -147,7 +144,7 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
     [
       { id: GENERAL, labelKey: 'repositories.tipificaciones.section.general', icon: 'tune' },
       { id: CATEGORIAS, labelKey: 'repositories.tipificaciones.section.categorization', icon: 'account_tree' },
-    ].map((s) => ({ ...s, href: this.sectionLinks.href(this.sectionUrl(s.id)) })),
+    ].map((s) => ({ ...s, href: this.nav.href(s.id) })),
   );
 
   /** El alta con el índice de la edición (DD-143): General (el nombre) y Categorías (ramas completas, con nombre y sin
@@ -157,36 +154,14 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
     completa: (id) => (id === GENERAL ? this.generalCompleta() : this.categoriasCompletas()),
   });
 
-  protected readonly activeSection = computed<string>(() =>
-    this.mode() === 'edit' ? (TipificacionFichaPageComponent.SLUGS[this.seccion() ?? ''] ?? GENERAL) : this.alta.abierta(),
-  );
-
-  private sectionUrl(id: string): UrlTree {
-    const slug = Object.entries(TipificacionFichaPageComponent.SLUGS).find(([, v]) => v === id)?.[0] ?? null;
-    return this.sectionLinks.section(this.route, id === GENERAL ? null : slug);
-  }
-
-  protected goTo(id: string): void {
-    if (this.mode() !== 'edit') {
-      this.alta.abrir(id);
-      return;
-    }
-    void this.sectionLinks.go(this.sectionUrl(id));
-  }
-
-  protected siguiente(): void {
-    this.irAlLado(this.alta.siguiente());
-  }
-
-  protected anterior(): void {
-    this.irAlLado(this.alta.anterior());
-  }
-
-  private irAlLado(id: string | null): void {
-    if (!id) return;
-    this.goTo(id);
-    llegarASeccion(id, this.injector);
-  }
+  /** Cómo se mueve uno por las secciones (DD-280). */
+  protected readonly nav = navegacionDeFicha({
+    alta: this.alta,
+    esAlta: () => this.mode() === 'create',
+    seccion: () => this.seccion(),
+    slugs: TipificacionFichaPageComponent.SLUGS,
+    avisos: () => this.avisos(),
+  });
 
   /* ── General ──────────────────────────────────────────────────────────── */
 
@@ -293,16 +268,6 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
   });
 
   /**
-   * El punto rojo del índice: la sección tiene un aviso a la vista. En el alta, la que se dejó con algo por hacer, como
-   * en el agente y el grupo (DD-222).
-   */
-  protected readonly sectionsWithErrors = computed<ReadonlySet<string>>(() =>
-    this.mode() === 'create'
-      ? new Set([...this.alta.estados()].filter(([, estado]) => estado === 'error').map(([id]) => id))
-      : new Set(this.avisos().map((a) => a.seccion)),
-  );
-
-  /**
    * Todo lo que le falta a cada sección, en una línea corta para el índice («Nombre», «Una opción»), sin «Falta:»: el gris
    * y el rojo ya lo dicen. Lo mal escrito entra detrás (DD-222).
    */
@@ -324,16 +289,6 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
   protected readonly sectionErrorHints = computed<Readonly<Record<string, string>>>(() =>
     this.mode() === 'create' ? this.faltasPorSeccion() : avisosDelIndice(this.avisos()),
   );
-
-  /** Los marcadores del índice en el alta y al duplicar: sin revisar, en curso, completa y en rojo. Al editar, ninguno. */
-  protected readonly sectionStates = computed(() => (this.mode() === 'create' ? this.alta.estados() : null));
-
-  /** Lleva a un campo de la ficha (o al título de su sección): a su sección, y en ella al sitio, con el foco. */
-  private irACampo(seccion: string, ancla: string | null): void {
-    if (this.activeSection() !== seccion) this.goTo(seccion);
-    if (ancla) llegarAAncla(ancla, this.injector);
-    else llegarASeccion(seccion, this.injector);
-  }
 
   protected readonly sectionsWithChanges = computed<ReadonlySet<string>>(() => {
     if (this.mode() !== 'edit') return new Set<string>();
@@ -370,7 +325,7 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
       }
       // DUPLICAR es un alta rellena, como en Grupos y Agentes: «Atención al cliente (1)» con la descripción y el árbol
       // del original. La tipificación no existe hasta «Crear tipificación»; la copia es el punto de partida
-      // («Deshacer» vuelve a ella y salir sin tocar nada no pregunta).
+      // («Descartar cambios» vuelve a ella y salir sin tocar nada no pregunta).
       const seedFromId = this.route.snapshot.queryParamMap.get('seedFromId');
       if (seedFromId) {
         const source = this.store.items().find((x) => x.id === Number(seedFromId));
@@ -408,7 +363,7 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
     if (this.pendiente()) {
       this.ocasion.intentar();
       const primero = this.avisos()[0];
-      if (primero) this.irACampo(primero.seccion, primero.ancla);
+      if (primero) this.nav.irACampo(primero.seccion, primero.ancla);
       return;
     }
     const f = this.form();
@@ -417,12 +372,12 @@ export class TipificacionFichaPageComponent implements DirtyAware, OnInit {
       const created = this.store.addItem(borrador);
       this.dirtyState.markPristine();
       const creado = this.texto('repositories.tipificaciones.toasts.created', created.name);
-      const slug = Object.entries(TipificacionFichaPageComponent.SLUGS).find(([, v]) => v === this.activeSection())?.[0];
+      const seccion = this.nav.parametros(this.nav.activa());
       // Tras llegar a la edición: antes, el cambio de página se lo llevaría (DD-191).
       void this.router
         .navigate(['/admin/tipificaciones/editar', created.id], {
           replaceUrl: true,
-          queryParams: slug && slug !== 'general' ? { seccion: slug } : {},
+          queryParams: seccion,
         })
         .then(() => this.resultado.contar(creado));
       return;

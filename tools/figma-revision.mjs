@@ -30,9 +30,12 @@
  * los marcos que llevan la barra lateral (`sidebar`), así que las portadas, leyendas, mapas y notas no cuentan.
  *
  * Una página por pasada: con todas a la vez, el servidor de Figma corta la respuesta. Para una sola pantalla, su nodo.
+ * Una página con muchas pantallas puede pasar del minuto que da `use_figma` (↳ Horarios, 16 pantallas, el 2026-12-02):
+ * entonces se pasa sección a sección, con el nodo de cada sección.
  *
  * Uso:  node tools/figma-revision.mjs "<página>"      (p. ej. "Repositorios", "↳ Tipificaciones")
- *       node tools/figma-revision.mjs <nodo>          (p. ej. 3452:14415: solo esa pantalla y sin cambiar de página)
+ *       node tools/figma-revision.mjs <nodo>          (p. ej. 3452:14415: solo esa pantalla y sin cambiar de página;
+ *                                                     el nodo de una sección: sus pantallas)
  */
 import { readFileSync } from 'node:fs';
 
@@ -203,11 +206,12 @@ export async function revisar(figma, objetivo, KIT, COSTURAS) {
   // (portadas, leyendas, mapas, notas `Doc/`) no son la app.
   const instancias = [];
   for (const top of tops) {
-    if (!top.findAll) continue;
+    if (!('findAll' in top)) continue; // una capa de código (CODE_INSTANCE) no tiene hijos: leer `findAll` lanza
     if (top.type === 'INSTANCE') instancias.push(top);
     instancias.push(...top.findAll((n) => n.type === 'INSTANCE' && !colocada(n)));
   }
-  const pantallas = new Set(tops.length === 1 && /^\d+:\d+$/.test(objetivo) ? tops : []);
+  // Una sección cuenta como una página pequeña: sus pantallas son las que llevan la barra lateral.
+  const pantallas = new Set(tops.length === 1 && /^\d+:\d+$/.test(objetivo) && tops[0].type !== 'SECTION' ? tops : []);
   if (!pantallas.size) {
     for (const i of instancias) if (i.parent && (/^sidebar$/i.test(i.name) || (await componente(i)) === 'sidebar')) pantallas.add(i.parent);
   }
@@ -239,7 +243,7 @@ export async function revisar(figma, objetivo, KIT, COSTURAS) {
   }
 
   for (const top of tops) {
-    if (!top.findAll) continue;
+    if (!('findAll' in top)) continue;
     const nodos = top.findAll(() => true);
     for (const n of nodos) {
       const inst = colocada(n);

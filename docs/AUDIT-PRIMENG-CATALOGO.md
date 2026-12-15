@@ -42,7 +42,7 @@ Ordenado por lo que ahorraría. «Caso» es dónde se usaría hoy.
 |---|---|---|---|
 | Alta | **InputTags** | «Dominios permitidos» de Web Chat (campo + «Añadir» + chips). También etiquetas libres. | **Hecho**: `sc-inputtags` (wrapper Extended), en los dominios de la ficha de grupo. Sustituye a las tres piezas hechas a mano. |
 | Alta | **TreeSelect · Tree** | Las tipificaciones son un árbol de niveles. | **No**: DD-187 §5 dibuja el árbol entero en columnas por nivel (DD-174), con «+» por fila y tirador, que Tree no da; y el grupo elige una tipificación entera (un desplegable), no una hoja. TreeSelect tendría caso en sc-agent, al cerrar una conversación: se decide allí. |
-| Alta | **OrderList** | Ordenar columnas en el selector de columnas de los listados. | **No**: DD-176 §7 ya calca el ejemplo «Column Toggle» de primeng.dev (Popover, Checkbox y arrastre), que es nativo; con teclado ordena Alt+↑/↓ (DD-203). OrderList añadiría una segunda lista con sus cuatro botones de mover. |
+| Alta | **OrderList** | Ordenar columnas en el selector de columnas de los listados. | **No**: DD-176 §7 ya calca el ejemplo «Column Toggle» de primeng.dev (Popover, Checkbox y arrastre), que es nativo; se ordena solo arrastrando (DD-274). OrderList añadiría una segunda lista con sus cuatro botones de mover. |
 | Media | **CommandMenu** | La paleta de comandos (Cmd+K). | **No** (revisado): ver `sc-command-palette` en la sección 2. |
 | Media | **Rating** | La valoración del chat («de una a cinco estrellas», revisión del 2026-10-06) en el agente y en los informes. | Sin decidir: sería nuevo. |
 | Media | **Timeline** | La historia de un ticket en CusCare y la de una conversación en Memory. | Sin decidir. CusCare es réplica (DD-35): allí no se toca. |
@@ -93,6 +93,7 @@ wrapper no tiene página en sc-docs ni medida en la línea base de estilos. El g
 | Rating | supervisor (`lab/tabla`, celda de «Valoración» en modo `readonly`) | El nativo tal cual (DD-113): el DS ya trae el tema listo (`sc-preset/rating.ts`), sin wrapper propio todavía. Demuestra contenido rico en celda (estrellas), no sustituye ningún componente del DS. |
 | TreeTable | supervisor (`lab/arbol`) | El nativo tal cual: el DS ya trae el tema listo (`sc-preset/treetable.ts`), sin wrapper propio todavía. Jerarquía de verdad (equipos → agentes), no una tabla plana, no sustituye a `sc-datatable`. |
 | ContextMenu | supervisor (`lab/arbol`, «Menú contextual») | El nativo tal cual, solo en el laboratorio: es el ejemplo «ContextMenu» de primeng.dev/treetable (`ttContextMenuRow`), en el `body` para que salga en el clic. En los listados sigue sin caso: el «⋮» ya lo cubre. |
+| Chart | supervisor (monitor Ley SAC, `/embed/ley-sac`: cumplimiento, tiempos y las líneas de cada indicador) | El nativo tal cual (DD-113) sobre Chart.js, coloreado con tokens `--sc-*` leídos en tiempo de ejecución para que siga al tema. Excepción acotada a una pantalla que en producción servirá BI en un iframe: sin wrapper ni preset. |
 
 **Tabs** ya tiene wrapper (`sc-tabs`, DD-195): Plantillas, el reproductor de Memory y la página «Uso» de sc-docs lo
 usan. Solo las pestañas del Monitor siguen en `p-tabs` directo: se arrastran para ordenarse y se renombran con doble
@@ -107,7 +108,7 @@ las dos a la vez. Una página propia para un nativo se abre si llega a usarse en
 
 Carousel, Galleria, Gallery, Image, ImageCompare, Compare, Dock, SpeedDial, Terminal, OrganizationChart, PickList, DataView,
 MegaMenu, Menubar, PanelMenu, Splitter, ScrollTop, BlockUI, CascadeSelect, ButtonGroup, SplitButton,
-FloatLabel, IftaLabel, InputColor, KeyFilter, Chart, Steps (la documentación ya no lo trae; su sucesor es Stepper).
+FloatLabel, IftaLabel, InputColor, KeyFilter, Steps (la documentación ya no lo trae; su sucesor es Stepper).
 Inplace dejó de usarse con DD-258: el nombre de las fichas de grupo y agente se cambia en su campo, no en el título.
 Se reabren si aparece el caso.
 

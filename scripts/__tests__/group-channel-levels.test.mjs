@@ -27,8 +27,9 @@ test('los niveles nuevos prevalecen; el antiguo solo completa Teléfono', () => 
 });
 
 test('diffLinks detecta independientemente Teléfono y Chat y cuenta agentes', () => {
-  const before = { ...base, levels: { phone: 1, chat: 1 } };
-  for (const levels of [{ phone: 10, chat: 1 }, { phone: 1, chat: 10 }, { phone: 10, chat: 10 }]) {
+  // Sin nivel es «—», el 11 (DD-276).
+  const before = { ...base, levels: { phone: 11, chat: 11 } };
+  for (const levels of [{ phone: 10, chat: 11 }, { phone: 11, chat: 10 }, { phone: 10, chat: 10 }]) {
     assert.deepEqual(core.diffLinks([before], [{ ...base, levels }]), { added: 0, removed: 0, changed: 1, total: 1 });
   }
   assert.equal(core.diffLinks([base], [before]).total, 0);

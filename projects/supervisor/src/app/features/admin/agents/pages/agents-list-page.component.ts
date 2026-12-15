@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -13,7 +12,7 @@ import { type MenuItem } from 'primeng/api';
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
-import { ResultadoAccionService, XlsxExportService } from '@core/services';
+import { type CeldasExportadas, hojaComoSeVe, injectAlertModal, type PeticionDeExportar, ResultadoAccionService, XlsxExportService } from '@core/services';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { CeldaVaciaComponent, ChannelIconComponent, type LabelColor, ListPageComponent, PresenceAvatarComponent } from '@shared/components';
@@ -28,6 +27,9 @@ import {
 import {
   AGENT_TYPE_LABEL_KEYS,
   Agent,
+  CON_PERMISO_CONTRASENAS,
+  contrasenaInicial,
+  contrasenaNueva,
   EXTENSION_ICONS,
   ExtensionType,
   PRESENCE_LABEL_KEYS,
@@ -52,6 +54,8 @@ import { TooltipModule } from 'primeng/tooltip';
  * Una lista guardada no las conoce. Salta la v4, que usó la rama `comparar/fichas` en el mismo origen local. */
 /* v6 (2026-10-23): Teléfono y Estado salen de inicio (SISMAC-4060, DD-225). Una lista guardada los seguiría escondiendo:
  * el selector solo añade a lo guardado las columnas que no conoce. */
+/* PIN, Contraseña y Regenerar contraseña (DD-285) llegan escondidas: el selector añade a lo guardado las que no conoce con
+ * su `defaultVisible`, así que no hace falta otra versión. */
 const COLUMN_PREF_KEY = 'sc-agents-columns-v6';
 
 @Component({
@@ -71,7 +75,6 @@ const COLUMN_PREF_KEY = 'sc-agents-columns-v6';
   ],
   templateUrl: './agents-list-page.component.html',
   styleUrl: './agents-list-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentsListPageComponent {
   private readonly agentsStore = inject(AgentsStore);
@@ -85,6 +88,12 @@ export class AgentsListPageComponent {
   private readonly router = inject(Router);
   private readonly confirmarBorrado = injectConfirmarBorrado('agents.delete_dialog.title');
   private readonly confirmarBorradoVarios = injectConfirmarBorradoVarios('agents.delete_dialog.title_bulk');
+  private readonly alertModal = injectAlertModal();
+
+  /** Con el permiso de ver contraseñas, la lista ofrece Contraseña y Regenerar contraseña (DD-285). */
+  protected readonly conContrasenas = CON_PERMISO_CONTRASENAS;
+  /** Las filas con la contraseña a la vista: cada una se enseña con su ojo, y al salir de la lista se olvida. */
+  protected readonly contrasenasVisibles = signal<ReadonlySet<number>>(new Set());
 
   /** CTA "Nuevo agente" proyectado a la TopBar (modelo "todo arriba" S59):
    * la banda de page-header desaparece; identidad → breadcrumb, acción → barra. */
@@ -149,6 +158,14 @@ export class AgentsListPageComponent {
       { key: 'name', label: this.translate.instant('agents.table.name'), locked: true },
       { key: 'code', label: this.translate.instant('agents.table.code'), defaultVisible: false },
       { key: 'extension', label: this.translate.instant('agents.table.extension') },
+      /* De Voice, como la app de desarrollo (DD-285): escondidas de inicio. Contraseña y Regenerar, solo con su permiso. */
+      { key: 'pin', label: this.translate.instant('agents.table.pin'), defaultVisible: false },
+      ...(this.conContrasenas
+        ? [
+            { key: 'password', label: this.translate.instant('agents.table.password'), defaultVisible: false },
+            { key: 'regenerate', label: this.translate.instant('agents.table.regenerate'), defaultVisible: false },
+          ]
+        : []),
       { key: 'email', label: this.translate.instant('agents.table.email') },
       { key: 'phone', label: this.translate.instant('agents.table.phone') },
       { key: 'channels', label: this.translate.instant('agents.table.channels') },
@@ -188,6 +205,9 @@ export class AgentsListPageComponent {
   private readonly nameTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('nameTpl');
   private readonly extensionTpl =
     viewChild<TemplateRef<ScColumnCellContext<Agent>>>('extensionTpl');
+  private readonly pinTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('pinTpl');
+  private readonly passwordTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('passwordTpl');
+  private readonly regenerateTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('regenerateTpl');
   private readonly emailTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('emailTpl');
   private readonly phoneTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('phoneTpl');
   private readonly channelsTpl = viewChild<TemplateRef<ScColumnCellContext<Agent>>>('channelsTpl');
@@ -226,6 +246,33 @@ export class AgentsListPageComponent {
         cellTemplate: this.extensionTpl(),
         width: '7.5rem',
       },
+      {
+        field: 'pin',
+        header: this.translate.instant('agents.table.pin'),
+        sortable: true,
+        cellTemplate: this.pinTpl(),
+        width: '5rem',
+      },
+      ...(this.conContrasenas
+        ? [
+            {
+              // Diez caracteres en monoespaciada (10 × 8,4) y el ojo (28) con su hueco (7): 119 px de dato.
+              field: 'password',
+              header: this.translate.instant('agents.table.password'),
+              cellTemplate: this.passwordTpl(),
+              stopRowClick: true,
+              width: '10.5rem',
+            },
+            {
+              // La cabecera, «Regenerar contraseña», es lo más ancho de la columna (en francés, «Régénérer le mot de passe»).
+              field: 'regenerate',
+              header: this.translate.instant('agents.table.regenerate'),
+              cellTemplate: this.regenerateTpl(),
+              stopRowClick: true,
+              width: '13rem',
+            },
+          ]
+        : []),
       {
         field: 'email',
         header: this.translate.instant('agents.table.email'),
@@ -331,6 +378,8 @@ export class AgentsListPageComponent {
         return a.code.localeCompare(b.code);
       case 'extension':
         return a.extension.localeCompare(b.extension);
+      case 'pin':
+        return (a.pin ?? '').localeCompare(b.pin ?? '');
       case 'email':
         return (a.email ?? '').localeCompare(b.email ?? '');
       case 'phone':
@@ -357,7 +406,7 @@ export class AgentsListPageComponent {
   private comparePresence(a: PresenceStatus | undefined, b: PresenceStatus | undefined): number {
     const rank = (p: PresenceStatus | undefined) => (p ? PRESENCE_SORT_RANK[p] : Number.MAX_SAFE_INTEGER);
     const name = (p: PresenceStatus | undefined) => (p ? this.translate.instant(this.presenceKeys[p]) : '');
-    return rank(a) - rank(b) || name(a).localeCompare(name(b), this.translate.currentLang);
+    return rank(a) - rank(b) || name(a).localeCompare(name(b), this.translate.getCurrentLang());
   }
 
   /**
@@ -406,7 +455,7 @@ export class AgentsListPageComponent {
         label: this.translate.instant('common.delete'),
         icon: 'sc-icon-font sc-icon-font--delete',
         styleClass: 'sc-menu-item--danger',
-        command: () => this.onRowDelete(agent),
+        command: () => void this.onRowDelete(agent),
       },
     ];
   }
@@ -481,47 +530,88 @@ export class AgentsListPageComponent {
     return EXTENSION_ICONS[type];
   }
 
-  /** Exporta TODOS los campos de la tabla, se vean o no: el fichero es para trabajar con él, no una foto. Con los canales,
-   *  por su nombre, como pide SISMAC-4060 (DD-225). */
-  protected onExport(visibleRows: readonly Agent[]): void {
+  /** La contraseña de un agente: la regenerada o, si no, la de la semilla. */
+  protected contrasena(agent: Agent): string {
+    return agent.password ?? contrasenaInicial(agent.id);
+  }
+
+  protected contrasenaVisible(agent: Agent): boolean {
+    return this.contrasenasVisibles().has(agent.id);
+  }
+
+  protected alternarContrasena(agent: Agent): void {
+    this.contrasenasVisibles.update((visibles) => {
+      const next = new Set(visibles);
+      if (!next.delete(agent.id)) next.add(agent.id);
+      return next;
+    });
+  }
+
+  /**
+   * Regenerar pregunta en el aviso centrado, como «Expirar contraseña» en la ficha y como lo hace desarrollo: la de ahora
+   * deja de valer y no se puede deshacer. Hecho, la nueva queda a la vista en su fila y lo cuenta el toast (DD-285).
+   */
+  protected async regenerarContrasena(agent: Agent): Promise<void> {
+    const ok = await this.alertModal({
+      variant: 'error',
+      surface: 'plain',
+      title: this.translate.instant('agents.password.regenerate_title', { name: agent.name }),
+      message: this.translate.instant('agents.password.regenerate_body'),
+      actionLabel: this.translate.instant('agents.password.regenerate'),
+      secondaryActionLabel: this.translate.instant('common.cancel'),
+    });
+    if (!ok) return;
+    this.agentsStore.updateAgent(agent.id, { password: contrasenaNueva() });
+    this.contrasenasVisibles.update((visibles) => new Set(visibles).add(agent.id));
+    this.resultado.contar(this.translate.instant('agents.toasts.password_regenerated', { name: agent.name }));
+  }
+
+  /**
+   * Lo que se ve, como se ve (DD-284, que enmienda DD-225 §10): las columnas a la vista en su orden y las filas en el de la
+   * tabla. La extensión da dos columnas, su número y su tipo, que la celda dice con el icono; los canales, por su nombre.
+   */
+  protected onExport(peticion: PeticionDeExportar<Agent>): void {
     const t = (key: string): string => this.translate.instant(key);
-    const headers = [
-      t('agents.export.code'),
-      t('agents.export.name'),
-      t('agents.export.extension'),
-      t('agents.export.extension_type'),
-      t('agents.export.email'),
-      t('agents.export.phone'),
-      t('agents.export.channels'),
-      t('agents.export.type'),
-      t('agents.export.status'),
-      t('agents.export.recording'),
-      t('agents.export.groups'),
-      t('repositories.equipos.title'),
-    ];
-    const rows = visibleRows.map((a) => [
-      a.code,
-      a.name,
-      a.extension,
-      t(`agents.ext_kind.${a.extensionType}`),
-      a.email ?? '',
-      a.phone ?? '',
-      this.channelsForAgent(a.id)
-        .map((c) => t(FAMILY_LABEL_KEYS[c]))
-        .join(', '),
-      t(this.typeKeys[a.agentType]),
-      a.presenceStatus ? t(this.presenceKeys[a.presenceStatus]) : '',
-      t(a.permissions.recording ? 'common.yes' : 'common.no'),
-      this.groupsForAgent(a.id)
-        .map((g) => g.name)
-        .join(', '),
-      this.teamsOf(a),
-    ]);
+    const celdas: CeldasExportadas<Agent> = {
+      name: [{ cabecera: t('agents.export.name'), valor: (a) => a.name }],
+      code: [{ cabecera: t('agents.export.code'), valor: (a) => a.code }],
+      extension: [
+        { cabecera: t('agents.export.extension'), valor: (a) => a.extension },
+        { cabecera: t('agents.export.extension_type'), valor: (a) => t(`agents.ext_kind.${a.extensionType}`) },
+      ],
+      // La contraseña no sale nunca en el Excel, aunque se vea, y Regenerar es una acción (DD-285).
+      pin: [{ cabecera: t('agents.export.pin'), valor: (a) => a.pin ?? '' }],
+      email: [{ cabecera: t('agents.export.email'), valor: (a) => a.email ?? '' }],
+      phone: [{ cabecera: t('agents.export.phone'), valor: (a) => a.phone ?? '' }],
+      channels: [
+        {
+          cabecera: t('agents.export.channels'),
+          valor: (a) =>
+            this.channelsForAgent(a.id)
+              .map((c) => t(FAMILY_LABEL_KEYS[c]))
+              .join(', '),
+        },
+      ],
+      type: [{ cabecera: t('agents.export.type'), valor: (a) => t(this.typeKeys[a.agentType]) }],
+      presence: [{ cabecera: t('agents.export.status'), valor: (a) => (a.presenceStatus ? t(this.presenceKeys[a.presenceStatus]) : '') }],
+      recording: [{ cabecera: t('agents.export.recording'), valor: (a) => t(a.permissions.recording ? 'common.yes' : 'common.no') }],
+      groups: [
+        {
+          cabecera: t('agents.export.groups'),
+          valor: (a) =>
+            this.groupsForAgent(a.id)
+              .map((g) => g.name)
+              .join(', '),
+        },
+      ],
+      teams: [{ cabecera: t('repositories.equipos.title'), valor: (a) => this.teamsOf(a) }],
+    };
+    const cuantos = peticion.filas.length;
     this.xlsx.export({
-      headers,
-      rows,
+      ...hojaComoSeVe(peticion, celdas),
       sheetName: t('agents.export.sheet'),
       filePrefix: 'agentes',
+      resultado: this.translate.instant(cuantos === 1 ? 'agents.toasts.exported_one' : 'agents.toasts.exported', { count: cuantos }),
     });
   }
 }

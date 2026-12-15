@@ -28,6 +28,7 @@ const OTRAS = [
   '/fundamentos/movimiento',
   '/fundamentos/patrones',
   '/components',
+  '/components/instalar',
   '/uso',
   '/reglas',
   '/lab',

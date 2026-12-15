@@ -1,7 +1,6 @@
 import {
   booleanAttribute,
   AfterViewInit,
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -10,7 +9,7 @@ import {
   OnInit,
   output,
   signal,
-  ViewChild,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -51,7 +50,6 @@ export interface LabelFormSubmission {
   ],
   templateUrl: './label-form-panel.component.html',
   styleUrl: './label-form-panel.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LabelFormPanelComponent implements OnInit, AfterViewInit {
   constructor() {
@@ -87,8 +85,7 @@ export class LabelFormPanelComponent implements OnInit, AfterViewInit {
   protected readonly description = signal('');
   protected readonly error = signal('');
 
-  @ViewChild('nameInput', { read: ElementRef })
-  private readonly nameInput?: ElementRef<HTMLElement>;
+  private readonly nameInput = viewChild<string, ElementRef<HTMLElement>>('nameInput', { read: ElementRef });
 
   ngOnInit(): void {
     const seed = this.initial();
@@ -100,7 +97,7 @@ export class LabelFormPanelComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    queueMicrotask(() => this.nameInput?.nativeElement.querySelector('input')?.focus());
+    queueMicrotask(() => this.nameInput()?.nativeElement.querySelector('input')?.focus());
   }
 
   protected onNameInput(value: string): void {

@@ -14,7 +14,7 @@ import { disableAnimations, forceLightTheme, goto, irASeccion, pickSelectOption 
  *   5. Duplicar deja vacíos la foto y el móvil, y la copia nace «Desconectado», como todo agente nuevo.
  *   6. Solo se eligen extensiones libres (al editar, también la suya), y un email de otro agente se dice en vivo.
  *   7. La tabla de grupos vacía dice por qué, como la de agentes del grupo (DD-223).
- *   8. El índice del alta lleva los marcadores del grupo (DD-222), sin «Falta: …» encima del resumen; «Deshacer» lo deja
+ *   8. El índice del alta lleva los marcadores del grupo (DD-222), sin «Falta: …» encima del resumen; «Descartar cambios» lo deja
  *      como al empezar; al editar, lo que falta va con la etiqueta corta («Un grupo»).
  *   9. Quitar un canal que solo tenía en un grupo dice «en 1 grupo», no «en 1 grupos».
  */
@@ -177,23 +177,69 @@ test('listado · con dos marcados, el clic derecho sobre uno ofrece solo «Elimi
   await expect(page.locator('.p-toast-message')).toContainText('2 agentes eliminados');
 });
 
-test('listado · el Excel lleva todas las columnas, con Canales detrás del teléfono', async ({ page }) => {
-  await goto(page, 'admin/agentes');
+/** Exporta desde «Acciones» y devuelve la hoja «Agentes» del Excel descargado. */
+async function exportar(page: Page) {
   await page.getByRole('button', { name: 'Acciones', exact: true }).click();
   const descarga = page.waitForEvent('download');
-  await page.getByRole('menuitem', { name: 'Exportar', exact: true }).click();
-  const fichero = await (await descarga).path();
+  await page.getByRole('menuitem', { name: /^Exportar/ }).click();
   const { default: ExcelJS } = await import('exceljs');
   const libro = new ExcelJS.Workbook();
-  await libro.xlsx.readFile(fichero);
-  const hoja = libro.getWorksheet('Agentes')!;
-  const cabeceras = (hoja.getRow(1).values as unknown[]).slice(1);
-  expect(cabeceras).toEqual(['ID', 'Nombre', 'Extensión', 'Tipo de extensión', 'Email', 'Teléfono', 'Canales', 'Tipo', 'Estado', 'Grabación', 'Grupos', 'Equipos']);
-  // Los de Tom Hanks, el primero de la tabla, los mismos que su celda: cada canal por su nombre.
-  const enLaTabla = await fila(page, 'Tom Hanks').locator('.sc-channel-row__item').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')).join(', '));
-  expect(enLaTabla).not.toBe('');
-  expect(hoja.getRow(2).getCell(2).value).toBe('Tom Hanks');
-  expect(hoja.getRow(2).getCell(7).value).toBe(enLaTabla);
+  await libro.xlsx.readFile(await (await descarga).path());
+  return libro.getWorksheet('Agentes')!;
+}
+
+test('listado · el Excel lleva las columnas que se ven, en su orden, con la extensión en dos (DD-284)', async ({ page }) => {
+  await goto(page, 'admin/agentes');
+  const hoja = await exportar(page);
+  // De inicio, sin ID ni Tipo, que van escondidas (DD-225 §2). La extensión, su número y su tipo (el icono de la celda).
+  expect((hoja.getRow(1).values as unknown[]).slice(1)).toEqual([
+    'Nombre', 'Extensión', 'Tipo de extensión', 'Email', 'Teléfono', 'Canales', 'Estado', 'Grabación', 'Grupos', 'Equipos',
+  ]);
+  // El primero de la tabla, con sus canales por su nombre, los mismos que su celda.
+  const primero = (await columna(page, 'Nombre'))[0]!;
+  const canales = await fila(page, primero).locator('.sc-channel-row__item').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')).join(', '));
+  expect(canales).not.toBe('');
+  expect(hoja.getRow(2).getCell(1).value).toBe(primero);
+  expect(hoja.getRow(2).getCell(6).value).toBe(canales);
+
+  // Con otra lista de columnas guardada (Grupos delante, ID a la vista y sin Email), el Excel la sigue.
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'sc-agents-columns-v6',
+      JSON.stringify({
+        order: ['name', 'groups', 'code', 'extension', 'email', 'phone', 'channels', 'type', 'presence', 'recording', 'teams'],
+        visible: ['name', 'groups', 'code', 'extension', 'phone', 'channels', 'presence', 'recording', 'teams'],
+        widths: {},
+      }),
+    ),
+  );
+  await page.reload();
+  await expect(cabecera(page, 'ID')).toBeVisible();
+  const otra = await exportar(page);
+  expect((otra.getRow(1).values as unknown[]).slice(1)).toEqual([
+    'Nombre', 'Grupos', 'ID', 'Extensión', 'Tipo de extensión', 'Teléfono', 'Canales', 'Estado', 'Grabación', 'Equipos',
+  ]);
+});
+
+test('listado · el Excel sale en el orden de la tabla y lo cuenta un toast (DD-284)', async ({ page }) => {
+  await goto(page, 'admin/agentes');
+  // Nombre, de la Z a la A: el Excel sigue a la tabla.
+  await cabecera(page, 'Nombre').click();
+  await cabecera(page, 'Nombre').click();
+  await expect(cabecera(page, 'Nombre')).toHaveAttribute('aria-sort', 'descending');
+  // La tabla pinta solo las filas a la vista (desplazamiento virtual): el Excel empieza por ellas y sigue con las demás.
+  const enLaTabla = await columna(page, 'Nombre');
+  const hoja = await exportar(page);
+  const enElExcel = hoja.getColumn(1).values.slice(2);
+  expect(enElExcel.slice(0, enLaTabla.length)).toEqual(enLaTabla);
+  expect(enElExcel.length).toBeGreaterThan(enLaTabla.length);
+  await expect(page.locator('.p-toast-message')).toContainText(`${enElExcel.length} agentes exportados a Excel`);
+
+  // Uno marcado: solo él, y el toast en singular.
+  await fila(page, enLaTabla[1]!).locator('p-table-checkbox').click();
+  const uno = await exportar(page);
+  expect(uno.getColumn(1).values.slice(2)).toEqual([enLaTabla[1]]);
+  await expect(page.locator('.p-toast-message', { hasText: '1 agente exportado a Excel' })).toBeVisible();
 });
 
 test('duplicar · la foto y el móvil salen vacíos, y la copia nace «Desconectado»', async ({ page }) => {
@@ -254,7 +300,7 @@ test('extensión y email · solo las extensiones libres (al editar, también la 
   await expect(page.locator('#agent-section-general')).not.toContainText('Ya hay un agente con este email');
 });
 
-test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobre el resumen; «Deshacer» lo deja como al empezar', async ({ page }) => {
+test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobre el resumen; «Descartar cambios» lo deja como al empezar', async ({ page }) => {
   await goto(page, 'admin/agentes/crear');
   await expect(page.locator('.resumen__status')).toHaveCount(0);
   await expect(marcador(page, 'General', 'actual')).toBeVisible();
@@ -277,8 +323,8 @@ test('alta · el índice lleva los marcadores del grupo, sin «Falta: …» sobr
   await expect(page.locator('#agent-section-general')).toContainText('El email es obligatorio');
   await expect(page.locator('#agent-email')).toHaveAttribute('aria-invalid', 'true');
 
-  // «Deshacer»: el formulario vacío y el índice como al empezar; la sección abierta sigue abierta.
-  await barra(page).getByRole('button', { name: 'Deshacer' }).click();
+  // «Descartar cambios»: el formulario vacío y el índice como al empezar; la sección abierta sigue abierta.
+  await barra(page).getByRole('button', { name: 'Descartar cambios' }).click();
   await expect(page.locator('#agent-name')).toHaveValue('');
   await expect(marcador(page, 'General', 'actual')).toBeVisible();
   await expect(linea(page, 'General')).toHaveText('Nombre, email, extensión');

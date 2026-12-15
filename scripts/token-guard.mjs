@@ -38,6 +38,9 @@ const THEME_SMOKE = 'projects/sc-docs/src/app/pages/theme/';
  * paleta cruda en sus muestras) y las réplicas también (DD-35). */
 const THEMED_APP = 'projects/supervisor/src/';
 const DS_COMPONENTS = 'projects/ui-smartcontact/src/lib/components/';
+/* Reglas 9 y 10 (tokens y clases de texto que existen): además del Supervisor y los componentes, todo el DS y sc-docs.
+ * La 8 no: sc-docs pinta la paleta cruda en sus muestras. Las réplicas, fuera (DD-35). */
+const EXISTENCIA = ['projects/ui-smartcontact/', 'projects/sc-docs/'];
 const FONT_ALLOW = new Set([]);
 
 /**
@@ -84,6 +87,24 @@ const files = execSync('git ls-files projects', { cwd: root, encoding: 'utf8' })
   .split('\n')
   .filter((f) => /\.(scss|css|html|ts)$/.test(f) && !f.endsWith('.spec.ts'))
   .filter((f) => existsSync(resolve(root, f)));
+
+/* Regla 9: los tokens que existen. Un `var(--sc-x)` que nadie declara no falla: el navegador lo ignora en silencio (o
+ * pinta su reserva escrita a mano), y así pasaron `--sc-ease-out` en la transcripción masiva y `--sc-form-panel-top`
+ * en tres fichas. Se declara en las capas de tokens, en el preset, en un componente (`--sc-x: …`) o desde código
+ * (`setProperty('--sc-x', …)`, `[style.--sc-x]`, `'--sc-x': …`): se recogen todos antes de mirar los usos. */
+const TOKENS_DECLARADOS = new Set();
+for (const f of files) {
+  const texto = readFileSync(resolve(root, f), 'utf8');
+  for (const m of texto.matchAll(/(--sc-[a-z0-9-]*[a-z0-9])['"`]?\s*:/g)) TOKENS_DECLARADOS.add(m[1]);
+  for (const m of texto.matchAll(/(?:setProperty\(\s*['"`]|\[style\.)(--sc-[a-z0-9-]*[a-z0-9])/g)) TOKENS_DECLARADOS.add(m[1]);
+}
+
+/* Regla 10: las clases de texto que existen. Son las 14 de `base/typography.css` (un text style del Kit cada una); una
+ * que no está ahí no aplica nada y el texto hereda lo que le caiga, como `sc-text-subtitle-regular` en la capa del modo
+ * prueba (el Kit solo tiene el subtítulo en semibold). */
+const CLASES_DE_TEXTO = new Set(
+  [...readFileSync(resolve(root, TOKENS_DIR, 'base/typography.css'), 'utf8').matchAll(/\.(sc-text-[a-z0-9-]+)/g)].map((m) => m[1]),
+);
 
 let problems = 0;
 const fail = (s) => {
@@ -176,28 +197,48 @@ for (const f of files) {
     }
     // 8 — color que no sigue al tema, en el Supervisor y en los componentes del DS.
     const enTema = f.startsWith(THEMED_APP) || f.startsWith(DS_COMPONENTS);
-    if (enTema && !/^\s*(\/\/|\*|\/\*)/.test(line)) {
+    const enExistencia = enTema || EXISTENCIA.some((p) => f.startsWith(p));
+    if (enExistencia && !/^\s*(\/\/|\*|\/\*)/.test(line)) {
       const codigo = line.replace(/\/\*.*?\*\//g, '').replace(/\s\/\/.*$/, '');
       const css = /\.(scss|css)$/.test(f);
-      if (/var\(\s*--sc-color-[a-z]/.test(codigo)) {
-        fail(`${at} usa una primitiva de color (--sc-color-*): no cambia en oscuro → usa el rol (--sc-text-*, --sc-bg-*, --sc-border-*, --sc-icon-*, --sc-label-*).`);
-        log(`      ${line.trim()}`);
+      if (enTema) {
+        if (/var\(\s*--sc-color-[a-z]/.test(codigo)) {
+          fail(`${at} usa una primitiva de color (--sc-color-*): no cambia en oscuro → usa el rol (--sc-text-*, --sc-bg-*, --sc-border-*, --sc-icon-*, --sc-label-*).`);
+          log(`      ${line.trim()}`);
+        }
+        if (css && /(\.sc-dark\b|:host-context\(\s*\.sc-dark)/.test(codigo)) {
+          fail(`${at} escribe el modo oscuro a mano → el oscuro vive en la capa 7 (07-dark.css); usa un rol que ya cambie con el tema.`);
+          log(`      ${line.trim()}`);
+        }
+        const propColor = /^[\s-]*[a-z-]*(color|background|border|outline|shadow|fill|stroke|caret)[a-z-]*\s*:/.test(codigo);
+        if (css && propColor && /var\(\s*--sc-[a-z0-9-]+\s*,/.test(codigo)) {
+          fail(`${at} da un valor de reserva a un token --sc-*: si el token existe no se usa nunca, y si no existe es un color suelto → quita la reserva.`);
+          log(`      ${line.trim()}`);
+        }
+        if (
+          css &&
+          propColor &&
+          /(#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?)\(\s*\d|\b(white|black)\b)/.test(codigo)
+        ) {
+          fail(`${at} escribe un color a pelo: no cambia en oscuro ni cae en cascada → usa un token --sc-*.`);
+          log(`      ${line.trim()}`);
+        }
       }
-      if (css && /(\.sc-dark\b|:host-context\(\s*\.sc-dark)/.test(codigo)) {
-        fail(`${at} escribe el modo oscuro a mano → el oscuro vive en la capa 7 (07-dark.css); usa un rol que ya cambie con el tema.`);
-        log(`      ${line.trim()}`);
+      // 10 — una clase de texto que no existe, en una plantilla (`class="… sc-text-x"` o `[class.sc-text-x]`).
+      if (/\.(html|ts)$/.test(f)) {
+        const enClases = [...codigo.matchAll(/\bclass\s*=\s*"([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/));
+        const enEnlaces = [...codigo.matchAll(/\[class\.(sc-text-[a-z0-9-]+)\]/g)].map((m) => m[1]);
+        for (const clase of [...enClases, ...enEnlaces]) {
+          if (!/^sc-text-[a-z0-9-]+$/.test(clase) || CLASES_DE_TEXTO.has(clase)) continue;
+          fail(`${at} usa la clase ${clase}, que no es ninguno de los 14 text styles: no aplica nada → usa una de base/typography.css.`);
+          log(`      ${line.trim()}`);
+        }
       }
-      const propColor = /^[\s-]*[a-z-]*(color|background|border|outline|shadow|fill|stroke|caret)[a-z-]*\s*:/.test(codigo);
-      if (css && propColor && /var\(\s*--sc-[a-z0-9-]+\s*,/.test(codigo)) {
-        fail(`${at} da un valor de reserva a un token --sc-*: si el token existe no se usa nunca, y si no existe es un color suelto → quita la reserva.`);
-        log(`      ${line.trim()}`);
-      }
-      if (
-        css &&
-        propColor &&
-        /(#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?)\(\s*\d|\b(white|black)\b)/.test(codigo)
-      ) {
-        fail(`${at} escribe un color a pelo: no cambia en oscuro ni cae en cascada → usa un token --sc-*.`);
+      // 9 — un token que no existe. El nombre que acaba en guion es un prefijo que el código completa
+      // (`var(--sc-label-${tono})`): ese no se puede comprobar aquí.
+      for (const m of codigo.matchAll(/var\(\s*(--sc-[a-z0-9-]*[a-z0-9])(?![a-z0-9-]|\$)/g)) {
+        if (TOKENS_DECLARADOS.has(m[1])) continue;
+        fail(`${at} usa ${m[1]}, que no declara nadie: el navegador lo ignora (o pinta la reserva escrita a mano) → usa un token que exista.`);
         log(`      ${line.trim()}`);
       }
     }
@@ -206,7 +247,7 @@ for (const f of files) {
 
 log('─'.repeat(60));
 if (problems === 0) {
-  log(`✓ GUARDARRAÍL OK — sin --p-* fuera del preset, sin primitivas de escala en componentes, sin 8-point, sin font-size/font-weight literal, sin stack mono a mano, sin color fuera del tema (${files.length} ficheros).`);
+  log(`✓ GUARDARRAÍL OK — sin --p-* fuera del preset, sin primitivas de escala en componentes, sin 8-point, sin font-size/font-weight literal, sin stack mono a mano, sin color fuera del tema, sin tokens ni clases de texto que no existen (${files.length} ficheros).`);
   process.exit(0);
 }
 log(`✗ ${problems} violación(es).`);

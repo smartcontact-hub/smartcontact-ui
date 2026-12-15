@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 
 import { ScClipboardService } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -8,7 +8,6 @@ import { ScIconComponent } from '@smartcontact-hub/icons';
   selector: 'app-story-snippet',
   imports: [ScIconComponent],
   styleUrl: './storybook.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="sb-snippet">
       <button type="button" class="sb-snippet__copy sc-text-caption-regular" (click)="copy()">

@@ -105,7 +105,7 @@ test('usuario · guardar deja en la ficha, como en grupo y agente', async ({ pag
   await goto(page, 'admin/usuarios/editar/3');
   await page.locator('#user-identifier').fill('E2E-QUEDA');
   await barra(page).getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.getByText('Cambios sin guardar')).toHaveCount(0);
+  await expect(barra(page).getByRole('button', { name: 'Descartar cambios' })).toHaveCount(0);
   await expect(page).toHaveURL(/\/admin\/usuarios\/editar\/3$/);
   await expect(page.locator('#user-identifier')).toHaveValue('E2E-QUEDA');
 });

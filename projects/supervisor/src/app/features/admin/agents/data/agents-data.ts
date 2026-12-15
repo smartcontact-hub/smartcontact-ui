@@ -121,6 +121,36 @@ export const CLIENTE_CON_WEBRTC = true;
  */
 export const CLIENTE_CON_CALL_BLENDING = true;
 
+/**
+ * Si quien usa el Supervisor tiene el permiso de ver las contraseñas de los agentes. Solo entonces la lista ofrece las
+ * columnas Contraseña y Regenerar contraseña, escondidas de inicio, como la app de desarrollo (DD-285). El usuario de la
+ * demo lo tiene: el prototipo enseña todo lo que se puede conceder.
+ */
+export const CON_PERMISO_CONTRASENAS = true;
+
+/** Letras y cifras que no se confunden al leerlas o dictarlas (sin 0/O, 1/l/I). */
+const ALFABETO_CONTRASENA = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/**
+ * La contraseña de un agente que no la tiene guardada (los de la semilla): siempre la misma para el mismo agente, para que
+ * la demo y sus pruebas no cambien entre visitas. Diez caracteres del alfabeto sin dudosas.
+ */
+export function contrasenaInicial(id: number): string {
+  let x = (id * 2654435761) >>> 0;
+  let out = '';
+  for (let i = 0; i < 10; i++) {
+    x = (Math.imul(x ^ (x >>> 15), 2246822519) + 3266489917) >>> 0;
+    out += ALFABETO_CONTRASENA[x % ALFABETO_CONTRASENA.length];
+  }
+  return out;
+}
+
+/** Una contraseña nueva al regenerarla: diez caracteres al azar del mismo alfabeto. */
+export function contrasenaNueva(): string {
+  const bytes = crypto.getRandomValues(new Uint32Array(10));
+  return Array.from(bytes, (b) => ALFABETO_CONTRASENA[b % ALFABETO_CONTRASENA.length]).join('');
+}
+
 /** Dónde suena: `phone`, en su teléfono móvil; `webrtc`, en el navegador, con Smart Contact Agent. */
 export type ExtensionType = 'phone' | 'webrtc';
 export const EXTENSION_TYPES: readonly ExtensionType[] = ['webrtc', 'phone'];
@@ -276,6 +306,8 @@ export interface Agent {
   readonly phone?: string;
   readonly email?: string;
   readonly pin?: string;
+  /** La que se regeneró desde la lista (DD-285). Sin ella, la de la semilla (`contrasenaInicial`). */
+  readonly password?: string;
   /** El grupo por el que salen sus llamadas: uno de los suyos con Teléfono. Se elige en su tabla de grupos. */
   readonly defaultOutboundGroupId?: number;
   /** Sus equipos (Repositorios › Equipos): marcas para filtrar, no reparten nada. */

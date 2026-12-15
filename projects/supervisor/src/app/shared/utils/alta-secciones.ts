@@ -35,7 +35,7 @@ export interface SeccionesAlta {
   /** Abre la sección `id` y da por dejada la que estaba abierta, con su firma de ese momento. */
   abrir(id: string): void;
   /** La sección anterior y la siguiente a la abierta, para «Atrás» y «Siguiente»; `null` en los extremos. */
-  /** Vuelta al formulario vacío («Deshacer» en un alta): lo dejado deja de contar, y la sección abierta se queda abierta. */
+  /** Vuelta al formulario vacío («Descartar cambios» en un alta): lo dejado deja de contar, y la sección abierta se queda abierta. */
   reiniciar(): void;
   anterior(): string | null;
   siguiente(): string | null;
@@ -93,7 +93,7 @@ export interface OcasionDeAvisar {
   tocar(falta: string): void;
   /** Se pulsó Crear o Guardar con algo pendiente: desde ahora se dice lo que falta en este momento, hasta que se arregle. */
   intentar(): void;
-  /** Vuelta a lo guardado (Deshacer) o guardado: lo pendiente vuelve a callar en gris. */
+  /** Vuelta a lo guardado («Descartar cambios») o guardado: lo pendiente vuelve a callar en gris. */
   olvidar(): void;
 }
 
@@ -198,25 +198,6 @@ export function llegarASeccion(id: string, injector: Injector): void {
       const titulo = document.getElementById(id)?.querySelector<HTMLElement>('h2');
       if (!titulo) return;
       document.getElementById('main-content')?.scrollTo({ top: 0 });
-      titulo.tabIndex = -1;
-      titulo.focus({ preventScroll: true });
-    },
-    { injector },
-  );
-}
-
-/**
- * La llegada a una tarjeta de la MISMA página (DD-254), desde otro sitio de ella: el «Editar semana» del día elegido en
- * el año del horario. Como `llegarASeccion`, el foco va al título de la tarjeta (`sc-section-card` con `anchorId` = id),
- * pero sin subir la zona de contenido: la tarjeta se trae a la vista donde esté.
- */
-export function llegarATarjeta(id: string, injector: Injector): void {
-  afterNextRender(
-    () => {
-      const tarjeta = document.getElementById(id);
-      const titulo = tarjeta?.querySelector<HTMLElement>('h2');
-      if (!tarjeta || !titulo) return;
-      tarjeta.scrollIntoView({ block: 'start' });
       titulo.tabIndex = -1;
       titulo.focus({ preventScroll: true });
     },

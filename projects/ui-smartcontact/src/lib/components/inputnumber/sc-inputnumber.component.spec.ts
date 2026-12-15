@@ -13,7 +13,6 @@ import { describe, expect, it } from 'vitest';
 import { ScInputNumberComponent } from './sc-inputnumber.component';
 
 @Component({
-  standalone: true,
   imports: [ScInputNumberComponent],
   template: `<p id="fila-ayuda">Cuenta solo las entrantes</p>
     <sc-inputnumber inputId="espera" [suffix]="suffix()" [helperText]="ayuda()" [ariaDescribedBy]="deFuera()" />`,
@@ -59,5 +58,46 @@ describe('sc-inputnumber · la unidad se oye', () => {
   it('la ayuda de fuera (`ariaDescribedBy`) se oye después de la unidad y del mensaje (DD-133)', () => {
     const { descritoPor } = montar('segundos', 'Tras este tiempo se desborda', 'fila-ayuda');
     expect(descritoPor).toEqual(['segundos', 'Tras este tiempo se desborda', 'Cuenta solo las entrantes']);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [ScInputNumberComponent],
+  template: `<sc-inputnumber inputId="cola" grouping [(value)]="valor" />`,
+})
+class HostAgrupado {
+  readonly valor = signal<number | null>(1000000);
+}
+
+describe('sc-inputnumber · grouping: los miles con punto', () => {
+  function montarAgrupado() {
+    const fixture = TestBed.createComponent(HostAgrupado);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    return { fixture, input };
+  }
+
+  it('pinta el valor con punto de miles, en un campo de texto', () => {
+    const { input } = montarAgrupado();
+    expect(input.value).toBe('1.000.000');
+    expect(input.getAttribute('type')).toBe('text');
+  });
+
+  it('lo tecleado se lee sin los puntos y se repinta agrupado', () => {
+    const { fixture, input } = montarAgrupado();
+    input.value = '25000';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.valor()).toBe(25000);
+    expect(input.value).toBe('25.000');
+  });
+
+  it('vaciado, el valor es null', () => {
+    const { fixture, input } = montarAgrupado();
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.valor()).toBeNull();
   });
 });

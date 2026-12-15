@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -22,7 +21,6 @@ const STATES_SNIPPET = `<sc-inputnumber label="Cantidad" placeholder="0" />
   selector: 'app-inputnumber-demo',
   imports: [ScInputNumberComponent, StoryHostComponent],
   templateUrl: './inputnumber-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InputNumberDemoComponent {
   protected readonly playgroundTpl = viewChild<TemplateRef<StoryContext>>('playground');
@@ -43,6 +41,7 @@ export class InputNumberDemoComponent {
       { name: 'min', control: { kind: 'number' } },
       { name: 'max', control: { kind: 'number' } },
       { name: 'step', control: { kind: 'number' } },
+      { name: 'grouping', control: { kind: 'boolean' }, description: 'Agrupa los miles con punto mientras se escribe (1.000.000). Solo enteros.' },
       { name: 'size', control: { kind: 'select', options: ['sm', 'md', 'lg'] } },
       { name: 'required', control: { kind: 'boolean' } },
       { name: 'disabled', control: { kind: 'boolean' } },
@@ -60,6 +59,7 @@ export class InputNumberDemoComponent {
       min: null,
       max: null,
       step: 1,
+      grouping: false,
       size: 'md',
       required: false,
       disabled: false,

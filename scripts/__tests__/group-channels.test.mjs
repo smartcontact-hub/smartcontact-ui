@@ -121,10 +121,10 @@ test('diffLinks cuenta agentes, no casillas: entran, salen o cambian de canales 
     { agentId: 2, channels: ['phone', 'chat'], active: true, levels: { phone: 2 } },
     { agentId: 3, channels: ['chat'], active: false },
   ];
-  // Nada cambia, aunque el orden de los canales sea otro y el nivel 1 venga sin escribir.
+  // Nada cambia, aunque el orden de los canales sea otro y el nivel 11 («—», DD-276) venga sin escribir.
   assert.deepEqual(
     diffLinks(antes, [
-      { agentId: 1, channels: ['phone'], active: true, levels: { phone: 1 } },
+      { agentId: 1, channels: ['phone'], active: true, levels: { phone: 11 } },
       { agentId: 2, channels: ['chat', 'phone'], active: true, levels: { phone: 2 } },
       { agentId: 3, channels: ['chat'], active: false },
     ]),

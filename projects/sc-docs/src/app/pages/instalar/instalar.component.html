@@ -1,0 +1,80 @@
+<app-cabecera arte="instalar" [titulo]="cabecera.titulo" [entradilla]="cabecera.entradilla" [nota]="cabecera.nota" />
+
+<!-- Una frase de la guía, con su `código` pintado como código y sin `innerHTML`. -->
+<ng-template #frase let-texto>@for (t of trozos(texto); track $index) {@if (t.codigo) {<code>{{ t.texto }}</code>} @else {<span>{{ t.texto }}</span>}}</ng-template>
+
+@if (fallo()) {
+  <p class="aviso sc-text-body-regular">
+    No se pudo cargar la versión publicada. Está siempre en
+    <a [href]="releases" target="_blank" rel="noopener">las releases del repositorio</a>, con los tres paquetes adjuntos.
+  </p>
+} @else if (guia(); as g) {
+  <!-- Los pasos, numerados y unidos por un filete: se hacen en orden. -->
+  <ol class="pasos">
+    @for (p of g.pasos; track p.id) {
+      <li class="paso">
+        <h2 class="paso__titulo sc-text-h2-semibold" [id]="p.id">{{ p.titulo }}</h2>
+        <p class="paso__texto sc-text-body-regular">
+          <ng-container *ngTemplateOutlet="frase; context: { $implicit: p.texto }" />
+        </p>
+        @for (b of p.bloques; track $index) {
+          @if (b.antes) {
+            <p class="paso__texto sc-text-body-regular">
+              <ng-container *ngTemplateOutlet="frase; context: { $implicit: b.antes }" />
+            </p>
+          }
+          <figure class="bloque">
+            @if (b.fichero) {
+              <figcaption class="bloque__fichero sc-text-caption-regular"><code>{{ b.fichero }}</code></figcaption>
+            }
+            <app-story-snippet [code]="b.codigo" />
+          </figure>
+        }
+        @if (p.despues) {
+          <p class="paso__texto sc-text-body-regular">
+            <ng-container *ngTemplateOutlet="frase; context: { $implicit: p.despues }" />
+          </p>
+        }
+        @if (p.segun; as s) {
+          <div class="paso__segun">
+            <p class="paso__texto sc-text-body-regular">
+              <ng-container *ngTemplateOutlet="frase; context: { $implicit: s.titulo }" />
+            </p>
+            <ul class="paso__lista sc-text-body-regular">
+              @for (item of s.items; track $index) {
+                <li><ng-container *ngTemplateOutlet="frase; context: { $implicit: item }" /></li>
+              }
+            </ul>
+          </div>
+        }
+      </li>
+    }
+  </ol>
+
+  <section class="trampas" aria-labelledby="si-algo-no-sale">
+    <h2 class="trampas__titulo sc-text-h2-semibold" id="si-algo-no-sale">Si algo no sale</h2>
+    <dl class="trampas__lista">
+      @for (t of g.trampas; track $index) {
+        <div class="trampa">
+          <dt class="trampa__sintoma sc-text-body-semibold">
+            <ng-container *ngTemplateOutlet="frase; context: { $implicit: t.sintoma }" />
+          </dt>
+          <dd class="trampa__arreglo sc-text-body-regular">
+            <ng-container *ngTemplateOutlet="frase; context: { $implicit: t.arreglo }" />
+          </dd>
+        </div>
+      }
+    </dl>
+  </section>
+} @else {
+  <!-- Mientras llega la versión, el hueco de los pasos con su forma: el título y dos líneas. -->
+  <div class="pasos pasos--cargando" aria-busy="true">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="paso">
+        <sc-skeleton width="40%" height="1.5rem" />
+        <sc-skeleton width="100%" height="0.875rem" />
+        <sc-skeleton width="70%" height="0.875rem" />
+      </div>
+    }
+  </div>
+}

@@ -112,18 +112,9 @@
 @import '../../../ui-smartcontact-icons/src/lib/styles/index.css';
 
 /*
- * La MISMA familia del DS, recortada a los iconos que nombra el Supervisor (DD-264): 236 KB en vez de 3,9 MB, con
- * los cuatro ejes. Va DESPUÉS del `@import` de arriba y con los mismos descriptores, así que gana a la del DS y el
- * navegador ya no pide la entera. La lista la saca y la vigila `npm run icons:subset:check` (en `verify`); un icono
- * nuevo que no esté se arregla con `npm run icons:subset`.
+ * La fuente de iconos es la del DS (DD-287): una para todas las apps, recortada a los iconos que nombran y ajustada a
+ * su caja (DD-264 recortaba aquí una propia). La lista la saca y la vigila `npm run icons:subset:check` (en `verify`).
  */
-@font-face {
-  font-family: 'Material Symbols Outlined Variable';
-  font-style: normal;
-  font-display: block;
-  font-weight: 100 700; /* el rango del eje variable, idéntico al de la cara del DS; no es un font-weight de diseño */
-  src: url('./fonts/material-symbols-supervisor.woff2') format('woff2-variations');
-}
 
 html,
 body {
@@ -426,19 +417,6 @@ table.table {
  * Por qué al tema: «acción destructiva en un kebab» no es semántica de una app,
  * la tiene cualquier consumidor con una tabla; y los tres valores ya salían de
  * tokens, o sea que no había ninguna medida inventada que lo retuviera fuera. */
-
-/* Motivo por el que Guardar está deshabilitado (R6, Ola 4). Global y no scoped
- * a propósito: este nodo se PROYECTA a la TopBar vía TopBarSlotService, o sea
- * fuera del host de la página, donde el SCSS del componente no lo alcanza
- * (`:host-context` exige un `[_nghost]` ancestro que ahí no existe).
- *
- * Va en color secundario, no en rojo: no es un error que el usuario haya
- * cometido, es lo que le queda por hacer. */
-.form-save-reason {
-  margin-right: var(--sc-spacing-0-5);
-  color: var(--sc-text-secondary);
-  white-space: nowrap;
-}
 
 /* Memory · MockSampleSwitcher popover (S39 prototype switcher).
  *

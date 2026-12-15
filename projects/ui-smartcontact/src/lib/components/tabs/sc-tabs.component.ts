@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model, ViewEncapsulation } from '@angular/core';
+import { Component, computed, input, model, ViewEncapsulation } from '@angular/core';
 import { TabsModule } from 'primeng/tabs';
 
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -48,7 +48,6 @@ export interface ScTab {
  */
 @Component({
   selector: 'sc-tabs',
-  standalone: true,
   imports: [TabsModule, ScIconComponent],
   template: `
     <p-tabs [value]="value()" (valueChange)="value.set($event)">
@@ -56,7 +55,7 @@ export interface ScTab {
         @for (tab of tabs(); track tab.value) {
           <p-tab [value]="tab.value" [disabled]="!!tab.disabled" [class.sc-tabs__tab--icon]="!!tab.icon" [pt]="tabPt">
             @if (tab.icon) {
-              <sc-icon class="sc-tabs__icon" [name]="tab.icon" size="inherit" [weight]="600" [opticalSize]="20" aria-hidden="true" />
+              <sc-icon class="sc-tabs__icon" [name]="tab.icon" size="inherit" [weight]="600" aria-hidden="true" />
             }
             {{ tab.label }}
           </p-tab>
@@ -65,7 +64,6 @@ export interface ScTab {
     </p-tabs>
   `,
   styleUrl: './sc-tabs.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'sc-tabs' },
 })

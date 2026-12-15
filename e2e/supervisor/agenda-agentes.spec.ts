@@ -129,8 +129,8 @@ test('contactos: marcar varios y borrarlos con el clic derecho, con su confirmac
   await expect(d).toBeHidden();
   await expect(page.getByText('2 contactos eliminados')).toBeVisible();
   await expect(filas).toHaveCount(Math.min(antes, 10) - 2 > 0 ? Math.min(antes - 2, 10) : 0);
-  // Sin guardar: se puede deshacer.
-  await expect(page.locator('sc-top-bar').getByRole('button', { name: 'Deshacer' })).toBeVisible();
+  // Sin guardar: se puede descartar.
+  await expect(page.locator('sc-top-bar').getByRole('button', { name: 'Descartar cambios' })).toBeVisible();
 });
 
 test('contactos: pulsar la fila abre su editor con todos sus campos', async ({ page }) => {

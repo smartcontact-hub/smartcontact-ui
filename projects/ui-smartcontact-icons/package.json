@@ -1,7 +1,7 @@
 {
   "name": "@smartcontact-hub/icons",
-  "version": "1.1.0",
-  "description": "Smart Contact Design System — the <sc-icon> component and the Material Symbols Rounded icon set.",
+  "version": "1.2.0",
+  "description": "Smart Contact Design System — the <sc-icon> component and the DS icon font (Material Symbols fitted to its box).",
   "keywords": [
     "angular",
     "icons",
@@ -24,7 +24,6 @@
     "@angular/core": "^22.0.0"
   },
   "dependencies": {
-    "@fontsource-variable/material-symbols-rounded": "^5.2.45",
     "tslib": "^2.3.0"
   },
   "publishConfig": {

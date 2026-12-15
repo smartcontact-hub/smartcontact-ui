@@ -47,6 +47,12 @@ function isLabSidebarEnabled(): boolean {
  * feature route. Feature route tables are lazy-loaded.
  */
 export const appRoutes: Routes = [
+  /* Fuera del shell: el monitor Ley SAC que la página `/ley-sac` carga en un iframe (como lo servirá BI). */
+  {
+    path: 'embed/ley-sac',
+    loadComponent: () =>
+      import('./features/ley-sac/embed/ley-sac-monitor.component').then((m) => m.LeySacMonitorComponent),
+  },
   /* Fuera del shell: el acceso no lleva sidebar ni barra. Sin guardia, a propósito
    * (ver `AuthService`): la app sigue abriéndose sin entrar. */
   {

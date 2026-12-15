@@ -5,6 +5,41 @@
 >
 > ⚠️ Un hand-off es una **pista, no un hecho**. Confirma antes de construir encima.
 
+## ✅ 2026-12-14 · El bento no se sale con la ventana baja, y el reloj se abre desde la línea de estado (DD-283)
+
+> **Sello:** rama `claude/simulador-arreglos`, sobre `origin/main` `3f65a377` (#719). Los tramos del 2026-09-14 (el Monitor en su rama) y del 2026-09-15 (cambios del DS aceptados) quedan en git.
+
+**Qué cambia.** Con la ventana baja (1440×700), la cifra de «Conversaciones en curso» y el anillo de «Agentes disponibles»
+se salían de su tarjeta: la caja partida en cuatro encogía sus filas hasta 0. Ahora ninguna fila de la rejilla baja de lo
+que miden sus widgets pequeños (`minmax(auto, 1fr)`); si no cabe, la página hace scroll y una tercera fila de alto 0 deja el
+aire de abajo. El mando del reloj ya no está en la barra de arriba: lo abre la línea de estado del Dashboard («Mundo
+simulado, actualizado a las…», con la insignia en aviso si no es la hora de verdad) como banda bajo la cabecera.
+
+**Dónde mirar.** La rejilla en `dashboard-page.component.scss` (§Rejilla); la prueba que lo mide, «con la ventana baja y el
+mando abierto…» en `e2e/supervisor/simulador-centralita.spec.ts` (en rojo con la rejilla de antes).
+
+**Siguiente.** Conversaciones escribe «Hoy» y «Ayer» según el día de verdad, no el del mundo: con el reloj en otro día, la
+tabla no dice «hoy» a lo que el mundo ha atendido hoy.
+
+## ✅ 2026-12-13 · El Dashboard lee de una centralita simulada (DD-283)
+
+> **Sello:** en `main` con #719 (squash `3f65a377`).
+
+**Qué cambia.** Con el mundo encendido (por defecto en un navegador de persona; en uno automático solo con `?simulador=1`),
+`DashboardStore` no aplica el ruido de `live-tick.ts`: `data/simulacion.ts` traduce cada widget a lo que dice el mundo
+(`SimuladorService.foto()`), y el detalle de en espera y en curso sale de sus contactos. El panel de grupos suma «Fuera de
+horario» (`outOfHours`, de dos en dos con las otras tres causas). La hora de «actualizado a las» es la del mundo. Campañas,
+igual que antes.
+
+**Dónde mirar.** Motor puro en `features/simulador/centralita.core.mjs` (+ `.d.mts`, pruebas en
+`scripts/__tests__/centralita.test.mjs`); reloj en `reloj-simulado.ts`; el mundo del Supervisor en `simulador.service.ts`;
+el mando (`mando-simulacion.component.ts`), que abre la línea de estado del Dashboard como banda bajo la cabecera; Conversaciones en
+`conversaciones-del-mundo.ts`. e2e: `simulador-centralita.spec.ts`.
+
+**Siguiente.** El estado del agente en el Dashboard sigue siendo el de Administración (DD-139): falta decidir si un agente
+disponible que está hablando se enseña «en conversación». Y cada pestaña lee sus almacenes al abrir: un cambio en otra
+pestaña no llega hasta recargar.
+
 ## ✅ 2026-10-05 · El panel de agentes del Monitor se lleva el foco, y Escape lo cierra (DD-168, actualización)
 
 > **Sello:** rama `areses/sweet-fermat-r9cxzw`, sobre `origin/main` `5f27ad84` (#339), en el PR de los lotes 5 a 9.
@@ -56,13 +91,6 @@ medido quitando cada una: solo el `contain` recorta 7 líneas con los datos de s
 curso», también a 375), y con tortura recortan con «…» las 46 líneas, todas con su `title`. Lo vigila un caso nuevo de
 `e2e/supervisor/dashboard.spec.ts` (demo y tortura), visto en rojo contra producción (12 y 386 px de más).
 
-## ✅ 2026-09-15 · Rafa acepta los cambios del DS y la raya de las pestañas cruza la cabecera
-
-Aceptados por Rafa: pie de tabla, `sc-gauge max` y las barras de `metergroup` a 7 (medido: las 8 a 7 px). La cabecera
-pintaba DOS rayas (la de la tira, que acababa tras «+ Monitor», y otra más clara un píxel más abajo): ahora hay una,
-la de la tira, que continúan las acciones con el mismo borde (`align-items: stretch`). Visto a 1440, 1024 y 390.
-Rama `arebury/arreglos-que-se-notan`.
-
 ## ✅ 2026-09-15 · La tarjeta de widget pasa a ser un sc-panel
 
 > **Sello: rama `arebury/dashboard-widget-card-panel` (caja `bladderwrack`), sobre `origin/main` HEAD `8238ff7`
@@ -83,32 +111,6 @@ después y con tres fallos fabricados, los tres en rojo) a 1440/1024/768/390: ni
 ⚠️ La primera versión daba 271 px de scroll lateral a 390: el cuerpo de `p-panel` es una rejilla con la columna en
 `auto` y la tabla de agentes lo ensanchaba. Lo arregló hind en `sc-panel` (#187); si una pieza nueva del Dashboard
 se sale de su tarjeta, mira primero si su contenedor es `grid` o `flex` sin `minmax(0, …)` / `min-width: 0`.
-
-## ✅ 2026-09-14 · El Monitor del Supervisor queda adaptado y subido en su rama, para iterar con Rafa
-
-> **Sello: rama `arebury/dashboard-adapt-supervisor-monitor` (caja `volute`), sobre `origin/main` HEAD `b292ea0`;
-> fundido como #184 el 2026-09-14.**
-
-**Qué hay.** Adaptación del «Monitor» del Supervisor real (`supervisor.smart-contact.com/aed/#/private/monitor`)
-en `projects/supervisor/src/app/features/dashboard/`: pestañas de monitores con arrastre, rejilla de
-cajas (una o cuatro), 16 tipos de widget del catálogo real con datos demo que laten cada 8 s, alertas
-por umbral con campana y «marcar como vistas», panel lateral de detalle al pulsar una cifra, asistente
-para crear o editar widget, carrusel, modo pared (pantalla completa) y responsive a 1440/1024/768/390.
-Persiste en `localStorage` (`sc-dashboard-monitors`, versión 1).
-
-**Fuera de la carpeta:**
-- `supervision.routes.ts`: la ruta `dashboard` carga `dashboard.routes.ts`; bloque `dashboard` en los 4 `i18n/*.json`.
-- DS: pie de tabla en `sc-preset/css.ts` (`sc-datatable .p-datatable-tfoot td` a body-2 semibold, tope
-  del preset en `audit:primeng-coupling` 59 → 60 con su motivo) y `max` en `sc-gauge` (anillo contra un
-  total mayor que la suma; ejemplo «Sobre un total» en su página de sc-docs).
-- `audit:datatables`: lista `NO_SON_LISTA` (las dos tablas del Dashboard no son pantallas de lista) y la
-  regla 3 ya no confunde las ranuras de `sc-datatable` (`#footer`…) con plantillas de celda.
-- `e2e/supervisor/dashboard.spec.ts`: el asistente no cambia de tamaño y la rejilla cabe a 4 anchos
-  (las dos mitades vistas en rojo con el fallo fabricado).
-
-**Estudio y capturas del original:** `~/Documents/Claude/2026-09 dashboard monitor/` (ESTUDIO.md,
-`catalogo-widgets.json`, `captura/`, y las sondas de Playwright en `sondas/`, que apuntan a
-`node_modules` de `volute`). El perfil con la sesión de Rafa en el Supervisor ya está borrado.
 
 ## SIGUIENTE
 

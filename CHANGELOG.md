@@ -14,12 +14,50 @@ publicar-versionar-instalar: las apps de este repo consumen el DS desde `dist/`
 ([DD-17](docs/DECISIONS.md), [DD-58](docs/DECISIONS.md)).
 
 Para cortar una versión: `npm run version:bump -- <x.y.z|minor> --write`, escribe la nota
-de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
+de abajo, sube la versión a mano donde se cita (insignia e instalación de `README.md` y
+`README.en.md`, y `V=` de `docs/consumer-onboarding.md`: `version:bump` no las toca), commitea y,
+ya en `main`, publica la release (`npm run release -- vX.Y.Z` la ensaya; con `--publish` la crea, y
+`publish-packages` sube los paquetes).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`@smartcontact-hub/components`** — `sc-datepicker` con `timeOnly`: el día en que se adelanta el reloj, una hora de las
+  que se saltan escrita en un campo vacío ya no se mueve sola («0:30» se guardaba como 01:30, con el navegador en Chile el
+  6 de septiembre); se pone en un día sin cambio de hora. ([DD-289](docs/DECISIONS.md))
+
+## [1.2.0] — 2026-12-14
+
+Versión menor: no se quita nada de la API `sc-*` ni de los tokens `--sc-*` de 1.1.0 (medido contra el tag: exports,
+selectores, entradas y sus tipos, y tokens). `grade` y `opticalSize` de `sc-icon` quedan en desuso hasta 2.0.0. Lo que
+conviene mirar al actualizar es la fuente de iconos (*Changed*): trae los 332 iconos que usan las apps de este repo, y
+uno que no esté se ve como palabra hasta que se añade al set. Desaparecen cuatro variables internas que `sc-icon` (peso,
+grado y tamaño óptico) y `sc-alert-modal` (color del título) se ponían a sí mismos y que nunca se documentaron.
+
+### Added
+
+- **`@smartcontact-hub/components`** — `sc-inputnumber` gana `grouping` (por defecto apagado): agrupa los miles con
+  punto mientras se escribe (`1.000.000`), con el cursor estable. Solo para enteros: el campo pasa a ser de texto con
+  teclado numérico y pierde las flechas del nativo. Lo estrena el tamaño de cola Fija del Supervisor.
+
 ### Changed
 
+- **`@smartcontact-hub/icons`** — Una fuente de iconos propia del DS, `styles/fonts/sc-iconos.woff2` (65 kB), en lugar
+  de Material Symbols entera: cada glifo viene ajustado a su caja (la caja es el `font-size`), lo que Material deja entrar
+  en su margen viene encogido con el trazo igualado, y el «+» redondeado va dentro. Fuera la calibración `scale: calc(24
+  / 18)`: ningún icono sale de su caja, y por eso se ven algo más pequeños que en 1.1.0 (el cuadrado, 12,6 de 14); las
+  cajas no cambian. Ejes: peso de 400 a 600 (`weight`, que ahora va como `font-weight`) y relleno (`filled`); el grado y
+  el tamaño óptico vienen fijos. **Ojo al actualizar**: la fuente solo lleva los iconos que nombran las apps de este
+  repo (`SC_ICON_SET`, exportado); una app de fuera que pinte otros los verá como palabra hasta añadirlos con
+  `npm run icons:subset`. El paquete deja de depender de `@fontsource-variable/material-symbols-rounded`.
+  ([DD-287](docs/DECISIONS.md))
+- **`@smartcontact-hub/icons`** — `sc-icon` y los iconos de los componentes ya no cargan el mapa de los 4.250 nombres de
+  Material Symbols: era una tabla que traducía cada nombre a sí mismo (la fuente dibuja por ligadura). Ahora solo se
+  traducen los alias y los PrimeIcons heredados, y el aviso de un nombre que no existe, que sí la consulta, se queda en
+  desarrollo. Los iconos que se pintan son los mismos (comprobado nombre a nombre, con y sin opciones). Carga inicial
+  del Supervisor: 293 → 267 kB comprimidos. `resolveScIconName`, `isScMaterialSymbolName` y `SC_ICON_GLYPHS` siguen
+  exportados.
 - **`@smartcontact-hub/components`** — El paquete se publica en un trozo por componente (más `core`, `config`, `theme`
   e `internal`) y la raíz solo los reúne. Se sigue importando de `@smartcontact-hub/components` y la API es la misma;
   lo que cambia es que el bundler de la app deja cada componente con la pantalla que lo usa. JS inicial medido en las
@@ -34,8 +72,25 @@ de abajo, commitea, y publica la release (`npm run release -- vX.Y.Z`).
   teñida (`info`, `warning`, `error`), como en la blanca: el tono queda en el icono, el fondo, el borde y el botón
   ([DD-265](docs/DECISIONS.md)). El título rojo del `error` medía 4,45:1.
 
+### Deprecated
+
+- **`@smartcontact-hub/icons`** — `sc-icon`: `grade` y `opticalSize` (y sus tipos `ScIconGrade` y `ScIconOpticalSize`)
+  se aceptan y no cambian nada: la fuente del DS los fija. Se quitan en 2.0.0. `weight` 100 a 300 pinta 400 y 700 pinta
+  600. ([DD-287](docs/DECISIONS.md))
+
 ### Fixed
 
+- **`@smartcontact-hub/components`** — `sc-password`: el botón de mostrar la contraseña se pulsa en una caja de 24,5
+  (`--sc-spacing-1-75`, el mínimo de WCAG 2.5.8) centrada sobre el icono, que no se mueve; medía de 12 a 16. Salió al
+  quedar los iconos dentro de su caja: con la calibración de 1.1.0 el icono se salía del botón y axe no podía medirlo.
+  ([DD-287](docs/DECISIONS.md))
+- **`@smartcontact-hub/components`** — `sc-datepicker` con `timeOnly` lee la hora como se escribe ([DD-278](docs/DECISIONS.md)):
+  «8», «830», «8.30», «8h», «20», «2030» o «24:00» se leen al salir del campo o con Intro y se enseñan como `08:30`
+  («24:00», el final del día, se guarda como 00:00). Antes solo valía `h:mm`: lo demás vaciaba el campo, sin aviso, y enseñaba
+  `dd/mm/aaaa`. Lo que no es una hora se queda escrito, en rojo y con «Escribe la hora como 08:30» (debajo con `label`;
+  sin él, para el lector de pantalla y por el output nuevo `timeRejected`). El campo vacío dice `hh:mm`, y el panel de
+  horas y minutos ya no se abre al entrar en el campo, solo con su icono. Los espacios seguidos cuentan como uno y un texto
+  de más de 12 caracteres no se intenta leer: con miles de espacios, la lectura tardaba segundos.
 - **`@smartcontact-hub/components`** — el tooltip mide lo que su texto (hasta su tope, `tooltip.maxWidth`) esté donde
   esté. Junto al borde derecho de la ventana, PrimeNG lo encogía hasta caber en el hueco que quedaba a la derecha y salía en
   vertical, una o dos letras por línea; con su ancho real no cabe ahí y pasa al lado que tiene sitio. Sin cambio de API.

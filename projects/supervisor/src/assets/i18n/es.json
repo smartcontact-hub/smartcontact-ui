@@ -53,7 +53,7 @@
       "attended": "Atendidas",
       "rejected": "Rechazadas",
       "transferred": "Transferidas",
-      "avg_time": "T.\u00a0medio",
+      "avg_time": "T. medio",
       "totals": "Totales"
     },
     "group_panel": {
@@ -69,6 +69,7 @@
       "abandoned": "Abandonadas",
       "overflowed": "Desbordadas",
       "disconnected": "Desconectadas",
+      "out_of_hours": "Fuera de horario",
       "times": "Tiempos medios",
       "talk": "Conversación",
       "post": "Posconversación",
@@ -86,6 +87,9 @@
       "add": "Añadir widget"
     },
     "live": "En directo",
+    "simulated": "Mundo simulado",
+    "simulated_open": "Mundo simulado: {{time}}, {{pace}}. Abrir el mando",
+    "simulated_close": "Mundo simulado: {{time}}, {{pace}}. Cerrar el mando",
     "toast": {
       "removed": "Has quitado «{{title}}»",
       "monitor_removed": "Has eliminado «{{name}}»"
@@ -225,7 +229,7 @@
       "col_conversation": "Conversación",
       "col_time": "Tiempo",
       "col_agent": "Agente",
-      "col_in_state": "En\u00a0este\u00a0estado"
+      "col_in_state": "En este estado"
     },
     "assistant": {
       "title_new": "Crear widget",
@@ -948,7 +952,6 @@
     "yes": "Sí",
     "no": "No",
     "optional": "opcional",
-    "export_success": "{{count}} {{sheet}} exportados a Excel",
     "copied_to_clipboard": "Nombre copiado al portapapeles",
     "copy_failed": "No se pudo copiar al portapapeles",
     "click_to_copy": "Clic para copiar",
@@ -965,6 +968,7 @@
     "discard_body": "Los cambios no guardados se perderán.",
     "discard_confirm": "Descartar",
     "discard_keep": "Seguir editando",
+    "discard_changes": "Descartar cambios",
     "undo": "Deshacer",
     "change_reverted": "Cambio revertido",
     "empty_cell": "Sin dato",
@@ -996,7 +1000,6 @@
     },
     "delete_gate": "Eliminar…",
     "no_changes": "No hay cambios que guardar",
-    "unsaved_changes": "Cambios sin guardar",
     "summary": "Resumen",
     "summary_missing": "Falta: {{items}}",
     "summary_missing_label": "Falta:",
@@ -1124,13 +1127,14 @@
       "created": "Label «{{name}}» creada",
       "updated": "Label «{{name}}» actualizada",
       "deleted_single": "Label «{{name}}» eliminada",
-      "deleted_bulk": "{{count}} labels eliminadas"
+      "deleted_bulk": "{{count}} labels eliminadas",
+      "exported": "{{count}} labels exportadas a Excel",
+      "exported_one": "1 label exportada a Excel"
     },
     "export": {
       "name": "Nombre",
       "color": "Color",
       "description": "Descripción",
-      "assigned_agents": "Agentes asignados",
       "sheet": "Labels"
     },
     "actions_button": "Acciones",
@@ -1231,7 +1235,9 @@
       "created": "Plantilla «{{name}}» creada",
       "updated": "Plantilla «{{name}}» actualizada",
       "deleted_single": "Plantilla «{{name}}» eliminada",
-      "deleted_bulk": "{{count}} plantillas eliminadas"
+      "deleted_bulk": "{{count}} plantillas eliminadas",
+      "exported": "{{count}} plantillas exportadas a Excel",
+      "exported_one": "1 plantilla exportada a Excel"
     },
     "search_placeholder": "Buscar plantillas…"
   },
@@ -1322,7 +1328,9 @@
       "created": "{{entity}} «{{name}}»: se ha creado",
       "updated": "{{entity}} «{{name}}»: se ha actualizado",
       "deleted_single": "{{entity}} «{{name}}»: se ha eliminado",
-      "deleted_bulk": "{{count}} {{entity}}: se han eliminado"
+      "deleted_bulk": "{{count}} {{entity}}: se han eliminado",
+      "exported": "{{count}} {{entity}}: se han exportado a Excel",
+      "exported_one": "1 {{entity}}: se ha exportado a Excel"
     },
     "no_results": {
       "with_query": "No hay {{entity}} que coincidan con «{{query}}».",
@@ -1535,6 +1543,8 @@
         "next": "Semana siguiente",
         "today": "Hoy",
         "now_at": "Hora actual: {{time}}",
+        "today_in": "Hoy en {{place}}",
+        "now_at_in": "Hora actual en {{place}}: {{time}}",
         "days_range": "de {{from}} a {{to}}",
         "also_title": "¿Cambias también {{days}}?",
         "also_body": "{{days}} tenían el mismo horario. ¿Los cambias también?",
@@ -1544,9 +1554,11 @@
         "add_full": "El {{day}} ya no tiene hueco libre",
         "copy_day": "Repetir el {{day}} en otros días",
         "copy_title": "Repetir el {{day}} en",
-        "copy_note": "Sus horas se cambian por las del {{day}}, tal cual.",
+        "copy_note": "Los días marcados se quedan con las horas del {{day}}.",
         "copy_apply": "Repetir",
         "overlap": "Se pisa con otra franja del día",
+        "fix_or_escape": "Corrígela o pulsa Esc para dejarla como estaba.",
+        "time_format": "Escribe la hora como 08:30",
         "how_to": "Arrastra sobre un día para añadir una franja y haz clic en ella para escribir sus horas.",
         "add_break": "Añadir pausa",
         "add_break_at": "Partir a las {{time}}",
@@ -1586,6 +1598,11 @@
       "next_day": "Día siguiente",
       "active": "Activo",
       "timezone_help": "Las horas del horario se leen en esta zona.",
+      "zone_now": "Ahora allí: {{time}} ({{diff}})",
+      "zone_now_day": "Ahora allí: {{day}}, {{time}} ({{diff}})",
+      "zone_ahead": "{{diff}} más que tú",
+      "zone_behind": "{{diff}} menos que tú",
+      "zone_summary": "{{summary}} (hora de {{place}})",
       "section_identity": "Identidad",
       "section_general": "General",
       "section_week": "Semana habitual",
@@ -1623,14 +1640,6 @@
       "copy_to": "A los días",
       "copy_to_placeholder": "Elige los días",
       "copy": "Copiar",
-      "period_add": "Nuevo periodo",
-      "period_edit": "Editar periodo",
-      "period_name_placeholder": "Ej.: Verano",
-      "period_dates": "Fechas",
-      "period_dates_placeholder": "Desde – hasta",
-      "period_color": "Color en el calendario",
-      "period_week": "Semana del periodo",
-      "period_days": "{{count}} días en {{year}}",
       "periods_empty": "Sin periodos",
       "repeat_yearly": "Se repite cada año",
       "special_add": "Nueva fecha especial",
@@ -1706,8 +1715,8 @@
       "period_deleted": "Periodo «{{name}}» eliminado",
       "special_delete_title": "¿Eliminar la fecha especial «{{name}}»?",
       "special_deleted": "Fecha especial «{{name}}» eliminada",
-      "in_use": "Lo usan {{count}} grupos: pasarán a atender siempre.",
-      "in_use_one": "Lo usa 1 grupo: pasará a atender siempre.",
+      "in_use": "Lo usan {{count}} grupos: se quedarán sin horario y atenderán a cualquier hora.",
+      "in_use_one": "Lo usa 1 grupo: se quedará sin horario y atenderá a cualquier hora.",
       "inactive_hint": "Lo usan {{count}} grupos: apagado, lo conservan, pero no se podrá elegir en otros.",
       "inactive_hint_one": "Lo usa 1 grupo: apagado, lo conserva, pero no se podrá elegir en otros.",
       "inactive": "Inactivo",
@@ -1717,14 +1726,13 @@
       "periods_empty_body": "Todo el año vale la semana habitual.",
       "specials_empty_body": "Cada día sigue su periodo o la semana habitual.",
       "active_hint": "Solo los horarios activos se pueden elegir en un grupo.",
-      "in_use_bulk": "Los usan {{count}} grupos: pasarán a atender siempre.",
-      "in_use_bulk_one": "Los usa 1 grupo: pasará a atender siempre.",
+      "in_use_bulk": "Los usan {{count}} grupos: se quedarán sin horario y atenderán a cualquier hora.",
+      "in_use_bulk_one": "Los usa 1 grupo: se quedará sin horario y atenderá a cualquier hora.",
       "festivos_leave": {
         "title": "¿Guardar los cambios?",
         "body": "Para ir a Festivos, guarda antes el horario."
       },
       "applied_in": "Aplicado en",
-      "discard_changes": "Descartar cambios",
       "discard_hint": "Para deshacer solo el último cambio: {{key}}",
       "save_in_use": {
         "title": "¿Lo cambias en los {{count}} sitios?",
@@ -1760,6 +1768,9 @@
         "caracas": "Caracas",
         "la_paz": "La Paz",
         "santiago": "Santiago de Chile",
+        "punta_arenas": "Punta Arenas",
+        "coyhaique": "Coyhaique",
+        "easter": "Isla de Pascua",
         "buenos_aires": "Buenos Aires",
         "asuncion": "Asunción",
         "montevideo": "Montevideo",
@@ -1950,7 +1961,9 @@
       "toasts": {
         "created": "Tipificación «{{name}}» creada",
         "updated": "Tipificación «{{name}}» actualizada",
-        "deleted": "Tipificación «{{name}}» eliminada"
+        "deleted": "Tipificación «{{name}}» eliminada",
+        "exported": "{{count}} tipificaciones exportadas a Excel",
+        "exported_one": "1 tipificación exportada a Excel"
       },
       "deleted_bulk": "{{count}} tipificaciones eliminadas",
       "add_subcategory": "Añadir subcategoría"
@@ -2193,7 +2206,9 @@
       "updated": "Usuario «{{name}}» actualizado",
       "deleted_single": "Usuario «{{name}}» eliminado",
       "deleted_bulk": "{{count}} usuarios eliminados",
-      "duplicated": "Usuario «{{name}}» duplicado como borrador"
+      "duplicated": "Usuario «{{name}}» duplicado como borrador",
+      "exported": "{{count}} usuarios exportados a Excel",
+      "exported_one": "1 usuario exportado a Excel"
     },
     "empty": {
       "title": "Aún no hay usuarios",
@@ -2201,13 +2216,11 @@
     },
     "entity_plural": "usuarios",
     "export": {
-      "code": "Código",
       "name": "Nombre",
       "email": "Email",
       "identifier": "Identificador",
       "type": "Tipo",
       "status": "Estado",
-      "created_at": "Creado",
       "sheet": "Usuarios"
     },
     "rename_placeholder": "Nombre del usuario",
@@ -2355,7 +2368,7 @@
         "balanced": "Reparte por igual entre los agentes.",
         "fewest_conversations": "Va al agente que menos conversaciones ha atendido.",
         "longest_idle": "Al disponible que lleva más tiempo sin actividad.",
-        "levels": "La conversación será distribuida al agente de mayor nivel. Esto se configura en Agentes.",
+        "levels": "La conversación será distribuida al agente de mayor nivel; los agentes con «—» reciben después del nivel 10. Esto se configura en Agentes.",
         "ring_all": "Suena a la vez en varios agentes.",
         "exclusive": "Al agente que el cliente marca en el IVR, donde se configura.",
         "ring_all_not_available": "Opción no disponible. Para su activación consulte con su administrador."
@@ -2388,40 +2401,43 @@
         "hold_music": "Música de espera/transferencia",
         "default_music": "Predeterminada",
         "use_default": "Usar la de por defecto",
-        "queue_id": "Identificador del grupo",
+        "queue_id": "Identificador de cola",
         "queue_id_info": "Lo que se dice al entrar la llamada, antes de la espera.",
-        "next_in_line": "«Eres el siguiente»",
+        "next_in_line": "Locución «Eres el siguiente»",
         "next_in_line_info": "Lo que se dice justo antes de pasar la llamada al agente.",
-        "source_none": "Sin locución",
-        "source_tts": "Texto a voz",
-        "source_file": "Archivo",
-        "tts_text": "Texto que lee la voz",
+        "source_none": "Ninguno",
+        "source_file": "Audio",
         "choose_file": "Subir archivo",
         "pick_audio": "Elegir",
         "drop_file": "o suelta aquí el archivo.",
         "remove_file": "Quitar archivo",
-        "audio_formats": "Admite archivos .wav y .mp3.",
-        "periodic": "Mensajes periódicos",
+        "audio_formats": "Admite archivos .wav y .mp3 de menos de 10 MiB.",
+        "periodic": "Anuncio periódico",
         "periodic_info": "Se repiten durante la espera. Puedes añadir varios, cada uno con su frecuencia.",
         "periodic_count": "mensajes",
         "remove_periodic_aria": "Quitar {{file}}",
         "every": "Cada",
-        "outbound_audio": "Audio saliente",
+        "outbound_audio": "Agregar audio en llamada saliente",
         "outbound_audio_info": "Lo que oye el cliente cuando le llama un agente del grupo.",
-        "voice": "Voz de los mensajes",
+        "voice": "Voz TTS",
         "voice_hint": "La voz sintética que lee los mensajes del grupo.",
         "notices_title": "Avisos",
-        "avg_wait": "Anunciar el tiempo medio de espera",
+        "avg_wait": "Anunciar espera",
         "avg_wait_info": "Le dice al cliente cuánto suele durar la espera. El número lo escribes tú, no lo calcula el sistema.",
         "avg_wait_hint": "El cliente oye cuánto suele durar la espera.",
-        "position": "Anunciar la posición en la cola",
+        "position": "Anunciar posición",
         "position_info": "Le dice al cliente en qué puesto de la cola está. Este sí se calcula solo, en tiempo real.",
         "position_hint": "El cliente oye en qué puesto de la cola está.",
-        "wait_to_agent": "Anunciar al agente cuánto ha esperado el cliente",
+        "wait_to_agent": "Anunciar al agente tiempo de espera",
         "wait_to_agent_info": "No lo oye el cliente: se lo dice al agente, justo antes de pasarle la llamada.",
         "wait_to_agent_hint": "Se lo dice antes de pasarle la llamada.",
         "invalid_type": "{0}: tipo de archivo no válido. ",
-        "invalid_type_detail": "Solo se admiten archivos .wav y .mp3."
+        "invalid_type_detail": "Solo se admiten archivos .wav y .mp3.",
+        "outbound_title": "Audio en llamada saliente",
+        "own_title": "Anuncios propios",
+        "frequency": "Frecuencia de anuncio",
+        "custom_title": "Anuncios personalizados",
+        "frequency_error": "Introduce un entero mayor que cero."
       },
       "advanced": {
         "defaults_hint": "Nace con los valores por defecto de Grupos.",
@@ -2431,8 +2447,8 @@
         "queue_fixed_desc": "Conversaciones en espera en total.",
         "queue_per_agent_desc": "Conversaciones en cola por cada agente conectado.",
         "queue_max": "Máximo de conversaciones",
-        "queue_fixed_hint": "Hasta {{count}} conversaciones en espera en total.",
-        "queue_per_agent_hint": "{{count}} conversaciones en cola por agente conectado.",
+        "queue_fixed_hint": "Número máximo de conversaciones en espera en total.",
+        "queue_per_agent_hint": "Número de conversaciones en cola por cada agente conectado.",
         "max_queue_wait": "Tiempo máximo de espera en cola",
         "max_queue_wait_hint": "Sin atender en este tiempo, pasa al siguiente destino del Diseñador VUI; si no hay, termina.",
         "transfer": "Tiempo de ringing",
@@ -2460,7 +2476,7 @@
         "script_copy": "Copiar código",
         "script_copied": "Código copiado",
         "queue_type": "Tipo de cola",
-        "queue_variable_error": "Introduce un entero entre 1 y 10.",
+        "queue_variable_error": "Introduce un número entre 1 y 10; se admite un decimal.",
         "queue_integer_error": "Introduce un entero mayor que cero.",
         "queue_invalid": "Revisa el tamaño de las colas.",
         "transfer_hint": "Tiempo de timbrado de una conversación a un agente.",
@@ -2491,7 +2507,7 @@
         "routing": "Distribución",
         "queue": "Cola",
         "queue_messages": "Mensajes en cola",
-        "queue_messages_hint": "Lo que oye el cliente al entrar, al esperar y antes de que le atiendan; casi nunca se cambia",
+        "queue_messages_hint": "Lo que oye el cliente al entrar, al esperar y antes de que le atiendan",
         "jump_label": "Ir a",
         "jump_aria": "Canales de esta sección",
         "outbound": "Llamadas salientes",
@@ -2553,7 +2569,9 @@
       "updated": "Grupo «{{name}}» actualizado",
       "deleted_single": "Grupo «{{name}}» eliminado",
       "deleted_bulk": "{{count}} grupos eliminados",
-      "duplicated": "Grupo «{{name}}» duplicado como borrador"
+      "duplicated": "Grupo «{{name}}» duplicado como borrador",
+      "exported": "{{count}} grupos exportados a Excel",
+      "exported_one": "1 grupo exportado a Excel"
     },
     "empty": {
       "title": "Aún no hay grupos",
@@ -2561,7 +2579,6 @@
     },
     "entity_plural": "grupos",
     "export": {
-      "code": "ID",
       "name": "Nombre",
       "phone": "Teléfono",
       "priority": "Prioridad",
@@ -2600,7 +2617,10 @@
       "presence": "Estado",
       "recording": "Grabación",
       "recording_off": "Sin grabación",
-      "groups": "Grupos"
+      "groups": "Grupos",
+      "pin": "PIN",
+      "password": "Contraseña",
+      "regenerate": "Regenerar contraseña"
     },
     "type": {
       "normal": "Normal",
@@ -2723,7 +2743,7 @@
         "type": "Tipo de agente",
         "extension": "Extensión",
         "extension_hint": "Tel: en su móvil. WebRTC: en el navegador, con Smart Contact Agent.",
-        "extension_placeholder": "Selecciona una extensión disponible",
+        "extension_placeholder": "Seleccionar",
         "extension_empty": "Sin extensión",
         "email_empty": "Sin email",
         "pickup": "Tipo de descolgado",
@@ -2838,7 +2858,10 @@
       "updated": "Agente «{{name}}» actualizado",
       "deleted_single": "Agente «{{name}}» eliminado",
       "deleted_bulk": "{{count}} agentes eliminados",
-      "duplicated": "Agente «{{name}}» duplicado como borrador"
+      "duplicated": "Agente «{{name}}» duplicado como borrador",
+      "exported": "{{count}} agentes exportados a Excel",
+      "exported_one": "1 agente exportado a Excel",
+      "password_regenerated": "Contraseña de «{{name}}» regenerada"
     },
     "errors": {
       "name_required": "El nombre es obligatorio",
@@ -2870,7 +2893,16 @@
       "recording": "Grabación",
       "groups": "Grupos",
       "sheet": "Agentes",
-      "channels": "Canales"
+      "channels": "Canales",
+      "pin": "PIN"
+    },
+    "password": {
+      "reveal": "Mostrar la contraseña de {{name}}",
+      "conceal": "Ocultar la contraseña de {{name}}",
+      "regenerate": "Regenerar",
+      "regenerate_aria": "Regenerar la contraseña de {{name}}",
+      "regenerate_title": "¿Regenerar la contraseña de {{name}}?",
+      "regenerate_body": "La de ahora deja de valer: tendrá que entrar con la nueva."
     }
   },
   "config": {
@@ -3271,5 +3303,15 @@
       "total": "Total",
       "empty": "Ningún equipo ni agente coincide."
     }
+  },
+  "ley_sac": {
+    "filters": "Filtros",
+    "indicators": "Indicadores y actividad",
+    "charts": "Gráficas",
+    "compliance_chart": "Porcentaje de intención y de agente en menos de 3 minutos",
+    "times_chart": "Tiempo medio hasta la intención y hasta el descuelgue del agente",
+    "heatmap": "Llamadas por día de la semana y franja de dos horas",
+    "formula": "Cómo se calcula: {{formula}}",
+    "monitor": "Monitor Ley SAC"
   }
 }

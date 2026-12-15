@@ -13,7 +13,6 @@ import { ScInlineRenameCellComponent } from './sc-inline-rename-cell.component';
 const NOMBRE = 'Horario de oficina (copia)';
 
 @Component({
-  standalone: true,
   imports: [ScInlineRenameCellComponent],
   template: `
     @if (editando()) {

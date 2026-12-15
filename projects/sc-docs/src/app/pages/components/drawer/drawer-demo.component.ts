@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   TemplateRef,
   computed,
@@ -46,7 +45,6 @@ const DOCKED_SNIPPET = `<!-- Acoplado: un panel de la página que no tapa nada. 
   selector: 'app-drawer-demo',
   imports: [ScButtonComponent, ScDrawerComponent, StoryHostComponent],
   templateUrl: './drawer-demo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DrawerDemoComponent {
   readonly open = signal(false);

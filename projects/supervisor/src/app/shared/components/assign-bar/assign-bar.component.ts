@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   ScSearchComponent as SearchComponent,
@@ -62,7 +62,6 @@ const FILTROS: readonly AssignFilter[] = ['all', 'assigned', 'unassigned'];
       white-space: nowrap;
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssignBarComponent {
   private readonly translate = inject(TranslateService);

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -35,6 +34,8 @@ import {
   type WaitingRow,
 } from '../../data/detail';
 import { formatDuration } from '../../data/format-duration';
+import { filasDelMundo } from '../../data/simulacion';
+import { DashboardStore } from '../../state/dashboard.store';
 
 type DetailRow = WaitingRow | InProgressRow | AgentStateRow;
 
@@ -54,7 +55,6 @@ const CHANNEL_ICON: Readonly<Record<DetailChannel, string>> = { calls: 'call', c
   imports: [TooltipModule, TranslateModule, BadgeComponent, DatatableComponent, DrawerComponent, IconComponent],
   templateUrl: './detail-drawer.component.html',
   styleUrl: './detail-drawer.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DetailDrawerComponent {
   readonly request = input<DetailRequest | null>(null);
@@ -77,6 +77,7 @@ export class DetailDrawerComponent {
 
   protected readonly open = computed(() => this.request() !== null);
 
+  private readonly store = inject(DashboardStore);
   private readonly translate = inject(TranslateService);
   private readonly lang = injectLangChange();
   private readonly whoTpl = viewChild.required<TemplateRef<ScColumnCellContext<DetailRow>>>('whoTpl');
@@ -113,7 +114,15 @@ export class DetailDrawerComponent {
       untracked(() => {
         const w = this.widget();
         this.elapsed.set(0);
-        this.snapshot.set(r && w ? detailRows(r, w, this.estadoDe()) : null);
+        const lectura = this.store.lectura();
+        // Con el mundo (DD-283), quien espera y quien habla son las conversaciones que cuentan las cifras.
+        this.snapshot.set(
+          r && w
+            ? lectura && r.kind !== 'agents'
+              ? ({ kind: r.kind, rows: filasDelMundo(r.kind, w, lectura) } as ReturnType<typeof detailRows>)
+              : detailRows(r, w, this.estadoDe())
+            : null,
+        );
       });
     });
     const clock = setInterval(() => {

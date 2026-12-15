@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, output, signal } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CdkDragHandle } from '@angular/cdk/drag-drop';
 import { TieredMenuModule } from 'primeng/tieredmenu';
@@ -42,7 +42,6 @@ let widgetMenuIdCounter = 0;
   imports: [TooltipModule, TranslateModule, TieredMenuModule, CdkDragHandle, ButtonComponent, ChipComponent, PanelComponent, TagComponent],
   templateUrl: './widget-card.component.html',
   styleUrl: './widget-card.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WidgetCardComponent {
   private readonly translate = inject(TranslateService);

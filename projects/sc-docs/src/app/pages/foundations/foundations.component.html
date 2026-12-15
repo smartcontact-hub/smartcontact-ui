@@ -97,3 +97,37 @@
     </ul>
   }
 }
+
+@if (rolesPorTipo().length) {
+  <h2>{{ 'fundamentos.color.rolesTitle' | translate }}</h2>
+  <p class="swatch-hint sc-text-caption-regular" [innerHTML]="'fundamentos.color.rolesHint' | translate"></p>
+  @for (grupo of rolesPorTipo(); track grupo.tipo) {
+    <h3 class="sem-familia sc-text-caption-semibold">{{ 'fundamentos.color.rolesType.' + grupo.tipo | translate }}</h3>
+    <ul class="sem-list sem-list--rejilla">
+      @for (t of grupo.tokens; track t.token) {
+        <li class="sem">
+          <!-- La muestra pinta el rol donde vive: el texto y el icono sobre su fondo (`on-*`); el borde, en el suyo. El
+               texto va con un glifo y no con letras: es una muestra del color, decorativa, y con letras la prueba de
+               contraste la mediría como texto de la página (los pares `on-*` son los del DS, no se pueden cambiar). -->
+          <span
+            class="sem__swatch sem__swatch--rol"
+            [style.background]="t.fondo ? 'var(' + t.fondo + ')' : null"
+            [style.border-color]="grupo.tipo === 'border' ? 'var(' + t.token + ')' : null"
+            aria-hidden="true"
+          >
+            @if (grupo.tipo === 'text') {
+              <sc-icon name="text_fields" [size]="14" [style.color]="'var(' + t.token + ')'" />
+            } @else if (grupo.tipo === 'icon') {
+              <sc-icon name="star" [size]="14" [style.color]="'var(' + t.token + ')'" />
+            }
+          </span>
+          <div class="sem__body">
+            <code class="sem__token">{{ t.token }}</code>
+            <!-- En una línea: un salto entre los trozos sería un espacio de más antes del punto. -->
+            <p class="sem__uso sc-text-caption-regular">@for (trozo of trozos(lang.isEnglish() ? t.rolEn : t.rol); track $index) {@if (trozo.codigo) {<code>{{ trozo.texto }}</code>} @else {<span>{{ trozo.texto }}</span>}}</p>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

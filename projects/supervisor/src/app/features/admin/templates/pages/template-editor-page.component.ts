@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, type OnInit, type TemplateRef, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -46,7 +46,7 @@ const FORMATOS: Record<TemplateType, readonly string[]> = {
 /**
  * El editor de una plantilla: su nombre, su canal, su contenido y los agentes a los que se asigna. Va en su propia ruta, como las
  * fichas y el de agendas, para que el contenido tenga sitio (en el panel de la lista, la caja era demasiado pequeña) y la
- * guarda avise de lo que no se ha guardado; Guardar y Deshacer suben a la barra de arriba.
+ * guarda avise de lo que no se ha guardado; Guardar y «Descartar cambios» suben a la barra de arriba.
  *
  * El contenido es el editor de primeng.dev/editor (Quill): chat y correo guardan HTML saneado; WhatsApp, su texto con sus
  * marcas (`templates.core.mjs`).
@@ -67,7 +67,6 @@ const FORMATOS: Record<TemplateType, readonly string[]> = {
   ],
   templateUrl: './template-editor-page.component.html',
   styleUrl: './template-editor-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TemplateEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -205,7 +204,7 @@ export class TemplateEditorPageComponent implements DirtyAware, OnInit {
   /**
    * Duplicar es un alta (DD-234, como un grupo o un agente): `?seedFromId` abre «Nueva plantilla» con el canal y el
    * contenido de la original y su nombre «X (1)». No copia a qué agentes se asigna (lo dicen ellos). La plantilla no
-   * existe hasta «Crear», y la copia es el punto de partida: «Deshacer» vuelve a ella y salir sin tocar nada no pregunta.
+   * existe hasta «Crear», y la copia es el punto de partida: «Descartar cambios» vuelve a ella y salir sin tocar nada no pregunta.
    * Devuelve `false` si la original ya no existe (y vuelve a la lista).
    */
   private seedFromDuplicate(): boolean {

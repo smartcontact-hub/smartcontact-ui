@@ -101,8 +101,8 @@
           <ul class="ask__sugerencias">
             @for (s of sugerencias(); track $index) {
               <li>
-                <button type="button" class="ask__sugerencia sc-text-body-regular" (click)="enviar(s, true)">
-                  <span>{{ s }}</span>
+                <button type="button" class="ask__sugerencia sc-text-body-regular" (click)="enviar(s.texto, true, s.ficha)">
+                  <span>{{ s.texto }}</span>
                   <sc-icon class="ask__sugerencia-flecha" name="north_east" [size]="16" />
                 </button>
               </li>

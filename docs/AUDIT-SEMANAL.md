@@ -13,6 +13,140 @@
 
 ---
 
+## 2026-12-14
+
+> Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
+> los cuatro idiomas) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel
+> de Cloudflare). Contra AGENTS.md/.impeccable.md/customs-catalog.md/DOCS-INDEX.md.
+> Fuentes comparadas: `git log` desde la pasada del 2026-12-07 (#702 a #719 en `main`, 16 commits:
+> DD-276 a DD-283, el MCP del Design System, la centralita simulada); las claves i18n cambiadas en la
+> semana (cuatro por idioma: `out_of_hours`, `sv.fix_or_escape`, `sv.time_format` y el `levels` de la
+> ficha de grupo; fuera las `period_*`), leídas en los cuatro idiomas y buscadas en `projects/`; el
+> diccionario propio de `sc-datepicker` y sus siete usos en el Supervisor; `workers/ds-mcp/README.md`
+> contra `wrangler.jsonc` y `src/` (siete herramientas, los dos frenos y la vida de los tokens cuadran);
+> DD-280 contra las cuatro fichas (ya no queda ninguna copia de la navegación); DD-283 y su hand-off
+> contra el PR #719; el script `verify` de `package.json` partido por `&&` (53, como dicen los docs);
+> los hand-offs de `docs/handoff/` contra `NEXT-SESSION.md` (10 y 10); PRs abiertos por la API de
+> GitHub; `npm run audit:cf-config` con token (los seis proyectos, como el repo espera). El mando de la
+> centralita en castellano no se marca: es la herramienta de quien enseña la demo, como la barra del
+> modo prueba (DD-256), que tampoco se traduce. Las casillas abiertas del 2026-12-07 siguen abiertas
+> (medido hoy: `es.json:1487`, `:1517` y `:1573`, `ley-sac-page.component.ts:34` y `:70`,
+> `pt.json:1552` y `:1708`).
+
+### Deuda de código
+
+- [ ] **P2** `sc-datepicker` pone su texto de ejemplo por defecto en castellano en los cuatro idiomas:
+      `dd/mm/aaaa` (`projects/ui-smartcontact/src/lib/components/datepicker/sc-datepicker.component.ts:298`),
+      aunque el componente ya trae su propio diccionario por idioma para el resto de su copy
+      (`i18n/sc-datepicker.translations.ts:9`). En el Supervisor lo ve, en inglés, francés y portugués,
+      la fecha de un día especial de Horarios (`horario-especial-modal.component.html:11`, sin
+      `placeholder`). En el mismo editor, además, la hora vacía se enseña de dos formas: `hh:mm` en la
+      semana (`horario-semana-vista.component.html:146`, el defecto) y `--:--` en las franjas de un día
+      especial (`horario-franjas.component.ts:38`, `repositories.horarios.time_placeholder`).
+      → llevar los dos defectos al diccionario del componente (en `dd/mm/yyyy`, fr `jj/mm/aaaa`,
+      pt `dd/mm/aaaa`) y que las franjas usen el mismo `hh:mm` que la semana. [arréglalo]
+- [ ] **P3** La frase de DD-278 para una hora mal escrita es un calco en inglés y en francés, y vive
+      copiada en dos diccionarios: `sc-datepicker.translations.ts:14` y `projects/supervisor/src/assets/i18n/en.json:1551`
+      («Type the time like 08:30»), `sc-datepicker.translations.ts:30` y `fr.json:1551` («Saisissez l'heure
+      comme 08:30»). → «Enter the time as 08:30» y «Saisissez l'heure au format 08:30», y que
+      `horario-semana-vista.component.ts:526` lea `sc.datepicker.time_format` en vez de su copia
+      `repositories.horarios.sv.time_format`, para que no diverjan. [arréglalo]
+
+### Deriva de docs
+
+- [ ] DD-283 dice que la centralita simulada vive «en la rama experimental `claude/simulador-centralita`»
+      (`docs/DECISIONS.md:202-203`) y que «no se funde a `main` sin un sí expreso» (`:241`), y su hand-off
+      lo repite con el sello de la rama y su preview (`docs/handoff/supervisor-dashboard.md:8-11`), pero el
+      PR #719 se fundió en `main` el 2026-12-13 y `features/simulador/` ya está ahí. → una línea en las
+      Consecuencias de DD-283 que diga que entró en `main` (como la nota de DD-272 en `DECISIONS.md:619`) y
+      el sello del hand-off sobre `main`; si no debía entrar, revertir #719. [arréglalo]
+- [x] El README del MCP decía que `SITIO` apunta a la preview de su rama hasta llevarlo a main
+      (`workers/ds-mcp/README.md:61`), cuando ya está en `main` y `wrangler.jsonc:18` apunta a
+      `https://sc-doc.pages.dev`. → corregido en este PR.
+
+### Trabajo sin mergear
+
+- [ ] PR #698 «Grupos: cola Variable capada a 2–10 sin error y cola Fija con punto de miles» — abierto
+      hace 11 d, no es borrador, mergeable, CI verde → fundir o cerrar.
+- [ ] PR #679 «Entrega a desarrollo sacada del prototipo, sin maqueta de Figma (piloto: editor de
+      Horarios)» — borrador, abierto hace 14 d, mergeable, CI verde → decidir: fundirlo, archivarlo
+      (`archive/<nombre>` y cerrar) o cerrarlo.
+
+---
+
+## 2026-12-07
+
+> Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
+> los cuatro idiomas) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel
+> de Cloudflare). Contra AGENTS.md/.impeccable.md/customs-catalog.md/DOCS-INDEX.md.
+> Fuentes comparadas: `git log` desde la pasada del 2026-11-30 (#655 a #701 en `main`, 40 commits:
+> DD-260 a DD-275, Horarios para producción, la Ley SAC, sc-docs); claves i18n añadidas o cambiadas
+> en la semana (unas 175 líneas por idioma, casi todas de `repositories.horarios` y `ley_sac`),
+> leídas en los cuatro idiomas y buscadas en `projects/` por su ruta, su hoja y su composición
+> dinámica (`sv.${clave}`, `usage_${…}`, `errors.week_…`); la página y el monitor de la Ley SAC; los
+> doce editores contra DD-273 (`common.discard_changes` en los doce); el script `verify` de
+> `package.json` partido por `&&` (53, como dicen los docs); los hand-offs de `docs/handoff/` contra
+> `NEXT-SESSION.md` (10 y 10); los textos de «Deshacer» y «Cambios sin guardar» de las guías contra
+> DD-196 y DD-267; PRs abiertos por la API de GitHub; `npm run audit:cf-config` con token. El monitor
+> embebido de la Ley SAC (`/embed/ley-sac`) en castellano no se marca: es la maqueta de lo que servirá
+> BI y su formato es el español (`handoff-ley-sac-bi.md`, R-23). Las casillas abiertas del
+> 2026-11-30, 2026-11-23 y 2026-11-16 siguen abiertas (medido hoy: `sc-column-selector.component.ts:239`
+> y `:252`, `sc-datatable.component.ts:1093-1094`, `customs-catalog.md:529-532`, las tres claves de
+> DD-250 ahora en `es.json:2304`, `:2305` y `:2781`, `agents-list-page.component.ts:184`); las de PRs
+> parados se tachan: los siete borradores de Horarios se cerraron el 2026-12-01.
+
+### Deuda de código
+
+- [ ] **P2** Unas treinta claves de Horarios que entraron esta semana con la solución de producción
+      (`ceaca028`, DD-271 y DD-272) no las lee nada, en los cuatro idiomas: las de las versiones del
+      editor que no se quedaron. Entre `projects/supervisor/src/assets/i18n/es.json:1485` y `:1588`:
+      `usage_new`, `usage_none`, `usage_intro(_one)`, `see_uses(_one|_none)`, `section_week_view(_hint)`,
+      `days_open`, `no_days_open`, `sv.repeat_all`, `sv.copy_down`, `sv.mark_closed`, `sv.reopen`,
+      `sv.day_closed`, `sv.prev`, `uses.vui`, `section_schedule`, `view_label`, `view_slots_hint`,
+      `precise_title`, `uses_none(_groups|_vui|_calendars)`, `col_availability`, `col_use`,
+      `section_uses` y `section_identity`. Una de ellas además se contradice con el resto del editor:
+      `section_week_view_hint` (`es.json:1516`) llama «tramo» a lo que todo el editor llama «franja»
+      (y en el Supervisor «tramo» es un trozo de grabación, `es.json:381`). Las que sí se componen en
+      código (`usage_groups`, `usage_calendars`, `usage_search_*`, `errors.week_*`) quedan fuera.
+      → borrarlas de los cuatro ficheros. [arréglalo; gate-able en parte, como la casilla de DD-250
+      del 2026-11-23: un guard que busque cada clave nueva por su ruta y su hoja, con la lista de
+      prefijos que se componen en código]
+- [x] **P2** La página de la Ley SAC, la parte que es del Supervisor y no de BI, deja dos textos en
+      castellano en una app de cuatro idiomas, en el mismo fichero que traduce los `aria-label`:
+      «Descargar informe» (`projects/supervisor/src/app/features/ley-sac/page/ley-sac-page.component.ts:36`)
+      y `closeAriaLabel="Cerrar"` (`:72`), donde el resto del Supervisor usa `common.close`
+      (`tipificacion-arbol.component.ts:27`). Y `ley_sac.definitions` (`es.json:3283`) no lo lee nadie:
+      el título del modal llega del monitor escrito a mano
+      (`projects/supervisor/src/app/features/ley-sac/embed/ley-sac-monitor.component.ts:305`).
+      → una clave `ley_sac.download` en los cuatro idiomas, `'common.close' | translate` en el modal,
+      y o se usa `ley_sac.definitions` o se borra. [arréglalo] · Cerrado con DD-290: la página ya no tiene
+      botón ni modal (exportar y las definiciones viven dentro del monitor) y `ley_sac.definitions` se borró.
+- [ ] **P3** El portugués de Horarios vuelve a tutear en dos textos de la semana, junto a otros del
+      mismo editor que tratan de usted (`pt.json:1569` «Escreva», `:1619` «adicione»): `pt.json:1549`
+      («Arrasta sobre um dia para adicionar uma faixa e clica nela…», la ayuda bajo la semana) y
+      `pt.json:1713` («Escolhe primeiro em que dias repetir», el tooltip de «Repetir»).
+      → «Arraste sobre um dia para adicionar uma faixa e clique nela para escrever o horário.» y
+      «Escolha primeiro em que dias repetir». [arréglalo; es la misma casilla del 2026-11-16, que
+      sigue abierta: el guard que propuso la habría cazado]
+
+### Deriva de docs
+
+sin hallazgos: las cifras de `verify` (53), de los pasos del CI y de los hand-offs cuadran; la barra de
+guardar de DD-273 está en el hand-off y en `figma-pendiente.md` §74, y los «Deshacer» que quedan en las
+guías son los de la barra de lote (DD-196), que DD-267 no retiró (`contarLote` sigue en
+`list-page.component.ts:724`). La deriva del toast del 2026-11-30 sigue abierta.
+
+### Trabajo sin mergear
+
+sin hallazgos: quedan tres PRs abiertos y ninguno pasa de 7 días (#679, el borrador de la entrega sin
+Figma, cumple 7 d hoy a las 03:14 UTC; #698 y #702 son de esta semana).
+
+### Panel de Cloudflare
+
+sin hallazgos: `npm run audit:cf-config`, con token, da ✓ en los seis proyectos (medido hoy).
+
+---
+
 ## 2026-11-30
 
 > Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
@@ -63,19 +197,19 @@
 Todos son borradores de ramas experimentales de Horarios, con el CI verde. No se funden sin un sí
 para esa rama (`docs/coordinacion.md`, paso 5). Los cinco primeros siguen de la pasada anterior.
 
-- [ ] PR #614 «Lab de Horarios: estado en una columna, semana por tramos, calendario fijo y festivos
+- [x] PR #614 «Lab de Horarios: estado en una columna, semana por tramos, calendario fijo y festivos
       precargados» — abierto hace 17 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
-- [ ] PR #616 «Horarios, la presentación: la propuesta de referencia y el rediseño lado a lado» —
+- [x] PR #616 «Horarios, la presentación: la propuesta de referencia y el rediseño lado a lado» —
       abierto hace 17 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
-- [ ] PR #617 «feat(lab): Calendarios, la propuesta de referencia acoplada al DS» — abierto hace 17 d,
+- [x] PR #617 «feat(lab): Calendarios, la propuesta de referencia acoplada al DS» — abierto hace 17 d,
       con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
-- [ ] PR #618 «Lab Tiempo premium: horarios y festivos con aspecto propio, en una pantalla» —
+- [x] PR #618 «Lab Tiempo premium: horarios y festivos con aspecto propio, en una pantalla» —
       abierto hace 17 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
-- [ ] PR #619 «Lab de Horarios: la tabla de la versión premium, hecha con sc-datatable y el DS» —
+- [x] PR #619 «Lab de Horarios: la tabla de la versión premium, hecha con sc-datatable y el DS» —
       abierto hace 16 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
-- [ ] PR #626 «Discovery de Horarios: prototipos A y B con modo prueba (experimental)» — abierto
+- [x] PR #626 «Discovery de Horarios: prototipos A y B con modo prueba (experimental)» — abierto
       hace 14 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
-- [ ] PR #635 «Horarios, para cerrar: solo la semana, dónde se aplica y aviso al guardar» — abierto
+- [x] PR #635 «Horarios, para cerrar: solo la semana, dónde se aplica y aviso al guardar» — abierto
       hace 11 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
 
 ### Panel de Cloudflare
@@ -140,15 +274,15 @@ ya entraron en `main` (#621, #625, #630, #636); no comprobado si estos las repit
 Son ramas experimentales: no se funden sin un sí para esa rama (`docs/coordinacion.md`, paso 5), así que
 «mergear» no es su fix (corregido el 2026-11-29; la pasada C del skill ya lo distingue).
 
-- [ ] PR #614 «Lab de Horarios: estado en una columna, semana por tramos, calendario fijo y festivos
+- [x] PR #614 «Lab de Horarios: estado en una columna, semana por tramos, calendario fijo y festivos
       precargados» — abierto hace 9 d, con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
-- [ ] PR #616 «Horarios, la presentación: la propuesta de referencia y el rediseño lado a lado» —
+- [x] PR #616 «Horarios, la presentación: la propuesta de referencia y el rediseño lado a lado» —
       abierto hace 9 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
-- [ ] PR #617 «feat(lab): Calendarios, la propuesta de referencia acoplada al DS» — abierto hace 9 d,
+- [x] PR #617 «feat(lab): Calendarios, la propuesta de referencia acoplada al DS» — abierto hace 9 d,
       con conflictos, CI verde → archivar o cerrar: lo decide el usuario.
-- [ ] PR #618 «Lab Tiempo premium: horarios y festivos con aspecto propio, en una pantalla» —
+- [x] PR #618 «Lab Tiempo premium: horarios y festivos con aspecto propio, en una pantalla» —
       abierto hace 9 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
-- [ ] PR #619 «Lab de Horarios: la tabla de la versión premium, hecha con sc-datatable y el DS» —
+- [x] PR #619 «Lab de Horarios: la tabla de la versión premium, hecha con sc-datatable y el DS» —
       abierto hace 8 d, mergeable, CI verde → conservar como versión, archivar o cerrar: lo decide el usuario.
 
 ### Panel de Cloudflare

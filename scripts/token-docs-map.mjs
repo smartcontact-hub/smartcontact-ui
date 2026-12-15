@@ -329,13 +329,129 @@ export function huerfanas(css) {
   return TOKEN_DOCS.map((r) => r.token).filter((t) => !definidos.has(t));
 }
 
-/** La forma que consume sc-docs: cada fila con su `uso`/`no` (es) y su `usoEn`/`noEn` (en). */
-export function aJson(filas = TOKEN_DOCS) {
+/* ── Texto, borde e icono: el rol sale del NOMBRE ─────────────────────────────
+ *
+ * Los `--sc-text-*`, `--sc-border-*` e `--sc-icon-*` no tienen fila escrita como los fondos: su nombre ya dice el rol
+ * (`secondary` es el de apoyo, `on-primary` lo que va encima de `--sc-bg-primary`, `-hover` al pasar). Aquí esa
+ * gramática se escribe UNA vez y cada token sale de ella, en los dos idiomas de sc-docs. Una base que no esté abajo
+ * deja el rol en null, y el test lo pone rojo: un token nuevo con un nombre nuevo pide su palabra aquí. */
+
+/** El sujeto de la frase, por tipo. */
+const QUE = { text: ['El texto', 'text'], border: ['El borde', 'border'], icon: ['El icono', 'icon'] };
+
+/** Las bases que dicen un estado: la frase es «El texto de éxito» / «Success text». */
+const ESTADO = {
+  success: ['de éxito', 'Success'],
+  warning: ['de aviso', 'Warning'],
+  danger: ['de error', 'Error'],
+  error: ['de error', 'Error'],
+  info: ['de información', 'Info'],
+  violet: ['violeta', 'Violet'],
+};
+
+/** Las demás bases, por tipo: lo que no dice un estado. */
+const BASE = {
+  text: {
+    primary: ['El texto principal.', 'Main text.'],
+    heading: ['Los títulos.', 'Headings.'],
+    secondary: ['El texto de apoyo: descripciones, metadatos y ayudas.', 'Supporting text: descriptions, metadata and help.'],
+    subtle: ['Las pistas y los placeholders.', 'Hints and placeholders.'],
+    disabled: ['El texto apagado.', 'Disabled text.'],
+    inverse: ['El texto sobre un fondo invertido (oscuro en claro, claro en oscuro).', 'Text on an inverted background (dark in light mode, light in dark).'],
+    link: ['Los enlaces.', 'Links.'],
+    accent: ['El texto de acento.', 'Accent text.'],
+  },
+  border: {
+    default: ['El borde de siempre: tarjetas, campos y separadores.', 'The everyday border: cards, fields and dividers.'],
+    strong: ['El borde con más peso, cuando el de siempre no se ve.', "The heavier border, when the everyday one doesn't show."],
+    subtle: ['El borde suave, dentro de una superficie.', 'The soft border, inside a surface.'],
+    disabled: ['El borde de lo apagado.', 'The border of disabled elements.'],
+    focus: ['El anillo de foco del teclado.', 'The keyboard focus ring.'],
+  },
+  icon: {
+    primary: ['El icono principal.', 'Main icon.'],
+    secondary: ['El icono de apoyo.', 'Supporting icon.'],
+    subtle: ['El icono discreto, el de las pistas.', 'The quiet icon, for hints.'],
+    disabled: ['El icono apagado.', 'Disabled icon.'],
+    inverse: ['El icono claro sobre un fondo oscuro o una foto (no voltea en oscuro).', 'The light icon on a dark background or a photo (it doesn\'t flip in dark mode).'],
+    link: ['El icono de un enlace.', 'Link icon.'],
+    accent: ['El icono de acento.', 'Accent icon.'],
+  },
+};
+
+/** Los bordes que acompañan a una rampa de fondo (mismo paso que su `--sc-bg-*`): el del botón de esa familia. */
+const RAMPA = new Set(['primary', 'secondary', 'accent', 'danger']);
+
+const MODO = {
+  hover: [' Al pasar el ratón.', ' On hover.'],
+  active: [' Al pulsar.', ' When pressed.'],
+  subtle: [' La versión suave, para un fondo `-subtle`.', ' The soft version, for a `-subtle` background.'],
+};
+
+/** `on-error` va encima del fondo de peligro: no hay `--sc-bg-error`. */
+const FONDO_DE_ON = { error: 'danger' };
+
+/**
+ * Los `--sc-text-*`, `--sc-border-*` e `--sc-icon-*` de la capa semántica, en orden de lectura (lo neutro, la marca, los
+ * estados y lo que va encima de un fondo), cada uno con su rol en español e inglés, el color al que apunta en claro y,
+ * si lo hay, el fondo sobre el que se pinta su muestra.
+ */
+export function rolesDeColor(css) {
+  const grupos = { text: [], border: [], icon: [] };
+  const vistos = new Set();
+  for (const [, tipo, resto, crudo] of css.matchAll(/^\s*--sc-(text|border|icon)-([a-z0-9-]+):\s*([^;]+);/gm)) {
+    const token = `--sc-${tipo}-${resto}`;
+    if (vistos.has(token)) continue;
+    vistos.add(token);
+    const v = crudo.trim();
+    const paleta = /^var\(--sc-color-([a-z]+-\d+)\)$/.exec(v);
+    const alias = /^var\((--sc-[a-z0-9-]+)\)$/.exec(v);
+    grupos[tipo].push({ token, valor: paleta ? paleta[1] : alias ? alias[1] : v, ...rolDe(tipo, resto) });
+  }
+  for (const tipo of Object.keys(grupos)) grupos[tipo].sort((a, b) => a.orden - b.orden);
+  // `orden` solo servía para ordenar: no sale en el JSON.
+  for (const lista of Object.values(grupos)) for (const t of lista) delete t.orden;
+  return grupos;
+}
+
+function rolDe(tipo, resto) {
+  const [que, queEn] = QUE[tipo];
+  if (resto.startsWith('on-')) {
+    const base = resto.slice(3);
+    const fondo = `--sc-bg-${FONDO_DE_ON[base] ?? base}`;
+    return { rol: `${que} encima de \`${fondo}\`.`, rolEn: `${queEn[0].toUpperCase()}${queEn.slice(1)} on top of \`${fondo}\`.`, fondo, orden: 3 };
+  }
+  const partes = /^(.+?)(?:-(hover|active|subtle))?$/.exec(resto);
+  const [, base, modo] = partes;
+  const [extra, extraEn] = modo ? MODO[modo] : ['', ''];
+  // La muestra de `inverse`: el texto voltea en oscuro y va sobre el color del texto principal; el icono no voltea
+  // (07-dark no lo redefine) y va siempre sobre oscuro.
+  const fondo = base !== 'inverse' ? null : tipo === 'text' ? '--sc-text-primary' : tipo === 'icon' ? '--sc-color-slate-900' : null;
+  if (tipo === 'border' && RAMPA.has(base)) {
+    return {
+      rol: `El borde que acompaña a \`--sc-bg-${base}\`.${extra}`,
+      rolEn: `The border that goes with \`--sc-bg-${base}\`.${extraEn}`,
+      fondo,
+      orden: 1,
+    };
+  }
+  if (ESTADO[base]) {
+    const [es, en] = ESTADO[base];
+    return { rol: `${que} ${es}.${extra}`, rolEn: `${en} ${queEn}.${extraEn}`, fondo, orden: 2 + Object.keys(ESTADO).indexOf(base) / 100 };
+  }
+  // Una base neutra con modificador (`subtle-hover`) no existe hoy: si llega, sin rol, y el test lo dice.
+  const frase = modo ? undefined : BASE[tipo][base];
+  return { rol: frase?.[0] ?? null, rolEn: frase?.[1] ?? null, fondo, orden: Object.keys(BASE[tipo]).indexOf(base) / 100 };
+}
+
+/** La forma que consume sc-docs: cada fila con su `uso`/`no` (es) y su `usoEn`/`noEn` (en), y los roles de texto,
+ *  borde e icono leídos de la capa semántica. */
+export function aJson(filas = TOKEN_DOCS, css = readFileSync(resolve(root, CSS), 'utf8')) {
   const tokens = filas.map((r) => {
     const en = TOKEN_DOCS_EN[r.token] ?? { uso: r.uso, no: r.no };
     return { ...r, usoEn: en.uso, noEn: en.no };
   });
-  return { generado: 'token-docs-map.mjs', total: tokens.length, tokens };
+  return { generado: 'token-docs-map.mjs', total: tokens.length, tokens, roles: rolesDeColor(css) };
 }
 
 /**

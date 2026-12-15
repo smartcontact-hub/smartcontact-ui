@@ -1,6 +1,6 @@
 {
   "name": "smartcontact-ui",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "license": "UNLICENSED",
   "engines": {
@@ -158,6 +158,7 @@
     "@ngx-translate/http-loader": "^17.0.0",
     "@primeuix/themes": "^3.0.0",
     "axe-core": "4.13.0",
+    "chart.js": "^4.6.2",
     "dompurify": "^3.4.17",
     "exceljs": "^4.4.0",
     "flag-icons": "^7.5.0",
@@ -173,7 +174,7 @@
     "@angular/cli": "^22.2.3",
     "@angular/compiler-cli": "^22.2.3",
     "@eslint/js": "^9.20.0",
-    "@figma/code-connect": "^2.0.2",
+    "@figma/code-connect": "^2.2.0",
     "@fontsource/poppins": "5.3.0",
     "@playwright/test": "^1.50.0",
     "@types/css-tree": "^3.2.0",
@@ -195,7 +196,11 @@
   "overrides": {
     "vite": "8.3.5",
     "exceljs": {
-      "uuid": "^11.1.1"
+      "uuid": "^11.1.1",
+      "unzipper": "^0.12.5"
+    },
+    "archiver-utils": {
+      "glob": "^14.0.9"
     }
   }
 }

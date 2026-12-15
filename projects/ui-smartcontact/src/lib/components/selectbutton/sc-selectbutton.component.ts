@@ -1,7 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   contentChild,
@@ -52,11 +51,9 @@ import { ScFieldMsgComponent } from '@smartcontact-hub/components/field';
  */
 @Component({
   selector: 'sc-selectbutton',
-  standalone: true,
   imports: [SelectButtonModule, FormsModule, NgTemplateOutlet, ScFieldMsgComponent],
   templateUrl: './sc-selectbutton.component.html',
   styleUrl: './sc-selectbutton.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'sc-selectbutton',

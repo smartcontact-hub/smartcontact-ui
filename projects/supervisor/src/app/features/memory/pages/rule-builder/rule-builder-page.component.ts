@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -84,7 +83,6 @@ import { createFormDirtyState } from '../../../../shared/utils/form-dirty-state'
   ],
   templateUrl: './rule-builder-page.component.html',
   styleUrl: './rule-builder-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RuleBuilderPageComponent implements DirtyAware {
   private readonly route = inject(ActivatedRoute);
@@ -336,7 +334,7 @@ export class RuleBuilderPageComponent implements DirtyAware {
           return;
         }
         // Id no encontrado → volver al listado
-        this.router.navigate(['/conversaciones/reglas']);
+        void this.router.navigate(['/conversaciones/reglas']);
         return;
       }
       const typeParam = this.route.snapshot.queryParamMap.get('type') as RuleType | null;
@@ -451,11 +449,11 @@ export class RuleBuilderPageComponent implements DirtyAware {
     }
     // Just saved → the current form IS the clean state; don't prompt on the way out.
     this.dirtyState.markPristine();
-    this.router.navigate(['/conversaciones/reglas']);
+    void this.router.navigate(['/conversaciones/reglas']);
   }
 
   protected onCancel(): void {
-    this.router.navigate(['/conversaciones/reglas']);
+    void this.router.navigate(['/conversaciones/reglas']);
   }
 
   protected setName(v: string): void {

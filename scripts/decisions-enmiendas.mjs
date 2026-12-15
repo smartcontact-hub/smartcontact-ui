@@ -1,5 +1,10 @@
 /**
- * Cada decisión enmendada lo dice bajo su título (CHECK R de `docs:coherence`).
+ * Cada decisión enmendada lo dice bajo su título (CHECK R de `docs:coherence`), y cada decisión del historial tiene su
+ * línea en lo que manda hoy (CHECK I, DD-288).
+ *
+ * Las decisiones viven en dos ficheros (DD-288): `docs/DECISIONS.md`, lo que manda hoy en una línea por DD (el índice
+ * por tema y «El resto»), y `docs/DECISIONS-HISTORIAL.md`, cada entrada entera. Las funciones de aquí reciben el texto
+ * de los dos seguidos (primero `DECISIONS.md`): las filas del índice van antes del primer título.
  *
  * Por qué existe: el índice temático de `docs/DECISIONS.md` declara qué entrada enmienda a cuál
  * («… (enmienda DD-176 §4) | DD-243 |»), pero quien llega a una decisión desde un enlace, un comentario
@@ -16,8 +21,13 @@
  * Se prueba en rojo con casos fabricados en `scripts/__tests__/decisions-enmiendas.test.mjs`.
  */
 
+export const VIGENTES = 'docs/DECISIONS.md';
+export const HISTORIAL = 'docs/DECISIONS-HISTORIAL.md';
+
 const TITULO = /^## DD-(\d+) · \d{4}-\d{2}-\d{2} — (.*)$/;
-const FILA_INDICE = /^> \| (.*) \| (DD-\d+[^|]*) \|$/;
+// Una fila de dos celdas «tema | DD-N», con `> ` delante o sin él (hasta DD-288 el índice iba dentro de la cita de la
+// cabecera). Dos celdas y no más: las filas de «El resto» (`| DD-N | fecha | título | después |`) no declaran nada.
+const FILA_INDICE = /^(?:> )?\| ((?:[^|\\]|\\.)*) \| (DD-\d+[^|]*) \|$/;
 const VERBO =
   /(enmiendan?|sustituyen?(?: a)?|revierte|retira(?: [^()|]{0,40}? de)?|corrige|supera|cierra la deuda de)\s+((?:DD-\d+(?:\s*§\s*\d+(?:\s*(?:,|y)\s*§\s*\d+)*)?(?:\s*(?:,|y|e)\s*)?)+)/gi;
 
@@ -72,7 +82,61 @@ export function enmiendasSinAviso(texto) {
   return faltan.sort((x, y) => y.a - x.a || y.de - x.de);
 }
 
+/**
+ * Las decisiones del historial que no tienen su línea en lo que manda hoy (vacía = ninguna se pierde). Una fila cuenta
+ * para la DD que es SUYA: la de la última celda en el índice (`| tema | DD-N |`) o la de la primera en «El resto»
+ * (`| DD-N | fecha | qué decide | después |`); la que solo se nombra en un tema o en «después» no tiene línea. Los
+ * apéndices (`## DD-23·b`) van con su DD y no cuentan.
+ */
+export function ddsSinLinea(historial, vigentes) {
+  const conLinea = ddsConLinea(vigentes);
+  return [...String(historial ?? '').matchAll(/^## DD-(\d+) · /gm)].map((m) => Number(m[1])).filter((n) => !conLinea.has(n));
+}
+
+/** Las DD que tienen fila propia en lo que manda hoy (ver `ddsSinLinea`). */
+function ddsConLinea(vigentes) {
+  const conLinea = new Set();
+  for (const l of String(vigentes ?? '').split('\n')) {
+    if (!/^(?:> )?\|/.test(l)) continue;
+    const c = l.replace(/^(?:> )?\|/, '').replace(/\|\s*$/, '').split(/(?<!\\)\|/).map((x) => x.trim());
+    const suya = c.length === 2 ? c[1] : /^DD-\d+$/.test(c[0]) ? c[0] : '';
+    for (const d of suya.matchAll(/DD-(\d+)\b/g)) conLinea.add(Number(d[1]));
+  }
+  return conLinea;
+}
+
+/**
+ * Lo que está en lo que manda hoy y no es de allí (vacío = nada). `entradas`: una decisión escrita entera
+ * (`## DD-N`) por la costumbre de antes de DD-288; pasa el resto de comprobaciones, pero no entra en el orden del
+ * historial, ni en la ficha de sc-docs, ni en el MCP. `huerfanas`: una fila que apunta a una DD que el historial no
+ * tiene, por una entrada que no llegó o un número mal escrito; su enlace lleva a nada.
+ */
+export function fueraDeSitio(historial, vigentes) {
+  const enHistorial = new Set([...String(historial ?? '').matchAll(/^## DD-(\d+)/gm)].map((m) => Number(m[1])));
+  const entradas = [...new Set([...String(vigentes ?? '').matchAll(/^#{1,6} DD-(\d+)/gm)].map((m) => Number(m[1])))];
+  const huerfanas = [...ddsConLinea(vigentes)].filter((n) => !enHistorial.has(n)).sort((a, b) => b - a);
+  return { entradas, huerfanas };
+}
+
+/** Los mensajes de `fueraDeSitio`, con lo que hay que hacer. */
+export function explicarFueraDeSitio({ entradas, huerfanas }) {
+  return [
+    ...entradas.map(
+      (n) =>
+        `${VIGENTES} — DD-${n} está escrita entera aquí: la entrada va en ${HISTORIAL}, en su sitio por número (la más nueva arriba), y aquí solo su fila (DD-288).`,
+    ),
+    ...huerfanas.map(
+      (n) => `${VIGENTES} — la fila de DD-${n} apunta a una decisión que ${HISTORIAL} no tiene: falta su entrada o el número está mal.`,
+    ),
+  ];
+}
+
+/** El mensaje de una decisión sin línea, con lo que hay que escribir. */
+export function explicarSinLinea(n) {
+  return `${VIGENTES} — DD-${n} está en ${HISTORIAL} y no tiene su línea aquí: añádela en «Por tema» si cambia cómo se compone una pantalla, o en «El resto» (\`| DD-${n} | fecha | qué decide | |\`), DD-288.`;
+}
+
 /** El mensaje de un aviso que falta, con lo que hay que escribir. */
 export function explicar({ de, a }) {
-  return `docs/DECISIONS.md — DD-${de} enmienda a DD-${a} (lo dice su fila del índice o su título), pero DD-${a} no lo avisa bajo su título. Añade debajo del título de DD-${a}: «> **Enmendada después** · §M por DD-${de} (fecha). Lo vigente es lo que dice esa entrada.» (o suma DD-${de} a su aviso si ya tiene uno).`;
+  return `${HISTORIAL} — DD-${de} enmienda a DD-${a} (lo dice su fila en ${VIGENTES} o su título), pero DD-${a} no lo avisa bajo su título. Añade debajo del título de DD-${a}: «> **Enmendada después** · §M por DD-${de} (fecha). Lo vigente es lo que dice esa entrada.» (o suma DD-${de} a su aviso si ya tiene uno).`;
 }

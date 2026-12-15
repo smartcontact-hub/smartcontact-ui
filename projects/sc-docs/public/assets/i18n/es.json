@@ -25,6 +25,7 @@
       "aria": "Páginas de {{seccion}}",
       "search": "Buscar en la doc",
       "empezar": "Empezar",
+      "instalar": "Instalar",
       "todos": "Todos los componentes",
       "estado": "Estado de los componentes",
       "base": "Materia prima",
@@ -58,7 +59,8 @@
       "fichas": {
         "tokens": "Tokens",
         "patrones": "Patrones",
-        "iconos": "Iconos"
+        "iconos": "Iconos",
+        "instalar": "Instalar"
       },
       "sug": {
         "uso": "¿Cómo uso {{tema}}?",
@@ -411,6 +413,13 @@
       "semanticTitle": "Color semántico",
       "semanticHint": "Qué SIGNIFICA cada fondo y cuándo se usa. El sistema ya sabía cuánto vale cada token; esta era la mitad que faltaba. Sale de <code>scripts/token-docs-map.mjs</code>, la misma fuente que alimenta el lote de descripciones de Figma, así que las dos no pueden contar cosas distintas.",
       "semanticError": "No se pudo cargar el listado. Se regenera con <code>tokens:docs</code>.",
+      "rolesTitle": "Texto, borde e icono",
+      "rolesHint": "El color de lo que va <em>encima</em> de un fondo. Aquí el nombre ya dice el rol: <code>secondary</code> es el texto de apoyo, <code>on-primary</code> lo que va sobre <code>--sc-bg-primary</code>, <code>-hover</code> al pasar el ratón. Como los fondos, voltean solos en oscuro: pide el rol, nunca un color de paleta.",
+      "rolesType": {
+        "text": "Texto",
+        "border": "Borde",
+        "icon": "Icono"
+      },
       "primitive": {
         "blue": "Blue (marca)",
         "slate": "Slate (neutros)",
@@ -504,8 +513,15 @@
       },
       "talla": {
         "title": "Tamaño",
-        "inherit": "Junto a un texto, <code>size=\"inherit\"</code>, con el peso y el eje óptico del texto (DD-24, DD-189).",
-        "suelto": "Suelto, una talla de la escala: 8 a 20 y 28, y 32 a 64 para ilustración. Una talla intermedia (13, 15, 24) no compila."
+        "inherit": "Junto a un texto, <code>size=\"inherit\"</code>, con el peso del texto: 400, 500 o 600 (DD-24, DD-189). El trazo ya viene igualado a la letra en la fuente (DD-287).",
+        "suelto": "Suelto, una talla de la escala: 8 a 20 y 28, y 32 a 64 para ilustración. Una talla intermedia (13, 15, 24) no compila.",
+        "caja": "<strong>Se mide la caja, no el dibujo, y cada icono viene construido para ella.</strong> Un icono ocupa la caja de su talla, centrado: 14 × 14 de serie. La fuente del DS trae cada glifo de Material ya ajustado: la zona útil de Material llena la caja y cada forma conserva su silueta (el círculo la toca, el cuadrado llega a nueve décimas, la flecha a menos). Lo que Material deja entrar en el margen, como <code>groups</code>, viene encogido lo justo y con el trazo igualado. En una pantalla no se retoca nada: ni márgenes, ni <code>scale</code>, ni desplazamientos (DD-286, DD-287).",
+        "cajaMuestra": "Una forma de cada familia en la misma caja de 28: círculo, cuadrado, flecha y ancho"
+      },
+      "set": {
+        "title": "El set",
+        "lead": "Los {{total}} iconos que lleva la fuente del DS: los que nombran las apps, y ninguno más. Uno nuevo entra con <code>npm run icons:subset</code>, que lo ajusta a su caja, y <code>verify</code> sigue en rojo mientras falte. Bajo el nombre de una excepción, cuánto se encogió con ese peso.",
+        "peso": "Peso de los iconos"
       },
       "color": {
         "title": "Color con significado",
@@ -522,7 +538,7 @@
         "boton": "Botón de solo icono: <code>ariaLabel</code>. El tooltip lo pone el botón, también al enfocar; un <code>title</code> sobra.",
         "contraste": "Contraste de al menos 3:1 y diana de al menos 24 px."
       },
-      "foot": "Contrastado con <a href=\"https://www.nngroup.com/articles/icon-usability/\" target=\"_blank\" rel=\"noopener\">NN/g, Icon Usability</a> y <a href=\"https://primer.style/product/components/icon-button/\" target=\"_blank\" rel=\"noopener\">el IconButton de Primer</a>. Decisión: DD-200.",
+      "foot": "Contrastado con <a href=\"https://www.nngroup.com/articles/icon-usability/\" target=\"_blank\" rel=\"noopener\">NN/g, Icon Usability</a> y <a href=\"https://primer.style/product/components/icon-button/\" target=\"_blank\" rel=\"noopener\">el IconButton de Primer</a>. Decisiones: DD-200, DD-286 y DD-287.",
       "note": "La regla vive en el paquete de iconos (<code>SC_ICONS</code> y <code>SC_ICON_RESERVADOS</code>) y la vigila <code>audit:icons</code>."
     },
     "spacing": {

@@ -1,8 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { LocationStrategy, NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, Router, type UrlTree } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map, startWith } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { injectAlertModal } from '@core/services';
@@ -14,7 +12,6 @@ import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { ResultadoAccionService, SectionLinksService } from '@core/services';
-import { ScConfirmService } from '@smartcontact-hub/components';
 import { EMAIL_RE } from '@core/utils/validators';
 import {
   AltaPieComponent,
@@ -27,12 +24,11 @@ import {
   ayudaDeObligatorio,
   dejoElCampo,
   firmaDe,
-  llegarAAncla,
-  llegarASeccion,
   ocasionDeAvisar,
   seccionesDeAlta,
   type AvisoDeFicha,
 } from '@shared/utils/alta-secciones';
+import { navegacionDeFicha } from '@shared/utils/navegacion-de-ficha';
 import { nombreDeCopia } from '@shared/utils/copy-name';
 import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
@@ -83,6 +79,7 @@ import {
   PresenceStatus,
 } from '../data/agents-data';
 import { AgentDefaultsStore } from '../state/agent-defaults.store';
+import { ContactCenterGeneralStore } from '../state/contact-center-general.store';
 import { sameValues, type AgentFormState as FormState } from '../state/agent-form-state';
 import { AgentsStore } from '../state/agents.store';
 import { AgentConfigComponent } from '../components/agent-config/agent-config.component';
@@ -90,6 +87,7 @@ import {
   AgentGroupAssignmentRef,
   GroupAssignmentTableComponent,
 } from '../components/group-assignment-table/group-assignment-table.component';
+import { injectLangChange } from '@core/utils/lang-change';
 
 /**
  * De qué sección es cada campo, para marcar en el índice las que tienen cambios sin guardar (DD-122).
@@ -178,16 +176,15 @@ interface FaltaDelAgente {
   ],
   templateUrl: './agent-form-page.component.html',
   styleUrl: './agent-form-page.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly confirmarBorrado = injectConfirmarBorrado('agents.delete_dialog.title');
   private readonly sectionLinks = inject(SectionLinksService);
-  private readonly injector = inject(Injector);
   private readonly agentsStore = inject(AgentsStore);
   private readonly agentDefaults = inject(AgentDefaultsStore);
+  private readonly contactCenterGeneral = inject(ContactCenterGeneralStore);
   private readonly groupsStore = inject(GroupsStore);
   private readonly linksStore = inject(GroupAgentLinksStore);
   private readonly resultado = inject(ResultadoAccionService);
@@ -197,13 +194,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
    * se calculan una vez y se congelan al cambiar de idioma. Es la §6 de
    * `audit:datatables`, que solo sabe mirar un computed llamado `columns` — el
    * defecto es el mismo se llame como se llame. */
-  private readonly currentLang = toSignal(
-    this.translate.onLangChange.pipe(
-      map((e) => e.lang),
-      startWith(this.translate.currentLang)
-    ),
-    { initialValue: this.translate.currentLang }
-  );
+  private readonly currentLang = injectLangChange();
 
   private readonly labelsStore = inject(LabelsStore);
   private readonly templatesStore = inject(TemplatesStore);
@@ -211,7 +202,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   private readonly equipos = inject(EquiposStore);
   private readonly resourceRows = inject(ResourceRowsService);
   private readonly alertModal = injectAlertModal();
-  private readonly confirmHost = inject(ScConfirmService);
 
   /** Guardar/Cancelar proyectados a la TopBar (modelo "todo arriba" S59):
    * fuera la banda sticky-form-header; identidad → breadcrumb + campos del
@@ -393,7 +383,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       // página Repositorios (DD-105).
       { id: 'agent-section-resources', labelKey: 'agents.form.section.resources', icon: 'library_books', optional: alta },
       { id: 'agent-section-groups', labelKey: 'agents.form.section.groups', icon: 'group' },
-    ].map((sec) => ({ ...sec, href: this.sectionLinks.href(this.sectionUrl(sec.id)) }));
+    ].map((sec) => ({ ...sec, href: this.nav.href(sec.id) }));
   });
 
   /** Cada sección en la dirección (`?seccion=grupos`). General, la primera, va sin parámetro. */
@@ -427,18 +417,21 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     firma: (id) => (id === 'agent-section-general' ? '' : firmaDe(this.form().allowedChannels)),
   });
 
-  /** La sección a la vista: en el alta y al duplicar, la abierta; al editar, la de la dirección (General sin parámetro). */
-  protected readonly activeSection = computed<string>(() => {
-    if (this.mode() !== 'edit') return this.alta.abierta();
-    const slug = this.seccion() ?? '';
-    return AgentFormPageComponent.SECTION_SLUGS[slug] ?? AgentFormPageComponent.OLD_SLUGS[slug] ?? 'agent-section-general';
+  /** Cómo se mueve uno por las secciones (DD-280). Dejar una sección del alta con algo obligatorio vacío: desde ahora todo
+   *  lo suyo se dice en rojo, también lo que aparezca después (el móvil al pasar la extensión a «Teléfono»), como en el
+   *  grupo (DD-222 §6). */
+  protected readonly nav = navegacionDeFicha({
+    alta: this.alta,
+    esAlta: () => this.mode() !== 'edit',
+    seccion: () => this.seccion(),
+    slugs: AgentFormPageComponent.SECTION_SLUGS,
+    antiguos: AgentFormPageComponent.OLD_SLUGS,
+    avisos: () => this.avisos(),
+    alDejar: (dejada) => {
+      if (!this.faltas().some((f) => f.seccion === dejada)) return;
+      for (const motivo of AgentFormPageComponent.OBLIGATORIOS_DE[dejada] ?? []) this.ocasion.tocar(motivo);
+    },
   });
-
-  /** La dirección de una sección: la primera, sin parámetro (es la dirección de la ficha). */
-  private sectionUrl(id: string): UrlTree {
-    const slug = Object.entries(AgentFormPageComponent.SECTION_SLUGS).find(([, v]) => v === id)?.[0] ?? null;
-    return this.sectionLinks.section(this.route, id === 'agent-section-general' ? null : slug);
-  }
 
   /**
    * Todo lo obligatorio de cada sección, falte ahora o no: al dejar una sección con algo vacío, todo lo suyo pasa a decirse
@@ -455,35 +448,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     'agent-section-groups': ['agents.errors.group_required', 'agents.errors.outbound_required'],
     'agent-section-config': ['agents.errors.iframe_url_required'],
   };
-
-  /** Ir a otra sección. En el alta y al duplicar, la sección se abre sin tocar la dirección: Atrás sale (DD-122, DD-143). */
-  protected goTo(id: string): Promise<boolean> {
-    if (this.mode() !== 'edit') {
-      const dejada = this.alta.abierta();
-      if (id !== dejada && this.faltas().some((f) => f.seccion === dejada)) {
-        for (const motivo of AgentFormPageComponent.OBLIGATORIOS_DE[dejada] ?? []) this.ocasion.tocar(motivo);
-      }
-      this.alta.abrir(id);
-      return Promise.resolve(true);
-    }
-    return this.sectionLinks.go(this.sectionUrl(id));
-  }
-
-  /** «Siguiente» y «Atrás» del alta: atajos a la sección de al lado, no puertas (la puerta es solo del grupo). Llegan
-   *  arriba, con el foco en su título (DD-143). */
-  protected siguiente(): void {
-    this.irAlLado(this.alta.siguiente());
-  }
-
-  protected anterior(): void {
-    this.irAlLado(this.alta.anterior());
-  }
-
-  private irAlLado(id: string | null): void {
-    if (!id) return;
-    void this.goTo(id);
-    llegarASeccion(id, this.injector);
-  }
 
   /**
    * LO OBLIGATORIO, en el orden de la ficha (la revisión de agentes de producto, 2026-10-09): nombre, email, extensión, el
@@ -607,13 +571,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     return out;
   });
 
-  /** El punto rojo del índice: la sección tiene un aviso a la vista. En el alta, la que se dejó con algo por hacer (DD-222). */
-  protected readonly sectionsWithErrors = computed<ReadonlySet<string>>(() =>
-    this.mode() !== 'edit'
-      ? new Set([...this.alta.estados()].filter(([, estado]) => estado === 'error').map(([id]) => id))
-      : new Set(this.avisos().map((a) => a.seccion)),
-  );
-
   /**
    * Lo que dice cada sección en el índice, en texto: TODO lo que le falta, con la etiqueta corta («Un grupo»), como en el
    * grupo (DD-222). En el alta, de todas (en gris hasta que se deja la sección); al editar, solo de las que tienen un aviso
@@ -622,15 +579,9 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   protected readonly sectionErrorHints = computed<Readonly<Record<string, string>>>(() => {
     const todas = this.faltasPorSeccion();
     if (this.mode() !== 'edit') return todas;
-    const conAviso = this.sectionsWithErrors();
+    const conAviso = this.nav.conError();
     return Object.fromEntries(Object.entries(todas).filter(([id]) => conAviso.has(id)));
   });
-
-  /**
-   * El marcador de cada sección, en el alta y al duplicar (DD-222, SISMAC-4062): sin revisar, en curso, con novedades,
-   * completa (o revisada) y en rojo. Al editar no hay marcadores: el punto rojo y lo que falta bajo la sección.
-   */
-  protected readonly sectionStates = computed(() => (this.mode() !== 'edit' ? this.alta.estados() : null));
 
   /**
    * Lo que falta en cada sección, en una línea para el índice: «Nombre, email, extensión», «Un grupo», sin «Falta:» (el
@@ -784,22 +735,10 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   }
 
   /** Lo que se pulsa en el resumen lleva a su sección y, dentro de ella, a su campo (DD-146), como en la ficha de grupo. */
-  /** Lleva a un campo de la ficha (o al título de su sección): lo que pulsar «Crear agente» con algo pendiente hace. */
-  private irACampo(seccion: string, ancla: string | null): void {
-    this.irDesdeResumen({ seccion, ancla });
+  protected irDesdeResumen(destino: DestinoDelResumen): void {
+    this.nav.irACampo(destino.seccion, destino.ancla ?? null);
   }
 
-  protected irDesdeResumen(destino: DestinoDelResumen): void {
-    const llegar = () =>
-      destino.ancla ? llegarAAncla(destino.ancla, this.injector) : llegarASeccion(destino.seccion, this.injector);
-    if (this.activeSection() === destino.seccion) {
-      llegar();
-      return;
-    }
-    void this.goTo(destino.seccion).then((llego) => {
-      if (llego && this.activeSection() === destino.seccion) llegar();
-    });
-  }
 
   /** Los estados que se pueden poner a mano, y el que tiene ahora aunque no sea de esos (Post-conversando, por ejemplo).
    *  Desconectado nunca se elige, y con él el campo se apaga: no hay sesión a la que cambiarle el estado. */
@@ -871,12 +810,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     if (this.duplicatingFromName()) return 'duplicate';
     return 'create';
   });
-
-  /** Mode pasado al SCDS <sc-sticky-form-header>, que solo conoce edit/create.
-   *  `duplicate` se mapea a `create` (la entidad NO existe aún hasta Guardar). */
-  protected readonly headerMode = computed<'edit' | 'create'>(() =>
-    this.mode() === 'edit' ? 'edit' : 'create'
-  );
 
 
   /** Hay algo que no deja crear ni guardar: lo que falta o lo mal escrito. */
@@ -991,7 +924,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
         languages: source.languages ? [...source.languages] : [],
         ...this.recursosVivos(source),
       });
-      // La copia es el punto de partida, como el formulario vacío de un alta: «Deshacer» vuelve a ella y no la vacía,
+      // La copia es el punto de partida, como el formulario vacío de un alta: «Descartar cambios» vuelve a ella y no la vacía,
       // y salir sin tocar nada no pregunta (barrido de consistencia del 2026-10-20: Deshacer dejaba la copia en
       // blanco sin confirmar, con 12 grupos asignados).
       this.dirtyState.markPristine();
@@ -1044,21 +977,20 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     if ((EXTENSION_TYPES as readonly unknown[]).includes(value)) this.updateField('extensionType', value as ExtensionType);
   }
 
-  /** Pregunta en un globo pegado al botón (no en un diálogo centrado): pregunta y resultado, en el mismo sitio. */
-  protected async requestExpirePassword(event?: MouseEvent): Promise<void> {
+  /**
+   * Pregunta en el aviso centrado, como lo construyó desarrollo y lo aceptó producto: es el patrón de borrar y de
+   * descartar cambios (DD-285, enmienda DD-205 §2). El resultado sigue junto al botón.
+   */
+  protected async requestExpirePassword(): Promise<void> {
     const name =
       this.form().name || this.translate.instant('agents.entity_singular');
-    const ok = await this.confirmHost.request({
+    const ok = await this.alertModal({
+      variant: 'error',
+      surface: 'plain',
       title: this.translate.instant('agents.form.advanced.sesion.expire_title'),
-      body: this.translate.instant('agents.form.advanced.sesion.expire_body', {
-        name,
-      }),
-      acceptLabel: this.translate.instant(
-        'agents.form.advanced.sesion.expire_accept'
-      ),
-      rejectLabel: this.translate.instant('common.cancel'),
-      acceptTone: 'danger',
-      target: event?.currentTarget ?? event?.target ?? null,
+      message: this.translate.instant('agents.form.advanced.sesion.expire_body', { name }),
+      actionLabel: this.translate.instant('agents.form.advanced.sesion.expire_accept'),
+      secondaryActionLabel: this.translate.instant('common.cancel'),
     });
     if (!ok) return;
     this.expiraAviso.set(this.translate.instant('agents.form.advanced.sesion.expire_toast', { name }));
@@ -1114,7 +1046,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       this.destinoTrasGuardar = null;
       this.ocasion.intentar();
       const primero = this.avisos()[0];
-      if (primero) this.irACampo(primero.seccion, primero.ancla);
+      if (primero) this.nav.irACampo(primero.seccion, primero.ancla);
       return;
     }
     const allowed = new Set(this.form().allowedChannels);
@@ -1253,7 +1185,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
    */
   private createAgent(payload: Parameters<AgentsStore['addAgent']>[0]): void {
     const f = this.form();
-    const slug = Object.entries(AgentFormPageComponent.SECTION_SLUGS).find(([, v]) => v === this.activeSection())?.[0];
+    const seccion = this.nav.parametros(this.nav.activa());
     const created = this.agentsStore.addAgent(payload);
     this.linksStore.replaceLinksForAgent(created.id, this.normalizeLinks(f.links, created.id));
     const creado = this.translate.instant('agents.toasts.created', { name: created.name });
@@ -1263,7 +1195,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     void this.router
       .navigate(['/admin/agentes/editar', created.id], {
         replaceUrl: true,
-        queryParams: slug && slug !== 'general' ? { seccion: slug } : {},
+        queryParams: seccion,
       })
       // Si se guardó para ir a Repositorios, allí: Atrás vuelve al agente ya creado.
       .then(() => (destino ? this.router.navigateByUrl(destino) : true))
@@ -1290,7 +1222,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   }
 
   /** Vuelve al último estado guardado (al formulario vacío en un alta; a la copia, al duplicar). Es el
-   *  «Deshacer» de Contact Center: vuelve atrás, no navega. En el alta deja también el índice como al empezar: la sección
+   *  «Descartar cambios» de Contact Center: vuelve atrás, no navega. En el alta deja también el índice como al empezar: la sección
    *  abierta sigue abierta y las demás vuelven a «Sin revisar», como en el grupo (SISMAC-4062, DD-225). */
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
@@ -1311,8 +1243,9 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     void this.router.navigateByUrl('/admin/agentes');
   }
 
-  /** El alta nace con lo que fija Contact Center › Agentes (DD-135): permisos y URL del iframe. Y «Desconectado», hasta
-   *  que el agente entra (SISMAC-4062, DD-225); hasta entonces nacía «Disponible». */
+  /** El alta nace con lo que fija Contact Center › Agentes (DD-135): permisos y URL del iframe; con el orden aleatorio de
+   *  Contact Center › General (DD-285), que hasta entonces nacía apagado. Y «Desconectado», hasta que el agente entra
+   *  (SISMAC-4062, DD-225); hasta entonces nacía «Disponible». */
   private emptyForm(): FormState {
     const defaults = this.agentDefaults.defaults();
     return {
@@ -1326,7 +1259,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       email: '',
       pin: '',
       pickupType: 'auto',
-      randomOrder: false,
+      randomOrder: this.contactCenterGeneral.valores().verAgentesAleatorio,
       maxChats: 4,
       // Nace con la URL de Contact Center › Agentes, y la sigue si allí cambia.
       iframeMode: 'general',

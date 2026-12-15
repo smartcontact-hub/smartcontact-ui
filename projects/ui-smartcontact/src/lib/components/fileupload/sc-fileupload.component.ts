@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -63,11 +62,9 @@ export interface ScSavedFile {
 
 @Component({
   selector: 'sc-fileupload',
-  standalone: true,
   imports: [FileUploadModule, ScFieldMsgComponent, ScIconComponent],
   templateUrl: './sc-fileupload.component.html',
   styleUrl: './sc-fileupload.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'sc-fileupload' },
 })

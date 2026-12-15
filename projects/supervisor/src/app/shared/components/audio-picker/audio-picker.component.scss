@@ -1,4 +1,5 @@
-/* Campo de audio: caja con borde, la fila (Elegir · nombre · ✕) y debajo la zona de soltar o el reproductor. La ayuda,
+/* Campo de audio: caja con borde y una fila, «Elegir» con «o suelta aquí el archivo.» al lado (o el nombre y ✕), como
+ * en la app (DD-275); con archivo, el reproductor debajo. La ayuda,
  * a 7 de la caja, como la de los demás campos (7 · 14 · 28). */
 :host {
   display: block;

@@ -28,11 +28,30 @@
                caja propia (token de instancia): en tres grupos separados por el separador vertical del DS,
                estado | alertas y rotación | modo pared. Las del monitor (⋮, + Monitor) van con sus pestañas. -->
           <p-toolbar class="dashboard-head__actions" [dt]="toolbarDt" ariaLabelledBy="dashboard-title">
-            <p class="dashboard-head__live sc-text-caption-regular">
-              <sc-badge variant="success" aria-hidden="true" />
-              <span class="dashboard-head__live-label">{{ 'dashboard.live' | translate }}</span>
-              <span class="dashboard-head__updated">{{ 'dashboard.updated_at' | translate: { time: updatedAtLabel() } }}</span>
-            </p>
+            <!-- Con el mundo simulado (DD-283), la línea de estado abre el mando del reloj: la hora que dice es la
+                 que se cambia. Si el reloj está parado, acelerado o en otro momento, no dice «En directo». -->
+            @if (store.simulado) {
+              <button
+                #disparadorMando
+                type="button"
+                class="dashboard-head__live dashboard-head__live--boton sc-text-caption-regular"
+                aria-controls="mando-simulacion"
+                [attr.aria-expanded]="mandoAbierto()"
+                [attr.aria-label]="(mandoAbierto() ? 'dashboard.simulated_close' : 'dashboard.simulated_open') | translate: { time: simulador.horaCorta(), pace: simulador.ritmo() }"
+                (click)="mandoAbierto.set(!mandoAbierto())"
+              >
+                <sc-badge [variant]="simulador.elegido() ? 'warning' : 'success'" aria-hidden="true" />
+                <span class="dashboard-head__live-label">{{ (simulador.elegido() ? 'dashboard.simulated' : 'dashboard.live') | translate }}</span>
+                <span class="dashboard-head__updated">{{ 'dashboard.updated_at' | translate: { time: updatedAtLabel() } }}</span>
+                <sc-icon class="dashboard-head__chevron" name="expand_more" [size]="iconSize" aria-hidden="true" />
+              </button>
+            } @else {
+              <p class="dashboard-head__live sc-text-caption-regular">
+                <sc-badge variant="success" aria-hidden="true" />
+                <span class="dashboard-head__live-label">{{ 'dashboard.live' | translate }}</span>
+                <span class="dashboard-head__updated">{{ 'dashboard.updated_at' | translate: { time: updatedAtLabel() } }}</span>
+              </p>
+            }
 
             <span class="dashboard-head__sep" aria-hidden="true"><sc-divider layout="vertical" /></span>
 
@@ -99,6 +118,11 @@
           }
         </header>
 
+        <!-- El mando del reloj sale bajo la cabecera, en el flujo de la página: empuja las cajas, no las tapa. -->
+        @if (store.simulado && mandoAbierto()) {
+          <sc-mando-simulacion class="dashboard-mando" (cerrar)="cerrarMando()" />
+        }
+
       } @else {
         <!-- ─── Modo pared: una barra mínima que se esconde sola ─── -->
         <!-- La barra del modo pared es la Toolbar de primeng.dev: nombre y estado al inicio, controles al
@@ -116,8 +140,8 @@
                 </span>
               }
               <span class="wall-bar__live sc-text-caption-regular">
-                <sc-badge variant="success" aria-hidden="true" />
-                {{ 'dashboard.live' | translate }}, {{ 'dashboard.updated_at' | translate: { time: updatedAtLabel() } }}
+                <sc-badge [variant]="store.simulado && simulador.elegido() ? 'warning' : 'success'" aria-hidden="true" />
+                {{ (store.simulado && simulador.elegido() ? 'dashboard.simulated' : 'dashboard.live') | translate }}, {{ 'dashboard.updated_at' | translate: { time: updatedAtLabel() } }}
               </span>
             </span>
           </ng-template>

@@ -1,4 +1,4 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { booleanAttribute, Component, inject, input, output } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { SC_ICON_SIZE_DEFAULT, ScIconComponent } from '@smartcontact-hub/icons';
@@ -21,11 +21,9 @@ import { registerScTranslations } from '@smartcontact-hub/components/internal';
  */
 @Component({
   selector: 'sc-form-danger-zone',
-  standalone: true,
   imports: [ScButtonComponent, ScIconComponent, TranslateModule],
   templateUrl: './sc-form-danger-zone.component.html',
   styleUrl: './sc-form-danger-zone.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScFormDangerZoneComponent {
   /** Clave de traducción del título de la zona. */

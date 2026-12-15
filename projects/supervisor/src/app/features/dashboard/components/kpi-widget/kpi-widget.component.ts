@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScGaugeComponent as GaugeComponent } from '@smartcontact-hub/components';
@@ -33,7 +33,6 @@ const SPARK_H = 40;
   imports: [NgTemplateOutlet, TranslateModule, GaugeComponent, IconComponent, AnimateOnChangeDirective],
   templateUrl: './kpi-widget.component.html',
   styleUrl: './kpi-widget.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.kpi--trend]': 'trend().length > 1',
   },

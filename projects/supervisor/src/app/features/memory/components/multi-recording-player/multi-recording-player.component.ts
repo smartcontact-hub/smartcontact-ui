@@ -1,6 +1,6 @@
 import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { SliderModule } from 'primeng/slider';
@@ -38,7 +38,6 @@ import { formatTime, parseDurationSeconds } from '@shared/utils/audio';
   imports: [ButtonComponent, FormsModule, IconComponent, SliderModule, TooltipModule, TranslateModule],
   templateUrl: './multi-recording-player.component.html',
   styleUrl: './multi-recording-player.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MultiRecordingPlayerComponent {
   private readonly translate = inject(TranslateService);
