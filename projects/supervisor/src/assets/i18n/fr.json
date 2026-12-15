@@ -1258,6 +1258,7 @@
       "mailbox_singular": "compte de messagerie",
       "mailbox_singular_title": "Compte de messagerie",
       "trigger_singular": "trigger",
+      "trigger_singular_title": "Trigger",
       "mailboxes_empty": "Aucun compte de messagerie pour l’instant",
       "triggers_empty": "Aucun trigger pour l’instant",
       "mailbox": {

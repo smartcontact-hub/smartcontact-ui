@@ -120,7 +120,7 @@ const MAX_RECIENTES = 3;
  *   · encima, el filtro por categoría y el buscador; el filtro, al cambiar, mueve las categorías (`startViewTransition`);
  *   · el buscador vacío, al entrar en él, ofrece los últimos repositorios abiertos, y elegir uno entra en él;
  *   · los que el COA da por «Próximamente» (SISMAC-4064) salen con su cifra y esa marca, y no abren panel (DD-245); de
- *     sus ocho ya han salido Horarios (DD-251) y Variables (DD-255).
+ *     sus ocho ya han salido Horarios (DD-251), Variables (DD-255) y Email (DD-291).
  *
  * Todo cabe sin desplazar a 1440 × 800: las categorías de dos van una al lado de la otra. El panel va acoplado bajo la
  * barra de la app; si por el ancho pisa tarjetas, flota con sombra y las demás siguen a mano. Solo si no deja ninguna
@@ -246,7 +246,23 @@ export class RepositoriosHubPageComponent {
           path: '/admin/emails',
           // Cuentas de correo y triggers: lo que se configura en esa página.
           count: () => this.mailboxes.items().length + this.emailTriggers.items().length,
-          proximamente: true,
+          // Sale de «Próximamente» (DD-291): su página y sus dos editores existen desde DD-185. Las entradas, en el orden
+          // de la página (cuentas y luego triggers), cada una a su editor; el detalle dice cuál es cuál, porque una
+          // dirección y el nombre de un trigger no se distinguen solos. El `id` lleva el tipo: los dos cuentan desde 1.
+          entradas: () => [
+            ...this.mailboxes.items().map((m) => ({
+              id: `cuenta-${m.id}`,
+              nombre: m.name,
+              detalle: this.t('repositories.emails.mailbox_singular_title'),
+              link: `/admin/emails/cuentas/editar/${m.id}`,
+            })),
+            ...this.emailTriggers.items().map((tr) => ({
+              id: `trigger-${tr.id}`,
+              nombre: tr.name,
+              detalle: this.t('repositories.emails.trigger_singular_title'),
+              link: `/admin/emails/triggers/editar/${tr.id}`,
+            })),
+          ],
         },
         {
           id: 'plantillas',

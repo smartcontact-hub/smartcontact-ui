@@ -37,6 +37,45 @@
 
 ---
 
+## DD-291 · 2026-12-15 — Email sale de «Próximamente» en el hub de Repositorios y abre su panel con sus cuentas y sus triggers
+
+**Contexto** · DD-245 §4 dejó en «Próximamente» los ocho destinos que el COA del hub (SISMAC-4064, v2) da por no
+implementados, Email entre ellos. Pero Email tenía su página desde DD-185 §9 (2026-10-07, #355): la pestaña Emails de
+Voice tal cual, con las cuentas de correo y los triggers en su lista, cada uno con su editor en su ruta
+(`/admin/emails/cuentas/…` y `/admin/emails/triggers/…`) y su prueba (`repositorio-email.spec.ts`), retocada después por
+DD-238, DD-260, DD-268 y DD-273. En sc-supervisor.pages.dev la tarjeta no se podía pulsar, y el usuario pidió volver a
+activarla (2026-12-15).
+
+**Decisión** ·
+1. **Email sale de «Próximamente»** (enmienda DD-245 §4; de los ocho quedan cinco: Labels, Entidades, Intenciones,
+   Entidades IA y Clasificación IA, tras Horarios en DD-251 §6 y Variables en DD-255). Su tarjeta abre el panel como las
+   demás, y «Abrir repositorio» lleva a `/admin/emails`.
+2. **Una entrada por cuenta y una por trigger**, en el orden de la página (las cuentas y luego los triggers), cada una a
+   su editor. El detalle dice qué es cada una, «Cuenta de correo» o «Trigger»: una dirección y el nombre de un trigger
+   no se distinguen solos. El panel cuenta lo mismo que la tarjeta, que ya sumaba las dos (DD-185 §9). Clave nueva
+   `repositories.emails.trigger_singular_title`, pareja de la de la cuenta.
+3. **El segundo trigger de fábrica se llama «Urgentes»** (era «Prueba de cola»; mira «urgente» en el cuerpo y lo deja en
+   cola): ahora sale en el hub, y los datos de ejemplo se leen como un caso real. Su almacén pasa a la versión 2.
+
+**Razón** · La página existía y funcionaba, así que «Próximamente» decía del prototipo algo que no era verdad. Donde el
+prototipo ya resolvió algo, el que se queda corto es el COA (DD-245, «Razón»; DD-255).
+
+**Descartadas** ·
+- *Las entradas en dos grupos, con «Cuentas de correo» y «Triggers» de título dentro del panel*: el panel es la misma
+  pieza para todos los repositorios que abren, y agruparlo es cambiarla para uno; con el tipo en el detalle se
+  distinguen igual.
+- *La condición del trigger de detalle («Asunto contenga factura»)*: los operadores están escritos para su desplegable
+  («Contenga», «Empiece por») y la frase sale rota; y la columna mezclaría dos clases de dato.
+- *Solo las cuentas como entradas*: la tarjeta cuenta cuentas y triggers, y el panel diría otra cifra.
+
+**Consecuencias** · Enmienda DD-245 §4 y el recuento de DD-255 (de seis a cinco). Pruebas: `repositorios-hub.spec.ts` (la
+de «Próximamente», de seis a cinco, y una nueva para Email; las dos en rojo con la marca puesta). Fuera del repo: el COA
+de SISMAC-4064 y el hub en Figma siguen con Email en «Próximamente» (`figma-pendiente` §64, «Queda»). Visto de paso y sin
+tocar: en el editor de la cuenta, la etiqueta «Contraseña» (`sc-password`) mide 14 px a 500 y las de al lado 12 px a 600
+(del DS); y el editor del trigger rotula su acción con «Acción por defecto», la clave de la cuenta.
+
+---
+
 ## DD-290 · 2026-12-14 — Ley SAC tras la revisión con posventa y BI: «Agrupar por» encima de lo que agrupa, sin comparar con el año anterior, «Exportar» con su tabla y las definiciones junto a cada indicador
 
 **Contexto** · En la revisión del monitor de la Ley SAC con posventa y con BI, que lo construye, salieron cinco cosas:
@@ -1609,6 +1648,9 @@ Supervisor.
 
 ## DD-255 · 2026-11-16 — Variables sale de «Próximamente» en el hub de Repositorios y abre su panel
 
+> **Enmendada después** · §1 por DD-291 (2026-12-15): Email también sale, y quedan cinco «Próximamente». Lo vigente es lo
+> que dice esa entrada.
+
 **Contexto** · DD-245 §4 dejó en «Próximamente» los ocho destinos que el COA del hub (SISMAC-4064, v2) da por no
 implementados, Variables entre ellos: su tarjeta lleva la marca, `aria-disabled` y no abre nada. Pero Variables tenía su
 página desde antes de ese COA (`/admin/variables`: la lista de `repo-list-page` con su alta y su edición en panel, DD-124
@@ -2048,7 +2090,7 @@ y la nota, `figma-pendiente.md` §64.
 
 ## DD-245 · 2026-10-31 — Repositorios como sus páginas de COA: Equipos, Agendas, Plantillas y el hub
 
-> **Enmendada después** · §4 por DD-255 (2026-11-16) · §4 por DD-251 (2026-11-12) · §4 por DD-249 (2026-11-06) · §4
+> **Enmendada después** · §4 por DD-291 (2026-12-15) · §4 por DD-255 (2026-11-16) · §4 por DD-251 (2026-11-12) · §4 por DD-249 (2026-11-06) · §4
 > por DD-246 (2026-11-03). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · El empate de los flujos del AED entre COA, prototipo y Figma (primero el prototipo; Figma, al final). Medido el
