@@ -1,7 +1,18 @@
 import { Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { ScButtonComponent as ButtonComponent, ScCheckboxComponent as CheckboxComponent, ScInputNumberComponent as InputNumberComponent, ScInputTextComponent as InputTextComponent, ScMessageComponent, ScPasswordComponent as PasswordComponent, ScSectionCardComponent as SectionCardComponent, ScSelectComponent as SelectComponent } from '@smartcontact-hub/components';
+import { TooltipModule } from 'primeng/tooltip';
+import {
+  ScButtonComponent as ButtonComponent,
+  ScCheckboxComponent as CheckboxComponent,
+  ScInputNumberComponent as InputNumberComponent,
+  ScInputTextComponent as InputTextComponent,
+  ScMessageComponent,
+  ScPasswordComponent as PasswordComponent,
+  ScSectionCardComponent as SectionCardComponent,
+  ScSelectComponent as SelectComponent,
+  ScSubsectionComponent as SubsectionComponent,
+} from '@smartcontact-hub/components';
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
@@ -19,7 +30,7 @@ import {
   SERVIDOR_VACIO,
 } from '../state/emails.store';
 import { ResultadoAccionService } from '@core/services';
-import { llegarAAncla, ocasionDeAvisar } from '@shared/utils/alta-secciones';
+import { ayudaDeObligatorio, dejoElCampo, llegarAAncla, ocasionDeAvisar } from '@shared/utils/alta-secciones';
 
 interface MailboxDraft {
   readonly name: string;
@@ -40,9 +51,11 @@ const VACIO: MailboxDraft = {
 };
 
 /**
- * El editor de una cuenta de correo (repositorio de Email, DD-185), con las secciones de Voice: la cuenta, los datos del
- * correo entrante y del saliente (cada uno con su prueba), los triggers que se le aplican y la acción por defecto. Va en
- * su propia ruta, como las agendas: Guardar y «Descartar cambios» suben a la barra de arriba y la guarda avisa de lo no guardado.
+ * El editor de una cuenta de correo (repositorio de Email, DD-185), con las secciones de Voice: General (el nombre), los
+ * datos del correo entrante y del saliente (cada uno con su prueba), los triggers que se le aplican y la acción por
+ * defecto. Va en su propia ruta y con el molde de los editores de Repositorios, el de Agendas (DD-292): secciones en
+ * `surface="subtle"` con su `sc-subsection`; Guardar y «Descartar cambios» en la barra de arriba, Guardar apagado
+ * mientras falte algo y con el motivo en su tooltip (DD-219).
  */
 @Component({
   selector: 'sc-email-cuenta-editor-page',
@@ -54,11 +67,13 @@ const VACIO: MailboxDraft = {
     PasswordComponent,
     SectionCardComponent,
     SelectComponent,
+    SubsectionComponent,
+    TooltipModule,
     TranslateModule,
     ScMessageComponent,
   ],
   templateUrl: './email-cuenta-editor-page.component.html',
-  styleUrl: './emails-page.component.scss',
+  styleUrl: './email-editor-page.scss',
 })
 export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -91,6 +106,9 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   private createdAt = '';
   private totalEmails = 0;
 
+  /** Las dos secciones de servidor, en el orden de Voice. */
+  protected readonly lados = ['incoming', 'outgoing'] as const;
+
   protected readonly form = signal<MailboxDraft>(VACIO);
   private readonly dirtyState = createFormDirtyState(() => this.form());
   readonly formDirty = this.dirtyState.dirty;
@@ -118,8 +136,9 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   });
 
   /*
-   * Lo que falta se dice al pulsar «Crear …» o «Guardar» (DD-217, como en las fichas): el botón no se apaga por ello ni
-   * lleva motivo al lado; al pulsar sin nombre, lo dice su campo y le da el foco. Un nombre repetido se dice en vivo.
+   * Lo que falta, como en Agendas, Grupos y Agentes (DD-219, DD-292): «Crear cuenta» y «Guardar» apagados mientras falte
+   * el nombre o se repita, con el motivo en su tooltip; el aviso, en gris bajo el campo desde el principio y en rojo al
+   * dejarlo vacío. Un nombre repetido es un error de contenido: se dice en vivo.
    */
   private readonly faltas = computed<readonly string[]>(() => (this.form().name.trim() ? [] : ['repositories.errors.name_required']));
   private readonly ocasion = ocasionDeAvisar({
@@ -133,8 +152,29 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     const falta = this.faltas()[0];
     return falta && this.ocasion.acusa(falta) ? this.translate.instant(falta) : undefined;
   });
+  protected readonly nameHint = computed<string | undefined>(() => {
+    this.lang();
+    const falta = this.faltas()[0];
+    return falta && !this.ocasion.acusa(falta) ? ayudaDeObligatorio(this.translate.instant(falta)) : undefined;
+  });
 
-  protected readonly canSave = computed(() => this.mode() === 'create' || this.formDirty());
+  protected dejarNombre(event: FocusEvent): void {
+    const falta = this.faltas()[0];
+    if (falta && dejoElCampo(event)) this.ocasion.tocar(falta);
+  }
+
+  protected readonly canSave = computed(
+    () => this.faltas().length === 0 && !this.nameTaken() && (this.mode() === 'create' || this.formDirty()),
+  );
+
+  /** Por qué está apagado el botón, para su tooltip: lo que falta, el nombre repetido o, sin cambios, «No hay cambios». */
+  protected readonly motivoApagado = computed(() => {
+    this.lang();
+    if (this.canSave()) return '';
+    const falta = this.faltas()[0];
+    if (falta) return this.translate.instant(falta);
+    return this.translate.instant(this.nameTaken() ? 'repositories.emails.mailbox.name_taken' : 'common.no_changes');
+  });
 
   ngOnInit(): void {
     const raw = this.route.snapshot.paramMap.get('id');
@@ -196,8 +236,8 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     this.form.update((f) => ({ ...f, defaultTarget: typeof value === 'string' ? value : '' }));
   }
 
-  /** La prueba de un servidor: de momento no sale a ninguna parte; dice si hay datos para intentarla. */
-  /** El resultado de la última prueba de un servidor, junto a su botón (DD-191). */
+  /** El resultado de la última prueba de un servidor, junto a su botón (DD-191). La prueba no sale a ninguna parte: dice
+   *  si hay datos para intentarla. */
   protected readonly prueba = signal<{ which: 'incoming' | 'outgoing'; ok: boolean; texto: string } | null>(null);
 
   protected test(which: 'incoming' | 'outgoing'): void {
@@ -212,19 +252,21 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   }
 
   protected save(): void {
-    if (!this.canSave()) return;
+    // El botón está apagado si falta el nombre, pero se llega aquí también con Ctrl/Cmd + S: no crea ni guarda, dice lo
+    // que falta en rojo y lleva al campo. Con el nombre repetido, igual: su aviso ya está en rojo.
     if (this.faltas().length > 0 || this.nameTaken()) {
       this.ocasion.intentar();
       llegarAAncla('mailbox-name', this.injector);
       return;
     }
+    if (!this.canSave()) return;
     this.ocasion.olvidar();
     const f = this.form();
     const draft = { ...f, name: f.name.trim() };
     if (this.mode() === 'create') {
       const created = this.store.addItem({ ...draft, createdAt: ahora(), modifiedAt: ahora(), totalEmails: 0 });
       this.dirtyState.markPristine();
-      const creado = this.texto('repositories.toasts.created', created.name);
+      const creado = this.translate.instant('repositories.emails.mailbox.toasts.created', { name: created.name });
       // El toast, ya en la ficha a la que se llega (DD-211 §5).
       void this.router.navigateByUrl(`/admin/emails/cuentas/editar/${created.id}`, { replaceUrl: true }).then(() => this.resultado.contar(creado));
       return;
@@ -233,17 +275,11 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     this.nombreGuardado.set(draft.name);
     this.form.set(draft);
     this.dirtyState.markPristine();
-    this.resultado.contar(this.texto('repositories.toasts.updated', draft.name));
+    this.resultado.contar(this.translate.instant('repositories.emails.mailbox.toasts.updated', { name: draft.name }));
   }
 
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();
   }
-
-  /** El texto de «creado», «actualizado» o «eliminado» de esta entidad. */
-  private texto(key: string, name: string): string {
-    return this.translate.instant(key, { entity: this.translate.instant('repositories.emails.mailbox_singular'), name });
-  }
-
 }

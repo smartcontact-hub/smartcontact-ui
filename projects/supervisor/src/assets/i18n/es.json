@@ -1259,16 +1259,14 @@
       "mailbox_singular_title": "Cuenta de correo",
       "trigger_singular": "trigger",
       "trigger_singular_title": "Trigger",
-      "mailboxes_empty": "Aún no hay cuentas de correo",
       "triggers_empty": "Aún no hay triggers",
       "mailbox": {
         "create_title": "Nueva cuenta de correo",
         "create_breadcrumb": "Nueva cuenta",
         "edit_breadcrumb": "Editar cuenta",
         "create_submit": "Crear cuenta",
-        "name_placeholder": "mailbox@example.com",
+        "name_placeholder": "Ej: ventas@example.com",
         "name_taken": "Ya hay una cuenta con esta dirección",
-        "section_account": "Cuenta",
         "section_incoming": "Datos del correo entrante",
         "section_outgoing": "Datos del correo saliente",
         "host": "Host",
@@ -1284,14 +1282,27 @@
         "action_transfer": "Transferir",
         "action_queue": "Cola",
         "target": "Grupo",
-        "no_target": "Ningún grupo"
+        "no_target": "Ningún grupo",
+        "toasts": {
+          "created": "Cuenta de correo «{{name}}» creada",
+          "updated": "Cuenta de correo «{{name}}» actualizada",
+          "deleted": "Cuenta de correo «{{name}}» eliminada",
+          "deleted_bulk": "{{count}} cuentas de correo eliminadas"
+        },
+        "delete_dialog": {
+          "title": "¿Eliminar la cuenta de correo «{{name}}»?",
+          "title_bulk": "¿Eliminar {{count}} cuentas de correo?"
+        },
+        "in_use": "Tiene {{count}} triggers: se quedarán sin cuenta de correo.",
+        "in_use_one": "Tiene 1 trigger: se quedará sin cuenta de correo.",
+        "in_use_bulk": "Tienen {{count}} triggers: se quedarán sin cuenta de correo.",
+        "in_use_bulk_one": "Tienen 1 trigger: se quedará sin cuenta de correo."
       },
       "trigger": {
         "create_title": "Nuevo trigger",
         "create_breadcrumb": "Nuevo trigger",
         "edit_breadcrumb": "Editar trigger",
         "create_submit": "Crear trigger",
-        "section_trigger": "Trigger",
         "section_condition": "Condición",
         "section_action": "Acción",
         "section_mailbox": "Cuenta de correo",
@@ -1313,8 +1324,28 @@
           "not_contains": "No contenga",
           "equals": "Igual a",
           "starts_with": "Empiece por"
-        }
-      }
+        },
+        "name_placeholder": "Ej: Facturas",
+        "toasts": {
+          "created": "Trigger «{{name}}» creado",
+          "updated": "Trigger «{{name}}» actualizado",
+          "deleted": "Trigger «{{name}}» eliminado",
+          "deleted_bulk": "{{count}} triggers eliminados"
+        },
+        "delete_dialog": {
+          "title": "¿Eliminar el trigger «{{name}}»?",
+          "title_bulk": "¿Eliminar {{count}} triggers?"
+        },
+        "in_use": "Lo aplican {{count}} cuentas de correo: sus correos dejarán de pasar por él.",
+        "in_use_one": "Lo aplica 1 cuenta de correo: sus correos dejarán de pasar por él.",
+        "in_use_bulk": "Los aplican {{count}} cuentas de correo: sus correos dejarán de pasar por ellos.",
+        "in_use_bulk_one": "Los aplica 1 cuenta de correo: sus correos dejarán de pasar por ellos."
+      },
+      "tabs_aria": "Listas de Email",
+      "mailboxes_plural": "cuentas de correo",
+      "triggers_plural": "triggers",
+      "section_general": "General",
+      "action": "Acción"
     },
     "search_placeholder": "Buscar {{entity}}…",
     "errors": {

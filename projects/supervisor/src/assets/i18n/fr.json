@@ -1259,16 +1259,14 @@
       "mailbox_singular_title": "Compte de messagerie",
       "trigger_singular": "trigger",
       "trigger_singular_title": "Trigger",
-      "mailboxes_empty": "Aucun compte de messagerie pour l’instant",
       "triggers_empty": "Aucun trigger pour l’instant",
       "mailbox": {
         "create_title": "Nouveau compte de messagerie",
         "create_breadcrumb": "Nouveau compte",
         "edit_breadcrumb": "Modifier le compte",
         "create_submit": "Créer le compte",
-        "name_placeholder": "mailbox@example.com",
+        "name_placeholder": "Ex : ventes@example.com",
         "name_taken": "Un compte avec cette adresse existe déjà",
-        "section_account": "Compte",
         "section_incoming": "Données du courrier entrant",
         "section_outgoing": "Données du courrier sortant",
         "host": "Hôte",
@@ -1284,14 +1282,27 @@
         "action_transfer": "Transférer",
         "action_queue": "File d'attente",
         "target": "Groupe",
-        "no_target": "Aucun groupe"
+        "no_target": "Aucun groupe",
+        "toasts": {
+          "created": "Compte de messagerie « {{name}} » créé",
+          "updated": "Compte de messagerie « {{name}} » mis à jour",
+          "deleted": "Compte de messagerie « {{name}} » supprimé",
+          "deleted_bulk": "{{count}} comptes de messagerie supprimés"
+        },
+        "delete_dialog": {
+          "title": "Supprimer le compte de messagerie « {{name}} » ?",
+          "title_bulk": "Supprimer {{count}} comptes de messagerie ?"
+        },
+        "in_use": "Il a {{count}} triggers : ils resteront sans compte de messagerie.",
+        "in_use_one": "Il a 1 trigger : il restera sans compte de messagerie.",
+        "in_use_bulk": "Ils ont {{count}} triggers : ils resteront sans compte de messagerie.",
+        "in_use_bulk_one": "Ils ont 1 trigger : il restera sans compte de messagerie."
       },
       "trigger": {
         "create_title": "Nouveau trigger",
         "create_breadcrumb": "Nouveau trigger",
         "edit_breadcrumb": "Modifier le trigger",
         "create_submit": "Créer le trigger",
-        "section_trigger": "Trigger",
         "section_condition": "Condition",
         "section_action": "Action",
         "section_mailbox": "Compte de messagerie",
@@ -1313,8 +1324,28 @@
           "not_contains": "Ne contient pas",
           "equals": "Égal à",
           "starts_with": "Commence par"
-        }
-      }
+        },
+        "name_placeholder": "Ex : Factures",
+        "toasts": {
+          "created": "Trigger « {{name}} » créé",
+          "updated": "Trigger « {{name}} » mis à jour",
+          "deleted": "Trigger « {{name}} » supprimé",
+          "deleted_bulk": "{{count}} triggers supprimés"
+        },
+        "delete_dialog": {
+          "title": "Supprimer le trigger « {{name}} » ?",
+          "title_bulk": "Supprimer {{count}} triggers ?"
+        },
+        "in_use": "{{count}} comptes de messagerie l’appliquent : leurs emails ne passeront plus par lui.",
+        "in_use_one": "1 compte de messagerie l’applique : ses emails ne passeront plus par lui.",
+        "in_use_bulk": "{{count}} comptes de messagerie les appliquent : leurs emails ne passeront plus par eux.",
+        "in_use_bulk_one": "1 compte de messagerie les applique : ses emails ne passeront plus par eux."
+      },
+      "tabs_aria": "Listes Email",
+      "mailboxes_plural": "comptes de messagerie",
+      "triggers_plural": "triggers",
+      "section_general": "Général",
+      "action": "Action"
     },
     "search_placeholder": "Rechercher {{entity}}…",
     "errors": {

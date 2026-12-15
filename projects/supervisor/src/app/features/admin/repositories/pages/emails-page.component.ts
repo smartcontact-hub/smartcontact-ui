@@ -1,124 +1,193 @@
-import { Component, computed, inject, signal, type TemplateRef, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import {
-  type ScColumnCellContext,
-  type ScColumnDef,
-  ScButtonComponent as ButtonComponent,
-  ScDatatableComponent as DatatableComponent,
-  ScDeleteEntityDialogComponent as DeleteEntityDialogComponent,
-  ScEmptyStateComponent as EmptyStateComponent,
-  ScSectionCardComponent as SectionCardComponent,
-} from '@smartcontact-hub/components';
+import { afterNextRender, Component, computed, DOCUMENT, inject, Injector, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { ScTabsComponent as TabsComponent } from '@smartcontact-hub/components';
 
-import { LanguageService } from '@core/services/language.service';
-import { ResultadoAccionService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 
+import { RepoListPageComponent } from '../components/repo-list-page.component';
+import type { RepoColumnDef, RepoPageConfig } from '../components/repo-types';
 import { type EmailTrigger, EmailTriggersStore, type Mailbox, MailboxesStore } from '../state/emails.store';
 
-const ACCIONES = 'acciones';
+type Vista = 'cuentas' | 'triggers';
+
+/** La pestaña en la que se estaba: volver de un editor por la miga («Email») deja la misma, no siempre la primera. */
+let ultimaVista: Vista = 'cuentas';
+
+/** Lo que guarda la fecha de una fila (ISO hasta el segundo), como lo lee la columna de fecha de las listas: el día. */
+const dia = (iso: string): string => iso.slice(0, 10);
+
+/** Las columnas de Voice (nombre, creación, modificación y, en las cuentas, los emails recibidos), con el formato de
+ *  las demás listas: la fecha sin la hora (DD-292). */
+const columnasCuentas: readonly RepoColumnDef<Mailbox>[] = [
+  { key: 'name', labelKey: 'repositories.columns.name', kind: 'text', accessor: (m) => m.name, emphasis: true, sortable: true },
+  { key: 'createdAt', labelKey: 'repositories.emails.created', kind: 'date', width: '12.5rem', accessor: (m) => dia(m.createdAt), sortable: true },
+  { key: 'modifiedAt', labelKey: 'repositories.emails.modified', kind: 'date', width: '12.5rem', accessor: (m) => dia(m.modifiedAt), sortable: true },
+  { key: 'totalEmails', labelKey: 'repositories.emails.total', kind: 'count', width: '9rem', accessor: (m) => String(m.totalEmails), sortable: true },
+];
+
+const columnasTriggers: readonly RepoColumnDef<EmailTrigger>[] = [
+  { key: 'name', labelKey: 'repositories.columns.name', kind: 'text', accessor: (t) => t.name, emphasis: true, sortable: true },
+  { key: 'createdAt', labelKey: 'repositories.emails.created', kind: 'date', width: '12.5rem', accessor: (t) => dia(t.createdAt), sortable: true },
+  { key: 'modifiedAt', labelKey: 'repositories.emails.modified', kind: 'date', width: '12.5rem', accessor: (t) => dia(t.modifiedAt), sortable: true },
+];
 
 /**
- * El repositorio de Email (DD-185): las cuentas de correo y los triggers que se les aplican, cada uno en su lista con
- * su «Crear», como la pestaña Emails de Voice. El alta y la edición van en su propia ruta (como las agendas, DD-163),
- * porque una cuenta lleva dos servidores y los triggers que la usan, y un panel no los aguanta.
+ * El repositorio de Email (DD-185): las cuentas de correo y los triggers de la pestaña Emails de Voice, cada uno en su
+ * pestaña del DS y con la lista de todos los repositorios (DD-292): buscador, «Acciones», columnas, selección, «⋮» con
+ * Editar y Eliminar, la fila que abre su editor y «+ Nueva cuenta de correo» o «+ Nuevo trigger» arriba. Borrar en uso
+ * avisa y suelta (DD-252): una cuenta deja sin cuenta a sus triggers, y un trigger sale de las cuentas que lo aplican.
+ *
+ * Cada pestaña monta su lista: sus columnas, su búsqueda y su selección no se mezclan (las dos cuentan desde el id 1).
+ * La pestaña elegida va en la dirección (`?vista=triggers`), para poder enlazarla.
  */
 @Component({
   selector: 'sc-emails-page',
-  imports: [
-    ButtonComponent,
-    DatatableComponent,
-    DeleteEntityDialogComponent,
-    EmptyStateComponent,
-    SectionCardComponent,
-    TranslateModule,
-  ],
-  templateUrl: './emails-page.component.html',
-  styleUrl: './emails-page.component.scss',
+  imports: [RepoListPageComponent, TabsComponent],
+  template: `
+    @if (vista() === 'cuentas') {
+      <sc-repo-list-page [config]="cuentas" [store]="mailboxes">
+        <sc-tabs scListBeforeToolbar class="emails__pestanas" [ariaLabel]="tabsAria()" [tabs]="pestanas()" [value]="vista()" (valueChange)="elegir($event)" />
+      </sc-repo-list-page>
+    } @else {
+      <sc-repo-list-page [config]="triggersConfig" [store]="triggers">
+        <sc-tabs scListBeforeToolbar class="emails__pestanas" [ariaLabel]="tabsAria()" [tabs]="pestanas()" [value]="vista()" (valueChange)="elegir($event)" />
+      </sc-repo-list-page>
+    }
+  `,
+  /* Las pestañas eligen qué tabla se ve: del título a ellas, 14 (el margen del título), y de ellas a la barra de la tabla,
+   * otros 14, el peldaño entre hermanos (AGENTS, UX 9). Pegada a la raya de las pestañas, la barra se leía como parte
+   * de ellas. */
+  styles: `
+    .emails__pestanas {
+      display: block;
+      margin-block-end: var(--sc-spacing-1);
+    }
+  `,
 })
 export class EmailsPageComponent {
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly translate = inject(TranslateService);
-  private readonly language = inject(LanguageService);
-  private readonly resultado = inject(ResultadoAccionService);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   private readonly lang = injectLangChange();
   protected readonly mailboxes = inject(MailboxesStore);
   protected readonly triggers = inject(EmailTriggersStore);
 
-  private readonly nameTpl = viewChild<TemplateRef<ScColumnCellContext<Mailbox>>>('nameTpl');
-  private readonly createdTpl = viewChild<TemplateRef<unknown>>('createdTpl');
-  private readonly modifiedTpl = viewChild<TemplateRef<unknown>>('modifiedTpl');
-  private readonly actionsTpl = viewChild<TemplateRef<ScColumnCellContext<Mailbox | EmailTrigger>>>('actionsTpl');
+  protected readonly vista = signal<Vista>(this.vistaDeLaRuta() ?? ultimaVista);
 
-  /** La fecha de una fila, como la escribe el idioma de la pantalla (día, mes, año y hora con segundos). */
-  protected fecha(iso: string): string {
-    return new Intl.DateTimeFormat(this.language.locale(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
-  }
-
-  protected readonly mailboxColumns = computed<readonly ScColumnDef<Mailbox>[]>(() => {
+  protected readonly tabsAria = computed(() => {
     this.lang();
-    const t = (k: string) => this.translate.instant(k);
+    return this.translate.instant('repositories.emails.tabs_aria') as string;
+  });
+
+  protected readonly pestanas = computed(() => {
+    this.lang();
     return [
-      { field: 'name', header: t('repositories.columns.name'), rowHeader: true, cellTemplate: this.nameTpl() },
-      { field: 'createdAt', header: t('repositories.emails.created'), width: '12.5rem', cellTemplate: this.createdTpl() as never },
-      { field: 'modifiedAt', header: t('repositories.emails.modified'), width: '12.5rem', cellTemplate: this.modifiedTpl() as never },
-      { field: 'totalEmails', header: t('repositories.emails.total'), width: '8rem', align: 'right' },
-      this.actionsColumn(),
+      { value: 'cuentas', label: this.translate.instant('repositories.emails.mailboxes') as string },
+      { value: 'triggers', label: this.translate.instant('repositories.emails.triggers') as string },
     ];
   });
 
-  protected readonly triggerColumns = computed<readonly ScColumnDef<EmailTrigger>[]>(() => {
-    this.lang();
-    const t = (k: string) => this.translate.instant(k);
-    return [
-      { field: 'name', header: t('repositories.columns.name'), rowHeader: true },
-      { field: 'createdAt', header: t('repositories.emails.created'), width: '12.5rem', cellTemplate: this.createdTpl() as never },
-      { field: 'modifiedAt', header: t('repositories.emails.modified'), width: '12.5rem', cellTemplate: this.modifiedTpl() as never },
-      this.actionsColumn(),
-    ];
-  });
+  protected readonly cuentas: RepoPageConfig<Mailbox> = {
+    titleKey: 'repositories.emails.title',
+    entitySingularKey: 'repositories.emails.mailbox_singular',
+    createTitleKey: 'repositories.emails.mailbox.create_title',
+    entityPluralKey: 'repositories.emails.mailboxes_plural',
+    toastsKey: 'repositories.emails.mailbox.toasts',
+    simpleDelete: {
+      titleKey: 'repositories.emails.mailbox.delete_dialog.title',
+      titleBulkKey: 'repositories.emails.mailbox.delete_dialog.title_bulk',
+    },
+    icon: 'mail',
+    breadcrumbExtraKey: 'repositories.emails.title',
+    columns: columnasCuentas,
+    fields: [{ key: 'name', labelKey: 'repositories.columns.name', type: 'text', required: true }],
+    searchKeys: ['name'],
+    filePrefix: 'emails-cuentas',
+    sheetNameKey: 'repositories.emails.mailboxes',
+    editRoute: '/admin/emails/cuentas',
+    columnChoices: true,
+    uso: { aviso: (ids) => this.avisoCuentas(ids), soltar: (ids) => this.soltarCuentas(ids) },
+  };
 
-  private actionsColumn(): ScColumnDef<never> {
-    return {
-      field: ACCIONES,
-      header: '',
-      headerAriaLabel: this.translate.instant('common.actions'),
-      width: 'var(--sc-spacing-5)',
-      align: 'right',
-      stopRowClick: true,
-      cellTemplate: this.actionsTpl(),
-    } as ScColumnDef<never>;
+  protected readonly triggersConfig: RepoPageConfig<EmailTrigger> = {
+    titleKey: 'repositories.emails.title',
+    entitySingularKey: 'repositories.emails.trigger_singular',
+    createTitleKey: 'repositories.emails.trigger.create_title',
+    entityPluralKey: 'repositories.emails.triggers_plural',
+    toastsKey: 'repositories.emails.trigger.toasts',
+    simpleDelete: {
+      titleKey: 'repositories.emails.trigger.delete_dialog.title',
+      titleBulkKey: 'repositories.emails.trigger.delete_dialog.title_bulk',
+    },
+    icon: 'bolt',
+    breadcrumbExtraKey: 'repositories.emails.title',
+    columns: columnasTriggers,
+    fields: [{ key: 'name', labelKey: 'repositories.columns.name', type: 'text', required: true }],
+    searchKeys: ['name', 'description'],
+    filePrefix: 'emails-triggers',
+    sheetNameKey: 'repositories.emails.triggers',
+    editRoute: '/admin/emails/triggers',
+    columnChoices: true,
+    uso: { aviso: (ids) => this.avisoTriggers(ids), soltar: (ids) => this.soltarTriggers(ids) },
+  };
+
+  /** Cambia de pestaña. La tira se vuelve a montar con su lista, así que el foco, si estaba en ella, vuelve a la elegida. */
+  protected elegir(valor: string | number | undefined): void {
+    const siguiente: Vista = valor === 'triggers' ? 'triggers' : 'cuentas';
+    if (siguiente === this.vista()) return;
+    const enLaTira = !!this.document.activeElement?.closest('.sc-tabs');
+    ultimaVista = siguiente;
+    this.vista.set(siguiente);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { vista: siguiente === 'triggers' ? 'triggers' : null },
+      replaceUrl: true,
+    });
+    if (enLaTira) {
+      afterNextRender(() => this.document.querySelector<HTMLElement>('.sc-tabs [role="tab"][aria-selected="true"]')?.focus(), {
+        injector: this.injector,
+      });
+    }
   }
 
-  protected crear(tipo: 'cuentas' | 'triggers'): void {
-    void this.router.navigateByUrl(`/admin/emails/${tipo}/crear`);
+  private vistaDeLaRuta(): Vista | null {
+    const v = this.route.snapshot.queryParamMap.get('vista');
+    return v === 'triggers' || v === 'cuentas' ? v : null;
   }
 
-  protected editar(tipo: 'cuentas' | 'triggers', id: number): void {
-    void this.router.navigateByUrl(`/admin/emails/${tipo}/editar/${id}`);
+  /* ── Borrar en uso (DD-252): quién se queda apuntando a lo que se borra ─────────────────────────────────────────── */
+
+  /** Una cuenta la usan los triggers que cuelgan de ella. */
+  private avisoCuentas(ids: readonly number[]): string | null {
+    const quitar = new Set(ids);
+    const n = this.triggers.items().filter((t) => t.mailboxId !== null && quitar.has(t.mailboxId)).length;
+    return n === 0 ? null : this.aviso('mailbox', ids.length, n);
   }
 
-  /* ── Quitar ─────────────────────────────────────────────────────────────── */
-
-  protected readonly borrar = signal<{ readonly tipo: 'cuentas' | 'triggers'; readonly id: number; readonly name: string } | null>(null);
-  protected readonly borrarItems = computed(() => {
-    const b = this.borrar();
-    return b ? [{ id: b.id, name: b.name }] : [];
-  });
-
-  protected pedirBorrar(tipo: 'cuentas' | 'triggers', row: { readonly id: number; readonly name: string }): void {
-    this.borrar.set({ tipo, id: row.id, name: row.name });
+  private soltarCuentas(ids: readonly number[]): void {
+    const quitar = new Set(ids);
+    for (const t of this.triggers.items()) if (t.mailboxId !== null && quitar.has(t.mailboxId)) this.triggers.updateItem(t.id, { mailboxId: null });
   }
 
-  protected confirmarBorrar(): void {
-    const b = this.borrar();
-    if (!b) return;
-    if (b.tipo === 'cuentas') this.mailboxes.deleteItem(b.id);
-    else this.triggers.deleteItem(b.id);
-    this.borrar.set(null);
-    // Borrar no decía nada: el resultado, en un toast como en el resto de listas (DD-211 §5).
-    const entidad = this.translate.instant(b.tipo === 'cuentas' ? 'repositories.emails.mailbox_singular' : 'repositories.emails.trigger_singular');
-    this.resultado.contar(this.translate.instant('repositories.toasts.deleted_single', { entity: entidad, name: b.name }));
+  /** Un trigger lo usan las cuentas que lo tienen marcado. */
+  private avisoTriggers(ids: readonly number[]): string | null {
+    const quitar = new Set(ids);
+    const n = this.mailboxes.items().filter((m) => m.triggerIds.some((id) => quitar.has(id))).length;
+    return n === 0 ? null : this.aviso('trigger', ids.length, n);
+  }
+
+  private soltarTriggers(ids: readonly number[]): void {
+    const quitar = new Set(ids);
+    for (const m of this.mailboxes.items()) {
+      if (m.triggerIds.some((id) => quitar.has(id))) this.mailboxes.updateItem(m.id, { triggerIds: m.triggerIds.filter((id) => !quitar.has(id)) });
+    }
+  }
+
+  private aviso(que: 'mailbox' | 'trigger', borrados: number, usos: number): string {
+    const clave = `repositories.emails.${que}.${borrados > 1 ? 'in_use_bulk' : 'in_use'}${usos === 1 ? '_one' : ''}`;
+    return this.translate.instant(clave, { count: usos }) as string;
   }
 }

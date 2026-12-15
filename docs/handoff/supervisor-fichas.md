@@ -109,6 +109,20 @@ El del día que dice de dónde viene, «Grupos» con nombres y las leyes de los 
 del tooltip que PrimeNG ya baja solo y la de `defaultDate` de `p-datepicker`, siguen ahí): `git show 9ff885f:docs/handoff/supervisor-fichas.md`.
 El de Variables fuera de «Próximamente» (2026-11-16, DD-255; su «No hecho» sigue en pie): `git show 864b58d2:docs/handoff/supervisor-fichas.md`.
 El del nombre de grupo y agente en General (2026-11-23, DD-258; su «No hecho» sigue en pie): `git show ffb65a9d:docs/handoff/supervisor-fichas.md`.
+El de la barra de guardar con «Descartar cambios» (2026-12-01, DD-273) y el de Horarios estresado (2026-12-11, DD-277; su
+trampa del globo que tarda en irse, usar `toHaveCount(0)`): `git show f7f1aa97:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-15 · El flujo de Email, con las piezas de los demás repositorios (DD-292)
+
+> **Sello:** rama `claude/email-ds` sobre `main` HEAD `f7f1aa97` (#734 fundido).
+
+- **Hecho**: la lista en dos pestañas del DS (`?vista=triggers`), cada una con `sc-repo-list-page` y el borrado en uso que
+  avisa y suelta; los dos editores con el molde de Agendas (General primero, DD-219, toasts propios, «Acción» de rótulo).
+  Siete pruebas en `repositorio-email.spec.ts`, en rojo sobre `main`.
+- **No hecho**: «Contraseña» de `sc-password` rotula a 14/500 y sus vecinas a 12/600 (DS, propuesto aparte); Figma no
+  tiene pantallas de Email.
+- **Trampa**: `repo-list-page` no reenviaba nada a `sc-list-page`: las pestañas entran por `[scListBeforeToolbar]` con
+  `ngProjectAs`. Cada pestaña monta su lista (`@if`): con una sola, búsqueda y selección pasaban a la otra.
 
 ## ✅ 2026-12-15 · Email sale de «Próximamente» en el hub de Repositorios (DD-291)
 
@@ -128,26 +142,6 @@ El del nombre de grupo y agente en General (2026-11-23, DD-258; su «No hecho» 
   rechazada el globo se queda y Esc la descarta; raya sin tijeras; ⌘V pega donde está el foco; «Postventa» solo con su semana
   (la hoja de 2025 vive en `horarios.test.mjs`). Seis pruebas en rojo sin su arreglo.
 - **Trampa**: con `eventCoalescing`, el clic llega antes que la pasada que pone `[dismissable]` a falso: `rechazar()` lo fuerza.
-
-## ✅ 2026-12-11 · Horarios estresado: lo que un gesto hacía sin pedirlo (DD-277)
-
-> **Sello:** rama `claude/horarios-estres-arreglos` sobre `main` HEAD `9ff885f` (#702 fundido).
-
-- **Hecho**: veinte sondas y 500 gestos al azar sobre el build de producción (0 fallos del modelo ni de consola; con la CPU a
-  1/6, p95 de 33 ms por cuadro). Seis arreglos sin tocar el DS, con seis pruebas en rojo sobre `main` (`horarios-estres.spec.ts`).
-- **No hecho** (producto o DS): `sc-datepicker timeOnly` solo entiende «H:MM» («8», «830», «24:00» lo vacían sin avisar, con
-  «dd/mm/aa») y su selector tapa el globo; la franja de media hora solo abre a ±3 px del centro; sin ratón no se ve ningún botón.
-- **Trampa de sonda**: el globo de PrimeNG tarda unos 150 ms en irse; `isVisible()` al cerrarlo da `true`. Usar `toHaveCount(0)`.
-
-## ✅ 2026-12-01 · La barra de guardar: «Descartar cambios», sin «Cambios sin guardar» (DD-273)
-
-> **Sello:** rama `claude/descartar-cambios` sobre `main` HEAD `fbe64bb3` (#685 fundido).
-
-- **Hecho**: en los doce editores, «Descartar cambios» donde estaba «Deshacer» (`common.discard_changes`) y fuera
-  «Cambios sin guardar» (también en el constructor de reglas); Equipos, con los botones de la talla de los demás.
-  Numeración especial cuenta su guardado en el toast y descarta a lo guardado. `andamiaje-editores.spec.ts` mide la barra.
-- **No hecho**: Figma (la barra de las fichas) y los COA que digan «Deshacer». El editor de Horarios (DD-272) ya lo
-  hacía; su clave propia pasa a la común.
 
 ## SIGUIENTE — sin preguntar
 

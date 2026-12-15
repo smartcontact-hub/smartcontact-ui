@@ -1,6 +1,6 @@
 {
   "generated": "component-audit.mjs",
-  "summary": "64 componentes · 22 custom · 10 standard · 32 extended · 47 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.",
+  "summary": "64 componentes · 22 custom · 10 standard · 32 extended · 46 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.",
   "components": [
     {
       "name": "alert-modal",
@@ -294,7 +294,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 191,
+      "usedInSupervisor": 187,
       "cuando": "Para una ACCIÓN. Si navega a otro sitio sin cambiar nada, debería ser un enlace.",
       "sobreObsoleto": [
         {
@@ -634,7 +634,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 21,
+      "usedInSupervisor": 19,
       "cuando": "Para datos tabulares con columnas comparables. Si cada fila es en realidad un formulario, NO es una tabla.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/datatable/sc-datatable.component.ts"
@@ -725,7 +725,7 @@
         "kit"
       ],
       "retirado": null,
-      "usedInSupervisor": 1,
+      "usedInSupervisor": 0,
       "cuando": "Para confirmar un borrado ENSEÑANDO qué se borra, en singular o en bloque.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/delete-entity-dialog/sc-delete-entity-dialog.component.ts"
@@ -853,7 +853,7 @@
         "kit"
       ],
       "retirado": null,
-      "usedInSupervisor": 25,
+      "usedInSupervisor": 23,
       "cuando": "Para cuando no hay nada que enseñar: dice por qué está vacío y qué hacer. Una lista vacía sin esto parece rota.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/empty-state/sc-empty-state.component.ts"
@@ -1794,7 +1794,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 41,
+      "usedInSupervisor": 40,
       "cuando": "Para una sección con título dentro de un formulario o una ficha.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/section-card/sc-section-card.component.ts"
@@ -2026,7 +2026,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 31,
+      "usedInSupervisor": 39,
       "cuando": "Para un nivel más dentro de una sección, plegable si lo secundario estorba.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/subsection/sc-subsection.component.ts"
@@ -2049,7 +2049,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 1,
+      "usedInSupervisor": 3,
       "cuando": "Para vistas hermanas de una misma cosa que cambian lo de debajo (Chat y Email, Transcripción y Análisis). Para elegir el valor de un campo, `sc-selectbutton`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/tabs/sc-tabs.component.ts"

@@ -1,11 +1,13 @@
 import { Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent as ButtonComponent,
   ScInputTextComponent as InputTextComponent,
   ScSectionCardComponent as SectionCardComponent,
   ScSelectComponent as SelectComponent,
+  ScSubsectionComponent as SubsectionComponent,
 } from '@smartcontact-hub/components';
 
 import type { DirtyAware } from '@core/guards';
@@ -26,7 +28,7 @@ import {
   type TriggerOperator,
 } from '../state/emails.store';
 import { ResultadoAccionService } from '@core/services';
-import { llegarAAncla, ocasionDeAvisar } from '@shared/utils/alta-secciones';
+import { ayudaDeObligatorio, dejoElCampo, llegarAAncla, ocasionDeAvisar } from '@shared/utils/alta-secciones';
 
 interface TriggerDraft {
   readonly name: string;
@@ -53,15 +55,15 @@ const VACIO: TriggerDraft = {
 };
 
 /**
- * El editor de un trigger (repositorio de Email, DD-185), con las secciones de Voice: el trigger (nombre, descripción y
- * etiqueta), la condición (un campo del correo, un operador y un valor), la acción (transferir o cola, y a qué grupo) y
- * la cuenta de correo a la que se aplica.
+ * El editor de un trigger (repositorio de Email, DD-185), con las secciones de Voice: General (nombre, etiqueta y
+ * descripción), la condición (un campo del correo, un operador y un valor), la acción (transferir o cola, y a qué grupo)
+ * y la cuenta de correo a la que se aplica. Con el molde de los editores de Repositorios, el de Agendas (DD-292).
  */
 @Component({
   selector: 'sc-email-trigger-editor-page',
-  imports: [ButtonComponent, InputTextComponent, SectionCardComponent, SelectComponent, TranslateModule],
+  imports: [ButtonComponent, InputTextComponent, SectionCardComponent, SelectComponent, SubsectionComponent, TooltipModule, TranslateModule],
   templateUrl: './email-trigger-editor-page.component.html',
-  styleUrl: './emails-page.component.scss',
+  styleUrl: './email-editor-page.scss',
 })
 export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -128,8 +130,8 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
   });
 
   /*
-   * Lo que falta se dice al pulsar «Crear …» o «Guardar» (DD-217, como en las fichas): el botón no se apaga por ello ni
-   * lleva motivo al lado; al pulsar sin nombre, lo dice su campo y le da el foco.
+   * Lo que falta, como en Agendas, Grupos y Agentes (DD-219, DD-292): «Crear trigger» y «Guardar» apagados mientras falte
+   * el nombre, con el motivo en su tooltip; el aviso, en gris bajo el campo desde el principio y en rojo al dejarlo vacío.
    */
   private readonly faltas = computed<readonly string[]>(() => (this.form().name.trim() ? [] : ['repositories.errors.name_required']));
   private readonly ocasion = ocasionDeAvisar({
@@ -142,8 +144,25 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
     const falta = this.faltas()[0];
     return falta && this.ocasion.acusa(falta) ? this.translate.instant(falta) : undefined;
   });
+  protected readonly nameHint = computed<string | undefined>(() => {
+    this.lang();
+    const falta = this.faltas()[0];
+    return falta && !this.ocasion.acusa(falta) ? ayudaDeObligatorio(this.translate.instant(falta)) : undefined;
+  });
 
-  protected readonly canSave = computed(() => this.mode() === 'create' || this.formDirty());
+  protected dejarNombre(event: FocusEvent): void {
+    const falta = this.faltas()[0];
+    if (falta && dejoElCampo(event)) this.ocasion.tocar(falta);
+  }
+
+  protected readonly canSave = computed(() => this.faltas().length === 0 && (this.mode() === 'create' || this.formDirty()));
+
+  /** Por qué está apagado el botón, para su tooltip: lo que falta o, sin cambios, «No hay cambios». */
+  protected readonly motivoApagado = computed(() => {
+    this.lang();
+    if (this.canSave()) return '';
+    return this.translate.instant(this.faltas()[0] ?? 'common.no_changes');
+  });
 
   ngOnInit(): void {
     const raw = this.route.snapshot.paramMap.get('id');
@@ -170,19 +189,21 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
   }
 
   protected save(): void {
-    if (!this.canSave()) return;
+    // El botón está apagado si falta el nombre, pero se llega aquí también con Ctrl/Cmd + S: no crea ni guarda, dice lo
+    // que falta en rojo y lleva al campo.
     if (this.faltas().length > 0) {
       this.ocasion.intentar();
       llegarAAncla('trigger-name', this.injector);
       return;
     }
+    if (!this.canSave()) return;
     this.ocasion.olvidar();
     const f = this.form();
     const draft = { ...f, name: f.name.trim(), description: f.description.trim(), label: f.label.trim(), value: f.value.trim() };
     if (this.mode() === 'create') {
       const created = this.store.addItem({ ...draft, createdAt: ahora(), modifiedAt: ahora() });
       this.dirtyState.markPristine();
-      const creado = this.texto('repositories.toasts.created', created.name);
+      const creado = this.translate.instant('repositories.emails.trigger.toasts.created', { name: created.name });
       // El toast, ya en la ficha a la que se llega (DD-211 §5).
       void this.router.navigateByUrl(`/admin/emails/triggers/editar/${created.id}`, { replaceUrl: true }).then(() => this.resultado.contar(creado));
       return;
@@ -191,17 +212,11 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
     this.nombreGuardado.set(draft.name);
     this.form.set(draft);
     this.dirtyState.markPristine();
-    this.resultado.contar(this.texto('repositories.toasts.updated', draft.name));
+    this.resultado.contar(this.translate.instant('repositories.emails.trigger.toasts.updated', { name: draft.name }));
   }
 
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();
   }
-
-  /** El texto de «creado», «actualizado» o «eliminado» de esta entidad. */
-  private texto(key: string, name: string): string {
-    return this.translate.instant(key, { entity: this.translate.instant('repositories.emails.trigger_singular'), name });
-  }
-
 }

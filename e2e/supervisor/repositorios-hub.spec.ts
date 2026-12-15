@@ -429,8 +429,8 @@ test('Variables abre su panel (DD-255): una entrada por variable, cada una abre 
 test('Email abre su panel (DD-291): sus cuentas y luego sus triggers, cada uno a su editor, y «Abrir repositorio» su página', async ({
   page,
 }) => {
-  // Las dos tablas de la página: cuentas y triggers. La tarjeta cuenta los dos, y el panel también.
-  const filas = await filasDeLista(page, 'admin/emails');
+  // Las dos pestañas de la página (DD-292): cuentas y triggers. La tarjeta cuenta las dos, y el panel también.
+  const filas = (await filasDeLista(page, 'admin/emails')) + (await filasDeLista(page, 'admin/emails?vista=triggers'));
   await goto(page, 'admin/repositorios');
   const card = porNombre(page, 'Email');
   await expect(card).not.toHaveAttribute('aria-disabled');
