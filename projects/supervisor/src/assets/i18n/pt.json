@@ -1258,6 +1258,7 @@
       "mailbox_singular": "conta de correio",
       "mailbox_singular_title": "Conta de correio",
       "trigger_singular": "trigger",
+      "trigger_singular_title": "Trigger",
       "mailboxes_empty": "Ainda não há contas de correio",
       "triggers_empty": "Ainda não há triggers",
       "mailbox": {

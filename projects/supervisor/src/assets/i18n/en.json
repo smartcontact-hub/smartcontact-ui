@@ -1258,6 +1258,7 @@
       "mailbox_singular": "mail account",
       "mailbox_singular_title": "Mail account",
       "trigger_singular": "trigger",
+      "trigger_singular_title": "Trigger",
       "mailboxes_empty": "No mail accounts yet",
       "triggers_empty": "No triggers yet",
       "mailbox": {

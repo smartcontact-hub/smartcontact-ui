@@ -19,7 +19,8 @@ import { disableAnimations, forceDarkTheme, forceLightTheme, goto } from './help
  *   7. todo cabe sin desplazar a 1440 × 800;
  *   8. el buscador vacío ofrece los últimos repositorios abiertos, el último primero, y elegir uno entra en él;
  *   9. los que el COA da por «Próximamente» (SISMAC-4064) llevan su cifra y esa marca, no abren panel y no le quitan
- *      la marca a la que la tiene (DD-245); Horarios (DD-251) y Variables (DD-255) ya no lo son, y Variables abre el suyo;
+ *      la marca a la que la tiene (DD-245); Horarios (DD-251), Variables (DD-255) y Email (DD-291) ya no lo son, y
+ *      Variables y Email abren el suyo;
  *  10. al pasar, el borde se ENCIENDE en el tono fuerte de su grupo, en claro y en oscuro, también en las de
  *      «Próximamente»; marcada, su halo es de ese mismo color (DD-246);
  *  11. marcar otra tarjeta es natural (DD-249, también el 6 y el 9): el doble clic no abre y cierra, arrastrar un texto
@@ -40,6 +41,9 @@ const filasDeLista = async (page: Page, ruta: string): Promise<number> => {
 };
 
 const tarjeta = (page: Page, nombre: string) => page.locator('.repo-card', { hasText: nombre }).first();
+/** Por su nombre exacto: «variables», «labels» o «email» salen también en la descripción de otras tarjetas. */
+const porNombre = (page: Page, nombre: string) =>
+  page.locator('.repo-card', { has: page.locator('.repo-card__name', { hasText: new RegExp(`^${nombre}$`) }) });
 const panel = (page: Page) => page.locator('#repo-panel');
 /** Dos fotogramas: lo que deba cambiar ya ha cambiado. Para afirmar que algo SIGUE igual tras un gesto. */
 const trasPintar = (page: Page) =>
@@ -364,24 +368,17 @@ test('el buscador vacío ofrece los últimos repositorios abiertos, el último p
   await expect(page).toHaveURL(/\/admin\/agendas$/);
 });
 
-test('los seis «Próximamente» (los ocho del COA menos Horarios, DD-251, y Variables, DD-255): con su cifra y la marca, y no abren panel', async ({
+test('los cinco «Próximamente» (los ocho del COA menos Horarios, DD-251, Variables, DD-255, y Email, DD-291): con su cifra y la marca, y no abren panel', async ({
   page,
 }) => {
   await goto(page, 'admin/repositorios');
   const pronto = page.locator('.repo-card--soon');
-  await expect(pronto.locator('.repo-card__name')).toHaveText([
-    'Email',
-    'Labels',
-    'Entidades',
-    'Intenciones',
-    'Entidades IA',
-    'Clasificación IA',
-  ]);
-  await expect(pronto.locator('.repo-card__soon')).toHaveText(Array(6).fill('Próximamente'));
+  await expect(pronto.locator('.repo-card__name')).toHaveText(['Labels', 'Entidades', 'Intenciones', 'Entidades IA', 'Clasificación IA']);
+  await expect(pronto.locator('.repo-card__soon')).toHaveText(Array(5).fill('Próximamente'));
   // Todas las tarjetas llevan su cifra (COA, «Contadores»), también estas.
-  await expect(pronto.locator('.repo-card__count')).toHaveText(Array(6).fill(/^\d+$/));
+  await expect(pronto.locator('.repo-card__count')).toHaveText(Array(5).fill(/^\d+$/));
 
-  const pronta = tarjeta(page, 'Email');
+  const pronta = porNombre(page, 'Labels');
   await expect(pronta).toHaveAttribute('aria-disabled', 'true');
   await expect(pronta).not.toHaveAttribute('aria-expanded');
   // `force`: Playwright no pulsa lo que lleva `aria-disabled`, pero el ratón de una persona sí llega.
@@ -429,6 +426,45 @@ test('Variables abre su panel (DD-255): una entrada por variable, cada una abre 
   await expect(page).toHaveURL(/\/admin\/variables$/);
 });
 
+test('Email abre su panel (DD-291): sus cuentas y luego sus triggers, cada uno a su editor, y «Abrir repositorio» su página', async ({
+  page,
+}) => {
+  // Las dos tablas de la página: cuentas y triggers. La tarjeta cuenta los dos, y el panel también.
+  const filas = await filasDeLista(page, 'admin/emails');
+  await goto(page, 'admin/repositorios');
+  const card = porNombre(page, 'Email');
+  await expect(card).not.toHaveAttribute('aria-disabled');
+  await expect(card.locator('.repo-card__soon')).toHaveCount(0);
+  await expect(card.locator('.repo-card__count')).toHaveText(String(filas));
+
+  await card.click();
+  await expect(card).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.p-drawer-title')).toHaveText('Email');
+  const entradas = panel(page).locator('.entrada');
+  await expect(entradas).toHaveCount(filas);
+  // Primero las cuentas y luego los triggers, como en la página; el detalle dice cuál es cuál.
+  const detalles = (await entradas.locator('.entrada__detail').allInnerTexts()).map((d) => d.trim());
+  const cuentas = detalles.filter((d) => d === 'Cuenta de correo').length;
+  expect(cuentas, 'al menos una cuenta de correo').toBeGreaterThan(0);
+  expect(detalles, 'cuentas primero, luego triggers, y nada más').toEqual([
+    ...Array(cuentas).fill('Cuenta de correo'),
+    ...Array(filas - cuentas).fill('Trigger'),
+  ]);
+
+  await entradas.first().click();
+  await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/editar\/\d+$/);
+
+  await goto(page, 'admin/repositorios');
+  await card.click();
+  await entradas.last().click();
+  await expect(page).toHaveURL(/\/admin\/emails\/triggers\/editar\/\d+$/);
+
+  await goto(page, 'admin/repositorios');
+  await card.click();
+  await panel(page).getByRole('button', { name: 'Abrir repositorio' }).click();
+  await expect(page).toHaveURL(/\/admin\/emails$/);
+});
+
 /** El borde de arriba de la tarjeta y el tono fuerte de su grupo, ya resueltos, y el contraste del borde sobre su fondo. */
 const bordeDeTarjeta = enNavegador(
   (kit, el: Element): { borde: Rgb; fuerte: Rgb; halo: Rgb | null; ratio: number } => {
@@ -447,8 +483,8 @@ const bordeDeTarjeta = enNavegador(
   },
 );
 
-/* Una de cada grupo, y en IA y Comunicación una que abre y otra «Próximamente»: el fallo se vio en Diseñador (teal, sus
- * dos «Próximamente», que se quedaban grises) y en IA (naranja, cuyo borde de etiqueta queda por DEBAJO del gris). */
+/* Una de cada grupo, y en IA una que abre y otra «Próximamente» (Email lo fue hasta DD-291): el fallo se vio en Diseñador
+ * (teal, sus dos «Próximamente», que se quedaban grises) y en IA (naranja, cuyo borde de etiqueta queda por DEBAJO del gris). */
 const AL_PASAR = ['Plantillas', 'Email', 'Equipos', 'Labels', 'Entidades', 'Intenciones', 'Reglas IA', 'Clasificación IA'];
 
 for (const tema of ['claro', 'oscuro'] as const) {
