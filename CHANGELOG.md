@@ -21,6 +21,12 @@ ya en `main`, publica la release (`npm run release -- vX.Y.Z` la ensaya; con `--
 
 ## [Unreleased]
 
+### Fixed
+
+- **`@smartcontact-hub/components`** — `sc-datepicker` con `timeOnly`: el día en que se adelanta el reloj, una hora de las
+  que se saltan escrita en un campo vacío ya no se mueve sola («0:30» se guardaba como 01:30, con el navegador en Chile el
+  6 de septiembre); se pone en un día sin cambio de hora. ([DD-289](docs/DECISIONS.md))
+
 ## [1.2.0] — 2026-12-14
 
 Versión menor: no se quita nada de la API `sc-*` ni de los tokens `--sc-*` de 1.1.0 (medido contra el tag: exports,

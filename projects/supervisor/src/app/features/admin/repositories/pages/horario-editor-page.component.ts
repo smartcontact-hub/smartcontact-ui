@@ -38,9 +38,10 @@ import {
   type Semana,
   unirMedianoche,
   validarSemana,
+  zonaParaUnoNuevo,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
-import { opcionesDeZona, sinAcentos } from '../state/zonas-horarias';
+import { opcionesDeZona, relojDeAlli, sinAcentos, zonaDeQuienMira } from '../state/zonas-horarias';
 
 type Borrador = Omit<Horario, 'id'>;
 
@@ -216,7 +217,19 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   protected readonly zonas = computed(() => {
     this.lang();
     const enUso = [this.zonaElegida(), ...this.store.items().map((h) => h.timezone)];
-    return opcionesDeZona(enUso, this.traducir, new Date());
+    return opcionesDeZona(enUso, this.traducir, new Date(), this.language.locale());
+  });
+
+  /** El instante de ahora, al minuto: lo que marca el reloj de la zona del horario. */
+  private readonly ahora = signal(Date.now());
+  /**
+   * Bajo la zona, cuando su reloj no marca lo mismo que el de quien mira, qué hora es allí y cuánto va de un reloj a otro
+   * («Ahora allí: 5:00 (7 h menos que tú)», DD-289): la cuenta que posventa hacía a mano con cada servicio de otro país. Con la
+   * misma hora, nada (DD-272 §4: cada dato, una vez).
+   */
+  protected readonly relojAlli = computed(() => {
+    this.lang();
+    return relojDeAlli(this.zonaElegida(), new Date(this.ahora()), this.traducir, this.language.locale());
   });
 
 
@@ -418,12 +431,16 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   ngOnInit(): void {
     // La misma página sirve otro horario sin desmontarse (al guardar como copia se pasa a la copia): se carga cada vez que cambia el id.
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => this.cargar(p.get('id')));
+    const reloj = setInterval(() => this.ahora.set(Date.now()), 60_000);
+    this.destroyRef.onDestroy(() => clearInterval(reloj));
   }
 
   private cargar(raw: string | null): void {
     this.olvidarPasos();
     this.ocasion.olvidar();
     if (raw === null) {
+      // Un horario nuevo nace en la zona que más usa la cuenta (sin ninguno, en la de quien lo crea), no en una fija (DD-289).
+      this.form.set({ ...VACIO, timezone: zonaParaUnoNuevo(this.store.items().map((h) => h.timezone), zonaDeQuienMira()) });
       this.seedFromDuplicate();
       this.dirtyState.markPristine();
       // Un horario nuevo empieza por su nombre: el cursor, en el título (DD-272).

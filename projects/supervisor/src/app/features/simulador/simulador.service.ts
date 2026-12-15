@@ -4,7 +4,7 @@ import { AgentsStore } from '@features/admin/agents/state/agents.store';
 import { type Group, resolveGroup } from '@features/admin/groups/data/groups-data';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
 import { subcanalesConHorario } from '@features/admin/repositories/state/horario-uso.service';
-import { type CalendarioDeFestivos, estadoEn as horarioEstadoEn, ahoraEn, resolverDia, type Horario } from '@features/admin/repositories/state/horarios.core.mjs';
+import { type CalendarioDeFestivos, estadoEnInstante, ahoraEn, resolverDia, type Horario } from '@features/admin/repositories/state/horarios.core.mjs';
 import { FestivosStore } from '@features/admin/repositories/state/festivos.store';
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
 import { GroupAgentLinksStore } from '@features/admin/services/group-agent-links.store';
@@ -101,11 +101,14 @@ function grupoDelMundo(g: Group): GrupoSim {
   };
 }
 
-/** Si un horario atiende en un instante: abierto, cerrado a esa hora, o cerrado todo el día. */
+/**
+ * Si un horario atiende en un instante: abierto, cerrado a esa hora, o cerrado todo el día. Se pregunta por el instante, no por
+ * la hora de reloj: la noche en que se atrasa la hora, lo que cerró no vuelve a abrir en la hora repetida (DD-289).
+ */
 export function aperturaDe(horario: Horario, calendarios: readonly CalendarioDeFestivos[], ms: number): Apertura {
-  const { fecha, minutos } = ahoraEn(horario.timezone, new Date(ms));
+  const { fecha } = ahoraEn(horario.timezone, new Date(ms));
   const delHorario = calendarios.filter((c) => horario.holidayCalendarIds.includes(c.id));
-  if (horarioEstadoEn(horario, fecha, minutos, delHorario).abierto) return 'abierto';
+  if (estadoEnInstante(horario, ms, delHorario).abierto) return 'abierto';
   return resolverDia(horario, fecha, delHorario).minutosAbiertos === 0 ? 'dia_no_laborable' : 'fuera_de_horario';
 }
 

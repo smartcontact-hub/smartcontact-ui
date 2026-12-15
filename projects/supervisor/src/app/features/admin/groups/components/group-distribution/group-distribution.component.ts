@@ -6,6 +6,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { injectLangChange } from '@core/utils/lang-change';
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
 import { resumenDeLaSemana } from '@features/admin/repositories/state/horarios.core.mjs';
+import { lugarSiEsOtroReloj } from '@features/admin/repositories/state/zonas-horarias';
 import { hasChatFamily } from '@features/admin/services/group-channels.core.mjs';
 import { AudioPickerComponent, ChannelIconComponent } from '@shared/components';
 import {
@@ -157,14 +158,19 @@ export class GroupDistributionComponent {
         .map(h => ({ label: h.name, value: h.id, disabled: h.status !== 'active' }))];
   }
 
-  /** La semana del horario elegido en una línea («L–J 09:00–18:00; V 09:00–15:00»), bajo su desplegable; con «Siempre», nada. */
+  /**
+   * La semana del horario elegido en una línea («L–J 09:00–18:00; V 09:00–15:00»), bajo su desplegable; con «Siempre», nada. Si
+   * su zona no marca la hora de quien mira, dice de dónde son esas horas: «(hora de Santiago de Chile)» (DD-289).
+   */
   protected attendanceSummary(channel: ChatSubchannel): string | undefined {
     this.lang();
     const id = this.attendanceSchedule(channel);
     const horario = id === null ? undefined : this.horariosStore.items().find((h) => h.id === id);
     if (!horario) return undefined;
     const dias = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((d) => this.translate.instant(`repositories.horarios.days_short.${d}`));
-    return resumenDeLaSemana(horario.week, dias, this.translate.instant('repositories.horarios.closed'), this.translate.instant('repositories.horarios.all_day'));
+    const resumen = resumenDeLaSemana(horario.week, dias, this.translate.instant('repositories.horarios.closed'), this.translate.instant('repositories.horarios.all_day'));
+    const lugar = lugarSiEsOtroReloj(horario.timezone, new Date(), (clave) => this.translate.instant(clave));
+    return lugar ? this.translate.instant('repositories.horarios.zone_summary', { summary: resumen, place: lugar }) : resumen;
   }
 
   protected setAttendanceSchedule(channel: ChatSubchannel, value: unknown): void {

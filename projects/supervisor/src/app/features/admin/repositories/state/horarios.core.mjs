@@ -96,6 +96,71 @@ export function ahoraEn(zona, cuando = new Date()) {
   return { fecha: `${p.year}-${p.month}-${p.day}`, minutos: Number(p.hour) * 60 + Number(p.minute) };
 }
 
+/* ── Zonas horarias y cambios de hora (DD-289) ──────────────────────────────────────────────────────────────────── */
+
+/**
+ * Lo que una zona se separa de UTC en un instante, en minutos: cambia con el horario de verano (Madrid, +60 en invierno y +120
+ * en verano; Santiago de Chile, -180 en diciembre y -240 en julio). Por eso un horario guarda su ciudad y no un «UTC-3».
+ */
+export function desfaseEn(zona, cuando = new Date()) {
+  const { fecha, minutos } = ahoraEn(zona, cuando);
+  const [y, m, d] = fecha.split('-').map(Number);
+  const pared = Date.UTC(y, m - 1, d, Math.floor(minutos / 60), minutos % 60);
+  return Math.round((pared - Math.floor(cuando.getTime() / 60_000) * 60_000) / 60_000);
+}
+
+/** Cuánto va el reloj de `zona` por delante (positivo) o por detrás (negativo) del de `otra` en ese instante, en minutos. */
+export function diferenciaDeRelojes(zona, otra, cuando = new Date()) {
+  return desfaseEn(zona, cuando) - desfaseEn(otra, cuando);
+}
+
+/**
+ * La zona de un horario nuevo: la que más usan los de la cuenta, porque un horario nuevo suele ser del mismo sitio que los
+ * demás (una cuenta de Chile tiene sus horarios en Santiago, aunque los configure alguien desde Madrid). A igualdad, la de
+ * quien mira si está entre ellas; si no, la primera. Sin ningún horario, la de quien mira.
+ */
+export function zonaParaUnoNuevo(enUso, deQuienMira) {
+  const cuenta = new Map();
+  for (const zona of enUso ?? []) if (zona) cuenta.set(zona, (cuenta.get(zona) ?? 0) + 1);
+  if (cuenta.size === 0) return deQuienMira || 'UTC';
+  const maximo = Math.max(...cuenta.values());
+  const empatadas = [...cuenta].filter(([, n]) => n === maximo).map(([zona]) => zona);
+  return empatadas.includes(deQuienMira) ? deQuienMira : empatadas[0];
+}
+
+/** Lo más que se atrasa un reloj de una vez (el horario de verano doble llegó a dos horas): se mira el doble hacia atrás. */
+const ATRASO_MAXIMO = 4 * 60 * 60_000;
+
+/**
+ * Cómo está un horario en un instante real (no en una hora de reloj): lo que hay que preguntarle para atender o no lo que
+ * entra. Sus horas son de reloj de su zona, así que el cambio de hora se aplica solo. Los dos días raros del año:
+ *
+ * - El día en que se ADELANTA la hora, la que no existe se salta (en Madrid, de 2:00 a 2:59; en Chile, de 0:00 a 0:59 del
+ *   domingo): una franja que empezaba en ese hueco abre a la primera hora que sí existe, y una que acababa en él, cierra ahí.
+ * - El día en que se ATRASA, una hora pasa dos veces (en Madrid, de 2:00 a 2:59; en Chile, de 23:00 a 23:59 del sábado).
+ *   Cada borde de franja vale solo la primera vez: lo que cerró a las 23:30 no vuelve a abrir cuando el reloj vuelve a las
+ *   23:00. Durante la segunda pasada vale lo que valía justo antes de atrasar el reloj.
+ */
+export function estadoEnInstante(horario, instante, calendarios = []) {
+  const zona = horario.timezone || 'UTC';
+  const ms = instante instanceof Date ? instante.getTime() : Number(instante);
+  const desfase = desfaseEn(zona, new Date(ms));
+  const antes = desfaseEn(zona, new Date(ms - ATRASO_MAXIMO));
+  let pared = ahoraEn(zona, new Date(ms));
+  if (antes > desfase) {
+    // El reloj se atrasó hace poco: se busca cuándo (al minuto) y se mira si esta hora ya pasó una vez.
+    let lo = ms - ATRASO_MAXIMO;
+    let hi = ms;
+    while (hi - lo > 60_000) {
+      const medio = lo + Math.floor((hi - lo) / 120_000) * 60_000;
+      if (desfaseEn(zona, new Date(medio)) === desfase) hi = medio;
+      else lo = medio;
+    }
+    if (ms - hi < (antes - desfase) * 60_000) pared = ahoraEn(zona, new Date(hi - 60_000));
+  }
+  return estadoEn(horario, pared.fecha, pared.minutos, calendarios);
+}
+
 /* ── De quién es un día ─────────────────────────────────────────────────────────────────────────────────────────── */
 
 /** ¿El periodo cubre esa fecha? Uno que se repite puede cruzar el fin de año («del 1 de octubre al 31 de mayo»). */

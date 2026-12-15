@@ -8,7 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { leerHoraEscrita, ScDatepickerComponent } from './sc-datepicker.component';
+import { horaEnUnDia, leerHoraEscrita, ScDatepickerComponent } from './sc-datepicker.component';
 
 @Component({
   imports: [ScDatepickerComponent],
@@ -181,6 +181,25 @@ describe('sc-datepicker · la hora escrita a mano (DD-278)', () => {
 
   it.each(['25', '25:00', '24:30', '8:60', '860', 'ocho', '8:30:00', '12345', ':30', ''])('«%s» no es una hora', (texto) => {
     expect(leerHoraEscrita(texto)).toBeNull();
+  });
+
+  it('el día en que se adelanta el reloj, una hora de las que se saltan no se mueve sola (DD-289)', () => {
+    // Las pruebas corren en Node: su zona se cambia con TZ. En Santiago de Chile, el 6 de septiembre de 2026 se pasa de las
+    // 23:59 del sábado a la 1:00 del domingo; «0:30» de ese domingo no existe y `setHours` lo dejaba en 01:30.
+    const proceso = (globalThis as { process?: { env: Record<string, string | undefined> } }).process;
+    expect(proceso).toBeDefined();
+    const antes = proceso!.env['TZ'];
+    proceso!.env['TZ'] = 'America/Santiago';
+    try {
+      const domingo = horaEnUnDia(new Date(2026, 8, 6, 12, 0), 0, 30);
+      expect([domingo.getHours(), domingo.getMinutes()]).toEqual([0, 30]);
+      // Un día normal se queda en su día.
+      const martes = horaEnUnDia(new Date(2026, 8, 8, 12, 0), 0, 30);
+      expect([martes.getDate(), martes.getHours(), martes.getMinutes()]).toEqual([8, 0, 30]);
+    } finally {
+      if (antes === undefined) delete proceso!.env['TZ'];
+      else proceso!.env['TZ'] = antes;
+    }
   });
 
   it('un texto largo con muchos espacios se lee sin pararse', () => {

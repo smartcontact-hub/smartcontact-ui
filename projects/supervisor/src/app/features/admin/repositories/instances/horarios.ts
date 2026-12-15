@@ -9,15 +9,13 @@ import { RepoListPageComponent } from '../components/repo-list-page.component';
 import { RepoColumnDef, RepoPageConfig, ScheduleCell, UseEntry } from '../components/repo-types';
 import { HorarioUsoService } from '../state/horario-uso.service';
 import { CLAVE_DE_USO, usosDelHorario } from '../state/horario-usos';
-import { FestivosStore } from '../state/festivos.store';
-import { ahoraEn, estadoEn, gruposDeLaSemana, MINUTOS_DEL_DIA, resumenDeLaSemana, textoDeFranja } from '../state/horarios.core.mjs';
+import { gruposDeLaSemana, MINUTOS_DEL_DIA, resumenDeLaSemana, textoDeFranja } from '../state/horarios.core.mjs';
 import { type Horario, HorariosStore } from '../state/horarios.store';
 import { lugarDeZona } from '../state/zonas-horarias';
 
 interface Datos {
   readonly resumen: (h: Horario) => string;
   readonly celda: (h: Horario) => ScheduleCell;
-  readonly ahora: (h: Horario) => string;
   readonly uso: (h: Horario) => string;
   readonly usos: (h: Horario) => readonly UseEntry[];
   readonly zona: (h: Horario) => string;
@@ -61,7 +59,6 @@ const columnas = (d: Datos): readonly RepoColumnDef<Horario>[] => [
 export class HorariosPageComponent {
   private readonly uso = inject(HorarioUsoService);
   protected readonly store = inject(HorariosStore);
-  private readonly festivos = inject(FestivosStore);
   private readonly groupsStore = inject(GroupsStore);
   private readonly translate = inject(TranslateService);
   private readonly lang = injectLangChange();
@@ -114,11 +111,6 @@ export class HorariosPageComponent {
         };
       },
       resumen: (h) => resumenDeLaSemana(h.week, this.textos().dias, this.textos().cerrado, this.textos().siempre),
-      // Se pregunta en la zona del horario: «ahora» en México no es «ahora» en Madrid.
-      ahora: (h) => {
-        const { fecha, minutos } = ahoraEn(h.timezone);
-        return estadoEn(h, fecha, minutos, this.festivos.items()).abierto ? 'open' : 'closed';
-      },
       uso: (h) => this.usoTexto(h.id),
       zona: (h) => {
         this.lang();

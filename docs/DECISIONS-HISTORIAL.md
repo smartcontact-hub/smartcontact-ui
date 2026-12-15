@@ -91,6 +91,67 @@ Cuando el iframe esté montado, BI ajusta los contenedores a las resoluciones re
 
 ---
 
+## DD-289 · 2026-12-14 — Horarios en varias zonas: la hora de allí junto a la tuya, el cambio de hora resuelto y un horario nuevo en la zona de la cuenta
+
+**Contexto** · En la revisión de Horarios con posventa salió que, con servicios en varios países (Latinoamérica es lo primero
+que sale fuera), quien configura hace a mano la cuenta de la diferencia de hora; que hoy, en producción, las horas de un
+servicio de Chile se escriben en hora de Madrid con el país en el nombre; y que nada de lo que se haga ahora debe bloquear
+que cada persona tenga su zona. Se midió `main` (84822206) con el navegador en otra zona (Playwright con `timezoneId` y el
+reloj fijo) y minuto a minuto en los cambios de hora de Madrid, Santiago de Chile (cambia a medianoche del sábado) y Ciudad
+de México (sin cambio de hora desde 2022). El modelo aguanta: cada horario guarda su ciudad y horas de reloj de allí, así
+que el cambio de hora se aplica solo, como en Genesys y Zendesk. Fallaba lo de alrededor:
+1. La raya de ahora y «Hoy» van en la hora del horario sin decirlo: desde México a las 20:30 del lunes, un horario de
+   Madrid marca «Hoy» el martes y la raya a las 3:30; desde Madrid a las 12:00, uno de México la pone a las 5:00.
+2. Un horario nuevo nacía en Madrid, también en una cuenta con todos sus horarios en Santiago.
+3. El resumen de un horario en Grupos › Chat («L–V 09:00–18:00») no dice de dónde son esas horas.
+4. La noche en que se atrasa la hora, una franja que cerraba en la hora repetida volvía a abrir 30 minutos (en Chile, el
+   sábado de 9:00 a 23:30 abría otra vez de 23:00 a 23:30).
+5. `sc-datepicker` de solo hora, con el navegador en Chile el día en que se adelanta el reloj: «0:30» escrito en un campo
+   vaciado se guardaba como 01:30 (la hora no existe ese día y `setHours` la mueve).
+6. Buscar «Chile» o «México» en la zona solo daba la capital.
+
+**Decisión** ·
+1. **Un horario guarda su ciudad, nunca un desfase** (`America/Santiago`, no «UTC-3»), y sus horas son de reloj de allí.
+2. **Junto a la zona, la hora de allí cuando su reloj no marca lo mismo que el tuyo**: «Ahora allí: 5:00 (7 h menos que
+   tú)» y, si allí ya es otro día, cuál («Ahora allí: martes, 3:30 (7 h más que tú)»). Con el mismo reloj, nada. «Hoy» y la
+   raya de ahora lo dicen en su tooltip («Hoy en Madrid», «Hora actual en Ciudad de México: 5:00»). Enmienda DD-272 §4, que
+   la quitó por «cada dato, una vez»: el dato solo sobra cuando los dos relojes coinciden.
+3. **Tu zona es la del navegador**, decidida en un solo sitio (`zonaDeQuienMira`, en `zonas-horarias.ts`): el día que cada
+   persona la tenga en sus ajustes, se cambia ahí y nada más.
+4. **Un horario nuevo nace en la zona que más usa la cuenta** (a igualdad, la tuya si está entre ellas); sin ninguno, en
+   la tuya. Duplicar sigue copiando la del original.
+5. **El resumen de Grupos › Chat dice de dónde son sus horas** cuando no son las tuyas: «L–V 09:00–18:00 (hora de
+   Santiago de Chile)».
+6. **Los dos días raros del cambio de hora**: la hora que se salta no existe (una franja que empezaba en ella abre con la
+   primera que sí existe); en la que pasa dos veces, cada borde de franja vale solo la primera vez (lo que cerró no vuelve
+   a abrir). Lo que entra se pregunta por el instante, no por la hora de reloj (`estadoEnInstante`; lo usa el simulador).
+7. **`sc-datepicker` de solo hora pone la hora en un día sin cambio de hora** cuando la del día que lleva no existe.
+8. **La zona se busca también por su país** («Chile» da Santiago, Punta Arenas, Coyhaique e Isla de Pascua); qué zonas
+   tiene cada país lo dice el navegador, como la lista de zonas.
+9. **El ejemplo «Horario LATAM» lleva horas de su zona** (L–V 8:00–17:00 en Ciudad de México): llevaba las de Madrid.
+
+**Razón** · Medido: 8 casos de cambio de hora recorridos minuto a minuto, 6 bien y los 2 de la hora repetida mal (punto 4,
+`scripts/__tests__/horarios.test.mjs`, roja con el fallo puesto); el campo de hora, rojo con el fallo puesto en
+`sc-datepicker.component.spec.ts` (zona cambiada con TZ). Lo que piden quienes configuran es la diferencia de hora, no
+otro reloj en el mapa: por eso va en una línea junto a la zona y solo cuando hace falta.
+
+**Descartadas** ·
+- *Tomar la zona del país por el idioma de la interfaz*: idioma, país y zona son cosas distintas (una interfaz en francés
+  da servicio a otro país, o a varios).
+- *Pintar el mapa en tu hora, con un interruptor*: con dos relojes en el mismo mapa se cuelan los errores, y el horario se
+  define en el de allí.
+- *Una frase fija sobre el horario de verano bajo la zona*: se lee una vez; la regla va en la COA.
+- *Convertir las horas al cambiar la zona de un horario en uso* («¿mantener 9:00–18:00 o pasarlas a la nueva zona?»):
+  evolutivo. Hoy cambiar la zona mantiene las horas escritas, y guardar un horario en uso ya lo avisa.
+
+**Consecuencias** · Para desarrollo (COA SISMAC-4455): guardar la zona IANA; preguntar por el instante con las dos reglas
+del punto 6; mantener al día la base de zonas del servidor, porque los países cambian sus reglas (México quitó el horario
+de verano en 2022; Paraguay se quedó en el de verano en 2024). Migración de Voice: los horarios con el país en el nombre
+llevan horas de Madrid y entran con zona Madrid tal cual, o pasan a la suya reescribiendo las horas. Evolutivo: la zona de
+cada persona en sus ajustes (punto 3).
+
+---
+
 ## DD-288 · 2026-12-14 — Las decisiones, en dos ficheros: lo que manda hoy en una línea por DD, y el historial entero aparte
 
 **Contexto** · `docs/DECISIONS.md` había llegado a 14.478 líneas y 1,13 MB con 286 entradas, de la más nueva a la más
@@ -777,7 +838,7 @@ guardar».
 
 ## DD-272 · 2026-12-01 — En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo
 
-> **Enmendada después** · §3 por DD-277 (2026-12-11). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §3 por DD-277 (2026-12-11); §4 por DD-289 (2026-12-14). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
 un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de
