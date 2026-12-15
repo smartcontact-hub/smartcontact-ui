@@ -74,6 +74,8 @@
     }
   </div>
 
+  <!-- Lo que la página ponga entre el título y la barra (Email: qué lista se ve, DD-292) pasa tal cual a `sc-list-page`. -->
+  <ng-container ngProjectAs="[scListBeforeToolbar]"><ng-content select="[scListBeforeToolbar]" /></ng-container>
 </sc-list-page>
 
 <!-- UNA sola plantilla de celda para TODAS las columnas: `let-col="col"` dice

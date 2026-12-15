@@ -1,0 +1,23 @@
+/* Los dos editores del repositorio de Email (la cuenta y el trigger, DD-185): arquetipo de editor (`page__inner`) sobre
+ * el lienzo, con el molde de Agendas (DD-292). El reparto de cada bloque lo pone `.bloque` (14 entre piezas) y las
+ * rejillas, `styles/_forms.scss`; aquí solo lo que es de Email. */
+:host {
+  display: block;
+  height: 100%;
+  background: var(--sc-bg-canvas);
+}
+
+/* La prueba de un servidor, bajo sus cuatro datos: el botón y, a su lado, lo que dijo (DD-191), a 7, la pieza que
+ * forman los dos. */
+.emails__test {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sc-spacing-0-5);
+}
+
+/* Sin triggers que aplicar: una línea en el gris de las ayudas, no un estado vacío de página. */
+.emails__vacio {
+  margin: 0;
+  color: var(--sc-text-subtle);
+}

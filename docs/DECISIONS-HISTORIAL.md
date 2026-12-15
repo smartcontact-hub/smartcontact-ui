@@ -37,6 +37,59 @@
 
 ---
 
+## DD-292 · 2026-12-15 — El flujo de Email, con las piezas de los demás repositorios: una pestaña del DS por lista, la lista de todos y los editores con el molde de Agendas
+
+**Contexto** · Con Email ya en el hub (DD-291), el usuario pidió un barrido de UX y UI de todo su flujo para que respete el
+DS (2026-12-15). Medido en el build: la página seguía siendo la pestaña de Voice traída tal cual (DD-185 §9). Dos
+`sc-section-card` con su tabla dentro, un «+ Nueva cuenta de correo» y un «+ Nuevo trigger» con borde dentro de cada una,
+el lápiz y la papelera en cada fila, ni buscador, ni columnas, ni «Acciones», ni selección, la fecha con los segundos
+(«08/04/2026, 09:53:53»), la negrita del nombre en una tabla sí y en la otra no, filas que no abren nada, y borrar una
+cuenta dejaba sus triggers apuntando a una cuenta que ya no existe. Los dos editores, en `surface="card"` con
+`.sub-section`, se quedaron en DD-217 (el botón nunca se apagaba y lo que faltaba solo se decía al pulsar), con el toast
+genérico, «Acción por defecto» de rótulo en la acción del trigger y el espaciado fuera de la escalera (10,5 del botón de
+probar a sus campos, 7 entre casillas apiladas, 14 entre grupos).
+
+**Decisión** ·
+1. **Una pestaña del DS por lista** (`sc-tabs`, «Cuentas de correo» y «Triggers»), entre el título y la barra de la tabla y
+   a 14 de cada uno. La pestaña va en la dirección (`/admin/emails?vista=triggers`) y, al volver de un editor por la miga,
+   sigue la que se estaba viendo. Cada pestaña monta su lista: búsqueda, columnas y selección no se mezclan (enmienda
+   DD-185 §9, que las ponía una encima de otra, cada una con su «Crear»).
+2. **Cada lista es la de los repositorios** (`sc-repo-list-page`): buscador, «Acciones», columnas, selección, «⋮» con
+   Editar y Eliminar, la fila que abre su editor y «+ Nueva cuenta de correo» o «+ Nuevo trigger» en la barra de arriba.
+   Las columnas de Voice, con el nombre en negrita y la fecha como en las demás listas (el día, sin la hora). Toasts y
+   pregunta de borrar propios («Cuenta de correo «X» creada», «¿Eliminar el trigger «X»?»). `repo-list-page` deja pasar
+   lo que la página ponga en `[scListBeforeToolbar]` a `sc-list-page`.
+3. **Borrar en uso avisa y suelta** (DD-252): una cuenta dice cuántos triggers se quedan sin cuenta y se la quita; un
+   trigger dice cuántas cuentas lo aplican y sale de ellas.
+4. **Los dos editores, con el molde de Agendas**: secciones en `surface="subtle"` con su `sc-subsection`, General la
+   primera (icono `tune`; en el trigger, nombre, etiqueta y descripción). La acción por defecto de la cuenta pasa a su
+   propia sección, con los dos campos de la acción del trigger. Los triggers que aplica, en la rejilla de casillas de las
+   fichas (`.checkbox-grid`), como un grupo con nombre. El nombre obligatorio como en DD-219: en gris desde el principio,
+   en rojo al dejarlo vacío, y «Crear …»/«Guardar» apagados con el motivo en su tooltip; en la cuenta, también con el
+   nombre repetido. «Acción» de rótulo en las dos acciones y «Ej: Facturas» de ejemplo en el nombre del trigger.
+
+**Razón** · El usuario pidió el DS «de forma exhaustiva», y cada pieza que faltaba ya estaba decidida para los demás
+repositorios: la lista (DD-94, DD-180, DD-227), el borrado en uso (DD-252), el obligatorio (DD-219), los toasts y las
+preguntas (AGENTS «UX de pantalla») y el editor de Repositorios (Agendas, DD-163). Lo que Email tenía distinto venía de
+Voice, no de una decisión.
+
+**Descartadas** ·
+- *Las dos listas apiladas, cada una con su `sc-list-page`*: dos buscadores y dos barras en una página, y dos «+ Nueva…»
+  arriba que compiten; la pestaña es para vistas hermanas de una misma cosa, que es lo que son.
+- *Dos páginas en el hub* (Cuentas de correo y Triggers como repositorios sueltos): Voice y el COA los tratan como un
+  repositorio, y la tarjeta y el panel de DD-291 ya los cuentan juntos.
+- *Una sola pestaña montada, cambiando `config` y `store`*: la búsqueda y la selección de una se quedaban en la otra, y
+  las dos cuentan desde el id 1.
+- *Arreglar aquí la etiqueta de «Contraseña»* (`sc-password` rotula a 14 px y 500; sus vecinas, a 12 y 600): es del DS, va
+  aparte y con su sí.
+
+**Consecuencias** · Enmienda DD-185 §9. Pruebas: `repositorio-email.spec.ts` reescrita (siete, en rojo sobre `main`) y
+`repositorios-hub.spec.ts` cuenta las filas de las dos pestañas. Claves que se van: `mailboxes_empty`,
+`mailbox.section_account` y `trigger.section_trigger`. Fuera del repo: Figma no tiene pantallas de Email (§71 de
+`figma-pendiente` las deja fuera), y la etiqueta de `sc-password` queda propuesta al DS.
+
+---
+
 ## DD-291 · 2026-12-15 — Email sale de «Próximamente» en el hub de Repositorios y abre su panel con sus cuentas y sus triggers
 
 **Contexto** · DD-245 §4 dejó en «Próximamente» los ocho destinos que el COA del hub (SISMAC-4064, v2) da por no
@@ -4902,6 +4955,9 @@ del DS. Pendiente: el nodo de los dos componentes en Figma (`figma-pendiente`).
 > filtro de estado (queda para otra fase).
 >
 > **Enmendada después** · DD-187 (2026-10-09). Lo vigente es lo que dice esa entrada.
+>
+> **Enmendada después** · §9 por DD-292 (2026-12-15): cuentas y triggers, cada uno en su pestaña con la lista de los
+> repositorios, y sus editores con el molde de Agendas. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Con DD-184 fundida, el equipo corrigió lo que se había entendido al revés y pidió más: el rótulo largo de
 los tiempos era la ayuda, no el nombre; el aviso de Ring All parecía de todo el bloque; «Elegir .wav» y su texto de

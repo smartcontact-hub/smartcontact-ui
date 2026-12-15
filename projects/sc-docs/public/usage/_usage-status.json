@@ -552,12 +552,8 @@
       "usedInSupervisor": 1
     },
     {
-      "selector": "sc-delete-entity-dialog",
-      "usedInSupervisor": 1
-    },
-    {
       "selector": "sc-empty-state",
-      "usedInSupervisor": 25
+      "usedInSupervisor": 23
     },
     {
       "selector": "sc-gauge",
@@ -597,11 +593,11 @@
     },
     {
       "selector": "sc-subsection",
-      "usedInSupervisor": 31
+      "usedInSupervisor": 39
     },
     {
       "selector": "sc-tabs",
-      "usedInSupervisor": 1
+      "usedInSupervisor": 3
     },
     {
       "selector": "sc-textarea",

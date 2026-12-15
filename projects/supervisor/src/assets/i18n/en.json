@@ -1259,16 +1259,14 @@
       "mailbox_singular_title": "Mail account",
       "trigger_singular": "trigger",
       "trigger_singular_title": "Trigger",
-      "mailboxes_empty": "No mail accounts yet",
       "triggers_empty": "No triggers yet",
       "mailbox": {
         "create_title": "New mail account",
         "create_breadcrumb": "New account",
         "edit_breadcrumb": "Edit account",
         "create_submit": "Create account",
-        "name_placeholder": "mailbox@example.com",
+        "name_placeholder": "E.g. sales@example.com",
         "name_taken": "An account with this address already exists",
-        "section_account": "Account",
         "section_incoming": "Incoming mail settings",
         "section_outgoing": "Outgoing mail settings",
         "host": "Host",
@@ -1284,14 +1282,27 @@
         "action_transfer": "Transfer",
         "action_queue": "Queue",
         "target": "Group",
-        "no_target": "No group"
+        "no_target": "No group",
+        "toasts": {
+          "created": "Mail account \"{{name}}\" created",
+          "updated": "Mail account \"{{name}}\" updated",
+          "deleted": "Mail account \"{{name}}\" deleted",
+          "deleted_bulk": "{{count}} mail accounts deleted"
+        },
+        "delete_dialog": {
+          "title": "Delete mail account \"{{name}}\"?",
+          "title_bulk": "Delete {{count}} mail accounts?"
+        },
+        "in_use": "It has {{count}} triggers: they will be left without a mail account.",
+        "in_use_one": "It has 1 trigger: it will be left without a mail account.",
+        "in_use_bulk": "They have {{count}} triggers: they will be left without a mail account.",
+        "in_use_bulk_one": "They have 1 trigger: it will be left without a mail account."
       },
       "trigger": {
         "create_title": "New trigger",
         "create_breadcrumb": "New trigger",
         "edit_breadcrumb": "Edit trigger",
         "create_submit": "Create trigger",
-        "section_trigger": "Trigger",
         "section_condition": "Condition",
         "section_action": "Action",
         "section_mailbox": "Mail account",
@@ -1313,8 +1324,28 @@
           "not_contains": "Does not contain",
           "equals": "Equals",
           "starts_with": "Starts with"
-        }
-      }
+        },
+        "name_placeholder": "E.g. Invoices",
+        "toasts": {
+          "created": "Trigger \"{{name}}\" created",
+          "updated": "Trigger \"{{name}}\" updated",
+          "deleted": "Trigger \"{{name}}\" deleted",
+          "deleted_bulk": "{{count}} triggers deleted"
+        },
+        "delete_dialog": {
+          "title": "Delete trigger \"{{name}}\"?",
+          "title_bulk": "Delete {{count}} triggers?"
+        },
+        "in_use": "{{count}} mail accounts apply it: their emails will no longer go through it.",
+        "in_use_one": "1 mail account applies it: its emails will no longer go through it.",
+        "in_use_bulk": "{{count}} mail accounts apply them: their emails will no longer go through them.",
+        "in_use_bulk_one": "1 mail account applies them: its emails will no longer go through them."
+      },
+      "tabs_aria": "Email lists",
+      "mailboxes_plural": "mail accounts",
+      "triggers_plural": "triggers",
+      "section_general": "General",
+      "action": "Action"
     },
     "search_placeholder": "Search {{entity}}…",
     "errors": {
