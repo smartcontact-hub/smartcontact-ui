@@ -16,6 +16,9 @@
 import { expect } from '@playwright/test';
 
 const POSTVENTA = '/admin/horarios/editar/9';
+// Un horario en otra zona que la de quien mira (Ciudad de México, visto desde Madrid): DD-289.
+const LATAM = '/admin/horarios/editar/6';
+const zonaHoraria = (page) => page.getByRole('combobox', { name: 'Zona horaria' });
 const barra = (page) => page.getByRole('banner');
 const guardar = (page) => barra(page).getByRole('button', { name: 'Guardar', exact: true });
 
@@ -33,11 +36,9 @@ export default {
   id: 'horarios',
   titulo: 'Horarios · editor de un horario',
   ticket: 'SISMAC-4455',
-  // Hasta que se congele el prototipo de SISMAC-4455 (desde main, con la solución ya fundida), la vista previa de la rama
-  // de la solución, que es el mismo editor. Al congelarlo: `https://proto-sismac-4455.sc-supervisor.pages.dev` y
-  // `congelada: true`.
-  prototipo: 'https://claude-horarios-hibrido-loca.sc-supervisor.pages.dev',
-  congelada: false,
+  // La congelada del ticket (docs/PROTOTIPOS.md), que avanza con main sin cambiar de enlace.
+  prototipo: 'https://proto-sismac-4455.sc-supervisor.pages.dev',
+  congelada: true,
   // Martes 1 de diciembre de 2026, 10:30 en Madrid: la raya de «ahora» sale en el martes y las capturas no dependen de
   // cuándo se generan.
   ahora: '2026-12-01T10:30:00+01:00',
@@ -58,6 +59,9 @@ export default {
     'Reclamaciones',
     'Madrid (UTC+1)',
     'Europe/Madrid',
+    'Ciudad de México (UTC-6)',
+    'Atención a Latinoamérica en hora de Ciudad de México',
+    /\b(?:Isla de Pascua|Coyhaique|Punta Arenas|Santiago de Chile) \(UTC-\d\)/,
     /\b\d+ calendarios\b/,
     /\b1 grupo\b/,
     /\b(?:24\/7 Emergencias|Fines de Semana|Horario General|Horario LATAM|Horario Verano|Turno Mañana|Turno Noche|Turno Tarde)\b/,
@@ -119,6 +123,22 @@ export default {
       pasos: [masSabado, cerrarGlobo, { di: 'Pulsa «Horarios» en la miga de pan.', haz: (page) => barra(page).getByRole('link', { name: 'Horarios' }).click() }],
     },
     {
+      id: 'otra-zona',
+      titulo: 'Un horario en otra zona que la tuya',
+      cuando: 'Al abrir un horario cuya zona no es la de quien mira: debajo de la zona, la hora que es allí y la diferencia; «Hoy» y la raya de ahora son los de allí.',
+      ruta: LATAM,
+    },
+    {
+      id: 'buscar-zona',
+      titulo: 'Buscar la zona por país',
+      cuando: 'Al escribir un país en el buscador de la zona: salen todas sus zonas, no solo la capital.',
+      ruta: LATAM,
+      pasos: [
+        { di: 'Pulsa el desplegable «Zona horaria».', haz: (page) => zonaHoraria(page).click() },
+        { di: 'Escribe «Chile» en su buscador.', haz: (page) => page.locator('.p-select-overlay input').fill('Chile') },
+      ],
+    },
+    {
       id: 'nuevo',
       titulo: 'Un horario nuevo',
       cuando: 'Al pulsar «Nuevo horario» en la lista: el nombre espera con el cursor y la semana vacía dice cómo se dibuja.',
@@ -132,16 +152,17 @@ export default {
     { nombre: 'Cabecera', selector: '.cabecera', nota: 'Título a la izquierda; zona y «Aplicado en» a la derecha. Con poco ancho, debajo del título.' },
     { nombre: 'Nombre en el título', selector: '.titulo__nombre', nota: 'El nombre se escribe en el propio título (sin campo «Nombre»); el lápiz lleva al campo y no es una parada más del tabulador.' },
     { nombre: 'Descripción en el subtítulo', selector: '.editable--sub', nota: 'Vacía, dice «Añade una descripción».' },
-    { nombre: 'Zona horaria y «Aplicado en»', selector: '.cabecera__lado', nota: 'Rótulo y valor en dos columnas: los rótulos alineados y los valores empezando en el mismo sitio. Sin usos (un horario nuevo), solo la zona.' },
+    { nombre: 'Zona horaria y «Aplicado en»', selector: '.cabecera__lado', nota: 'Rótulo y valor en dos columnas: los rótulos alineados y los valores empezando en el mismo sitio. Sin usos (un horario nuevo), solo la zona. La zona se busca por ciudad o por país.' },
+    { nombre: 'Hora de allí', selector: '.zona__reloj', estados: ['otra-zona'], nota: 'Solo si la zona del horario no es la de quien mira (hoy, la de su navegador): «Ahora allí: 3:30 (7 h menos que tú)», con el día delante si allí es otro. Se pone al día cada minuto.' },
     { nombre: 'Un sitio donde se aplica', selector: '.aplicado__uso', nota: 'Un botón por tipo de sitio, con su icono y su número; al pasar el ratón, sus primeros nombres; al pulsarlo, la lista entera.' },
     { nombre: 'Lista de sitios (globo)', selector: '.usos', estados: ['aplicado-en'], nota: 'Con muchos sitios, buscador arriba y la lista se desplaza dentro del globo.' },
     { nombre: 'Mapa de la semana', selector: '.sv__rejilla' },
     { nombre: 'Escala de horas', selector: '.sv__ejes', nota: 'Siempre de 0 a 24, haya las franjas que haya.' },
     { nombre: 'Fila de un día', selector: '.fila' },
-    { nombre: 'Letra del día', selector: '.fila__letra', nota: 'La de hoy lleva el tooltip «Hoy».' },
+    { nombre: 'Letra del día', selector: '.fila__letra', nota: 'La de hoy lleva el tooltip «Hoy»; si la zona del horario no es la tuya, «Hoy en Ciudad de México».' },
     { nombre: 'Línea de 24 horas', selector: '.pista', nota: 'Se aprieta en un hueco y se arrastra, sin soltar, hasta donde se quiera: al soltar queda una franja.' },
     { nombre: 'Franja (barra)', selector: '.barra.barra--movible', nota: 'Sus horas escritas dentro si caben; si no, en su tooltip. Se mueve arrastrándola y se estira por sus bordes.' },
-    { nombre: 'Raya de ahora', selector: '.ahora', nota: 'Solo en el día de hoy, a la hora de la zona del horario; su tooltip dice la hora. No se interpone: apretar encima abre una franja.' },
+    { nombre: 'Raya de ahora', selector: '.ahora', nota: 'Solo en el día de hoy, a la hora de la zona del horario; su tooltip dice la hora, y el sitio si no es tu zona («Hora actual en Ciudad de México: 3:30»). No se interpone: apretar encima abre una franja.' },
     { nombre: '«+» y «Repetir en…» de un día', selector: '.fila__acciones', nota: 'Los mismos en todos los días y en la misma columna. Se ven en la fila bajo el ratón o con el foco, con su sitio reservado (nada salta); con la semana vacía, siempre.' },
     { nombre: 'Horas de una franja (globo)', selector: '.editor', estados: ['franja-nueva', 'horas-franja'], nota: 'Pegado a la barra. La papelera, más separada de la hora de fin que el resto. «Partir a las …» solo si caben dos trozos y la pausa.' },
     { nombre: 'Repetir en… (globo)', selector: '.copia', estados: ['repetir'], nota: '«Repetir» apagado hasta marcar un día, con el motivo en su tooltip.' },
@@ -225,6 +246,34 @@ export default {
         await expect(page.locator('.fila--hoy .ahora')).toHaveCount(1);
         const izq = await page.locator('.ahora').evaluate((el) => parseFloat(el.style.left));
         expect(izq).toBeCloseTo((10.5 / 24) * 100, 1);
+      },
+    },
+    {
+      texto: 'Con la zona del horario igual que la tuya no sale la hora de allí: cada dato, una vez.',
+      estado: 'editor',
+      comprobar: async (page) => {
+        await expect(page.locator('.zona__reloj')).toHaveCount(0);
+      },
+    },
+    {
+      texto: 'Con otra zona, debajo sale la hora de allí y la diferencia con la tuya, y la raya de ahora va a la hora de allí: el martes a las 3:30 en Ciudad de México cuando en Madrid son las 10:30.',
+      estado: 'otra-zona',
+      comprobar: async (page) => {
+        await expect(page.locator('.zona__reloj')).toHaveText('Ahora allí: 3:30 (7 h menos que tú)');
+        await expect(page.locator('.fila--hoy .ahora')).toHaveCount(1);
+        const izq = await page.locator('.ahora').evaluate((el) => parseFloat(el.style.left));
+        expect(izq).toBeCloseTo((3.5 / 24) * 100, 1);
+      },
+    },
+    {
+      texto: 'Buscar un país da todas sus zonas: «Chile» da Santiago de Chile, Punta Arenas, Coyhaique e Isla de Pascua.',
+      estado: 'buscar-zona',
+      comprobar: async (page) => {
+        const opciones = page.locator('.p-select-overlay [role="option"]');
+        await expect(opciones).toHaveCount(4);
+        for (const zona of ['Santiago de Chile', 'Punta Arenas', 'Coyhaique', 'Isla de Pascua']) {
+          await expect(opciones.filter({ hasText: zona })).toHaveCount(1);
+        }
       },
     },
     {
