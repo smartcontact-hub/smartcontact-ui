@@ -49,10 +49,12 @@ const log = (s = '') => process.stdout.write(s + '\n');
  *
  * DS 38 → 34 el 2026-10-20 (DD-217 §16): el hueco del rótulo a su caja pasa a token en `sc-inputtext`, `sc-inputnumber`,
  * `sc-inputtags` y `sc-select` (7 en los cinco campos).
+ *
+ * DS 32 → 31 el 2026-12-16 (DD-187): `sc-password` deja sus 2 px y pone a su rótulo el mismo hueco, con token.
  */
 export const ZONAS = [
   { nombre: 'DS · tipografía', dirs: ['projects/ui-smartcontact/src/lib/components'], tipo: 'tipografia', max: 13 },
-  { nombre: 'DS · espaciado', dirs: ['projects/ui-smartcontact/src/lib/components'], tipo: 'espaciado', max: 32 },
+  { nombre: 'DS · espaciado', dirs: ['projects/ui-smartcontact/src/lib/components'], tipo: 'espaciado', max: 31 },
   {
     nombre: 'Supervisor · tipografía',
     dirs: ['projects/supervisor/src/app', 'projects/supervisor/src/styles'],
