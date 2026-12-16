@@ -92,6 +92,11 @@ const EXCEPCIONES_DIVERGENCIA = [
     frases: ['Ninguno'],
     motivo: 'concordancia de género: idiomas ("idioma", masculino: "Nenhum") vs equipos ("equipe", femenino: "Nenhuma")',
   },
+  {
+    locales: ['fr'],
+    frases: ['Creada', 'Modificada'],
+    motivo: 'concordancia de género: cuentas de correo ("compte", masculino: "Créé") vs categorías y plantillas ("Créée")',
+  },
 ];
 
 const SEP = '─'.repeat(60);
