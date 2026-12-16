@@ -4,11 +4,12 @@ import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent,
-  ScCheckboxComponent,
   ScConfirmService,
   ScDatepickerComponent,
-  triStateOf,
+  ScSelectButtonComponent,
 } from '@smartcontact-hub/components';
+
+import { AnimateOnChangeDirective } from '@core/directives/animate-on-change.directive';
 
 import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
@@ -128,15 +129,6 @@ function unir(franjas: readonly Franja[]): Franja[] {
   return out;
 }
 
-/** ¿Las mismas franjas (en cualquier orden)? */
-function mismas(a: readonly Franja[], b: readonly Franja[]): boolean {
-  if (a.length !== b.length) return false;
-  const x = [...a].sort((p, q) => p[0] - q[0]);
-  const y = [...b].sort((p, q) => p[0] - q[0]);
-  return x.every((f, i) => f[0] === y[i][0] && f[1] === y[i][1]);
-}
-
-
 /** Lo que se hace con el ratón apretado: abrir un tramo nuevo, o mover el principio o el final de uno que ya está. */
 interface Arrastre {
   readonly dia: number;
@@ -158,7 +150,7 @@ interface Arrastre {
   /** Un tramo llevado fuera del mapa: al soltar ahí no pasa nada. */
   readonly fuera: boolean;
   /**
-   * Se apretó en un hueco con un globo abierto (las horas, «Repetir en…», una pregunta, un desplegable). Un clic ahí es
+   * Se apretó en un hueco con un globo abierto (las horas, «Copiar a…», una pregunta, un desplegable). Un clic ahí es
    * cerrarlo, como fuera de cualquier globo, no pedir una franja: solo si se arrastra se dibuja (DD-277).
    */
   readonly cierra?: boolean;
@@ -174,8 +166,9 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
  * pasa a ese día; soltado fuera del mapa, vuelve a su sitio); sus bordes se arrastran para cambiarlo. Un clic lo
  * elige y abre sus horas para escribirlas (los atajos de teclado actúan sobre el elegido).
  *
- * A la derecha de cada línea, lo mismo en todos los días (tengan cero franjas o cinco): «+» (una franja nueva en el primer
- * hueco libre, abierta para escribir) y «Repetir en…» (el día tal cual, en los días que se marquen).
+ * A la derecha de cada línea, las horas que suma el día, el «+» (una franja nueva en el primer hueco libre, abierta para
+ * escribir) y «Copiar a…» (el día tal cual, en los días que se marquen). «Copiar a…» solo en los días con franjas: sin ellas no
+ * hay nada que copiar, y su sitio queda reservado para que nada salte (DD-294).
  *
  * La escala es SIEMPRE el día entero, de 0 a 24, en todos los horarios: no se mueve al editar ni cambia de un horario a otro, y lo
  * que no es horario se ve como fuera de hora. La precisión, al escribir las horas en la barra.
@@ -192,9 +185,10 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
     '(document:keydown)': 'teclas($event)',
   },
   imports: [
+    AnimateOnChangeDirective,
     PopoverModule,
     ScButtonComponent,
-    ScCheckboxComponent,
+    ScSelectButtonComponent,
     ScDatepickerComponent,
     TooltipModule,
     TranslateModule,
@@ -324,7 +318,7 @@ export class HorarioSemanaVistaComponent {
 
   /* ── Los días ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-  /* ── Lo de la derecha de cada día: «+» y «Repetir en…» ──────────────────────────────────────────────────────────── */
+  /* ── Lo de la derecha de cada día: «+» y «Copiar a…» ──────────────────────────────────────────────────────────── */
 
   /** El tramo recién añadido o pegado, que aparece con un gesto breve para que se vea dónde ha caído. */
   protected readonly nueva = signal<{ readonly dia: number; readonly franja: Franja } | null>(null);
@@ -347,12 +341,12 @@ export class HorarioSemanaVistaComponent {
     // Se abre cuando su tramo ya está pintado.
     setTimeout(() => {
       const barra = this.barraDe(dia, franja);
-      if (barra) this.abrirEditor(dia, franja, barra, antes);
+      if (barra) this.abrirEditor(dia, franja, barra);
       else this.editorCerrado();
     }, 30);
   }
 
-  /* ── Los dos globos (horas y «Repetir en…»): se abren con el foco dentro, para que el tabulador llegue a sus campos, y al
+  /* ── Los dos globos (horas y «Copiar a…»): se abren con el foco dentro, para que el tabulador llegue a sus campos, y al
      cerrarse se lo devuelven a quien los abrió (la barra o el botón), salvo que el foco ya esté en otra parte. ── */
   protected readonly editorCaja = viewChild<ElementRef<HTMLElement>>('editorCaja');
   protected readonly copiaCaja = viewChild<ElementRef<HTMLElement>>('copiaCaja');
@@ -373,33 +367,48 @@ export class HorarioSemanaVistaComponent {
   }
 
   private readonly copiar = viewChild<Popover>('copiar');
-  /** «Repetir en…» abierto: de qué día y en cuáles. */
+  /** «Copiar a…» abierto: de qué día y a cuáles. */
   protected readonly copia = signal<{ readonly dia: number; readonly destinos: readonly number[] } | null>(null);
-  /** Si «Repetir en…» está abierto (`copia` guarda su día hasta el próximo, para que el globo no se vacíe al cerrarse). */
+  /** Si «Copiar a…» está abierto (`copia` guarda su día hasta el próximo, para que el globo no se vacíe al cerrarse). */
   protected readonly copiaAbierta = signal(false);
   protected readonly copiaVista = computed(() => {
     this.lang();
     const c = this.copia();
     if (!c) return null;
     const nombre = this.nombreDelDia(c.dia);
+    const letra = new Intl.DateTimeFormat(this.language.locale(), { weekday: 'narrow' });
     return {
       titulo: this.translate.instant('repositories.horarios.sv.copy_title', { day: nombre }) as string,
       nota: this.translate.instant('repositories.horarios.sv.copy_note', { day: nombre }) as string,
-      dias: Array.from({ length: 7 }, (_, i) => i)
-        .filter((i) => i !== c.dia)
-        .map((i) => ({ i, nombre: mayuscula(this.nombreDelDia(i)), marcado: c.destinos.includes(i) })),
-      laborables: triStateOf(laborablesSin(c.dia).filter((i) => c.destinos.includes(i)).length, laborablesSin(c.dia).length),
+      // Los siete, como las letras del mapa; el nombre entero es el de cada botón para el lector. El de origen, apagado.
+      dias: Array.from({ length: 7 }, (_, i) => ({
+        value: i,
+        label: mayuscula(this.nombreDelDia(i)),
+        letra: letra.format(aFecha(sumarDias(this.lunes(), i))),
+        disabled: i === c.dia,
+      })),
+      destinos: c.destinos,
       listo: c.destinos.length > 0,
     };
   });
 
-  /** «De lunes a viernes», de un clic: marca (o desmarca) los laborables que no son el día copiado; los demás, como estén. */
-  protected marcarLaborables(marcar: boolean): void {
+  /** Los días marcados en la fila de siete (sin el de origen, que va apagado). */
+  protected elegirDestinos(dias: readonly number[] | null): void {
     const c = this.copia();
     if (!c) return;
-    const laborables = laborablesSin(c.dia);
-    const resto = c.destinos.filter((d) => !laborables.includes(d));
-    this.copia.set({ ...c, destinos: marcar ? [...resto, ...laborables] : resto });
+    this.copia.set({ ...c, destinos: (dias ?? []).filter((d) => d !== c.dia) });
+  }
+
+  /** «Laborables», de un clic: de lunes a viernes, sin el día copiado. */
+  protected marcarLaborables(): void {
+    const c = this.copia();
+    if (c) this.copia.set({ ...c, destinos: laborablesSin(c.dia) });
+  }
+
+  /** «Todos»: los otros seis días. */
+  protected marcarTodos(): void {
+    const c = this.copia();
+    if (c) this.copia.set({ ...c, destinos: [0, 1, 2, 3, 4, 5, 6].filter((i) => i !== c.dia) });
   }
 
   protected abrirCopiar(dia: number, event: Event): void {
@@ -410,16 +419,10 @@ export class HorarioSemanaVistaComponent {
     this.copiar()?.toggle(event);
   }
 
-  /** Al cerrar «Repetir en…»: el foco vuelve a su botón y la fila deja de tener un globo abierto. */
+  /** Al cerrar «Copiar a…»: el foco vuelve a su botón y la fila deja de tener un globo abierto. */
   protected copiaCerrada(): void {
     this.devolverFoco();
     this.copiaAbierta.set(false);
-  }
-
-  protected marcarDestino(i: number, marcado: boolean): void {
-    const c = this.copia();
-    if (!c) return;
-    this.copia.set({ ...c, destinos: marcado ? [...c.destinos, i] : c.destinos.filter((d) => d !== i) });
   }
 
   /** Copia el día tal cual (sus huecos incluidos) en los días marcados: sus horas se cambian por las del día copiado. */
@@ -455,8 +458,6 @@ export class HorarioSemanaVistaComponent {
     this.avisoEditor.set(clave);
     this.cambios.detectChanges();
   }
-  /** Cómo estaba el día al abrir sus horas: al cerrarlas, si había otros días iguales, se pregunta si se cambian también. */
-  private diaAlAbrir: { readonly dia: number; readonly franjas: readonly Franja[] } | null = null;
   /** La primera franja de la semana llegó con las horas abiertas: «¿Lo repites…?» espera a que se cierren. */
   private repetirPendiente = false;
   /**
@@ -503,12 +504,11 @@ export class HorarioSemanaVistaComponent {
     return idx < 0 ? null : this.host.nativeElement.querySelector<HTMLElement>(`.pista[data-dia="${dia}"] .barra[data-idx="${idx}"]`);
   }
 
-  private abrirEditor(dia: number, franja: Franja, barra: HTMLElement, antes?: readonly Franja[], punto?: number): void {
+  private abrirEditor(dia: number, franja: Franja, barra: HTMLElement, punto?: number): void {
     this.corteAlAbrir.set(punto ?? null);
     this.ancla.set(punto === undefined ? null : { dia, minuto: punto });
     this.cerrarGlobo();
     this.copiar()?.hide();
-    this.diaAlAbrir = { dia, franjas: antes ?? this.semana()[dia] ?? [] };
     this.avisoEditor.set(null);
     this.escritas = [null, null];
     this.rechazadas = [false, false];
@@ -633,40 +633,22 @@ export class HorarioSemanaVistaComponent {
     if (idx >= 0) this.quitar(e.dia, idx);
   }
 
-  /** Al cerrar las horas: «¿Lo repites…?» si esperaba, o «¿Cambias también…?» si el día cambió y otros eran iguales. */
+  /**
+   * Al cerrar las horas: «¿Lo repites…?» si esperaba. Ya no se pregunta «¿Los cambias también?» al cambiar un día igual a otros:
+   * salía en cada cambio, y para cambiar varios días están «Copiar a…» y ⌘D (DD-294).
+   */
   protected editorCerrado(): void {
     this.devolverFoco();
-    const a = this.diaAlAbrir;
-    const tocada = this.editada()?.franja;
     this.editada.set(null);
-    this.diaAlAbrir = null;
     this.avisoEditor.set(null);
     if (this.repetirPendiente) {
       this.repetirPendiente = false;
       setTimeout(() => void this.preguntarRepetir(), 0);
-      return;
     }
-    if (!a) return;
-    const ahora = this.semana()[a.dia] ?? [];
-    if (a.franjas.length === 0 || ahora.length === 0 || mismas(a.franjas, ahora)) return;
-    const otros = this.semana()
-      .map((f, i) => (i !== a.dia && mismas(f, a.franjas) ? i : -1))
-      .filter((i) => i >= 0);
-    if (otros.length > 0) setTimeout(() => void this.preguntarTambien(a.dia, otros, ahora, tocada), 0);
   }
 
   private nombreDelDia(i: number, formato: 'long' | 'short' = 'long'): string {
     return new Intl.DateTimeFormat(this.language.locale(), { weekday: formato }).format(aFecha(sumarDias(this.lunes(), i)));
-  }
-
-  /** Unos días dichos de corrido: «de martes a viernes» si van seguidos (tres o más), «martes y jueves» si no. */
-  private diasTexto(dias: readonly number[]): string {
-    const orden = [...dias].sort((a, b) => a - b);
-    const seguidos = orden.length >= 3 && orden.every((d, k) => k === 0 || d === orden[k - 1] + 1);
-    if (seguidos) {
-      return this.translate.instant('repositories.horarios.sv.days_range', { from: this.nombreDelDia(orden[0]), to: this.nombreDelDia(orden[orden.length - 1]) }) as string;
-    }
-    return new Intl.ListFormat(this.language.locale(), { type: 'conjunction' }).format(orden.map((d) => this.nombreDelDia(d)));
   }
 
   /** El primer día con franjas y los días que siguen sin configurar (ni cerrados): a ellos se puede repetir su horario. */
@@ -694,7 +676,8 @@ export class HorarioSemanaVistaComponent {
     const objetivo = this.objetivoDelDia(sug.origen);
     const respuesta = this.confirm.request({
       title: this.translate.instant('repositories.horarios.sv.repeat_title') as string,
-      body: this.translate.instant(`repositories.horarios.sv.${clave}`, { day: mayuscula(sug.nombre) }) as string,
+      // El día como lo escribe el idioma, en minúscula donde la lleva: «El lunes ya tiene horario», «Monday already has hours».
+      body: this.translate.instant(`repositories.horarios.sv.${clave}`, { day: sug.nombre }) as string,
       acceptLabel: this.translate.instant('repositories.horarios.sv.repeat_yes') as string,
       rejectLabel: this.translate.instant('repositories.horarios.sv.repeat_no') as string,
       icon: 'event_repeat',
@@ -703,28 +686,6 @@ export class HorarioSemanaVistaComponent {
     this.colocarGlobo(objetivo);
     const acepta = await respuesta;
     if (acepta) this.repetir(sug.origen, destinos);
-  }
-
-  /**
-   * El día cambiado tenía el mismo horario que otros: ¿se cambian también? Así, pasar el lunes de 9–18 a 9–19 deja a mano
-   * hacer lo mismo de martes a viernes con un clic, sin preguntar nada si no había otros iguales.
-   */
-  private async preguntarTambien(dia: number, otros: readonly number[], franjas: readonly Franja[], tocada?: Franja): Promise<void> {
-    // Pegado a la franja que se acaba de tocar, que es donde está mirando quien la cambió (no en el borde del mapa); sin ella
-    // (ya no está), al día.
-    const objetivo = (tocada && this.barraDe(dia, tocada)) || this.objetivoDelDia(dia);
-    const nombre = this.nombreDelDia(dia);
-    const respuesta = this.confirm.request({
-      title: this.translate.instant('repositories.horarios.sv.also_title', { days: this.diasTexto(otros) }) as string,
-      body: this.translate.instant('repositories.horarios.sv.also_body', { days: mayuscula(this.diasTexto(otros)) }) as string,
-      acceptLabel: this.translate.instant('repositories.horarios.sv.also_yes') as string,
-      rejectLabel: this.translate.instant('repositories.horarios.sv.also_no', { day: nombre }) as string,
-      icon: 'event_repeat',
-      target: objetivo,
-    });
-    this.colocarGlobo(objetivo);
-    if (!(await respuesta)) return;
-    this.semanaChange.emit(this.semana().map((f, i) => (otros.includes(i) ? franjas.map((x): Franja => [x[0], x[1]]) : f)));
   }
 
   /**
@@ -874,6 +835,20 @@ export class HorarioSemanaVistaComponent {
     setTimeout(() => this.anuncio.set(texto), 50);
   }
 
+  /** «9 h», «8 h 30 min». */
+  private duracion(minutos: number): string {
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return this.translate.instant(m === 0 ? 'repositories.horarios.sv.duration_h' : 'repositories.horarios.sv.duration_hm', { h, m }) as string;
+  }
+
+  /** «42 h a la semana», encima de las horas de cada día (DD-294); sin franjas, nada. */
+  protected readonly totalSemana = computed(() => {
+    this.lang();
+    const total = this.semana().reduce((s, dia) => s + dia.reduce((t, [a, b]) => t + (cruzaMedianoche([a, b]) ? MINUTOS_DEL_DIA - a + b : b - a), 0), 0);
+    return total > 0 ? (this.translate.instant('repositories.horarios.sv.week_total', { total: this.duracion(total) }) as string) : null;
+  });
+
   protected readonly dias = computed(() => {
     this.lang();
     const hoy = this.hoy();
@@ -950,6 +925,8 @@ export class HorarioSemanaVistaComponent {
         }
       }
       const minutos = todos.reduce((s, t) => s + (t.b - t.a), 0);
+      // Lo guardado en la semana, sin el arrastre: el saltito de la cifra, al soltar, no a cada paso (DD-294).
+      const guardados = [...propios, ...fijos].reduce((s, [a, b]) => s + (b - a), 0);
       const ahoraMin = this.momento().minutos;
       const ahoraVisible = fecha === hoy && ahoraMin >= min && ahoraMin <= max;
       const lugar = this.otroReloj();
@@ -976,6 +953,8 @@ export class HorarioSemanaVistaComponent {
         lleno: propios.length >= FRANJAS_POR_DIA,
         copiado: this.copiados().includes(i),
         minutos,
+        horas: minutos > 0 ? this.duracion(minutos) : '',
+        guardados,
         aria: `${largo.format(aFecha(fecha))}: ${barras.length > 0 ? barras.map((b) => b.texto).join(', ') : cerrado}`,
       };
     });
@@ -1106,7 +1085,7 @@ export class HorarioSemanaVistaComponent {
       if (!r) return;
       if (unir([...franjas, r]).length > FRANJAS_POR_DIA) return this.noCabe(a.dia);
       if (Math.abs(event.clientX - a.x0) >= UMBRAL) {
-        this.poner(a.dia, unir([...franjas, r]), true);
+        this.poner(a.dia, unir([...franjas, r]));
         return;
       }
       // Un clic en un hueco: su media hora, con sus horas abiertas para escribirlas (como el «+»), no una franja callada.
@@ -1119,7 +1098,7 @@ export class HorarioSemanaVistaComponent {
       setTimeout(() => this.nueva.set(null), 600);
       setTimeout(() => {
         const barra = this.barraDe(a.dia, queda);
-        if (barra) this.abrirEditor(a.dia, queda, barra, franjas);
+        if (barra) this.abrirEditor(a.dia, queda, barra);
         else this.editorCerrado();
       }, 30);
       return;
@@ -1130,7 +1109,7 @@ export class HorarioSemanaVistaComponent {
     if (!f || !a.vivo || a.fuera) {
       if (f) this.enfocar(a.dia, f);
       const barra = f && !a.vivo && !a.fuera ? this.barraDe(a.dia, f) : null;
-      if (f && barra) this.abrirEditor(a.dia, f, barra, undefined, Math.round(a.actual / HUECO) * HUECO);
+      if (f && barra) this.abrirEditor(a.dia, f, barra, Math.round(a.actual / HUECO) * HUECO);
       return;
     }
     if (a.modo === 'mover') {
@@ -1152,13 +1131,13 @@ export class HorarioSemanaVistaComponent {
         this.semanaChange.emit(semana);
         this.enfocar(a.destino, sitio);
       } else if (s !== 0) {
-        this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nueva]), true);
+        this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nueva]));
         this.enfocar(a.dia, nueva);
       }
       return;
     }
     const nuevo = this.bordeMovido(a, f[0], f[1]);
-    if (nuevo[0] !== f[0] || nuevo[1] !== f[1]) this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nuevo]), true);
+    if (nuevo[0] !== f[0] || nuevo[1] !== f[1]) this.poner(a.dia, unir([...franjas.filter((x) => x !== f), nuevo]));
   }
 
   protected cancelar(): void {
@@ -1252,7 +1231,7 @@ export class HorarioSemanaVistaComponent {
   /**
    * Dónde pega Ctrl/Cmd + V: manda el foco, que es donde se está trabajando con el teclado, no el ratón que se quedó parado
    * sobre otro día (DD-281). Con un tramo elegido, en el día de abajo (pegar otra vez sigue bajando, como Ctrl/Cmd + D); con el
-   * foco en otra cosa de un día (su «+», «Repetir en…»), en ese día. Solo con el foco fuera del mapa, en el día bajo el ratón.
+   * foco en otra cosa de un día (su «+», «Copiar a…»), en ese día. Solo con el foco fuera del mapa, en el día bajo el ratón.
    */
   private diaDondePegar(t: { dia: number; idx: number } | null): number | null {
     if (t) return (t.dia + 1) % 7;
@@ -1405,24 +1384,12 @@ export class HorarioSemanaVistaComponent {
     (globo === 'editor' ? this.editor() : this.copiar())?.hide();
   }
 
-  /**
-   * Cambia las franjas de un día. Con `preguntar`, si otros días tenían el mismo horario que este antes del cambio, el globo
-   * ofrece cambiarlos también (no al vaciar el día ni con los atajos de teclado, que se repiten seguidos).
-   */
-  private poner(dia: number, franjas: readonly Franja[], preguntar = false): void {
-    const semana = this.semana();
-    const antes = semana[dia] ?? [];
-    const otros =
-      preguntar && antes.length > 0 && franjas.length > 0 && !mismas(antes, franjas)
-        ? semana.map((f, i) => (i !== dia && mismas(f, antes) ? i : -1)).filter((i) => i >= 0)
-        : [];
-    this.semanaChange.emit(semana.map((f, i) => (i === dia ? franjas : f)));
+  /** Cambia las franjas de un día. */
+  private poner(dia: number, franjas: readonly Franja[]): void {
+    this.semanaChange.emit(this.semana().map((f, i) => (i === dia ? franjas : f)));
     // Si la franja con las horas abiertas ya no está (quitada con la papelera, con Supr, cortada, fundida al arrastrar…), el globo se
     // cierra: no se queda colgado sobre un hueco con unas horas que ya no existen.
     const abierta = this.editada();
     if (abierta && abierta.dia === dia && !franjas.some((f) => iguales(f, abierta.franja))) this.editor()?.hide();
-    // La franja tocada: la que no estaba antes (la nueva, la movida o la estirada).
-    const tocada = franjas.find((f) => !antes.some((x) => iguales(x, f)));
-    if (otros.length > 0) setTimeout(() => void this.preguntarTambien(dia, otros, franjas, tocada), 0);
   }
 }

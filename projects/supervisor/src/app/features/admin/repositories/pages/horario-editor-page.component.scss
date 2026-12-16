@@ -9,9 +9,10 @@
 /* Nombre, descripción y zona horaria en una fila bajo el título (con poco ancho, apilados). */
 .bloque {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
   gap: var(--sc-spacing-1);
-  margin-block-end: var(--sc-spacing-1-5);
+  margin-block-end: var(--sc-spacing-2);
 
   @media (max-width: 899px) {
     grid-template-columns: minmax(0, 1fr);
@@ -56,156 +57,48 @@
   color: var(--sc-text-secondary);
 }
 
-/* La cabecera (DD-272, DD-293): a la izquierda, el nombre (el título, que se escribe ahí mismo) y la descripción en su caja;
-   a la derecha, la zona horaria (a la altura del título) y dónde se aplica. Con poco ancho, uno debajo del otro. */
+/* La cabecera (DD-294): el título con el nombre y, debajo, a quién afecta. */
 .cabecera {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sc-spacing-1) var(--sc-spacing-2);
-  margin-block-end: var(--sc-spacing-1-5);
-}
-
-/* Dos columnas, rótulo y valor: los rótulos alineados a la derecha, pegados a su valor, y los valores empezando en el mismo
-   sitio (la zona y los usos se leen como una ficha de dos líneas, no como dos piezas sueltas). */
-.cabecera__lado {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  justify-items: start;
-  gap: var(--sc-spacing-0-5);
-
-  > .contexto__rotulo {
-    justify-self: end;
-  }
-}
-
-.cabecera__texto {
-  flex: 1 1 var(--sc-spacing-25);
-  display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sc-spacing-1);
-  min-inline-size: 0;
-}
-
-/* La caja de la descripción (DD-293): ocupa la columna del título, con su rótulo encima, como en los demás editores. */
-.cabecera__descripcion {
-  align-self: stretch;
-}
-
-.cabecera__error {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sc-spacing-0-375);
-  margin: 0;
-  color: var(--sc-text-danger);
-}
-
-/* El título y, a su lado, el lápiz y si está abierto ahora. */
-.titulo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
-  max-inline-size: 100%;
+  gap: var(--sc-spacing-0-5);
+  margin-block-end: var(--sc-spacing-1);
 
   .page__heading {
     margin: 0;
-    min-inline-size: 0;
   }
 }
 
-/*
- * Un texto que se escribe donde se lee (como el nombre de un horario en Cal.com): el campo mide lo que su texto (un gemelo
- * invisible le da el ancho, `data-valor`) y no parece un campo hasta que se pasa el ratón (fondo suave alrededor, sin mover
- * nada) o se entra (anillo de foco). Sin texto, su ejemplo en gris.
- */
-.editable {
-  display: inline-grid;
-  max-inline-size: 100%;
-  vertical-align: top;
-
-  &::after {
-    content: attr(data-valor) ' ';
-    grid-area: 1 / 1;
-    min-inline-size: 0;
-    overflow: hidden;
-    visibility: hidden;
-    white-space: pre;
-  }
-}
-
-.editable__campo {
-  grid-area: 1 / 1;
-  min-inline-size: 0;
-  inline-size: 100%;
+.cabecera__usos {
   margin: 0;
+  color: var(--sc-text-secondary);
+}
+
+.cabecera__nombre {
+  color: var(--sc-text-primary);
+}
+
+/* Cada sitio, un botón con aspecto de enlace: abre su lista entera en un globo pegado a él. */
+.cabecera__uso {
   padding: 0;
   border: 0;
-  background: transparent;
-  color: inherit;
+  background: none;
+  color: var(--sc-text-link);
   font: inherit;
-  letter-spacing: inherit;
-  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: var(--sc-spacing-0-125);
+  cursor: pointer;
 
-  &::placeholder {
-    color: var(--sc-text-subtle);
-    opacity: 1;
+  &:hover,
+  &[aria-expanded='true'] {
+    text-decoration-style: solid;
   }
 
-  &:focus {
-    outline: none;
-  }
-}
-
-/* El nombre y su lápiz, una pieza: el fondo al pasar el ratón y el anillo de foco los rodean a los dos. */
-.titulo__nombre {
-  border-radius: var(--sc-radius-sm);
-  transition-property: background-color, box-shadow;
-  transition-duration: 150ms;
-
-  &:hover {
-    background-color: var(--sc-bg-hover);
-    box-shadow: 0 0 0 var(--sc-spacing-0-375) var(--sc-bg-hover);
-  }
-
-  &:focus-within {
+  &:focus-visible {
     outline: var(--sc-focus-ring-width) solid var(--sc-border-focus);
-    outline-offset: var(--sc-spacing-0-375);
-    background-color: transparent;
-    box-shadow: none;
-  }
-
-  &:has([aria-invalid='true']) {
-    outline-color: var(--sc-border-error);
-  }
-}
-
-.titulo__nombre {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sc-spacing-0-375);
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-/* El lápiz, pegado al nombre y en gris claro (como en Cal.com): dice que se puede cambiar y lleva a escribirlo. Se oscurece
-   al pasar por el nombre. */
-.editable__lapiz {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  color: var(--sc-text-subtle);
-  cursor: text;
-  transition-property: color;
-  transition-duration: 150ms;
-
-  .titulo__nombre:hover &,
-  .titulo__nombre:focus-within & {
-    color: var(--sc-text-secondary);
+    outline-offset: var(--sc-spacing-0-125);
+    border-radius: var(--sc-radius-sm);
   }
 }
 
@@ -297,49 +190,6 @@
 .vistas {
   display: flex;
   margin-block-end: var(--sc-spacing-1);
-}
-
-.contexto__rotulo {
-  color: var(--sc-text-secondary);
-}
-
-/* Bajo el campo de la zona, en su columna: qué hora es allí cuando no es la de quien mira (DD-289). */
-.zona__reloj {
-  grid-column: 2;
-  color: var(--sc-text-secondary);
-}
-
-.aplicado {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sc-spacing-0-5);
-}
-
-/* Cada sitio es un botón sin caja propia: lo que se ve es su chip. Al pasar el ratón, con el foco o con su lista abierta, un
-   contorno dice que se pulsa. */
-.aplicado__uso {
-  display: inline-flex;
-  padding: 0;
-  border: 0;
-  border-radius: var(--sc-radius-full);
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  transition: box-shadow 150ms ease-out;
-
-  &:hover {
-    box-shadow: 0 0 0 1px var(--sc-border-strong);
-  }
-
-  &[aria-expanded='true'] {
-    box-shadow: 0 0 0 1px var(--sc-border-info);
-  }
-
-  &:focus-visible {
-    outline: var(--sc-focus-ring-width) solid var(--sc-border-focus);
-    outline-offset: 2px;
-  }
 }
 
 /* La lista entera de un sitio, en su globo (con el relleno de las filas del globo de Columnas): el título con la cifra, el

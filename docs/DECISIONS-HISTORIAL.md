@@ -37,7 +37,61 @@
 
 ---
 
+## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los campos en una fila, «Aplicado en» en una línea, «Copiar a…» con los siete días y las horas de cada día
+
+**Contexto** · Al revisar el editor cerrado (DD-293) para rehacer la entrega, producto lo comparó con la tabla de la propuesta
+de diseño (nombre, descripción y zona en una fila de campos; las horas de cada día a la derecha del mapa; la leyenda; «Este
+horario se usa en 11 sitios») y señaló cinco cosas: el título que se escribe y la caja de la descripción debajo eran dos
+formas de escribir en la misma cabecera; el tooltip de «Aplicado en» y después el globo eran dos pasos para leer lo mismo;
+«¿Los cambias también?» salía tras cada cambio de un día igual a otros, y se hacía pesado; «Repetir en…» sonaba a la
+repetición de un calendario («repetir el sábado de lunes a viernes»), no a copiar las franjas de un día; y faltaba la cifra
+de horas, que es lo que se comprueba al cerrar un turno.
+
+**Decisión** · (enmienda DD-271, DD-272 §1, §3, §5 y §7, DD-281 §2 y DD-293 §1 y §2)
+1. **Nombre, descripción y zona horaria, en una fila de campos del DS** (`sc-inputtext`, `sc-inputtext` y `sc-select`, a
+   1 : 2 : 1), con su rótulo encima, como en las demás fichas. El nombre es obligatorio con el aviso de DD-219; al crear, el
+   cursor empieza en él. Con poco ancho, se apilan. La hora de allí, cuando la zona no es la tuya (DD-289), es la ayuda del
+   campo de la zona.
+2. **El título repite el nombre como texto** («Nuevo horario» mientras está vacío), sin lápiz: se escribe en un solo sitio.
+3. **«Aplicado en», una línea bajo el título**: «Aplicado en Reclamaciones y 4 calendarios». Un sitio solo es su nombre
+   (acortado a 32 letras, entero para el lector de pantalla); si es un grupo, enlaza a su ficha. Una cifra («4 calendarios»)
+   es un botón que abre la lista entera en el globo de DD-272 §5 (buscador con más de 12, Esc devuelve el foco). Fuera los
+   chips y el tooltip con los 15 primeros. Sin usos, no sale.
+4. **Fuera «¿Los cambias también?»**: cambiar un día solo cambia ese día. Para llevarlo a otros, «Copiar a…». Se queda
+   «¿Lo repites de lunes a viernes?» tras la primera franja de la semana, que es cuando ahorra trabajo.
+5. **«Copiar a…» es un botón de texto** en cada día con franjas (al pasar por la fila o con el foco, como en DD-281 §2). Abre
+   «Copiar el lunes a» con los siete días en una fila (`sc-selectbutton` múltiple, L M X J V S D, con el nombre entero para
+   el lector), el de origen apagado, los atajos «Laborables» y «Todos», y «Copiar», apagado hasta elegir un día.
+6. **Las horas de cada día y las de la semana**: «9 h» o «3 h 30 min» a la izquierda del «+», en gris y en cifras tabulares,
+   y «42 h a la semana» al pie del mapa, junto a la leyenda «En hora · Fuera de hora». La cifra da un saltito (el
+   `animate-sc-bump` del DS) cuando cambia lo guardado en el día, no mientras se arrastra.
+
+**Razón** · Quien abre Horarios lo hace pocas veces al año: gana lo que ya conoce de las demás fichas. Un campo con rótulo
+dice sin leer nada dónde se escribe, y la fila de tres campos es la pieza que desarrollo ya monta. Una línea con enlaces se
+lee de un vistazo y no esconde nada tras el ratón. La cifra de horas es lo único que la barra no dice: 9:00–14:00 y
+15:30–19:00 son 8 h 30 min, y hasta ahora había que sumarlo de cabeza.
+
+**Descartadas** ·
+- *Un resumen a la derecha del mapa, como el de la ficha de grupo*: el mapa ya es el resumen, y la columna lo estrecha
+  (a 1.280 una franja de 30 minutos bajaría de 21 px).
+- *Dejar el nombre en el título (DD-272)*: con la descripción en su caja (DD-293), la cabecera tenía dos formas de escribir.
+- *Preguntar «¿Los cambias también?» solo la primera vez*: sigue siendo una pregunta tras un gesto que no la pedía.
+- *Mantener «Repetir en…» con el icono*: el icono pedía el tooltip para entenderse y la palabra se leía como una repetición de
+  calendario. «Copiar a…» con el destino escrito no se confunde con el portapapeles, que era el motivo de DD-271 para
+  dejarlo.
+
+**Consecuencias** · Vuelven las horas por día y la leyenda que DD-271 quitó («cada dato, una vez»): la barra dice cuándo; la
+cifra, cuánto. Fuera las claves `name_title_placeholder`, `rename`, `usage_more`, `sv.days_range`, `sv.also_*` y
+`sv.repeat_weekdays`; nuevas `sv.copy_to`, `sv.copy_weekdays`, `sv.copy_every_day`, `sv.duration_*`, `sv.week_total` y
+`sv.legend_*`, en es, en, fr y pt. `e2e/supervisor/horarios-estres.spec.ts` suma la prueba de las horas y reescribe las de
+«Copiar a…», «Aplicado en», el nombre y la descripción. La COA y la entrega de SISMAC-4455 se rehacen con esto. Nada del DS
+ni de tokens.
+
+---
+
 ## DD-293 · 2026-12-16 — En el editor de Horarios, la descripción va en su caja con su rótulo, y los horarios de ejemplo se escriben como en español
+
+> **Enmendada después** · §1 y §2 por DD-294 (2026-12-16). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Al cerrar Horarios para la entrega a desarrollo, producto pidió una caja para la descripción. Desde DD-272
 se escribía en el subtítulo, sin rótulo ni borde: con texto se leía como un subtítulo más y, vacía, solo un «Añade una
@@ -631,6 +685,8 @@ quien los usa: el compilador ya no los emite. Con las reglas puestas, una pieza 
 
 ## DD-281 · 2026-12-13 — El editor de Horarios tras las recomendaciones del estrés
 
+> **Enmendada después** · §2 por DD-294 (2026-12-16). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · El estrés del editor de Horarios (DD-277) dejó seis puntos de gravedad media o baja que cambiaban lo que se ve o lo
 decidido en DD-271, así que quedaron como recomendación. Medido a 1.280 px sobre un build de producción:
 1. Una franja de 30 minutos mide 21,6 px y sus dos bordes que se agarran se comían casi todo: solo a ±3 px del centro un clic
@@ -974,7 +1030,7 @@ guardar».
 
 ## DD-272 · 2026-12-01 — En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo
 
-> **Enmendada después** · §3 por DD-277 (2026-12-11); §4 por DD-289 (2026-12-14); §2 y §8 por DD-293 (2026-12-16). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §3 por DD-277 (2026-12-11); §4 por DD-289 (2026-12-14); §2 y §8 por DD-293 (2026-12-16); §1, §3, §5 y §7 por DD-294 (2026-12-16). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
 un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de
@@ -1034,7 +1090,7 @@ que sea la regla de los editores de una sola vista (Horarios, Festivos…), no u
 
 ## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
 
-> **Enmendada después** · DD-277 (2026-12-11) y DD-281 (2026-12-13). Lo vigente es lo que dicen esas entradas.
+> **Enmendada después** · DD-277 (2026-12-11), DD-281 (2026-12-13) y DD-294 (2026-12-16). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus
 franjas: dos visibles, el resto tras un «+N», y el «+» desaparecía con dos franjas. Una prueba de estrés lo midió: la

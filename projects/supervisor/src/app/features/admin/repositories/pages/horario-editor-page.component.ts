@@ -7,12 +7,10 @@ import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent,
-  ScChipComponent,
   ScInputTextComponent,
   ScSearchComponent,
   ScSelectComponent,
 } from '@smartcontact-hub/components';
-import { ScIconComponent } from '@smartcontact-hub/icons';
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
@@ -28,7 +26,7 @@ import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 import { HorarioSemanaVistaComponent } from '../components/horario/horario-semana-vista.component';
 import { DIAS_DE_LA_SEMANA } from '../components/horario/horario-semana.component';
 import { subcanalesConHorario } from '../state/horario-uso.service';
-import { CLAVE_DE_USO, ICONO_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
+import { CLAVE_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
 import {
   DESCRIPCION_MAXIMA,
   type Horario,
@@ -63,14 +61,10 @@ const FALTA_NOMBRE = 'repositories.horarios.errors.name_required';
 const CAMPOS_DE_HORAS: ReadonlySet<string> = new Set(['week', 'timezone', 'periods', 'specials', 'holidayCalendarIds']);
 /** Cuántos pasos se pueden deshacer con Ctrl/Cmd + Z. */
 const MAX_PASOS = 50;
-/** «Aplicado en»: un tooltip no se desplaza, así que enseña como mucho estos nombres y «y N más» (como `sc-group-popover`). */
-const NOMBRES_EN_TOOLTIP = 15;
-/** Un nombre suelto en su chip, como mucho de estas letras; más largo, acaba en «…» y el entero sale en su tooltip. */
-const NOMBRE_EN_CHIP = 32;
+/** Un nombre suelto en «Se usa en», como mucho de estas letras; más largo, acaba en «…» y el entero se lee en su lista. */
+const NOMBRE_EN_LINEA = 32;
 /** La lista entera de un sitio lleva buscador con más de estos nombres (como el globo de Columnas). */
 const BUSCADOR_DESDE = 12;
-/** En el tooltip, cada nombre en una línea: más largo que esto, acaba en «…» (15 nombres de 100 letras medían 1.231 px de alto). */
-const NOMBRE_EN_TOOLTIP = 30;
 const acortar = (texto: string, max: number): string => (texto.length > max ? `${texto.slice(0, max - 1).trimEnd()}…` : texto);
 const ES_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
 /** Lo que se edita: las noches en sus dos trozos (`partirMedianoche`). Lo que se guarda: las noches enteras otra vez. */
@@ -92,11 +86,9 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
     ScButtonComponent,
     PopoverModule,
     RouterLink,
-    ScChipComponent,
     ScInputTextComponent,
     ScSearchComponent,
     ScSelectComponent,
-    ScIconComponent,
     TooltipModule,
     TranslateModule,
   ],
@@ -155,7 +147,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
 
   /** Se valida la semana tal como se guarda: un turno de noche, entero (en el mapa va partido en dos días). */
   protected readonly faltaDeSemana = computed(() => validarSemana(unirMedianoche(this.form().week)));
-  /** Lo que cabe en el título y el subtítulo sin cortarse (límites del horario, `horarios.core`). */
+  /** Los límites del nombre y la descripción (`horarios.core`). */
   protected readonly nombreMaximo = NOMBRE_MAXIMO;
   protected readonly descripcionMaxima = DESCRIPCION_MAXIMA;
   private readonly faltas = computed<readonly string[]>(() => {
@@ -263,30 +255,26 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   }
 
   /**
-   * «Aplicado en»: un chip por sitio con su cifra o, si es uno solo, su nombre (acortado si es largo). Al pasar el ratón, los
-   * primeros nombres y «y N más»; al pulsarlo (o con Intro), la lista entera en un globo pegado a él.
+   * «Aplicado en Reclamaciones y 4 calendarios» (DD-294): por cada sitio, su cifra o, si es uno solo, su nombre (acortado si es
+   * largo). Una cifra abre la lista entera en un globo pegado a ella; sin tooltip, que repetía lo mismo con otro gesto.
    */
-  protected readonly chipsDeUso = computed(() => {
+  protected readonly partesDeUso = computed(() => {
     this.lang();
     return this.usos().map((u) => {
-      const nombres = u.items.map((i) => i.nombre);
-      const uno = nombres.length === 1 ? nombres[0]! : null;
-      const largo = uno !== null && uno.length > NOMBRE_EN_CHIP;
-      const resto = nombres.length - NOMBRES_EN_TOOLTIP;
-      const mas = resto > 0 ? [this.translate.instant('repositories.horarios.usage_more', { count: resto }) as string] : [];
+      const uno = u.items.length === 1 ? u.items[0]! : null;
       return {
         tipo: u.tipo,
-        icono: ICONO_DE_USO[u.tipo],
-        etiqueta: uno === null ? this.cuantos(u.tipo, nombres.length) : acortar(uno, NOMBRE_EN_CHIP),
-        // Cada nombre, en una línea del tooltip: los largos, acortados (enteros en la lista).
-        tip: uno === null ? [...nombres.slice(0, NOMBRES_EN_TOOLTIP).map((n) => acortar(n, NOMBRE_EN_TOOLTIP)), ...mas].join('\n') : largo ? uno : '',
-        // Acortado, el lector oye el nombre entero.
-        aria: largo ? uno : null,
+        etiqueta: uno === null ? this.cuantos(u.tipo, u.items.length) : acortar(uno.nombre, NOMBRE_EN_LINEA),
+        // Uno solo: su nombre lleva a su ficha (un grupo) o se queda en texto (un calendario, aún sin pantalla); una lista de uno
+        // no dice nada más.
+        uno: uno !== null,
+        grupoId: uno?.grupoId ?? null,
+        entero: uno && uno.nombre.length > NOMBRE_EN_LINEA ? uno.nombre : null,
       };
     });
   });
 
-  /** El globo de la lista, del ancho del campo de zona (encima del que suele abrirse) y sin el relleno de PrimeNG. */
+  /** El globo de la lista, del ancho de un campo y sin el relleno de PrimeNG. */
   protected readonly estiloListaDeUsos = { width: 'var(--sc-spacing-18)' };
   protected readonly ptListaDeUsos = { content: { style: { padding: '0' } } };
   private readonly listaDeUsos = viewChild<Popover>('listaDeUsos');
@@ -336,8 +324,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     const activo = document.activeElement;
     if (origen?.isConnected && (!activo || activo === document.body || !!activo.closest('.p-popover'))) origen.focus({ preventScroll: true });
   }
-
-  protected readonly iconoDeUso = ICONO_DE_USO;
 
   /** El horario tal como está guardado; `null` al crear. */
   private readonly guardado = signal<Borrador | null>(null);
@@ -415,21 +401,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
 
-  /* ── El nombre, escrito en el título (DD-272); la descripción va en su caja (DD-293) ──────────────────────────── */
-
-  /** Lo que tenía el campo al entrar: Esc lo devuelve. */
-  private alEntrar = '';
-  protected recordarAlEntrar(event: FocusEvent): void {
-    this.alEntrar = (event.target as HTMLInputElement).value;
-  }
-  /** Esc: deja el texto como estaba al entrar y sale del campo. */
-  protected volverAlSalir(event: Event, campo: 'name'): void {
-    const input = event.target as HTMLInputElement;
-    input.value = this.alEntrar;
-    this.update(campo, this.alEntrar);
-    input.blur();
-  }
-
   ngOnInit(): void {
     // La misma página sirve otro horario sin desmontarse (al guardar como copia se pasa a la copia): se carga cada vez que cambia el id.
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => this.cargar(p.get('id')));
@@ -445,7 +416,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       this.form.set({ ...VACIO, timezone: zonaParaUnoNuevo(this.store.items().map((h) => h.timezone), zonaDeQuienMira()) });
       this.seedFromDuplicate();
       this.dirtyState.markPristine();
-      // Un horario nuevo empieza por su nombre: el cursor, en el título (DD-272).
+      // Un horario nuevo empieza por su nombre: el cursor, en su campo (DD-272 §3).
       afterNextRender(
         () => {
           const campo = document.getElementById('horario-name');

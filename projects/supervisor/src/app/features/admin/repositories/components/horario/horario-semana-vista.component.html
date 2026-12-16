@@ -94,11 +94,12 @@
               ></span>
             }
           </span>
-          <!-- Lo mismo en todos los días, tengan las franjas que tengan: «+» y «Repetir en…», en la misma columna. Las horas exactas
-               se escriben en la propia barra (un clic la abre). El «+» se ve siempre: sin el ratón encima, el mapa no parece de solo
-               lectura (DD-281). «Repetir en…», en la fila bajo el ratón o con el foco (su sitio, reservado: nada salta); con la
-               semana vacía, siempre. -->
+          <!-- Lo mismo en todos los días: sus horas, el «+» y «Copiar a…», en la misma columna. Las horas exactas se escriben en la
+               propia barra (un clic la abre). El «+» se ve siempre (DD-281). «Copiar a…», en la fila bajo el ratón o con el foco (su
+               sitio, reservado: nada salta), y solo en los días con franjas. -->
           <span class="fila__acciones">
+            <!-- DD-294: cuántas horas se atiende ese día; un día sin franjas, nada (ya lo dice su línea). -->
+            <span class="fila__horas sc-text-caption-regular" [scAnimateOnChange]="d.guardados" animateClass="animate-sc-bump">{{ d.horas }}</span>
             <!-- pieza nueva: DD-271, el «+» de solo icono en cada día. Su nombre es su tooltip (también apagado): sin hueco,
                  dice por qué. -->
             <sc-button
@@ -110,14 +111,18 @@
               [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : d.lleno ? 'repositories.horarios.sv.max_full' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre }"
               (clicked)="anadir(d.indice)"
             />
-            <!-- pieza nueva: DD-271, «Repetir en…» de solo icono en cada día: abre las casillas de los otros días. El icono es el
-                 de un evento que se repite (no el de copiar, que se lee como «al portapapeles»). -->
+            <!-- DD-294: «Copiar a…» con texto, no con icono: el de copiar se leía «al portapapeles» y el de repetir en el calendario,
+                 como algo de Calendarios. Abre los siete días para marcar a cuáles se copia. -->
+            <!-- Un día sin franjas no tiene nada que copiar: su botón no se ve, pero guarda su sitio. -->
             <sc-button
-              class="fila__repetir"
+              class="fila__copiar"
+              [class.fila__copiar--vacio]="d.franjas.length === 0"
+              [attr.aria-hidden]="d.franjas.length === 0 ? true : null"
+              [attr.inert]="d.franjas.length === 0 ? '' : null"
               variant="secondary"
               appearance="text"
               size="sm"
-              icon="event_repeat"
+              [label]="'repositories.horarios.sv.copy_to' | translate"
               [ariaLabel]="'repositories.horarios.sv.copy_day' | translate: { day: d.nombre }"
               (clicked)="abrirCopiar(d.indice, $event)"
             />
@@ -131,8 +136,19 @@
 
     <!-- Debajo del mapa, cómo se usa (arrastrar no se ve hasta que se prueba), solo con la semana vacía: con franjas, el mapa ya
          se explica solo (azul, abierto; lo demás, fuera de hora). -->
-    @if (vacia()) {
-      <p class="sv__pie sv__ayuda sc-text-caption-regular">{{ 'repositories.horarios.sv.how_to' | translate }}</p>
+    <div class="sv__pie">
+      <!-- DD-294: qué es cada color (el rosa no se explicaba en ningún sitio), bajo el principio del mapa, donde empieza a leerse. -->
+      <ul class="sv__leyenda" role="list">
+        <li class="leyenda sc-text-caption-regular"><span class="leyenda__muestra leyenda__muestra--abierto" aria-hidden="true"></span>{{ 'repositories.horarios.sv.legend_open' | translate }}</li>
+        <li class="leyenda sc-text-caption-regular"><span class="leyenda__muestra leyenda__muestra--fuera" aria-hidden="true"></span>{{ 'repositories.horarios.sv.legend_closed' | translate }}</li>
+      </ul>
+      @if (vacia()) {
+        <p class="sv__ayuda sc-text-caption-regular">{{ 'repositories.horarios.sv.how_to' | translate }}</p>
+      }
+    </div>
+    <!-- DD-294: las horas de la semana, al pie de la columna de las de cada día, como la suma de una columna. Sin franjas, nada. -->
+    @if (totalSemana(); as total) {
+      <span class="sv__total sc-text-caption-semibold" [scAnimateOnChange]="total" animateClass="animate-sc-bump">{{ total }}</span>
     }
   </div>
 </div>
@@ -200,19 +216,30 @@
   }
 </p-popover>
 
-<!-- «Repetir en…»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. -->
+<!-- «Copiar a…»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. Los siete
+     días en una fila, como las letras del mapa; el de origen, apagado (DD-294). -->
 <p-popover #copiar (onShow)="globoAbierto(copiaCaja())" (onHide)="copiaCerrada()">
   @if (copiaVista(); as c) {
     <div class="copia" #copiaCaja tabindex="-1" (keydown)="tabEnGlobo($event, 'copiar')">
-      <p class="copia__titulo sc-text-body-semibold">{{ c.titulo }}</p>
-      <ul class="copia__dias" role="list">
-        <li class="copia__grupo">
-          <sc-checkbox size="sm" [state]="c.laborables" (cycle)="marcarLaborables($event)">{{ 'repositories.horarios.sv.repeat_weekdays' | translate }}</sc-checkbox>
-        </li>
-        @for (d of c.dias; track d.i) {
-          <li><sc-checkbox size="sm" [state]="d.marcado ? 'all' : 'none'" (cycle)="marcarDestino(d.i, $event)">{{ d.nombre }}</sc-checkbox></li>
-        }
-      </ul>
+      <p id="copia-titulo" class="copia__titulo sc-text-body-semibold">{{ c.titulo }}</p>
+      <sc-selectbutton
+        class="copia__dias"
+        size="sm"
+        multiple
+        optionLabel="label"
+        optionValue="value"
+        optionDisabled="disabled"
+        ariaLabelledBy="copia-titulo"
+        [options]="c.dias"
+        [value]="c.destinos"
+        (valueChange)="elegirDestinos($any($event))"
+      >
+        <ng-template #item let-o><span aria-hidden="true">{{ o.letra }}</span></ng-template>
+      </sc-selectbutton>
+      <div class="copia__atajos">
+        <sc-button variant="secondary" appearance="text" size="sm" [label]="'repositories.horarios.sv.copy_weekdays' | translate" (clicked)="marcarLaborables()" />
+        <sc-button variant="secondary" appearance="text" size="sm" [label]="'repositories.horarios.sv.copy_every_day' | translate" (clicked)="marcarTodos()" />
+      </div>
       <p class="copia__nota sc-text-caption-regular">{{ c.nota }}</p>
       <sc-button
         class="copia__aplicar"

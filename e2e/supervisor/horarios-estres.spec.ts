@@ -85,7 +85,7 @@ async function cerrarGlobo(page: Page): Promise<void> {
 }
 
 /**
- * Contesta que no a la pregunta que sale tras un gesto («¿Los cambias también?», «¿Lo repites…?») con Esc. Desde DD-277 un clic
+ * Contesta que no a la pregunta que sale tras la primera franja de la semana («¿Lo repites…?») con Esc. Desde DD-277 un clic
  * en el mapa con un globo abierto solo lo cierra; antes, además, dejaba una franja.
  */
 async function contestarNo(page: Page): Promise<void> {
@@ -216,8 +216,9 @@ test('horas: «Añadir pausa» parte la franja, y en una de 30 minutos no sale',
   await globoHoras(page).getByRole('button', { name: /^(Añadir pausa|Partir a las)/ }).click();
   await expect.poll(async () => (await franjas(page, 0)).length).toBe(2);
   await cerrarGlobo(page);
-  // De martes a jueves tenían el horario del lunes: «¿Los cambias también?».
-  await contestarNo(page);
+  // De martes a jueves tenían el horario del lunes, pero cambiar uno ya no pregunta por los demás (DD-294): para eso, «Copiar a…».
+  await expect(page.locator('.p-confirmpopup')).toHaveCount(0);
+  await expect.poll(async () => (await franjas(page, 1)).length).toBe(1);
 
   await clicEn(page, 5, 10 * 60);
   await expect(globoHoras(page)).toBeVisible();
@@ -258,8 +259,10 @@ test('descripción: en su caja con el rótulo «Descripción» encima, en un hor
     // Se ve como un campo: con borde, como la descripción de Agendas, Festivos y Email.
     expect(await caja.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))).toBeGreaterThan(0);
   }
-  // El nombre sigue siendo el título (DD-272 §1).
-  await expect(page.getByRole('heading', { level: 1 }).locator('#horario-name')).toBeVisible();
+  // El nombre se escribe en su campo, con su rótulo, y el título lo repite (DD-294, enmienda DD-272 §1).
+  await expect(page.locator('label[for="horario-name"]')).toContainText('Nombre');
+  await page.getByRole('textbox', { name: 'Nombre' }).fill('Atención de tarde');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Atención de tarde');
 });
 
 test('límites: el nombre llega a 60 caracteres y la descripción a 100', async ({ page }) => {
@@ -287,25 +290,51 @@ test('noche: 23:00–07:00 se ve en dos franjas, la del día y la de la madrugad
 
 /* ── Repetir y dónde se aplica ───────────────────────────────────────────────────────────────────────────────── */
 
-test('«Repetir en…» lleva las franjas de un día a los que se marquen', async ({ page }) => {
+test('«Copiar a…» lleva las franjas de un día a los que se marquen; «Laborables» marca de lunes a viernes', async ({ page }) => {
   await goto(page, POSTVENTA);
   await fila(page, 4).hover();
-  await fila(page, 4).getByRole('button', { name: 'Repetir el viernes en otros días' }).click();
+  await fila(page, 4).getByRole('button', { name: 'Copiar el viernes a otros días' }).click();
   const copia = page.locator('.p-popover .copia');
-  await copia.getByText('Sábado', { exact: true }).click();
-  await copia.getByRole('button', { name: 'Repetir', exact: true }).click();
+  // Los siete días en una fila; el de origen, apagado.
+  await expect(copia.getByRole('button', { name: 'Viernes' })).toHaveAttribute('data-p-disabled', 'true');
+  await expect(copia.getByRole('button', { name: 'Copiar', exact: true })).toBeDisabled();
+  await copia.getByRole('button', { name: 'Sábado' }).click();
+  await copia.getByRole('button', { name: 'Copiar', exact: true }).click();
   await expect.poll(() => franjas(page, 5)).toEqual(['9:00–15:00']);
   await expect.poll(() => franjas(page, 6)).toEqual([]);
+
+  await fila(page, 4).hover();
+  await fila(page, 4).getByRole('button', { name: 'Copiar el viernes a otros días' }).click();
+  await copia.getByRole('button', { name: 'Laborables', exact: true }).click();
+  await expect(copia.getByRole('button', { name: 'Lunes' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(copia.getByRole('button', { name: 'Sábado' })).toHaveAttribute('aria-pressed', 'false');
+  await copia.getByRole('button', { name: 'Copiar', exact: true }).click();
+  await expect.poll(() => franjas(page, 0)).toEqual(['9:00–15:00']);
 });
 
-test('«Aplicado en»: cada sitio en su chip, y pulsarlo abre la lista con el enlace al grupo', async ({ page }) => {
+test('horas por día y total de la semana: se ven al lado de cada día y en el pie, con la leyenda del mapa (DD-294)', async ({ page }) => {
   await goto(page, POSTVENTA);
-  const uso = page.locator('.aplicado__uso').first();
-  await expect(uso).toContainText('Reclamaciones');
-  await uso.click();
+  await expect(fila(page, 0).locator('.fila__horas')).toHaveText('9 h');
+  await expect(fila(page, 4).locator('.fila__horas')).toHaveText('6 h');
+  await expect(fila(page, 5).locator('.fila__horas')).toHaveText('');
+  await expect(page.locator('.sv__total')).toHaveText('42 h a la semana');
+  await expect(page.locator('.sv__leyenda')).toContainText('En hora');
+  await expect(page.locator('.sv__leyenda')).toContainText('Fuera de hora');
+  // Dibujar en el sábado lo suma al momento.
+  await arrastrar(page, 5, 10 * 60, 13 * 60 + 30);
+  await expect(fila(page, 5).locator('.fila__horas')).toHaveText('3 h 30 min');
+  await expect(page.locator('.sv__total')).toHaveText('45 h 30 min a la semana');
+});
+
+test('«Aplicado en»: una línea bajo el título; un grupo solo es su enlace, y una cifra abre la lista', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  const usos = page.locator('.cabecera__usos');
+  await expect(usos).toHaveText(/^\s*Aplicado en Reclamaciones y \d+ calendarios\s*$/);
+  await expect(usos.getByRole('link', { name: 'Reclamaciones' })).toHaveAttribute('href', /\/admin\/grupos\/editar\/12$/);
+  await usos.getByRole('button', { name: /calendarios$/ }).click();
   const lista = page.locator('.p-popover .usos');
   await expect(lista).toBeVisible();
-  await expect(lista.getByRole('link', { name: 'Reclamaciones' })).toHaveAttribute('href', /\/admin\/grupos\/editar\/12$/);
+  await expect(lista.getByRole('listitem')).toHaveCount(4);
 });
 
 /* ── Guardar ─────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -329,12 +358,12 @@ test('guardar: «Descartar cambios» vuelve atrás, Ctrl+S guarda, y duplicar co
 
 test('guardar como copia: la copia dice dónde se usa ella, no el original, y guardarla no cuenta los grupos del original', async ({ page }) => {
   await goto(page, POSTVENTA);
-  await expect(page.locator('.cabecera__lado')).toContainText('Reclamaciones');
+  await expect(page.locator('.cabecera__usos')).toContainText('Reclamaciones');
   await arrastrar(page, 5, 10 * 60, 14 * 60);
   await guardar(page).click();
   await page.locator('.p-dialog').getByRole('button', { name: 'Guardar como copia' }).click();
   await expect(page.locator('#horario-name')).toHaveValue('Postventa (1)');
-  await expect(page.locator('.cabecera__lado')).not.toContainText('Reclamaciones');
+  await expect(page.locator('.cabecera__usos')).not.toContainText('Reclamaciones');
 
   // Los calendarios de «Aplicado en» son de ejemplo por id (`horario-usos.ts`): la copia tiene los suyos, pero ningún grupo.
   await arrastrar(page, 6, 10 * 60, 14 * 60);
@@ -420,13 +449,16 @@ test('nombre: el primer clic en el mapa de un horario nuevo no lo dice en rojo; 
   await expect(page.locator('#horario-name')).toBeFocused();
   await clicEn(page, 0, 9 * 60 + 7);
   await expect(globoHoras(page)).toBeVisible();
-  await expect(page.locator('#horario-name-error')).toHaveCount(0);
+  // La ayuda dice que falta, en gris: el campo no está en rojo.
+  await expect(page.locator('#horario-name-msg')).toContainText('El nombre es obligatorio');
+  await expect(page.locator('#horario-name')).not.toHaveAttribute('aria-invalid', 'true');
   await cerrarGlobo(page);
 
   await page.locator('#horario-name').fill('A');
   await page.locator('#horario-name').fill('');
   await page.locator('#horario-name').blur();
-  await expect(page.locator('#horario-name-error')).toContainText('El nombre es obligatorio');
+  await expect(page.locator('#horario-name-msg')).toContainText('El nombre es obligatorio');
+  await expect(page.locator('#horario-name')).toHaveAttribute('aria-invalid', 'true');
 });
 
 test('foco: tras borrar una franja con Supr o con la papelera, el foco no se pierde; Tab al final del globo lo cierra', async ({ page }) => {
@@ -480,15 +512,15 @@ test('franja corta: a 1.280, un clic en cualquier punto de una franja de 30 minu
   await expect.poll(() => franjas(page, 1)).toEqual(['10:00–10:30']);
 });
 
-test('«+»: sin el ratón encima, cada día enseña su «+»; «Repetir en…» sale al pasar por la fila', async ({ page }) => {
+test('«+»: sin el ratón encima, cada día enseña su «+»; «Copiar a…» sale al pasar por la fila', async ({ page }) => {
   await goto(page, POSTVENTA);
   await page.mouse.move(0, 0);
   for (let dia = 0; dia < 7; dia++) {
     expect(await opacidad(fila(page, dia).locator('.fila__acciones sc-button').first())).toBe(1);
-    expect(await opacidad(fila(page, dia).locator('.fila__repetir'))).toBe(0);
+    expect(await opacidad(fila(page, dia).locator('.fila__copiar'))).toBe(0);
   }
   await fila(page, 2).hover();
-  await expect.poll(() => opacidad(fila(page, 2).locator('.fila__repetir'))).toBe(1);
+  await expect.poll(() => opacidad(fila(page, 2).locator('.fila__copiar'))).toBe(1);
 });
 
 test('hora rechazada: el globo no se cierra con un clic fuera, en el mapa ni con Tab; Esc la descarta', async ({ page }) => {
@@ -626,7 +658,7 @@ for (const [idioma, texto] of [['en', 'Timezone'], ['fr', 'Fuseau horaire'], ['p
   test(`idiomas: en ${idioma}, sin claves sin traducir`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem('sc-language', l), idioma);
     await goto(page, POSTVENTA);
-    await expect(page.locator('.cabecera__lado').getByText(texto, { exact: true })).toBeVisible();
+    await expect(page.locator('.bloque').getByText(texto, { exact: true })).toBeVisible();
     const crudas = await page.locator('main').evaluate((m) => (m.textContent ?? '').match(/repositories\.[a-z_.]+/g) ?? []);
     expect(crudas).toEqual([]);
   });
