@@ -248,6 +248,20 @@ test('límites: con 4 franjas, el «+» dice por qué no y dibujar otra enseña 
   await expect(anuncio(page)).toHaveText('El lunes ya tiene 4 franjas, el máximo');
 });
 
+test('descripción: en su caja con el rótulo «Descripción» encima, en un horario guardado y en uno nuevo (DD-293)', async ({ page }) => {
+  for (const ruta of [POSTVENTA, 'admin/horarios/crear']) {
+    await goto(page, ruta);
+    // El rótulo visible es el del campo (no un aria-label suelto): el subtítulo editable de antes no lo tenía.
+    await expect(page.locator('label[for="horario-description"]')).toHaveText('Descripción');
+    const caja = page.getByRole('textbox', { name: 'Descripción' });
+    await expect(caja).toBeVisible();
+    // Se ve como un campo: con borde, como la descripción de Agendas, Festivos y Email.
+    expect(await caja.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))).toBeGreaterThan(0);
+  }
+  // El nombre sigue siendo el título (DD-272 §1).
+  await expect(page.getByRole('heading', { level: 1 }).locator('#horario-name')).toBeVisible();
+});
+
 test('límites: el nombre llega a 60 caracteres y la descripción a 100', async ({ page }) => {
   await goto(page, POSTVENTA);
   await page.locator('#horario-name').fill('n'.repeat(80));
@@ -264,7 +278,7 @@ test('noche: 23:00–07:00 se ve en dos franjas, la del día y la de la madrugad
 
   await page.locator('#horario-description').fill('Guardias de noche');
   await page.keyboard.press('Control+s');
-  await expect(page.getByText('Horario «Turno Noche» actualizado')).toBeVisible();
+  await expect(page.getByText('Horario «Turno de noche» actualizado')).toBeVisible();
   await goto(page, 'admin/horarios');
   await goto(page, TURNO_NOCHE);
   await expect(page.locator('#horario-description')).toHaveValue('Guardias de noche');

@@ -52,7 +52,7 @@ const postventa = {
     { id: 5, name: 'Jueves Santo', date: '2027-03-25', yearly: false, slots: [[540, 840]] },
   ],
 };
-const noche = HORARIOS_SEMILLA.find((h) => h.name === 'Turno Noche');
+const noche = HORARIOS_SEMILLA.find((h) => h.name === 'Turno de noche');
 const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
 /* ── La hoja de postventa de 2025, transcrita de la hoja y no del modelo ────────────────────────────────────────── */
@@ -180,7 +180,7 @@ test('cómo está ahora y cuándo cambia', () => {
   // El turno de noche, a la 01:00: abierto hasta las 07:00 del mismo día.
   assert.deepEqual(estadoEn(noche, '2026-03-10', 60, []), { abierto: true, cambia: { fecha: '2026-03-10', minutos: 420 } });
   // Un 24/7 no cambia; una semana sin franjas tampoco.
-  const siempre = HORARIOS_SEMILLA.find((h) => h.name === '24/7 Emergencias');
+  const siempre = HORARIOS_SEMILLA.find((h) => h.name === 'Emergencias 24/7');
   assert.deepEqual(estadoEn(siempre, '2026-03-10', 60, []), { abierto: true, cambia: null });
   assert.deepEqual(estadoEn({ ...siempre, week: [[], [], [], [], [], [], []] }, '2026-03-10', 60, []), { abierto: false, cambia: null });
 });

@@ -96,13 +96,13 @@ test('Web Chat y WhatsApp guardan horarios independientes y solo ofrecen los act
     const select = page.locator(`#group-${channel}-schedule`);
     await expect(select).toHaveText('Siempre');
     await select.click();
-    await expect(page.getByRole('option', { name: 'Horario Verano', exact: true })).toHaveCount(0);
-    await page.getByRole('option', { name: channel === 'chat' ? 'Turno Mañana' : 'Turno Tarde', exact: true }).click();
+    await expect(page.getByRole('option', { name: 'Horario de verano', exact: true })).toHaveCount(0);
+    await page.getByRole('option', { name: channel === 'chat' ? 'Turno de mañana' : 'Turno de tarde', exact: true }).click();
   }
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect.poll(() => stored(page, 'ficha')).toMatchObject({ chat: { attendanceScheduleIds: { chat: 2, whatsapp: 3 } } });
   await page.reload();
-  await expect(page.locator('#group-chat-schedule')).toHaveText('Turno Mañana');
+  await expect(page.locator('#group-chat-schedule')).toHaveText('Turno de mañana');
   await pickSelectOption(page, page.locator('#group-whatsapp-schedule'), 'Siempre');
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect.poll(() => stored(page, 'ficha')).toMatchObject({ chat: { attendanceScheduleIds: { chat: 2, whatsapp: null } } });

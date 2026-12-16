@@ -1815,7 +1815,6 @@
         "los_angeles": "Los Angeles"
       },
       "name_title_placeholder": "Schedule name",
-      "description_add": "Add a description",
       "rename": "Rename",
       "usage_more": "and {{count}} more",
       "usage_search_groups": "Search groups",

@@ -8,6 +8,7 @@ import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent,
   ScChipComponent,
+  ScInputTextComponent,
   ScSearchComponent,
   ScSelectComponent,
 } from '@smartcontact-hub/components';
@@ -92,6 +93,7 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
     PopoverModule,
     RouterLink,
     ScChipComponent,
+    ScInputTextComponent,
     ScSearchComponent,
     ScSelectComponent,
     ScIconComponent,
@@ -413,7 +415,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
 
-  /* ── El nombre y la descripción, escritos en el título y el subtítulo (DD-272) ─────────────────────────────────── */
+  /* ── El nombre, escrito en el título (DD-272); la descripción va en su caja (DD-293) ──────────────────────────── */
 
   /** Lo que tenía el campo al entrar: Esc lo devuelve. */
   private alEntrar = '';
@@ -421,7 +423,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     this.alEntrar = (event.target as HTMLInputElement).value;
   }
   /** Esc: deja el texto como estaba al entrar y sale del campo. */
-  protected volverAlSalir(event: Event, campo: 'name' | 'description'): void {
+  protected volverAlSalir(event: Event, campo: 'name'): void {
     const input = event.target as HTMLInputElement;
     input.value = this.alEntrar;
     this.update(campo, this.alEntrar);
