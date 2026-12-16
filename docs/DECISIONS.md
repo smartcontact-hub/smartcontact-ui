@@ -21,6 +21,7 @@ así que las reglas de composición estaban escritas y eran inencontrables al co
 
 | Tema | DD |
 |---|---|
+| En el editor de Horarios, la descripción en su caja del DS con el rótulo «Descripción» encima, bajo el título (el nombre sigue siendo el título) y con el límite de 100 · los horarios de ejemplo con mayúscula solo al principio (enmienda DD-272 §2 y §8) | DD-293 |
 | El flujo de Email, con las piezas de los demás repositorios: una pestaña del DS por lista (cuentas de correo y triggers, en la dirección) con la lista de los repositorios (buscador, columnas, «⋮», la fila que abre, «+ Nueva…» arriba, fecha sin hora), borrar en uso que avisa y suelta, y los editores con el molde de Agendas (General primero, obligatorio de DD-219, toasts propios); como los demás, «Duplicar» abre el alta con la copia (sin contraseñas), «Creada»/«Modificada» y la miga del alta como el título (enmienda DD-185 §9) | DD-292 |
 | Email sale de «Próximamente» en el hub de Repositorios: abre su panel con una entrada por cuenta de correo y otra por trigger, en el orden de su página y cada una a su editor, con el tipo de detalle; «Abrir repositorio» lleva a su página · quedan cinco «Próximamente» (enmienda DD-245 §4 y DD-255) | DD-291 |
 | Ley SAC tras la revisión con posventa y BI: arriba lo del ejercicio (indicadores, actividad, mapa) y «Agrupar por» justo encima de lo que agrupa (gráficas y detalle) · la línea de cada indicador, por meses · sin comparación con el ejercicio anterior · «Exportar» en el panel del detalle y las definiciones en un tooltip junto a cada indicador: el contrato del iframe queda en alto y tema · la actividad baja a 1207 px | DD-290 |
@@ -189,7 +190,7 @@ decisiones que la cambian o la completan más tarde.
 | DD-280 | 2026-12-13 | La navegación por secciones de las fichas, en una sola pieza |  |
 | DD-279 | 2026-12-13 | El Supervisor, en el Angular de hoy, y el lint lo exige |  |
 | DD-275 | 2026-12-03 | «Mensajes en cola» de la ficha de grupo, como lo entregó desarrollo |  |
-| DD-272 | 2026-12-01 | En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo | DD-277, DD-289 |
+| DD-272 | 2026-12-01 | En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo | DD-277, DD-289, DD-293 |
 | DD-271 | 2026-12-01 | El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir | DD-277, DD-281 |
 | DD-270 | 2026-11-30 | Un PR que solo toca documentación puede ir aparte de su lote |  |
 | DD-269 | 2026-11-29 | La miga de la ficha de usuario acaba en su nombre guardado, como las demás |  |

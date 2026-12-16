@@ -37,6 +37,39 @@
 
 ---
 
+## DD-293 · 2026-12-16 — En el editor de Horarios, la descripción va en su caja con su rótulo, y los horarios de ejemplo se escriben como en español
+
+**Contexto** · Al cerrar Horarios para la entrega a desarrollo, producto pidió una caja para la descripción. Desde DD-272
+se escribía en el subtítulo, sin rótulo ni borde: con texto se leía como un subtítulo más y, vacía, solo un «Añade una
+descripción» en gris decía que ahí se podía escribir. En Agendas, Festivos y Email la descripción es un campo con su
+rótulo encima. En el mismo repaso se pasó la skill «unslop» (las señales de una interfaz hecha sin decidir) por los
+16 estados del flujo: salió limpio salvo los nombres de los horarios de ejemplo, con mayúscula en cada palabra
+(«Horario General», «Turno Mañana»), que en español se escriben con mayúscula solo al principio.
+
+**Decisión** · (enmienda DD-272 §2 y §8)
+1. **La descripción es un campo del DS** (`sc-inputtext`) con el rótulo «Descripción» encima, bajo el título y a lo
+   ancho de su columna, con el ejemplo de los demás editores. El nombre sigue siendo el título (DD-272 §1).
+2. **El título y la caja son grupos distintos**: 14 entre ellos (la escalera 7 · 14 · 28).
+3. **El límite sigue en 100 caracteres** (DD-272 §8): ya no lo pide el ancho del subtítulo, sino la columna
+   «Descripción» de la lista, donde se lee entero.
+4. **Los horarios de ejemplo, en minúscula salvo la primera palabra**: «Horario general», «Turno de mañana», «Turno de
+   tarde», «Turno de noche», «Fines de semana», «Emergencias 24/7» y «Horario de verano».
+
+**Razón** · Una caja con rótulo dice sin leer nada que ahí se escribe, y es la misma pieza que ya usan los demás
+editores: desarrollo la monta sin una pieza propia. El nombre en el título sí se entiende (es lo primero que se lee y
+lleva el lápiz).
+
+**Descartadas** ·
+- *La caja en la ficha de la derecha, junto a la zona horaria*: separa el nombre de su descripción.
+- *Un área de texto de varias líneas*: con 100 caracteres cabe en una línea, y los demás editores usan una.
+- *Un ancho máximo para la caja*: no hay medida del DS para el que pide una línea de 100 caracteres; a lo ancho de su
+  columna, como en los demás editores.
+
+**Consecuencias** · Fuera la clave `repositories.horarios.description_add`. La COA y la entrega de SISMAC-4455 se
+rehacen con la caja.
+
+---
+
 ## DD-292 · 2026-12-15 — El flujo de Email, con las piezas de los demás repositorios: una pestaña del DS por lista, la lista de todos y los editores con el molde de Agendas
 
 **Contexto** · Con Email ya en el hub (DD-291), el usuario pidió un barrido de UX y UI de todo su flujo para que respete el
@@ -941,7 +974,7 @@ guardar».
 
 ## DD-272 · 2026-12-01 — En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo
 
-> **Enmendada después** · §3 por DD-277 (2026-12-11); §4 por DD-289 (2026-12-14). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §3 por DD-277 (2026-12-11); §4 por DD-289 (2026-12-14); §2 y §8 por DD-293 (2026-12-16). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
 un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de

@@ -56,8 +56,8 @@
   color: var(--sc-text-secondary);
 }
 
-/* La cabecera (DD-272): a la izquierda, el nombre (título), si está abierto ahora y la descripción (subtítulo), que se escriben ahí
-   mismo; a la derecha, la zona horaria (a la altura del título) y dónde se aplica. Con poco ancho, uno debajo del otro. */
+/* La cabecera (DD-272, DD-293): a la izquierda, el nombre (el título, que se escribe ahí mismo) y la descripción en su caja;
+   a la derecha, la zona horaria (a la altura del título) y dónde se aplica. Con poco ancho, uno debajo del otro. */
 .cabecera {
   display: flex;
   flex-wrap: wrap;
@@ -86,8 +86,13 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--sc-spacing-0-5);
+  gap: var(--sc-spacing-1);
   min-inline-size: 0;
+}
+
+/* La caja de la descripción (DD-293): ocupa la columna del título, con su rótulo encima, como en los demás editores. */
+.cabecera__descripcion {
+  align-self: stretch;
 }
 
 .cabecera__error {
@@ -157,8 +162,7 @@
 }
 
 /* El nombre y su lápiz, una pieza: el fondo al pasar el ratón y el anillo de foco los rodean a los dos. */
-.titulo__nombre,
-.editable--sub {
+.titulo__nombre {
   border-radius: var(--sc-radius-sm);
   transition-property: background-color, box-shadow;
   transition-duration: 150ms;
@@ -186,10 +190,6 @@
   gap: var(--sc-spacing-0-375);
   min-inline-size: 0;
   max-inline-size: 100%;
-}
-
-.editable--sub {
-  color: var(--sc-text-secondary);
 }
 
 /* El lápiz, pegado al nombre y en gris claro (como en Cal.com): dice que se puede cambiar y lleva a escribirlo. Se oscurece

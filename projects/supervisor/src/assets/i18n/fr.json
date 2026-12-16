@@ -1815,7 +1815,6 @@
         "los_angeles": "Los Angeles"
       },
       "name_title_placeholder": "Nom de l’horaire",
-      "description_add": "Ajouter une description",
       "rename": "Renommer",
       "usage_more": "et {{count}} de plus",
       "usage_search_groups": "Rechercher un groupe",

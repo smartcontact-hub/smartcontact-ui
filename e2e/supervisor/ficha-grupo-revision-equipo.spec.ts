@@ -74,7 +74,7 @@ test('WhatsApp: sin número no hay mensajes ni horario; Web Chat: los mensajes d
   await expect(horarioWhatsApp).toBeVisible();
 
   await expect(chat.getByText('Mensaje de horario', { exact: true })).toHaveCount(0);
-  await pickSelectOption(page, page.locator('#group-chat-schedule'), 'Turno Mañana');
+  await pickSelectOption(page, page.locator('#group-chat-schedule'), 'Turno de mañana');
   await expect(chat.getByText('Mensaje de horario', { exact: true })).toBeVisible();
   await expect(chat.getByText('Mensaje de día no laborable', { exact: true })).toBeVisible();
   await expect(chat.getByText('Mensaje durante la espera')).toHaveCount(0);

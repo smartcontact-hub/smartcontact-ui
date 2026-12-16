@@ -70,23 +70,18 @@
             </p>
           }
         </div>
-        <span class="editable editable--sub sc-text-body-regular" [attr.data-valor]="form().description || ('repositories.horarios.description_add' | translate)">
-          <input
-            id="horario-description"
-            class="editable__campo"
-            type="text"
-            size="1"
-            autocomplete="off"
-            [attr.maxlength]="descripcionMaxima"
-            [attr.aria-label]="'repositories.columns.description' | translate"
-            [placeholder]="'repositories.horarios.description_add' | translate"
-            [value]="form().description"
-            (input)="update('description', $any($event.target).value)"
-            (focus)="recordarAlEntrar($event)"
-            (keydown.enter)="$any($event.target).blur()"
-            (keydown.escape)="volverAlSalir($event, 'description')"
-          />
-        </span>
+        <!-- DD-293: la descripción, en su caja con rótulo, como en Agendas, Festivos y Email: escrita como subtítulo no se veía
+             que se pudiera escribir. El nombre sigue siendo el título (DD-272 §1). -->
+        <sc-inputtext
+          class="cabecera__descripcion"
+          inputId="horario-description"
+          fluid
+          [label]="'repositories.columns.description' | translate"
+          [placeholder]="'repositories.placeholders.description' | translate"
+          [maxlength]="descripcionMaxima"
+          [value]="form().description"
+          (valueChange)="update('description', $event)"
+        />
       </div>
       <!-- A la derecha del título, lo que dice cómo leer el mapa y a quién afecta: la zona de sus horas (arriba, a la altura del
            título) y dónde se aplica (cada sitio con su icono y su número; al pasar el ratón o llegar con el teclado, sus nombres).

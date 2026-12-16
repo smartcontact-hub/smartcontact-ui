@@ -61,11 +61,11 @@ export const FESTIVOS_SEMILLA = [
 const base = { timezone: 'Europe/Madrid', status: 'active', periods: [], specials: [], holidayCalendarIds: [] };
 
 export const HORARIOS_SEMILLA = [
-  { ...base, id: 1, name: 'Horario General', description: 'Horario estándar de oficina', week: semana([[540, 1080]]), holidayCalendarIds: [1] },
-  { ...base, id: 2, name: 'Turno Mañana', description: 'Turno de mañana para soporte', week: semana([[420, 900]]) },
-  { ...base, id: 3, name: 'Turno Tarde', description: 'Turno de tarde para soporte', week: semana([[900, 1380]]) },
-  { ...base, id: 4, name: 'Turno Noche', description: 'Cobertura nocturna para emergencias', week: semana([[1380, 420]], [[1380, 420]]) },
-  { ...base, id: 5, name: 'Fines de Semana', description: 'Cobertura reducida fines de semana', week: semana([], [[600, 840]]) },
+  { ...base, id: 1, name: 'Horario general', description: 'Horario estándar de oficina', week: semana([[540, 1080]]), holidayCalendarIds: [1] },
+  { ...base, id: 2, name: 'Turno de mañana', description: 'Turno de mañana para soporte', week: semana([[420, 900]]) },
+  { ...base, id: 3, name: 'Turno de tarde', description: 'Turno de tarde para soporte', week: semana([[900, 1380]]) },
+  { ...base, id: 4, name: 'Turno de noche', description: 'Cobertura nocturna para emergencias', week: semana([[1380, 420]], [[1380, 420]]) },
+  { ...base, id: 5, name: 'Fines de semana', description: 'Cobertura reducida fines de semana', week: semana([], [[600, 840]]) },
   {
     ...base,
     id: 6,
@@ -77,8 +77,8 @@ export const HORARIOS_SEMILLA = [
     week: semana([[480, 1020]]),
     holidayCalendarIds: [2],
   },
-  { ...base, id: 7, name: '24/7 Emergencias', description: 'Cobertura continua sin interrupciones', week: semana([[0, 1440]], [[0, 1440]]) },
-  { ...base, id: 8, name: 'Horario Verano', description: 'Jornada intensiva de verano (julio–agosto)', status: 'inactive', week: semana([[480, 900]]) },
+  { ...base, id: 7, name: 'Emergencias 24/7', description: 'Cobertura continua sin interrupciones', week: semana([[0, 1440]], [[0, 1440]]) },
+  { ...base, id: 8, name: 'Horario de verano', description: 'Jornada intensiva de verano (julio–agosto)', status: 'inactive', week: semana([[480, 900]]) },
   {
     ...base,
     id: 9,
