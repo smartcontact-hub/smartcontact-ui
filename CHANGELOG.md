@@ -26,6 +26,8 @@ ya en `main`, publica la release (`npm run release -- vX.Y.Z` la ensaya; con `--
 - **`@smartcontact-hub/components`** — `sc-datepicker` con `timeOnly`: el día en que se adelanta el reloj, una hora de las
   que se saltan escrita en un campo vacío ya no se mueve sola («0:30» se guardaba como 01:30, con el navegador en Chile el
   6 de septiembre); se pone en un día sin cambio de hora. ([DD-289](docs/DECISIONS.md))
+- **`@smartcontact-hub/components`** — `sc-password`: su etiqueta es la de todos los campos, Caption 12/18/600 a 7 de la
+  caja, como `sc-inputtext`; seguía a 14 y 500, a 5,5. Era el único campo del DS que quedaba así. ([DD-187](docs/DECISIONS.md))
 
 ## [1.2.0] — 2026-12-14
 

@@ -1258,6 +1258,29 @@ test.describe('sc-inputtext', () => {
   });
 });
 
+/** La etiqueta de un campo y lo que la separa de su caja: la etiqueta única del sistema (DD-187, Caption 12/18/600 de
+ *  DD-100 §4), a 7 de la caja (DD-217). */
+const etiquetaDeCampo = (campo: Locator) =>
+  campo.evaluate((host) => {
+    const label = host.querySelector('label')!;
+    const caja = host.querySelector('input')!;
+    const s = getComputedStyle(label);
+    return {
+      fuente: `${s.fontSize}/${s.lineHeight}/${s.fontWeight}`,
+      hueco: Math.round((caja.getBoundingClientRect().top - label.getBoundingClientRect().bottom) * 100) / 100,
+    };
+  });
+
+test.describe('sc-password', () => {
+  test('la etiqueta, la de todos los campos: como sc-inputtext (DD-187)', async ({ page }) => {
+    await gotoPage(page, 'inputtext');
+    const texto = await etiquetaDeCampo(page.getByTestId('sc-inputtext'));
+    expect(texto.fuente).toBe('12px/18px/600');
+    await gotoPage(page, 'password');
+    expect(await etiquetaDeCampo(page.getByTestId('sc-password'))).toEqual(texto);
+  });
+});
+
 test.describe('sc-select', () => {
   test('chrome + métrica del Kit, overlay, pTemplate y CVA', async ({ page }) => {
     await gotoPage(page, 'select');
