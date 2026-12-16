@@ -55,13 +55,14 @@ const columnasTriggers: readonly RepoColumnDef<EmailTrigger>[] = [
       </sc-repo-list-page>
     }
   `,
-  /* Las pestañas eligen qué tabla se ve: del título a ellas, 14 (el margen del título), y de ellas a la barra de la tabla,
-   * otros 14, el peldaño entre hermanos (AGENTS, UX 9). Pegada a la raya de las pestañas, la barra se leía como parte
+  /* Las pestañas eligen qué tabla se ve, y la tabla ocupa el sitio de su panel: de la tira a la barra de la tabla, lo
+   * que deja el panel de `p-tabs` en el tema (`tabpanel.padding`, Aura 0.75rem en primeng.dev). `sc-tabs` va sin
+   * paneles, así que el hueco lo pone quien pinta debajo. Pegada a la raya de las pestañas, la barra se leía como parte
    * de ellas. */
   styles: `
     .emails__pestanas {
       display: block;
-      margin-block-end: var(--sc-spacing-1);
+      margin-block-end: var(--sc-cmp-tabs-tabpanel-padding-top);
     }
   `,
 })

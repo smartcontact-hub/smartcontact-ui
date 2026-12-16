@@ -50,8 +50,10 @@ genérico, «Acción por defecto» de rótulo en la acción del trigger y el esp
 probar a sus campos, 7 entre casillas apiladas, 14 entre grupos).
 
 **Decisión** ·
-1. **Una pestaña del DS por lista** (`sc-tabs`, «Cuentas de correo» y «Triggers»), entre el título y la barra de la tabla y
-   a 14 de cada uno. La pestaña va en la dirección (`/admin/emails?vista=triggers`) y, al volver de un editor por la miga,
+1. **Una pestaña del DS por lista** (`sc-tabs`, «Cuentas de correo» y «Triggers»), entre el título y la barra de la tabla:
+   a 14 del título (su margen) y, hasta la tabla, lo que deja el panel de `p-tabs` en el tema
+   (`--sc-cmp-tabs-tabpanel-padding-top`, 12,25; Aura 0.75rem en primeng.dev), porque la tabla ocupa el sitio del panel.
+   *(Corregido el 2026-12-16: decía 14, de la escalera, sin mirar primeng.dev.)* La pestaña va en la dirección (`/admin/emails?vista=triggers`) y, al volver de un editor por la miga,
    sigue la que se estaba viendo. Cada pestaña monta su lista: búsqueda, columnas y selección no se mezclan (enmienda
    DD-185 §9, que las ponía una encima de otra, cada una con su «Crear»).
 2. **Cada lista es la de los repositorios** (`sc-repo-list-page`): buscador, «Acciones», columnas, selección, «⋮» con
