@@ -25,36 +25,13 @@
   <!-- El molde ancho de los editores con resumen (`page__inner--resultado`: hasta 1600 desde 1340): el editor es solo la
        semana, y el mapa gana con el ancho cada media hora que se puede apretar. -->
   <div class="page__inner page__inner--resultado">
-    <!-- DD-294: el título dice el nombre, como en Agendas, Festivos y Email; debajo, a quién afecta (sin usos, nada). -->
-    <div class="cabecera">
-      <h1 class="page__heading sc-text-title-semibold">{{ form().name.trim() || ('repositories.horarios.create_title' | translate) }}</h1>
-      @if (partesDeUso().length > 0) {
-        <!-- Cada sitio con su cifra abre su lista entera en un globo pegado a ella; uno solo, su nombre, que lleva a su ficha si la
-             tiene. Sin tooltip: una sola forma de ver los nombres (DD-294). -->
-        <p class="cabecera__usos sc-text-body-regular">
-          {{ 'repositories.horarios.applied_in' | translate }}
-          @for (c of partesDeUso(); track c.tipo; let primero = $first) {
-            @if (!primero) {
-              {{ 'repositories.horarios.usage_and' | translate }}
-            }
-            @if (!c.uno) {
-              <button
-                type="button"
-                class="cabecera__uso"
-                aria-haspopup="dialog"
-                [attr.aria-expanded]="listaVisible() && usoAbierto() === c.tipo"
-                (click)="abrirUsos(c.tipo, $event)"
-              >{{ c.etiqueta }}</button>
-            } @else if (c.grupoId !== null) {
-              <a class="cabecera__uso" [routerLink]="['/admin/grupos/editar', c.grupoId]" [attr.aria-label]="c.entero">{{ c.etiqueta }}</a>
-            } @else {
-              <span class="cabecera__nombre"><span aria-hidden="true">{{ c.etiqueta }}</span><span class="visually-hidden">{{ c.entero }}</span></span>
-            }
-          }
-        </p>
-      }
-    </div>
+    <!-- DD-294: el título dice el nombre, como en Agendas, Festivos y Email. -->
+    <h1 class="page__heading cabecera sc-text-title-semibold">{{ form().name.trim() || ('repositories.horarios.create_title' | translate) }}</h1>
 
+    <!-- DD-294: el editor y, a su lado, el resumen de las fichas de grupo y agente (240, fijo al bajar desde 1340; por debajo, una
+         franja encima del editor: `.ficha-summary`, en `_page.scss`). -->
+    <div class="editor-con-resumen">
+    <div class="editor-con-resumen__main">
     <!-- Nombre, descripción y zona horaria en una fila de campos del DS, como en las demás fichas (DD-294); con poco ancho,
          apilados. Bajo la zona, qué hora es allí cuando no es la de quien mira (DD-289). -->
     <div class="bloque">
@@ -101,6 +78,58 @@
       [falta]="faltaDeSemana()"
       (semanaChange)="update('week', $event)"
     />
+
+    </div>
+
+    <!-- EL RESUMEN (DD-294): lo que no se escribe aquí y conviene ver mientras se cambia la semana. A quién afecta, la semana en
+         una línea (como la leen Grupos › Chat y la lista) y cuántas horas suma. Sin la descripción ni la zona: ya están en su campo,
+         al lado. Cada fila, `sc-fact-row` del DS, como en el resumen del grupo. -->
+    <div class="ficha-summary editor-con-resumen__resumen">
+      <section class="resumen" aria-labelledby="horario-resumen-titulo">
+        <h2 id="horario-resumen-titulo" class="resumen__title visually-hidden">{{ 'repositories.horarios.summary_title' | translate }}</h2>
+        <div class="resumen__kpi resumen__facts">
+          <dl class="resumen__pairs">
+            <!-- Cada sitio con su cifra abre su lista entera en un globo pegado a ella; uno solo, su nombre, que lleva a su ficha si
+                 la tiene. Sin tooltip: una sola forma de ver los nombres. Sin usos, dicho sin aviso (DD-217). -->
+            <div scFactRow size="sm" tone="brand" icon="link" class="resumen__pair resumen__usos" [label]="'repositories.horarios.applied_in' | translate">
+              @for (c of partesDeUso(); track c.tipo; let primero = $first) {
+                @if (!primero) {
+                  {{ 'repositories.horarios.usage_and' | translate }}
+                }
+                @if (!c.uno) {
+                  <button
+                    type="button"
+                    class="resumen__uso"
+                    aria-haspopup="dialog"
+                    [attr.aria-expanded]="listaVisible() && usoAbierto() === c.tipo"
+                    (click)="abrirUsos(c.tipo, $event)"
+                  >{{ c.etiqueta }}</button>
+                } @else if (c.grupoId !== null) {
+                  <a class="resumen__uso" [routerLink]="['/admin/grupos/editar', c.grupoId]" [attr.aria-label]="c.entero">{{ c.etiqueta }}</a>
+                } @else {
+                  <span><span aria-hidden="true">{{ c.etiqueta }}</span><span class="visually-hidden">{{ c.entero ?? c.etiqueta }}</span></span>
+                }
+              } @empty {
+                {{ 'repositories.horarios.see_uses_none' | translate }}
+              }
+            </div>
+            <div scFactRow size="sm" tone="brand" icon="schedule" class="resumen__pair" [label]="'repositories.horarios.section_week_view' | translate">
+              <!-- Cada trozo de la semana (unos días con sus horas), entero: en la columna estrecha baja de trozo en trozo, nunca a
+                   media franja («09:00–» / «15:00»). -->
+              <span class="resumen__semana">
+                @for (trozo of semanaEnTrozos(); track $index; let ultimo = $last) {
+                  <span>{{ trozo }}{{ ultimo ? '' : ';' }}</span>
+                }
+              </span>
+            </div>
+            <div scFactRow size="sm" tone="brand" icon="timer" class="resumen__pair" [label]="'repositories.horarios.summary_hours' | translate">
+              <span [scAnimateOnChange]="horasALaSemana()" animateClass="animate-sc-bump">{{ horasALaSemana() }}</span>
+            </div>
+          </dl>
+        </div>
+      </section>
+    </div>
+    </div>
 
     <!-- Dónde se aplica, entero: el título con la cifra, el buscador si son muchos y la lista, que se desplaza dentro del globo. -->
     <p-popover #listaDeUsos [style]="estiloListaDeUsos" [pt]="ptListaDeUsos" [focusOnShow]="false" (onShow)="usosAbiertos()" (onHide)="usosCerrados()">

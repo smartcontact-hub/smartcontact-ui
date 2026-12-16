@@ -57,29 +57,49 @@
   color: var(--sc-text-secondary);
 }
 
-/* La cabecera (DD-294): el título con el nombre y, debajo, a quién afecta. */
+/* El título con el nombre (DD-294). */
 .cabecera {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sc-spacing-0-5);
-  margin-block-end: var(--sc-spacing-1);
+  margin: 0 0 var(--sc-spacing-1);
+}
 
-  .page__heading {
-    margin: 0;
+/* El editor y su resumen (DD-294), en la cuenta de las fichas con resumen: el resumen mide lo suyo (`.ficha-summary`, 240) y el
+ * editor el resto, a 28 (el aire entre grupos). Por debajo de 1340, el resumen pasa a una franja encima del editor, a 14. */
+.editor-con-resumen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'main resumen';
+  column-gap: var(--sc-spacing-2);
+  align-items: start;
+
+  @media (max-width: 1339px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'resumen'
+      'main';
+    row-gap: var(--sc-spacing-1);
   }
 }
 
-.cabecera__usos {
-  margin: 0;
-  color: var(--sc-text-secondary);
+.editor-con-resumen__main {
+  grid-area: main;
+  min-inline-size: 0;
 }
 
-.cabecera__nombre {
-  color: var(--sc-text-primary);
+.editor-con-resumen__resumen {
+  grid-area: resumen;
 }
 
-/* Cada sitio, un botón con aspecto de enlace: abre su lista entera en un globo pegado a él. */
-.cabecera__uso {
+/* Cada sitio con su cifra, un botón con aspecto de enlace: abre su lista entera en un globo pegado a él. Un grupo solo, su
+ * enlace a la ficha, igual. */
+/* La semana del resumen, en trozos que bajan enteros y siguen a la derecha, como el valor de `sc-fact-row`. */
+.resumen__semana {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: var(--sc-spacing-0-25);
+}
+
+.resumen__uso {
   padding: 0;
   border: 0;
   background: none;

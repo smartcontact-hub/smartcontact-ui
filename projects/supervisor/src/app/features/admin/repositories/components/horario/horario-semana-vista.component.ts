@@ -1,7 +1,10 @@
 import { afterNextRender, ChangeDetectorRef, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import type { MenuItem } from 'primeng/api';
+import { type ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
 import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
+import { ScIconComponent } from '@smartcontact-hub/icons';
 import {
   ScButtonComponent,
   ScConfirmService,
@@ -14,6 +17,7 @@ import { AnimateOnChangeDirective } from '@core/directives/animate-on-change.dir
 import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
 
+import { duracionCorta } from '../../state/horario-duracion';
 import { ahoraEn, cruzaMedianoche, diaDeLaSemana, type Franja, FRANJA_MINIMA, FRANJAS_POR_DIA, MINUTOS_DEL_DIA, type Semana, sumarDias } from '../../state/horarios.core.mjs';
 import { lugarSiEsOtroReloj } from '../../state/zonas-horarias';
 
@@ -22,6 +26,12 @@ import { lugarSiEsOtroReloj } from '../../state/zonas-horarias';
  * entero; si no cabe, el corto («15–18»); si tampoco, ninguno. Si no va entero, el tramo es «justo» y sus horas salen en su tooltip.
  */
 const RESERVA = 0.5;
+/**
+ * Lo que pide de más, a cada lado del texto, la × de quitar un tramo (DD-294), en rem: su respiro, su icono y lo que la separa
+ * del borde que se agarra. Va a la derecha de las horas, nunca pegada al borde (estirarse corto la borraba, DD-271) ni en un
+ * tramo estrecho (caía donde se pulsa para abrir sus horas): sin este sitio, no sale, y se quita con Supr, el globo o el clic derecho.
+ */
+const QUITAR = 2.5;
 /**
  * Con texto elegido en la página (al arrastrar desde el globo de horas se elige sin querer lo que hay detrás, días del mapa
  * incluidos), apretar encima hacía que el navegador arrastrara ese texto: cancelaba el gesto y no salía la franja, hasta dos veces
@@ -150,7 +160,7 @@ interface Arrastre {
   /** Un tramo llevado fuera del mapa: al soltar ahí no pasa nada. */
   readonly fuera: boolean;
   /**
-   * Se apretó en un hueco con un globo abierto (las horas, «Copiar a…», una pregunta, un desplegable). Un clic ahí es
+   * Se apretó en un hueco con un globo abierto (las horas, «Copiar el día», una pregunta, un desplegable). Un clic ahí es
    * cerrarlo, como fuera de cualquier globo, no pedir una franja: solo si se arrastra se dibuja (DD-277).
    */
   readonly cierra?: boolean;
@@ -167,7 +177,7 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
  * elige y abre sus horas para escribirlas (los atajos de teclado actúan sobre el elegido).
  *
  * A la derecha de cada línea, las horas que suma el día, el «+» (una franja nueva en el primer hueco libre, abierta para
- * escribir) y «Copiar a…» (el día tal cual, en los días que se marquen). «Copiar a…» solo en los días con franjas: sin ellas no
+ * escribir) y «Copiar el día» (el día tal cual, en los días que se marquen). «Copiar el día» solo en los días con franjas: sin ellas no
  * hay nada que copiar, y su sitio queda reservado para que nada salte (DD-294).
  *
  * La escala es SIEMPRE el día entero, de 0 a 24, en todos los horarios: no se mueve al editar ni cambia de un horario a otro, y lo
@@ -186,10 +196,12 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
   },
   imports: [
     AnimateOnChangeDirective,
+    ContextMenuModule,
     PopoverModule,
     ScButtonComponent,
     ScSelectButtonComponent,
     ScDatepickerComponent,
+    ScIconComponent,
     TooltipModule,
     TranslateModule,
   ],
@@ -276,13 +288,31 @@ export class HorarioSemanaVistaComponent {
   }
 
   /** El texto de un tramo que cabe en `px` (ver `RESERVA`): cuál va (`''` si ninguno) y si va justo. */
-  private etiquetaQueCabe(a: number, b: number, px: number): { etiqueta: string; justa: boolean } {
+  private etiquetaQueCabe(a: number, b: number, px: number): { etiqueta: string; justa: boolean; conQuitar: boolean; anchoTexto: number } {
     const entero = rangoTexto(a, b);
     const corto = rangoCorto(a, b);
     const cabe = (texto: string, reserva: number): boolean => this.anchoDeTexto(texto) + 2 * reserva * this.rem <= px;
-    if (px <= 0) return { etiqueta: '', justa: true };
-    if (cabe(entero, RESERVA)) return { etiqueta: entero, justa: false };
-    return { etiqueta: cabe(corto, RESERVA) ? corto : '', justa: true };
+    if (px <= 0) return { etiqueta: '', justa: true, conQuitar: false, anchoTexto: 0 };
+    if (cabe(entero, RESERVA)) return { etiqueta: entero, justa: false, conQuitar: cabe(entero, RESERVA + QUITAR), anchoTexto: this.anchoDeTexto(entero) };
+    return { etiqueta: cabe(corto, RESERVA) ? corto : '', justa: true, conQuitar: false, anchoTexto: 0 };
+  }
+
+  /* ── La × de un tramo (DD-294) ─────────────────────────────────────────────────────────────────────────────────── */
+
+  /** Si al apretar la × había un globo abierto: ese clic solo lo cierra, como en cualquier otro sitio (DD-277). */
+  private quitarSoloCierra = false;
+
+  /** Apretar la × no agarra el tramo (no lo mueve ni abre sus horas). */
+  protected apretarQuitar(event: PointerEvent): void {
+    event.stopPropagation();
+    this.quitarSoloCierra = hayGloboAbierto();
+  }
+
+  /** Soltar en la × quita el tramo; se recupera con Ctrl/Cmd + Z, como con Supr. */
+  protected soltarQuitar(dia: number, idx: number): void {
+    if (this.quitarSoloCierra) return;
+    this.guia.set(null);
+    this.quitar(dia, idx);
   }
 
   /** Lo que mide un texto con la letra de los tramos, en px (con la sonda; sin ella, una cuenta por letra). */
@@ -318,7 +348,7 @@ export class HorarioSemanaVistaComponent {
 
   /* ── Los días ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 
-  /* ── Lo de la derecha de cada día: «+» y «Copiar a…» ──────────────────────────────────────────────────────────── */
+  /* ── Lo de la derecha de cada día: «+» y «Copiar el día» ──────────────────────────────────────────────────────────── */
 
   /** El tramo recién añadido o pegado, que aparece con un gesto breve para que se vea dónde ha caído. */
   protected readonly nueva = signal<{ readonly dia: number; readonly franja: Franja } | null>(null);
@@ -346,7 +376,7 @@ export class HorarioSemanaVistaComponent {
     }, 30);
   }
 
-  /* ── Los dos globos (horas y «Copiar a…»): se abren con el foco dentro, para que el tabulador llegue a sus campos, y al
+  /* ── Los dos globos (horas y «Copiar el día»): se abren con el foco dentro, para que el tabulador llegue a sus campos, y al
      cerrarse se lo devuelven a quien los abrió (la barra o el botón), salvo que el foco ya esté en otra parte. ── */
   protected readonly editorCaja = viewChild<ElementRef<HTMLElement>>('editorCaja');
   protected readonly copiaCaja = viewChild<ElementRef<HTMLElement>>('copiaCaja');
@@ -367,9 +397,9 @@ export class HorarioSemanaVistaComponent {
   }
 
   private readonly copiar = viewChild<Popover>('copiar');
-  /** «Copiar a…» abierto: de qué día y a cuáles. */
+  /** «Copiar el día» abierto: de qué día y a cuáles. */
   protected readonly copia = signal<{ readonly dia: number; readonly destinos: readonly number[] } | null>(null);
-  /** Si «Copiar a…» está abierto (`copia` guarda su día hasta el próximo, para que el globo no se vacíe al cerrarse). */
+  /** Si «Copiar el día» está abierto (`copia` guarda su día hasta el próximo, para que el globo no se vacíe al cerrarse). */
   protected readonly copiaAbierta = signal(false);
   protected readonly copiaVista = computed(() => {
     this.lang();
@@ -405,21 +435,92 @@ export class HorarioSemanaVistaComponent {
     if (c) this.copia.set({ ...c, destinos: laborablesSin(c.dia) });
   }
 
+  /** «Fin de semana»: sábado y domingo, sin el día copiado. */
+  protected marcarFinDeSemana(): void {
+    const c = this.copia();
+    if (c) this.copia.set({ ...c, destinos: [5, 6].filter((i) => i !== c.dia) });
+  }
+
   /** «Todos»: los otros seis días. */
   protected marcarTodos(): void {
     const c = this.copia();
     if (c) this.copia.set({ ...c, destinos: [0, 1, 2, 3, 4, 5, 6].filter((i) => i !== c.dia) });
   }
 
-  protected abrirCopiar(dia: number, event: Event): void {
+  protected abrirCopiar(dia: number, event: Event | null, junto?: HTMLElement): void {
     this.cerrarGlobo();
     this.editor()?.hide();
     this.copia.set({ dia, destinos: [] });
     this.copiaAbierta.set(true);
-    this.copiar()?.toggle(event);
+    if (junto) this.copiar()?.show(null, junto);
+    else if (event) this.copiar()?.toggle(event);
   }
 
-  /** Al cerrar «Copiar a…»: el foco vuelve a su botón y la fila deja de tener un globo abierto. */
+  /* ── El menú del clic derecho (DD-294): `p-contextmenu` de PrimeNG tal cual, pegado al puntero. Solo lo que también está a la
+     vista (las horas, copiar el día, eliminar, «+», vaciar), para ir más rápido: nada se hace solo desde aquí. Con el teclado,
+     la tecla de menú (o Mayús + F10) sobre una franja lo abre igual. ── */
+  private readonly menuDelMapa = viewChild<ContextMenu>('menuDeFranjas');
+  protected readonly menuMapa = signal<MenuItem[]>([]);
+
+  protected abrirMenu(event: MouseEvent, dia: number): void {
+    if (this.arrastre()) return;
+    const nombre = this.nombreDelDia(dia);
+    const propios = this.propios(dia);
+    const fila = (event.currentTarget as HTMLElement).closest<HTMLElement>('.fila');
+    const botonCopiar = fila?.querySelector<HTMLElement>('.fila__copiar button') ?? undefined;
+    const copiarDia: MenuItem = {
+      label: this.translate.instant('repositories.horarios.sv.copy_day', { day: nombre }),
+      icon: 'sc-icon-font sc-icon-font--content_copy',
+      command: () => setTimeout(() => this.abrirCopiar(dia, null, botonCopiar), 0),
+    };
+    const barra = (event.target as HTMLElement).closest<HTMLElement>('.barra[data-idx]');
+    let items: MenuItem[];
+    if (barra) {
+      const idx = Number(barra.dataset['idx']);
+      const f = propios[idx];
+      if (!f) return;
+      items = [
+        { label: this.translate.instant('repositories.horarios.sv.menu_edit'), icon: 'sc-icon-font sc-icon-font--edit', command: () => this.abrirEditor(dia, f, barra) },
+        copiarDia,
+        { separator: true },
+        { label: this.translate.instant('repositories.horarios.sv.menu_delete'), icon: 'sc-icon-font sc-icon-font--delete', styleClass: 'sc-menu-item--danger', command: () => this.quitar(dia, idx) },
+      ];
+    } else {
+      // Donde se pulsó, su media hora (como un clic en el hueco); si ahí no cabe, apagado.
+      const m = limitar(Math.floor(this.minutoDe(event, event.currentTarget as HTMLElement) / HUECO) * HUECO, MIN_VISTO, MAX_VISTO - HUECO);
+      const aqui = this.sitioEn(dia, [m, m + HUECO]);
+      items = [
+        { label: this.translate.instant('repositories.horarios.sv.menu_add_here'), icon: 'sc-icon-font sc-icon-font--add', disabled: !aqui, command: () => aqui && this.anadirEn(dia, aqui) },
+        ...(propios.length > 0
+          ? [
+              copiarDia,
+              { separator: true },
+              { label: this.translate.instant('repositories.horarios.sv.menu_clear', { day: nombre }), icon: 'sc-icon-font sc-icon-font--close', styleClass: 'sc-menu-item--danger', command: () => this.poner(dia, []) },
+            ]
+          : []),
+      ];
+    }
+    this.cerrarGlobo();
+    this.editor()?.hide();
+    this.copiar()?.hide();
+    this.menuMapa.set(items);
+    this.menuDelMapa()?.show(event);
+  }
+
+  /** Una franja nueva justo ahí, con sus horas abiertas para escribirlas: lo mismo que un clic en ese hueco. */
+  private anadirEn(dia: number, franja: Franja): void {
+    this.editada.set({ dia, franja });
+    this.poner(dia, unir([...(this.semana()[dia] ?? []), franja]));
+    this.nueva.set({ dia, franja });
+    setTimeout(() => this.nueva.set(null), 600);
+    setTimeout(() => {
+      const barra = this.barraDe(dia, franja);
+      if (barra) this.abrirEditor(dia, franja, barra);
+      else this.editorCerrado();
+    }, 30);
+  }
+
+  /** Al cerrar «Copiar el día»: el foco vuelve a su botón y la fila deja de tener un globo abierto. */
   protected copiaCerrada(): void {
     this.devolverFoco();
     this.copiaAbierta.set(false);
@@ -635,7 +736,7 @@ export class HorarioSemanaVistaComponent {
 
   /**
    * Al cerrar las horas: «¿Lo repites…?» si esperaba. Ya no se pregunta «¿Los cambias también?» al cambiar un día igual a otros:
-   * salía en cada cambio, y para cambiar varios días están «Copiar a…» y ⌘D (DD-294).
+   * salía en cada cambio, y para cambiar varios días están «Copiar el día» y ⌘D (DD-294).
    */
   protected editorCerrado(): void {
     this.devolverFoco();
@@ -835,19 +936,10 @@ export class HorarioSemanaVistaComponent {
     setTimeout(() => this.anuncio.set(texto), 50);
   }
 
-  /** «9 h», «8 h 30 min». */
+  /** «9 h», «7 h 30», «8 h 05»: corto, para que la columna mida siempre lo mismo (DD-294). */
   private duracion(minutos: number): string {
-    const h = Math.floor(minutos / 60);
-    const m = minutos % 60;
-    return this.translate.instant(m === 0 ? 'repositories.horarios.sv.duration_h' : 'repositories.horarios.sv.duration_hm', { h, m }) as string;
+    return duracionCorta(minutos, (clave, p) => this.translate.instant(`repositories.horarios.sv.${clave}`, p) as string);
   }
-
-  /** «42 h a la semana», encima de las horas de cada día (DD-294); sin franjas, nada. */
-  protected readonly totalSemana = computed(() => {
-    this.lang();
-    const total = this.semana().reduce((s, dia) => s + dia.reduce((t, [a, b]) => t + (cruzaMedianoche([a, b]) ? MINUTOS_DEL_DIA - a + b : b - a), 0), 0);
-    return total > 0 ? (this.translate.instant('repositories.horarios.sv.week_total', { total: this.duracion(total) }) as string) : null;
-  });
 
   protected readonly dias = computed(() => {
     this.lang();
@@ -962,7 +1054,7 @@ export class HorarioSemanaVistaComponent {
 
   /* ── Con el ratón ─────────────────────────────────────────────────────────────────────────────────────────────── */
 
-  private minutoDe(event: PointerEvent, pista: HTMLElement): number {
+  private minutoDe(event: MouseEvent, pista: HTMLElement): number {
     const r = pista.getBoundingClientRect();
     const min = MIN_VISTO;
     const max = MAX_VISTO;
@@ -1208,7 +1300,7 @@ export class HorarioSemanaVistaComponent {
     let nueva: { dia: number; minuto: number; corte: number | null } | null = null;
     if (!barra) {
       nueva = { dia, minuto: limitar(Math.floor(m / HUECO) * HUECO, MIN_VISTO, MAX_VISTO - HUECO), corte: null };
-    } else if (barra.classList.contains('barra--movible') && !sobre.closest('.asa, .barra__quitar')) {
+    } else if (barra.classList.contains('barra--movible') && !sobre.closest('.asa, .barra__quitar') && !this.cercaDeQuitar(barra, event.clientX)) {
       const idx = Number(barra.dataset['idx']);
       const f = this.propios(dia)[idx];
       const punto = Math.round(m / HUECO) * HUECO;
@@ -1217,6 +1309,12 @@ export class HorarioSemanaVistaComponent {
     if (!nueva) return quitar();
     const g = this.guia();
     if (!g || g.dia !== nueva.dia || g.minuto !== nueva.minuto || g.corte !== nueva.corte) this.guia.set(nueva);
+  }
+
+  /** Junto a la × (o encima): la raya de partir, con su hora, la taparía; ahí no sale. */
+  private cercaDeQuitar(barra: HTMLElement, x: number): boolean {
+    const quitar = barra.querySelector<HTMLElement>('.barra__quitar')?.getBoundingClientRect();
+    return !!quitar && x >= quitar.left - 3 * this.rem && x <= quitar.right;
   }
 
   /** El tramo elegido: el que tiene el foco (un clic lo elige; con el ratón encima sin más, no). */
@@ -1231,7 +1329,7 @@ export class HorarioSemanaVistaComponent {
   /**
    * Dónde pega Ctrl/Cmd + V: manda el foco, que es donde se está trabajando con el teclado, no el ratón que se quedó parado
    * sobre otro día (DD-281). Con un tramo elegido, en el día de abajo (pegar otra vez sigue bajando, como Ctrl/Cmd + D); con el
-   * foco en otra cosa de un día (su «+», «Copiar a…»), en ese día. Solo con el foco fuera del mapa, en el día bajo el ratón.
+   * foco en otra cosa de un día (su «+», «Copiar el día»), en ese día. Solo con el foco fuera del mapa, en el día bajo el ratón.
    */
   private diaDondePegar(t: { dia: number; idx: number } | null): number | null {
     if (t) return (t.dia + 1) % 7;

@@ -7,11 +7,13 @@ import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent,
+  ScFactRowComponent,
   ScInputTextComponent,
   ScSearchComponent,
   ScSelectComponent,
 } from '@smartcontact-hub/components';
 
+import { AnimateOnChangeDirective } from '@core/directives/animate-on-change.directive';
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectAlertModal, injectAlertModalConTercero, ResultadoAccionService } from '@core/services';
@@ -25,6 +27,7 @@ import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import { HorarioSemanaVistaComponent } from '../components/horario/horario-semana-vista.component';
 import { DIAS_DE_LA_SEMANA } from '../components/horario/horario-semana.component';
+import { duracionCorta, minutosDeLaSemana } from '../state/horario-duracion';
 import { subcanalesConHorario } from '../state/horario-uso.service';
 import { CLAVE_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
 import {
@@ -82,8 +85,10 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
     '(document:keydown)': 'onKeydown($event)',
   },
   imports: [
+    AnimateOnChangeDirective,
     HorarioSemanaVistaComponent,
     ScButtonComponent,
+    ScFactRowComponent,
     PopoverModule,
     RouterLink,
     ScInputTextComponent,
@@ -195,6 +200,24 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly diasCortos = computed(() => {
     this.lang();
     return DIAS_DE_LA_SEMANA.map((d) => this.translate.instant(`repositories.horarios.days_short.${d}`) as string);
+  });
+
+  /**
+   * La semana como la leen Grupos › Chat y la lista («L–J 09:00–18:00; V 09:00–15:00»), en el resumen (DD-294), en sus trozos:
+   * cada trozo baja entero. Tras cada raya, un unidor de palabras (U+2060): la línea no se parte en «09:00–» / «15:00».
+   */
+  protected readonly semanaEnTrozos = computed(() => {
+    this.lang();
+    return this.resumen(this.form().week)
+      .split('; ')
+      .map((trozo) => trozo.replaceAll('–', '–\u2060'));
+  });
+
+  /** «42 h a la semana», en el resumen (DD-294); sin franjas, «0 h a la semana». */
+  protected readonly horasALaSemana = computed(() => {
+    this.lang();
+    const total = duracionCorta(minutosDeLaSemana(this.form().week), (clave, p) => this.translate.instant(`repositories.horarios.sv.${clave}`, p) as string);
+    return this.translate.instant('repositories.horarios.sv.total', { hours: total }) as string;
   });
 
   private resumen(semana: Semana): string {

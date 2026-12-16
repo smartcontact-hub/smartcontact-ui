@@ -1594,14 +1594,18 @@
         "no_fit": "Doesn't fit on {{day}}: it would overlap another slot",
         "max_short": "Max 4",
         "max_full": "{{day}} already has 4 slots, the maximum",
-        "copy_to": "Copy to…",
         "copy_weekdays": "Weekdays",
         "copy_every_day": "All",
-        "duration_h": "{{h}} h",
-        "duration_hm": "{{h}} h {{m}} min",
-        "week_total": "{{total}} a week",
+        "duration_h": "{{h}}h",
+        "duration_hm": "{{h}}h {{m}}m",
         "legend_open": "Open",
-        "legend_closed": "Closed"
+        "legend_closed": "Closed",
+        "copy_weekend": "Weekend",
+        "menu_edit": "Edit hours",
+        "menu_add_here": "Add a time slot here",
+        "menu_delete": "Delete time slot",
+        "menu_clear": "Clear {{day}}",
+        "slot_remove_hover": "Remove time slot"
       },
       "col_schedule": "Schedule",
       "uses": {
@@ -1818,7 +1822,9 @@
       },
       "usage_search_groups": "Search groups",
       "usage_search_calendars": "Search calendars",
-      "usage_no_match": "Nothing matches “{{query}}”"
+      "usage_no_match": "Nothing matches “{{query}}”",
+      "summary_title": "Summary",
+      "summary_hours": "Hours"
     },
     "festivos": {
       "title": "Holidays",

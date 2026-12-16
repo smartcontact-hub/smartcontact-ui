@@ -37,7 +37,7 @@
 
 ---
 
-## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los campos en una fila, «Aplicado en» en una línea, «Copiar a…» con los siete días y las horas de cada día
+## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los campos en una fila, un resumen a la derecha, copiar el día a los que se marquen, las horas de cada día y el clic derecho en el mapa
 
 **Contexto** · Al revisar el editor cerrado (DD-293) para rehacer la entrega, producto lo comparó con la tabla de la propuesta
 de diseño (nombre, descripción y zona en una fila de campos; las horas de cada día a la derecha del mapa; la leyenda; «Este
@@ -45,7 +45,10 @@ horario se usa en 11 sitios») y señaló cinco cosas: el título que se escribe
 formas de escribir en la misma cabecera; el tooltip de «Aplicado en» y después el globo eran dos pasos para leer lo mismo;
 «¿Los cambias también?» salía tras cada cambio de un día igual a otros, y se hacía pesado; «Repetir en…» sonaba a la
 repetición de un calendario («repetir el sábado de lunes a viernes»), no a copiar las franjas de un día; y faltaba la cifra
-de horas, que es lo que se comprueba al cerrar un turno.
+de horas, que es lo que se comprueba al cerrar un turno. En una segunda vuelta, con el cambio en local: «7 h 30 min» al lado
+de cada día descolocaba la columna; el botón de texto «Copiar a…» pesaba más que el icono de antes; lo que no se escribe
+(dónde se aplica, la semana, las horas) pedía un resumen como el de las demás fichas; faltaba un atajo para el fin de semana;
+y quitar una franja con el ratón pedía abrir su globo.
 
 **Decisión** · (enmienda DD-271, DD-272 §1, §3, §5 y §7, DD-281 §2 y DD-293 §1 y §2)
 1. **Nombre, descripción y zona horaria, en una fila de campos del DS** (`sc-inputtext`, `sc-inputtext` y `sc-select`, a
@@ -53,39 +56,59 @@ de horas, que es lo que se comprueba al cerrar un turno.
    cursor empieza en él. Con poco ancho, se apilan. La hora de allí, cuando la zona no es la tuya (DD-289), es la ayuda del
    campo de la zona.
 2. **El título repite el nombre como texto** («Nuevo horario» mientras está vacío), sin lápiz: se escribe en un solo sitio.
-3. **«Aplicado en», una línea bajo el título**: «Aplicado en Reclamaciones y 4 calendarios». Un sitio solo es su nombre
-   (acortado a 32 letras, entero para el lector de pantalla); si es un grupo, enlaza a su ficha. Una cifra («4 calendarios»)
-   es un botón que abre la lista entera en el globo de DD-272 §5 (buscador con más de 12, Esc devuelve el foco). Fuera los
-   chips y el tooltip con los 15 primeros. Sin usos, no sale.
-4. **Fuera «¿Los cambias también?»**: cambiar un día solo cambia ese día. Para llevarlo a otros, «Copiar a…». Se queda
+3. **Un resumen a la derecha, como el de la ficha de grupo** (`.ficha-summary`, 240 px, fijo al bajar desde 1.340; más
+   estrecho, una banda sobre los campos), con tres `sc-fact-row`: **«Aplicado en»** («Reclamaciones y 4 calendarios»: un
+   sitio solo es su nombre, acortado a 32 letras y entero para el lector; un grupo enlaza a su ficha; una cifra abre la
+   lista entera en el globo de DD-272 §5; sin usos, «Sin usar todavía»), **«Semana»** (como la leen Grupos › Chat y la lista,
+   en trozos que bajan enteros: nunca «09:00–» / «15:00») y **«Horas»** («42 h a la semana», con el saltito del DS al
+   cambiar). Fuera los chips y el tooltip con los 15 primeros. La descripción y la zona no se repiten: están en su campo.
+4. **Fuera «¿Los cambias también?»**: cambiar un día solo cambia ese día. Para llevarlo a otros, copiar el día. Se queda
    «¿Lo repites de lunes a viernes?» tras la primera franja de la semana, que es cuando ahorra trabajo.
-5. **«Copiar a…» es un botón de texto** en cada día con franjas (al pasar por la fila o con el foco, como en DD-281 §2). Abre
-   «Copiar el lunes a» con los siete días en una fila (`sc-selectbutton` múltiple, L M X J V S D, con el nombre entero para
-   el lector), el de origen apagado, los atajos «Laborables» y «Todos», y «Copiar», apagado hasta elegir un día.
-6. **Las horas de cada día y las de la semana**: «9 h» o «3 h 30 min» a la izquierda del «+», en gris y en cifras tabulares,
-   y «42 h a la semana» al pie del mapa, junto a la leyenda «En hora · Fuera de hora». La cifra da un saltito (el
-   `animate-sc-bump` del DS) cuando cambia lo guardado en el día, no mientras se arrastra.
+5. **Copiar el día, con un icono** (`content_copy`, el de copiar de la norma de iconos, DD-200; su nombre, «Copiar el lunes a
+   otros días», es su tooltip),
+   en cada día con franjas, al pasar por la fila o con el foco (DD-281 §2). Abre «Copiar el lunes a» con los siete días en
+   una fila (`sc-selectbutton` múltiple, L M X J V S D, con el nombre entero para el lector), el de origen apagado, los
+   atajos «Laborables», «Fin de semana» y «Todos», y «Copiar», apagado hasta elegir un día.
+6. **Las horas de cada día**, cortas: «9 h», «7 h 30» (en «7h 30m», «7 h 30», «7h30» según el idioma), a la izquierda del
+   «+», en gris, en cifras tabulares y en una columna de ancho fijo: el «+» no se mueve tenga el día las horas que tenga.
+   La leyenda «En hora · Fuera de hora», al pie del mapa. La cifra da un saltito (`animate-sc-bump`) cuando cambia lo
+   guardado en el día, no mientras se arrastra.
+7. **Clic derecho en el mapa** (`p-contextmenu` de PrimeNG, con los iconos de la casa): en una franja, «Editar horas»,
+   «Copiar el lunes a otros días» y «Eliminar franja»; en un hueco, «Añadir franja aquí» (su media hora, como un clic ahí;
+   apagado si no cabe) y, si el día tiene franjas, copiarlo y «Vaciar el lunes». Es un atajo: todo está también a la vista.
+8. **Una × al pasar el ratón por una franja**, a la derecha de sus horas y lejos de los bordes que se agarran: solo en las
+   franjas con sitio para ella (si no, se quita con Supr, el globo o el clic derecho). La quita al soltar; Ctrl/Cmd + Z la
+   devuelve; con un globo abierto, el clic solo lo cierra (DD-277). Junto a ella no sale la raya de partir. Una × (quitar de
+   la semana) y no la papelera, que la norma de iconos reserva para eliminar algo guardado; su tooltip, «Quitar franja».
 
 **Razón** · Quien abre Horarios lo hace pocas veces al año: gana lo que ya conoce de las demás fichas. Un campo con rótulo
-dice sin leer nada dónde se escribe, y la fila de tres campos es la pieza que desarrollo ya monta. Una línea con enlaces se
-lee de un vistazo y no esconde nada tras el ratón. La cifra de horas es lo único que la barra no dice: 9:00–14:00 y
-15:30–19:00 son 8 h 30 min, y hasta ahora había que sumarlo de cabeza.
+dice sin leer nada dónde se escribe, y la fila de tres campos es la pieza que desarrollo ya monta. El resumen es el sitio
+donde las demás fichas dicen lo que no se escribe; y la cifra de horas es lo único que la barra no dice: 9:00–14:00 y
+15:30–19:00 son 8 h 30, y hasta ahora había que sumarlo de cabeza. Las horas cortas caben en una columna fija en los cuatro
+idiomas («23 h 45» es la más larga). La × de DD-271 se quitó porque caía en el centro de las franjas estrechas y pegada al
+borde que se estira en las anchas; junto al texto y solo con sitio, no cae en ninguno de los dos.
 
 **Descartadas** ·
-- *Un resumen a la derecha del mapa, como el de la ficha de grupo*: el mapa ya es el resumen, y la columna lo estrecha
-  (a 1.280 una franja de 30 minutos bajaría de 21 px).
+- *El resumen como una línea bajo el título*: la primera vuelta; con el total de la semana y la semana escrita, eran tres
+  datos sueltos en la cabecera. Cuesta 240 px de mapa desde 1.340: a 1.440 el mapa mide unos 870 px y la franja de 30
+  minutos, 18.
 - *Dejar el nombre en el título (DD-272)*: con la descripción en su caja (DD-293), la cabecera tenía dos formas de escribir.
 - *Preguntar «¿Los cambias también?» solo la primera vez*: sigue siendo una pregunta tras un gesto que no la pedía.
-- *Mantener «Repetir en…» con el icono*: el icono pedía el tooltip para entenderse y la palabra se leía como una repetición de
-  calendario. «Copiar a…» con el destino escrito no se confunde con el portapapeles, que era el motivo de DD-271 para
-  dejarlo.
+- *«Copiar a…» como botón de texto*: se leía bien, pero en siete filas pesaba más que el mapa. El icono con su tooltip, el
+  título del globo («Copiar el lunes a») y el clic derecho lo explican. Que se lea «al portapapeles» (el motivo de DD-271
+  para no usarlo) lo deshace el globo, que se abre en el acto con los días.
+- *El icono de antes (`event_repeat`)*: la norma de iconos lo deja para lo que se repite, y con él el nombre volvía a ser
+  «Repetir el lunes en…», que se leía como la repetición de un calendario.
+- *«7 h 30 min»*: no cabe en una columna estrecha y empujaba el «+».
+- *La × en todas las franjas*: en las estrechas caería donde se pulsa para abrir sus horas (DD-271).
 
 **Consecuencias** · Vuelven las horas por día y la leyenda que DD-271 quitó («cada dato, una vez»): la barra dice cuándo; la
 cifra, cuánto. Fuera las claves `name_title_placeholder`, `rename`, `usage_more`, `sv.days_range`, `sv.also_*` y
-`sv.repeat_weekdays`; nuevas `sv.copy_to`, `sv.copy_weekdays`, `sv.copy_every_day`, `sv.duration_*`, `sv.week_total` y
-`sv.legend_*`, en es, en, fr y pt. `e2e/supervisor/horarios-estres.spec.ts` suma la prueba de las horas y reescribe las de
-«Copiar a…», «Aplicado en», el nombre y la descripción. La COA y la entrega de SISMAC-4455 se rehacen con esto. Nada del DS
-ni de tokens.
+`sv.repeat_weekdays`; nuevas `summary_title`, `summary_hours`, `sv.copy_weekdays`, `sv.copy_weekend`, `sv.copy_every_day`,
+`sv.duration_*`, `sv.legend_*`, `sv.menu_*` y `sv.slot_remove_hover`, en es, en, fr y pt (`sv.total` vuelve a usarse en el
+resumen). `e2e/supervisor/horarios-estres.spec.ts` suma las pruebas de las horas, el resumen, la ×, el clic derecho y «Fin de
+semana», y reescribe las de copiar, «Aplicado en», el nombre y la descripción. La COA y la entrega de SISMAC-4455 se rehacen
+con esto. Nada del DS ni de tokens.
 
 ---
 

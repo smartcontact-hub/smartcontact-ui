@@ -216,7 +216,7 @@ test('horas: «Añadir pausa» parte la franja, y en una de 30 minutos no sale',
   await globoHoras(page).getByRole('button', { name: /^(Añadir pausa|Partir a las)/ }).click();
   await expect.poll(async () => (await franjas(page, 0)).length).toBe(2);
   await cerrarGlobo(page);
-  // De martes a jueves tenían el horario del lunes, pero cambiar uno ya no pregunta por los demás (DD-294): para eso, «Copiar a…».
+  // De martes a jueves tenían el horario del lunes, pero cambiar uno ya no pregunta por los demás (DD-294): para eso, «Copiar el día».
   await expect(page.locator('.p-confirmpopup')).toHaveCount(0);
   await expect.poll(async () => (await franjas(page, 1)).length).toBe(1);
 
@@ -290,7 +290,7 @@ test('noche: 23:00–07:00 se ve en dos franjas, la del día y la de la madrugad
 
 /* ── Repetir y dónde se aplica ───────────────────────────────────────────────────────────────────────────────── */
 
-test('«Copiar a…» lleva las franjas de un día a los que se marquen; «Laborables» marca de lunes a viernes', async ({ page }) => {
+test('«Copiar el día» lleva las franjas de un día a los que se marquen; «Laborables» y «Fin de semana» los marcan de una', async ({ page }) => {
   await goto(page, POSTVENTA);
   await fila(page, 4).hover();
   await fila(page, 4).getByRole('button', { name: 'Copiar el viernes a otros días' }).click();
@@ -305,6 +305,10 @@ test('«Copiar a…» lleva las franjas de un día a los que se marquen; «Labor
 
   await fila(page, 4).hover();
   await fila(page, 4).getByRole('button', { name: 'Copiar el viernes a otros días' }).click();
+  await copia.getByRole('button', { name: 'Fin de semana', exact: true }).click();
+  await expect(copia.getByRole('button', { name: 'Sábado' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(copia.getByRole('button', { name: 'Domingo' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(copia.getByRole('button', { name: 'Lunes' })).toHaveAttribute('aria-pressed', 'false');
   await copia.getByRole('button', { name: 'Laborables', exact: true }).click();
   await expect(copia.getByRole('button', { name: 'Lunes' })).toHaveAttribute('aria-pressed', 'true');
   await expect(copia.getByRole('button', { name: 'Sábado' })).toHaveAttribute('aria-pressed', 'false');
@@ -312,24 +316,37 @@ test('«Copiar a…» lleva las franjas de un día a los que se marquen; «Labor
   await expect.poll(() => franjas(page, 0)).toEqual(['9:00–15:00']);
 });
 
-test('horas por día y total de la semana: se ven al lado de cada día y en el pie, con la leyenda del mapa (DD-294)', async ({ page }) => {
+test('horas por día y total de la semana: al lado de cada día y en el resumen, cortas («3 h 30»), con la leyenda del mapa (DD-294)', async ({ page }) => {
   await goto(page, POSTVENTA);
+  const total = page.locator('.ficha-summary .resumen__pair').filter({ hasText: 'Horas' });
   await expect(fila(page, 0).locator('.fila__horas')).toHaveText('9 h');
   await expect(fila(page, 4).locator('.fila__horas')).toHaveText('6 h');
   await expect(fila(page, 5).locator('.fila__horas')).toHaveText('');
-  await expect(page.locator('.sv__total')).toHaveText('42 h a la semana');
+  await expect(total).toContainText('42 h a la semana');
   await expect(page.locator('.sv__leyenda')).toContainText('En hora');
   await expect(page.locator('.sv__leyenda')).toContainText('Fuera de hora');
   // Dibujar en el sábado lo suma al momento.
   await arrastrar(page, 5, 10 * 60, 13 * 60 + 30);
-  await expect(fila(page, 5).locator('.fila__horas')).toHaveText('3 h 30 min');
-  await expect(page.locator('.sv__total')).toHaveText('45 h 30 min a la semana');
+  await expect(fila(page, 5).locator('.fila__horas')).toHaveText('3 h 30');
+  await expect(total).toContainText('45 h 30 a la semana');
+  // La columna de horas mide lo mismo en todos los días, tengan horas o no: el «+» no se mueve.
+  const xs = await page.locator('.fila__horas').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
+  expect(new Set(xs).size).toBe(1);
 });
 
-test('«Aplicado en»: una línea bajo el título; un grupo solo es su enlace, y una cifra abre la lista', async ({ page }) => {
+test('resumen: la semana en trozos que bajan enteros, nunca a media franja (DD-294)', async ({ page }) => {
   await goto(page, POSTVENTA);
-  const usos = page.locator('.cabecera__usos');
-  await expect(usos).toHaveText(/^\s*Aplicado en Reclamaciones y \d+ calendarios\s*$/);
+  const trozos = page.locator('.ficha-summary .resumen__semana > span');
+  await expect(trozos).toHaveCount(2);
+  const textos = await trozos.evaluateAll((els) => els.map((e) => (e.textContent ?? '').replace(/\u2060/g, '').trim()));
+  expect(textos).toEqual(['L–J 09:00–18:00;', 'V 09:00–15:00']);
+});
+
+test('«Aplicado en», en el resumen: un grupo solo es su enlace, y una cifra abre la lista', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  const usos = page.locator('.ficha-summary .resumen__usos');
+  await expect(usos.locator('.sc-fact-row__key')).toContainText('Aplicado en');
+  await expect(usos.locator('.sc-fact-row__value')).toHaveText(/^\s*Reclamaciones y \d+ calendarios\s*$/);
   await expect(usos.getByRole('link', { name: 'Reclamaciones' })).toHaveAttribute('href', /\/admin\/grupos\/editar\/12$/);
   await usos.getByRole('button', { name: /calendarios$/ }).click();
   const lista = page.locator('.p-popover .usos');
@@ -358,12 +375,12 @@ test('guardar: «Descartar cambios» vuelve atrás, Ctrl+S guarda, y duplicar co
 
 test('guardar como copia: la copia dice dónde se usa ella, no el original, y guardarla no cuenta los grupos del original', async ({ page }) => {
   await goto(page, POSTVENTA);
-  await expect(page.locator('.cabecera__usos')).toContainText('Reclamaciones');
+  await expect(page.locator('.ficha-summary .resumen__usos')).toContainText('Reclamaciones');
   await arrastrar(page, 5, 10 * 60, 14 * 60);
   await guardar(page).click();
   await page.locator('.p-dialog').getByRole('button', { name: 'Guardar como copia' }).click();
   await expect(page.locator('#horario-name')).toHaveValue('Postventa (1)');
-  await expect(page.locator('.cabecera__usos')).not.toContainText('Reclamaciones');
+  await expect(page.locator('.ficha-summary .resumen__usos')).not.toContainText('Reclamaciones');
 
   // Los calendarios de «Aplicado en» son de ejemplo por id (`horario-usos.ts`): la copia tiene los suyos, pero ningún grupo.
   await arrastrar(page, 6, 10 * 60, 14 * 60);
@@ -512,7 +529,7 @@ test('franja corta: a 1.280, un clic en cualquier punto de una franja de 30 minu
   await expect.poll(() => franjas(page, 1)).toEqual(['10:00–10:30']);
 });
 
-test('«+»: sin el ratón encima, cada día enseña su «+»; «Copiar a…» sale al pasar por la fila', async ({ page }) => {
+test('«+»: sin el ratón encima, cada día enseña su «+»; «Copiar el día» sale al pasar por la fila', async ({ page }) => {
   await goto(page, POSTVENTA);
   await page.mouse.move(0, 0);
   for (let dia = 0; dia < 7; dia++) {
@@ -521,6 +538,70 @@ test('«+»: sin el ratón encima, cada día enseña su «+»; «Copiar a…» s
   }
   await fila(page, 2).hover();
   await expect.poll(() => opacidad(fila(page, 2).locator('.fila__copiar'))).toBe(1);
+});
+
+test('×: sale al pasar por una franja ancha, junto a sus horas; la quita, Ctrl+Z la devuelve; con un globo abierto solo lo cierra (DD-294)', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  const quitar = pista(page, 0).locator('.barra__quitar');
+  await page.mouse.move(0, 0);
+  expect(await opacidad(quitar)).toBe(0);
+  await barras(page, 0).first().hover({ position: { x: 30, y: 10 } });
+  await expect.poll(() => opacidad(quitar)).toBe(1);
+  // Lejos de los dos bordes que se agarran: entre la × y cada borde queda al menos su asa.
+  const barra = (await barras(page, 0).first().boundingBox())!;
+  const x = (await quitar.boundingBox())!;
+  expect(x.x + x.width).toBeLessThan(barra.x + barra.width - 7);
+  expect(x.x).toBeGreaterThan(barra.x + barra.width / 2);
+
+  // Con el globo de horas de otra franja abierto, el clic en la × solo lo cierra.
+  await abrirFranja(page, 1);
+  await quitar.click({ force: true });
+  await expect(globoHoras(page)).toBeHidden();
+  await expect.poll(() => franjas(page, 0)).toEqual(['9:00–18:00']);
+
+  await barras(page, 0).first().hover({ position: { x: 30, y: 10 } });
+  await quitar.click();
+  await expect.poll(() => franjas(page, 0)).toEqual([]);
+  await expect(globoHoras(page)).toBeHidden();
+  await page.keyboard.press('Control+z');
+  await expect.poll(() => franjas(page, 0)).toEqual(['9:00–18:00']);
+});
+
+test('×: una franja estrecha no la lleva (caería donde se pulsa para abrir sus horas)', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  await arrastrar(page, 5, 10 * 60, 11 * 60);
+  await page.keyboard.press('Escape');
+  await expect.poll(() => franjas(page, 5)).toEqual(['10:00–11:00']);
+  await expect(pista(page, 5).locator('.barra__quitar')).toHaveCount(0);
+});
+
+test('clic derecho: en una franja, editar, copiar el día o eliminarla; en un hueco, añadir ahí o vaciar el día (DD-294)', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  const menu = page.locator('.p-contextmenu');
+  const b = (await barras(page, 1).first().boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button: 'right' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['Editar horas', 'Copiar el martes a otros días', 'Eliminar franja']);
+  await menu.getByRole('menuitem', { name: 'Eliminar franja' }).click();
+  await expect.poll(() => franjas(page, 1)).toEqual([]);
+
+  // En el hueco de un día con franjas: añadir ahí abre sus horas; vaciar deja el día sin nada.
+  const hueco = await enMinuto(page, 2, 20 * 60 + 10);
+  await page.mouse.click(hueco.x, hueco.y, { button: 'right' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['Añadir franja aquí', 'Copiar el miércoles a otros días', 'Vaciar el miércoles']);
+  await menu.getByRole('menuitem', { name: 'Añadir franja aquí' }).click();
+  await expect(globoHoras(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect.poll(() => franjas(page, 2)).toEqual(['9:00–18:00', '20:00–20:30']);
+  const otro = await enMinuto(page, 2, 22 * 60 + 10);
+  await page.mouse.click(otro.x, otro.y, { button: 'right' });
+  await menu.getByRole('menuitem', { name: 'Vaciar el miércoles' }).click();
+  await expect.poll(() => franjas(page, 2)).toEqual([]);
+
+  // En un día vacío, solo añadir.
+  const vacio = await enMinuto(page, 6, 10 * 60);
+  await page.mouse.click(vacio.x, vacio.y, { button: 'right' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['Añadir franja aquí']);
+  await page.keyboard.press('Escape');
 });
 
 test('hora rechazada: el globo no se cierra con un clic fuera, en el mapa ni con Tab; Esc la descarta', async ({ page }) => {

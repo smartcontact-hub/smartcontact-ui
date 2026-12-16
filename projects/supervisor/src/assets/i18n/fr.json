@@ -1594,14 +1594,18 @@
         "no_fit": "Pas de place le {{day}} : elle chevaucherait une autre plage",
         "max_short": "4 max",
         "max_full": "Le {{day}} a déjà 4 plages, le maximum",
-        "copy_to": "Copier vers…",
         "copy_weekdays": "Jours ouvrés",
         "copy_every_day": "Tous",
         "duration_h": "{{h}} h",
         "duration_hm": "{{h}} h {{m}}",
-        "week_total": "{{total}} par semaine",
         "legend_open": "Ouvert",
-        "legend_closed": "Fermé"
+        "legend_closed": "Fermé",
+        "copy_weekend": "Week-end",
+        "menu_edit": "Modifier les horaires",
+        "menu_add_here": "Ajouter une plage ici",
+        "menu_delete": "Supprimer la plage",
+        "menu_clear": "Vider le {{day}}",
+        "slot_remove_hover": "Retirer la plage"
       },
       "col_schedule": "Horaire",
       "uses": {
@@ -1818,7 +1822,9 @@
       },
       "usage_search_groups": "Rechercher un groupe",
       "usage_search_calendars": "Rechercher un calendrier",
-      "usage_no_match": "Aucun résultat pour « {{query}} »"
+      "usage_no_match": "Aucun résultat pour « {{query}} »",
+      "summary_title": "Résumé",
+      "summary_hours": "Heures"
     },
     "festivos": {
       "title": "Jours fériés",

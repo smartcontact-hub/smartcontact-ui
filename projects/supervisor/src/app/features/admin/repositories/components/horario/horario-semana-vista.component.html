@@ -24,6 +24,7 @@
             role="group"
             [attr.aria-label]="d.aria"
             (pointerdown)="empezar($event, d.indice)"
+            (contextmenu)="abrirMenu($event, d.indice)"
             (pointermove)="mover($event); apuntar($event, d.indice)"
             (pointerup)="soltar($event)"
             (pointercancel)="cancelar()"
@@ -68,6 +69,22 @@
                 @if (b.etiqueta) {
                   <span class="barra__texto" aria-hidden="true">{{ b.etiqueta }}</span>
                 }
+                <!-- pieza nueva: DD-294, la × de quitar el tramo, al pasar el ratón por él: a la derecha de sus horas, lejos del borde
+                     que se agarra, y solo si cabe así (ver QUITAR). Para el ratón: con el teclado, Supr; para el lector, la papelera del
+                     globo. Una × porque quita la franja de la semana (la norma de iconos reserva la papelera para eliminar algo guardado). -->
+                @if (b.editable && b.conQuitar) {
+                  <span
+                    class="barra__quitar"
+                    aria-hidden="true"
+                    [style.--texto]="b.anchoTexto + 'px'"
+                    [pTooltip]="'repositories.horarios.sv.slot_remove_hover' | translate"
+                    tooltipPosition="top"
+                    (pointerdown)="apretarQuitar($event)"
+                    (click)="soltarQuitar(d.indice, b.idx)"
+                  >
+                    <sc-icon name="close" size="sm" aria-hidden="true" />
+                  </span>
+                }
                 @if (b.editable) {
                   <span class="asa asa--fin" aria-hidden="true" (pointerdown)="empezarBorde($event, d.indice, b.idx, 'fin')"></span>
                 }
@@ -94,8 +111,8 @@
               ></span>
             }
           </span>
-          <!-- Lo mismo en todos los días: sus horas, el «+» y «Copiar a…», en la misma columna. Las horas exactas se escriben en la
-               propia barra (un clic la abre). El «+» se ve siempre (DD-281). «Copiar a…», en la fila bajo el ratón o con el foco (su
+          <!-- Lo mismo en todos los días: sus horas, el «+» y «Copiar el día», en la misma columna. Las horas exactas se escriben en la
+               propia barra (un clic la abre). El «+» se ve siempre (DD-281). «Copiar el día», en la fila bajo el ratón o con el foco (su
                sitio, reservado: nada salta), y solo en los días con franjas. -->
           <span class="fila__acciones">
             <!-- DD-294: cuántas horas se atiende ese día; un día sin franjas, nada (ya lo dice su línea). -->
@@ -111,9 +128,9 @@
               [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : d.lleno ? 'repositories.horarios.sv.max_full' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre }"
               (clicked)="anadir(d.indice)"
             />
-            <!-- DD-294: «Copiar a…» con texto, no con icono: el de copiar se leía «al portapapeles» y el de repetir en el calendario,
-                 como algo de Calendarios. Abre los siete días para marcar a cuáles se copia. -->
-            <!-- Un día sin franjas no tiene nada que copiar: su botón no se ve, pero guarda su sitio. -->
+            <!-- pieza nueva: DD-271, copiar el día de solo icono: el de copiar de la norma de iconos (DD-200; el de antes, `event_repeat`,
+                 pedía «Repetir», que se leía como la repetición de un calendario). Su nombre es su tooltip. Abre los siete días para
+                 marcar a cuáles se copia (DD-294). Un día sin franjas no tiene nada que copiar: su botón no se ve, pero guarda su sitio. -->
             <sc-button
               class="fila__copiar"
               [class.fila__copiar--vacio]="d.franjas.length === 0"
@@ -122,7 +139,7 @@
               variant="secondary"
               appearance="text"
               size="sm"
-              [label]="'repositories.horarios.sv.copy_to' | translate"
+              icon="content_copy"
               [ariaLabel]="'repositories.horarios.sv.copy_day' | translate: { day: d.nombre }"
               (clicked)="abrirCopiar(d.indice, $event)"
             />
@@ -146,10 +163,6 @@
         <p class="sv__ayuda sc-text-caption-regular">{{ 'repositories.horarios.sv.how_to' | translate }}</p>
       }
     </div>
-    <!-- DD-294: las horas de la semana, al pie de la columna de las de cada día, como la suma de una columna. Sin franjas, nada. -->
-    @if (totalSemana(); as total) {
-      <span class="sv__total sc-text-caption-semibold" [scAnimateOnChange]="total" animateClass="animate-sc-bump">{{ total }}</span>
-    }
   </div>
 </div>
 
@@ -216,7 +229,12 @@
   }
 </p-popover>
 
-<!-- «Copiar a…»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. Los siete
+<!-- pieza nueva: DD-294, el menú del clic derecho sobre el mapa. No hay otro clic derecho en el Supervisor: `p-contextmenu` de
+     PrimeNG tal cual, con los iconos y el rojo de lo destructivo de los menús de las filas (`sc-menu-item--danger`). Es un atajo:
+     todo lo que ofrece está también a la vista. -->
+<p-contextmenu #menuDeFranjas [model]="menuMapa()" appendTo="body" />
+
+<!-- «Copiar el día»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. Los siete
      días en una fila, como las letras del mapa; el de origen, apagado (DD-294). -->
 <p-popover #copiar (onShow)="globoAbierto(copiaCaja())" (onHide)="copiaCerrada()">
   @if (copiaVista(); as c) {
@@ -238,6 +256,7 @@
       </sc-selectbutton>
       <div class="copia__atajos">
         <sc-button variant="secondary" appearance="text" size="sm" [label]="'repositories.horarios.sv.copy_weekdays' | translate" (clicked)="marcarLaborables()" />
+        <sc-button variant="secondary" appearance="text" size="sm" [label]="'repositories.horarios.sv.copy_weekend' | translate" (clicked)="marcarFinDeSemana()" />
         <sc-button variant="secondary" appearance="text" size="sm" [label]="'repositories.horarios.sv.copy_every_day' | translate" (clicked)="marcarTodos()" />
       </div>
       <p class="copia__nota sc-text-caption-regular">{{ c.nota }}</p>
