@@ -1252,8 +1252,6 @@
       "title": "Email",
       "mailboxes": "Comptes de messagerie",
       "triggers": "Triggers",
-      "created": "Date de création",
-      "modified": "Date de modification",
       "total": "Emails au total",
       "mailbox_singular": "compte de messagerie",
       "mailbox_singular_title": "Compte de messagerie",
@@ -1262,8 +1260,8 @@
       "triggers_empty": "Aucun trigger pour l’instant",
       "mailbox": {
         "create_title": "Nouveau compte de messagerie",
-        "create_breadcrumb": "Nouveau compte",
-        "edit_breadcrumb": "Modifier le compte",
+        "create_breadcrumb": "Nouveau compte de messagerie",
+        "edit_breadcrumb": "Modifier le compte de messagerie",
         "create_submit": "Créer le compte",
         "name_placeholder": "Ex : ventes@example.com",
         "name_taken": "Un compte avec cette adresse existe déjà",
@@ -1296,7 +1294,9 @@
         "in_use": "Il a {{count}} triggers : ils resteront sans compte de messagerie.",
         "in_use_one": "Il a 1 trigger : il restera sans compte de messagerie.",
         "in_use_bulk": "Ils ont {{count}} triggers : ils resteront sans compte de messagerie.",
-        "in_use_bulk_one": "Ils ont 1 trigger : il restera sans compte de messagerie."
+        "in_use_bulk_one": "Ils ont 1 trigger : il restera sans compte de messagerie.",
+        "col_created": "Créé",
+        "col_modified": "Modifié"
       },
       "trigger": {
         "create_title": "Nouveau trigger",
@@ -1339,7 +1339,9 @@
         "in_use": "{{count}} comptes de messagerie l’appliquent : leurs emails ne passeront plus par lui.",
         "in_use_one": "1 compte de messagerie l’applique : ses emails ne passeront plus par lui.",
         "in_use_bulk": "{{count}} comptes de messagerie les appliquent : leurs emails ne passeront plus par eux.",
-        "in_use_bulk_one": "1 compte de messagerie les applique : ses emails ne passeront plus par eux."
+        "in_use_bulk_one": "1 compte de messagerie les applique : ses emails ne passeront plus par eux.",
+        "col_created": "Créé",
+        "col_modified": "Modifié"
       },
       "tabs_aria": "Listes Email",
       "mailboxes_plural": "comptes de messagerie",

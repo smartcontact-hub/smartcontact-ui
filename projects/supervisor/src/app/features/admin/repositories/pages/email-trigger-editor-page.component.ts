@@ -15,6 +15,7 @@ import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
 import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
+import { nombreDeCopia } from '@shared/utils/copy-name';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import {
@@ -167,6 +168,7 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
   ngOnInit(): void {
     const raw = this.route.snapshot.paramMap.get('id');
     if (raw === null) {
+      this.seedFromDuplicate();
       this.dirtyState.markPristine();
       return;
     }
@@ -182,6 +184,23 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
     const { id: _id, createdAt: _c, modifiedAt: _m, ...draft } = trigger;
     this.form.set(draft);
     this.dirtyState.markPristine();
+  }
+
+  /**
+   * Duplicar es un alta, como en Agendas y los demás repositorios (DD-234, DD-292): `?seedFromId` abre «Nuevo trigger»
+   * con la condición, la acción y la cuenta de la original, y su nombre «X (1)». El trigger no existe hasta «Crear
+   * trigger», y la copia es el punto de partida: «Descartar cambios» vuelve a ella y salir sin tocar nada no pregunta.
+   */
+  private seedFromDuplicate(): void {
+    const seed = this.route.snapshot.queryParamMap.get('seedFromId');
+    if (!seed) return;
+    const origen = this.store.items().find((t) => t.id === Number(seed));
+    if (!origen) {
+      void this.router.navigateByUrl('/admin/emails?vista=triggers', { replaceUrl: true });
+      return;
+    }
+    const { id: _id, createdAt: _c, modifiedAt: _m, ...draft } = origen;
+    this.form.set({ ...draft, name: nombreDeCopia(origen.name, this.store.items().map((t) => t.name)) });
   }
 
   protected update<K extends keyof TriggerDraft>(key: K, value: TriggerDraft[K]): void {

@@ -1252,8 +1252,6 @@
       "title": "Email",
       "mailboxes": "Mail accounts",
       "triggers": "Triggers",
-      "created": "Created on",
-      "modified": "Modified on",
       "total": "Total emails",
       "mailbox_singular": "mail account",
       "mailbox_singular_title": "Mail account",
@@ -1262,8 +1260,8 @@
       "triggers_empty": "No triggers yet",
       "mailbox": {
         "create_title": "New mail account",
-        "create_breadcrumb": "New account",
-        "edit_breadcrumb": "Edit account",
+        "create_breadcrumb": "New mail account",
+        "edit_breadcrumb": "Edit mail account",
         "create_submit": "Create account",
         "name_placeholder": "E.g. sales@example.com",
         "name_taken": "An account with this address already exists",
@@ -1296,7 +1294,9 @@
         "in_use": "It has {{count}} triggers: they will be left without a mail account.",
         "in_use_one": "It has 1 trigger: it will be left without a mail account.",
         "in_use_bulk": "They have {{count}} triggers: they will be left without a mail account.",
-        "in_use_bulk_one": "They have 1 trigger: it will be left without a mail account."
+        "in_use_bulk_one": "They have 1 trigger: it will be left without a mail account.",
+        "col_created": "Created",
+        "col_modified": "Modified"
       },
       "trigger": {
         "create_title": "New trigger",
@@ -1339,7 +1339,9 @@
         "in_use": "{{count}} mail accounts apply it: their emails will no longer go through it.",
         "in_use_one": "1 mail account applies it: its emails will no longer go through it.",
         "in_use_bulk": "{{count}} mail accounts apply them: their emails will no longer go through them.",
-        "in_use_bulk_one": "1 mail account applies them: its emails will no longer go through them."
+        "in_use_bulk_one": "1 mail account applies them: its emails will no longer go through them.",
+        "col_created": "Created",
+        "col_modified": "Modified"
       },
       "tabs_aria": "Email lists",
       "mailboxes_plural": "mail accounts",

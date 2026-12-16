@@ -15,6 +15,8 @@ import { disableAnimations, forceLightTheme, goto, openKebabAction, pickSelectOp
  *   5. Los editores, con el molde de Agendas: secciones en `surface="subtle"`, General la primera, el obligatorio en gris
  *      desde el principio y «Crear …»/«Guardar» apagados con el motivo en su tooltip (DD-219).
  *   6. El hub de Repositorios tiene su tarjeta.
+ *   7. Como los demás repositorios (DD-292 §5): «Creada» y «Modificada», la miga del alta dice su título y «Duplicar»
+ *      abre el alta con la copia, sin las contraseñas.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -107,6 +109,47 @@ test('crear un trigger con su condición, y quitarlo desde el «⋮» pide confi
   await expect(page.getByText('Reclamaciones', { exact: true })).toBeVisible();
   await openKebabAction(page, 'Reclamaciones', /Eliminar/);
   await expect(confirmar(page)).toHaveAccessibleName('¿Eliminar el trigger «Reclamaciones»?');
+});
+
+test('como los demás repositorios: «Creada» y «Modificada», la miga del alta dice su título y «Duplicar» abre el alta con la copia (DD-292)', async ({
+  page,
+}) => {
+  // Las fechas, con el nombre de las demás listas (Agendas, «Modificada»), concordando con lo que se lista.
+  await goto(page, 'admin/emails');
+  await expect(page.getByRole('columnheader', { name: 'Creada', exact: true })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Modificada', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Triggers' }).click();
+  await expect(page.getByRole('columnheader', { name: 'Creado', exact: true })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Modificado', exact: true })).toBeVisible();
+
+  // La miga del alta dice lo que su título, como «Nueva agenda».
+  const ultimoTramo = page.locator('sc-top-bar sc-breadcrumb .p-breadcrumb-list > li').last();
+  await goto(page, 'admin/emails/cuentas/crear');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nueva cuenta de correo');
+  await expect(ultimoTramo).toHaveText('Nueva cuenta de correo');
+
+  // «Duplicar» abre el alta con la copia, «X (1)», que no existe hasta crearla (DD-234). La contraseña no viaja: no se
+  // ve en el alta, y cada cuenta lleva la suya.
+  await goto(page, 'admin/emails/cuentas/editar/1');
+  await page.locator('#mailbox-incoming-password').fill('Lince-4821');
+  await page.locator('sc-top-bar').getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page.getByText('Cuenta de correo «soporte@example.com» actualizada')).toBeVisible();
+  await goto(page, 'admin/emails');
+  await openKebabAction(page, 'soporte@example.com', /Duplicar/);
+  await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/crear\?seedFromId=1$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('soporte@example.com (1)');
+  await expect(page.locator('#mailbox-incoming-host')).toHaveValue('imap.example.com');
+  await expect(page.locator('#mailbox-incoming-password')).toHaveValue('');
+  await page.locator('sc-top-bar').getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+  await expect(page.getByText('Cuenta de correo «soporte@example.com (1)» creada')).toBeVisible();
+
+  await goto(page, 'admin/emails?vista=triggers');
+  await openKebabAction(page, 'Facturas', /Duplicar/);
+  await expect(page).toHaveURL(/\/admin\/emails\/triggers\/crear\?seedFromId=1$/);
+  await expect(page.locator('#trigger-name')).toHaveValue('Facturas (1)');
+  await expect(page.locator('#trigger-value')).toHaveValue('factura');
+  await page.locator('sc-top-bar').getByRole('button', { name: 'Crear trigger', exact: true }).click();
+  await expect(page.getByText('Trigger «Facturas (1)» creado')).toBeVisible();
 });
 
 test('borrar en uso lo dice y suelta (DD-252): la cuenta deja sin cuenta a sus triggers', async ({ page }) => {

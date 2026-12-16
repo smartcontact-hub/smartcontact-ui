@@ -17,26 +17,28 @@ let ultimaVista: Vista = 'cuentas';
 /** Lo que guarda la fecha de una fila (ISO hasta el segundo), como lo lee la columna de fecha de las listas: el día. */
 const dia = (iso: string): string => iso.slice(0, 10);
 
-/** Las columnas de Voice (nombre, creación, modificación y, en las cuentas, los emails recibidos), con el formato de
- *  las demás listas: la fecha sin la hora (DD-292). */
+/** Las columnas de Voice (nombre, creación, modificación y, en las cuentas, los emails recibidos), con el formato y el
+ *  nombre de las demás listas: la fecha sin la hora, y «Creada» y «Modificada» como la «Modificada» de Agendas,
+ *  concordando con lo que se lista (DD-292). */
 const columnasCuentas: readonly RepoColumnDef<Mailbox>[] = [
   { key: 'name', labelKey: 'repositories.columns.name', kind: 'text', accessor: (m) => m.name, emphasis: true, sortable: true },
-  { key: 'createdAt', labelKey: 'repositories.emails.created', kind: 'date', width: '12.5rem', accessor: (m) => dia(m.createdAt), sortable: true },
-  { key: 'modifiedAt', labelKey: 'repositories.emails.modified', kind: 'date', width: '12.5rem', accessor: (m) => dia(m.modifiedAt), sortable: true },
+  { key: 'createdAt', labelKey: 'repositories.emails.mailbox.col_created', kind: 'date', width: '9.5rem', accessor: (m) => dia(m.createdAt), sortable: true },
+  { key: 'modifiedAt', labelKey: 'repositories.emails.mailbox.col_modified', kind: 'date', width: '9.5rem', accessor: (m) => dia(m.modifiedAt), sortable: true },
   { key: 'totalEmails', labelKey: 'repositories.emails.total', kind: 'count', width: '9rem', accessor: (m) => String(m.totalEmails), sortable: true },
 ];
 
 const columnasTriggers: readonly RepoColumnDef<EmailTrigger>[] = [
   { key: 'name', labelKey: 'repositories.columns.name', kind: 'text', accessor: (t) => t.name, emphasis: true, sortable: true },
-  { key: 'createdAt', labelKey: 'repositories.emails.created', kind: 'date', width: '12.5rem', accessor: (t) => dia(t.createdAt), sortable: true },
-  { key: 'modifiedAt', labelKey: 'repositories.emails.modified', kind: 'date', width: '12.5rem', accessor: (t) => dia(t.modifiedAt), sortable: true },
+  { key: 'createdAt', labelKey: 'repositories.emails.trigger.col_created', kind: 'date', width: '9.5rem', accessor: (t) => dia(t.createdAt), sortable: true },
+  { key: 'modifiedAt', labelKey: 'repositories.emails.trigger.col_modified', kind: 'date', width: '9.5rem', accessor: (t) => dia(t.modifiedAt), sortable: true },
 ];
 
 /**
  * El repositorio de Email (DD-185): las cuentas de correo y los triggers de la pestaña Emails de Voice, cada uno en su
  * pestaña del DS y con la lista de todos los repositorios (DD-292): buscador, «Acciones», columnas, selección, «⋮» con
- * Editar y Eliminar, la fila que abre su editor y «+ Nueva cuenta de correo» o «+ Nuevo trigger» arriba. Borrar en uso
- * avisa y suelta (DD-252): una cuenta deja sin cuenta a sus triggers, y un trigger sale de las cuentas que lo aplican.
+ * Editar, Duplicar y Eliminar, la fila que abre su editor y «+ Nueva cuenta de correo» o «+ Nuevo trigger» arriba.
+ * Borrar en uso avisa y suelta (DD-252): una cuenta deja sin cuenta a sus triggers, y un trigger sale de las cuentas que
+ * lo aplican.
  *
  * Cada pestaña monta su lista: sus columnas, su búsqueda y su selección no se mezclan (las dos cuentan desde el id 1).
  * La pestaña elegida va en la dirección (`?vista=triggers`), para poder enlazarla.
@@ -109,6 +111,9 @@ export class EmailsPageComponent {
     filePrefix: 'emails-cuentas',
     sheetNameKey: 'repositories.emails.mailboxes',
     editRoute: '/admin/emails/cuentas',
+    // Duplicar, como en los demás repositorios: abre «Nueva cuenta de correo» rellena (DD-234).
+    duplicable: true,
+    duplicateAsCreate: true,
     columnChoices: true,
     uso: { aviso: (ids) => this.avisoCuentas(ids), soltar: (ids) => this.soltarCuentas(ids) },
   };
@@ -131,6 +136,8 @@ export class EmailsPageComponent {
     filePrefix: 'emails-triggers',
     sheetNameKey: 'repositories.emails.triggers',
     editRoute: '/admin/emails/triggers',
+    duplicable: true,
+    duplicateAsCreate: true,
     columnChoices: true,
     uso: { aviso: (ids) => this.avisoTriggers(ids), soltar: (ids) => this.soltarTriggers(ids) },
   };

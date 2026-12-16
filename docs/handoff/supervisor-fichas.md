@@ -119,8 +119,9 @@ trampa del globo que tarda en irse, usar `toHaveCount(0)`): `git show f7f1aa97:d
 - **Hecho**: la lista en dos pestañas del DS (`?vista=triggers`), cada una con `sc-repo-list-page` y el borrado en uso que
   avisa y suelta; los dos editores con el molde de Agendas (General primero, DD-219, toasts propios, «Acción» de rótulo).
   Siete pruebas en `repositorio-email.spec.ts`, en rojo sobre `main`.
-- **No hecho**: «Contraseña» de `sc-password` rotula a 14/500 y sus vecinas a 12/600 (DS, propuesto aparte); Figma no
-  tiene pantallas de Email.
+- **Después (2026-12-16)**: el hueco de la tira a la tabla, el del panel de `p-tabs` (12,25, #737); `sc-password` rotula
+  como los demás campos (DD-187); y §5, como los demás repositorios: «Duplicar», «Creada»/«Modificada» y la miga del alta.
+- **No hecho**: Figma no tiene pantallas de Email.
 - **Trampa**: `repo-list-page` no reenviaba nada a `sc-list-page`: las pestañas entran por `[scListBeforeToolbar]` con
   `ngProjectAs`. Cada pestaña monta su lista (`@if`): con una sola, búsqueda y selección pasaban a la otra.
 

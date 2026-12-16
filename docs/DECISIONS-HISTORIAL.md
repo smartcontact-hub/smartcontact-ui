@@ -69,6 +69,14 @@ probar a sus campos, 7 entre casillas apiladas, 14 entre grupos).
    fichas (`.checkbox-grid`), como un grupo con nombre. El nombre obligatorio como en DD-219: en gris desde el principio,
    en rojo al dejarlo vacío, y «Crear …»/«Guardar» apagados con el motivo en su tooltip; en la cuenta, también con el
    nombre repetido. «Acción» de rótulo en las dos acciones y «Ej: Facturas» de ejemplo en el nombre del trigger.
+5. **Como los demás repositorios** *(añadido el 2026-12-16, al pedir el usuario consistencia con el resto de flujos;
+   medido contra Agendas, Horarios, Festivos, Equipos, Tipificaciones y Variables)*. «Duplicar» en el «⋮», entre Editar
+   y Eliminar, como en todos ellos: abre el alta con la copia, «X (1)», que no existe hasta «Crear …» (DD-234); la
+   cuenta copia sus servidores, sus triggers y su acción, pero no las contraseñas, que no se ven en el alta y cada cuenta
+   lleva la suya. Las fechas se llaman como la «Modificada» de Agendas y con su ancho (9,5rem), concordando con lo que
+   se lista: «Creada» y «Modificada» en las cuentas, «Creado» y «Modificado» en los triggers (eran «Fecha de creación» y
+   «Fecha de modificación», de Voice). Y la miga del alta dice lo que el título, «Nueva cuenta de correo» (decía «Nueva
+   cuenta»), como «Nueva agenda».
 
 **Razón** · El usuario pidió el DS «de forma exhaustiva», y cada pieza que faltaba ya estaba decidida para los demás
 repositorios: la lista (DD-94, DD-180, DD-227), el borrado en uso (DD-252), el obligatorio (DD-219), los toasts y las
@@ -83,12 +91,13 @@ Voice, no de una decisión.
 - *Una sola pestaña montada, cambiando `config` y `store`*: la búsqueda y la selección de una se quedaban en la otra, y
   las dos cuentan desde el id 1.
 - *Arreglar aquí la etiqueta de «Contraseña»* (`sc-password` rotula a 14 px y 500; sus vecinas, a 12 y 600): es del DS, va
-  aparte y con su sí.
+  aparte y con su sí. *(Hecho el 2026-12-16, con su sí: `sc-password` rotula como los demás campos, DD-187.)*
 
 **Consecuencias** · Enmienda DD-185 §9. Pruebas: `repositorio-email.spec.ts` reescrita (siete, en rojo sobre `main`) y
 `repositorios-hub.spec.ts` cuenta las filas de las dos pestañas. Claves que se van: `mailboxes_empty`,
 `mailbox.section_account` y `trigger.section_trigger`. Fuera del repo: Figma no tiene pantallas de Email (§71 de
-`figma-pendiente` las deja fuera), y la etiqueta de `sc-password` queda propuesta al DS.
+`figma-pendiente` las deja fuera), y la etiqueta de `sc-password` queda propuesta al DS (hecha el 2026-12-16). El §5
+suma una prueba a `repositorio-email.spec.ts` (en rojo sobre `main`); se van `emails.created` y `emails.modified`.
 
 ---
 
