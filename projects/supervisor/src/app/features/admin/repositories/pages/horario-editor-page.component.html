@@ -28,14 +28,15 @@
     <!-- DD-294: el título dice el nombre, como en Agendas, Festivos y Email. -->
     <h1 class="page__heading cabecera sc-text-title-semibold">{{ form().name.trim() || ('repositories.horarios.create_title' | translate) }}</h1>
 
-    <!-- DD-294: el editor y, a su lado, el resumen de las fichas de grupo y agente (240, fijo al bajar desde 1340; por debajo, una
-         franja encima del editor: `.ficha-summary`, en `_page.scss`). -->
-    <div class="editor-con-resumen">
-    <div class="editor-con-resumen__main">
-    <!-- Nombre, descripción y zona horaria en una fila de campos del DS, como en las demás fichas (DD-294); con poco ancho,
-         apilados. Bajo la zona, qué hora es allí cuando no es la de quien mira (DD-289). -->
-    <div class="bloque">
+    <!-- DD-294: arriba, lo que se escribe (nombre, zona y descripción) y, a su derecha, el resumen, como en las fichas de grupo y
+         agente; debajo, el mapa a todo el ancho, que gana con él cada media hora que se puede apretar. Con poco ancho, el resumen
+         pasa encima de los campos. -->
+    <div class="cabeza">
+    <!-- Nombre y zona en una fila; la descripción, debajo, a lo ancho de los dos. Bajo la zona, qué hora es allí cuando no es la de
+         quien mira (DD-289). -->
+    <div class="campos">
       <sc-inputtext
+        class="campos__nombre"
         inputId="horario-name"
         fluid
         required
@@ -48,16 +49,8 @@
         (valueChange)="update('name', $event)"
         (focusout)="dejarNombre($event)"
       />
-      <sc-inputtext
-        inputId="horario-description"
-        fluid
-        [label]="'repositories.columns.description' | translate"
-        [placeholder]="'repositories.placeholders.description' | translate"
-        [maxlength]="descripcionMaxima"
-        [value]="form().description"
-        (valueChange)="update('description', $event)"
-      />
       <sc-select
+        class="campos__zona"
         inputId="horario-zona"
         filter
         filterBy="busca"
@@ -69,24 +62,35 @@
         [value]="form().timezone"
         (valueChange)="update('timezone', $any($event))"
       />
+      <sc-inputtext
+        class="campos__descripcion"
+        inputId="horario-description"
+        fluid
+        [label]="'repositories.columns.description' | translate"
+        [placeholder]="'repositories.placeholders.description' | translate"
+        [maxlength]="descripcionMaxima"
+        [value]="form().description"
+        (valueChange)="update('description', $event)"
+      />
     </div>
 
-    <!-- El mapa de la semana (se arrastra sobre las horas) y, a su lado, las franjas de cada día para escribir las horas. Sin tarjeta. -->
-    <sc-horario-semana-vista
-      [semana]="form().week"
-      [zona]="form().timezone"
-      [falta]="faltaDeSemana()"
-      (semanaChange)="update('week', $event)"
-    />
-
-    </div>
-
-    <!-- EL RESUMEN (DD-294): lo que no se escribe aquí y conviene ver mientras se cambia la semana. A quién afecta, la semana en
-         una línea (como la leen Grupos › Chat y la lista) y cuántas horas suma. Sin la descripción ni la zona: ya están en su campo,
-         al lado. Cada fila, `sc-fact-row` del DS, como en el resumen del grupo. -->
-    <div class="ficha-summary editor-con-resumen__resumen">
-      <section class="resumen" aria-labelledby="horario-resumen-titulo">
-        <h2 id="horario-resumen-titulo" class="resumen__title visually-hidden">{{ 'repositories.horarios.summary_title' | translate }}</h2>
+    <!-- EL RESUMEN (DD-294): lo que no se escribe y conviene ver mientras se cambia la semana, con las piezas del resumen de las
+         fichas de agente y usuario: la cifra en la tarjeta de marca (`sc-summary-kpi`, con su anillo: los días abiertos de los
+         siete, y debajo las horas que suman) y los datos en su tarjeta (`sc-fact-row`): a quién afecta. Sin la descripción ni la
+         zona: ya están en su campo, al lado. -->
+    <section class="cabeza__resumen resumen" aria-labelledby="horario-resumen-titulo">
+      <h2 id="horario-resumen-titulo" class="resumen__title visually-hidden">{{ 'repositories.horarios.summary_title' | translate }}</h2>
+      <div class="resumen__cards">
+        <sc-summary-kpi
+          destacada
+          icon="schedule"
+          labelKey="repositories.horarios.summary_days"
+          [value]="diasAbiertos()"
+          [of]="7"
+          [compact]="true"
+          noteKey="repositories.horarios.sv.total"
+          [noteParams]="{ hours: horasDeLaSemana() }"
+        />
         <div class="resumen__kpi resumen__facts">
           <dl class="resumen__pairs">
             <!-- Cada sitio con su cifra abre su lista entera en un globo pegado a ella; uno solo, su nombre, que lleva a su ficha si
@@ -113,23 +117,19 @@
                 {{ 'repositories.horarios.see_uses_none' | translate }}
               }
             </div>
-            <div scFactRow size="sm" tone="brand" icon="schedule" class="resumen__pair" [label]="'repositories.horarios.section_week_view' | translate">
-              <!-- Cada trozo de la semana (unos días con sus horas), entero: en la columna estrecha baja de trozo en trozo, nunca a
-                   media franja («09:00–» / «15:00»). -->
-              <span class="resumen__semana">
-                @for (trozo of semanaEnTrozos(); track $index; let ultimo = $last) {
-                  <span>{{ trozo }}{{ ultimo ? '' : ';' }}</span>
-                }
-              </span>
-            </div>
-            <div scFactRow size="sm" tone="brand" icon="timer" class="resumen__pair" [label]="'repositories.horarios.summary_hours' | translate">
-              <span [scAnimateOnChange]="horasALaSemana()" animateClass="animate-sc-bump">{{ horasALaSemana() }}</span>
-            </div>
           </dl>
         </div>
-      </section>
+      </div>
+    </section>
     </div>
-    </div>
+
+    <!-- El mapa de la semana (se arrastra sobre las horas) y, a su lado, las horas de cada día, su «+» y copiarlo. Sin tarjeta. -->
+    <sc-horario-semana-vista
+      [semana]="form().week"
+      [zona]="form().timezone"
+      [falta]="faltaDeSemana()"
+      (semanaChange)="update('week', $event)"
+    />
 
     <!-- Dónde se aplica, entero: el título con la cifra, el buscador si son muchos y la lista, que se desplaza dentro del globo. -->
     <p-popover #listaDeUsos [style]="estiloListaDeUsos" [pt]="ptListaDeUsos" [focusOnShow]="false" (onShow)="usosAbiertos()" (onHide)="usosCerrados()">

@@ -1825,7 +1825,7 @@
       "usage_search_calendars": "Rechercher un calendrier",
       "usage_no_match": "Aucun résultat pour « {{query}} »",
       "summary_title": "Résumé",
-      "summary_hours": "Heures"
+      "summary_days": "Jours ouverts"
     },
     "festivos": {
       "title": "Jours fériés",

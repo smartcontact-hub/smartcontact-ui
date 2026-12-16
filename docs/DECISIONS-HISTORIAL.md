@@ -37,7 +37,7 @@
 
 ---
 
-## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los campos en una fila, un resumen a la derecha, copiar el día a los que se marquen, las horas de cada día y el clic derecho en el mapa
+## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los campos arriba con el resumen al lado, copiar el día a los que se marquen, las horas de cada día y el clic derecho en el mapa
 
 **Contexto** · Al revisar el editor cerrado (DD-293) para rehacer la entrega, producto lo comparó con la tabla de la propuesta
 de diseño (nombre, descripción y zona en una fila de campos; las horas de cada día a la derecha del mapa; la leyenda; «Este
@@ -51,17 +51,18 @@ de cada día descolocaba la columna; el botón de texto «Copiar a…» pesaba m
 y quitar una franja con el ratón pedía abrir su globo.
 
 **Decisión** · (enmienda DD-271, DD-272 §1, §3, §5 y §7, DD-281 §2 y DD-293 §1 y §2)
-1. **Nombre, descripción y zona horaria, en una fila de campos del DS** (`sc-inputtext`, `sc-inputtext` y `sc-select`, a
-   1 : 2 : 1), con su rótulo encima, como en las demás fichas. El nombre es obligatorio con el aviso de DD-219; al crear, el
-   cursor empieza en él. Con poco ancho, se apilan. La hora de allí, cuando la zona no es la tuya (DD-289), es la ayuda del
-   campo de la zona.
+1. **Nombre, zona horaria y descripción, arriba, en campos del DS** (`sc-inputtext`, `sc-select` y `sc-inputtext`): nombre y
+   zona en una fila y la descripción debajo, a lo ancho de los dos, con su rótulo encima, como en las demás fichas. El nombre
+   es obligatorio con el aviso de DD-219; al crear, el cursor empieza en él. Con poco ancho, se apilan. La hora de allí,
+   cuando la zona no es la tuya (DD-289), es la ayuda del campo de la zona.
 2. **El título repite el nombre como texto** («Nuevo horario» mientras está vacío), sin lápiz: se escribe en un solo sitio.
-3. **Un resumen a la derecha, como el de la ficha de grupo** (`.ficha-summary`, 240 px, fijo al bajar desde 1.340; más
-   estrecho, una banda sobre los campos), con tres `sc-fact-row`: **«Aplicado en»** («Reclamaciones y 4 calendarios»: un
-   sitio solo es su nombre, acortado a 32 letras y entero para el lector; un grupo enlaza a su ficha; una cifra abre la
-   lista entera en el globo de DD-272 §5; sin usos, «Sin usar todavía»), **«Semana»** (como la leen Grupos › Chat y la lista,
-   en trozos que bajan enteros: nunca «09:00–» / «15:00») y **«Horas»** («42 h a la semana», con el saltito del DS al
-   cambiar). Fuera los chips y el tooltip con los 15 primeros. La descripción y la zona no se repiten: están en su campo.
+3. **A la derecha de los campos, el resumen, con las tarjetas del de las fichas; debajo, el mapa a todo el ancho.** Dos
+   tarjetas en fila y de la misma altura (DD-130): **«Días abiertos»** (`sc-summary-kpi` de marca, con su anillo: «5 /7»,
+   y debajo «42 h a la semana») y **«Aplicado en»** (`sc-fact-row`: «Reclamaciones y 4 calendarios»; un sitio solo es su
+   nombre, acortado a 32 letras y entero para el lector; un grupo enlaza a su ficha; una cifra abre la lista entera en el
+   globo de DD-272 §5; sin usos, «Sin usar todavía»). Con poco ancho, el resumen pasa encima de los campos. Fuera los chips
+   y el tooltip con los 15 primeros. La semana escrita no se repite (la dice el mapa), ni la descripción ni la zona (están
+   en su campo, al lado).
 4. **Fuera «¿Los cambias también?»**: cambiar un día solo cambia ese día. Para llevarlo a otros, copiar el día. Se queda
    «¿Lo repites de lunes a viernes?» tras la primera franja de la semana, que es cuando ahorra trabajo.
 5. **Copiar el día, con el icono del calendario que se repite** (`event_repeat`; su nombre, «Copiar el lunes a otros días», es
@@ -93,8 +94,11 @@ borde que se estira en las anchas; junto al texto y solo con sitio, no cae en ni
 
 **Descartadas** ·
 - *El resumen como una línea bajo el título*: la primera vuelta; con el total de la semana y la semana escrita, eran tres
-  datos sueltos en la cabecera. Cuesta 240 px de mapa desde 1.340: a 1.440 el mapa mide unos 870 px y la franja de 30
-  minutos, 18.
+  datos sueltos en la cabecera.
+- *El resumen en la columna de la derecha de las fichas* (`.ficha-summary`, 240 px, con «Semana» escrita): la segunda
+  vuelta. Se leía en vez de verse, repetía la semana que el mapa ya dibuja y le quitaba 240 px al mapa desde 1.340 (a
+  1.440, franjas de 30 minutos de 18 px). Arriba, junto a los campos, no le quita nada.
+- *Los tres campos en una fila (1 : 2 : 1)*: con el resumen al lado no caben; nombre y zona, cortos, van juntos.
 - *Dejar el nombre en el título (DD-272)*: con la descripción en su caja (DD-293), la cabecera tenía dos formas de escribir.
 - *Preguntar «¿Los cambias también?» solo la primera vez*: sigue siendo una pregunta tras un gesto que no la pedía.
 - *«Copiar a…» como botón de texto*: se leía bien, pero en siete filas pesaba más que el mapa. El icono con su tooltip, el

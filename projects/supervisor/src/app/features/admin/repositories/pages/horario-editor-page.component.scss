@@ -6,13 +6,73 @@
   background: var(--sc-bg-canvas);
 }
 
-/* Nombre, descripción y zona horaria en una fila bajo el título (con poco ancho, apilados). */
+/* Arriba, lo que se escribe y, a su derecha, el resumen (DD-294), a 28 (el aire entre grupos); el mapa, debajo, a todo el ancho.
+ * Con poco ancho, el resumen pasa encima de los campos. */
+.cabeza {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'campos resumen';
+  column-gap: var(--sc-spacing-2);
+  row-gap: var(--sc-spacing-1);
+  align-items: start;
+  margin-block-end: var(--sc-spacing-2);
+
+  @media (max-width: 899px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'resumen'
+      'campos';
+  }
+}
+
+/* Nombre y zona en una fila; la descripción, debajo, a lo ancho de los dos. Con poco ancho, uno debajo de otro. */
+.campos {
+  grid-area: campos;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'nombre zona'
+    'descripcion descripcion';
+  gap: var(--sc-spacing-1);
+
+  @media (max-width: 599px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'nombre'
+      'zona'
+      'descripcion';
+  }
+}
+
+.campos__nombre {
+  grid-area: nombre;
+}
+
+.campos__zona {
+  grid-area: zona;
+}
+
+.campos__descripcion {
+  grid-area: descripcion;
+}
+
+/* Las dos tarjetas del resumen, en fila y de la misma altura (DD-130), sea cual sea su ancho. */
+.cabeza__resumen {
+  grid-area: resumen;
+
+  .resumen__cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+/* El bloque de campos de Festivos, que comparte esta hoja. */
 .bloque {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr) minmax(0, 0.8fr);
   gap: var(--sc-spacing-1);
-  margin-block-end: var(--sc-spacing-2);
+  margin-block-end: var(--sc-spacing-1-5);
 
   @media (max-width: 899px) {
     grid-template-columns: minmax(0, 1fr);
@@ -62,43 +122,8 @@
   margin: 0 0 var(--sc-spacing-1);
 }
 
-/* El editor y su resumen (DD-294), en la cuenta de las fichas con resumen: el resumen mide lo suyo (`.ficha-summary`, 240) y el
- * editor el resto, a 28 (el aire entre grupos). Por debajo de 1340, el resumen pasa a una franja encima del editor, a 14. */
-.editor-con-resumen {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: 'main resumen';
-  column-gap: var(--sc-spacing-2);
-  align-items: start;
-
-  @media (max-width: 1339px) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'resumen'
-      'main';
-    row-gap: var(--sc-spacing-1);
-  }
-}
-
-.editor-con-resumen__main {
-  grid-area: main;
-  min-inline-size: 0;
-}
-
-.editor-con-resumen__resumen {
-  grid-area: resumen;
-}
-
 /* Cada sitio con su cifra, un botón con aspecto de enlace: abre su lista entera en un globo pegado a él. Un grupo solo, su
  * enlace a la ficha, igual. */
-/* La semana del resumen, en trozos que bajan enteros y siguen a la derecha, como el valor de `sc-fact-row`. */
-.resumen__semana {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  column-gap: var(--sc-spacing-0-25);
-}
-
 .resumen__uso {
   padding: 0;
   border: 0;
