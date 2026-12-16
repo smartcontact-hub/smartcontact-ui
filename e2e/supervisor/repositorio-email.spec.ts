@@ -6,7 +6,8 @@ import { disableAnimations, forceLightTheme, goto, openKebabAction, pickSelectOp
  * EL REPOSITORIO DE EMAIL (DD-185): cuentas de correo y triggers, como la pestaña Emails de Voice, y no en Grupos. Con la
  * lista y los editores de los demás repositorios (DD-292):
  *   1. Dos pestañas del DS, una lista en cada una, con buscador, «Acciones», columnas, «⋮» y «+ Nueva…» arriba; la fila
- *      abre su editor y, al volver por la miga, sigue la pestaña en la que se estaba. Las fechas, sin la hora.
+ *      abre su editor y, al volver por la miga, sigue la pestaña en la que se estaba. Las fechas, sin la hora. De la tira
+ *      a la tabla, el hueco del panel de `p-tabs`, como en primeng.dev.
  *   2. Una cuenta se crea con sus datos de servidor entrante y saliente, con su propio toast.
  *   3. Un trigger se crea con su condición; quitarlo, desde el «⋮», pide confirmación.
  *   4. Borrar en uso lo dice y suelta (DD-252): una cuenta deja sin cuenta a sus triggers, y un trigger sale de las
@@ -33,6 +34,20 @@ test('la lista de Email: dos pestañas del DS, cada una con la lista de los repo
   const pestanas = page.getByRole('tablist', { name: 'Listas de Email' });
   await expect(pestanas.getByRole('tab')).toHaveText(['Cuentas de correo', 'Triggers']);
   await expect(pestanas.getByRole('tab', { name: 'Cuentas de correo' })).toHaveAttribute('aria-selected', 'true');
+  // De la tira a la barra de la tabla, lo que deja el panel de `p-tabs` en el tema, como en primeng.dev (Aura 0.75rem;
+  // aquí `--sc-cmp-tabs-tabpanel-padding-top`): la tabla ocupa el sitio del panel.
+  const { hueco, panel } = await page.evaluate(() => {
+    const tira = document.querySelector('sc-tabs')!.getBoundingClientRect();
+    const barra = document.querySelector('.page__action-bar')!.getBoundingClientRect();
+    const sonda = document.createElement('div');
+    sonda.style.height = 'var(--sc-cmp-tabs-tabpanel-padding-top)';
+    document.body.append(sonda);
+    const alto = sonda.getBoundingClientRect().height;
+    sonda.remove();
+    return { hueco: barra.top - tira.bottom, panel: alto };
+  });
+  expect(panel).toBeGreaterThan(0);
+  expect(hueco).toBeCloseTo(panel, 1);
 
   // La lista de todos: el crear arriba, el buscador, una sola tabla y las acciones de fila en el «⋮».
   await expect(nueva(page, /^Nueva cuenta de correo/)).toBeVisible();
