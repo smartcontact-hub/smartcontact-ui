@@ -1605,7 +1605,8 @@
         "menu_add_here": "Ajouter une plage ici",
         "menu_delete": "Supprimer la plage",
         "menu_clear": "Vider le {{day}}",
-        "slot_remove_hover": "Retirer la plage"
+        "slot_remove_hover": "Retirer la plage",
+        "copy_same": "{{day}}, a déjà ces horaires"
       },
       "col_schedule": "Horaire",
       "uses": {

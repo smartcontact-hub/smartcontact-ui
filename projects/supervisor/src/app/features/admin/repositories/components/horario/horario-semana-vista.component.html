@@ -128,8 +128,8 @@
               [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : d.lleno ? 'repositories.horarios.sv.max_full' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre }"
               (clicked)="anadir(d.indice)"
             />
-            <!-- pieza nueva: DD-271, copiar el día de solo icono: el de copiar de la norma de iconos (DD-200; el de antes, `event_repeat`,
-                 pedía «Repetir», que se leía como la repetición de un calendario). Su nombre es su tooltip. Abre los siete días para
+            <!-- pieza nueva: DD-271, copiar el día de solo icono: el del calendario que se repite, que la norma de iconos da a «copiar
+                 días» (DD-294; el de copiar, a secas, es el del portapapeles). Su nombre es su tooltip. Abre los siete días para
                  marcar a cuáles se copia (DD-294). Un día sin franjas no tiene nada que copiar: su botón no se ve, pero guarda su sitio. -->
             <sc-button
               class="fila__copiar"
@@ -139,7 +139,7 @@
               variant="secondary"
               appearance="text"
               size="sm"
-              icon="content_copy"
+              icon="event_repeat"
               [ariaLabel]="'repositories.horarios.sv.copy_day' | translate: { day: d.nombre }"
               (clicked)="abrirCopiar(d.indice, $event)"
             />
@@ -229,10 +229,10 @@
   }
 </p-popover>
 
-<!-- pieza nueva: DD-294, el menú del clic derecho sobre el mapa. No hay otro clic derecho en el Supervisor: `p-contextmenu` de
-     PrimeNG tal cual, con los iconos y el rojo de lo destructivo de los menús de las filas (`sc-menu-item--danger`). Es un atajo:
-     todo lo que ofrece está también a la vista. -->
-<p-contextmenu #menuDeFranjas [model]="menuMapa()" appendTo="body" />
+<!-- DD-294: el menú del clic derecho sobre el mapa, el mismo de las filas de las tablas (DD-96): el `p-menu` en globo del «⋮», con
+     su clase y su rojo de lo destructivo, abierto desde un punto de 0 px en el puntero. Es un atajo: todo lo que ofrece está también
+     a la vista. -->
+<p-menu #menuDeFranjas [model]="menuMapa()" [popup]="true" appendTo="body" styleClass="rules-kebab-menu" />
 
 <!-- «Copiar el día»: el día tal cual (con sus huecos), en los días que se marquen. Sus horas se cambian por las del día copiado. Los siete
      días en una fila, como las letras del mapa; el de origen, apagado (DD-294). -->
@@ -249,7 +249,7 @@
         optionDisabled="disabled"
         ariaLabelledBy="copia-titulo"
         [options]="c.dias"
-        [value]="c.destinos"
+        [value]="c.marcados"
         (valueChange)="elegirDestinos($any($event))"
       >
         <ng-template #item let-o><span aria-hidden="true">{{ o.letra }}</span></ng-template>

@@ -64,16 +64,19 @@ y quitar una franja con el ratón pedía abrir su globo.
    cambiar). Fuera los chips y el tooltip con los 15 primeros. La descripción y la zona no se repiten: están en su campo.
 4. **Fuera «¿Los cambias también?»**: cambiar un día solo cambia ese día. Para llevarlo a otros, copiar el día. Se queda
    «¿Lo repites de lunes a viernes?» tras la primera franja de la semana, que es cuando ahorra trabajo.
-5. **Copiar el día, con un icono** (`content_copy`, el de copiar de la norma de iconos, DD-200; su nombre, «Copiar el lunes a
-   otros días», es su tooltip),
+5. **Copiar el día, con el icono del calendario que se repite** (`event_repeat`; su nombre, «Copiar el lunes a otros días», es
+   su tooltip). La norma de iconos (DD-200) suma el concepto «copiar días» (`SC_ICONS.copiarDias`): copiar a secas sigue siendo
+   el portapapeles (`content_copy`), y Calendarios hereda este. Sale
    en cada día con franjas, al pasar por la fila o con el foco (DD-281 §2). Abre «Copiar el lunes a» con los siete días en
-   una fila (`sc-selectbutton` múltiple, L M X J V S D, con el nombre entero para el lector), el de origen apagado, los
-   atajos «Laborables», «Fin de semana» y «Todos», y «Copiar», apagado hasta elegir un día.
+   una fila (`sc-selectbutton` múltiple, L M X J V S D, con el nombre entero para el lector), los atajos «Laborables», «Fin de
+   semana» y «Todos», y «Copiar», apagado hasta elegir un día. Los días que ya tienen esas horas (el de origen incluido) salen
+   marcados y apagados («Martes, ya con estas horas»): el selector enseña cómo quedará la semana y lo que falta.
 6. **Las horas de cada día**, cortas: «9 h», «7 h 30» (en «7h 30m», «7 h 30», «7h30» según el idioma), a la izquierda del
    «+», en gris, en cifras tabulares y en una columna de ancho fijo: el «+» no se mueve tenga el día las horas que tenga.
    La leyenda «En hora · Fuera de hora», al pie del mapa. La cifra da un saltito (`animate-sc-bump`) cuando cambia lo
    guardado en el día, no mientras se arrastra.
-7. **Clic derecho en el mapa** (`p-contextmenu` de PrimeNG, con los iconos de la casa): en una franja, «Editar horas»,
+7. **Clic derecho en el mapa**, con el menú de las filas de las tablas (DD-96: el `p-menu` en globo del «⋮», abierto desde un
+   punto en el puntero, con su rojo de lo destructivo): en una franja, «Editar horas»,
    «Copiar el lunes a otros días» y «Eliminar franja»; en un hueco, «Añadir franja aquí» (su media hora, como un clic ahí;
    apagado si no cabe) y, si el día tiene franjas, copiarlo y «Vaciar el lunes». Es un atajo: todo está también a la vista.
 8. **Una × al pasar el ratón por una franja**, a la derecha de sus horas y lejos de los bordes que se agarran: solo en las
@@ -95,20 +98,20 @@ borde que se estira en las anchas; junto al texto y solo con sitio, no cae en ni
 - *Dejar el nombre en el título (DD-272)*: con la descripción en su caja (DD-293), la cabecera tenía dos formas de escribir.
 - *Preguntar «¿Los cambias también?» solo la primera vez*: sigue siendo una pregunta tras un gesto que no la pedía.
 - *«Copiar a…» como botón de texto*: se leía bien, pero en siete filas pesaba más que el mapa. El icono con su tooltip, el
-  título del globo («Copiar el lunes a») y el clic derecho lo explican. Que se lea «al portapapeles» (el motivo de DD-271
-  para no usarlo) lo deshace el globo, que se abre en el acto con los días.
-- *El icono de antes (`event_repeat`)*: la norma de iconos lo deja para lo que se repite, y con él el nombre volvía a ser
-  «Repetir el lunes en…», que se leía como la repetición de un calendario.
+  título del globo («Copiar el lunes a») y el clic derecho lo explican.
+- *El icono de copiar (`content_copy`)*: se lee «al portapapeles», y el editor ya tiene Ctrl/Cmd + C y V para las franjas.
+- *`p-contextmenu` para el clic derecho*: otro componente con otro estilo para el mismo menú (su opción destructiva no salía en
+  rojo); DD-96 ya lo había descartado para las tablas.
 - *«7 h 30 min»*: no cabe en una columna estrecha y empujaba el «+».
 - *La × en todas las franjas*: en las estrechas caería donde se pulsa para abrir sus horas (DD-271).
 
 **Consecuencias** · Vuelven las horas por día y la leyenda que DD-271 quitó («cada dato, una vez»): la barra dice cuándo; la
 cifra, cuánto. Fuera las claves `name_title_placeholder`, `rename`, `usage_more`, `sv.days_range`, `sv.also_*` y
 `sv.repeat_weekdays`; nuevas `summary_title`, `summary_hours`, `sv.copy_weekdays`, `sv.copy_weekend`, `sv.copy_every_day`,
-`sv.duration_*`, `sv.legend_*`, `sv.menu_*` y `sv.slot_remove_hover`, en es, en, fr y pt (`sv.total` vuelve a usarse en el
+`sv.copy_same`, `sv.duration_*`, `sv.legend_*`, `sv.menu_*` y `sv.slot_remove_hover`, en es, en, fr y pt (`sv.total` vuelve a usarse en el
 resumen). `e2e/supervisor/horarios-estres.spec.ts` suma las pruebas de las horas, el resumen, la ×, el clic derecho y «Fin de
 semana», y reescribe las de copiar, «Aplicado en», el nombre y la descripción. La COA y la entrega de SISMAC-4455 se rehacen
-con esto. Nada del DS ni de tokens.
+con esto. Del DS, solo la norma de iconos: `copiarDias` en `sc-icon-meanings.ts` y su regla en `audit:icons`; nada de tokens.
 
 ---
 

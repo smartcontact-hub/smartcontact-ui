@@ -1605,7 +1605,8 @@
         "menu_add_here": "Añadir franja aquí",
         "menu_delete": "Eliminar franja",
         "menu_clear": "Vaciar el {{day}}",
-        "slot_remove_hover": "Quitar franja"
+        "slot_remove_hover": "Quitar franja",
+        "copy_same": "{{day}}, ya con estas horas"
       },
       "col_schedule": "Horario",
       "uses": {

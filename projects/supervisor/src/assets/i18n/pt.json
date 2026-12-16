@@ -1605,7 +1605,8 @@
         "menu_add_here": "Adicionar faixa aqui",
         "menu_delete": "Excluir faixa",
         "menu_clear": "Limpar {{day}}",
-        "slot_remove_hover": "Remover faixa"
+        "slot_remove_hover": "Remover faixa",
+        "copy_same": "{{day}}, já tem este horário"
       },
       "col_schedule": "Horário",
       "uses": {

@@ -305,13 +305,14 @@ test('«Copiar el día» lleva las franjas de un día a los que se marquen; «La
 
   await fila(page, 4).hover();
   await fila(page, 4).getByRole('button', { name: 'Copiar el viernes a otros días' }).click();
+  // El sábado ya tiene las horas del viernes: marcado y apagado.
+  await expect(copia.getByRole('button', { name: 'Sábado, ya con estas horas' })).toHaveAttribute('data-p-disabled', 'true');
   await copia.getByRole('button', { name: 'Fin de semana', exact: true }).click();
-  await expect(copia.getByRole('button', { name: 'Sábado' })).toHaveAttribute('aria-pressed', 'true');
   await expect(copia.getByRole('button', { name: 'Domingo' })).toHaveAttribute('aria-pressed', 'true');
   await expect(copia.getByRole('button', { name: 'Lunes' })).toHaveAttribute('aria-pressed', 'false');
   await copia.getByRole('button', { name: 'Laborables', exact: true }).click();
   await expect(copia.getByRole('button', { name: 'Lunes' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(copia.getByRole('button', { name: 'Sábado' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(copia.getByRole('button', { name: 'Domingo' })).toHaveAttribute('aria-pressed', 'false');
   await copia.getByRole('button', { name: 'Copiar', exact: true }).click();
   await expect.poll(() => franjas(page, 0)).toEqual(['9:00–15:00']);
 });
@@ -540,6 +541,25 @@ test('«+»: sin el ratón encima, cada día enseña su «+»; «Copiar el día�
   await expect.poll(() => opacidad(fila(page, 2).locator('.fila__copiar'))).toBe(1);
 });
 
+test('«Copiar el día»: los días que ya tienen esas horas salen marcados y apagados; copiar no los cuenta (DD-294)', async ({ page }) => {
+  await goto(page, POSTVENTA);
+  await fila(page, 0).hover();
+  await fila(page, 0).getByRole('button', { name: 'Copiar el lunes a otros días' }).click();
+  const copia = page.locator('.p-popover .copia');
+  for (const dia of ['Lunes', 'Martes', 'Miércoles', 'Jueves']) {
+    const boton = copia.getByRole('button', { name: new RegExp(`^${dia}`) });
+    await expect(boton).toHaveAttribute('aria-pressed', 'true');
+    await expect(boton).toHaveAttribute('data-p-disabled', 'true');
+  }
+  await expect(copia.getByRole('button', { name: 'Martes, ya con estas horas' })).toBeVisible();
+  await expect(copia.getByRole('button', { name: 'Copiar', exact: true })).toBeDisabled();
+  // «Laborables» solo añade el viernes, el único que falta.
+  await copia.getByRole('button', { name: 'Laborables', exact: true }).click();
+  await expect(copia.getByRole('button', { name: 'Viernes' })).toHaveAttribute('aria-pressed', 'true');
+  await copia.getByRole('button', { name: 'Copiar', exact: true }).click();
+  await expect.poll(() => franjas(page, 4)).toEqual(['9:00–18:00']);
+});
+
 test('×: sale al pasar por una franja ancha, junto a sus horas; la quita, Ctrl+Z la devuelve; con un globo abierto solo lo cierra (DD-294)', async ({ page }) => {
   await goto(page, POSTVENTA);
   const quitar = pista(page, 0).locator('.barra__quitar');
@@ -577,10 +597,13 @@ test('×: una franja estrecha no la lleva (caería donde se pulsa para abrir sus
 
 test('clic derecho: en una franja, editar, copiar el día o eliminarla; en un hueco, añadir ahí o vaciar el día (DD-294)', async ({ page }) => {
   await goto(page, POSTVENTA);
-  const menu = page.locator('.p-contextmenu');
+  // El mismo menú de las filas de las tablas (DD-96), junto al puntero.
+  const menu = page.locator('.rules-kebab-menu');
   const b = (await barras(page, 1).first().boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2, { button: 'right' });
   await expect(menu.getByRole('menuitem')).toHaveText(['Editar horas', 'Copiar el martes a otros días', 'Eliminar franja']);
+  const caja = (await menu.boundingBox())!;
+  expect(Math.abs(caja.x - (b.x + b.width / 2))).toBeLessThan(4);
   await menu.getByRole('menuitem', { name: 'Eliminar franja' }).click();
   await expect.poll(() => franjas(page, 1)).toEqual([]);
 

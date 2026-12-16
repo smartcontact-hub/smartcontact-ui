@@ -1605,7 +1605,8 @@
         "menu_add_here": "Add a time slot here",
         "menu_delete": "Delete time slot",
         "menu_clear": "Clear {{day}}",
-        "slot_remove_hover": "Remove time slot"
+        "slot_remove_hover": "Remove time slot",
+        "copy_same": "{{day}}, already has these hours"
       },
       "col_schedule": "Schedule",
       "uses": {

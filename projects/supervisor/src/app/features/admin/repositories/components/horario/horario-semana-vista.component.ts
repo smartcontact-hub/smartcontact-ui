@@ -1,7 +1,7 @@
 import { afterNextRender, ChangeDetectorRef, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type { MenuItem } from 'primeng/api';
-import { type ContextMenu, ContextMenuModule } from 'primeng/contextmenu';
+import { type Menu, MenuModule } from 'primeng/menu';
 import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import { ScIconComponent } from '@smartcontact-hub/icons';
@@ -196,7 +196,7 @@ const hayGloboAbierto = (): boolean => !!document.querySelector('.p-popover, .p-
   },
   imports: [
     AnimateOnChangeDirective,
-    ContextMenuModule,
+    MenuModule,
     PopoverModule,
     ScButtonComponent,
     ScSelectButtonComponent,
@@ -214,6 +214,7 @@ export class HorarioSemanaVistaComponent {
   private readonly lang = injectLangChange();
   private readonly confirm = inject(ScConfirmService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
   /** ¿Tenía la semana alguna franja la última vez? `null` hasta la primera lectura: al abrir un horario ya hecho no se pregunta nada. */
   private teniaFranjas: boolean | null = null;
 
@@ -232,8 +233,7 @@ export class HorarioSemanaVistaComponent {
       }
     });
     const id = setInterval(() => this.ahora.set(Date.now()), 60_000);
-    const destroy = inject(DestroyRef);
-    destroy.onDestroy(() => clearInterval(id));
+    this.destroyRef.onDestroy(() => clearInterval(id));
     afterNextRender(() => {
       const pista = this.host.nativeElement.querySelector<HTMLElement>('.pista');
       if (!pista || typeof ResizeObserver === 'undefined') return;
@@ -249,7 +249,7 @@ export class HorarioSemanaVistaComponent {
         this.anchoPista.set(0);
         medir();
       });
-      destroy.onDestroy(() => observador.disconnect());
+      this.destroyRef.onDestroy(() => observador.disconnect());
     });
   }
 
@@ -398,7 +398,7 @@ export class HorarioSemanaVistaComponent {
 
   private readonly copiar = viewChild<Popover>('copiar');
   /** «Copiar el día» abierto: de qué día y a cuáles. */
-  protected readonly copia = signal<{ readonly dia: number; readonly destinos: readonly number[] } | null>(null);
+  protected readonly copia = signal<{ readonly dia: number; readonly iguales: readonly number[]; readonly destinos: readonly number[] } | null>(null);
   /** Si «Copiar el día» está abierto (`copia` guarda su día hasta el próximo, para que el globo no se vacíe al cerrarse). */
   protected readonly copiaAbierta = signal(false);
   protected readonly copiaVista = computed(() => {
@@ -410,59 +410,77 @@ export class HorarioSemanaVistaComponent {
     return {
       titulo: this.translate.instant('repositories.horarios.sv.copy_title', { day: nombre }) as string,
       nota: this.translate.instant('repositories.horarios.sv.copy_note', { day: nombre }) as string,
-      // Los siete, como las letras del mapa; el nombre entero es el de cada botón para el lector. El de origen, apagado.
+      // Los siete, como las letras del mapa; el nombre entero es el de cada botón para el lector. Los que ya tienen estas horas
+      // (el de origen y los iguales a él), marcados y apagados: el selector enseña cómo quedará la semana, y lo que falta.
       dias: Array.from({ length: 7 }, (_, i) => ({
         value: i,
-        label: mayuscula(this.nombreDelDia(i)),
+        label: c.iguales.includes(i)
+          ? (this.translate.instant('repositories.horarios.sv.copy_same', { day: mayuscula(this.nombreDelDia(i)) }) as string)
+          : mayuscula(this.nombreDelDia(i)),
         letra: letra.format(aFecha(sumarDias(this.lunes(), i))),
-        disabled: i === c.dia,
+        disabled: c.iguales.includes(i),
       })),
-      destinos: c.destinos,
+      marcados: [...c.iguales, ...c.destinos],
       listo: c.destinos.length > 0,
     };
   });
+
+  /** Los días con las mismas franjas que `dia` (él incluido): copiarle a ellos no cambiaría nada. */
+  private igualesA(dia: number): number[] {
+    const clave = (i: number): string => JSON.stringify(this.semana()[i] ?? []);
+    const origen = clave(dia);
+    return [0, 1, 2, 3, 4, 5, 6].filter((i) => clave(i) === origen);
+  }
+
+  /** De `dias`, los que aún no tienen las horas del día copiado. */
+  private nuevosDestinos(dias: readonly number[]): number[] {
+    const c = this.copia();
+    return c ? dias.filter((d) => !c.iguales.includes(d)) : [];
+  }
 
   /** Los días marcados en la fila de siete (sin el de origen, que va apagado). */
   protected elegirDestinos(dias: readonly number[] | null): void {
     const c = this.copia();
     if (!c) return;
-    this.copia.set({ ...c, destinos: (dias ?? []).filter((d) => d !== c.dia) });
+    this.copia.set({ ...c, destinos: this.nuevosDestinos(dias ?? []) });
   }
 
   /** «Laborables», de un clic: de lunes a viernes, sin el día copiado. */
   protected marcarLaborables(): void {
     const c = this.copia();
-    if (c) this.copia.set({ ...c, destinos: laborablesSin(c.dia) });
+    if (c) this.copia.set({ ...c, destinos: this.nuevosDestinos(laborablesSin(c.dia)) });
   }
 
   /** «Fin de semana»: sábado y domingo, sin el día copiado. */
   protected marcarFinDeSemana(): void {
     const c = this.copia();
-    if (c) this.copia.set({ ...c, destinos: [5, 6].filter((i) => i !== c.dia) });
+    if (c) this.copia.set({ ...c, destinos: this.nuevosDestinos([5, 6]) });
   }
 
   /** «Todos»: los otros seis días. */
   protected marcarTodos(): void {
     const c = this.copia();
-    if (c) this.copia.set({ ...c, destinos: [0, 1, 2, 3, 4, 5, 6].filter((i) => i !== c.dia) });
+    if (c) this.copia.set({ ...c, destinos: this.nuevosDestinos([0, 1, 2, 3, 4, 5, 6]) });
   }
 
   protected abrirCopiar(dia: number, event: Event | null, junto?: HTMLElement): void {
     this.cerrarGlobo();
     this.editor()?.hide();
-    this.copia.set({ dia, destinos: [] });
+    this.copia.set({ dia, iguales: this.igualesA(dia), destinos: [] });
     this.copiaAbierta.set(true);
     if (junto) this.copiar()?.show(null, junto);
     else if (event) this.copiar()?.toggle(event);
   }
 
-  /* ── El menú del clic derecho (DD-294): `p-contextmenu` de PrimeNG tal cual, pegado al puntero. Solo lo que también está a la
-     vista (las horas, copiar el día, eliminar, «+», vaciar), para ir más rápido: nada se hace solo desde aquí. Con el teclado,
-     la tecla de menú (o Mayús + F10) sobre una franja lo abre igual. ── */
-  private readonly menuDelMapa = viewChild<ContextMenu>('menuDeFranjas');
+  /* ── El menú del clic derecho (DD-294): el de las filas de las tablas (DD-96), el `p-menu` en globo, junto al puntero. Solo
+     lo que también está a la vista (las horas, copiar el día, eliminar, «+», vaciar), para ir más rápido: nada se hace solo
+     desde aquí. Con el teclado, la tecla de menú (o Mayús + F10) sobre una franja lo abre bajo ella. ── */
+  private readonly menuDelMapa = viewChild<Menu>('menuDeFranjas');
   protected readonly menuMapa = signal<MenuItem[]>([]);
 
   protected abrirMenu(event: MouseEvent, dia: number): void {
+    // El menú del navegador taparía el nuestro y no ofrece nada de la semana.
+    event.preventDefault();
     if (this.arrastre()) return;
     const nombre = this.nombreDelDia(dia);
     const propios = this.propios(dia);
@@ -470,7 +488,7 @@ export class HorarioSemanaVistaComponent {
     const botonCopiar = fila?.querySelector<HTMLElement>('.fila__copiar button') ?? undefined;
     const copiarDia: MenuItem = {
       label: this.translate.instant('repositories.horarios.sv.copy_day', { day: nombre }),
-      icon: 'sc-icon-font sc-icon-font--content_copy',
+      icon: 'sc-icon-font sc-icon-font--event_repeat',
       command: () => setTimeout(() => this.abrirCopiar(dia, null, botonCopiar), 0),
     };
     const barra = (event.target as HTMLElement).closest<HTMLElement>('.barra[data-idx]');
@@ -504,7 +522,31 @@ export class HorarioSemanaVistaComponent {
     this.editor()?.hide();
     this.copiar()?.hide();
     this.menuMapa.set(items);
-    this.menuDelMapa()?.show(event);
+    // Como en las tablas (DD-96): se cierra lo que haya abierto, como un clic fuera, y el menú abre en el siguiente turno junto a
+    // un punto de 0 px en el puntero (`p-menu` se coloca junto a `currentTarget`); seguido, no se recolocaría. Desde el teclado
+    // no hay puntero: bajo el elemento con el foco.
+    const caja = (event.target as HTMLElement).getBoundingClientRect();
+    const [x, y] = event.clientX || event.clientY ? [event.clientX, event.clientY] : [caja.left + caja.width / 2, caja.bottom];
+    document.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    setTimeout(() => this.abrirMenuEn(x, y));
+  }
+
+  private anclaDelMenu: HTMLElement | null = null;
+
+  private abrirMenuEn(x: number, y: number): void {
+    if (!this.anclaDelMenu) {
+      const ancla = document.createElement('span');
+      ancla.setAttribute('aria-hidden', 'true');
+      ancla.style.cssText = 'position: fixed; width: 0; height: 0; pointer-events: none';
+      document.body.appendChild(ancla);
+      this.destroyRef.onDestroy(() => ancla.remove());
+      this.anclaDelMenu = ancla;
+    }
+    const ancla = this.anclaDelMenu;
+    ancla.style.left = `${x}px`;
+    ancla.style.top = `${y}px`;
+    ancla.addEventListener('contextmenu', (e) => this.menuDelMapa()?.show(e), { once: true });
+    ancla.dispatchEvent(new MouseEvent('contextmenu', { clientX: x, clientY: y }));
   }
 
   /** Una franja nueva justo ahí, con sus horas abiertas para escribirlas: lo mismo que un clic en ese hueco. */

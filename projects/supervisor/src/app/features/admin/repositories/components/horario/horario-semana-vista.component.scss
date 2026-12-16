@@ -91,10 +91,12 @@
   gap: var(--sc-spacing-0-25);
 }
 
-/* Las horas del día: un ancho fijo, para que el «+» caiga en el mismo sitio en todas las filas. */
-/* Ancho fijo, el de la cifra más larga («23 h 30»): con «9 h» o con «7 h 30», el mapa mide lo mismo (DD-294). */
+/* Las horas del día: un ancho fijo, el de la cifra más larga («23h 45m» en inglés, 52 px), para que con «9 h» o con «7 h 30» el
+   mapa mida lo mismo y el «+» caiga en el mismo sitio en todas las filas; y a la derecha, pegadas a su «+», como las cifras de una
+   columna: el aire queda entre el mapa y la cifra, no entre la cifra y su botón (DD-294). */
 .fila__horas {
   min-inline-size: var(--sc-spacing-4);
+  text-align: end;
   color: var(--sc-text-secondary);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
