@@ -1252,8 +1252,6 @@
       "title": "Email",
       "mailboxes": "Cuentas de correo",
       "triggers": "Triggers",
-      "created": "Fecha de creación",
-      "modified": "Fecha de modificación",
       "total": "Emails totales",
       "mailbox_singular": "cuenta de correo",
       "mailbox_singular_title": "Cuenta de correo",
@@ -1262,8 +1260,8 @@
       "triggers_empty": "Aún no hay triggers",
       "mailbox": {
         "create_title": "Nueva cuenta de correo",
-        "create_breadcrumb": "Nueva cuenta",
-        "edit_breadcrumb": "Editar cuenta",
+        "create_breadcrumb": "Nueva cuenta de correo",
+        "edit_breadcrumb": "Editar cuenta de correo",
         "create_submit": "Crear cuenta",
         "name_placeholder": "Ej: ventas@example.com",
         "name_taken": "Ya hay una cuenta con esta dirección",
@@ -1296,7 +1294,9 @@
         "in_use": "Tiene {{count}} triggers: se quedarán sin cuenta de correo.",
         "in_use_one": "Tiene 1 trigger: se quedará sin cuenta de correo.",
         "in_use_bulk": "Tienen {{count}} triggers: se quedarán sin cuenta de correo.",
-        "in_use_bulk_one": "Tienen 1 trigger: se quedará sin cuenta de correo."
+        "in_use_bulk_one": "Tienen 1 trigger: se quedará sin cuenta de correo.",
+        "col_created": "Creada",
+        "col_modified": "Modificada"
       },
       "trigger": {
         "create_title": "Nuevo trigger",
@@ -1339,7 +1339,9 @@
         "in_use": "Lo aplican {{count}} cuentas de correo: sus correos dejarán de pasar por él.",
         "in_use_one": "Lo aplica 1 cuenta de correo: sus correos dejarán de pasar por él.",
         "in_use_bulk": "Los aplican {{count}} cuentas de correo: sus correos dejarán de pasar por ellos.",
-        "in_use_bulk_one": "Los aplica 1 cuenta de correo: sus correos dejarán de pasar por ellos."
+        "in_use_bulk_one": "Los aplica 1 cuenta de correo: sus correos dejarán de pasar por ellos.",
+        "col_created": "Creado",
+        "col_modified": "Modificado"
       },
       "tabs_aria": "Listas de Email",
       "mailboxes_plural": "cuentas de correo",

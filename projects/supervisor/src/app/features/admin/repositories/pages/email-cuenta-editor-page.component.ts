@@ -19,6 +19,7 @@ import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
 import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
+import { nombreDeCopia } from '@shared/utils/copy-name';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
 
 import {
@@ -179,6 +180,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   ngOnInit(): void {
     const raw = this.route.snapshot.paramMap.get('id');
     if (raw === null) {
+      this.seedFromDuplicate();
       this.dirtyState.markPristine();
       return;
     }
@@ -201,6 +203,30 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
       defaultTarget: mailbox.defaultTarget,
     });
     this.dirtyState.markPristine();
+  }
+
+  /**
+   * Duplicar es un alta, como en Agendas y los demás repositorios (DD-234, DD-292): `?seedFromId` abre «Nueva cuenta de
+   * correo» con los datos de la original y su nombre «X (1)». Las contraseñas no viajan: no se ven en el alta, y cada
+   * cuenta lleva la suya. La cuenta no existe hasta «Crear cuenta», y la copia es el punto de partida: «Descartar
+   * cambios» vuelve a ella y salir sin tocar nada no pregunta.
+   */
+  private seedFromDuplicate(): void {
+    const seed = this.route.snapshot.queryParamMap.get('seedFromId');
+    if (!seed) return;
+    const origen = this.store.items().find((m) => m.id === Number(seed));
+    if (!origen) {
+      void this.router.navigateByUrl('/admin/emails', { replaceUrl: true });
+      return;
+    }
+    this.form.set({
+      name: nombreDeCopia(origen.name, this.store.items().map((m) => m.name)),
+      incoming: { ...origen.incoming, password: '' },
+      outgoing: { ...origen.outgoing, password: '' },
+      triggerIds: origen.triggerIds,
+      defaultAction: origen.defaultAction,
+      defaultTarget: origen.defaultTarget,
+    });
   }
 
   protected setName(name: string): void {
