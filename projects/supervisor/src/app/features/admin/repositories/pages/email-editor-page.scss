@@ -22,20 +22,65 @@
   color: var(--sc-text-subtle);
 }
 
-/* CON ÍNDICE (rama experimental): el molde de las fichas (`.ficha-rail`, en `styles/_page.scss`) sin la columna del
- * resumen, que aquí no hay. Nombre e índice (lo que mida el carril: 235 con el índice en su caja, DD-221) y la sección,
- * con el tope de Contact Center (1200). Los tres nombres de clase ganan a la regla del molde con la caja, que pone tres
- * columnas. Por debajo de 1024 (DD-53), el índice encima, como en el molde. */
+/* CON ÍNDICE (DD-298): el molde de las fichas (`.ficha-rail`, en `styles/_page.scss`) sin la columna del resumen, que
+ * aquí no hay. Nombre e índice (lo que mida el carril: 235 con el índice en su caja, DD-221) y la sección, con el tope de
+ * Contact Center (1200). Los tres nombres de clase ganan a la regla del molde con la caja, que pone tres columnas.
+ *
+ * UN SOLO SUELO (DD-300): la caja del índice y la de la sección acaban a la misma altura, la de la más alta. Medido a
+ * 1440 antes: de 121 por encima a 333 por debajo según la sección. Para eso la fila es la del índice y la sección
+ * (`stretch`) y el pie del alta baja a una fila propia: `.page__main` se aparta (`contents`) y la sección y el pie se
+ * colocan solos. El carril sigue fijo al bajar: mide como mucho la ventana, y una sección más larga que ella la acompaña
+ * hasta el final, donde los dos suelos vuelven a coincidir. Por debajo de 1024 (DD-53), una columna: el índice encima,
+ * como en el molde. */
 .page__inner.page__inner--rail.ficha-rail {
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: 'rail main';
+  grid-template-areas:
+    'rail main'
+    '.    pie';
+  align-items: stretch;
+  row-gap: 0;
 
   @media (max-width: 1023px) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'rail'
-      'main';
+      'main'
+      'pie';
   }
+}
+
+.ficha-rail > .page__rail {
+  align-self: stretch;
+  max-block-size: calc(100dvh - var(--sc-topbar-height) - 2 * var(--sc-spacing-2));
+}
+
+/* La caja del índice llena lo que le deja el nombre. Solo se toca su anfitrión: en rejilla, la caja que pinta el DS se
+ * estira con él. */
+.ficha-rail > .page__rail > sc-form-section-nav {
+  display: grid;
+  flex: 1 1 auto;
+  height: auto;
+  min-block-size: 0;
+}
+
+.ficha-rail > .page__main {
+  display: contents;
+}
+
+/* La sección llena su fila (`fill`, DD-294) sin el margen de abajo, que aquí sobra: del pie la separa su propio margen
+ * (28). Dentro, la última caja blanca se lleva el alto que sobre, como la del índice. */
+.ficha-rail sc-section-card {
+  grid-area: main;
+  margin-bottom: 0;
+}
+
+.ficha-rail sc-subsection:last-of-type {
+  display: grid;
+  flex: 1 1 auto;
+}
+
+.ficha-rail sc-alta-pie {
+  grid-area: pie;
 }
 
 /* La línea bajo el título se reserva aunque vaya vacía (el alta no lleva subtítulo): el índice arranca a la misma altura

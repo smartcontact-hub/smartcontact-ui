@@ -66,7 +66,7 @@
 
 <!-- LAS SECCIONES, cada una en su plantilla: un solo cuerpo para el alta y la edición. -->
 <ng-template #seccionGeneral>
-  <sc-section-card [anchorId]="secciones.general" titleKey="repositories.emails.section_general" surface="subtle" icon="tune">
+  <sc-section-card [anchorId]="secciones.general" titleKey="repositories.emails.section_general" surface="subtle" icon="tune" fill>
     <sc-subsection>
       <div class="bloque">
         <div class="grid grid--2">
@@ -94,7 +94,7 @@
      prueba (los «Test Inbox» y «Test Outbox»). Un servidor va completo o vacío: con algún dato escrito, los que faltan se
      piden en su campo. -->
 <ng-template #seccionCorreo>
-  <sc-section-card [anchorId]="secciones.mail" titleKey="repositories.emails.mailbox.section_mail" surface="subtle" icon="mail">
+  <sc-section-card [anchorId]="secciones.mail" titleKey="repositories.emails.mailbox.section_mail" surface="subtle" icon="mail" fill>
     @for (side of lados; track side) {
       <sc-subsection
         [titleKey]="'repositories.emails.mailbox.section_' + side"
@@ -174,7 +174,7 @@
      como los lista Voice. Aquí no se crean: tienen su pestaña. Y la acción por defecto, para el correo que no casa con
      ninguno, con el grupo obligatorio. -->
 <ng-template #seccionTriggers>
-  <sc-section-card [anchorId]="secciones.triggers" titleKey="repositories.emails.triggers" surface="subtle" icon="bolt">
+  <sc-section-card [anchorId]="secciones.triggers" titleKey="repositories.emails.triggers" surface="subtle" icon="bolt" fill>
     <sc-subsection titleKey="repositories.emails.mailbox.applied_triggers" icon="checklist">
       <div class="bloque">
         @if (triggerList().length === 0) {

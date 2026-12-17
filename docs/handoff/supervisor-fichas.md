@@ -124,6 +124,8 @@ Email fuera de «Próximamente» (2026-12-15, DD-291; su «No hecho» de Figma s
   operadores, acciones y obligatorios medidos en Voice (solo leyendo). La relación cuenta-trigger, de muchos a muchos y en
   un solo sitio (`Mailbox.triggerIds`, ordenada); el trigger la edita desde Cuentas de correo. Los slugs de antes llevan a
   su sección (`antiguos`). Entrada en el Lab de sc-docs, ya oficial.
+- **Después (DD-300)**: el índice y la sección acaban a la misma altura; el pie del alta, en su fila. Las demás fichas
+  con índice tienen el mismo salto (264 a 366 en agente y grupo), sin tocar.
 - **No hecho**: arrastrar el orden de los triggers (espera a desarrollo, abajo); Figma sigue sin pantallas de Email.
 - **Trampa**: en Playwright, cerrar la lista de un `sc-select` con Escape deja el foco y el siguiente clic coge opciones
   ya desmontadas: ciérrala eligiendo una opción. La casilla marcada se lee en `sc-checkbox input[aria-checked="true"]`.

@@ -368,3 +368,33 @@ test('con índice: una sección a la vista, que cabe entera a 1280×800, y su `?
   await irASeccion(page, 'Datos de correo');
   await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/editar\/1\?seccion=correo$/);
 });
+
+test('un solo suelo (DD-300): la caja del índice y la de la sección acaban a la misma altura, en cada sección y en el alta', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const rutas = [
+    'admin/emails/cuentas/editar/1',
+    'admin/emails/cuentas/editar/1?seccion=correo',
+    'admin/emails/cuentas/editar/1?seccion=triggers',
+    'admin/emails/cuentas/crear',
+    'admin/emails/triggers/editar/1',
+    'admin/emails/triggers/editar/1?seccion=configuracion',
+    'admin/emails/triggers/crear',
+  ];
+  for (const ruta of rutas) {
+    await goto(page, ruta);
+    await expect(page.locator('sc-section-card')).toHaveCount(1);
+    const { indice, seccion, blanca } = await page.evaluate(() => {
+      const fondo = (s: string) => document.querySelector(s)!.getBoundingClientRect().bottom;
+      const cajas = document.querySelectorAll('sc-section-card .sc-subsection');
+      return {
+        indice: fondo('.page__rail .form-nav'),
+        seccion: fondo('sc-section-card .section-card'),
+        blanca: cajas[cajas.length - 1].getBoundingClientRect().bottom,
+      };
+    });
+    // Antes iban de 121 por encima a 333 por debajo (medido a 1440).
+    expect(Math.abs(indice - seccion), `${ruta}: índice ${indice}, sección ${seccion}`).toBeLessThanOrEqual(1);
+    // Lo que crece es la última caja blanca: el gris de abajo de la sección no se ensancha.
+    expect(seccion - blanca, `${ruta}: gris bajo la última caja blanca`).toBeLessThan(24);
+  }
+});
