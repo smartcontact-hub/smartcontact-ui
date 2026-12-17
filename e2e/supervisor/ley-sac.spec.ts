@@ -13,7 +13,8 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  *   4. A 1207 px de iframe, el más estrecho del Supervisor de producción, la actividad baja debajo de los indicadores.
  *   5. Las fechas las manda «Período» (DD-297): atajos a la izquierda del calendario, por defecto «Este año», y
  *      «Agrupar por» apaga lo que daría una sola barra. El calendario cabe en el iframe de un móvil.
- *   6. Los filtros se quedan arriba al bajar (DD-299): el iframe ocupa la ventana y el monitor hace scroll dentro.
+ *   6. Los filtros se quedan arriba al bajar (DD-299): el iframe ocupa la ventana y el monitor hace scroll dentro. Lo que
+ *      abren se cierra al clicar fuera del iframe, con Escape y al bajar, y sale por encima de la barra.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -162,3 +163,44 @@ test('el calendario del período cabe en el iframe de un móvil', async ({ page 
   const { right, ancho } = await panel.evaluate((p) => ({ right: p.getBoundingClientRect().right, ancho: window.innerWidth }));
   expect(right, 'el domingo no se corta').toBeLessThanOrEqual(ancho);
 });
+
+/* Lo que se abre sobre el monitor (calendario, desplegables) se cierra al clicar fuera del iframe, con Escape esté donde
+ * esté el foco, y al bajar; y con la barra pegada sale por encima de ella. Un clic en el Supervisor no llega al iframe:
+ * sin el cierre del monitor el calendario se quedaba abierto, Escape solo valía con el foco en el campo, y con
+ * `--sc-z-sticky` la barra lo tapaba (DD-299). */
+test('el calendario y los desplegables se cierran al clicar fuera, con Escape y al bajar, y salen por encima de los filtros fijos', async ({ page }) => {
+  const f = await abrir(page);
+  const campo = f.getByLabel('Período');
+  const calendario = f.locator('.p-datepicker-panel:not(.p-datepicker-panel-inline)');
+
+  await campo.click();
+  await expect(calendario).toBeVisible();
+  await page.getByRole('heading', { name: 'Ley SAC' }).click();
+  await expect(calendario, 'un clic en la página que aloja el monitor lo cierra').toBeHidden();
+
+  await campo.click();
+  await f.getByRole('button', { name: 'Hoy', exact: true }).focus();
+  await page.keyboard.press('Escape');
+  await expect(calendario, 'Escape lo cierra con el foco en un atajo').toBeHidden();
+  await expect(campo, 'y devuelve el foco al campo').toBeFocused();
+
+  const servicio = f.locator('.p-select-overlay');
+  await f.getByRole('combobox', { name: 'Servicio' }).click();
+  await expect(servicio).toBeVisible();
+  await page.getByRole('heading', { name: 'Ley SAC' }).click();
+  await expect(servicio, 'el desplegable también se cierra al clicar fuera').toBeHidden();
+
+  await f.locator('sc-panel', { hasText: 'Detalle por' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await campo.click();
+  await expect(calendario).toBeVisible();
+  const encima = await calendario.evaluate((p) => {
+    const { left, top } = p.getBoundingClientRect();
+    return p.contains(document.elementFromPoint(left + 30, top + 3));
+  });
+  expect(encima, 'con la barra pegada, el calendario sale por encima de ella').toBe(true);
+  const iframe = (await page.locator(IFRAME).boundingBox())!;
+  await page.mouse.move(iframe.x + iframe.width - 40, iframe.y + iframe.height - 40);
+  await page.mouse.wheel(0, -200);
+  await expect(calendario, 'al bajar con la rueda se cierra, en lugar de irse con la página').toBeHidden();
+});
+
