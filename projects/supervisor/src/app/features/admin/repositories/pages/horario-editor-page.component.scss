@@ -11,7 +11,7 @@
  * ancho. */
 .dos-columnas {
   display: grid;
-  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
   gap: var(--sc-spacing-1);
   align-items: stretch;
 
@@ -34,16 +34,36 @@
   }
 }
 
-/* El pie de los datos, como el de la semana: tras una raya, abajo del todo. */
+/* El pie de los datos, como el de la semana: tras una raya, abajo del todo; la baldosa a la izquierda y, a su lado, la clave
+ * y los sitios uno encima de otro. */
 .datos__usos {
   align-self: end;
-  margin: 0;
   padding-block-start: var(--sc-spacing-1);
   border-block-start: 1px solid var(--sc-border-subtle);
 
   @media (max-width: 1279px) {
     grid-column: 1 / -1;
   }
+}
+
+.aplicado {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--sc-spacing-0-75);
+}
+
+.aplicado__lista {
+  margin: 0;
+}
+
+.aplicado__clave {
+  color: var(--sc-text-secondary);
+}
+
+.aplicado__valor {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 /* El aire entre el mapa y su pie, que baja al suelo cuando la tarjeta de los datos es la más alta. */
@@ -72,6 +92,10 @@
   flex: 1 1 auto;
   margin: 0;
   color: var(--sc-text-primary);
+}
+
+.semana-pie__semana > span {
+  white-space: nowrap;
 }
 
 .semana-pie__total {

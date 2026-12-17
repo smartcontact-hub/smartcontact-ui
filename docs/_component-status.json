@@ -1,6 +1,6 @@
 {
   "generated": "component-audit.mjs",
-  "summary": "64 componentes · 22 custom · 10 standard · 32 extended · 46 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.",
+  "summary": "64 componentes · 22 custom · 10 standard · 32 extended · 47 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.",
   "components": [
     {
       "name": "alert-modal",
@@ -1130,7 +1130,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 0,
+      "usedInSupervisor": 1,
       "cuando": "Para dar a una fila de datos o a un título su icono con peso propio (un resumen). Un icono suelto junto a un texto es `sc-icon`; una persona, `sc-avatar`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/icon-tile/sc-icon-tile.component.ts"
@@ -2091,7 +2091,7 @@
       "kind": "EXTENDED",
       "primengBase": "primeng/textarea",
       "cva": false,
-      "inputs": 20,
+      "inputs": 21,
       "api": [
         "ariaDescribedBy",
         "autoResize",
@@ -2106,6 +2106,7 @@
         "inputId",
         "invalid",
         "label",
+        "maxlength",
         "name",
         "placeholder",
         "readonly",

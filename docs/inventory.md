@@ -34,7 +34,7 @@
 ## Clasificación (auto-generada)
 
 <!-- @audit:components — TABLA GENERADA por `node scripts/component-audit.mjs --write`. NO editar a mano. -->
-**64 componentes** · 22 custom · 10 standard · 32 extended · 46 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.
+**64 componentes** · 22 custom · 10 standard · 32 extended · 47 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.
 
 | Componente | Tipo | Estado | PrimeNG base | API propia | Anidados | Demo | Usos en Supervisor |
 |---|---|---|---|---|---|---|---|
@@ -70,7 +70,7 @@
 | `sc-form-section-nav` | EXTENDED | experimental (sin maestro en el Kit) | primeng/tooltip | 9 inputs | sc-step-marker | ✓ | 6 |
 | `sc-gauge` | CUSTOM | experimental (sin maestro en el Kit) | — | 9 inputs | — | ✓ | 1 |
 | `sc-group-popover` | STANDARD | experimental (sin maestro en el Kit) | primeng/tooltip | 3 inputs | — | ✓ | 5 |
-| `sc-icon-tile` | CUSTOM | ready | — | 3 inputs | — | ✓ | — |
+| `sc-icon-tile` | CUSTOM | ready | — | 3 inputs | — | ✓ | 1 |
 | `sc-impact-preview-dialog` | CUSTOM | experimental (sin maestro en el Kit) | — | 3 inputs | sc-custom-modal sc-button | ✓ | — |
 | `sc-inline-rename-cell` | CUSTOM | experimental (sin maestro en el Kit) | — | 2 inputs | — | ✓ | 2 |
 | `sc-inputgroup` | STANDARD | ready | primeng/inputgroup | 2 inputs | — | ✓ | 1 |
@@ -99,7 +99,7 @@
 | `sc-subsection` | CUSTOM | ready | — | 6 inputs | — | ✓ | 39 |
 | `sc-tabs` | STANDARD | ready | primeng/tabs | 1 inputs | — | ✓ | 3 |
 | `sc-tag` | EXTENDED | ready | primeng/tag, primeng/tooltip | 8 inputs | — | ✓ | 31 |
-| `sc-textarea` | EXTENDED | ready | primeng/textarea | 20 inputs | sc-field-label sc-button sc-field-msg | ✓ | 7 |
+| `sc-textarea` | EXTENDED | ready | primeng/textarea | 21 inputs | sc-field-label sc-button sc-field-msg | ✓ | 7 |
 | `sc-toast` | EXTENDED | ready | primeng/toast | 6 inputs | — | ✓ | — |
 | `sc-toggleswitch` | EXTENDED | ready | primeng/toggleswitch | 8 inputs | — | ✓ | 46 |
 <!-- @audit:components:end -->

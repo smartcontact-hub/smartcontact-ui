@@ -52,11 +52,12 @@ y quitar una franja con el ratón pedía abrir su globo.
 
 **Decisión** · (enmienda DD-271, DD-272 §1, §3, §5 y §7, DD-281 §2 y DD-293 §1 y §2)
 1. **Dos tarjetas de sección, como en Festivos y en las fichas** (`sc-section-card`). A la izquierda, **«General»**, a su
-   medida (18 rem): nombre (`sc-inputtext`, obligatorio con el aviso de DD-219; al crear, el cursor empieza en él),
+   medida (20 rem: caben enteras las 420 zonas): nombre (`sc-inputtext`, obligatorio con el aviso de DD-219; al crear, el cursor empieza en él),
    descripción en su caja, que crece con el texto (`sc-textarea`, DD-293), zona horaria (`sc-select`; la hora de allí,
    cuando no es la tuya, es su ayuda, DD-289) y «Aplicado en». A la derecha, **«Semana habitual»**, con el resto del ancho.
    Las dos acaban en el mismo suelo (`fill`, variante nueva de `sc-section-card`: la caja llena el alto de su fila y su
-   cuerpo baja lo último al pie), con «Aplicado en» al pie de la suya, tras una raya, a la altura del pie de la semana. Por
+   cuerpo baja lo último al pie), con «Aplicado en» al pie de la suya, tras una raya, a la altura del pie de la semana: la baldosa a la izquierda
+   y, a su lado, la clave y los sitios uno encima de otro. Por
    debajo de 1.280, «General» pasa encima, con sus campos en dos columnas, y el mapa recupera todo el ancho.
 2. **El título repite el nombre como texto** («Nuevo horario» mientras está vacío), sin lápiz: se escribe en un solo sitio.
 3. **«Aplicado en» en la tarjeta de los datos, y al pie del mapa, la semana escrita y lo que suma.** «Aplicado en»
@@ -123,7 +124,8 @@ cifra, cuánto. Fuera las claves `name_title_placeholder`, `rename`, `usage_more
 de la semana). `e2e/supervisor/horarios-estres.spec.ts` suma las pruebas de las horas, el resumen, la ×, el clic derecho y «Fin de
 semana», y reescribe las de copiar, «Aplicado en», el nombre y la descripción. La COA y la entrega de SISMAC-4455 se rehacen
 con esto. Del DS, la norma de iconos (`copiarDias` en `sc-icon-meanings.ts` y su regla en `audit:icons`) y la variante `fill`
-de `sc-section-card`, apagada por defecto; nada de tokens.
+de `sc-section-card` y el tope `maxlength` de `sc-textarea` (el campo deja de escribir en el tope, en vez de dejar ver
+letras que no se guardan), los dos apagados por defecto; nada de tokens.
 
 ---
 

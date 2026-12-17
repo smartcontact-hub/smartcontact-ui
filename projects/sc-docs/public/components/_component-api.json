@@ -6100,7 +6100,7 @@
       "cuando": "Para dar a una fila de datos o a un título su icono con peso propio (un resumen). Un icono suelto junto a un texto es `sc-icon`; una persona, `sc-avatar`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/icon-tile/sc-icon-tile.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=15482-72269",
-      "usosSupervisor": 0,
+      "usosSupervisor": 1,
       "relaciones": {
         "alternativas": [
           "sc-avatar"
@@ -10779,6 +10779,16 @@
           "porDefecto": "3",
           "requerido": false,
           "descripcion": "Alto inicial en líneas de texto. Es el alto de partida: si el campo puede crecer, crece desde aquí.",
+          "origen": "nuestro",
+          "nativo": null
+        },
+        {
+          "nombre": "maxlength",
+          "clase": "input",
+          "tipo": "number",
+          "porDefecto": null,
+          "requerido": false,
+          "descripcion": "Letras que admite como mucho: el campo deja de escribir ahí, en vez de dejar ver letras que no se guardan (DD-294).",
           "origen": "nuestro",
           "nativo": null
         },

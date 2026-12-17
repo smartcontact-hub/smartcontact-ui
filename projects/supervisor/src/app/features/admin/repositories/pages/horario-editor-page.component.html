@@ -52,11 +52,12 @@
             inputId="horario-description"
             fluid
             autoResize
-            [rows]="2"
+            [rows]="4"
+            [maxlength]="descripcionMaxima"
             [label]="'repositories.columns.description' | translate"
             [placeholder]="'repositories.placeholders.description' | translate"
             [value]="form().description"
-            (valueChange)="update('description', $event.slice(0, descripcionMaxima))"
+            (valueChange)="update('description', $event)"
           />
           <!-- Bajo la zona, qué hora es allí cuando no es la de quien mira (DD-289). -->
           <sc-select
@@ -71,33 +72,39 @@
             [value]="form().timezone"
             (valueChange)="update('timezone', $any($event))"
           />
-          <!-- Al pie de la tarjeta, tras una raya, a la altura del pie de la semana (DD-294). -->
-          <dl class="datos__usos">
-        <!-- Cada sitio con su cifra abre su lista entera en un globo pegado a ella; uno solo, su nombre, que lleva a su ficha si
-             la tiene. Sin tooltip: una sola forma de ver los nombres. Sin usos, dicho sin aviso (DD-217). -->
-        <div scFactRow size="sm" tone="brand" icon="link" class="resumen__pair resumen__usos" [label]="'repositories.horarios.applied_in' | translate">
-          @for (c of partesDeUso(); track c.tipo; let primero = $first) {
-            @if (!primero) {
-              {{ 'repositories.horarios.usage_and' | translate }}
-            }
-            @if (!c.uno) {
-              <button
-                type="button"
-                class="resumen__uso"
-                aria-haspopup="dialog"
-                [attr.aria-expanded]="listaVisible() && usoAbierto() === c.tipo"
-                (click)="abrirUsos(c.tipo, $event)"
-              >{{ c.etiqueta }}</button>
-            } @else if (c.grupoId !== null) {
-              <a class="resumen__uso" [routerLink]="['/admin/grupos/editar', c.grupoId]" [attr.aria-label]="c.entero">{{ c.etiqueta }}</a>
-            } @else {
-              <span><span aria-hidden="true">{{ c.etiqueta }}</span><span class="visually-hidden">{{ c.entero ?? c.etiqueta }}</span></span>
-            }
-          } @empty {
-            {{ 'repositories.horarios.see_uses_none' | translate }}
-          }
-        </div>
-          </dl>
+          <!-- Al pie de la tarjeta, tras una raya, a la altura del pie de la semana (DD-294): la baldosa a la izquierda y, a su
+               lado, la clave y los sitios uno encima de otro. pieza nueva: DD-294, `sc-fact-row` pone el valor debajo de la
+               baldosa cuando no cabe en su línea, y en esta columna nunca cabe: aquí la baldosa ocupa las dos líneas. -->
+          <div class="datos__usos aplicado">
+            <sc-icon-tile icon="link" tone="brand" aria-hidden="true" />
+            <dl class="aplicado__lista resumen__usos">
+              <dt class="aplicado__clave sc-text-caption-regular">{{ 'repositories.horarios.applied_in' | translate }}</dt>
+              <!-- Cada sitio con su cifra abre su lista entera en un globo pegado a ella; uno solo, su nombre, que lleva a su ficha
+                   si la tiene. Sin tooltip: una sola forma de ver los nombres. Sin usos, dicho sin aviso (DD-217). -->
+              <dd class="aplicado__valor sc-text-body-regular">
+                @for (c of partesDeUso(); track c.tipo; let primero = $first) {
+                  @if (!primero) {
+                    {{ 'repositories.horarios.usage_and' | translate }}
+                  }
+                  @if (!c.uno) {
+                    <button
+                      type="button"
+                      class="resumen__uso"
+                      aria-haspopup="dialog"
+                      [attr.aria-expanded]="listaVisible() && usoAbierto() === c.tipo"
+                      (click)="abrirUsos(c.tipo, $event)"
+                    >{{ c.etiqueta }}</button>
+                  } @else if (c.grupoId !== null) {
+                    <a class="resumen__uso" [routerLink]="['/admin/grupos/editar', c.grupoId]" [attr.aria-label]="c.entero">{{ c.etiqueta }}</a>
+                  } @else {
+                    <span><span aria-hidden="true">{{ c.etiqueta }}</span><span class="visually-hidden">{{ c.entero ?? c.etiqueta }}</span></span>
+                  }
+                } @empty {
+                  {{ 'repositories.horarios.see_uses_none' | translate }}
+                }
+              </dd>
+            </dl>
+          </div>
         </div>
       </sc-section-card>
 

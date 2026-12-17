@@ -68,6 +68,9 @@ export class ScTextareaComponent {
      */
     readonly rows = input(3);
 
+    /** Letras que admite como mucho: el campo deja de escribir ahí, en vez de dejar ver letras que no se guardan (DD-294). */
+    readonly maxlength = input<number>();
+
     /**
      * Ancho en caracteres. Normalmente no se usa —el ancho lo manda el contenedor—; está para el
      * caso en que haga falta fijarlo.

@@ -338,8 +338,8 @@ test('horas por día y total de la semana: al lado de cada día y en el resumen,
 test('«Aplicado en», en el resumen: un grupo solo es su enlace, y una cifra abre la lista', async ({ page }) => {
   await goto(page, POSTVENTA);
   const usos = page.locator('.datos .resumen__usos');
-  await expect(usos.locator('.sc-fact-row__key')).toContainText('Aplicado en');
-  await expect(usos.locator('.sc-fact-row__value')).toHaveText(/^\s*Reclamaciones y \d+ calendarios\s*$/);
+  await expect(usos.locator('.aplicado__clave')).toContainText('Aplicado en');
+  await expect(usos.locator('.aplicado__valor')).toHaveText(/^\s*Reclamaciones y \d+ calendarios\s*$/);
   await expect(usos.getByRole('link', { name: 'Reclamaciones' })).toHaveAttribute('href', /\/admin\/grupos\/editar\/12$/);
   await usos.getByRole('button', { name: /calendarios$/ }).click();
   const lista = page.locator('.p-popover .usos');
@@ -675,11 +675,12 @@ test('hora rechazada: el globo no se cierra con un clic fuera, en el mapa ni con
 
 test('raya sobre una franja: enseña la hora por donde se partiría, sin tijeras', async ({ page }) => {
   await goto(page, POSTVENTA);
-  const p = await enMinuto(page, 0, 13 * 60);
+  // A las 10, lejos de la × que sale junto a las horas de la franja (cerca de ella no hay raya).
+  const p = await enMinuto(page, 0, 10 * 60);
   await page.mouse.move(p.x - 20, p.y);
   await page.mouse.move(p.x, p.y, { steps: 4 });
   const raya = pista(page, 0).locator('.guia--corte');
-  await expect(raya).toHaveText('13:00');
+  await expect(raya).toHaveText('10:00');
   await expect(raya.locator('sc-icon')).toHaveCount(0);
 });
 

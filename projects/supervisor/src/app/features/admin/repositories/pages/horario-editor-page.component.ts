@@ -7,7 +7,7 @@ import { type Popover, PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent,
-  ScFactRowComponent,
+  ScIconTileComponent,
   ScInputTextComponent,
   ScSearchComponent,
   ScSectionCardComponent,
@@ -87,7 +87,7 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
   imports: [
     HorarioSemanaVistaComponent,
     ScButtonComponent,
-    ScFactRowComponent,
+    ScIconTileComponent,
     PopoverModule,
     RouterLink,
     ScInputTextComponent,
