@@ -11,6 +11,8 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  *   2. «Exportar» va en el panel del detalle y descarga esa tabla; la cabecera de la página no descarga nada.
  *   3. Cada indicador dice cómo se calcula en un tooltip, también con el teclado; sin modal de definiciones.
  *   4. A 1207 px de iframe, el más estrecho del Supervisor de producción, la actividad baja debajo de los indicadores.
+ *   5. Las fechas las manda «Período» (DD-297): atajos a la izquierda del calendario, por defecto «Este año», y
+ *      «Agrupar por» apaga lo que daría una sola barra. El calendario cabe en el iframe de un móvil.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -60,7 +62,12 @@ test('«Exportar» va con la tabla y descarga lo que se ve; la página no descar
   const descarga = page.waitForEvent('download');
   await detalle.getByRole('button', { name: 'Exportar' }).click();
   const archivo = await descarga;
-  expect(archivo.suggestedFilename()).toMatch(/^ley-sac_2026_hour_\d{4}-\d{2}-\d{2}\.xlsx$/);
+  /* El período va en el nombre: por defecto, «Este año», del 1 de enero a hoy. */
+  const hoy = new Date();
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  expect(archivo.suggestedFilename()).toMatch(
+    new RegExp(`^ley-sac_${hoy.getFullYear()}-01-01_${iso(hoy)}_hour_\\d{4}-\\d{2}-\\d{2}\\.xlsx$`),
+  );
 
   const { default: ExcelJS } = await import('exceljs');
   const libro = new ExcelJS.Workbook();
@@ -93,4 +100,41 @@ test('cada indicador dice cómo se calcula al enfocarlo, y a 1207 px la activida
       .poll(async () => (await actividad.boundingBox())!.y > kpis.y + kpis.height, { message: `a ${iframe} px, ¿la actividad va debajo?` })
       .toBe(abajo);
   }
+});
+
+test('«Período» manda en las fechas: los atajos a la izquierda, «Hoy» filtra todo y «Agrupar por» apaga lo que sobra', async ({ page }) => {
+  const f = await abrir(page);
+  const campo = f.locator('sc-datepicker input');
+  await expect(campo).toHaveValue(new RegExp(`^01/01/${new Date().getFullYear()} - `));
+  await expect(f.getByRole('combobox', { name: 'Ejercicio' })).toHaveCount(0);
+
+  const cifras = async () => f.locator('.sac__kpi-value').allTextContents();
+  const delAño = await cifras();
+  await campo.click();
+  const panel = f.locator('.sc-datepicker__panel--presets-start');
+  await expect(panel.getByRole('button', { name: 'Este año' })).toHaveAttribute('aria-pressed', 'true');
+  /* Los atajos, a la izquierda del calendario. */
+  const atajos = (await panel.getByRole('group', { name: 'Atajos' }).boundingBox())!;
+  const calendario = (await panel.locator('.sc-datepicker__calendars').boundingBox())!;
+  expect(atajos.x + atajos.width).toBeLessThanOrEqual(calendario.x);
+
+  await panel.getByRole('button', { name: 'Hoy', exact: true }).click();
+  await expect(campo).toHaveValue(/^(\d{2}\/\d{2}\/\d{4}) - \1$/);
+  expect(await cifras(), 'el período cambia las cifras de los indicadores').not.toEqual(delAño);
+  /* PrimeNG marca la opción apagada con `data-p-disabled`, no con `disabled` ni `aria-disabled`. */
+  const grano = f.locator('.sac__grain');
+  for (const opcion of ['Día semana', 'Día mes', 'Mes', 'Año']) {
+    await expect(grano.getByRole('button', { name: opcion, exact: true }), `«${opcion}» en un solo día`).toHaveAttribute('data-p-disabled', 'true');
+  }
+  await expect(grano.getByRole('button', { name: 'Hora', exact: true })).toHaveAttribute('data-p-disabled', 'false');
+});
+
+test('el calendario del período cabe en el iframe de un móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  const f = await abrir(page);
+  await f.locator('sc-datepicker input').click();
+  const panel = f.locator('.sc-datepicker__panel--presets-start');
+  await expect(panel).toBeVisible();
+  const { right, ancho } = await panel.evaluate((p) => ({ right: p.getBoundingClientRect().right, ancho: window.innerWidth }));
+  expect(right, 'el domingo no se corta').toBeLessThanOrEqual(ancho);
 });

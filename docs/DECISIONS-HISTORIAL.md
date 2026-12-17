@@ -37,6 +37,50 @@
 
 ---
 
+## DD-297 · 2026-12-17 — Ley SAC por período: un calendario en rango con atajos a su izquierda sustituye a «Ejercicio» (enmienda DD-290 §1 y §2)
+
+**Contexto** · Para el monitor de la Ley SAC se pide filtrar por períodos concretos: hoy, ayer, esta semana, la semana
+anterior, este mes y el mes anterior, con el datepicker nativo de PrimeNG, los atajos a la izquierda y el calendario a
+la derecha. El monitor solo filtraba por «Ejercicio» (un año entero), y todo lo demás colgaba de él: la línea pequeña
+de cada indicador iba por meses del ejercicio, y el mapa y «Agrupar por» trabajaban sobre el año. Los datos de muestra
+acababan el 12 de noviembre, así que «Hoy» o «Esta semana» habrían salido vacíos.
+
+**Decisión** ·
+1. **«Período» sustituye a «Ejercicio»**, en su mismo sitio de la caja de filtros: `sc-datepicker` en rango
+   (`p-datepicker`), con ocho atajos (Hoy, Ayer, Esta semana, Semana anterior, Este mes, Mes anterior, Este año y Año
+   anterior), sin días futuros y desde el primero con datos. Por defecto, «Este año», que enseña lo mismo que el
+   ejercicio en curso; el ejercicio pasado es «Año anterior».
+2. **El período manda en todo el monitor.** La línea pequeña de cada indicador es su evolución dentro del período (por
+   horas hasta dos días, por días hasta 92 y por meses en lo demás; un recuento, en media por unidad). «Agrupar por»
+   agrupa dentro del período y apaga las opciones que darían un solo grupo; si apaga la elegida, vuelve a «Hora». El
+   fichero de «Exportar» lleva las dos fechas del período.
+3. **`sc-datepicker` gana `presetsPosition`** (`bottom` por defecto, `start`). Con `start`, los atajos van en una columna
+   a la izquierda del calendario, separados por una línea; el que da lo elegido va marcado (`aria-pressed`, con el fondo
+   del rango del calendario) y no hay «Limpiar». En un panel de 30rem o menos, la columna sube encima del calendario y
+   este se aprieta para caber en 239 px. Es la misma plantilla `#buttonbar` de PrimeNG, colocada con clases propias
+   puestas por `pt`. Donde ya se usaban atajos en el pie (Conversaciones), nada cambia.
+4. **Los datos de muestra llegan a la hora en curso**: el año de hoy se genera hasta ahora y se rehace al cambiar la hora.
+5. Los requerimientos para BI (`docs/handoff-ley-sac-bi.md`) cambian en R-8, R-10, R-11, R-12, R-19, R-28 y R-30, y
+   suman R-33 y CA-10.
+
+**Razón** · Dos filtros de fecha a la vez se contradicen («2025» y «Hoy»), así que uno solo manda y el ejercicio pasa a
+ser dos de sus atajos. Para quien supervisa, los atajos son la forma normal de elegir y el calendario la excepción: por
+eso van delante, en columna y con el elegido marcado, y no en el pie, donde ocho botones partían en tres filas.
+
+**Descartadas** ·
+- *Dejar «Ejercicio» y añadir «Período» dentro del año*: dos controles para lo mismo, y combinaciones sin sentido.
+- *Atajos en el pie, como en Conversaciones*: con ocho no caben en una fila y no dicen cuál está elegido.
+- *Un `p-listbox` al lado de un calendario en línea dentro de un `p-popover`*: es la forma de la captura de referencia,
+  pero son tres piezas para lo que el datepicker ya hace solo con su plantilla `#buttonbar`, y su campo dejaría de ser
+  el del DS.
+- *Enseñar en el campo el nombre del atajo («Esta semana») en vez de las fechas*: el campo de PrimeNG escribe las fechas
+  y se puede teclear; las fechas no engañan, y el nombre va marcado al abrir.
+
+**Consecuencias** · BI tiene que montar el período (R-33) en el monitor que construye. La opción apagada de «Agrupar por»
+la marca PrimeNG con `data-p-disabled`, sin `disabled` ni `aria-disabled`: un lector de pantalla no la anuncia apagada.
+
+---
+
 ## DD-296 · 2026-12-17 — Una entrega son tres piezas, y un cambio llega a las tres a la vez
 
 **Contexto** · Al cerrar Horarios (SISMAC-4455, 2026-12-17) desarrollo recibió tres piezas: la página de solución en
@@ -364,6 +408,8 @@ tocar: en el editor de la cuenta, la etiqueta «Contraseña» (`sc-password`) mi
 ---
 
 ## DD-290 · 2026-12-14 — Ley SAC tras la revisión con posventa y BI: «Agrupar por» encima de lo que agrupa, sin comparar con el año anterior, «Exportar» con su tabla y las definiciones junto a cada indicador
+
+> **Enmendada después** · §1 y §2 por DD-297 (2026-12-17): las fechas las manda «Período», no «Ejercicio», y la línea pequeña de cada indicador sigue el período. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · En la revisión del monitor de la Ley SAC con posventa y con BI, que lo construye, salieron cinco cosas:
 1. Quien lo probaba cambiaba «Agrupar por» y esperaba que cambiaran las cifras de los indicadores, que no cambian. El

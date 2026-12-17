@@ -96,6 +96,104 @@
   margin-inline-start: auto;
 }
 
+/* Atajos en columna (`presetsPosition="start"`): el panel en dos, los atajos a la izquierda y el calendario a la
+ * derecha, separados por una línea como la del pie. Cada atajo mide lo que una fila de días (7 + 20 + 7 frente a
+ * 28 + 3,5 + 3,5), así que la columna y el calendario respiran igual. Las tres clases las pone `pt`. */
+.sc-datepicker__panel--presets-start {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: start;
+}
+
+.sc-datepicker__panel--presets-start > .sc-datepicker__calendars {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.sc-datepicker__panel--presets-start > .sc-datepicker__bar--start {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  align-items: flex-start;
+  /* La línea del pie pasa a ser la de la columna: a la derecha y no arriba. */
+  border-block-start: 0;
+  border-inline-end: 1px solid var(--sc-border-default);
+  margin-inline-end: var(--sc-spacing-0-75);
+  padding: 0 var(--sc-spacing-0-75) 0 0;
+}
+
+.sc-datepicker__presets--start {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  min-inline-size: 8.75rem;
+}
+
+.sc-datepicker__preset {
+  appearance: none;
+  border: 0;
+  border-radius: var(--sc-radius-md);
+  background: transparent;
+  color: var(--sc-text-primary);
+  font: inherit;
+  font-size: var(--sc-font-size-body-2);
+  line-height: var(--sc-line-height-body-2);
+  padding: var(--sc-spacing-0-5) var(--sc-spacing-0-75);
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--sc-transition-fast) var(--sc-easing-default), color var(--sc-transition-fast) var(--sc-easing-default);
+
+  &:hover {
+    background: var(--sc-bg-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--sc-focus-ring-width) solid var(--sc-border-focus);
+    outline-offset: calc(-1 * var(--sc-focus-ring-width));
+  }
+}
+
+/* El atajo de lo elegido: el mismo azul claro que el rango en el calendario, para que se lean como una sola cosa. */
+.sc-datepicker__preset--active,
+.sc-datepicker__preset--active:hover {
+  background: var(--sc-bg-primary-subtle);
+  color: var(--sc-bg-primary);
+}
+
+/* En un panel estrecho (un iframe en un móvil), la columna sube encima del calendario y los atajos van en fila. Y el
+ * calendario se aprieta para caber en 239 px, lo que mide el monitor de la Ley SAC a 375: menos aire alrededor del
+ * panel y entre los días, que siguen midiendo 28. */
+@media (max-width: 30rem) {
+  .sc-datepicker__panel--presets-start {
+    grid-template-columns: auto;
+    padding: var(--sc-spacing-0-5);
+  }
+
+  .sc-datepicker__panel--presets-start .sc-datepicker__day-cell {
+    padding: var(--sc-spacing-0-125);
+  }
+
+  .sc-datepicker__panel--presets-start > .sc-datepicker__calendars {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .sc-datepicker__panel--presets-start > .sc-datepicker__bar--start {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--sc-border-default);
+    margin: 0 0 var(--sc-spacing-0-5);
+    padding: 0 0 var(--sc-spacing-0-5);
+  }
+
+  .sc-datepicker__presets--start {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+  }
+}
+
 /* ────────────────────────────────────────────────────────────────────
  * Footer message — reserve 1.25em so toggling validation never shifts
  * layout (DD#16, "no layout shift" feedback).

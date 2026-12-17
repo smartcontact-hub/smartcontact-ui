@@ -59,6 +59,22 @@
   </div>
 </ng-template>
 
+<!-- Atajos en columna (DD-297): la misma plantilla «buttonbar», a la izquierda del calendario. Para un filtro que
+     siempre tiene un período, como el de la Ley SAC. -->
+<ng-template #columna>
+  <div class="col">
+    <sc-datepicker
+      inline
+      selectionMode="range"
+      presetsPosition="start"
+      ariaLabel="Período"
+      [presets]="periodos"
+      [(range)]="periodoFijo"
+      data-testid="sc-datepicker-presets-start"
+    />
+  </div>
+</ng-template>
+
 <!-- Días sueltos, con el calendario a la vista: el modo «multiple» de primeng.dev/datepicker. -->
 <ng-template #varios>
   <div class="col">

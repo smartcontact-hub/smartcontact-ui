@@ -5,15 +5,15 @@ import { DEMO_ENTITIES } from '@features/dashboard/data/demo-entities';
  * menos de 3 min, descuelgue del agente en menos de 3 min, consentimiento de grabación). Generador determinista: la
  * misma combinación de filtros da siempre las mismas cifras, sin red ni aleatorio de verdad.
  *
- * Reutilizable desde cualquier pantalla del Supervisor: `sacStats(filtros)` devuelve la serie horaria del año y las
- * funciones `agrupar` / `kpis` la resumen. Los servicios son los de la demo del Dashboard, para que un mismo nombre
- * signifique lo mismo en toda la app.
+ * Reutilizable desde cualquier pantalla del Supervisor: `horas(filtros)` devuelve la serie horaria del período y las
+ * funciones `agrupar` / `evolucion` / `heatmap` la resumen. Los servicios son los de la demo del Dashboard, para que un
+ * mismo nombre signifique lo mismo en toda la app.
+ *
+ * Hay datos desde el 1 de enero de 2023 hasta la hora en curso: «Hoy» lleva lo que va de día.
  */
 
-export const SAC_YEARS = [2023, 2024, 2025, 2026] as const;
-/** Corte del año en curso (12 de noviembre): el ejercicio 2026 es YTD. */
-const CUT_MONTH = 10;
-const CUT_DAY = 12;
+/** El primer día con datos: el calendario del período no deja ir más atrás. */
+export const SAC_FIRST_DAY = new Date(2023, 0, 1);
 
 export const SAC_SERVICES: readonly string[] = DEMO_ENTITIES.services.slice(0, 4);
 export const SAC_CLIENT_TYPES = ['Vulnerable', 'No vulnerable'] as const;
@@ -45,18 +45,23 @@ export const SAC_STAT_KEYS = [
 export type SacStatKey = (typeof SAC_STAT_KEYS)[number];
 export type SacStats = Record<SacStatKey, number>;
 
-/** `'all'` o el índice en su lista. */
+/** `'all'` o el índice en su lista; y el período, de `from` a `to`, los dos días enteros. */
 export interface SacFilters {
   readonly service: 'all' | number;
   readonly clientType: 'all' | number;
   readonly language: 'all' | number;
-  readonly year: number;
+  readonly from: Date;
+  readonly to: Date;
 }
+
+/** Lo que filtra sin fechas: la serie de un año se calcula una vez por combinación y se recorta al período. */
+type SacSegment = Pick<SacFilters, 'service' | 'clientType' | 'language'>;
 
 export type SacGrain = 'hour' | 'weekday' | 'monthday' | 'month' | 'year';
 
-/** Una hora del año: cuándo y qué pasó. */
+/** Una hora: cuándo y qué pasó. */
 export interface SacHour {
+  readonly year: number;
   readonly month: number;
   readonly day: number;
   readonly weekday: number; // 0 = lunes
@@ -147,9 +152,13 @@ function sample(y: number, m: number, d: number, h: number, s: number, t: number
 
 const cache = new Map<string, readonly SacHour[]>();
 
-/** Las horas del año con los filtros puestos. Con caché: cambiar de filtro y volver es inmediato. */
-export function sacStats(f: SacFilters): readonly SacHour[] {
-  const key = [f.year, f.service, f.clientType, f.language].join('|');
+/**
+ * Las horas de un año con los filtros puestos, hasta la hora en curso si es el año de hoy. Con caché: cambiar de filtro
+ * y volver es inmediato. La clave lleva la hora del corte, así que el año en curso se rehace cuando cambia la hora.
+ */
+function horasDelAño(f: SacSegment, year: number, ahora: Date): readonly SacHour[] {
+  const enCurso = year === ahora.getFullYear();
+  const key = [year, f.service, f.clientType, f.language, enCurso ? ahora.toDateString() + ahora.getHours() : ''].join('|');
   const hit = cache.get(key);
   if (hit) return hit;
   const ss = f.service === 'all' ? [0, 1, 2, 3] : [f.service];
@@ -157,28 +166,51 @@ export function sacStats(f: SacFilters): readonly SacHour[] {
   const ls = f.language === 'all' ? [0, 1, 2, 3, 4] : [f.language];
   const out: SacHour[] = [];
   for (let month = 0; month < 12; month++) {
-    if (f.year === 2026 && month > CUT_MONTH) break;
-    const last = new Date(f.year, month + 1, 0).getDate();
+    if (enCurso && month > ahora.getMonth()) break;
+    const last = new Date(year, month + 1, 0).getDate();
     for (let day = 1; day <= last; day++) {
-      if (f.year === 2026 && month === CUT_MONTH && day > CUT_DAY) break;
-      const weekday = (new Date(f.year, month, day).getDay() + 6) % 7;
+      const hoy = enCurso && month === ahora.getMonth() && day === ahora.getDate();
+      if (enCurso && month === ahora.getMonth() && day > ahora.getDate()) break;
+      const weekday = (new Date(year, month, day).getDay() + 6) % 7;
       for (let hour = 0; hour < 24; hour++) {
+        if (hoy && hour > ahora.getHours()) break;
         const stats = emptyStats();
         let any = false;
         for (const s of ss)
           for (const t of ts)
             for (const l of ls) {
-              const v = sample(f.year, month, day, hour, s, t, l, weekday);
+              const v = sample(year, month, day, hour, s, t, l, weekday);
               if (v) {
                 addInto(stats, v);
                 any = true;
               }
             }
-        if (any) out.push({ month, day, weekday, hour, stats });
+        if (any) out.push({ year, month, day, weekday, hour, stats });
       }
     }
   }
   cache.set(key, out);
+  return out;
+}
+
+/** Medianoche de ese día: el número con que se comparan días sin que la hora cuente. */
+const dia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+/** Días naturales del período, los dos extremos incluidos. */
+export const diasDelPeriodo = (f: Pick<SacFilters, 'from' | 'to'>) =>
+  Math.round((dia(f.to) - dia(f.from)) / 86_400_000) + 1;
+
+/** Las horas del período con los filtros puestos, de la más antigua a la más reciente. */
+export function horas(f: SacFilters, ahora = new Date()): readonly SacHour[] {
+  const desde = dia(f.from);
+  const hasta = dia(f.to);
+  const out: SacHour[] = [];
+  for (let year = f.from.getFullYear(); year <= f.to.getFullYear(); year++) {
+    for (const h of horasDelAño(f, year, ahora)) {
+      const t = new Date(h.year, h.month, h.day).getTime();
+      if (t >= desde && t <= hasta) out.push(h);
+    }
+  }
   return out;
 }
 
@@ -189,47 +221,76 @@ export interface SacBucket {
   readonly stats: SacStats;
 }
 
-/** Suma por la granularidad pedida. `year` necesita los otros años: se calculan con los mismos filtros. */
+/**
+ * Las agrupaciones que dan más de un grupo en el período: «Mes» en un período de un solo mes, o «Día semana» en un
+ * solo día, darían una barra. «Hora» vale siempre.
+ */
+export function agrupacionesUtiles(f: Pick<SacFilters, 'from' | 'to'>): ReadonlySet<SacGrain> {
+  const dias = diasDelPeriodo(f);
+  const otroMes = f.from.getFullYear() !== f.to.getFullYear() || f.from.getMonth() !== f.to.getMonth();
+  const otroAño = f.from.getFullYear() !== f.to.getFullYear();
+  const utiles: SacGrain[] = ['hour'];
+  if (dias > 1) utiles.push('weekday', 'monthday');
+  if (otroMes) utiles.push('month');
+  if (otroAño) utiles.push('year');
+  return new Set(utiles);
+}
+
+/** Suma por la granularidad pedida, dentro del período. Con más de un año, los meses llevan el año. */
 export function agrupar(f: SacFilters, grain: SacGrain): readonly SacBucket[] {
-  if (grain === 'year') {
-    return SAC_YEARS.map((year) => ({ label: year === 2026 ? '2026 (en curso)' : String(year), stats: total(sacStats({ ...f, year })) }));
-  }
-  const hours = sacStats(f);
-  const spec: Record<Exclude<SacGrain, 'year'>, { n: number; idx: (h: SacHour) => number; label: (i: number) => string }> = {
+  const hours = horas(f);
+  const años = f.to.getFullYear() - f.from.getFullYear() + 1;
+  const primerAño = f.from.getFullYear();
+  const spec: Record<SacGrain, { n: number; idx: (h: SacHour) => number; label: (i: number) => string }> = {
     hour: { n: 24, idx: (h) => h.hour, label: (i) => `${String(i).padStart(2, '0')}h` },
     weekday: { n: 7, idx: (h) => h.weekday, label: (i) => SAC_WEEKDAYS[i] },
     monthday: { n: 31, idx: (h) => h.day - 1, label: (i) => String(i + 1) },
-    month: { n: 12, idx: (h) => h.month, label: (i) => SAC_MONTHS[i] },
+    month: {
+      n: 12 * años,
+      idx: (h) => (h.year - primerAño) * 12 + h.month,
+      label: (i) => (años > 1 ? `${SAC_MONTHS[i % 12]} ${primerAño + Math.floor(i / 12)}` : SAC_MONTHS[i % 12]),
+    },
+    year: { n: años, idx: (h) => h.year - primerAño, label: (i) => String(primerAño + i) },
   };
   const s = spec[grain];
   const buckets = Array.from({ length: s.n }, emptyStats);
   for (const h of hours) addInto(buckets[s.idx(h)], h.stats);
   return buckets
     .map((stats, i) => ({ label: s.label(i), stats }))
-    .filter((b) => grain !== 'month' || b.stats.calls > 0);
+    .filter((b) => (grain !== 'month' && grain !== 'year') || b.stats.calls > 0);
 }
 
-/** Un mes del ejercicio con los días que lleva: el mes en curso va a medias, y febrero tiene menos. */
-export interface SacMonth {
-  readonly days: number;
+/** Un punto de la línea pequeña: lo que pasó y en cuántas unidades (días u horas) se repartió. */
+export interface SacPoint {
+  readonly units: number;
   readonly stats: SacStats;
 }
 
-/** Los meses del ejercicio con datos, en orden: la línea pequeña de cada indicador. */
-export function porMes(f: SacFilters): readonly SacMonth[] {
-  const stats = Array.from({ length: 12 }, emptyStats);
-  const days = Array.from({ length: 12 }, () => new Set<number>());
-  for (const h of sacStats(f)) {
-    addInto(stats[h.month], h.stats);
-    days[h.month].add(h.day);
+/**
+ * La evolución dentro del período, para la línea pequeña de cada indicador: por horas en un período de uno o dos días,
+ * por días hasta unos tres meses y por meses en lo demás. `units` son los días (o las horas) que lleva cada punto, para
+ * pasar un recuento a su media: si no, el día o el mes en curso, a medias, parecerían una caída.
+ */
+export function evolucion(f: SacFilters): readonly SacPoint[] {
+  const dias = diasDelPeriodo(f);
+  const paso: (h: SacHour) => string =
+    dias <= 2 ? (h) => `${h.year}-${h.month}-${h.day}-${h.hour}` : dias <= 92 ? (h) => `${h.year}-${h.month}-${h.day}` : (h) => `${h.year}-${h.month}`;
+  const unidad: (h: SacHour) => string = dias <= 2 ? () => '' : dias <= 92 ? (h) => String(h.hour) : (h) => String(h.day);
+  const puntos = new Map<string, { stats: SacStats; units: Set<string> }>();
+  for (const h of horas(f)) {
+    const k = paso(h);
+    const p = puntos.get(k) ?? { stats: emptyStats(), units: new Set<string>() };
+    addInto(p.stats, h.stats);
+    p.units.add(unidad(h));
+    puntos.set(k, p);
   }
-  return stats.map((s, m) => ({ days: days[m].size, stats: s })).filter((m) => m.stats.calls > 0);
+  return [...puntos.values()].map((p) => ({ units: p.units.size, stats: p.stats }));
 }
 
 /** Matriz día de la semana × franja de 2 h (7 × 12), en llamadas. */
 export function heatmap(f: SacFilters): number[][] {
   const grid = Array.from({ length: 7 }, () => new Array<number>(12).fill(0));
-  for (const h of sacStats(f)) grid[h.weekday][Math.floor(h.hour / 2)] += h.stats.calls;
+  for (const h of horas(f)) grid[h.weekday][Math.floor(h.hour / 2)] += h.stats.calls;
   return grid;
 }
 

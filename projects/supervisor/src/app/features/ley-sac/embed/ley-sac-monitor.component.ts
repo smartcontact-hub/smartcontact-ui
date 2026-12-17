@@ -18,6 +18,8 @@ import {
   ScButtonComponent,
   type ScColumnDef,
   ScDatatableComponent,
+  ScDatepickerComponent,
+  type ScDatepickerPreset,
   ScPanelComponent,
   ScProgressBarComponent,
   ScSelectButtonComponent,
@@ -28,27 +30,57 @@ import { XlsxExportService } from '@core/services/xlsx-export.service';
 import { ThemeService } from '@core/services/theme.service';
 
 import {
+  agrupacionesUtiles,
   agrupar,
+  evolucion,
   fmtCount,
   fmtKpi,
   fmtPct,
   fmtTime,
   heatmap,
-  porMes,
+  horas,
   SAC_CLIENT_TYPES,
+  SAC_FIRST_DAY,
   SAC_KPIS,
   SAC_LANGUAGES,
   SAC_SERVICES,
   SAC_WEEKDAYS,
-  SAC_YEARS,
-  sacStats,
   type SacFilters,
   type SacGrain,
   total,
 } from '../data/ley-sac-data';
 import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
 
-type Opt<T> = { readonly label: string; readonly value: T };
+type Opt<T> = { readonly label: string; readonly value: T; readonly disabled?: boolean };
+
+/** El día de `d` más `n` días, a medianoche. */
+const masDias = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+/** El lunes de la semana de `d`: la semana va de lunes a domingo. */
+const lunes = (d: Date) => masDias(d, -((d.getDay() + 6) % 7));
+/** `2026-12-17`, para el nombre del fichero. */
+const isoDia = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Los atajos del período, del más corto al más largo. Se resuelven al pulsar: «Hoy» es el día en que se usa. Lo que va
+ * en curso («Esta semana», «Este mes», «Este año») acaba hoy; lo anterior, entero. «Este año» es lo que antes era el
+ * ejercicio en curso, y «Año anterior», el ejercicio pasado.
+ */
+const PERIODOS: readonly ScDatepickerPreset[] = [
+  { label: 'Hoy', resolve: () => [masDias(new Date(), 0), masDias(new Date(), 0)] },
+  { label: 'Ayer', resolve: () => [masDias(new Date(), -1), masDias(new Date(), -1)] },
+  { label: 'Esta semana', resolve: () => [lunes(new Date()), masDias(new Date(), 0)] },
+  { label: 'Semana anterior', resolve: () => [masDias(lunes(new Date()), -7), masDias(lunes(new Date()), -1)] },
+  { label: 'Este mes', resolve: () => [new Date(new Date().getFullYear(), new Date().getMonth(), 1), masDias(new Date(), 0)] },
+  {
+    label: 'Mes anterior',
+    resolve: () => [new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1), new Date(new Date().getFullYear(), new Date().getMonth(), 0)],
+  },
+  { label: 'Este año', resolve: () => [new Date(new Date().getFullYear(), 0, 1), masDias(new Date(), 0)] },
+  { label: 'Año anterior', resolve: () => [new Date(new Date().getFullYear() - 1, 0, 1), new Date(new Date().getFullYear() - 1, 11, 31)] },
+];
+/** Por defecto, «Este año»: lo mismo que enseñaba el ejercicio en curso. */
+const PERIODO_INICIAL = PERIODOS[6];
 
 interface Palette {
   readonly series1: string;
@@ -62,7 +94,7 @@ interface Palette {
 
 /**
  * MONITOR LEY SAC — lo que va DENTRO del iframe (`/embed/ley-sac`). Es la reinterpretación con el DS del prototipo de
- * BI «SAC Pulse»: filtros; lo del ejercicio entero (seis indicadores, actividad y mapa de carga); y, bajo «Agrupar por»,
+ * BI «SAC Pulse»: filtros; lo del período entero (seis indicadores, actividad y mapa de carga); y, bajo «Agrupar por»,
  * lo que agrupa (cumplimiento, tiempos y el detalle, que se exporta desde su panel). No lleva título: lo pone la página
  * del Supervisor que lo aloja (`LeySacPageComponent`). Sin comparación con el ejercicio anterior: no hay datos con qué
  * hacerla (DD-290).
@@ -78,6 +110,7 @@ interface Palette {
     TranslateModule,
     ScButtonComponent,
     ScDatatableComponent,
+    ScDatepickerComponent,
     ScIconComponent,
     ScPanelComponent,
     ScProgressBarComponent,
@@ -105,10 +138,7 @@ export class LeySacMonitorComponent {
     { label: 'Todos los idiomas', value: 'all' },
     ...SAC_LANGUAGES.map((label, value) => ({ label, value })),
   ];
-  protected readonly yearOpts: Opt<number>[] = [...SAC_YEARS]
-    .reverse()
-    .map((y) => ({ label: y === 2026 ? '2026 (en curso)' : String(y), value: y }));
-  protected readonly grainOpts: Opt<SacGrain>[] = [
+  private readonly grainBase: Opt<SacGrain>[] = [
     { label: 'Hora', value: 'hour' },
     { label: 'Día semana', value: 'weekday' },
     { label: 'Día mes', value: 'monthday' },
@@ -116,29 +146,52 @@ export class LeySacMonitorComponent {
     { label: 'Año', value: 'year' },
   ];
 
+  // ─── Período ──────────────────────────────────────────────────────────────
+  /* Un solo control manda en las fechas (DD-297). «Ejercicio» y un período a la vez podían contradecirse (2025 y
+   * «Hoy»), así que el ejercicio pasa a ser dos atajos del período: «Este año» y «Año anterior». */
+  protected readonly periodPresets = PERIODOS;
+  protected readonly firstDay = SAC_FIRST_DAY;
+  protected readonly today = masDias(new Date(), 0);
+  protected readonly period = signal<readonly (Date | null)[] | null>(PERIODO_INICIAL.resolve() as readonly Date[]);
+
   protected readonly service = signal<'all' | number>('all');
   protected readonly clientType = signal<'all' | number>('all');
   protected readonly language = signal<'all' | number>('all');
-  protected readonly year = signal<number>(2026);
   protected readonly grain = signal<SacGrain>('hour');
+
+  /* El período que filtra. Con el rango a medias (primer clic en el calendario), el día elegido; el segundo clic lo
+   * alarga. */
+  private readonly span = computed(() => {
+    const [from, to] = this.period() ?? [];
+    const inicio = from ?? (PERIODO_INICIAL.resolve() as readonly Date[])[0];
+    return { from: inicio, to: to ?? inicio };
+  });
 
   private readonly filters = computed<SacFilters>(() => ({
     service: this.service(),
     clientType: this.clientType(),
     language: this.language(),
-    year: this.year(),
+    ...this.span(),
   }));
 
-  private readonly totals = computed(() => total(sacStats(this.filters())));
-  private readonly buckets = computed(() => agrupar(this.filters(), this.grain()));
-  /* La línea pequeña de cada indicador va por meses del ejercicio, siempre: «Agrupar por» queda debajo de los
-   * indicadores y no los cambia (DD-290). */
-  private readonly months = computed(() => porMes(this.filters()));
+  /* «Agrupar por» solo ofrece lo que da más de un grupo en el período: «Mes» en una semana sería una barra. */
+  private readonly usefulGrains = computed(() => agrupacionesUtiles(this.span()));
+  protected readonly grainOpts = computed<Opt<SacGrain>[]>(() =>
+    this.grainBase.map((g) => ({ ...g, disabled: !this.usefulGrains().has(g.value) })),
+  );
+  /* Si el período deja la agrupación elegida sin sentido, vuelve a «Hora», que vale siempre. */
+  private readonly effectiveGrain = computed<SacGrain>(() => (this.usefulGrains().has(this.grain()) ? this.grain() : 'hour'));
+
+  private readonly totals = computed(() => total(horas(this.filters())));
+  private readonly buckets = computed(() => agrupar(this.filters(), this.effectiveGrain()));
+  /* La línea pequeña de cada indicador es su evolución dentro del período (por horas, días o meses según lo largo que
+   * sea). «Agrupar por» queda debajo de los indicadores y no la cambia (DD-290). */
+  private readonly points = computed(() => evolucion(this.filters()));
 
   // ─── Indicadores ──────────────────────────────────────────────────────────
   protected readonly kpis = computed(() => {
     const now = this.totals();
-    const months = this.months();
+    const points = this.points();
     return SAC_KPIS.map((def) => {
       const value = def.value(now);
       /* Lo que falta para el umbral de la ley, en pp; `null` si lo cumple o no tiene umbral. */
@@ -151,10 +204,11 @@ export class LeySacMonitorComponent {
         value: fmtKpi(def.format, value),
         belowTarget: gap != null,
         gap: gap == null ? null : fmtPct(gap).replace(' %', ''),
-        /* Un recuento, en media por día del mes: si no, el mes en curso (a medias) y febrero parecerían caídas. */
-        spark: months.map((m) => {
-          const v = def.value(m.stats);
-          return def.format === 'count' && v != null && m.days ? v / m.days : v;
+        /* Un recuento, en media por día (u hora) de cada punto: si no, el día o el mes en curso, a medias, y febrero
+         * parecerían caídas. */
+        spark: points.map((p) => {
+          const v = def.value(p.stats);
+          return def.format === 'count' && v != null && p.units ? v / p.units : v;
         }),
       };
     });
@@ -254,7 +308,8 @@ export class LeySacMonitorComponent {
         return row;
       }),
   );
-  protected readonly grainLabel = computed(() => this.grainOpts.find((g) => g.value === this.grain())?.label ?? '');
+  protected readonly grainLabel = computed(() => this.grainBase.find((g) => g.value === this.effectiveGrain())?.label ?? '');
+  protected readonly grainValue = this.effectiveGrain;
   protected readonly downloadIcon = SC_ICONS.descargar;
 
   constructor() {
@@ -293,13 +348,18 @@ export class LeySacMonitorComponent {
     });
   }
 
+  /** El período elegido. Vaciar el campo a mano no deja el monitor sin fechas: vuelve a «Este año». */
+  protected setPeriod(v: readonly (Date | null)[] | null): void {
+    this.period.set(v?.[0] ? v : (PERIODO_INICIAL.resolve() as readonly Date[]));
+  }
+
   /** «Exportar», en el panel del detalle: el Excel de esa tabla tal como se ve, sin aviso (la descarga es el resultado). */
   protected download(): void {
     this.xlsx.export({
       headers: this.columns().map((c) => c.header),
       rows: this.rows().map((r) => this.columns().map((c) => r[c.field] ?? '')),
       sheetName: 'Ley SAC',
-      filePrefix: `ley-sac_${this.year()}_${this.grain()}`,
+      filePrefix: `ley-sac_${isoDia(this.span().from)}_${isoDia(this.span().to)}_${this.effectiveGrain()}`,
     });
   }
 
