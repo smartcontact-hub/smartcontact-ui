@@ -131,7 +131,7 @@ test('duplicar abre «Nueva plantilla» con la copia («X (1)») sin crearla; «
   expect((await guardadas(page)).map((t) => t.title)).not.toContain('Saludo inicial (1)');
   await page.getByRole('link', { name: 'Plantillas', exact: true }).first().click();
   await expect(page).toHaveURL(/\/admin\/plantillas$/);
-  await expect(page.getByRole('alertdialog', { name: '¿Descartar cambios?' })).toHaveCount(0);
+  await expect(page.getByRole('alertdialog', { name: '¿Guardar los cambios antes de salir?' })).toHaveCount(0);
 
   // «Crear plantilla» la crea, con el mismo canal y contenido.
   await fila.getByLabel('Más acciones').click();

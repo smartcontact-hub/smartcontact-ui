@@ -164,7 +164,7 @@ for (const editor of EDITORES) {
 
     // Descartar vuelve a lo guardado sin preguntar, y el botón se va.
     await descartar.click();
-    await expect(page.getByText('¿Descartar cambios?')).toHaveCount(0);
+    await expect(page.getByText('¿Guardar los cambios antes de salir?')).toHaveCount(0);
     await expect.poll(() => valor(page, editor)).toBe(guardado);
     await expect(descartar).toHaveCount(0);
     await expect(exito, 'descartar no es un resultado que contar').toHaveCount(0);

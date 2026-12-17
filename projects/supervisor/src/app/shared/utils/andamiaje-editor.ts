@@ -2,6 +2,7 @@ import { ChangeDetectorRef, DestroyRef, effect, inject, Renderer2 } from '@angul
 import { ActivatedRoute } from '@angular/router';
 
 import { BreadcrumbService } from '@core/services/breadcrumb.service';
+import { EditorAbiertoService } from '@core/services/editor-abierto.service';
 
 /**
  * Lo que un editor le pide a su andamiaje. Son funciones porque se leen cuando pasa algo (una tecla, cerrar la
@@ -12,8 +13,16 @@ export interface AndamiajeDeEditor {
   readonly sucio: () => boolean;
   /** Se está guardando: mientras dura, cerrar la pestaña no pregunta. Solo las fichas que guardan en dos tiempos. */
   readonly guardando?: () => boolean;
-  /** `⌘S` / `Ctrl+S` llama a esto en vez de abrir «Guardar página» del navegador. Sin ello, el atajo no se toca. */
+  /**
+   * `⌘S` / `Ctrl+S` llama a esto en vez de abrir «Guardar página» del navegador, y «Guardar y salir» del aviso de salida
+   * también. Sin ello, el atajo no se toca y el aviso de salida solo ofrece descartar.
+   */
   readonly guardar?: () => void;
+  /**
+   * Pregunta algo antes de guardar en un aviso propio de la página, no en `injectAlertModal` (la cascada de canales de
+   * Grupos): «Guardar y salir» espera a la respuesta antes de seguir.
+   */
+  readonly preguntando?: () => boolean;
   /**
    * El nombre que dice el último tramo de la miga: el guardado, al editar («Administración › Grupos › Ventas»,
    * SISMAC-4058 y DD-238); `null` deja el de la ruta («Nuevo grupo»). Sin ello, la miga no se toca.
@@ -23,7 +32,7 @@ export interface AndamiajeDeEditor {
 
 /**
  * El andamiaje de un editor, en una llamada (DD-260): avisar al cerrar la pestaña con cambios sin guardar, guardar con
- * `⌘S` / `Ctrl+S` y poner en la miga el nombre de lo que se edita. Lo que se registra aquí se retira solo al salir.
+ * `⌘S` / `Ctrl+S`, poner en la miga el nombre de lo que se edita y prestar su «Guardar» al aviso de salida. Lo que se registra aquí se retira solo al salir.
  *
  * **Por qué existe.** Los doce editores (las fichas de grupo, agente y usuario, los ocho de Repositorios y Plantillas, y
  * Contact Center) llevaban estas tres cosas copiadas: dos `@HostListener` y, en diez, un `effect` con su `onDestroy`.
@@ -59,6 +68,11 @@ export function useAndamiajeDeEditor(editor: AndamiajeDeEditor): void {
       }),
     );
   };
+
+  // Para el aviso de salida (`formDirtyGuard`): «Guardar y salir» guarda con el mismo «Guardar» que este editor.
+  const editores = inject(EditorAbiertoService);
+  editores.abrir(editor);
+  destroyRef.onDestroy(() => editores.cerrar(editor));
 
   escuchar<BeforeUnloadEvent>('window', 'beforeunload', (e) => {
     if (editor.sucio() && !editor.guardando?.()) e.preventDefault();

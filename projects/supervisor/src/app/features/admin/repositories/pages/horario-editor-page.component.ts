@@ -17,7 +17,7 @@ import {
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { injectAlertModal, injectAlertModalConTercero, ResultadoAccionService } from '@core/services';
+import { injectAlertModalConTercero, ResultadoAccionService } from '@core/services';
 import { LanguageService } from '@core/services/language.service';
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
@@ -107,7 +107,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly store = inject(HorariosStore);
   private readonly groupsStore = inject(GroupsStore);
   private readonly resultado = inject(ResultadoAccionService);
-  private readonly alertModal = injectAlertModal();
   private readonly alertModalConTercero = injectAlertModalConTercero();
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
@@ -388,35 +387,15 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     this.adelante = [];
   }
 
-  /* ── Ir a Festivos: sale del horario, así que con cambios pide guardar antes, como «Gestionar en Repositorios» del
-   *    grupo (SISMAC-4058). Con Cmd+clic o el botón central se abre en otra pestaña sin preguntar. ─────────────────── */
+  /* ── Ir a Festivos: sale del horario; con cambios, pregunta el aviso de salida de todos los editores, con «Guardar y
+   *    salir». Con Cmd+clic o el botón central se abre en otra pestaña sin preguntar. ──────────────────────────────── */
 
   protected readonly festivosHref = inject(LocationStrategy).prepareExternalUrl('/admin/festivos');
-  private destinoTrasGuardar: string | null = null;
 
   protected irAFestivos(event: MouseEvent): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    void this.salirAFestivos();
-  }
-
-  /** A la lista de calendarios, o al editor de uno (el «Editar festivos» del día elegido en el año, DD-254). */
-  private async salirAFestivos(destino = '/admin/festivos'): Promise<void> {
-    if (!this.formDirty()) {
-      void this.router.navigateByUrl(destino);
-      return;
-    }
-    const guardar = await this.alertModal({
-      variant: 'info',
-      surface: 'plain',
-      title: this.translate.instant('repositories.horarios.festivos_leave.title'),
-      message: this.translate.instant('repositories.horarios.festivos_leave.body'),
-      actionLabel: this.translate.instant('common.save'),
-      secondaryActionLabel: this.translate.instant('common.discard_keep'),
-    });
-    if (!guardar) return;
-    this.destinoTrasGuardar = destino;
-    this.save();
+    void this.router.navigateByUrl('/admin/festivos');
   }
 
   private readonly destroyRef = inject(DestroyRef);
@@ -545,10 +524,8 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       const created = this.store.addItem(draft);
       this.dirtyState.markPristine();
       const creado = this.translate.instant('repositories.horarios.toasts.created', { name: created.name });
-      // El toast, ya en la ficha a la que se llega (DD-211 §5); o en Festivos, si se guardó para ir allí.
-      const destino = this.destinoTrasGuardar ?? `/admin/horarios/editar/${created.id}`;
-      this.destinoTrasGuardar = null;
-      void this.router.navigateByUrl(destino, { replaceUrl: destino !== '/admin/festivos' }).then(() => this.resultado.contar(creado));
+      // El toast, ya en la ficha a la que se llega (DD-211 §5).
+      void this.router.navigateByUrl(`/admin/horarios/editar/${created.id}`, { replaceUrl: true }).then(() => this.resultado.contar(creado));
       return;
     }
     this.store.updateItem(this.horarioId()!, draft);
@@ -557,10 +534,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     this.form.set(paraEditar(draft));
     this.dirtyState.markPristine();
     this.resultado.contar(this.translate.instant('repositories.horarios.toasts.updated', { name: draft.name }));
-    if (this.destinoTrasGuardar) {
-      void this.router.navigateByUrl(this.destinoTrasGuardar);
-      this.destinoTrasGuardar = null;
-    }
   }
 
   /** Vuelve a lo guardado sin preguntar (DD-273), pero no sin vuelta atrás: está a un paso de «Guardar», y ⌘Z lo recupera todo (DD-277). */

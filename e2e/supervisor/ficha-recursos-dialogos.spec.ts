@@ -106,12 +106,11 @@ test('grupo 11 · guardar conserva lo que el grupo tenía: etiquetas, agendas y 
   expect(guardado?.templates).toEqual([1, 2, 3, 4, 5, 11]);
 });
 
-test('grupo 11 · «Editar en Repositorios» de la tipificación, con cambios, pide guardar antes (DD-224)', async ({ page }) => {
+test('grupo 11 · «Editar en Repositorios» de la tipificación, con cambios, pregunta el aviso de salida (DD-224)', async ({ page }) => {
   const verDetalle = page.getByRole('button', { name: 'Ver detalle de «Atención al cliente»' });
   const arbol = page.getByRole('dialog', { name: 'Atención al cliente' });
   const editar = arbol.getByRole('link', { name: 'Editar en Repositorios' });
-  const pregunta = page.getByRole('alertdialog', { name: '¿Guardar los cambios?' });
-  const descartar = page.getByRole('dialog', { name: '¿Descartar cambios?' });
+  const pregunta = page.getByRole('alertdialog', { name: '¿Guardar los cambios antes de salir?' });
 
   // Sin cambios, directo a su ficha.
   await goto(page, 'admin/grupos/editar/11?seccion=general');
@@ -120,40 +119,38 @@ test('grupo 11 · «Editar en Repositorios» de la tipificación, con cambios, p
   await expect(page).toHaveURL(/\/admin\/tipificaciones\/editar\/1\?seccion=categorias$/);
   await expect(pregunta).toHaveCount(0);
 
-  // Con cambios, guardar antes; no «¿Descartar cambios?».
+  // Con cambios, el mismo aviso que cualquier otra salida, con «Guardar y salir».
   await goto(page, 'admin/grupos/editar/11?seccion=general');
   const comentarios = page.locator('#group-wrapup-comments');
   const antes = await comentarios.isChecked();
   await comentarios.click();
   await verDetalle.click();
   await editar.click();
-  await expect(pregunta).toContainText('Para ir a Repositorios, guarda antes el grupo.');
-  await expect(descartar).toHaveCount(0);
+  await expect(pregunta).toBeVisible();
   await expect(arbol, 'el detalle se cierra antes de preguntar').toBeHidden();
   await pregunta.getByRole('button', { name: 'Seguir editando' }).click();
   await expect(page).toHaveURL(/\/admin\/grupos\/editar\/11\?seccion=general$/);
 
   await verDetalle.click();
   await editar.click();
-  await pregunta.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await pregunta.getByRole('button', { name: 'Guardar y salir' }).click();
   await expect(page).toHaveURL(/\/admin\/tipificaciones\/editar\/1\?seccion=categorias$/);
-  await expect(descartar, 'guardado, no hay nada que descartar').toHaveCount(0);
+  await expect(pregunta, 'guardado, no hay nada que preguntar').toHaveCount(0);
   await expect(page.locator('.p-toast-message')).toContainText('Grupo «Online Support» actualizado');
   const guardado = await page.evaluate(() => (JSON.parse(localStorage.getItem('sc-groups')!) as { id: number; wrapUp?: { comments?: boolean } }[]).find((g) => g.id === 11)?.wrapUp?.comments);
   expect(guardado).toBe(!antes);
 });
 
-test('agente 1 · «Gestionar en Repositorios» con cambios pide guardar antes, igual que «Editar en Repositorios» en el grupo', async ({ page }) => {
+test('agente 1 · «Gestionar en Repositorios» con cambios pregunta el aviso de salida, igual que «Editar en Repositorios» en el grupo', async ({ page }) => {
   const enlace = page.locator('#agent-section-resources').getByRole('link', { name: 'Gestionar en Repositorios' });
   await goto(page, 'admin/agentes/editar/1?seccion=general');
   await page.locator('#agent-phone').fill('600111222');
   await page.locator('sc-form-section-nav .form-nav__item', { hasText: 'Recursos' }).click();
   await enlace.click();
-  const pregunta = page.getByRole('alertdialog', { name: '¿Guardar los cambios?' });
-  await expect(pregunta).toContainText('Para ir a Repositorios, guarda antes el agente.');
-  await pregunta.getByRole('button', { name: 'Guardar', exact: true }).click();
+  const pregunta = page.getByRole('alertdialog', { name: '¿Guardar los cambios antes de salir?' });
+  await pregunta.getByRole('button', { name: 'Guardar y salir' }).click();
   await expect(page).toHaveURL(/\/admin\/repositorios$/);
-  await expect(page.getByRole('dialog', { name: '¿Descartar cambios?' })).toHaveCount(0);
+  await expect(pregunta).toHaveCount(0);
   await expect(page.locator('.p-toast-message')).toContainText('actualizado');
   const telefono = await page.evaluate(() => (JSON.parse(localStorage.getItem('sc-agents')!) as { id: number; phone?: string }[]).find((a) => a.id === 1)?.phone);
   expect(telefono).toBe('600111222');

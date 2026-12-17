@@ -969,6 +969,10 @@
     "discard_confirm": "Annuler",
     "discard_keep": "Continuer l'édition",
     "discard_changes": "Annuler les modifications",
+    "leave_title": "Sauvegarder les modifications avant de quitter ?",
+    "leave_body": "Si vous quittez sans sauvegarder, elles seront perdues.",
+    "leave_save": "Sauvegarder et quitter",
+    "leave_discard": "Quitter sans sauvegarder",
     "undo": "Annuler",
     "change_reverted": "Modification annulée",
     "empty_cell": "Aucune donnée",
@@ -1769,10 +1773,6 @@
       "active_hint": "Seuls les horaires actifs peuvent être choisis dans un groupe.",
       "in_use_bulk": "{{count}} groupes les utilisent\u00a0: ils n’auront plus d’horaire et seront ouverts à toute heure.",
       "in_use_bulk_one": "1 groupe les utilise\u00a0: il n’aura plus d’horaire et sera ouvert à toute heure.",
-      "festivos_leave": {
-        "title": "Sauvegarder les modifications ?",
-        "body": "Pour aller à Jours fériés, sauvegardez d'abord l'horaire."
-      },
       "applied_in": "Appliqué dans",
       "discard_hint": "Pour annuler seulement la dernière modification : {{key}}",
       "save_in_use": {
@@ -2589,10 +2589,6 @@
           "inbound": "Entrantes uniquement",
           "outbound": "Sortantes uniquement"
         }
-      },
-      "repositories_leave": {
-        "title": "Sauvegarder les modifications ?",
-        "body": "Pour aller à Référentiels, sauvegardez d'abord le groupe."
       }
     },
     "errors": {
@@ -2884,11 +2880,7 @@
         "no_enabled_groups": "Aucun groupe activé",
         "none": "Aucune"
       },
-      "create_submit": "Créer l'agent",
-      "repositories_leave": {
-        "title": "Sauvegarder les modifications ?",
-        "body": "Pour aller à Référentiels, sauvegardez d'abord l'agent."
-      }
+      "create_submit": "Créer l'agent"
     },
     "toasts": {
       "created": "Agent \"{{name}}\" créé",

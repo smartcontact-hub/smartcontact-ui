@@ -4,7 +4,6 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import { TipificacionArbolComponent } from '@features/admin/repositories/components/tipificacion-arbol/tipificacion-arbol.component';
 import { ScCheckboxComponent as CheckboxComponent } from '@smartcontact-hub/components';
-import { injectAlertModal } from '@core/services';
 import { ScButtonComponent as ButtonComponent } from '@smartcontact-hub/components';
 
 import { DirtyAware } from '@core/guards';
@@ -207,7 +206,6 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
   private readonly resourceRows = inject(ResourceRowsService);
   private readonly labelsStore = inject(LabelsStore);
   private readonly defaultsStore = inject(GroupDefaultsStore);
-  private readonly alertModal = injectAlertModal();
 
   /** Guardar y «Descartar cambios» proyectados a la TopBar (modelo "todo arriba" S59). */
   private readonly topbarActions = viewChild<TemplateRef<unknown>>('topbarActions');
@@ -220,6 +218,8 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
       sucio: () => this.formDirty(),
       guardando: () => this.saving(),
       guardar: () => this.save(),
+      // La cascada de canales y «salen del grupo» preguntan en un aviso de la página: «Guardar y salir» espera a la respuesta.
+      preguntando: () => this.cascadeConfirm() !== null || this.sacarConfirm() !== null,
       nombreEnMiga: () => (this.mode() === 'edit' ? (this.initial()?.name ?? null) : null),
     });
   }
@@ -947,10 +947,9 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
 
   protected save(): void {
     if (this.saving() || (this.mode() === 'edit' && !this.dirtyState.dirty())) return;
-    // El botón está apagado con algo pendiente (DD-219), pero se llega aquí también por otro camino (Guardar del aviso de
-    // Repositorios, Intro): no crea ni guarda, dice lo que falta en rojo y lleva al primer campo.
+    // El botón está apagado con algo pendiente (DD-219), pero se llega aquí también por otro camino («Guardar y salir»
+    // del aviso de salida, Intro): no crea ni guarda, dice lo que falta en rojo y lleva al primer campo.
     if (this.pendiente()) {
-      this.destinoTrasGuardar = null;
       this.ocasion.intentar();
       const primero = this.avisos()[0];
       if (primero) this.nav.irACampo(primero.seccion, primero.ancla);
@@ -1036,7 +1035,6 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
       this.saving.set(false);
       this.ocasion.olvidar();
       this.dirtyState.markPristine();
-      this.irAlDestino();
     }, 400);
   }
 
@@ -1051,66 +1049,33 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
     this.linksStore.replaceLinksForGroup(created.id, this.normalizeLinks(this.withoutOrphans(this.linksVistos()), created.id));
     const creado = this.translate.instant('groups.toasts.created', { name: created.name });
     this.dirtyState.markPristine();
-    const destino = this.destinoTrasGuardar;
-    this.destinoTrasGuardar = null;
     // `saving` sigue encendido hasta que se va.
     void this.router
       .navigate(['/admin/grupos/editar', created.id], {
         replaceUrl: true,
         queryParams: seccion,
       })
-      // Si se guardó para ir a Repositorios, allí: Atrás vuelve al grupo ya creado.
-      .then(() => (destino ? this.router.navigateByUrl(destino) : true))
       // El toast, ya en la ficha a la que se llega (DD-211 §5).
       .then(() => this.resultado.contar(creado))
       .finally(() => this.saving.set(false));
   }
 
-  /* ── «Gestionar en Repositorios»: sale de la ficha, así que con cambios pide guardar antes (SISMAC-4058) ─────── */
+  /* ── «Gestionar en Repositorios»: sale de la ficha; con cambios, pregunta el aviso de salida de todos los editores ── */
 
   /** La dirección del enlace, para abrirlo en otra pestaña con Cmd+clic o el botón central, que no pregunta nada. */
   protected readonly repositoriosHref = inject(LocationStrategy).prepareExternalUrl('/admin/repositorios');
-  /** Adónde ir cuando acabe de guardar; `null`, quedarse en la ficha. */
-  private destinoTrasGuardar: string | null = null;
 
+  /** Con cambios sin guardar, el aviso de salida (`formDirtyGuard`) ofrece «Guardar y salir», como cualquier otra salida. */
   protected irARepositorios(event: MouseEvent): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    void this.salirARepositorios('/admin/repositorios');
+    void this.router.navigateByUrl('/admin/repositorios');
   }
 
-  /**
-   * «Editar en Repositorios», en el detalle de la tipificación: también sale de la ficha, así que pregunta lo mismo que
-   * «Gestionar en Repositorios», guardar antes, y no «¿Descartar cambios?» (DD-224).
-   */
+  /** «Editar en Repositorios», en el detalle de la tipificación: sale de la ficha como «Gestionar en Repositorios» (DD-224). */
   protected editarTipificacion(destino: string): void {
     this.viendoTipificacion.set(false);
-    void this.salirARepositorios(destino);
-  }
-
-  private async salirARepositorios(destino: string): Promise<void> {
-    if (!this.formDirty()) {
-      void this.router.navigateByUrl(destino);
-      return;
-    }
-    const guardar = await this.alertModal({
-      variant: 'info',
-      surface: 'plain',
-      title: this.translate.instant('groups.form.repositories_leave.title'),
-      message: this.translate.instant('groups.form.repositories_leave.body'),
-      actionLabel: this.translate.instant('common.save'),
-      secondaryActionLabel: this.translate.instant('common.discard_keep'),
-    });
-    if (!guardar) return;
-    this.destinoTrasGuardar = destino;
-    this.save();
-  }
-
-  /** Tras guardar (no al crear, que ya navega), al destino pendiente, si lo hay. */
-  private irAlDestino(): void {
-    const destino = this.destinoTrasGuardar;
-    this.destinoTrasGuardar = null;
-    if (destino) void this.router.navigateByUrl(destino);
+    void this.router.navigateByUrl(destino);
   }
 
   /** Vuelve al último estado guardado (o al formulario vacío, en un alta). Es el
@@ -1124,7 +1089,6 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
 
   protected cancelCascade(): void {
     this.cascadeConfirm.set(null);
-    this.destinoTrasGuardar = null;
   }
 
   /** La frase del aviso, con su número: «1 agente pierde», no «1 agentes pierden». */
@@ -1146,7 +1110,6 @@ export class GroupFormPageComponent implements DirtyAware, OnInit {
 
   protected cancelSacar(): void {
     this.sacarConfirm.set(null);
-    this.destinoTrasGuardar = null;
   }
 
   protected confirmSacar(): void {

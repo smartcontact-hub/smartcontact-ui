@@ -1,22 +1,33 @@
-import { Injectable, inject } from '@angular/core';
+import { effect, Injectable, inject, Injector } from '@angular/core';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 
-import { injectAlertModal } from './alert-modal';
+import { AvisosAbiertosService, injectAlertModal, injectAlertModalConTercero } from './alert-modal';
+import { EditorAbiertoService, EditorQueGuarda } from './editor-abierto.service';
 
 /**
- * Programmatic "¿Descartar cambios?" confirmation. Used by the form-dirty
- * route guard and by anything else that needs to ask the user before
- * throwing away unsaved work.
+ * Lo que se pregunta antes de perder cambios sin guardar.
  *
- * Es `sc-alert-modal` en `warning` (DD-241), con la superficie blanca (DD-242): pide atención sin alarmar, y el foco
- * abre en «Seguir editando».
+ * - `alSalir`: el aviso de salida de los editores (`formDirtyGuard`). Con un editor que sabe guardar, tres botones:
+ *   «Guardar y salir», «Seguir editando» y, aparte a la izquierda, «Salir sin guardar». Es el mismo aviso para
+ *   cualquier salida (la barra lateral, la miga, «Gestionar en Repositorios», «Ir a Festivos»).
+ * - `confirm`: «¿Descartar cambios?», con dos botones, para quien no puede guardar desde el aviso.
+ *
+ * Los dos son `sc-alert-modal` con la superficie blanca (DD-242).
  */
 @Injectable({ providedIn: 'root' })
 export class DiscardDialogService {
   private readonly alertModal = injectAlertModal();
+  private readonly alertModalConTercero = injectAlertModalConTercero();
   private readonly translate = inject(TranslateService);
+  private readonly editores = inject(EditorAbiertoService);
+  private readonly avisos = inject(AvisosAbiertosService);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly injector = inject(Injector);
 
-  /** Resolves `true` if the user chose to discard, `false` if they kept editing. */
+  /** Resolves `true` if the user chose to discard, `false` if they kept editing. Abre en «Seguir editando». */
   confirm(): Promise<boolean> {
     return this.alertModal({
       variant: 'warning',
@@ -25,6 +36,75 @@ export class DiscardDialogService {
       message: this.translate.instant('common.discard_body'),
       actionLabel: this.translate.instant('common.discard_confirm'),
       secondaryActionLabel: this.translate.instant('common.discard_keep'),
+    });
+  }
+
+  /**
+   * Al salir de un editor con cambios. Resuelve `true` si se sale sin guardar y `false` si se queda; «Guardar y salir»
+   * también resuelve `false`: guarda con el «Guardar» del editor y, si queda guardado, sigue a `destino` (si falta algo,
+   * el editor lo dice en rojo y no se sale). Se navega de nuevo, y no dejando pasar esta navegación, porque guardar un
+   * alta ya navega a su edición y anularía esta.
+   *
+   * El foco abre en «Guardar y salir»: Intro guarda, que no pierde nada. Escape y la X se quedan.
+   */
+  async alSalir(destino: string | null): Promise<boolean> {
+    const editor = this.editores.actual();
+    // Con Atrás del navegador, tras guardar se vuelve atrás otra vez: sin una entrada de más en el historial.
+    const porAtras = this.router.currentNavigation()?.trigger === 'popstate';
+    if (!editor?.guardar || destino === null) return this.confirm();
+    const respuesta = await this.alertModalConTercero({
+      variant: 'default',
+      surface: 'plain',
+      title: this.translate.instant('common.leave_title'),
+      message: this.translate.instant('common.leave_body'),
+      actionLabel: this.translate.instant('common.leave_save'),
+      secondaryActionLabel: this.translate.instant('common.discard_keep'),
+      tertiaryActionLabel: this.translate.instant('common.leave_discard'),
+    });
+    if (respuesta === 'tertiary') return true;
+    if (respuesta === 'action') setTimeout(() => void this.guardarYSeguir(editor, destino, porAtras));
+    return false;
+  }
+
+  private async guardarYSeguir(editor: EditorQueGuarda, destino: string, porAtras: boolean): Promise<void> {
+    if (!(await this.guardar(editor))) return;
+    await this.routerQuieto();
+    if (porAtras) this.location.back();
+    else void this.router.navigateByUrl(destino);
+  }
+
+  /**
+   * Guarda con el «Guardar» del editor y espera a saber cómo acaba: `true` en cuanto no queda nada sin guardar; `false`
+   * si se para con cambios (falta algo, o se respondió «Cancelar» a lo que preguntó antes de guardar). Mientras guarda o
+   * pregunta, espera.
+   */
+  private guardar(editor: EditorQueGuarda): Promise<boolean> {
+    editor.guardar?.();
+    return new Promise((resolve) => {
+      const espera = effect(
+        () => {
+          const guardado = !editor.sucio();
+          const ocupado = (editor.guardando?.() ?? false) || (editor.preguntando?.() ?? false) || this.avisos.hay();
+          if (!guardado && ocupado) return;
+          queueMicrotask(() => espera.destroy());
+          resolve(guardado);
+        },
+        { injector: this.injector, manualCleanup: true },
+      );
+    });
+  }
+
+  /** Si guardar abrió otra página (un alta abre su edición), se deja llegar: así Atrás vuelve a lo guardado. */
+  private routerQuieto(): Promise<void> {
+    return new Promise((resolve) => {
+      const espera = effect(
+        () => {
+          if (this.router.currentNavigation()) return;
+          queueMicrotask(() => espera.destroy());
+          resolve();
+        },
+        { injector: this.injector, manualCleanup: true },
+      );
     });
   }
 }

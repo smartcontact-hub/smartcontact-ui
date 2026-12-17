@@ -969,6 +969,10 @@
     "discard_confirm": "Discard",
     "discard_keep": "Keep editing",
     "discard_changes": "Discard changes",
+    "leave_title": "Save your changes before leaving?",
+    "leave_body": "If you leave without saving, they will be lost.",
+    "leave_save": "Save and leave",
+    "leave_discard": "Leave without saving",
     "undo": "Undo",
     "change_reverted": "Change reverted",
     "empty_cell": "No data",
@@ -1769,10 +1773,6 @@
       "active_hint": "Only active schedules can be chosen in a group.",
       "in_use_bulk": "{{count}} groups use them: they will have no schedule and be open at any time.",
       "in_use_bulk_one": "1 group uses them: it will have no schedule and be open at any time.",
-      "festivos_leave": {
-        "title": "Save the changes?",
-        "body": "To go to Holidays, save the schedule first."
-      },
       "applied_in": "Applied in",
       "discard_hint": "To undo just the last change: {{key}}",
       "save_in_use": {
@@ -2589,10 +2589,6 @@
           "inbound": "Inbound only",
           "outbound": "Outbound only"
         }
-      },
-      "repositories_leave": {
-        "title": "Save the changes?",
-        "body": "To go to Repositories, save the group first."
       }
     },
     "errors": {
@@ -2884,11 +2880,7 @@
         "no_enabled_groups": "No enabled groups",
         "none": "None"
       },
-      "create_submit": "Create agent",
-      "repositories_leave": {
-        "title": "Save the changes?",
-        "body": "To go to Repositories, save the agent first."
-      }
+      "create_submit": "Create agent"
     },
     "toasts": {
       "created": "Agent \"{{name}}\" created",

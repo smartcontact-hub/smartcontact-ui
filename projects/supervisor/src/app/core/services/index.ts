@@ -13,7 +13,9 @@ export type { PaletteCommand } from './command-palette.service';
 
 
 export { DiscardDialogService } from './discard-dialog.service';
-export { injectAlertModal, injectAlertModalConTercero } from './alert-modal';
+export { AvisosAbiertosService, injectAlertModal, injectAlertModalConTercero } from './alert-modal';
+export { EditorAbiertoService } from './editor-abierto.service';
+export type { EditorQueGuarda } from './editor-abierto.service';
 export type { AlertModalConTerceroRequest, AlertModalRequest } from './alert-modal';
 
 

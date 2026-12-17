@@ -87,7 +87,7 @@ test('la copia sin tocar se deja sin preguntar, y «Descartar cambios» vuelve a
 
   await page.locator('sc-top-bar').getByRole('link', { name: 'Grupos', exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/grupos$/);
-  await expect(page.getByText('¿Descartar cambios?')).toHaveCount(0);
+  await expect(page.getByText('¿Guardar los cambios antes de salir?')).toHaveCount(0);
   await expect(page.locator('tbody tr', { hasText: 'Online Support (1)' }), 'no se creó').toHaveCount(0);
 });
 

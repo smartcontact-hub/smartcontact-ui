@@ -61,18 +61,22 @@ test('borrar una agenda pregunta con la superficie blanca, como el confirm de an
   await expect(aviso).toHaveCount(0);
 });
 
-test('descartar cambios pregunta con la superficie blanca y los botones de borrar (DD-242, enmienda 2026-11-02)', async ({ page }) => {
+test('salir con cambios pregunta con la superficie blanca y tres botones: guardar, seguir o salir sin guardar', async ({ page }) => {
   await goto(page, 'admin/agendas/crear');
-  await page.locator('#agenda-name').fill('Agenda de prueba');
+  await page.locator('#agenda-name').fill('Agenda de soporte');
   await page.getByRole('link', { name: 'Agendas', exact: true }).first().click();
-  const aviso = page.getByRole('alertdialog', { name: '¿Descartar cambios?' });
+  const aviso = page.getByRole('alertdialog', { name: '¿Guardar los cambios antes de salir?' });
   await esperaBlanca(page, aviso, 'warn');
-  // Los botones de borrar: «Seguir editando» gris relleno a la izquierda y «Descartar» rojo relleno a la derecha. La
-  // salida segura la protege el foco, que abre en ella.
+  // «Salir sin guardar», en texto y aparte a la izquierda; «Seguir editando», gris relleno; «Guardar y salir», la acción
+  // rellena a la derecha. Lo que pierde cambios queda lejos de lo que los guarda, y el foco abre en guardar.
+  const salir = aviso.getByRole('button', { name: 'Salir sin guardar' });
   const seguir = aviso.getByRole('button', { name: 'Seguir editando' });
-  const descartar = aviso.getByRole('button', { name: 'Descartar' });
+  const guardar = aviso.getByRole('button', { name: 'Guardar y salir' });
+  expect(await fondoDe(salir)).toBe('rgba(0, 0, 0, 0)');
   expect(await fondoDe(seguir)).not.toBe('rgba(0, 0, 0, 0)');
-  expect(await fondoDe(descartar)).toBe('rgb(220, 38, 38)');
-  expect((await seguir.boundingBox())!.x).toBeLessThan((await descartar.boundingBox())!.x);
-  await expect(seguir).toBeFocused();
+  expect(await fondoDe(guardar)).not.toBe('rgba(0, 0, 0, 0)');
+  expect((await salir.boundingBox())!.x).toBeLessThan((await seguir.boundingBox())!.x);
+  expect((await seguir.boundingBox())!.x).toBeLessThan((await guardar.boundingBox())!.x);
+  await expect(guardar).toBeFocused();
 });
+

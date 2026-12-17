@@ -40,7 +40,7 @@ test('Agendas: «Duplicar» abre «Nueva agenda» con la copia («X (1)»), que 
   // Salir sin tocar nada no pregunta.
   await page.getByRole('link', { name: 'Agendas', exact: true }).first().click();
   await expect(page).toHaveURL(/\/admin\/agendas$/);
-  await expect(page.getByRole('alertdialog', { name: '¿Descartar cambios?' })).toHaveCount(0);
+  await expect(page.getByRole('alertdialog', { name: '¿Guardar los cambios antes de salir?' })).toHaveCount(0);
   expect(await guardadas()).not.toContain('Soporte Premium (1)');
 
   // Crear la copia: existe, y duplicar la copia da «(2)», no «(1) (1)».

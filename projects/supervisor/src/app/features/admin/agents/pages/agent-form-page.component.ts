@@ -1043,7 +1043,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     // El botón está apagado con algo pendiente (DD-219), pero se llega aquí también por otro camino (Guardar del aviso de
     // Repositorios, Ctrl+S): no crea ni guarda, dice lo que falta en rojo y lleva al primer campo.
     if (this.pendiente()) {
-      this.destinoTrasGuardar = null;
       this.ocasion.intentar();
       const primero = this.avisos()[0];
       if (primero) this.nav.irACampo(primero.seccion, primero.ancla);
@@ -1069,10 +1068,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
         actionLabel: this.translate.instant('groups.form.cascade.confirm'),
         secondaryActionLabel: this.translate.instant('common.cancel'),
       });
-      if (!accepted) {
-        this.destinoTrasGuardar = null;
-        return;
-      }
+      if (!accepted) return;
     }
 
     this.saving.set(true);
@@ -1130,7 +1126,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       this.saving.set(false);
       this.ocasion.olvidar();
       this.dirtyState.markPristine();
-      this.irAlDestino();
     }, 400);
   }
 
@@ -1142,38 +1137,16 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     return salen === 1 ? `${base}_orphaned_single` : `${base}_orphaned`;
   }
 
-  /* ── «Gestionar en Repositorios»: sale de la ficha, así que con cambios pide guardar antes, como la de grupo ──── */
+  /* ── «Gestionar en Repositorios»: sale de la ficha; con cambios, pregunta el aviso de salida de todos los editores ── */
 
   /** La dirección del enlace, para abrirlo en otra pestaña con Cmd+clic o el botón central, que no pregunta nada. */
   protected readonly repositoriosHref = inject(LocationStrategy).prepareExternalUrl('/admin/repositorios');
-  /** Adónde ir cuando acabe de guardar; `null`, quedarse en la ficha. */
-  private destinoTrasGuardar: string | null = null;
 
-  protected async irARepositorios(event: MouseEvent): Promise<void> {
+  /** Con cambios sin guardar, el aviso de salida (`formDirtyGuard`) ofrece «Guardar y salir», como cualquier otra salida. */
+  protected irARepositorios(event: MouseEvent): void {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (!this.formDirty()) {
-      void this.router.navigateByUrl('/admin/repositorios');
-      return;
-    }
-    const guardar = await this.alertModal({
-      variant: 'info',
-      surface: 'plain',
-      title: this.translate.instant('agents.form.repositories_leave.title'),
-      message: this.translate.instant('agents.form.repositories_leave.body'),
-      actionLabel: this.translate.instant('common.save'),
-      secondaryActionLabel: this.translate.instant('common.discard_keep'),
-    });
-    if (!guardar) return;
-    this.destinoTrasGuardar = '/admin/repositorios';
-    void this.save();
-  }
-
-  /** Tras guardar, al destino que se pidió (Repositorios), si lo hay. */
-  private irAlDestino(): void {
-    const destino = this.destinoTrasGuardar;
-    this.destinoTrasGuardar = null;
-    if (destino) void this.router.navigateByUrl(destino);
+    void this.router.navigateByUrl('/admin/repositorios');
   }
 
   /**
@@ -1190,15 +1163,11 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     this.linksStore.replaceLinksForAgent(created.id, this.normalizeLinks(f.links, created.id));
     const creado = this.translate.instant('agents.toasts.created', { name: created.name });
     this.dirtyState.markPristine();
-    const destino = this.destinoTrasGuardar;
-    this.destinoTrasGuardar = null;
     void this.router
       .navigate(['/admin/agentes/editar', created.id], {
         replaceUrl: true,
         queryParams: seccion,
       })
-      // Si se guardó para ir a Repositorios, allí: Atrás vuelve al agente ya creado.
-      .then(() => (destino ? this.router.navigateByUrl(destino) : true))
       // El toast, ya en la ficha a la que se llega (DD-211 §5).
       .then(() => this.resultado.contar(creado))
       .finally(() => this.saving.set(false));

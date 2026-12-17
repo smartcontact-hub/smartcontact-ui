@@ -175,7 +175,7 @@ test('§7 · Contact Center: cambiar de sección no pregunta ni pierde nada, y u
   await expect(fila(page, 'Agentes').locator('.form-nav__dot--changes'), 'el índice marca la sección con cambios').toHaveCount(1);
 
   await fila(page, 'Grupos').click();
-  await expect(page.getByText('¿Descartar cambios?'), 'cambiar de sección no pregunta').toHaveCount(0);
+  await expect(page.getByText('¿Guardar los cambios antes de salir?'), 'cambiar de sección no pregunta').toHaveCount(0);
   await expect(page.locator('h1')).toHaveText('Grupos');
   await fila(page, 'Agentes').click();
   await expect(page.getByRole('checkbox', { name: 'Numeración especial — Llamadas', exact: true }), 'lo dejado sin guardar sigue').toBeChecked();
@@ -190,5 +190,5 @@ test('§7 · salir de Contact Center con cambios sin guardar sí avisa', async (
   await goto(page, 'config/aed/agentes');
   await page.getByRole('checkbox', { name: 'Numeración especial — Llamadas', exact: true }).click();
   await page.locator('.top-bar__home').click();
-  await expect(page.getByText('¿Descartar cambios?')).toBeVisible();
+  await expect(page.getByText('¿Guardar los cambios antes de salir?')).toBeVisible();
 });

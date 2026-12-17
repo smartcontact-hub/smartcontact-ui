@@ -94,16 +94,16 @@ test('editar y borrar un contacto desde su menú de fila', async ({ page }) => {
   await expect(page.getByText('1 contacto eliminado')).toBeVisible();
 });
 
-test('Atrás con cambios sin guardar avisa; descartar no guarda', async ({ page }) => {
+test('Atrás con cambios sin guardar avisa; salir sin guardar no guarda', async ({ page }) => {
   await goto(page, 'admin/agendas');
   await page.locator('tbody tr', { hasText: 'Soporte Premium' }).locator('td').nth(1).click();
   await expect(page).toHaveURL(/\/admin\/agendas\/editar\/2$/);
   await page.locator('#agenda-name').fill('Soporte Premium Plus');
 
-  const aviso = page.getByRole('alertdialog', { name: '¿Descartar cambios?' });
+  const aviso = page.getByRole('alertdialog', { name: '¿Guardar los cambios antes de salir?' });
   await page.evaluate(() => history.back());
   await expect(aviso).toBeVisible();
-  await aviso.getByRole('button', { name: 'Descartar' }).click();
+  await aviso.getByRole('button', { name: 'Salir sin guardar' }).click();
   await expect(page).toHaveURL(/\/admin\/agendas$/);
   await expect(page.locator('tbody tr', { hasText: 'Soporte Premium Plus' })).toHaveCount(0);
 });

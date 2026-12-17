@@ -284,7 +284,7 @@ test('Atrás desde una ficha con cambios y «Seguir editando»: el listado sigue
   await expect(page.locator('.headline__name')).toBeVisible();
   await page.locator('#group-name').fill('Nombre sin guardar');
 
-  const aviso = page.getByRole('alertdialog', { name: '¿Descartar cambios?' });
+  const aviso = page.getByRole('alertdialog', { name: '¿Guardar los cambios antes de salir?' });
   await page.evaluate(() => history.back());
   await expect(aviso).toBeVisible();
   await aviso.getByRole('button', { name: 'Seguir editando' }).click();
@@ -293,7 +293,7 @@ test('Atrás desde una ficha con cambios y «Seguir editando»: el listado sigue
 
   await page.evaluate(() => history.back());
   await expect(aviso).toBeVisible();
-  await aviso.getByRole('button', { name: 'Descartar' }).click();
+  await aviso.getByRole('button', { name: 'Salir sin guardar' }).click();
   await expect(page).toHaveURL(/\/admin\/grupos$/);
 });
 

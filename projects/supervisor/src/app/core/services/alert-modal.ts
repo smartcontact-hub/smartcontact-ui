@@ -1,10 +1,29 @@
-import { inject } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   ScAlertModalComponent,
   ScAlertModalSurface,
   ScAlertModalVariant,
   ScDynamicDialogService,
 } from '@smartcontact-hub/components';
+
+/**
+ * Cuántos avisos hay abiertos. Lo lee quien espera a que acabe un guardado que puede preguntar antes («¿Lo cambias en
+ * los 3 sitios?»): mientras el aviso sigue abierto, el guardado no ha terminado.
+ */
+@Injectable({ providedIn: 'root' })
+export class AvisosAbiertosService {
+  private readonly abiertos = signal(0);
+  readonly hay = computed(() => this.abiertos() > 0);
+
+  abrir(): void {
+    this.abiertos.update((n) => n + 1);
+  }
+
+  /** En la tarea siguiente al cierre: lo que la respuesta pone en marcha (empezar a guardar) ya ha arrancado. */
+  cerrar(): void {
+    setTimeout(() => this.abiertos.update((n) => Math.max(0, n - 1)));
+  }
+}
 
 /** Lo que el Supervisor pregunta en un aviso: los inputs de `sc-alert-modal` que usa. */
 export interface AlertModalRequest {
@@ -31,8 +50,10 @@ export interface AlertModalRequest {
  */
 export function injectAlertModal(): (request: AlertModalRequest) => Promise<boolean> {
   const dynamicDialog = inject(ScDynamicDialogService);
+  const avisos = inject(AvisosAbiertosService);
   return (request) =>
     new Promise<boolean>((resolve) => {
+      avisos.abrir();
       const ref = dynamicDialog.open<ScAlertModalComponent, unknown, Record<string, unknown>, 'action' | 'closed'>(
         ScAlertModalComponent,
         {
@@ -43,7 +64,10 @@ export function injectAlertModal(): (request: AlertModalRequest) => Promise<bool
           },
         },
       );
-      ref.onClose.subscribe((result) => resolve(result === 'action'));
+      ref.onClose.subscribe((result) => {
+        resolve(result === 'action');
+        avisos.cerrar();
+      });
     });
 }
 
@@ -58,8 +82,10 @@ export interface AlertModalConTerceroRequest extends AlertModalRequest {
  */
 export function injectAlertModalConTercero(): (request: AlertModalConTerceroRequest) => Promise<'action' | 'tertiary' | 'closed'> {
   const dynamicDialog = inject(ScDynamicDialogService);
+  const avisos = inject(AvisosAbiertosService);
   return (request) =>
     new Promise((resolve) => {
+      avisos.abrir();
       const ref = dynamicDialog.open<ScAlertModalComponent, unknown, Record<string, unknown>, 'action' | 'tertiary' | 'closed'>(
         ScAlertModalComponent,
         {
@@ -71,6 +97,9 @@ export function injectAlertModalConTercero(): (request: AlertModalConTerceroRequ
           },
         },
       );
-      ref.onClose.subscribe((result) => resolve(result === 'action' || result === 'tertiary' ? result : 'closed'));
+      ref.onClose.subscribe((result) => {
+        resolve(result === 'action' || result === 'tertiary' ? result : 'closed');
+        avisos.cerrar();
+      });
     });
 }

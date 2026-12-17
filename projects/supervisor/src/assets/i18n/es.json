@@ -969,6 +969,10 @@
     "discard_confirm": "Descartar",
     "discard_keep": "Seguir editando",
     "discard_changes": "Descartar cambios",
+    "leave_title": "¿Guardar los cambios antes de salir?",
+    "leave_body": "Si sales sin guardar, se pierden.",
+    "leave_save": "Guardar y salir",
+    "leave_discard": "Salir sin guardar",
     "undo": "Deshacer",
     "change_reverted": "Cambio revertido",
     "empty_cell": "Sin dato",
@@ -1769,10 +1773,6 @@
       "active_hint": "Solo los horarios activos se pueden elegir en un grupo.",
       "in_use_bulk": "Los usan {{count}} grupos: se quedarán sin horario y atenderán a cualquier hora.",
       "in_use_bulk_one": "Los usa 1 grupo: se quedará sin horario y atenderá a cualquier hora.",
-      "festivos_leave": {
-        "title": "¿Guardar los cambios?",
-        "body": "Para ir a Festivos, guarda antes el horario."
-      },
       "applied_in": "Aplicado en",
       "discard_hint": "Para deshacer solo el último cambio: {{key}}",
       "save_in_use": {
@@ -2589,10 +2589,6 @@
           "inbound": "Solo entrantes",
           "outbound": "Solo salientes"
         }
-      },
-      "repositories_leave": {
-        "title": "¿Guardar los cambios?",
-        "body": "Para ir a Repositorios, guarda antes el grupo."
       }
     },
     "errors": {
@@ -2884,11 +2880,7 @@
         "no_enabled_groups": "Sin grupos habilitados",
         "none": "Ninguno"
       },
-      "create_submit": "Crear agente",
-      "repositories_leave": {
-        "title": "¿Guardar los cambios?",
-        "body": "Para ir a Repositorios, guarda antes el agente."
-      }
+      "create_submit": "Crear agente"
     },
     "toasts": {
       "created": "Agente «{{name}}» creado",
