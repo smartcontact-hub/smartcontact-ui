@@ -50,13 +50,14 @@ atajos: ScDatepickerPreset[] = [
 const COLUMNA_SNIPPET = `<!-- "presetsPosition=start": los atajos en una columna a la izquierda del calendario, con el
      que da lo elegido marcado, y sin «Limpiar». Para un filtro que siempre tiene un período (DD-297):
      los atajos son la forma normal de elegir y el calendario, la excepción. En un panel estrecho
-     la columna sube encima del calendario. -->
+     la columna sube encima del calendario. En un filtro va en su campo, con "label" y "maxDate";
+     aquí, en línea, para verlo abierto. -->
 <sc-datepicker
-  label="Período"
+  inline
   selectionMode="range"
   presetsPosition="start"
+  ariaLabel="Período"
   [presets]="periodos"
-  [maxDate]="hoy"
   [(range)]="periodo"
 />
 
