@@ -12,11 +12,18 @@
   display: grid;
   grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
   gap: var(--sc-spacing-1);
-  align-items: start;
+  align-items: stretch;
 
   @media (max-width: 1339px) {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Las dos tarjetas acaban en el mismo suelo: la del host es una rejilla de una celda, y la caja gris de la tarjeta, su única
+ * hija, se estira hasta abajo sin tocar nada por dentro del DS. */
+.dos-columnas__datos,
+.dos-columnas__semana {
+  display: grid;
 }
 
 /* Nombre, descripción, zona y dónde se aplica, uno debajo de otro; con la tarjeta encima del mapa, en dos columnas. */
