@@ -13,102 +13,106 @@
   />
 </ng-template>
 
-<!-- El molde de los editores de Repositorios, el de Agendas (DD-292): cada sección en `surface="subtle"` con su
-     `sc-subsection`, y la primera, General. -->
+<!-- UNA PANTALLA (rama experimental): el editor entero a la vista, sin bajar, con las piezas del molde de Agendas (DD-292):
+     las mismas secciones en `surface="subtle"` con su `sc-subsection`, en una rejilla de dos columnas. Arriba, quién es
+     (General) y adónde va su correo (la acción por defecto); en medio, entrante y saliente lado a lado, gemelos que se leen
+     fila a fila; abajo, a lo ancho, los triggers que le cambian el destino. -->
 <div class="page">
   <div class="page__inner">
     <h1 class="page__heading sc-text-title-semibold">{{ form().name.trim() || ('repositories.emails.mailbox.create_title' | translate) }}</h1>
 
-    <sc-section-card titleKey="repositories.emails.section_general" surface="subtle" icon="tune">
-      <sc-subsection>
-        <div class="bloque">
-          <div class="grid grid--2">
-            <div class="field">
-              <sc-inputtext
-                inputId="mailbox-name"
-                fluid
-                required
-                [label]="'repositories.columns.name' | translate"
-                [placeholder]="'repositories.emails.mailbox.name_placeholder' | translate"
-                [value]="form().name"
-                [helperText]="nameHint()"
-                [error]="nameError()"
-                (valueChange)="setName($event)"
-                (focusout)="dejarNombre($event)"
-              />
-            </div>
-          </div>
-        </div>
-      </sc-subsection>
-    </sc-section-card>
-
-    <!-- Entrante y saliente, con los mismos cuatro datos y su prueba (los «Test Inbox» y «Test Outbox» de Voice). -->
-    @for (side of lados; track side) {
-      <sc-section-card [titleKey]="'repositories.emails.mailbox.section_' + side" surface="subtle" [icon]="side === 'incoming' ? 'move_to_inbox' : 'outbox'">
-        <!-- pieza nueva: DD-292, la subsección de cada servidor sale de un bucle: entrante y saliente son la misma sección
-             con los mismos datos, como ya lo era su tarjeta (DD-185). -->
+    <div class="rejilla">
+      <sc-section-card fill titleKey="repositories.emails.section_general" surface="subtle" icon="tune">
         <sc-subsection>
           <div class="bloque">
             <div class="grid grid--2">
-              <div class="field">
-                <sc-inputtext [inputId]="'mailbox-' + side + '-host'" fluid [label]="'repositories.emails.mailbox.host' | translate" [value]="form()[side].host" (valueChange)="setServer(side, 'host', $event)" />
+              <div class="field field--full">
+                <sc-inputtext
+                  inputId="mailbox-name"
+                  fluid
+                  required
+                  [label]="'repositories.columns.name' | translate"
+                  [placeholder]="'repositories.emails.mailbox.name_placeholder' | translate"
+                  [value]="form().name"
+                  [helperText]="nameHint()"
+                  [error]="nameError()"
+                  (valueChange)="setName($event)"
+                  (focusout)="dejarNombre($event)"
+                />
               </div>
-              <div class="field">
-                <!-- Un número de 1 a 65535 (candidato 19 del barrido): ni letras ni puertos imposibles. -->
-                <sc-inputnumber [inputId]="'mailbox-' + side + '-port'" [label]="'repositories.emails.mailbox.port' | translate" [min]="1" [max]="65535" [value]="portOf(side)" (valueChange)="setServer(side, 'port', $event === null ? '' : '' + $event)" />
-              </div>
-              <div class="field">
-                <sc-inputtext [inputId]="'mailbox-' + side + '-user'" fluid [label]="'repositories.emails.mailbox.user' | translate" [value]="form()[side].user" (valueChange)="setServer(side, 'user', $event)" />
-              </div>
-              <div class="field">
-                <sc-password [inputId]="'mailbox-' + side + '-password'" fluid [label]="'repositories.emails.mailbox.password' | translate" [value]="form()[side].password" (valueChange)="setServer(side, 'password', $event)" />
-              </div>
-            </div>
-            <div class="emails__test">
-              <sc-button size="sm" variant="secondary" appearance="outlined" [label]="('repositories.emails.mailbox.test_' + (side === 'incoming' ? 'inbox' : 'outbox')) | translate" (clicked)="test(side)" />
-              @if (prueba(); as r) {
-                @if (r.which === side) {
-                  <sc-message [severity]="r.ok ? 'success' : 'warn'" variant="simple" size="sm" [icon]="r.ok ? 'check_circle' : 'info'" [text]="r.texto" />
-                }
-              }
             </div>
           </div>
         </sc-subsection>
       </sc-section-card>
-    }
 
-    <!-- Los triggers que se le aplican, en la rejilla de casillas de las fichas (`.checkbox-grid`): el lector dice
-         «Triggers» antes de cada una. -->
-    <sc-section-card titleKey="repositories.emails.triggers" surface="subtle" icon="bolt">
-      <sc-subsection>
-        <div class="bloque">
-          @if (triggers.items().length === 0) {
-            <p class="emails__vacio sc-text-body-regular">{{ 'repositories.emails.triggers_empty' | translate }}</p>
-          } @else {
-            <div class="checkbox-grid" role="group" [attr.aria-label]="'repositories.emails.triggers' | translate">
-              @for (t of triggers.items(); track t.id) {
-                <sc-checkbox [state]="hasTrigger(t.id) ? 'all' : 'none'" (cycle)="toggleTrigger(t.id)">{{ t.name }}</sc-checkbox>
-              }
-            </div>
-          }
-        </div>
-      </sc-subsection>
-    </sc-section-card>
-
-    <!-- La acción por defecto, en su sección y con los mismos dos campos que la acción de un trigger. -->
-    <sc-section-card titleKey="repositories.emails.mailbox.default_action" surface="subtle" icon="alt_route">
-      <sc-subsection>
-        <div class="bloque">
-          <div class="grid grid--2">
-            <div class="field">
-              <sc-select inputId="mailbox-action" optionLabel="label" optionValue="value" [label]="'repositories.emails.action' | translate" [options]="actionOptions()" [value]="form().defaultAction" (valueChange)="setAction($event)" />
-            </div>
-            <div class="field">
-              <sc-select inputId="mailbox-target" optionLabel="label" optionValue="value" [label]="'repositories.emails.mailbox.target' | translate" [options]="targetOptions()" [value]="form().defaultTarget" (valueChange)="setTarget($event)" />
+      <!-- La acción por defecto, en su sección y con los mismos dos campos que la acción de un trigger. -->
+      <sc-section-card fill titleKey="repositories.emails.mailbox.default_action" surface="subtle" icon="alt_route">
+        <sc-subsection>
+          <div class="bloque">
+            <div class="grid grid--2">
+              <div class="field">
+                <sc-select inputId="mailbox-action" optionLabel="label" optionValue="value" [label]="'repositories.emails.action' | translate" [options]="actionOptions()" [value]="form().defaultAction" (valueChange)="setAction($event)" />
+              </div>
+              <div class="field">
+                <sc-select inputId="mailbox-target" optionLabel="label" optionValue="value" [label]="'repositories.emails.mailbox.target' | translate" [options]="targetOptions()" [value]="form().defaultTarget" (valueChange)="setTarget($event)" />
+              </div>
             </div>
           </div>
-        </div>
-      </sc-subsection>
-    </sc-section-card>
+        </sc-subsection>
+      </sc-section-card>
+
+      <!-- Entrante y saliente, con los mismos cuatro datos y su prueba (los «Test Inbox» y «Test Outbox» de Voice). -->
+      @for (side of lados; track side) {
+        <sc-section-card fill [titleKey]="'repositories.emails.mailbox.section_' + side" surface="subtle" [icon]="side === 'incoming' ? 'move_to_inbox' : 'outbox'">
+          <!-- pieza nueva: DD-292, la subsección de cada servidor sale de un bucle: entrante y saliente son la misma sección
+               con los mismos datos, como ya lo era su tarjeta (DD-185). -->
+          <sc-subsection>
+            <div class="bloque">
+              <div class="grid grid--2">
+                <div class="field">
+                  <sc-inputtext [inputId]="'mailbox-' + side + '-host'" fluid [label]="'repositories.emails.mailbox.host' | translate" [value]="form()[side].host" (valueChange)="setServer(side, 'host', $event)" />
+                </div>
+                <div class="field">
+                  <!-- Un número de 1 a 65535 (candidato 19 del barrido): ni letras ni puertos imposibles. -->
+                  <sc-inputnumber [inputId]="'mailbox-' + side + '-port'" [label]="'repositories.emails.mailbox.port' | translate" [min]="1" [max]="65535" [value]="portOf(side)" (valueChange)="setServer(side, 'port', $event === null ? '' : '' + $event)" />
+                </div>
+                <div class="field">
+                  <sc-inputtext [inputId]="'mailbox-' + side + '-user'" fluid [label]="'repositories.emails.mailbox.user' | translate" [value]="form()[side].user" (valueChange)="setServer(side, 'user', $event)" />
+                </div>
+                <div class="field">
+                  <sc-password [inputId]="'mailbox-' + side + '-password'" fluid [label]="'repositories.emails.mailbox.password' | translate" [value]="form()[side].password" (valueChange)="setServer(side, 'password', $event)" />
+                </div>
+              </div>
+              <div class="emails__test">
+                <sc-button size="sm" variant="secondary" appearance="outlined" [label]="('repositories.emails.mailbox.test_' + (side === 'incoming' ? 'inbox' : 'outbox')) | translate" (clicked)="test(side)" />
+                @if (prueba(); as r) {
+                  @if (r.which === side) {
+                    <sc-message [severity]="r.ok ? 'success' : 'warn'" variant="simple" size="sm" [icon]="r.ok ? 'check_circle' : 'info'" [text]="r.texto" />
+                  }
+                }
+              </div>
+            </div>
+          </sc-subsection>
+        </sc-section-card>
+      }
+
+      <!-- Los triggers que se le aplican, en la rejilla de casillas de las fichas (`.checkbox-grid`): el lector dice
+           «Triggers» antes de cada una. -->
+      <sc-section-card class="rejilla__ancha" titleKey="repositories.emails.triggers" surface="subtle" icon="bolt">
+        <sc-subsection>
+          <div class="bloque">
+            @if (triggers.items().length === 0) {
+              <p class="emails__vacio sc-text-body-regular">{{ 'repositories.emails.triggers_empty' | translate }}</p>
+            } @else {
+              <div class="checkbox-grid" role="group" [attr.aria-label]="'repositories.emails.triggers' | translate">
+                @for (t of triggers.items(); track t.id) {
+                  <sc-checkbox [state]="hasTrigger(t.id) ? 'all' : 'none'" (cycle)="toggleTrigger(t.id)">{{ t.name }}</sc-checkbox>
+                }
+              </div>
+            }
+          </div>
+        </sc-subsection>
+      </sc-section-card>
+    </div>
   </div>
 </div>

@@ -21,3 +21,26 @@
   margin: 0;
   color: var(--sc-text-subtle);
 }
+
+/* UNA PANTALLA (rama experimental): las secciones en dos columnas, para que cada editor quepa entero sin bajar, también a
+ * 1280×800. Entre tarjetas, el mismo 21 que las separa apiladas (el margen de `sc-section-card`), ahora como hueco de la
+ * rejilla en las dos direcciones; las de una fila miden lo mismo (`fill`). Por debajo del mínimo soportado (1024, DD-53),
+ * una columna, en el orden de lectura. */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sc-spacing-1-5);
+
+  > sc-section-card {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 1023px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Lo que es una lista (los triggers de una cuenta), a lo ancho: sus casillas se reparten en la fila. */
+.rejilla__ancha {
+  grid-column: 1 / -1;
+}

@@ -226,3 +226,23 @@ test('el hub de Repositorios tiene la tarjeta de Email', async ({ page }) => {
   await goto(page, 'admin/repositorios');
   await expect(page.locator('.repo-card', { hasText: 'Email' })).toHaveCount(1);
 });
+
+test('una pantalla (rama experimental): cada editor de Email cabe entero a 1280×800, sin bajar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const ruta of ['admin/emails/cuentas/editar/1', 'admin/emails/cuentas/crear', 'admin/emails/triggers/editar/1']) {
+    await goto(page, ruta);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const { fin, alto, baja } = await page.evaluate(() => ({
+      fin: Math.max(...[...document.querySelectorAll('main sc-section-card')].map((s) => s.getBoundingClientRect().bottom)),
+      alto: innerHeight,
+      baja: document.scrollingElement!.scrollHeight > innerHeight,
+    }));
+    expect(fin, ruta).toBeLessThanOrEqual(alto);
+    expect(baja, ruta).toBe(false);
+  }
+  // Entrante y saliente, lado a lado: sus títulos en la misma línea.
+  await goto(page, 'admin/emails/cuentas/editar/1');
+  const entrante = await page.getByRole('heading', { name: 'Datos del correo entrante' }).boundingBox();
+  const saliente = await page.getByRole('heading', { name: 'Datos del correo saliente' }).boundingBox();
+  expect(Math.abs(entrante!.y - saliente!.y)).toBeLessThan(1);
+});
