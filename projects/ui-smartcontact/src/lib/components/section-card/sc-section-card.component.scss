@@ -272,3 +272,20 @@
     padding: var(--sc-spacing-1-125) 0 0;
   }
 }
+
+/* Variante fill (DD-294): la caja llena el alto de su sitio y el cuerpo, el de la caja, en columna. `flex` contiene los
+ * márgenes igual que `flow-root` (DD-253). */
+:host(.sc-section-card--fill) {
+  display: grid;
+
+  .section-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+}

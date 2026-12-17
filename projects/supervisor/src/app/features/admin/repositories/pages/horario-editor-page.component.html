@@ -32,7 +32,7 @@
          semana: el mapa, las horas de cada día y, al pie, la semana escrita y lo que suma. Por debajo de 1340, los datos pasan
          encima y el mapa recupera el ancho. -->
     <div class="dos-columnas">
-      <sc-section-card class="dos-columnas__datos" titleKey="repositories.horarios.section_general" icon="tune">
+      <sc-section-card class="dos-columnas__datos" titleKey="repositories.horarios.section_general" icon="tune" fill>
         <div class="datos">
           <sc-inputtext
             inputId="horario-name"
@@ -71,6 +71,7 @@
             [value]="form().timezone"
             (valueChange)="update('timezone', $any($event))"
           />
+          <!-- Al pie de la tarjeta, tras una raya, a la altura del pie de la semana (DD-294). -->
           <dl class="datos__usos">
         <!-- Cada sitio con su cifra abre su lista entera en un globo pegado a ella; uno solo, su nombre, que lleva a su ficha si
              la tiene. Sin tooltip: una sola forma de ver los nombres. Sin usos, dicho sin aviso (DD-217). -->
@@ -100,9 +101,10 @@
         </div>
       </sc-section-card>
 
-      <sc-section-card class="dos-columnas__semana" titleKey="repositories.horarios.section_week" hintKey="repositories.horarios.section_week_hint" icon="schedule">
+      <sc-section-card class="dos-columnas__semana" titleKey="repositories.horarios.section_week" hintKey="repositories.horarios.section_week_hint" icon="schedule" fill>
         <!-- El mapa de la semana (se arrastra sobre las horas) y, a su lado, las horas de cada día, su «+» y copiarlo. -->
         <sc-horario-semana-vista
+          class="semana-mapa"
           [semana]="form().week"
           [zona]="form().timezone"
           [falta]="faltaDeSemana()"

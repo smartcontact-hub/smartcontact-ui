@@ -9277,6 +9277,16 @@
           "nativo": null
         },
         {
+          "nombre": "fill",
+          "clase": "input",
+          "tipo": "boolean",
+          "porDefecto": "false",
+          "requerido": false,
+          "descripcion": "`true` estira la caja hasta el alto que le dé quien la coloca (una fila de rejilla con otra tarjeta más alta al lado), y su cuerpo con ella: lo que lleve `margin-block-start: auto` dentro baja al pie. Sin esto, la caja mide su contenido y al lado de otra más alta queda corta (DD-294).",
+          "origen": "nuestro",
+          "nativo": null
+        },
+        {
           "nombre": "showHeader",
           "clase": "input",
           "tipo": "boolean",

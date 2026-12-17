@@ -1823,8 +1823,7 @@
       },
       "usage_search_groups": "Pesquisar grupo",
       "usage_search_calendars": "Pesquisar calendário",
-      "usage_no_match": "Nenhum com “{{query}}”",
-      "summary_title": "Resumo"
+      "usage_no_match": "Nenhum com “{{query}}”"
     },
     "festivos": {
       "title": "Feriados",

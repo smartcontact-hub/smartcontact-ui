@@ -7,38 +7,49 @@
 }
 
 /* Dos tarjetas (DD-294): los datos a la izquierda, a su medida, y la semana a la derecha con el resto, a 14 (las tarjetas
- * de una ficha). Por debajo de 1340, los datos pasan encima y el mapa recupera todo el ancho. */
+ * de una ficha). Acaban en el mismo suelo (`fill`). Por debajo de 1280, los datos pasan encima y el mapa recupera todo el
+ * ancho. */
 .dos-columnas {
   display: grid;
   grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
   gap: var(--sc-spacing-1);
   align-items: stretch;
 
-  @media (max-width: 1339px) {
+  @media (max-width: 1279px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Las dos tarjetas acaban en el mismo suelo: la del host es una rejilla de una celda, y la caja gris de la tarjeta, su única
- * hija, se estira hasta abajo sin tocar nada por dentro del DS. */
-.dos-columnas__datos,
-.dos-columnas__semana {
-  display: grid;
-}
-
-/* Nombre, descripción, zona y dónde se aplica, uno debajo de otro; con la tarjeta encima del mapa, en dos columnas. */
+/* Nombre, descripción y zona, uno debajo de otro, y dónde se aplica al pie; con la tarjeta encima del mapa, en dos columnas. */
 .datos {
   display: grid;
+  flex: 1 1 auto;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
   gap: var(--sc-spacing-1);
 
-  @media (max-width: 1339px) and (min-width: 900px) {
+  @media (max-width: 1279px) and (min-width: 900px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
   }
 }
 
+/* El pie de los datos, como el de la semana: tras una raya, abajo del todo. */
 .datos__usos {
+  align-self: end;
   margin: 0;
+  padding-block-start: var(--sc-spacing-1);
+  border-block-start: 1px solid var(--sc-border-subtle);
+
+  @media (max-width: 1279px) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* El aire entre el mapa y su pie, que baja al suelo cuando la tarjeta de los datos es la más alta. */
+.semana-mapa {
+  display: block;
+  margin-block-end: var(--sc-spacing-1);
 }
 
 /* Al pie del mapa: la semana escrita a la izquierda y lo que suma a la derecha, separadas del mapa por una raya. */
@@ -47,7 +58,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
-  margin-block-start: var(--sc-spacing-1);
+  margin-block-start: auto;
   padding-block-start: var(--sc-spacing-1);
   border-block-start: 1px solid var(--sc-border-subtle);
   color: var(--sc-text-secondary);

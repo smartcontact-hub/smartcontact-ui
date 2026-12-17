@@ -1774,10 +1774,11 @@
       "kind": "CUSTOM",
       "primengBase": "—",
       "cva": false,
-      "inputs": 9,
+      "inputs": 10,
       "api": [
         "anchorId",
         "collapsible",
+        "fill",
         "flush",
         "headingLevel",
         "hintKey",

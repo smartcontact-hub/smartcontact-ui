@@ -55,8 +55,9 @@ y quitar una franja con el ratón pedía abrir su globo.
    medida (18 rem): nombre (`sc-inputtext`, obligatorio con el aviso de DD-219; al crear, el cursor empieza en él),
    descripción en su caja, que crece con el texto (`sc-textarea`, DD-293), zona horaria (`sc-select`; la hora de allí,
    cuando no es la tuya, es su ayuda, DD-289) y «Aplicado en». A la derecha, **«Semana habitual»**, con el resto del ancho.
-   Las dos acaban en el mismo suelo. Por debajo de 1.340, «General» pasa encima, con sus campos en dos columnas, y el mapa
-   recupera todo el ancho.
+   Las dos acaban en el mismo suelo (`fill`, variante nueva de `sc-section-card`: la caja llena el alto de su fila y su
+   cuerpo baja lo último al pie), con «Aplicado en» al pie de la suya, tras una raya, a la altura del pie de la semana. Por
+   debajo de 1.280, «General» pasa encima, con sus campos en dos columnas, y el mapa recupera todo el ancho.
 2. **El título repite el nombre como texto** («Nuevo horario» mientras está vacío), sin lápiz: se escribe en un solo sitio.
 3. **«Aplicado en» en la tarjeta de los datos, y al pie del mapa, la semana escrita y lo que suma.** «Aplicado en»
    (`sc-fact-row`: «Reclamaciones y 4 calendarios»; un sitio solo es su nombre, acortado a 32 letras y entero para el
@@ -92,7 +93,7 @@ donde las demás fichas dicen lo que no se escribe; y la cifra de horas es lo ú
 15:30–19:00 son 8 h 30, y hasta ahora había que sumarlo de cabeza. Las horas cortas caben en una columna fija en los cuatro
 idiomas («23 h 45» es la más larga). La × de DD-271 se quitó porque caía en el centro de las franjas estrechas y pegada al
 borde que se estira en las anchas; junto al texto y solo con sitio, no cae en ninguno de los dos. Lo que cuesta la
-tarjeta de los datos al lado: la media hora del mapa mide 14,6 px a 1.340, 16,7 a 1.440 y 20 a 1.600 (antes, unos 22 a
+tarjeta de los datos al lado: la media hora del mapa mide 13 px a 1.280, 16,7 a 1.440 y 20 a 1.600 (antes, unos 22 a
 1.440); todas las franjas de Postventa siguen teniendo su ×.
 
 **Descartadas** ·
@@ -117,11 +118,12 @@ tarjeta de los datos al lado: la media hora del mapa mide 14,6 px a 1.340, 16,7 
 
 **Consecuencias** · Vuelven las horas por día y la leyenda que DD-271 quitó («cada dato, una vez»): la barra dice cuándo; la
 cifra, cuánto. Fuera las claves `name_title_placeholder`, `rename`, `usage_more`, `sv.days_range`, `sv.also_*` y
-`sv.repeat_weekdays`; nuevas `summary_title`, `summary_hours`, `sv.copy_weekdays`, `sv.copy_weekend`, `sv.copy_every_day`,
-`sv.copy_same`, `sv.duration_*`, `sv.legend_*`, `sv.menu_*` y `sv.slot_remove_hover`, en es, en, fr y pt (`sv.total` vuelve a usarse en el
-resumen). `e2e/supervisor/horarios-estres.spec.ts` suma las pruebas de las horas, el resumen, la ×, el clic derecho y «Fin de
+`sv.repeat_weekdays`; nuevas `sv.copy_weekdays`, `sv.copy_weekend`, `sv.copy_every_day`,
+`sv.copy_same`, `sv.duration_*`, `sv.legend_*`, `sv.menu_*` y `sv.slot_remove_hover`, en es, en, fr y pt (`sv.total` vuelve a usarse al pie
+de la semana). `e2e/supervisor/horarios-estres.spec.ts` suma las pruebas de las horas, el resumen, la ×, el clic derecho y «Fin de
 semana», y reescribe las de copiar, «Aplicado en», el nombre y la descripción. La COA y la entrega de SISMAC-4455 se rehacen
-con esto. Del DS, solo la norma de iconos: `copiarDias` en `sc-icon-meanings.ts` y su regla en `audit:icons`; nada de tokens.
+con esto. Del DS, la norma de iconos (`copiarDias` en `sc-icon-meanings.ts` y su regla en `audit:icons`) y la variante `fill`
+de `sc-section-card`, apagada por defecto; nada de tokens.
 
 ---
 
