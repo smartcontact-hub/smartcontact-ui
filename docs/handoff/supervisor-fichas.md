@@ -111,6 +111,22 @@ El de Variables fuera de «Próximamente» (2026-11-16, DD-255; su «No hecho» 
 El del nombre de grupo y agente en General (2026-11-23, DD-258; su «No hecho» sigue en pie): `git show ffb65a9d:docs/handoff/supervisor-fichas.md`.
 El de la barra de guardar con «Descartar cambios» (2026-12-01, DD-273) y el de Horarios estresado (2026-12-11, DD-277; su
 trampa del globo que tarda en irse, usar `toHaveCount(0)`): `git show f7f1aa97:docs/handoff/supervisor-fichas.md`.
+El de las seis recomendaciones de Horarios (2026-12-13, DD-281; su trampa de `eventCoalescing` y `[dismissable]`, ahí) y el de
+Email fuera de «Próximamente» (2026-12-15, DD-291; su «No hecho» de Figma sigue en pie y su trampa del `track e.id`, ahí):
+`git show 57ee4b3f:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-17 · Email calcado de Voice y con índice (DD-298)
+
+> **Sello:** rama `claude/project-thread-l2j10c` sobre `main` HEAD `57ee4b3f`, con la versión con índice
+> (`claude/email-indice-local`, `7a8860f0`) dentro.
+
+- **Hecho**: la cuenta en General, Datos de correo y Triggers; el trigger en General y Configuración, con los campos,
+  operadores, acciones y obligatorios medidos en Voice (solo leyendo). La relación cuenta-trigger, de muchos a muchos y en
+  un solo sitio (`Mailbox.triggerIds`, ordenada); el trigger la edita desde Cuentas de correo. Los slugs de antes llevan a
+  su sección (`antiguos`). Entrada en el Lab de sc-docs, ya oficial.
+- **No hecho**: arrastrar el orden de los triggers (espera a desarrollo, abajo); Figma sigue sin pantallas de Email.
+- **Trampa**: en Playwright, cerrar la lista de un `sc-select` con Escape deja el foco y el siguiente clic coge opciones
+  ya desmontadas: ciérrala eligiendo una opción. La casilla marcada se lee en `sc-checkbox input[aria-checked="true"]`.
 
 ## ✅ 2026-12-15 · El flujo de Email, con las piezas de los demás repositorios (DD-292)
 
@@ -124,25 +140,6 @@ trampa del globo que tarda en irse, usar `toHaveCount(0)`): `git show f7f1aa97:d
 - **No hecho**: Figma no tiene pantallas de Email.
 - **Trampa**: `repo-list-page` no reenviaba nada a `sc-list-page`: las pestañas entran por `[scListBeforeToolbar]` con
   `ngProjectAs`. Cada pestaña monta su lista (`@if`): con una sola, búsqueda y selección pasaban a la otra.
-
-## ✅ 2026-12-15 · Email sale de «Próximamente» en el hub de Repositorios (DD-291)
-
-> **Sello:** rama `claude/activar-email-repositorios` sobre `main` HEAD `2c50c557` (#730 fundido).
-
-- **Hecho**: la tarjeta Email abre su panel, con una entrada por cuenta y otra por trigger, cada una a su editor y con
-  «Cuenta de correo» o «Trigger» de detalle. El trigger de fábrica «Prueba de cola» pasa a «Urgentes» (almacén v2).
-- **No hecho**: el COA de 4064 y Figma (`figma-pendiente` §64); «Contraseña» de `sc-password` rotula a 14/500 y sus
-  vecinas a 12/600 (DS); el trigger rotula su acción «Acción por defecto».
-- **Trampa**: el panel pinta con `track e.id`, y cuentas y triggers cuentan desde 1: el id lleva el tipo (`cuenta-1`).
-
-## ✅ 2026-12-13 · Horarios: las seis recomendaciones del estrés (DD-281)
-
-> **Sello:** rama `claude/horarios-recomendaciones` sobre `main` HEAD `864b58d2` (#708 fundido).
-
-- **Hecho**: un clic en cualquier punto de una franja abre sus horas (bordes de ⅓); «+» siempre a la vista; con una hora
-  rechazada el globo se queda y Esc la descarta; raya sin tijeras; ⌘V pega donde está el foco; «Postventa» solo con su semana
-  (la hoja de 2025 vive en `horarios.test.mjs`). Seis pruebas en rojo sin su arreglo.
-- **Trampa**: con `eventCoalescing`, el clic llega antes que la pasada que pone `[dismissable]` a falso: `rechazar()` lo fuerza.
 
 ## SIGUIENTE — sin preguntar
 
@@ -214,6 +211,8 @@ trampa del globo que tarda en irse, usar `toHaveCount(0)`): `git show f7f1aa97:d
 
 ## ⏸️ ESPERANDO — no preguntar
 
+- **Devs:** si el backend usa el orden de los triggers de una cuenta (Voice deja arrastrarlo, DD-298). Hasta saberlo, no
+  se arrastra y uno nuevo entra al final.
 - **Producto:** validar en producción el índice único y las tres fichas en su molde (DD-122), con el antes y después.
   La forma de agente y usuario ya está decidida: el índice lateral (las variantes de `comparar/fichas` quedan de
   referencia).

@@ -1,5 +1,5 @@
 <main class="sac">
-  <!-- Filtros: recalculan todo el monitor. Se quedan arriba al bajar, en una barra compacta (DD-298). -->
+  <!-- Filtros: recalculan todo el monitor. Se quedan arriba al bajar, en una barra compacta (DD-299). -->
   <div class="sac__sticky">
     <section class="sac__filters" [attr.aria-label]="'ley_sac.filters' | translate">
       <div class="sac__fields">
@@ -59,7 +59,8 @@
       }
     </ul>
 
-    <sc-panel class="sac__panel" header="Actividad del servicio">
+    <!-- Al lado de los indicadores, acaba donde acaba su última fila: `fill` le da el alto de la celda. -->
+    <sc-panel class="sac__panel" header="Actividad del servicio" fill>
       <ul class="sac__activity">
         @for (a of activity(); track a.label) {
           <li class="sac__activity-row">

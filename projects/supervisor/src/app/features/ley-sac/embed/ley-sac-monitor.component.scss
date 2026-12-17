@@ -4,7 +4,7 @@
   display: block;
   /* Fondo de página blanco, como el Supervisor que lo aloja (el `body` de la app trae otro). */
   background: var(--sc-bg-canvas);
-  /* El iframe ocupa la ventana y el scroll es el del documento de dentro (DD-298). `clip`, no `hidden`: `hidden` haría
+  /* El iframe ocupa la ventana y el scroll es el del documento de dentro (DD-299). `clip`, no `hidden`: `hidden` haría
    * de esto un contenedor de scroll que nunca se mueve, y los filtros no se quedarían arriba. */
   overflow: clip;
   container-type: inline-size;
@@ -17,7 +17,7 @@
   gap: var(--sc-spacing-1);
 }
 
-/* ─── Filtros: fijos arriba al bajar, en una barra compacta (DD-298) ─── */
+/* ─── Filtros: fijos arriba al bajar, en una barra compacta (DD-299) ─── */
 .sac__sticky {
   position: sticky;
   inset-block-start: 0;

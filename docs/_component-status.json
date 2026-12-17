@@ -351,7 +351,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 38,
+      "usedInSupervisor": 39,
       "cuando": "Para un sí/no independiente, o para la casilla de un grupo elegido A MEDIAS (tiene tercer estado). Para activar algo al instante, `sc-toggleswitch`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/checkbox/sc-checkbox.component.ts"
@@ -695,7 +695,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 8,
+      "usedInSupervisor": 10,
       "cuando": "Para elegir una fecha del calendario, cuando importa el día concreto y no un rango relativo («últimos 7 días»).",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/datepicker/sc-datepicker.component.ts"
@@ -1048,7 +1048,7 @@
         "kit"
       ],
       "retirado": null,
-      "usedInSupervisor": 6,
+      "usedInSupervisor": 8,
       "cuando": "Para el índice lateral de un formulario largo, que dice por dónde vas.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/form-section-nav/sc-form-section-nav.component.ts"
@@ -1352,7 +1352,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 51,
+      "usedInSupervisor": 52,
       "cuando": "Para texto de una línea. Si puede ocupar varias, `sc-textarea`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/inputtext/sc-inputtext.component.ts"
@@ -1796,7 +1796,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 42,
+      "usedInSupervisor": 39,
       "cuando": "Para una sección con título dentro de un formulario o una ficha.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/section-card/sc-section-card.component.ts"

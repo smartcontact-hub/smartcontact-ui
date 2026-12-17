@@ -1258,6 +1258,7 @@
       "trigger_singular": "trigger",
       "trigger_singular_title": "Trigger",
       "triggers_empty": "Aún no hay triggers",
+      "mailboxes_empty": "Aún no hay cuentas de correo",
       "mailbox": {
         "create_title": "Nueva cuenta de correo",
         "create_breadcrumb": "Nueva cuenta de correo",
@@ -1265,22 +1266,36 @@
         "create_submit": "Crear cuenta",
         "name_placeholder": "Ej: ventas@example.com",
         "name_taken": "Ya hay una cuenta con esta dirección",
-        "section_incoming": "Datos del correo entrante",
-        "section_outgoing": "Datos del correo saliente",
+        "section_mail": "Datos de correo",
+        "section_incoming": "Correo entrante",
+        "section_outgoing": "Correo saliente",
         "host": "Host",
+        "host_placeholder_incoming": "Ej: imap.example.com",
+        "host_placeholder_outgoing": "Ej: smtp.example.com",
         "port": "Puerto",
+        "port_placeholder_incoming": "Ej: 993",
+        "port_placeholder_outgoing": "Ej: 587",
         "user": "Usuario",
         "password": "Contraseña",
         "test_inbox": "Probar entrada",
         "test_outbox": "Probar salida",
         "test_ok_incoming": "Conexión correcta con el servidor de entrada",
         "test_ok_outgoing": "Conexión correcta con el servidor de salida",
-        "test_missing": "Faltan el host, el puerto o el usuario",
+        "test_missing": "Completa los cuatro datos para probar la conexión",
         "default_action": "Acción por defecto",
         "action_transfer": "Transferir",
         "action_queue": "Cola",
         "target": "Grupo",
         "no_target": "Ningún grupo",
+        "applied_triggers": "Triggers que aplica",
+        "missing_incoming": "correo entrante",
+        "missing_outgoing": "correo saliente",
+        "missing_target": "grupo por defecto",
+        "errors": {
+          "incomplete_incoming": "Rellena los cuatro datos del correo entrante o ninguno",
+          "incomplete_outgoing": "Rellena los cuatro datos del correo saliente o ninguno",
+          "target_required": "Elige el grupo por defecto"
+        },
         "toasts": {
           "created": "Cuenta de correo «{{name}}» creada",
           "updated": "Cuenta de correo «{{name}}» actualizada",
@@ -1291,26 +1306,24 @@
           "title": "¿Eliminar la cuenta de correo «{{name}}»?",
           "title_bulk": "¿Eliminar {{count}} cuentas de correo?"
         },
-        "in_use": "Tiene {{count}} triggers: se quedarán sin cuenta de correo.",
-        "in_use_one": "Tiene 1 trigger: se quedará sin cuenta de correo.",
-        "in_use_bulk": "Tienen {{count}} triggers: se quedarán sin cuenta de correo.",
-        "in_use_bulk_one": "Tienen 1 trigger: se quedará sin cuenta de correo.",
         "col_created": "Creada",
-        "col_modified": "Modificada"
+        "col_modified": "Modificada",
+        "emails_count": "{{count}} emails",
+        "emails_count_one": "1 email"
       },
       "trigger": {
         "create_title": "Nuevo trigger",
         "create_breadcrumb": "Nuevo trigger",
         "edit_breadcrumb": "Editar trigger",
         "create_submit": "Crear trigger",
+        "section_config": "Configuración",
         "section_condition": "Condición",
         "section_action": "Acción",
-        "section_mailbox": "Cuenta de correo",
+        "section_mailboxes": "Cuentas de correo",
         "label": "Etiqueta",
         "field": "Campo",
         "operator": "Operador",
         "value": "Valor",
-        "mailbox_none": "Ninguna",
         "fields": {
           "body": "Cuerpo del email",
           "date": "Fecha",
@@ -1320,10 +1333,31 @@
           "to": "Para"
         },
         "operators": {
-          "contains": "Contenga",
-          "not_contains": "No contenga",
-          "equals": "Igual a",
-          "starts_with": "Empiece por"
+          "lt": "Menor que",
+          "eq": "Igual que",
+          "gt": "Mayor que",
+          "contains": "Contenga"
+        },
+        "actions": {
+          "queue": "Cola",
+          "self_reply": "Autorespuesta",
+          "send_copy": "Enviar copia",
+          "transfer": "Transferir"
+        },
+        "template": "Plantilla",
+        "copy_to": "Destinatario",
+        "value_placeholder": "Ej: factura",
+        "value_placeholder_address": "Ej: example.com",
+        "applied_in": "En {{count}} cuentas de correo",
+        "missing_value": "valor de la condición",
+        "missing_copy": "destinatario de la copia",
+        "missing_group": "grupo",
+        "missing_template": "plantilla",
+        "errors": {
+          "value_required": "El valor de la condición es obligatorio",
+          "copy_required": "El destinatario es obligatorio",
+          "group_required": "Elige un grupo",
+          "template_required": "Elige una plantilla"
         },
         "name_placeholder": "Ej: Facturas",
         "toasts": {
@@ -1347,7 +1381,12 @@
       "mailboxes_plural": "cuentas de correo",
       "triggers_plural": "triggers",
       "section_general": "General",
-      "action": "Acción"
+      "action": "Acción",
+      "address_placeholder": "Ej: ventas@example.com",
+      "group_placeholder": "Elige un grupo",
+      "errors": {
+        "email_invalid": "Introduce un email válido"
+      }
     },
     "search_placeholder": "Buscar {{entity}}…",
     "errors": {

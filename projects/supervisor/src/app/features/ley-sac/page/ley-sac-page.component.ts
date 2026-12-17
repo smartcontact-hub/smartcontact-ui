@@ -7,7 +7,7 @@ import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
 
 /**
  * LEY SAC — la página del Supervisor que aloja el monitor de BI. El iframe ocupa lo que queda de ventana bajo el título
- * y el monitor hace scroll por dentro: así sus filtros se quedan arriba al bajar (DD-298). La página no hace scroll, y
+ * y el monitor hace scroll por dentro: así sus filtros se quedan arriba al bajar (DD-299). La página no hace scroll, y
  * sigue habiendo una sola barra. La página solo pone el título y el tema: exportar y las definiciones viven dentro del
  * monitor, junto a lo suyo (DD-290).
  *
@@ -94,7 +94,7 @@ export class LeySacPageComponent {
     const win = this.doc.defaultView;
     const onMessage = (e: MessageEvent) => {
       if (e.source !== this.frame()?.nativeElement.contentWindow || !isScEmbedMessage(e.data)) return;
-      /* El alto ya no da el tamaño (el iframe ocupa la ventana, DD-298): solo dice que el monitor está pintado. */
+      /* El alto ya no da el tamaño (el iframe ocupa la ventana, DD-299): solo dice que el monitor está pintado. */
       if (e.data.type === 'sc-embed:height') this.ready.set(true);
     };
     win?.addEventListener('message', onMessage);

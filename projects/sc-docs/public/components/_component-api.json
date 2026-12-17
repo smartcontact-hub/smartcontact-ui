@@ -1772,7 +1772,7 @@
       "cuando": "Para un sí/no independiente, o para la casilla de un grupo elegido A MEDIAS (tiene tercer estado). Para activar algo al instante, `sc-toggleswitch`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/checkbox/sc-checkbox.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=148-6321",
-      "usosSupervisor": 38,
+      "usosSupervisor": 39,
       "relaciones": {
         "alternativas": [
           "sc-toggleswitch"
@@ -3733,7 +3733,7 @@
       "cuando": "Para elegir una fecha del calendario, cuando importa el día concreto y no un rango relativo («últimos 7 días»).",
       "fuente": "projects/ui-smartcontact/src/lib/components/datepicker/sc-datepicker.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=109-10137",
-      "usosSupervisor": 8,
+      "usosSupervisor": 10,
       "relaciones": {
         "alternativas": [],
         "usa": [
@@ -5745,7 +5745,7 @@
       "cuando": "Para el índice lateral de un formulario largo, que dice por dónde vas.",
       "fuente": "projects/ui-smartcontact/src/lib/components/form-section-nav/sc-form-section-nav.component.ts",
       "figma": null,
-      "usosSupervisor": 6,
+      "usosSupervisor": 8,
       "relaciones": {
         "alternativas": [],
         "usa": [
@@ -6958,7 +6958,7 @@
       "cuando": "Para texto de una línea. Si puede ocupar varias, `sc-textarea`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/inputtext/sc-inputtext.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=23-835",
-      "usosSupervisor": 51,
+      "usosSupervisor": 52,
       "relaciones": {
         "alternativas": [
           "sc-textarea"
@@ -9207,7 +9207,7 @@
       "cuando": "Para una sección con título dentro de un formulario o una ficha.",
       "fuente": "projects/ui-smartcontact/src/lib/components/section-card/sc-section-card.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=12610-23284",
-      "usosSupervisor": 42,
+      "usosSupervisor": 39,
       "relaciones": {
         "alternativas": [],
         "usa": [

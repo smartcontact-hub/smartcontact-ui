@@ -8,8 +8,10 @@ export interface MailServer {
   readonly password: string;
 }
 
-/** Qué se hace con un correo que no casa con ningún trigger: transferirlo a un grupo o dejarlo en una cola. */
+/** La acción por defecto de una cuenta, para el correo que no casa con ningún trigger: transferirlo a un grupo o dejarlo
+ *  en su cola. En el orden de Voice. */
 export type EmailAction = 'transfer' | 'queue';
+export const MAILBOX_ACTIONS: readonly EmailAction[] = ['transfer', 'queue'];
 
 /**
  * Una cuenta de correo: el buzón del que el grupo recibe los emails (repositorio de Email, DD-185). Como en Voice,
@@ -25,23 +27,43 @@ export interface Mailbox {
   readonly totalEmails: number;
   readonly incoming: MailServer;
   readonly outgoing: MailServer;
-  /** Los triggers marcados: se prueban sobre cada correo que entra. */
+  /**
+   * Los triggers que aplica, EN SU ORDEN: Voice los lista arriba en el orden guardado y manda ese orden al guardar. Es
+   * el único sitio donde vive la relación entre cuentas y triggers: el editor del trigger marca la misma, desde su lado.
+   */
   readonly triggerIds: readonly number[];
   readonly defaultAction: EmailAction;
-  /** El grupo al que va por defecto (su nombre); vacío, ninguno. */
+  /** El grupo al que va por defecto (su nombre). Obligatorio, como en Voice; vacío solo mientras se rellena el alta. */
   readonly defaultTarget: string;
 }
 
-/** El campo del correo sobre el que mira una condición. */
+/** El campo del correo sobre el que mira una condición, en el orden de Voice. */
 export type TriggerField = 'body' | 'date' | 'from' | 'subject' | 'time' | 'to';
 export const TRIGGER_FIELDS: readonly TriggerField[] = ['body', 'date', 'from', 'subject', 'time', 'to'];
 
-export type TriggerOperator = 'contains' | 'not_contains' | 'equals' | 'starts_with';
-export const TRIGGER_OPERATORS: readonly TriggerOperator[] = ['contains', 'not_contains', 'equals', 'starts_with'];
+/** Qué se escribe en el valor: texto, una fecha o una hora. Voice cambia el tipo del campo con el del correo. */
+export type TriggerValueKind = 'text' | 'date' | 'time';
+export function kindOfField(field: TriggerField): TriggerValueKind {
+  return field === 'date' ? 'date' : field === 'time' ? 'time' : 'text';
+}
 
 /**
- * Un trigger: una condición sobre un correo y qué hacer cuando se cumple (transferirlo a un grupo o dejarlo en una cola).
- * Cuelga de un buzón (`mailboxId`), que es de quien lo aplica.
+ * Los operadores de Voice, en su orden: «Menor que», «Igual que» y «Mayor que» comparan una fecha o una hora, y
+ * «Contenga» busca en un texto. Cada campo ofrece solo los suyos (`operatorsFor`).
+ */
+export type TriggerOperator = 'lt' | 'eq' | 'gt' | 'contains';
+export const TRIGGER_OPERATORS: readonly TriggerOperator[] = ['lt', 'eq', 'gt', 'contains'];
+export function operatorsFor(field: TriggerField): readonly TriggerOperator[] {
+  return kindOfField(field) === 'text' ? ['contains'] : ['lt', 'eq', 'gt'];
+}
+
+/** Lo que hace un trigger cuando se cumple su condición, con las cuatro acciones de Voice y en su orden. */
+export type TriggerAction = 'queue' | 'self_reply' | 'send_copy' | 'transfer';
+export const TRIGGER_ACTIONS: readonly TriggerAction[] = ['queue', 'self_reply', 'send_copy', 'transfer'];
+
+/**
+ * Un trigger: una condición sobre un correo y qué hacer cuando se cumple. Las cuentas que lo aplican no van aquí: son
+ * las que lo tienen en su `triggerIds`.
  */
 export interface EmailTrigger {
   readonly id: number;
@@ -52,11 +74,15 @@ export interface EmailTrigger {
   readonly modifiedAt: string;
   readonly field: TriggerField;
   readonly operator: TriggerOperator;
+  /** Lo que se busca o con qué se compara: un texto, una fecha `AAAA-MM-DD` o una hora `HH:mm`. */
   readonly value: string;
-  readonly action: EmailAction;
-  /** El grupo de destino (su nombre); vacío, «Ningún grupo». */
+  readonly action: TriggerAction;
+  /** «Cola» y «Transferir»: el grupo (su nombre). En la cola, vacío es «Ningún grupo»; al transferir siempre hay uno. */
   readonly target: string;
-  readonly mailboxId: number | null;
+  /** «Autorespuesta»: la plantilla de correo que se contesta (repositorio de Plantillas, las de tipo Email). */
+  readonly templateId: number | null;
+  /** «Enviar copia»: la dirección a la que se manda. */
+  readonly copyTo: string;
 }
 
 const SIN_SERVIDOR: MailServer = { host: '', port: '', user: '', password: '' };
@@ -67,12 +93,12 @@ const MAILBOX_SEED: readonly Mailbox[] = [
     name: 'soporte@example.com',
     createdAt: '2026-04-08T09:53:53',
     modifiedAt: '2026-10-05T16:33:12',
-    totalEmails: 0,
-    incoming: { host: 'imap.example.com', port: '993', user: 'soporte@example.com', password: '' },
-    outgoing: { host: 'smtp.example.com', port: '587', user: 'soporte@example.com', password: '' },
-    triggerIds: [1],
+    totalEmails: 1284,
+    incoming: { host: 'imap.example.com', port: '993', user: 'soporte@example.com', password: 'Marea-7410' },
+    outgoing: { host: 'smtp.example.com', port: '587', user: 'soporte@example.com', password: 'Marea-7410' },
+    triggerIds: [3, 1],
     defaultAction: 'queue',
-    defaultTarget: '',
+    defaultTarget: 'Online Support',
   },
 ];
 
@@ -88,8 +114,9 @@ const TRIGGER_SEED: readonly EmailTrigger[] = [
     operator: 'contains',
     value: 'factura',
     action: 'transfer',
-    target: '',
-    mailboxId: 1,
+    target: 'Grupo pedidos',
+    templateId: null,
+    copyTo: '',
   },
   {
     id: 2,
@@ -103,14 +130,31 @@ const TRIGGER_SEED: readonly EmailTrigger[] = [
     value: 'urgente',
     action: 'queue',
     target: '',
-    mailboxId: 1,
+    templateId: null,
+    copyTo: '',
+  },
+  {
+    id: 3,
+    name: 'Acuse de recibo',
+    description: 'Contesta al momento a quien abre una reclamación',
+    label: 'reclamaciones',
+    createdAt: '2026-11-03T10:12:40',
+    modifiedAt: '2026-11-21T17:05:18',
+    field: 'subject',
+    operator: 'contains',
+    value: 'reclamación',
+    action: 'self_reply',
+    target: '',
+    templateId: 7,
+    copyTo: '',
   },
 ];
 
 export const MailboxesStore = createRepoStore<Mailbox>('MailboxesStore', {
   storageKey: 'sc-mailboxes-repo',
   versionKey: 'sc-mailboxes-repo-v',
-  currentVersion: 1,
+  // 2: los triggers en su orden, el grupo por defecto obligatorio y las contraseñas guardadas (la cuenta de Voice).
+  currentVersion: 2,
   defaults: MAILBOX_SEED,
 });
 
@@ -118,7 +162,8 @@ export const EmailTriggersStore = createRepoStore<EmailTrigger>('EmailTriggersSt
   storageKey: 'sc-email-triggers-repo',
   versionKey: 'sc-email-triggers-repo-v',
   // 2: el segundo trigger de fábrica se llama como un caso de verdad, «Urgentes» (DD-291), ahora que sale en el hub.
-  currentVersion: 2,
+  // 3: las acciones y los operadores de Voice, y sin `mailboxId`: las cuentas que lo aplican son las que lo marcan.
+  currentVersion: 3,
   defaults: TRIGGER_SEED,
 });
 
