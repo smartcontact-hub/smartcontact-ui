@@ -38,6 +38,7 @@ export const SC_ICONS = {
     descargar: 'download',
     importar: 'upload',
     copiar: 'content_copy',
+    copiarDias: 'event_repeat',
     buscar: 'search',
     configuracion: 'settings',
     retroceder10: 'replay_10',

@@ -25,122 +25,112 @@
   <!-- El molde ancho de los editores con resumen (`page__inner--resultado`: hasta 1600 desde 1340): el editor es solo la
        semana, y el mapa gana con el ancho cada media hora que se puede apretar. -->
   <div class="page__inner page__inner--resultado">
-    <!-- pieza nueva: DD-272, el nombre y la descripción se escriben en el título y el subtítulo (como en los editores de
-         disponibilidad de las agendas en línea), sin un campo «Nombre» que repita el título. -->
-    <div class="cabecera">
-      <div class="cabecera__texto">
-        <div class="titulo">
-          <!-- El nombre y su lápiz, una sola pieza: al pasar el ratón se marcan juntos y el lápiz lleva al campo. -->
-          <div class="titulo__nombre">
-            <h1 class="page__heading sc-text-title-semibold">
-              <span class="editable" [attr.data-valor]="form().name || ('repositories.horarios.name_title_placeholder' | translate)">
-                <input
-                  id="horario-name"
-                  class="editable__campo"
-                  type="text"
-                  size="1"
-                  autocomplete="off"
-                  spellcheck="false"
-                  required
-                  [attr.maxlength]="nombreMaximo"
-                  [attr.aria-label]="'repositories.columns.name' | translate"
-                  [attr.aria-invalid]="nameError() ? true : null"
-                  [attr.aria-describedby]="nameError() ? 'horario-name-error' : null"
-                  [placeholder]="'repositories.horarios.name_title_placeholder' | translate"
-                  [value]="form().name"
-                  (input)="update('name', $any($event.target).value)"
-                  (focus)="recordarAlEntrar($event)"
-                  (keydown.enter)="$any($event.target).blur()"
-                  (keydown.escape)="volverAlSalir($event, 'name')"
-                  (focusout)="dejarNombre($event)"
-                />
-              </span>
-            </h1>
-            <!-- El lápiz es la etiqueta del nombre: lleva al campo sin ser una parada más del tabulador. -->
-            <label class="editable__lapiz" for="horario-name" [pTooltip]="'repositories.horarios.rename' | translate" tooltipPosition="top">
-              <sc-icon name="edit" [size]="14" aria-hidden="true" />
-              <span class="visually-hidden">{{ 'repositories.horarios.rename' | translate }}</span>
-            </label>
-          </div>
-          <!-- El aviso del nombre, en la misma línea del título: debajo empujaría el mapa media línea justo cuando se está
-               dibujando (salta al primer clic de un horario nuevo, que es cuando el nombre se deja vacío). -->
-          @if (nameError(); as error) {
-            <p id="horario-name-error" class="cabecera__error sc-text-caption-regular">
-              <sc-icon name="error" [size]="14" aria-hidden="true" />{{ error }}
-            </p>
-          }
-        </div>
-        <!-- DD-293: la descripción, en su caja con rótulo, como en Agendas, Festivos y Email: escrita como subtítulo no se veía
-             que se pudiera escribir. El nombre sigue siendo el título (DD-272 §1). -->
-        <sc-inputtext
-          class="cabecera__descripcion"
-          inputId="horario-description"
-          fluid
-          [label]="'repositories.columns.description' | translate"
-          [placeholder]="'repositories.placeholders.description' | translate"
-          [maxlength]="descripcionMaxima"
-          [value]="form().description"
-          (valueChange)="update('description', $event)"
-        />
-      </div>
-      <!-- A la derecha del título, lo que dice cómo leer el mapa y a quién afecta: la zona de sus horas (arriba, a la altura del
-           título) y dónde se aplica (cada sitio con su icono y su número; al pasar el ratón o llegar con el teclado, sus nombres).
-           Rótulo y valor en dos columnas: los dos rótulos alineados y los dos valores empezando en el mismo sitio, ceñidos a
-           lo que dicen. Sin usos, nada: en un horario nuevo es lo esperado. Con poco ancho, debajo del título. -->
-      <div class="cabecera__lado">
-        <span id="horario-zona-rotulo" class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.timezone' | translate }}</span>
-        <sc-select
-          class="zona__campo"
-          inputId="horario-zona"
-          size="sm"
-          filled
-          filter
-          filterBy="busca"
-          ariaLabelledBy="horario-zona-rotulo"
-          [options]="zonas()"
-          optionLabel="label"
-          optionValue="value"
-          [value]="form().timezone"
-          (valueChange)="update('timezone', $any($event))"
-        />
-        @if (relojAlli(); as reloj) {
-          <!-- DD-289: qué hora es allí y cuánto va de su reloj al de quien mira; solo cuando no marcan lo mismo. -->
-          <span class="zona__reloj sc-text-caption-regular">{{ reloj }}</span>
-        }
-        @if (chipsDeUso().length > 0) {
-          <span class="contexto__rotulo sc-text-caption-semibold">{{ 'repositories.horarios.applied_in' | translate }}</span>
-          <div class="aplicado">
-            <!-- pieza nueva: DD-272, cada sitio es un botón con su chip: al pasar el ratón, sus primeros nombres; al pulsarlo (o
-                 con Intro), la lista entera en un globo pegado a él. Con el teclado, la lista es el camino: el tooltip de PrimeNG
-                 no sale con el foco cuando hay un componente suyo dentro (engancha el foco al chip, que no se enfoca). -->
-            @for (c of chipsDeUso(); track c.tipo) {
-              <button
-                type="button"
-                class="aplicado__uso"
-                [pTooltip]="c.tip"
-                [tooltipDisabled]="!c.tip"
-                tooltipPosition="bottom"
-                tooltipEvent="both"
-                aria-haspopup="dialog"
-                [attr.aria-expanded]="listaVisible() && usoAbierto() === c.tipo"
-                [attr.aria-label]="c.aria"
-                (click)="abrirUsos(c.tipo, $event)"
-              >
-                <sc-chip [icon]="c.icono" [label]="c.etiqueta" />
-              </button>
-            }
-          </div>
-        }
-      </div>
-    </div>
+    <!-- DD-294: el título dice el nombre, como en Agendas, Festivos y Email. -->
+    <h1 class="page__heading cabecera sc-text-title-semibold">{{ form().name.trim() || ('repositories.horarios.create_title' | translate) }}</h1>
 
-    <!-- El mapa de la semana (se arrastra sobre las horas) y, a su lado, las franjas de cada día para escribir las horas. Sin tarjeta. -->
-    <sc-horario-semana-vista
-      [semana]="form().week"
-      [zona]="form().timezone"
-      [falta]="faltaDeSemana()"
-      (semanaChange)="update('week', $event)"
-    />
+    <!-- DD-294: dos tarjetas. A la izquierda, lo que se escribe (nombre, descripción y zona) y dónde se aplica; a la derecha, la
+         semana: el mapa, las horas de cada día y, al pie, la semana escrita y lo que suma. Por debajo de 1340, los datos pasan
+         encima y el mapa recupera el ancho. -->
+    <div class="dos-columnas">
+      <sc-section-card class="dos-columnas__datos" titleKey="repositories.horarios.section_general" icon="tune" fill>
+        <div class="datos">
+          <sc-inputtext
+            inputId="horario-name"
+            fluid
+            required
+            [label]="'repositories.columns.name' | translate"
+            [placeholder]="'repositories.horarios.name_placeholder' | translate"
+            [maxlength]="nombreMaximo"
+            [value]="form().name"
+            [helperText]="nameHint()"
+            [error]="nameError()"
+            (valueChange)="update('name', $event)"
+            (focusout)="dejarNombre($event)"
+          />
+          <!-- La descripción en su caja, que crece con el texto (DD-293): en la columna estrecha, una línea la cortaba. -->
+          <sc-textarea
+            inputId="horario-description"
+            fluid
+            autoResize
+            [rows]="4"
+            [maxlength]="descripcionMaxima"
+            [label]="'repositories.columns.description' | translate"
+            [placeholder]="'repositories.placeholders.description' | translate"
+            [value]="form().description"
+            (valueChange)="update('description', $event)"
+          />
+          <!-- Bajo la zona, qué hora es allí cuando no es la de quien mira (DD-289). -->
+          <sc-select
+            inputId="horario-zona"
+            filter
+            filterBy="busca"
+            [label]="'repositories.horarios.timezone' | translate"
+            [helperText]="relojAlli() ?? undefined"
+            [options]="zonas()"
+            optionLabel="label"
+            optionValue="value"
+            [value]="form().timezone"
+            (valueChange)="update('timezone', $any($event))"
+          />
+          <!-- Al pie de la tarjeta, tras una raya, a la altura del pie de la semana (DD-294): la baldosa a la izquierda y, a su
+               lado, la clave y los sitios uno encima de otro. -->
+          <div class="datos__usos aplicado">
+            <!-- pieza nueva: DD-294, la baldosa de sc-fact-row sola: el par pone el valor debajo de ella si no cabe, y aquí nunca cabe -->
+            <sc-icon-tile icon="link" tone="brand" aria-hidden="true" />
+            <dl class="aplicado__lista resumen__usos">
+              <dt class="aplicado__clave sc-text-caption-regular">{{ 'repositories.horarios.applied_in' | translate }}</dt>
+              <!-- Cada sitio con su cifra abre su lista entera en un globo pegado a ella; uno solo, su nombre, que lleva a su ficha
+                   si la tiene. Sin tooltip: una sola forma de ver los nombres. Sin usos, dicho sin aviso (DD-217). -->
+              <dd class="aplicado__valor sc-text-body-regular">
+                @for (c of partesDeUso(); track c.tipo; let primero = $first) {
+                  @if (!primero) {
+                    {{ 'repositories.horarios.usage_and' | translate }}
+                  }
+                  @if (!c.uno) {
+                    <button
+                      type="button"
+                      class="resumen__uso"
+                      aria-haspopup="dialog"
+                      [attr.aria-expanded]="listaVisible() && usoAbierto() === c.tipo"
+                      (click)="abrirUsos(c.tipo, $event)"
+                    >{{ c.etiqueta }}</button>
+                  } @else if (c.grupoId !== null) {
+                    <a class="resumen__uso" [routerLink]="['/admin/grupos/editar', c.grupoId]" [attr.aria-label]="c.entero">{{ c.etiqueta }}</a>
+                  } @else {
+                    <span><span aria-hidden="true">{{ c.etiqueta }}</span><span class="visually-hidden">{{ c.entero ?? c.etiqueta }}</span></span>
+                  }
+                } @empty {
+                  {{ 'repositories.horarios.see_uses_none' | translate }}
+                }
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </sc-section-card>
+
+      <sc-section-card class="dos-columnas__semana" titleKey="repositories.horarios.section_week" hintKey="repositories.horarios.section_week_hint" icon="schedule" fill>
+        <!-- El mapa de la semana (se arrastra sobre las horas) y, a su lado, las horas de cada día, su «+» y copiarlo. -->
+        <sc-horario-semana-vista
+          class="semana-mapa"
+          [semana]="form().week"
+          [zona]="form().timezone"
+          [falta]="faltaDeSemana()"
+          (semanaChange)="update('week', $event)"
+        />
+        <!-- Al pie, la semana como la leen Grupos › Chat y la lista, en trozos que bajan enteros, y lo que suma. -->
+        <div class="semana-pie">
+          <p class="semana-pie__semana sc-text-body-semibold">
+            @for (trozo of semanaEnTrozos(); track $index; let primero = $first) {
+              @if (!primero) {
+                <span aria-hidden="true">·</span>
+              }
+              <span>{{ trozo }}</span>
+            }
+          </p>
+          <p class="semana-pie__total sc-text-body-regular">{{ horasALaSemana() }}</p>
+        </div>
+      </sc-section-card>
+    </div>
 
     <!-- Dónde se aplica, entero: el título con la cifra, el buscador si son muchos y la lista, que se desplaza dentro del globo. -->
     <p-popover #listaDeUsos [style]="estiloListaDeUsos" [pt]="ptListaDeUsos" [focusOnShow]="false" (onShow)="usosAbiertos()" (onHide)="usosCerrados()">
