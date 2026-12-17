@@ -10,7 +10,9 @@ import {
   ScFactRowComponent,
   ScInputTextComponent,
   ScSearchComponent,
+  ScSectionCardComponent,
   ScSelectComponent,
+  ScTextareaComponent,
 } from '@smartcontact-hub/components';
 
 import type { DirtyAware } from '@core/guards';
@@ -23,9 +25,9 @@ import { ayudaDeObligatorio, dejoElCampo, ocasionDeAvisar } from '@shared/utils/
 import { nombreDeCopia } from '@shared/utils/copy-name';
 import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
 import { createFormDirtyState } from '@shared/utils/form-dirty-state';
-import { SummaryKpiComponent } from '@shared/components';
 
 import { HorarioSemanaVistaComponent } from '../components/horario/horario-semana-vista.component';
+import { DIAS_DE_LA_SEMANA } from '../components/horario/horario-semana.component';
 import { duracionCorta, minutosDeLaSemana } from '../state/horario-duracion';
 import { subcanalesConHorario } from '../state/horario-uso.service';
 import { CLAVE_DE_USO, type TipoDeUso, usosDelHorario } from '../state/horario-usos';
@@ -35,6 +37,7 @@ import {
   NOMBRE_MAXIMO,
   normalizarHorario,
   partirMedianoche,
+  resumenDeLaSemana,
   unirMedianoche,
   validarSemana,
   zonaParaUnoNuevo,
@@ -90,7 +93,8 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
     ScInputTextComponent,
     ScSearchComponent,
     ScSelectComponent,
-    SummaryKpiComponent,
+    ScSectionCardComponent,
+    ScTextareaComponent,
     TooltipModule,
     TranslateModule,
   ],
@@ -194,13 +198,27 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
 
   /* ── Lo que se enseña ─────────────────────────────────────────────────────────────────────────────────────────── */
 
-  /** Los días con alguna franja, para el anillo del resumen (DD-294): «5 de 7». */
-  protected readonly diasAbiertos = computed(() => this.form().week.filter((dia) => dia.length > 0).length);
-
-  /** «42 h a la semana», bajo los días abiertos (DD-294); sin franjas, «0 h». */
-  protected readonly horasDeLaSemana = computed(() => {
+  private readonly diasCortos = computed(() => {
     this.lang();
-    return duracionCorta(minutosDeLaSemana(this.form().week), (clave, p) => this.translate.instant(`repositories.horarios.sv.${clave}`, p) as string);
+    return DIAS_DE_LA_SEMANA.map((d) => this.translate.instant(`repositories.horarios.days_short.${d}`) as string);
+  });
+
+  /**
+   * La semana como la leen Grupos › Chat y la lista («L–J 09:00–18:00; V 09:00–15:00»), al pie del mapa (DD-294), en sus
+   * trozos: cada trozo baja entero. Tras cada raya, un unidor de palabras (U+2060): la línea no se parte en «09:00–» / «15:00».
+   */
+  protected readonly semanaEnTrozos = computed(() => {
+    this.lang();
+    return resumenDeLaSemana(this.form().week, this.diasCortos(), this.translate.instant('repositories.horarios.closed'), this.translate.instant('repositories.horarios.all_day'))
+      .split('; ')
+      .map((trozo) => trozo.replaceAll('–', '–\u2060'));
+  });
+
+  /** «42 h a la semana», al pie del mapa (DD-294); sin franjas, «0 h a la semana». */
+  protected readonly horasALaSemana = computed(() => {
+    this.lang();
+    const total = duracionCorta(minutosDeLaSemana(this.form().week), (clave, p) => this.translate.instant(`repositories.horarios.sv.${clave}`, p) as string);
+    return this.translate.instant('repositories.horarios.sv.total', { hours: total }) as string;
   });
 
   private readonly traducir = (clave: string, params?: Record<string, string>): string => this.translate.instant(clave, params) as string;

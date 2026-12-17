@@ -6,65 +6,58 @@
   background: var(--sc-bg-canvas);
 }
 
-/* Arriba, lo que se escribe y, a su derecha, el resumen (DD-294), a 28 (el aire entre grupos); el mapa, debajo, a todo el ancho.
- * Con poco ancho, el resumen pasa encima de los campos. */
-.cabeza {
+/* Dos tarjetas (DD-294): los datos a la izquierda, a su medida, y la semana a la derecha con el resto, a 14 (las tarjetas
+ * de una ficha). Por debajo de 1340, los datos pasan encima y el mapa recupera todo el ancho. */
+.dos-columnas {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: 'campos resumen';
-  column-gap: var(--sc-spacing-2);
-  row-gap: var(--sc-spacing-1);
+  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  gap: var(--sc-spacing-1);
   align-items: start;
-  margin-block-end: var(--sc-spacing-2);
 
-  @media (max-width: 899px) {
+  @media (max-width: 1339px) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'resumen'
-      'campos';
   }
 }
 
-/* Nombre y zona en una fila; la descripción, debajo, a lo ancho de los dos. Con poco ancho, uno debajo de otro. */
-.campos {
-  grid-area: campos;
+/* Nombre, descripción, zona y dónde se aplica, uno debajo de otro; con la tarjeta encima del mapa, en dos columnas. */
+.datos {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas:
-    'nombre zona'
-    'descripcion descripcion';
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sc-spacing-1);
 
-  @media (max-width: 599px) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'nombre'
-      'zona'
-      'descripcion';
-  }
-}
-
-.campos__nombre {
-  grid-area: nombre;
-}
-
-.campos__zona {
-  grid-area: zona;
-}
-
-.campos__descripcion {
-  grid-area: descripcion;
-}
-
-/* Las dos tarjetas del resumen, en fila y de la misma altura (DD-130), sea cual sea su ancho. */
-.cabeza__resumen {
-  grid-area: resumen;
-
-  .resumen__cards {
-    display: grid;
+  @media (max-width: 1339px) and (min-width: 900px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: stretch;
   }
+}
+
+.datos__usos {
+  margin: 0;
+}
+
+/* Al pie del mapa: la semana escrita a la izquierda y lo que suma a la derecha, separadas del mapa por una raya. */
+.semana-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
+  margin-block-start: var(--sc-spacing-1);
+  padding-block-start: var(--sc-spacing-1);
+  border-block-start: 1px solid var(--sc-border-subtle);
+  color: var(--sc-text-secondary);
+}
+
+/* Trozos que bajan enteros, nunca «09:00–» / «15:00». */
+.semana-pie__semana {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sc-spacing-0-25);
+  flex: 1 1 auto;
+  margin: 0;
+  color: var(--sc-text-primary);
+}
+
+.semana-pie__total {
+  margin: 0;
 }
 
 /* El bloque de campos de Festivos, que comparte esta hoja. */

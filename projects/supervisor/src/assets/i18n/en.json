@@ -1824,8 +1824,7 @@
       "usage_search_groups": "Search groups",
       "usage_search_calendars": "Search calendars",
       "usage_no_match": "Nothing matches “{{query}}”",
-      "summary_title": "Summary",
-      "summary_days": "Open days"
+      "summary_title": "Summary"
     },
     "festivos": {
       "title": "Holidays",

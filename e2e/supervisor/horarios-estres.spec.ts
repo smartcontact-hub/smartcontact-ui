@@ -319,10 +319,7 @@ test('«Copiar el día» lleva las franjas de un día a los que se marquen; «La
 
 test('horas por día y total de la semana: al lado de cada día y en el resumen, cortas («3 h 30»), con la leyenda del mapa (DD-294)', async ({ page }) => {
   await goto(page, POSTVENTA);
-  const dias = page.locator('.cabeza__resumen sc-summary-kpi');
-  const total = dias.locator('.resumen__note');
-  await expect(dias).toContainText('Días abiertos');
-  await expect(dias.locator('.visually-hidden').first()).toHaveText('5 de 7');
+  const total = page.locator('.semana-pie__total');
   await expect(fila(page, 0).locator('.fila__horas')).toHaveText('9 h');
   await expect(fila(page, 4).locator('.fila__horas')).toHaveText('6 h');
   await expect(fila(page, 5).locator('.fila__horas')).toHaveText('');
@@ -340,7 +337,7 @@ test('horas por día y total de la semana: al lado de cada día y en el resumen,
 
 test('«Aplicado en», en el resumen: un grupo solo es su enlace, y una cifra abre la lista', async ({ page }) => {
   await goto(page, POSTVENTA);
-  const usos = page.locator('.cabeza__resumen .resumen__usos');
+  const usos = page.locator('.datos .resumen__usos');
   await expect(usos.locator('.sc-fact-row__key')).toContainText('Aplicado en');
   await expect(usos.locator('.sc-fact-row__value')).toHaveText(/^\s*Reclamaciones y \d+ calendarios\s*$/);
   await expect(usos.getByRole('link', { name: 'Reclamaciones' })).toHaveAttribute('href', /\/admin\/grupos\/editar\/12$/);
@@ -371,12 +368,12 @@ test('guardar: «Descartar cambios» vuelve atrás, Ctrl+S guarda, y duplicar co
 
 test('guardar como copia: la copia dice dónde se usa ella, no el original, y guardarla no cuenta los grupos del original', async ({ page }) => {
   await goto(page, POSTVENTA);
-  await expect(page.locator('.cabeza__resumen .resumen__usos')).toContainText('Reclamaciones');
+  await expect(page.locator('.datos .resumen__usos')).toContainText('Reclamaciones');
   await arrastrar(page, 5, 10 * 60, 14 * 60);
   await guardar(page).click();
   await page.locator('.p-dialog').getByRole('button', { name: 'Guardar como copia' }).click();
   await expect(page.locator('#horario-name')).toHaveValue('Postventa (1)');
-  await expect(page.locator('.cabeza__resumen .resumen__usos')).not.toContainText('Reclamaciones');
+  await expect(page.locator('.datos .resumen__usos')).not.toContainText('Reclamaciones');
 
   // Los calendarios de «Aplicado en» son de ejemplo por id (`horario-usos.ts`): la copia tiene los suyos, pero ningún grupo.
   await arrastrar(page, 6, 10 * 60, 14 * 60);
@@ -757,7 +754,7 @@ for (const [idioma, texto] of [['en', 'Timezone'], ['fr', 'Fuseau horaire'], ['p
   test(`idiomas: en ${idioma}, sin claves sin traducir`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem('sc-language', l), idioma);
     await goto(page, POSTVENTA);
-    await expect(page.locator('.campos').getByText(texto, { exact: true })).toBeVisible();
+    await expect(page.locator('.datos').getByText(texto, { exact: true })).toBeVisible();
     const crudas = await page.locator('main').evaluate((m) => (m.textContent ?? '').match(/repositories\.[a-z_.]+/g) ?? []);
     expect(crudas).toEqual([]);
   });
