@@ -53,6 +53,11 @@ import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
 
 type Opt<T> = { readonly label: string; readonly value: T; readonly disabled?: boolean };
 
+/** Los paneles de PrimeNG que se abren sobre el monitor: el calendario (no el que va en línea), los desplegables y los
+ *  popovers. */
+const CALENDARIO = '.p-datepicker-panel:not(.p-datepicker-panel-inline)';
+const CAPAS_ABIERTAS = `${CALENDARIO}, .p-select-overlay, .p-popover`;
+
 /** El día de `d` más `n` días, a medianoche. */
 const masDias = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 /** El lunes de la semana de `d`: la semana va de lunes a domingo. */
@@ -330,6 +335,42 @@ export class LeySacMonitorComponent {
     };
     win.addEventListener('message', onMessage);
 
+    /* Lo que está abierto (calendario, desplegables, definiciones) se cierra cuando el foco sale del iframe y cuando
+     * quien mira hace scroll fuera de ello. Un clic en el Supervisor no llega aquí, así que PrimeNG no lo ve como «clic
+     * fuera»; y con los filtros fijos, un panel abierto se iría con la página por detrás de ellos (DD-299). Se cierra
+     * como lo cierra PrimeNG: con un clic fuera de él. */
+    const doc = this.doc;
+    const cerrarCapas = () => {
+      if (!doc.querySelector(CAPAS_ABIERTAS)) return;
+      for (const type of ['mousedown', 'click']) doc.body.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0 }));
+    };
+    /* Al salir, después del `blur`, y otra vez cada 100 ms mientras siga algo abierto y el foco no vuelva: PrimeNG solo
+     * escucha el clic de fuera cuando el panel ha terminado de abrirse, y salir justo después de abrirlo no lo cerraba. */
+    const alSalir = () => {
+      let intentos = 0;
+      const intentar = () => {
+        cerrarCapas();
+        if (doc.querySelector(CAPAS_ABIERTAS) && !doc.hasFocus() && ++intentos < 10) setTimeout(intentar, 100);
+      };
+      setTimeout(intentar);
+    };
+    /* La rueda o el dedo, no el evento `scroll`: también lo lanza el navegador al llevar a la vista lo que se enfoca, y
+     * cerraría el calendario nada más abrirlo. Bajar dentro de un desplegable largo no lo cierra. */
+    const alBajar = (e: Event) => {
+      if (!(e.target instanceof Element && e.target.closest(CAPAS_ABIERTAS))) cerrarCapas();
+    };
+    win.addEventListener('blur', alSalir);
+    doc.addEventListener('wheel', alBajar, { passive: true });
+    doc.addEventListener('touchmove', alBajar, { passive: true });
+    /* Escape cierra también con el foco en un atajo o tras clicar el fondo del panel, donde PrimeNG no lo escucha. Como
+     * su propio Escape, devuelve el foco al campo; antes de cerrar, para que el foco no lo vuelva a abrir. */
+    const onKeydown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !doc.querySelector(CAPAS_ABIERTAS)) return;
+      if (doc.querySelector(CALENDARIO)) doc.querySelector<HTMLInputElement>('sc-datepicker input')?.focus();
+      cerrarCapas();
+    };
+    doc.addEventListener('keydown', onKeydown);
+
     /* Alto: se avisa cada vez que cambia, para que la página que aloja no tenga doble scroll. */
     const post = (m: ScEmbedMessage) => win.parent !== win && win.parent.postMessage(m, '*');
     /* Se mide el propio monitor, no el documento: el `body` de la app ocupa la ventana y daría el alto del iframe. */
@@ -344,6 +385,10 @@ export class LeySacMonitorComponent {
 
     destroyRef.onDestroy(() => {
       win.removeEventListener('message', onMessage);
+      win.removeEventListener('blur', alSalir);
+      doc.removeEventListener('wheel', alBajar);
+      doc.removeEventListener('touchmove', alBajar);
+      doc.removeEventListener('keydown', onKeydown);
       ro.disconnect();
     });
   }

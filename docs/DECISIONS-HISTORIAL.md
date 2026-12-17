@@ -72,8 +72,12 @@ ese montaje un `position: sticky` dentro del iframe no se pega nunca, porque den
 monitor llevaba `overflow: hidden`, que lo convierte en un contenedor de scroll quieto.
 
 **Decisión** · El iframe ocupa lo que queda de ventana bajo el título (`100dvh` menos la barra de arriba) y el monitor
-hace scroll por dentro, en su documento. La caja de filtros es `sticky` arriba, con `--sc-z-sticky` para quedar sobre la
-cabecera de la tabla (PrimeNG la pone a 2), y compacta: campos `sm` (27 px) y 10,5 px de aire vertical, 76 px en total.
+hace scroll por dentro, en su documento. La caja de filtros es `sticky` arriba, sobre la cabecera de la tabla (PrimeNG
+la pone a 2) y justo por debajo de la capa de los desplegables (`--sc-z-dropdown` menos uno; con `--sc-z-sticky`, 1020,
+tapaba el calendario, que PrimeNG abre a 1001), y compacta: campos `sm` (27 px) y 10,5 px de aire vertical, 76 px en
+total. Lo que abre se cierra cuando la ventana del monitor pierde el foco (un clic en el Supervisor no llega al iframe y
+PrimeNG no lo ve como «clic fuera»), con Escape esté donde esté el foco y al hacer scroll, en lugar de irse con la página
+por detrás de la barra.
 Pegada, cuadra sus esquinas de arriba y lleva `--sc-shadow-sm` (consulta de contenedor `scroll-state`; donde no la hay,
 se queda sin sombra). El raíz del monitor pasa a `overflow: clip`. La página no se mueve: sigue habiendo una sola barra.
 `sc-embed:height` se queda, solo para quitar el esqueleto.

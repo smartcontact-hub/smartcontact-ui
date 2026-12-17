@@ -16,7 +16,8 @@ Los números no se reutilizan: un requerimiento que sale queda como «Retirado»
 ### Cambios del 2026-12-17 (filtros fijos)
 
 1. **Los filtros se quedan arriba al bajar** (R-34): la caja de filtros es `position: sticky` y queda pegada al borde
-   de arriba del iframe mientras el resto hace scroll por debajo. Más compacta: campos pequeños y menos aire dentro.
+   de arriba del iframe mientras el resto hace scroll por debajo. Más compacta: campos pequeños y menos aire dentro. Lo
+   que abren sale por encima de ella y se cierra al clicar fuera del iframe, con Escape y al bajar (CA-12).
 2. **El iframe ocupa la ventana y hace scroll por dentro** (R-2, cambia): el Supervisor le da el alto que queda bajo el
    título, y quien hace scroll es el documento del monitor. Un `sticky` dentro de un iframe que crece hasta su contenido
    no se pega nunca, porque ahí no hace scroll nada. Sigue habiendo una sola barra (CA-1): la página ya no se mueve.
@@ -137,10 +138,21 @@ queda arriba al bajar (R-34).
 por debajo (la cabecera de la tabla de detalle incluida), y queda pegada al borde de arriba del iframe mientras el resto
 hace scroll. Compacta: campos en tamaño pequeño (`size="small"` en PrimeNG, 27 px de alto) y 10,5 px de aire arriba y
 abajo dentro de la caja; con los rótulos, unos 76 px en total. Pegada, lleva una sombra suave y sus esquinas de arriba
-rectas contra el borde.
+rectas contra el borde. Su capa queda justo por debajo de la de los desplegables, para que el calendario y los
+desplegables que abre salgan por encima de ella y no tapados por su borde de abajo.
+
+Lo que abren los filtros (el calendario, los desplegables, las definiciones) se cierra al clicar fuera del iframe, con
+Escape esté donde esté el foco y al hacer scroll. Un clic en el Supervisor no llega al iframe, así que el componente no
+lo ve como «clic fuera»: el monitor cierra lo abierto cuando su ventana pierde el foco. Y con los filtros fijos, un
+panel abierto se iría con la página por detrás de ellos: por eso se cierra al bajar, con la rueda o el dedo fuera de él.
+No con el evento `scroll`: también salta cuando el navegador lleva a la vista lo que se enfoca, y cerraría el calendario
+nada más abrirlo.
 
 **CA-11.** Al bajar hasta la tabla de detalle, los cuatro filtros siguen visibles arriba del iframe y se pueden usar
 sin volver a subir. La página del Supervisor no hace scroll: solo el monitor.
+
+**CA-12.** Con el calendario abierto, un clic en el título del Supervisor lo cierra, y Escape también, aunque el foco
+esté en un atajo. Abierto con la barra pegada, se ve entero por encima de ella; al bajar, se cierra.
 
 | Filtro | Opciones | Por defecto |
 | --- | --- | --- |
