@@ -182,11 +182,22 @@ function servir(raiz, puerto) {
 
   console.log(`Retoque abierto: http://localhost:${puerto} con recarga en caliente, también de los componentes del DS.`);
   console.log('Las comprobaciones esperan a `npm run retoque -- --cierre`.\n');
+  // En su propio grupo de procesos, y las señales al grupo entero: `npx` no se las pasa a `ng`, y matar solo a `npx`
+  // dejaba el servidor huérfano en su puerto (medido el 2026-12-17).
   const ng = spawn('npx', ['ng', 'serve', 'supervisor', '--configuration', 'retoque', '--port', String(puerto)], {
     cwd: raiz,
     stdio: 'inherit',
+    detached: true,
   });
-  for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(senal, () => ng.kill(senal));
+  const alGrupo = (senal) => {
+    try {
+      process.kill(-ng.pid, senal);
+    } catch {
+      /* el grupo ya no existe */
+    }
+  };
+  for (const senal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(senal, () => alGrupo(senal));
+  process.on('exit', () => alGrupo('SIGTERM'));
   ng.on('exit', (code, signal) => {
     quitarMarca();
     process.exit(code ?? (signal ? 0 : 1));
