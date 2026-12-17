@@ -7,7 +7,7 @@ description: Lleva un cambio de una pantalla ya entregada a desarrollo a sus tre
 
 Una entrega son tres piezas que se completan: la página de solución en COA (qué hace la pantalla), la especificación
 en PDF adjunta a ella (con qué componentes y medidas se construye) y la congelada de `docs/PROTOTIPOS.md` (la pantalla
-funcionando). Tu trabajo es que un cambio llegue a las tres y que no se escape nada. Si solo llega a una, desarrollo
+funcionando). Si hay página de validaciones en COA (cómo se comprueba), es la cuarta. Tu trabajo es que un cambio llegue a las tres y que no se escape nada. Si solo llega a una, desarrollo
 tiene dos versiones de la misma pantalla y no sabe a cuál hacer caso.
 
 ## Antes de empezar
@@ -31,6 +31,8 @@ congelada enseña el cambio antes de seguir.
 
 - Cambia solo lo que cambió. La especificación dice componentes, medidas y el mapa de componentes, con los nombres del
   código (`sc-inputtext`, `p-popover`). Lo que hace la pantalla está en la COA: no se copia, se remite.
+- Una tabla «nombre en el prototipo / nombre en el Design System de desarrollo»: su catálogo no tiene todas nuestras
+  piezas, y alguna se llama distinto. Para las que no tiene, cómo montarla con PrimeNG.
 - Si el cambio se ve, rehaz desde la congelada sus capturas y sus mapas.
 - El PDF que se adjunta lleva las fuentes del DS (Inter) incrustadas, ningún título solo al pie de una página, y
   ninguna firma ni enlace interno.
@@ -43,9 +45,12 @@ Es lo que más cuidado pide. Por orden, y sin saltarse ninguno:
 1. **La lista primero.** Escribe qué se quita y qué se pone, bloque a bloque, con el texto exacto. Enséñasela a
    producto y espera su sí escrito. Sin ese sí, la COA no se toca.
 2. **En el editor de Confluence**, no por la API: este Confluence da todas las versiones como cambios no menores y
-   después no se puede comprobar si se avisó a alguien.
-3. **«Notificar a los seguidores», desmarcada.** Viene marcada. Desmárcala, haz una captura de la barra de abajo con la
-   casilla desmarcada a la vista y enséñala antes de pulsar «Actualizar».
+   después no se puede comprobar si se avisó a alguien. Con la misma cuenta, el borrador es uno solo para todas las
+   pestañas: antes de editar, compara el editor con lo publicado, y antes de pulsar, mira otra vez el número de versión.
+   Una pestaña de editor olvidada cuenta como otra sesión: ciérralas al acabar.
+3. **«Notificar a los seguidores», desmarcada.** Viene marcada. Desmárcala, lee `#notifyWatchers` justo antes de pulsar
+   (si no está o está marcada, no se publica), haz una captura de la barra de abajo con la casilla desmarcada a la vista
+   y enséñala antes de pulsar «Actualizar».
 4. **El PDF nuevo, como otra versión del mismo adjunto.** En el editor, «Insertar archivos» lo sube al momento; luego
    «Cancelar», para no insertar nada en la página. El enlace de la página sigue valiendo.
 5. **La versión, con una etiqueta genérica** («Refinamientos», «Más detalles»), en el comentario al publicar y en la
@@ -70,6 +75,8 @@ Antes de dar la entrega por buena, cruza la congelada con la COA:
   hay un motivo para que no esté. Un tooltip olvidado es el fallo típico.
 - Cada gesto que atiende el código (clic, clic derecho, teclas, arrastrar) está en la COA.
 - Cada captura de la COA se ve igual que la congelada con los mismos datos.
+- Si hay validaciones, cada comportamiento que cambió tiene su caso al día. Siguen en borrador hasta que producto diga:
+  una página nueva no tiene la casilla de no notificar.
 
 ## 6. La fila
 
