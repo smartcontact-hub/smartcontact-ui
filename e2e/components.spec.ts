@@ -818,6 +818,16 @@ test.describe('sc-datepicker', () => {
     await page.keyboard.press('Escape');
     await screenshotBaseline(page, 'datepicker');
   });
+
+  test('atajos en columna: a la izquierda del calendario, también en línea (DD-297)', async ({ page }) => {
+    await gotoPage(page, 'datepicker');
+    const demo = page.getByTestId('sc-datepicker-presets-start');
+    const atajos = (await demo.getByRole('group', { name: 'Atajos' }).boundingBox())!;
+    const calendario = (await demo.locator('.sc-datepicker__calendars').boundingBox())!;
+    /* En línea, PrimeNG pone el panel en `inline-block` con el mismo peso que la rejilla: la columna caía debajo. */
+    expect(atajos.x + atajos.width, 'los atajos, a la izquierda').toBeLessThanOrEqual(calendario.x);
+    expect(Math.abs(atajos.y - calendario.y), 'y a la misma altura').toBeLessThan(2);
+  });
 });
 
 test.describe('sc-inputnumber', () => {

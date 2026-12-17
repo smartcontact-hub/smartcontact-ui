@@ -35,6 +35,11 @@ import { registerScTranslations } from '@smartcontact-hub/components/internal';
 export type ScDatepickerSize = ScFieldSize;
 export type ScDatepickerView = 'date' | 'month' | 'year';
 export type ScDatepickerSelectionMode = 'single' | 'range' | 'multiple';
+export type ScDatepickerPresetsPosition = 'bottom' | 'start';
+
+/** ¿El mismo día del calendario? La hora no cuenta: un atajo y un día elegido a mano coinciden aunque no la compartan. */
+const mismoDia = (a: Date, b: Date): boolean =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 /** Una hora leída de lo que se escribió en el campo: de 0 a 24 (24 solo con 0 minutos, el final del día). */
 export interface ScHoraEscrita {
@@ -210,6 +215,13 @@ export class ScDatepickerComponent {
    */
   readonly presets = input<readonly ScDatepickerPreset[]>([]);
   /**
+   * Dónde van los atajos. `bottom` (por defecto): en el pie, en fila y con «Limpiar». `start`: en una columna a la
+   * izquierda del calendario, con el que corresponde a lo elegido marcado, y sin «Limpiar»: es para un filtro que
+   * siempre tiene un periodo («Hoy», «Esta semana», «Mes anterior»…), donde los atajos son la forma normal de elegir y
+   * el calendario la excepción. En un panel estrecho la columna sube encima del calendario.
+   */
+  readonly presetsPosition = input<ScDatepickerPresetsPosition>('bottom');
+  /**
    * Solo la hora (`timeOnly` nativo). El valor sigue siendo un `Date` en `value`, del que solo cuentan la hora y los
    * minutos. Se escribe como se dice (DD-278): «8», «830», «8.30», «8h» o «20» se leen al salir del campo o con Intro y
    * se enseñan como `08:30`; «24:00» es el final del día y se guarda como 00:00. Lo que no es una hora se queda escrito,
@@ -288,6 +300,16 @@ export class ScDatepickerComponent {
     // volver. Es el estado que PrimeNG ya le da al título con `numberOfMonths > 1`; se navega con las flechas. Sin el
     // cursor de mano, que prometía un clic; por `pt` y no por una regla sobre su clase (`audit:primeng-coupling`).
     ...(this.inline() ? { selectMonth: TITULO_FIJO, selectYear: TITULO_FIJO } : {}),
+    // Atajos en columna: el panel se reparte en dos y el pie pasa a la izquierda. Clases propias puestas por `pt`, no
+    // reglas sobre las `.p-*` de PrimeNG (`audit:primeng-coupling`).
+    ...(this.presetsAtStart()
+      ? {
+          panel: { class: 'sc-datepicker__panel--presets-start' },
+          calendarContainer: { class: 'sc-datepicker__calendars' },
+          buttonbar: { class: 'sc-datepicker__bar--start' },
+          dayCell: { class: 'sc-datepicker__day-cell' },
+        }
+      : {}),
   }));
 
   private readonly panel = createScPanelSizing('sc-datepicker', this.size);
@@ -308,6 +330,23 @@ export class ScDatepickerComponent {
     return Array.isArray(valor) && valor.length === 0 ? null : valor;
   });
   protected readonly hasPresets = computed(() => this.presets().length > 0);
+  protected readonly presetsAtStart = computed(() => this.hasPresets() && this.presetsPosition() === 'start');
+  /**
+   * El atajo que da justo lo elegido, para marcarlo en la columna: elegir «Esta semana» y volver a abrir dice «Esta
+   * semana», y un rango hecho a mano que coincide con uno también lo marca. Con el rango a medias, ninguno.
+   */
+  protected readonly activePreset = computed<ScDatepickerPreset | null>(() => {
+    const elegido = this.isRange() ? this.range() : this.value() ? [this.value()!, this.value()!] : null;
+    const [inicio, fin] = elegido ?? [];
+    if (!inicio || !fin) return null;
+    return (
+      this.presets().find((preset) => {
+        const r = preset.resolve();
+        const [a, b] = r instanceof Date ? [r, r] : r;
+        return mismoDia(a, inicio) && mismoDia(b, fin);
+      }) ?? null
+    );
+  });
   protected readonly placeholderVisible = computed(() => this.placeholder() ?? (this.timeOnly() ? 'hh:mm' : 'dd/mm/aaaa'));
 
   protected onModelChange(v: Date | (Date | null)[] | null | string): void {

@@ -4,8 +4,9 @@
   display: block;
   /* Fondo de página blanco, como el Supervisor que lo aloja (el `body` de la app trae otro). */
   background: var(--sc-bg-canvas);
-  /* El iframe no hace scroll: crece a lo que mide esto (lo avisa por postMessage). */
-  overflow: hidden;
+  /* El iframe ocupa la ventana y el scroll es el del documento de dentro (DD-299). `clip`, no `hidden`: `hidden` haría
+   * de esto un contenedor de scroll que nunca se mueve, y los filtros no se quedarían arriba. */
+  overflow: clip;
   container-type: inline-size;
   color: var(--sc-text-primary);
 }
@@ -16,12 +17,30 @@
   gap: var(--sc-spacing-1);
 }
 
-/* ─── Filtros ─── */
+/* ─── Filtros: fijos arriba al bajar, en una barra compacta (DD-299) ─── */
+.sac__sticky {
+  position: sticky;
+  inset-block-start: 0;
+  /* Por encima de la cabecera de la tabla (PrimeNG la pone a 2) y de lo demás que sube por debajo. */
+  z-index: var(--sc-z-sticky);
+  /* Para saber cuándo está pegada: entonces lleva sombra y sus esquinas de arriba se cuadran contra el borde. */
+  container-type: scroll-state;
+}
+
 .sac__filters {
-  padding: var(--sc-spacing-1);
+  padding: var(--sc-spacing-0-75) var(--sc-spacing-1);
   border: 1px solid var(--sc-border-default);
   border-radius: var(--sc-radius-lg);
   background: var(--sc-bg-surface);
+  transition: box-shadow var(--sc-transition-fast) var(--sc-easing-default);
+}
+
+@container scroll-state(stuck: top) {
+  .sac__filters {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+    box-shadow: var(--sc-shadow-sm);
+  }
 }
 
 .sac__fields {

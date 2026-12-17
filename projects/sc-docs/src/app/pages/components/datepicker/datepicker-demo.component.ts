@@ -47,6 +47,27 @@ atajos: ScDatepickerPreset[] = [
   { label: 'Últimos 7 días', resolve: () => [haceDias(6), hoy()] },
 ];`;
 
+const COLUMNA_SNIPPET = `<!-- "presetsPosition=start": los atajos en una columna a la izquierda del calendario, con el
+     que da lo elegido marcado, y sin «Limpiar». Para un filtro que siempre tiene un período (DD-297):
+     los atajos son la forma normal de elegir y el calendario, la excepción. En un panel estrecho
+     la columna sube encima del calendario. En un filtro va en su campo, con "label" y "maxDate";
+     aquí, en línea, para verlo abierto. -->
+<sc-datepicker
+  inline
+  selectionMode="range"
+  presetsPosition="start"
+  ariaLabel="Período"
+  [presets]="periodos"
+  [(range)]="periodo"
+/>
+
+periodos: ScDatepickerPreset[] = [
+  { label: 'Hoy', resolve: () => [hoy(), hoy()] },
+  { label: 'Ayer', resolve: () => [ayer(), ayer()] },
+  { label: 'Esta semana', resolve: () => [lunes(), hoy()] },
+  { label: 'Mes anterior', resolve: () => [primeroDelMesAnterior(), ultimoDelMesAnterior()] },
+];`;
+
 const ESTADOS_SNIPPET = `<sc-datepicker label="Fecha de inicio" />
 <sc-datepicker label="Obligatoria" [required]="true" />
 <sc-datepicker label="Con error" error="La fecha no es válida" />
@@ -66,6 +87,7 @@ export class DatepickerDemoComponent {
   protected readonly rangoTpl = viewChild<TemplateRef<StoryContext>>('rango');
   protected readonly variosTpl = viewChild<TemplateRef<StoryContext>>('varios');
   protected readonly horaTpl = viewChild<TemplateRef<StoryContext>>('hora');
+  protected readonly columnaTpl = viewChild<TemplateRef<StoryContext>>('columna');
 
   protected readonly periodo = signal<readonly (Date | null)[] | null>(null);
   protected readonly periodoTexto = computed(() => {
@@ -82,6 +104,19 @@ export class DatepickerDemoComponent {
     { label: 'Ayer', resolve: () => [this.haceDias(1), this.haceDias(1)] },
     { label: 'Últimos 7 días', resolve: () => [this.haceDias(6), this.haceDias(0)] },
   ];
+
+  /** Los atajos de un filtro de período, en columna. Se resuelven al pulsar, así que «Hoy» es hoy. */
+  protected readonly periodos: readonly ScDatepickerPreset[] = [
+    { label: 'Hoy', resolve: () => [this.haceDias(0), this.haceDias(0)] },
+    { label: 'Ayer', resolve: () => [this.haceDias(1), this.haceDias(1)] },
+    { label: 'Esta semana', resolve: () => [this.haceDias((new Date().getDay() + 6) % 7), this.haceDias(0)] },
+    {
+      label: 'Mes anterior',
+      resolve: () => [new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1), new Date(new Date().getFullYear(), new Date().getMonth(), 0)],
+    },
+  ];
+  /* Un mes que ya pasó (DD-253): el calendario abre en él, no pinta «hoy» y la captura no cambia de un día para otro. */
+  protected readonly periodoFijo = signal<readonly (Date | null)[] | null>([new Date(2025, 11, 1), new Date(2025, 11, 7)]);
 
   /** Un mes de verdad, para que `minDate`/`maxDate` acoten algo que se ve. */
   private readonly hoy = new Date();
@@ -103,7 +138,7 @@ export class DatepickerDemoComponent {
     tag: 'sc-datepicker',
     title: 'Datepicker',
     description:
-      'Selector de fecha sobre `p-datepicker` con la chrome del field-pattern (label + requerido + helper/error). Día único, rango o días sueltos (`selectionMode`), o solo la hora (`timeOnly`), con atajos opcionales en el pie del panel (`presets`); formato es-ES por defecto.',
+      'Selector de fecha sobre `p-datepicker` con la chrome del field-pattern (label + requerido + helper/error). Día único, rango o días sueltos (`selectionMode`), o solo la hora (`timeOnly`), con atajos opcionales en el pie del panel o en una columna a su izquierda (`presets`, `presetsPosition`); formato es-ES por defecto.',
     argTypes: [
       { name: 'label', control: { kind: 'text' } },
       { name: 'placeholder', control: { kind: 'text' } },
@@ -144,11 +179,13 @@ export class DatepickerDemoComponent {
     const ra = this.rangoTpl();
     const va = this.variosTpl();
     const ho = this.horaTpl();
-    if (!pg || !ba || !es || !mv || !ra || !va || !ho) return [];
+    const co = this.columnaTpl();
+    if (!pg || !ba || !es || !mv || !ra || !va || !ho || !co) return [];
     return [
       { name: 'Playground', playground: true, template: pg },
       { name: 'Con valor', template: ba, snippet: '<sc-datepicker label="Fecha de inicio" [(value)]="value" />' },
       { name: 'Rango con atajos', template: ra, snippet: RANGO_SNIPPET },
+      { name: 'Atajos en columna', template: co, snippet: COLUMNA_SNIPPET },
       { name: 'Varios días sueltos', template: va, snippet: VARIOS_SNIPPET },
       { name: 'Solo la hora', template: ho, snippet: HORA_SNIPPET },
       { name: 'Estados', template: es, snippet: ESTADOS_SNIPPET },

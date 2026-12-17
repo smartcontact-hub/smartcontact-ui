@@ -39,7 +39,23 @@
   [pt]="pt()"
   [invalid]="isInvalid()"
 >
-  @if (hasPresets()) {
+  @if (presetsAtStart()) {
+    <!-- Atajos en columna, a la izquierda del calendario: la misma plantilla `buttonbar` nativa, colocada por `pt`. El
+         atajo que da lo elegido va marcado (`aria-pressed`), como el rango en el calendario. -->
+    <ng-template #buttonbar>
+      <div class="sc-datepicker__presets sc-datepicker__presets--start" role="group" [attr.aria-label]="'sc.datepicker.presets' | translate">
+        @for (preset of presets(); track preset.label) {
+          <button
+            type="button"
+            class="sc-datepicker__preset"
+            [class.sc-datepicker__preset--active]="activePreset() === preset"
+            [attr.aria-pressed]="activePreset() === preset"
+            (click)="applyPreset(preset)"
+          >{{ preset.label }}</button>
+        }
+      </div>
+    </ng-template>
+  } @else if (hasPresets()) {
     <!-- Pie con atajos: la plantilla `buttonbar` que documenta primeng.dev/datepicker. Botones
          del DS en texto, para que el pie no compita con el calendario. -->
     <ng-template #buttonbar>

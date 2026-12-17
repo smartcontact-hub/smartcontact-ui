@@ -1,15 +1,29 @@
 <main class="sac">
-  <!-- Filtros: recalculan todo el monitor. -->
-  <section class="sac__filters" [attr.aria-label]="'ley_sac.filters' | translate">
-    <div class="sac__fields">
-      <sc-select label="Servicio" [options]="serviceOpts" optionValue="value" [value]="service()" (valueChange)="service.set($any($event))" />
-      <sc-select label="Tipo de cliente" [options]="typeOpts" optionValue="value" [value]="clientType()" (valueChange)="clientType.set($any($event))" />
-      <sc-select label="Idioma" [options]="langOpts" optionValue="value" [value]="language()" (valueChange)="language.set($any($event))" />
-      <sc-select label="Ejercicio" [options]="yearOpts" optionValue="value" [value]="year()" (valueChange)="year.set($any($event))" />
-    </div>
-  </section>
+  <!-- Filtros: recalculan todo el monitor. Se quedan arriba al bajar, en una barra compacta (DD-299). -->
+  <div class="sac__sticky">
+    <section class="sac__filters" [attr.aria-label]="'ley_sac.filters' | translate">
+      <div class="sac__fields">
+        <sc-select label="Servicio" size="sm" [options]="serviceOpts" optionValue="value" [value]="service()" (valueChange)="service.set($any($event))" />
+        <sc-select label="Tipo de cliente" size="sm" [options]="typeOpts" optionValue="value" [value]="clientType()" (valueChange)="clientType.set($any($event))" />
+        <sc-select label="Idioma" size="sm" [options]="langOpts" optionValue="value" [value]="language()" (valueChange)="language.set($any($event))" />
+        <!-- El período manda en las fechas: los atajos («Hoy», «Esta semana», «Mes anterior», «Este año»…) a la izquierda y
+             el calendario para lo demás. Hasta hoy: no hay datos del futuro. -->
+        <sc-datepicker
+          label="Período"
+          size="sm"
+          selectionMode="range"
+          presetsPosition="start"
+          [presets]="periodPresets"
+          [minDate]="firstDay"
+          [maxDate]="today"
+          [range]="period()"
+          (rangeChange)="setPeriod($event)"
+        />
+      </div>
+    </section>
+  </div>
 
-  <!-- Lo del ejercicio entero: indicadores, actividad y mapa. «Agrupar por» no los cambia, así que va debajo de ellos. -->
+  <!-- Lo del período entero: indicadores, actividad y mapa. «Agrupar por» no los cambia, así que va debajo de ellos. -->
   <section class="sac__overview" [attr.aria-label]="'ley_sac.indicators' | translate">
     <ul class="sac__kpis">
       @for (k of kpis(); track k.def.id) {
@@ -45,7 +59,8 @@
       }
     </ul>
 
-    <sc-panel class="sac__panel" header="Actividad del servicio">
+    <!-- Al lado de los indicadores, acaba donde acaba su última fila: `fill` le da el alto de la celda. -->
+    <sc-panel class="sac__panel" header="Actividad del servicio" fill>
       <ul class="sac__activity">
         @for (a of activity(); track a.label) {
           <li class="sac__activity-row">
@@ -91,11 +106,12 @@
   <div class="sac__grain">
     <span class="sac__grain-label sc-text-caption-semibold" id="sac-grain">Agrupar por</span>
     <sc-selectbutton
-      [options]="grainOpts"
+      [options]="grainOpts()"
       optionValue="value"
+      optionDisabled="disabled"
       [allowEmpty]="false"
       ariaLabelledBy="sac-grain"
-      [value]="grain()"
+      [value]="grainValue()"
       (valueChange)="grain.set($any($event))"
     />
   </div>

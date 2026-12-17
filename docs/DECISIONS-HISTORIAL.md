@@ -37,6 +37,34 @@
 
 ---
 
+## DD-299 · 2026-12-17 — Ley SAC: los filtros se quedan arriba al bajar; el iframe ocupa la ventana y el monitor hace scroll dentro (enmienda DD-290 R-2)
+
+**Contexto** · En la revisión con BI del 2026-12-17 se pide que la cabecera de filtros del monitor quede fija al hacer
+scroll y que sea más compacta, para que quepan más datos y se escaneen antes. El monitor vivía en un iframe que crecía
+hasta su contenido (unos 2000 px) y el scroll era el de la página del Supervisor (R-2 de DD-290). Medido en local: con
+ese montaje un `position: sticky` dentro del iframe no se pega nunca, porque dentro no hace scroll nada; y el raíz del
+monitor llevaba `overflow: hidden`, que lo convierte en un contenedor de scroll quieto.
+
+**Decisión** · El iframe ocupa lo que queda de ventana bajo el título (`100dvh` menos la barra de arriba) y el monitor
+hace scroll por dentro, en su documento. La caja de filtros es `sticky` arriba, con `--sc-z-sticky` para quedar sobre la
+cabecera de la tabla (PrimeNG la pone a 2), y compacta: campos `sm` (27 px) y 10,5 px de aire vertical, 76 px en total.
+Pegada, cuadra sus esquinas de arriba y lleva `--sc-shadow-sm` (consulta de contenedor `scroll-state`; donde no la hay,
+se queda sin sombra). El raíz del monitor pasa a `overflow: clip`. La página no se mueve: sigue habiendo una sola barra.
+`sc-embed:height` se queda, solo para quitar el esqueleto.
+
+**Razón** · Es la única forma de que el `sticky` funcione sin que el Supervisor y el monitor hablen en cada scroll.
+
+**Descartadas** · (a) El Supervisor le manda al monitor cuánto ha bajado la página y el monitor mueve los filtros: un
+mensaje por fotograma entre documentos, con tirones, y más contrato para BI. (b) Los filtros en la página del
+Supervisor, fuera del iframe: el Supervisor tendría que conocer los servicios e idiomas de BI y mandarle cada cambio.
+(c) Contraer la barra al pegarse (sin rótulos): cambiar de alto mientras se hace scroll da saltos, y sin rótulo «Todos»
+no dice de qué.
+
+**Consecuencias** · Cambian R-2, R-3 (su motivo), R-4 (su uso), R-8 y CA-1 de los requerimientos de BI, y entran R-34 y
+CA-11. El Supervisor de verdad tiene que dar al iframe el alto de la ventana, no el que mande el monitor.
+
+---
+
 ## DD-298 · 2026-12-17 — Email calcado de Voice y con índice: la cuenta en tres secciones, el trigger en dos, y la relación entre ellas de muchos a muchos
 
 **Contexto** · DD-292 dejó Email con las piezas de los demás repositorios, pero con los campos que se habían traído en
@@ -92,6 +120,57 @@ Supervisor no tenga (un trigger en varias cuentas) es un dato que la migración 
 **Consecuencias** · `emails.store` cambia de forma (el trigger pierde `mailboxId` y gana plantilla y destinatario; los
 almacenes pasan a v2 y v3 y se resiembran). Queda con desarrollo si el orden de los triggers cuenta. Figma sigue sin
 pantallas de Email.
+
+---
+
+## DD-297 · 2026-12-17 — Ley SAC por período: un calendario en rango con atajos a su izquierda sustituye a «Ejercicio» (enmienda DD-290 §1 y §2)
+
+**Contexto** · Para el monitor de la Ley SAC se pide filtrar por períodos concretos: hoy, ayer, esta semana, la semana
+anterior, este mes y el mes anterior, con el datepicker nativo de PrimeNG, los atajos a la izquierda y el calendario a
+la derecha. El monitor solo filtraba por «Ejercicio» (un año entero), y todo lo demás colgaba de él: la línea pequeña
+de cada indicador iba por meses del ejercicio, y el mapa y «Agrupar por» trabajaban sobre el año. Los datos de muestra
+acababan el 12 de noviembre, así que «Hoy» o «Esta semana» habrían salido vacíos.
+
+**Decisión** ·
+1. **«Período» sustituye a «Ejercicio»**, en su mismo sitio de la caja de filtros: `sc-datepicker` en rango
+   (`p-datepicker`), con los siete atajos del selector de fechas de Estadísticas (Hoy, Ayer, Esta semana, Semana
+   anterior, Este mes, Mes anterior y Este año), sin días futuros y desde el primero con datos. Por defecto, «Este
+   año», que enseña lo mismo que el ejercicio en curso; un año pasado se elige en el calendario.
+2. **El período manda en todo el monitor.** La línea pequeña de cada indicador es su evolución dentro del período (por
+   horas hasta dos días, por días hasta 92 y por meses en lo demás; un recuento, en media por unidad). «Agrupar por»
+   agrupa dentro del período y apaga las opciones que darían un solo grupo; si apaga la elegida, vuelve a «Hora». El
+   fichero de «Exportar» lleva las dos fechas del período.
+3. **`sc-datepicker` gana `presetsPosition`** (`bottom` por defecto, `start`). Con `start`, los atajos van en una columna
+   a la izquierda del calendario, separados por una línea; el que da lo elegido va marcado (`aria-pressed`, con el fondo
+   del rango del calendario) y no hay «Limpiar». En un panel de 30rem o menos, la columna sube encima del calendario y
+   este se aprieta para caber en 239 px. Es la misma plantilla `#buttonbar` de PrimeNG, colocada con clases propias
+   puestas por `pt`. Donde ya se usaban atajos en el pie (Conversaciones), nada cambia.
+4. **Los datos de muestra llegan a la hora en curso**: el año de hoy se genera hasta ahora y se rehace al cambiar la hora.
+5. Los requerimientos para BI (`docs/handoff-ley-sac-bi.md`) cambian en R-8, R-10, R-11, R-12, R-19, R-28 y R-30, y
+   suman R-33 y CA-10.
+
+**Razón** · Dos filtros de fecha a la vez se contradicen («2025» y «Hoy»), así que uno solo manda y el ejercicio pasa a
+ser uno de sus atajos. Los atajos son los de Estadísticas, para que el selector de fechas sea el mismo en todas partes.
+Para quien supervisa, los atajos son la forma normal de elegir y el calendario la excepción: por eso van delante, en
+columna y con el elegido marcado, y no en el pie, donde siete botones partían en varias filas.
+
+**Descartadas** ·
+- *Dejar «Ejercicio» y añadir «Período» dentro del año*: dos controles para lo mismo, y combinaciones sin sentido.
+- *«Año anterior» como atajo*, por el ejercicio pasado que daba «Ejercicio»: no está en el selector de Estadísticas, que
+  es el que se quiere en todas partes. Un año pasado se elige en el calendario.
+- *Atajos en el pie, como en Conversaciones*: con siete no caben en una fila y no dicen cuál está elegido.
+- *Un `p-listbox` al lado de un calendario en línea dentro de un `p-popover`*: es la forma de la captura de referencia,
+  pero son tres piezas para lo que el datepicker ya hace solo con su plantilla `#buttonbar`, y su campo dejaría de ser
+  el del DS.
+- *Enseñar en el campo el nombre del atajo («Esta semana») en vez de las fechas*: el campo de PrimeNG escribe las fechas
+  y se puede teclear; las fechas no engañan, y el nombre va marcado al abrir.
+
+**Consecuencias** · BI tiene que montar el período (R-33) en el monitor que construye. La opción apagada de «Agrupar por»
+la marca PrimeNG con `data-p-disabled`, sin `disabled` ni `aria-disabled`: un lector de pantalla no la anuncia apagada.
+La demo «Atajos en columna» de sc-docs abre con una semana marcada, y PrimeNG repite `aria-selected` en el `span` de cada
+día: entra en el tope de `e2e/baselines/a11y.json` (7), por lo mismo que «Varios días sueltos» (DD-253).
+
+---
 
 ## DD-296 · 2026-12-17 — Una entrega son tres piezas, y un cambio llega a las tres a la vez
 
@@ -422,6 +501,8 @@ tocar: en el editor de la cuenta, la etiqueta «Contraseña» (`sc-password`) mi
 ---
 
 ## DD-290 · 2026-12-14 — Ley SAC tras la revisión con posventa y BI: «Agrupar por» encima de lo que agrupa, sin comparar con el año anterior, «Exportar» con su tabla y las definiciones junto a cada indicador
+
+> **Enmendada después** · §1 y §2 por DD-297 (2026-12-17): las fechas las manda «Período», no «Ejercicio», y la línea pequeña de cada indicador sigue el período. R-2 por DD-299 (2026-12-17): el iframe ocupa la ventana y el monitor hace scroll dentro, con los filtros fijos arriba. Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · En la revisión del monitor de la Ley SAC con posventa y con BI, que lo construye, salieron cinco cosas:
 1. Quien lo probaba cambiaba «Agrupar por» y esperaba que cambiaran las cifras de los indicadores, que no cambian. El

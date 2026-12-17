@@ -340,3 +340,63 @@ describe('sc-datepicker · dónde se dice cómo escribir la hora (DD-278)', () =
     expect(fixture.componentInstance.rechazos).toEqual(['ocho']);
   });
 });
+
+@Component({
+  imports: [ScDatepickerComponent],
+  template: `<sc-datepicker
+    selectionMode="range"
+    presetsPosition="start"
+    [inline]="true"
+    [presets]="atajos"
+    [range]="rango()"
+    (rangeChange)="rango.set($event)"
+  />`,
+})
+class HostDeAtajosEnColumna {
+  readonly atajos = [
+    { label: 'Primera semana', resolve: () => [new Date(2026, 11, 1), new Date(2026, 11, 7)] as const },
+    { label: 'Diciembre', resolve: () => [new Date(2026, 11, 1), new Date(2026, 11, 31)] as const },
+  ];
+  readonly rango = signal<readonly (Date | null)[] | null>([new Date(2026, 11, 1), new Date(2026, 11, 31)]);
+}
+
+describe('sc-datepicker · atajos en columna (`presetsPosition="start"`)', () => {
+  function montarColumna() {
+    const fixture = TestBed.createComponent(HostDeAtajosEnColumna);
+    fixture.detectChanges();
+    const raiz = fixture.nativeElement as HTMLElement;
+    const atajo = (texto: string) =>
+      [...raiz.querySelectorAll<HTMLButtonElement>('.sc-datepicker__preset')].find((b) => b.textContent?.trim() === texto)!;
+    const marcados = () =>
+      [...raiz.querySelectorAll('.sc-datepicker__preset[aria-pressed="true"]')].map((b) => b.textContent?.trim());
+    return { fixture, raiz, atajo, marcados };
+  }
+
+  it('van en una columna a la izquierda del calendario, sin «Limpiar», y en un grupo con nombre', () => {
+    const { raiz } = montarColumna();
+    const panel = raiz.querySelector('.sc-datepicker__panel--presets-start')!;
+    expect(panel).not.toBeNull();
+    expect(panel.querySelector('.sc-datepicker__bar--start [role="group"]')?.getAttribute('aria-label')).toBe('Atajos');
+    expect(panel.querySelector('.sc-datepicker__calendars')).not.toBeNull();
+    expect(raiz.querySelector('.sc-datepicker__presets-clear')).toBeNull();
+  });
+
+  it('el atajo que da lo elegido va marcado, y al pulsar otro el rango cambia y la marca le sigue', () => {
+    const { fixture, atajo, marcados } = montarColumna();
+    expect(marcados()).toEqual(['Diciembre']);
+    atajo('Primera semana').click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.rango()?.map((d) => d?.getDate())).toEqual([1, 7]);
+    expect(marcados()).toEqual(['Primera semana']);
+  });
+
+  it('un rango que no da ningún atajo, o a medias, no marca ninguno', () => {
+    const { fixture, marcados } = montarColumna();
+    fixture.componentInstance.rango.set([new Date(2026, 11, 2), new Date(2026, 11, 9)]);
+    fixture.detectChanges();
+    expect(marcados()).toEqual([]);
+    fixture.componentInstance.rango.set([new Date(2026, 11, 1), null]);
+    fixture.detectChanges();
+    expect(marcados()).toEqual([]);
+  });
+});
