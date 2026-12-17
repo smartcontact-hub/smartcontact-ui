@@ -51,7 +51,7 @@ import {
 } from '../data/ley-sac-data';
 import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
 
-type Opt<T> = { readonly label: string; readonly value: T; readonly disabled?: boolean };
+export type Opt<T> = { readonly label: string; readonly value: T; readonly disabled?: boolean };
 
 /** Los paneles de PrimeNG que se abren sobre el monitor: el calendario (no el que va en línea), los desplegables y los
  *  popovers. */
@@ -87,7 +87,7 @@ const PERIODOS: readonly ScDatepickerPreset[] = [
 /** Por defecto, «Este año»: lo mismo que enseñaba el ejercicio en curso. */
 const PERIODO_INICIAL = PERIODOS[6];
 
-interface Palette {
+export interface Palette {
   readonly series1: string;
   readonly series2: string;
   readonly target: string;
@@ -143,7 +143,7 @@ export class LeySacMonitorComponent {
     { label: 'Todos los idiomas', value: 'all' },
     ...SAC_LANGUAGES.map((label, value) => ({ label, value })),
   ];
-  private readonly grainBase: Opt<SacGrain>[] = [
+  protected readonly grainBase: Opt<SacGrain>[] = [
     { label: 'Hora', value: 'hour' },
     { label: 'Día semana', value: 'weekday' },
     { label: 'Día mes', value: 'monthday' },
@@ -188,7 +188,7 @@ export class LeySacMonitorComponent {
   private readonly effectiveGrain = computed<SacGrain>(() => (this.usefulGrains().has(this.grain()) ? this.grain() : 'hour'));
 
   private readonly totals = computed(() => total(horas(this.filters())));
-  private readonly buckets = computed(() => agrupar(this.filters(), this.effectiveGrain()));
+  protected readonly buckets = computed(() => agrupar(this.filters(), this.effectiveGrain()));
   /* La línea pequeña de cada indicador es su evolución dentro del período (por horas, días o meses según lo largo que
    * sea). «Agrupar por» queda debajo de los indicadores y no la cambia (DD-290). */
   private readonly points = computed(() => evolucion(this.filters()));
@@ -230,7 +230,7 @@ export class LeySacMonitorComponent {
 
   // ─── Gráficas (p-chart, Chart.js) ─────────────────────────────────────────
   /** Colores del tema leídos de los tokens; se releen al cambiar de tema. */
-  private readonly palette = signal<Palette>(this.readPalette());
+  protected readonly palette = signal<Palette>(this.readPalette());
 
   protected readonly complianceData = computed<ChartData<'bar' | 'line'>>(() => {
     const p = this.palette();
@@ -408,7 +408,7 @@ export class LeySacMonitorComponent {
     });
   }
 
-  private baseOptions(tick: (v: number) => string, y: { min?: number; max?: number }): ChartOptions {
+  protected baseOptions(tick: (v: number) => string, y: { min?: number; max?: number }): ChartOptions {
     const p = this.palette();
     const font = { family: p.font, size: 12 };
     return {

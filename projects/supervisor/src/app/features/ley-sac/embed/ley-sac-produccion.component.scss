@@ -1,0 +1,71 @@
+/* Copia de producción: encima de los estilos del monitor, solo lo que la pantalla de BI hace distinto (DD-297, DD-299).
+ * Los filtros fijos y compactos, el período y el orden los trae el monitor. */
+
+/* ─── Lo que la pantalla de producción hace distinto ─── */
+/* Los cuatro campos y, al final de la fila, «Definición de indicadores». En estrecho, el enlace baja con los campos. */
+@container (width > 62rem) {
+  .prod__fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  }
+}
+
+.prod__fields {
+  align-items: end;
+}
+
+.prod__defs {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--sc-spacing-0-5);
+  /* El alto de los campos pequeños de la barra, para quedar a su altura. */
+  block-size: var(--sc-spacing-2);
+  padding: 0 var(--sc-spacing-0-5);
+  border: 0;
+  border-radius: var(--sc-radius-md);
+  background: none;
+  color: var(--sc-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--sc-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.prod__defs-list {
+  display: grid;
+  gap: var(--sc-spacing-0-75);
+  max-inline-size: 24rem;
+  margin: 0;
+}
+
+.prod__def {
+  display: grid;
+  gap: var(--sc-spacing-0-125);
+
+  dd {
+    margin: 0;
+    color: var(--sc-text-secondary);
+  }
+}
+
+/* La actividad, siempre debajo de los indicadores y a todo lo ancho. */
+.prod__overview {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.prod__note {
+  margin: var(--sc-spacing-0-75) 0 0;
+  color: var(--sc-text-secondary);
+}
+
+.prod__table-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--sc-spacing-0-75);
+}

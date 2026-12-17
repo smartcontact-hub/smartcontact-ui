@@ -269,6 +269,15 @@ export interface Lab {
 
 export const LABS: readonly Lab[] = [
   {
+    id: 'lab-ley-sac-produccion',
+    title: 'Ley SAC, qué cambia en producción',
+    question: '¿Cómo queda la pantalla de BI con el período, «Agrupar por» debajo del mapa y los filtros fijos?',
+    controls: ['Período', 'Agrupar por', 'Bajar: los filtros se quedan arriba'],
+    where: 'Los filtros, arriba de la pantalla.',
+    href: 'https://claude-project-thread-ez3746.sc-supervisor.pages.dev/ley-sac',
+    label: 'claude-project-thread-ez3746.sc-supervisor.pages.dev/ley-sac',
+  },
+  {
     id: 'lab-simulador',
     title: 'Centralita simulada',
     question: 'Si cambio un horario, un grupo o un agente, ¿qué les pasa al Dashboard y a Conversaciones?',

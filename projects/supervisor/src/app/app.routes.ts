@@ -53,6 +53,12 @@ export const appRoutes: Routes = [
     loadComponent: () =>
       import('./features/ley-sac/embed/ley-sac-monitor.component').then((m) => m.LeySacMonitorComponent),
   },
+  /* La pantalla de BI en producción, con solo lo que cambia y marcado (DD-297): para enseñárselo a BI. */
+  {
+    path: 'embed/ley-sac-produccion',
+    loadComponent: () =>
+      import('./features/ley-sac/embed/ley-sac-produccion.component').then((m) => m.LeySacProduccionComponent),
+  },
   /* Fuera del shell: el acceso no lleva sidebar ni barra. Sin guardia, a propósito
    * (ver `AuthService`): la app sigue abriéndose sin entrar. */
   {

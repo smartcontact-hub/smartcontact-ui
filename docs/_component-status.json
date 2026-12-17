@@ -294,7 +294,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 190,
+      "usedInSupervisor": 191,
       "cuando": "Para una ACCIÓN. Si navega a otro sitio sin cambiar nada, debería ser un enlace.",
       "sobreObsoleto": [
         {
@@ -634,7 +634,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 19,
+      "usedInSupervisor": 20,
       "cuando": "Para datos tabulares con columnas comparables. Si cada fila es en realidad un formulario, NO es una tabla.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/datatable/sc-datatable.component.ts"
@@ -695,7 +695,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 10,
+      "usedInSupervisor": 11,
       "cuando": "Para elegir una fecha del calendario, cuando importa el día concreto y no un rango relativo («últimos 7 días»).",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/datepicker/sc-datepicker.component.ts"
@@ -1536,7 +1536,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 6,
+      "usedInSupervisor": 11,
       "cuando": "Para un bloque con cabecera propia, plegable y con acciones.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/panel/sc-panel.component.ts"
@@ -1672,7 +1672,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 1,
+      "usedInSupervisor": 2,
       "cuando": "Para el avance de una tarea de la que SÍ se sabe cuánto queda. Si no se sabe, `sc-progressspinner`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/progressbar/sc-progressbar.component.ts"
@@ -1853,7 +1853,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 75,
+      "usedInSupervisor": 78,
       "cuando": "Para elegir UNA de muchas. Si son pocas y caben a la vista, `sc-radiobutton` o `sc-selectbutton` ahorran un clic.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/select/sc-select.component.ts"
@@ -1892,7 +1892,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 28,
+      "usedInSupervisor": 29,
       "cuando": "Para elegir una opción de 2-4 que se explican solas, todas visibles. Si cambia de COLECCIÓN en vez de filtrar, son pestañas (DD-113).",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/selectbutton/sc-selectbutton.component.ts"

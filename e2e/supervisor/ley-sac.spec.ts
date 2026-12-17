@@ -25,8 +25,9 @@ test.beforeEach(async ({ page }) => {
 
 const IFRAME = 'iframe.ley-sac__frame';
 
+/* En esta rama, «Ley SAC» abre la copia de producción; la referencia, con `?ver=referencia`. */
 async function abrir(page: Page) {
-  await goto(page, 'ley-sac');
+  await goto(page, 'ley-sac?ver=referencia');
   await expect(page.locator(`${IFRAME}.ley-sac__frame--ready`)).toBeVisible();
   return page.frameLocator(IFRAME);
 }
@@ -204,3 +205,27 @@ test('el calendario y los desplegables se cierran al clicar fuera, con Escape y 
   await expect(calendario, 'al bajar con la rueda se cierra, en lugar de irse con la página').toBeHidden();
 });
 
+
+/* La copia de producción (DD-297, DD-299): la pantalla de BI con lo que cambia, para que los devs se la lleven tal cual.
+ * Es lo que abre «Ley SAC» en esta rama. Enrojece si vuelve «Ejercicio», si el mapa baja otra vez debajo de las
+ * gráficas o si los filtros dejan de quedarse arriba. */
+test('copia de producción: «Período», el mapa encima de «Agrupar por» y los filtros fijos; lo demás como en producción', async ({ page }) => {
+  await goto(page, 'ley-sac');
+  await expect(page.locator(`${IFRAME}.ley-sac__frame--ready`)).toBeVisible();
+  const f = page.frameLocator(IFRAME);
+
+  await expect(f.locator('main.prod')).toBeVisible();
+  await expect(f.getByRole('combobox', { name: 'Ejercicio' })).toHaveCount(0);
+  await expect(f.getByLabel('Período')).toBeVisible();
+  const y = async (selector: string) => (await f.locator(selector).first().boundingBox())!.y;
+  const orden = [await y('.sac__kpis'), await y('sc-panel:has-text("Mapa de carga horaria")'), await y('.sac__grain'), await y('.sac__charts')];
+  expect(orden, 'indicadores, mapa, «Agrupar por» y gráficas, de arriba abajo').toEqual([...orden].sort((a, b) => a - b));
+  /* Lo demás, como en producción. */
+  await expect(f.getByRole('button', { name: 'Definición de indicadores' })).toBeVisible();
+  await expect(f.getByRole('button', { name: 'Descargar' })).toBeVisible();
+  await expect(f.locator('.sac__grain').getByRole('button', { name: 'Día de la semana', exact: true })).toBeVisible();
+
+  await f.locator('sc-panel', { hasText: 'Detalle por' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  const iframe = (await page.locator(IFRAME).boundingBox())!;
+  await expect.poll(async () => Math.round((await f.locator('.sac__filters').boundingBox())!.y), { message: 'los filtros, arriba del iframe' }).toBe(Math.round(iframe.y));
+});

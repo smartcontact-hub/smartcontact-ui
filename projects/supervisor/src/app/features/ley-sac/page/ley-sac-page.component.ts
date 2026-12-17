@@ -1,4 +1,6 @@
 import { Component, DestroyRef, DOCUMENT, type ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ScSkeletonComponent } from '@smartcontact-hub/components';
 import { ThemeService } from '@core/services/theme.service';
@@ -11,7 +13,9 @@ import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
  * sigue habiendo una sola barra. La página solo pone el título y el tema: exportar y las definiciones viven dentro del
  * monitor, junto a lo suyo (DD-290).
  *
- * Hoy el iframe carga `/embed/ley-sac` (nuestra reinterpretación); en producción apuntará a la URL de BI.
+ * En esta rama el iframe carga `/embed/ley-sac-produccion`: la pantalla de BI en producción con lo que cambia (DD-297,
+ * DD-299), para que los devs se la lleven tal cual. La referencia del Supervisor sigue en `/ley-sac?ver=referencia`
+ * (`/embed/ley-sac`); en producción apuntará a la URL de BI.
  */
 @Component({
   selector: 'sc-ley-sac-page',
@@ -34,7 +38,7 @@ import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
             class="ley-sac__frame"
             #frame
             [class.ley-sac__frame--ready]="ready()"
-            src="/embed/ley-sac"
+            [src]="src"
             [attr.aria-label]="'ley_sac.monitor' | translate"
             width="100%"
             height="720"
@@ -88,6 +92,10 @@ export class LeySacPageComponent {
   private readonly theme = inject(ThemeService);
   private readonly frame = viewChild<ElementRef<HTMLIFrameElement>>('frame');
 
+  /* Una de dos rutas fijas de la propia app, nunca un valor de fuera: por eso se puede marcar como segura. */
+  protected readonly src = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
+    inject(ActivatedRoute).snapshot.queryParamMap.get('ver') === 'referencia' ? '/embed/ley-sac' : '/embed/ley-sac-produccion',
+  );
   protected readonly ready = signal(false);
 
   constructor() {

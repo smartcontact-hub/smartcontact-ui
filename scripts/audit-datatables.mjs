@@ -69,6 +69,7 @@ const NO_SON_LISTA = new Map([
   [`${APP}/app/features/dashboard/components/agents-table-widget/agents-table-widget.component.html`, 'widget del Dashboard: tabla densa (`size="sm"`) dentro de una tarjeta'],
   [`${APP}/app/features/dashboard/components/detail-drawer/detail-drawer.component.html`, 'panel lateral de detalle del Dashboard: dos columnas dentro de un drawer'],
   [`${APP}/app/features/ley-sac/embed/ley-sac-monitor.component.html`, 'detalle del monitor Ley SAC: tabla densa (`size="sm"`) dentro de un panel, en el iframe de BI'],
+  [`${APP}/app/features/ley-sac/embed/ley-sac-produccion.component.html`, 'la misma tabla de detalle, en la copia de la pantalla de BI en producción (DD-297, DD-299)'],
 ]);
 
 /* Las ranuras que `sc-datatable` reenvía a p-table (`#footer`, `#body`…) son `contentChild`: tienen que ir
