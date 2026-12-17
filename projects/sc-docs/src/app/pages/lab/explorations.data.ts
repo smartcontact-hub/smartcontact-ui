@@ -244,6 +244,30 @@ export const EXPLORATIONS: readonly Exploration[] = [
       },
     ],
   },
+  {
+    id: 'salir-tres-botones',
+    title: 'Salir sin guardar, con tres botones',
+    version: {
+      date: '2026-12-17',
+      behavior:
+        'Un solo aviso para cualquier salida con cambios: «Guardar y salir», «Seguir editando» y, aparte a la izquierda, «Salir sin guardar».',
+      href: 'https://claude-salir-tres-botones.sc-supervisor.pages.dev/admin/horarios/editar/1',
+    },
+    objective: '¿Se guarda desde el propio aviso al salir de un editor con cambios, en los doce editores?',
+    status: 'en-revision',
+    statusNote: 'Experimento en la rama claude/salir-tres-botones: el Supervisor de main no lo lleva.',
+    live: {
+      label: 'claude-salir-tres-botones.sc-supervisor.pages.dev',
+      href: 'https://claude-salir-tres-botones.sc-supervisor.pages.dev/admin/horarios/editar/1',
+    },
+    history: [
+      {
+        date: '2026-12-17',
+        behavior: 'Lo de main: «¿Descartar cambios?» al salir, y «¿Guardar los cambios?» solo desde Repositorios y Festivos.',
+        href: 'https://sc-supervisor.pages.dev/admin/horarios/editar/1',
+      },
+    ],
+  },
 ];
 
 /* ── LABORATORIOS ───────────────────────────────────────────────────────────────────────────────
