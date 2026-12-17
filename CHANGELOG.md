@@ -21,6 +21,13 @@ ya en `main`, publica la release (`npm run release -- vX.Y.Z` la ensaya; con `--
 
 ## [Unreleased]
 
+### Added
+
+- **`@smartcontact-hub/components`** — `sc-datepicker` gana `presetsPosition` (`bottom` por defecto, `start`). Con
+  `start`, los atajos van en una columna a la izquierda del calendario, con el que da lo elegido marcado (`aria-pressed`)
+  y sin «Limpiar»: para un filtro que siempre tiene un período. En un panel de 30rem o menos, la columna sube encima del
+  calendario. Lo que ya usaba atajos en el pie no cambia. ([DD-297](docs/DECISIONS.md))
+
 ### Fixed
 
 - **`@smartcontact-hub/components`** — `sc-datepicker` con `timeOnly`: el día en que se adelanta el reloj, una hora de las
