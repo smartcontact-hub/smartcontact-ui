@@ -19,9 +19,10 @@ import { PREFLIGHT, carpetasPorSegmento, evaluar, escrituras } from '../hooks/ba
 // `usaPreflight: () => true` en `verde` y `rojo`: las carpetas de mentira (`/repo`, `/wt`) no están en
 // el disco, y sin él ningún push de un test se juzgaría como de este repo. Cómo reconoce el hook un
 // árbol de este repo se prueba aparte, en el disco. Y `capturas` sin pendientes: sin él, un `gh pr create` de un test mide
-// las capturas de sc-docs del árbol REAL, y basta con tocar un componente para que el test salga rojo.
-const verde = { preflight: () => ({ ok: true, motivo: 'ok' }), sinIndexar: () => [], distRancio: () => null, listarPreflights: () => [], usaPreflight: () => true, capturas: () => ({ rama: 'x', pendientes: [] }) };
-const rojo = { preflight: () => ({ ok: false, motivo: 'no hay marca' }), sinIndexar: () => [], distRancio: () => null, listarPreflights: () => [], usaPreflight: () => true, capturas: () => ({ rama: 'x', pendientes: [] }) };
+// las capturas de sc-docs del árbol REAL, y basta con tocar un componente para que el test salga rojo. Y `retoque` sin
+// abrir: sin él, un push de un test lee la marca de `npm run retoque` del árbol real (DD-295).
+const verde = { preflight: () => ({ ok: true, motivo: 'ok' }), sinIndexar: () => [], distRancio: () => null, listarPreflights: () => [], usaPreflight: () => true, capturas: () => ({ rama: 'x', pendientes: [] }), retoque: () => null };
+const rojo = { preflight: () => ({ ok: false, motivo: 'no hay marca' }), sinIndexar: () => [], distRancio: () => null, listarPreflights: () => [], usaPreflight: () => true, capturas: () => ({ rama: 'x', pendientes: [] }), retoque: () => null };
 /** Árbol con fuentes nuevas todavía fuera del índice. */
 const sinAdd = {
   distRancio: () => null,
@@ -34,6 +35,17 @@ const deny = (cmd, ctx, regla) => {
   assert.match(r.reason, regla);
 };
 const allow = (cmd, ctx = verde) => assert.equal(evaluar(cmd, ctx).decision, 'allow', `debía dejar pasar: ${cmd}`);
+
+test('DD-295 push: con un retoque abierto no sale nada, aunque el preflight esté verde; cerrado, lo de siempre', () => {
+  const abierto = { ...verde, retoque: () => ({ pid: 1, puerto: 4300 }) };
+  deny('git push origin claude/horarios', abierto, /DD-295 — hay un retoque abierto.*localhost:4300/);
+  deny('git commit -am x && git push', abierto, /npm run retoque -- --cierre/);
+  allow('git push origin claude/horarios', verde);
+  allow('git push origin claude/horarios # sc:ok', abierto);
+  allow('git push --tags', abierto);
+  allow('git push --dry-run', abierto);
+  allow('git push origin claude/horarios', { ...abierto, usaPreflight: () => false });
+});
 
 test('#7 push: sin marca fresca → deny; con marca → allow; tags/borrados/dry-run no cuentan', () => {
   deny('git push origin main', rojo, /LEARNINGS #7/);

@@ -231,6 +231,9 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "retoque": {
+              "tsConfig": "projects/supervisor/tsconfig.retoque.json"
             }
           },
           "defaultConfiguration": "production"
@@ -246,6 +249,9 @@
             },
             "development": {
               "buildTarget": "supervisor:build:development"
+            },
+            "retoque": {
+              "buildTarget": "supervisor:build:development,retoque"
             }
           },
           "defaultConfiguration": "development"

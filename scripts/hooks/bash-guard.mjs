@@ -25,6 +25,7 @@ import { execSync } from 'node:child_process';
 import { NOMBRE_RE } from '../audit-personal-names.mjs';
 import { medir as medirCapturas } from '../api-baselines.mjs';
 import { estadoPreflight } from '../preflight-mark.mjs';
+import { retoqueEnCurso } from '../retoque.mjs';
 
 export const BYPASS = /#\s*sc:ok\b/;
 
@@ -780,6 +781,17 @@ function evaluarBase(cmd, ctx = {}) {
     if (!esPushDeCommits(seg)) continue;
     const dir = carpetaDelPush(seg, carpetas[i], sesion);
     if (!(ctx.usaPreflight || usaPreflight)(dir)) continue;
+    // DD-295 — con un retoque abierto no sale nada del árbol: sus comprobaciones esperan al cierre, y subir antes
+    // dejaría en la rama lo que no pasó por ellas. El retoque se cierra y lo de siempre vuelve a mandar.
+    const retoque = (ctx.retoque || retoqueEnCurso)(dir);
+    if (retoque)
+      return {
+        decision: 'deny',
+        reason:
+          `DD-295 — hay un retoque abierto en este árbol (http://localhost:${retoque.puerto}): sus comprobaciones esperan al cierre. ` +
+          'Cuando el usuario dé la pantalla por buena: `npm run retoque -- --cierre`, pasa lo que liste (revisión, pruebas de la ' +
+          'pantalla, preflight) y vuelve a subir. Si el usuario te ha pedido subir sin cerrarlo, añade `# sc:ok` y díselo.',
+      };
     const st = preflight(dir);
     if (!st.ok)
       return {

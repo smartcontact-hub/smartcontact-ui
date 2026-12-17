@@ -18,6 +18,7 @@ import {
   motivoSinEnrutar,
   necesitaVeredicto,
   pantallasSinRevisar,
+  revisionPendiente,
   ultimoMensaje,
   verdeSinLeer,
 } from '../hooks/stop-guard.mjs';
@@ -359,6 +360,22 @@ test('pantallasSinRevisar: la revisión DESPUÉS la salda; la de ANTES no', () =
     ['projects/supervisor/src/styles/_forms.scss'],
     'ROJO: se tocó después de revisar',
   );
+});
+
+test('revisionPendiente: con un retoque abierto espera; al cerrarlo, pide la revisión de TODO lo retocado (DD-295)', () => {
+  const retocado = [evEscribe('Edit', HOJA), evEscribe('Edit', PLANTILLA), evEscribe('Edit', HOJA)].join('\n');
+  const abierto = { retoque: () => ({ pid: 1, puerto: 4300 }) };
+  const cerrado = { retoque: () => null };
+  assert.deepEqual(revisionPendiente(retocado, '/repo', abierto), [], 'mientras el usuario mira, no bloquea');
+  assert.deepEqual(
+    revisionPendiente(retocado, '/repo', cerrado),
+    ['projects/supervisor/src/styles/_forms.scss', 'projects/supervisor/src/app/features/auth/pages/login-page.component.html'],
+    'ROJO: cerrado el retoque, lo retocado sigue pendiente',
+  );
+  assert.deepEqual(revisionPendiente([retocado, ev('npm run revision -- login')].join('\n'), '/repo', cerrado), []);
+  let preguntas = 0;
+  revisionPendiente(ev('git status'), '/repo', { retoque: () => (preguntas++, null) });
+  assert.equal(preguntas, 0, 'sin pantallas tocadas no mira la marca');
 });
 
 test('pantallasSinRevisar: lo que no es pantalla del Supervisor, o nombrar la revisión en un dato, no cuenta', () => {
