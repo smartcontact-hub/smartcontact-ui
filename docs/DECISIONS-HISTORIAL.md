@@ -64,6 +64,9 @@ dos sesiones a la vez y se notó lo que pasa sin una regla:
    se lleva la etiqueta a su cabeza.
 6. **La skill `/actualizar-entrega`** lo lleva paso a paso, y `npm run proto` lo recuerda al congelar y cuando se le
    pide un ticket ya congelado.
+7. **Las validaciones, si las hay, son la cuarta pieza**: un cambio de comportamiento cambia su caso. Y la
+   especificación lleva una tabla con el nombre de cada pieza en el prototipo y en el Design System de desarrollo, que
+   no las tiene todas (añadido el mismo día, tras releer la entrega).
 
 **Razón** · Desarrollo construye con lo que recibe: si dos piezas dicen cosas distintas, no sabe a cuál hacer caso, y
 el fallo no se ve hasta que se construye mal. Y los avisos de

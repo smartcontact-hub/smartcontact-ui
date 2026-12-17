@@ -18,6 +18,9 @@ Desarrollo recibe tres piezas de cada pantalla. Se completan y no se repiten:
 | La página de solución en COA | Qué hace la pantalla: el flujo, los textos, los casos, el clic derecho y los atajos, con una captura por estado |
 | La especificación en PDF, adjunta a esa página | Con qué componentes se construye y qué medidas tiene, con el mapa de componentes |
 | La versión congelada, en la tabla de abajo | La pantalla funcionando, y el código del que se parte |
+| La página de validaciones en COA, si la hay | Cómo se comprueba: un caso por comportamiento, con su foto |
+
+Las validaciones son la cuarta pieza cuando existen: si cambia lo que hace la pantalla, cambia su caso.
 
 Lo que ya está en una pieza no se copia en otra: si hace falta, se remite a ella. Si dos piezas dicen cosas distintas,
 la entrega tiene un fallo: se arregla, no se elige una.
@@ -30,6 +33,7 @@ lo de antes y desarrollo no sabe a cuál hacer caso. El orden:
 3. La especificación, al día, y su PDF otra vez.
 4. La COA: primero la lista de qué se quita y qué se pone, y el sí de producto. Después se cambia en el editor de
    Confluence, con «Notificar a los seguidores» desmarcada, y el PDF nuevo se sube como otra versión del mismo adjunto.
+   Si hay validaciones, su caso cambia en el mismo paso.
 5. La fila de la tabla, la última, con lo que cambia y «COA y especificación al día».
 
 De principio a fin lo hace una sola sesión: dos a la vez se pisan. La skill `/actualizar-entrega` lo lleva paso a paso.
