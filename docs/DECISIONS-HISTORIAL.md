@@ -37,6 +37,49 @@
 
 ---
 
+## DD-296 · 2026-12-17 — Una entrega son tres piezas, y un cambio llega a las tres a la vez
+
+**Contexto** · Al cerrar Horarios (SISMAC-4455, 2026-12-17) desarrollo recibió tres piezas: la página de solución en
+COA, la especificación en PDF adjunta a ella y la congelada `proto/sismac-4455`. Ese mismo día la entrega se cambió desde
+dos sesiones a la vez y se notó lo que pasa sin una regla:
+- Una sesión volvió a poner en la COA los mapas de componentes que la otra acababa de pasar al PDF.
+- Al recortar el PDF para no repetir la COA, lo que solo dice la COA (atajos, clic derecho) quedó sin una línea que
+  remita a ella.
+- Al cruzar los textos de la pantalla con la COA (146) apareció un tooltip que la COA no decía.
+- Una publicación de la COA avisó a los seguidores. La casilla «Notificar a los seguidores» viene marcada, y este
+  Confluence devuelve todas las versiones como cambios no menores: después no se puede comprobar si avisó.
+- Una página nueva no tiene esa casilla: publicarla avisa a todo el espacio.
+
+**Decisión** · (completa DD-56)
+1. **Cada pieza dice una cosa y no repite a las otras**: la COA, qué hace la pantalla; la especificación, con qué
+   componentes y medidas se construye; la congelada, la pantalla funcionando y el código del que se parte. Lo que está
+   en una se remite, no se copia (`docs/PROTOTIPOS.md`, «Una entrega son tres piezas»).
+2. **Un cambio después de entregar llega a las tres en el mismo paso**: `main`, la congelada avanza, la especificación y
+   su PDF, la COA con el sí de producto a la lista de qué se quita y qué se pone, y la fila de la tabla la última, con
+   «COA y especificación al día».
+3. **Una entrega, una sesión** (`docs/coordinacion.md`, cuarta regla para no pisarse).
+4. **La COA se cambia en el editor, nunca notificando**: casilla desmarcada y vista antes de «Actualizar»; el PDF, como
+   otra versión del mismo adjunto; una página nueva no se publica sin el sí de producto.
+5. **La etiqueta no se mueve al avanzar la congelada**: el enlace lo sirve la rama. Si un día se borra la rama, antes
+   se lleva la etiqueta a su cabeza.
+6. **La skill `/actualizar-entrega`** lo lleva paso a paso, y `npm run proto` lo recuerda al congelar y cuando se le
+   pide un ticket ya congelado.
+
+**Razón** · Desarrollo construye con lo que recibe: si dos piezas dicen cosas distintas, no sabe a cuál hacer caso, y
+el fallo no se ve hasta que se construye mal. Y los avisos de
+Confluence no se deshacen: llegan al correo de todo el que sigue la página.
+
+**Descartadas** ·
+- *Un gate que compare la congelada con `main`*: `main` sigue avanzando con otras pantallas y con el DS, y la congelada
+  no cambia sola; avisaría en cada PR sin que la entrega haya cambiado. Lo que desincroniza es cambiar una pieza a mano,
+  y eso lo cubre el orden de la skill.
+- *Comprobar la COA desde el CI*: Confluence no está al alcance del CI, y su historial no dice si una versión avisó.
+- *Una sola pieza con todo*: la COA crecía con nombres del código y medidas que el flujo no necesita, y el PDF
+  repetía casos que ya tiene la COA.
+
+**Consecuencias** · Cambiar una entrega cuesta un paso más que cambiar solo la pieza que se ve, y a cambio las tres
+dicen lo mismo. Queda por hacer cuando haga falta: un cruce automático de los textos de la pantalla con la COA.
+
 ## DD-295 · 2026-12-17 — Los retoques con el usuario mirando se ven al momento y se comprueban una vez, al cerrar (enmienda DD-154 §1)
 
 **Contexto** · Al cerrar Horarios (SISMAC-4455, 2026-12-16) el usuario miraba la pantalla en su Mac y pedía ajustes de

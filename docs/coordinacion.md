@@ -62,7 +62,7 @@ ganchos se cargan al arrancar. Medido en un hilo el 2026-11-18: `gh run list --l
 cuando se le pasa a mano, corrió sin aviso, y el Node y la firma de `cloud-node.sh` y `cloud-identity.mjs` no
 estaban puestos. Por eso «Cierra con» nombra lo que en local vigilan los ganchos.
 
-## Tres reglas para no pisarse
+## Cuatro reglas para no pisarse
 
 1. **Una pantalla, un hilo.** Dos hilos no tocan a la vez la misma pantalla ni el mismo componente del DS: lo que
    comparte ficheros va en serie.
@@ -70,6 +70,11 @@ estaban puestos. Por eso «Cierra con» nombra lo que en local vigilan los ganch
    vivos. Si aun así chocan, renumera el que funde después (cabecera de [`DECISIONS-HISTORIAL.md`](./DECISIONS-HISTORIAL.md)).
 3. **Cada hilo escribe solo su tramo** del hand-off de su frente. Los registros compartidos (`DECISIONS.md` y su
    historial, `CHANGELOG.md`, `LEARNINGS.md`) van en el PR del hilo; si chocan, los resuelve el que funde después, trayendo `main`.
+4. **Una entrega, una sesión.** La COA, la especificación y la congelada de un ticket entregado las cambia una sola
+   sesión, en la nube o en el Mac, las tres a la vez y con `/actualizar-entrega` ([`PROTOTIPOS.md`](./PROTOTIPOS.md),
+   «Una entrega son tres piezas»). En la COA nunca se notifica a los seguidores: se cambia en el editor, con la casilla
+   desmarcada y vista antes de pulsar. Una página nueva no se publica sin el sí de producto: no tiene esa casilla y
+   avisa a todo el espacio. Si la entrega toca a un hilo, su encargo lo dice en «Reglas del Project».
 
 ## Cuándo no abrir hilo
 

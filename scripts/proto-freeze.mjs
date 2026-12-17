@@ -233,6 +233,10 @@ if (etiquetas().includes(etiqueta)) {
   rl?.close();
   log(`✘ ${ticket} ya está congelado. Una versión congelada no se re-congela: si el ticket`);
   log('  cambió de alcance, congela el siguiente con su propio ticket.');
+  log('');
+  log('  Si lo que quieres es llevarle un cambio, su rama avanza al commit de main y con ella');
+  log('  llegan al día la especificación y la COA: las tres piezas a la vez (docs/PROTOTIPOS.md,');
+  log('  «Una entrega son tres piezas»). La skill /actualizar-entrega lo lleva paso a paso.');
   process.exit(1);
 }
 
@@ -313,3 +317,6 @@ log('  cola de Cloudflare, no un fallo: espera un poco y recarga.');
 log('');
 log('  Falta una cosa: `docs/PROTOTIPOS.md` tiene la fila nueva sin guardar. Entra en tu');
 log('  próximo PR, o pídemelo y la subo.');
+log('');
+log('  Y la entrega son tres piezas: con esta congelada van la página de solución en COA y la');
+log('  especificación en PDF. Un cambio posterior llega a las tres a la vez (/actualizar-entrega).');
