@@ -49,6 +49,8 @@ test('concepto por la primera palabra; «Cerrar sesión» no es cerrar', () => {
   assert.equal(conceptoDe('Añadir subcategoría a «X»'), 'anadir');
   assert.equal(conceptoDe('Avanzar 10 segundos'), 'avanzar10');
   assert.equal(conceptoDe('Avanzar'), null);
+  assert.equal(conceptoDe('Copiar el {{day}} a otros días'), 'copiarDias');
+  assert.equal(conceptoDe('Copiar enlace'), 'copiar');
 });
 
 test('entidad tras «Aún no hay» o «Sin»; en una cabecera solo cuenta la entidad', () => {

@@ -601,7 +601,7 @@
     },
     {
       "selector": "sc-textarea",
-      "usedInSupervisor": 6
+      "usedInSupervisor": 7
     }
   ]
 }

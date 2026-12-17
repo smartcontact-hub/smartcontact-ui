@@ -76,6 +76,8 @@ export const VERBO_A_CONCEPTO = [
     [/^restablecer\b/, 'restablecer'],
     [/^(descargar|exportar)\b/, 'descargar'],
     [/^importar\b/, 'importar'],
+    // Copiar un día de un horario o calendario a otros días: el calendario que se repite, no el portapapeles (DD-294).
+    [/^copiar\b.*\ba otros dias\b/, 'copiarDias'],
     [/^copiar\b/, 'copiar'],
     [/^(anadir|nuevo|nueva|crear)\b/, 'anadir'],
     [/^retroceder\b.*segundos/, 'retroceder10'],
