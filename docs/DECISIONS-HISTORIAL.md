@@ -37,7 +37,7 @@
 
 ---
 
-## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los campos arriba con el resumen al lado, copiar el día a los que se marquen, las horas de cada día y el clic derecho en el mapa
+## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los datos y la semana en dos tarjetas, copiar el día a los que se marquen, las horas de cada día y el clic derecho en el mapa
 
 **Contexto** · Al revisar el editor cerrado (DD-293) para rehacer la entrega, producto lo comparó con la tabla de la propuesta
 de diseño (nombre, descripción y zona en una fila de campos; las horas de cada día a la derecha del mapa; la leyenda; «Este
@@ -51,18 +51,19 @@ de cada día descolocaba la columna; el botón de texto «Copiar a…» pesaba m
 y quitar una franja con el ratón pedía abrir su globo.
 
 **Decisión** · (enmienda DD-271, DD-272 §1, §3, §5 y §7, DD-281 §2 y DD-293 §1 y §2)
-1. **Nombre, zona horaria y descripción, arriba, en campos del DS** (`sc-inputtext`, `sc-select` y `sc-inputtext`): nombre y
-   zona en una fila y la descripción debajo, a lo ancho de los dos, con su rótulo encima, como en las demás fichas. El nombre
-   es obligatorio con el aviso de DD-219; al crear, el cursor empieza en él. Con poco ancho, se apilan. La hora de allí,
-   cuando la zona no es la tuya (DD-289), es la ayuda del campo de la zona.
+1. **Dos tarjetas de sección, como en Festivos y en las fichas** (`sc-section-card`). A la izquierda, **«General»**, a su
+   medida (18 rem): nombre (`sc-inputtext`, obligatorio con el aviso de DD-219; al crear, el cursor empieza en él),
+   descripción en su caja, que crece con el texto (`sc-textarea`, DD-293), zona horaria (`sc-select`; la hora de allí,
+   cuando no es la tuya, es su ayuda, DD-289) y «Aplicado en». A la derecha, **«Semana habitual»**, con el resto del ancho.
+   Las dos acaban en el mismo suelo. Por debajo de 1.340, «General» pasa encima, con sus campos en dos columnas, y el mapa
+   recupera todo el ancho.
 2. **El título repite el nombre como texto** («Nuevo horario» mientras está vacío), sin lápiz: se escribe en un solo sitio.
-3. **A la derecha de los campos, el resumen, con las tarjetas del de las fichas; debajo, el mapa a todo el ancho.** Dos
-   tarjetas en fila y de la misma altura (DD-130): **«Días abiertos»** (`sc-summary-kpi` de marca, con su anillo: «5 /7»,
-   y debajo «42 h a la semana») y **«Aplicado en»** (`sc-fact-row`: «Reclamaciones y 4 calendarios»; un sitio solo es su
-   nombre, acortado a 32 letras y entero para el lector; un grupo enlaza a su ficha; una cifra abre la lista entera en el
-   globo de DD-272 §5; sin usos, «Sin usar todavía»). Con poco ancho, el resumen pasa encima de los campos. Fuera los chips
-   y el tooltip con los 15 primeros. La semana escrita no se repite (la dice el mapa), ni la descripción ni la zona (están
-   en su campo, al lado).
+3. **«Aplicado en» en la tarjeta de los datos, y al pie del mapa, la semana escrita y lo que suma.** «Aplicado en»
+   (`sc-fact-row`: «Reclamaciones y 4 calendarios»; un sitio solo es su nombre, acortado a 32 letras y entero para el
+   lector; un grupo enlaza a su ficha; una cifra abre la lista entera en el globo de DD-272 §5; sin usos, «Sin usar
+   todavía»). Al pie de «Semana habitual», tras una raya: la semana como la leen Grupos › Chat y la lista («L–J
+   09:00–18:00 · V 09:00–15:00», en trozos que bajan enteros: nunca «09:00–» / «15:00») y, a la derecha, «42 h a la
+   semana». Fuera los chips y el tooltip con los 15 primeros.
 4. **Fuera «¿Los cambias también?»**: cambiar un día solo cambia ese día. Para llevarlo a otros, copiar el día. Se queda
    «¿Lo repites de lunes a viernes?» tras la primera franja de la semana, que es cuando ahorra trabajo.
 5. **Copiar el día, con el icono del calendario que se repite** (`event_repeat`; su nombre, «Copiar el lunes a otros días», es
@@ -90,15 +91,20 @@ dice sin leer nada dónde se escribe, y la fila de tres campos es la pieza que d
 donde las demás fichas dicen lo que no se escribe; y la cifra de horas es lo único que la barra no dice: 9:00–14:00 y
 15:30–19:00 son 8 h 30, y hasta ahora había que sumarlo de cabeza. Las horas cortas caben en una columna fija en los cuatro
 idiomas («23 h 45» es la más larga). La × de DD-271 se quitó porque caía en el centro de las franjas estrechas y pegada al
-borde que se estira en las anchas; junto al texto y solo con sitio, no cae en ninguno de los dos.
+borde que se estira en las anchas; junto al texto y solo con sitio, no cae en ninguno de los dos. Lo que cuesta la
+tarjeta de los datos al lado: la media hora del mapa mide 14,6 px a 1.340, 16,7 a 1.440 y 20 a 1.600 (antes, unos 22 a
+1.440); todas las franjas de Postventa siguen teniendo su ×.
 
 **Descartadas** ·
 - *El resumen como una línea bajo el título*: la primera vuelta; con el total de la semana y la semana escrita, eran tres
   datos sueltos en la cabecera.
-- *El resumen en la columna de la derecha de las fichas* (`.ficha-summary`, 240 px, con «Semana» escrita): la segunda
-  vuelta. Se leía en vez de verse, repetía la semana que el mapa ya dibuja y le quitaba 240 px al mapa desde 1.340 (a
-  1.440, franjas de 30 minutos de 18 px). Arriba, junto a los campos, no le quita nada.
-- *Los tres campos en una fila (1 : 2 : 1)*: con el resumen al lado no caben; nombre y zona, cortos, van juntos.
+- *El resumen en la columna de la derecha de las fichas* (`.ficha-summary`, 240 px, con «Semana» escrita): se leía en vez
+  de verse y le quitaba 240 px al mapa desde 1.340.
+- *Los campos arriba con dos tarjetas de resumen al lado* («Días abiertos 5/7» con anillo, y «Aplicado en»): los días
+  abiertos ya los dice el mapa, y las tarjetas quedaban medio vacías.
+- *Los tres campos en una fila (1 : 2 : 1)*: con «Aplicado en» y la zona, la cabecera tenía cuatro cosas sueltas; en su
+  tarjeta, como en las demás pantallas de Repositorios, se leen de un vistazo.
+- *La semana en lista de días con «Añadir tramo»*: más fácil de leer, pero pierde arrastrar sobre las horas.
 - *Dejar el nombre en el título (DD-272)*: con la descripción en su caja (DD-293), la cabecera tenía dos formas de escribir.
 - *Preguntar «¿Los cambias también?» solo la primera vez*: sigue siendo una pregunta tras un gesto que no la pedía.
 - *«Copiar a…» como botón de texto*: se leía bien, pero en siete filas pesaba más que el mapa. El icono con su tooltip, el
