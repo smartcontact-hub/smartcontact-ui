@@ -21,3 +21,25 @@
   margin: 0;
   color: var(--sc-text-subtle);
 }
+
+/* CON ÍNDICE (rama experimental): el molde de las fichas (`.ficha-rail`, en `styles/_page.scss`) sin la columna del
+ * resumen, que aquí no hay. Nombre e índice (lo que mida el carril: 235 con el índice en su caja, DD-221) y la sección,
+ * con el tope de Contact Center (1200). Los tres nombres de clase ganan a la regla del molde con la caja, que pone tres
+ * columnas. Por debajo de 1024 (DD-53), el índice encima, como en el molde. */
+.page__inner.page__inner--rail.ficha-rail {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'rail main';
+
+  @media (max-width: 1023px) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'rail'
+      'main';
+  }
+}
+
+/* La línea bajo el título se reserva aunque vaya vacía (el alta no lleva subtítulo): el índice arranca a la misma altura
+ * en el alta y en la edición, como en Tipificaciones. */
+.ficha-rail .headline__meta {
+  min-height: 1lh;
+}
