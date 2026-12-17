@@ -37,6 +37,62 @@
 
 ---
 
+## DD-298 · 2026-12-17 — Email calcado de Voice y con índice: la cuenta en tres secciones, el trigger en dos, y la relación entre ellas de muchos a muchos
+
+**Contexto** · DD-292 dejó Email con las piezas de los demás repositorios, pero con los campos que se habían traído en
+DD-185 §9 sin repasarlos contra el original. En la revisión con el equipo (2026-12-17) se pidió migrar «tal cual» lo que
+hace Voice y ordenar los dos editores con índice. Medido en Voice en producción, solo leyendo (sin guardar, probar ni
+borrar nada), menú a menú y en su `emailsController.js`:
+- La cuenta: «Mailbox» (nombre), «Datos de Correo Entrante» y «Datos de Correo Saliente» (host, puerto, usuario,
+  contraseña y su prueba) y «Triggers»: TODOS los triggers con casilla, los aplicados arriba y en un orden que se
+  arrastra, y la «Acción por defecto» (Transferir o Cola) con su grupo.
+- Lo que valida: el nombre; cada servidor, los cuatro datos o ninguno («Por favor, rellena los campos que faltan»); el
+  usuario, con forma de email; y el grupo por defecto, obligatorio. Del trigger no valida nada. Sin placeholders ni
+  ayudas en ninguno de los dos.
+- El trigger: nombre, descripción y etiqueta; la condición (Cuerpo del email, Fecha, De, Asunto, Hora, Para; los de
+  texto solo con «Contenga», fecha y hora con «Menor que», «Igual que» y «Mayor que»); la acción (Cola con un grupo o
+  «Ningún grupo», Autorespuesta con una plantilla de email, Enviar copia a una dirección, Transferir a un grupo); y un
+  bloque «Mailbox» con una casilla por cuenta. **La relación es de muchos a muchos** y se marca en los dos lados; en
+  el Supervisor, el trigger guardaba UNA cuenta.
+
+**Decisión** ·
+1. **La cuenta, con el molde de las fichas** (índice a la izquierda y una sección a la vista, `?seccion=`; DD-122,
+   DD-170) en tres secciones: **General** (solo el nombre, como Voice), **Datos de correo** (entrante y saliente juntos,
+   cada uno en su `sc-subsection` con su prueba) y **Triggers** (los que aplica, arriba los aplicados y en su orden, y la
+   acción por defecto con su grupo). Los enlaces con las secciones de antes (`entrante`, `saliente`, `accion`) llevan a
+   la suya.
+2. **Obligatorio lo que Voice obliga**, con el patrón de DD-219: el nombre y el grupo por defecto; un servidor a medias
+   dice qué le falta («Rellena los cuatro datos del correo entrante o ninguno») y el usuario mal escrito se dice en vivo.
+   La prueba de conexión pide los cuatro datos.
+3. **El trigger en dos secciones**: **General** (nombre, descripción y etiqueta) y **Configuración** (condición,
+   acción y cuentas de correo en la misma pantalla). Los campos, operadores y acciones de Voice, con sus nombres: elegir
+   un campo deja solo sus operadores, y fecha y hora se eligen con `sc-datepicker`. Obligatorios: el nombre, el valor
+   de la condición, el destinatario de «Enviar copia» (con forma de email), el grupo de «Transferir» y la plantilla de
+   «Autorespuesta».
+4. **La relación vive en un solo sitio**, la lista ordenada de triggers de cada cuenta: la cuenta la marca en Triggers y
+   el trigger, en Cuentas de correo; un trigger que entra en una cuenta va al final de su orden. Borrar una cuenta ya
+   no avisa (ningún trigger se queda colgando) y borrar un trigger sigue avisando de las cuentas que lo aplican (enmienda
+   DD-292 §3). Bajo el nombre del trigger, su cuenta o «En N cuentas de correo».
+5. **Placeholders solo donde el formato no es obvio**: el host («Ej: imap.example.com»), el puerto, el usuario y el
+   destinatario («Ej: ventas@example.com») y el valor de la condición («Ej: factura»).
+
+**Razón** · Lo pidió la revisión con el equipo, y lo medido en Voice es lo que el backend sabe guardar: una regla que el
+Supervisor no tenga (un trigger en varias cuentas) es un dato que la migración perdería.
+
+**Descartadas** ·
+- *La descripción de la cuenta* que salió en la reunión: Voice no la tiene, y un campo sin dónde guardarse no se pinta.
+- *Entrante y saliente como dos secciones* (la versión con índice de la mañana): son los mismos cuatro datos dos veces y
+  se configuran juntos.
+- *Arrastrar el orden de los triggers*, que Voice deja: falta confirmar con desarrollo que el backend lo usa. Hasta
+  entonces se respeta el que traen y uno nuevo entra al final.
+- *Las dos versiones de comparación del mismo día* (los editores en una pantalla, y la relación marcada solo en la
+  cuenta con el trigger en solo lectura): quedan en el Lab de sc-docs.
+- *Transferir a un agente*: está en el código de Voice, pero su pantalla solo ofrece «Grupo».
+
+**Consecuencias** · `emails.store` cambia de forma (el trigger pierde `mailboxId` y gana plantilla y destinatario; los
+almacenes pasan a v2 y v3 y se resiembran). Queda con desarrollo si el orden de los triggers cuenta. Figma sigue sin
+pantallas de Email.
+
 ## DD-296 · 2026-12-17 — Una entrega son tres piezas, y un cambio llega a las tres a la vez
 
 **Contexto** · Al cerrar Horarios (SISMAC-4455, 2026-12-17) desarrollo recibió tres piezas: la página de solución en
@@ -261,6 +317,8 @@ rehacen con la caja.
 ---
 
 ## DD-292 · 2026-12-15 — El flujo de Email, con las piezas de los demás repositorios: una pestaña del DS por lista, la lista de todos y los editores con el molde de Agendas
+
+> **Enmendada después** · §3 y §4 por DD-298 (2026-12-17): los editores, con índice y los campos de Voice; borrar una cuenta ya no avisa. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Con Email ya en el hub (DD-291), el usuario pidió un barrido de UX y UI de todo su flujo para que respete el
 DS (2026-12-15). Medido en el build: la página seguía siendo la pestaña de Voice traída tal cual (DD-185 §9). Dos
