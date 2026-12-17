@@ -37,6 +37,34 @@
 
 ---
 
+## DD-298 · 2026-12-17 — Ley SAC: los filtros se quedan arriba al bajar; el iframe ocupa la ventana y el monitor hace scroll dentro (enmienda DD-290 R-2)
+
+**Contexto** · En la revisión con BI del 2026-12-17 se pide que la cabecera de filtros del monitor quede fija al hacer
+scroll y que sea más compacta, para que quepan más datos y se escaneen antes. El monitor vivía en un iframe que crecía
+hasta su contenido (unos 2000 px) y el scroll era el de la página del Supervisor (R-2 de DD-290). Medido en local: con
+ese montaje un `position: sticky` dentro del iframe no se pega nunca, porque dentro no hace scroll nada; y el raíz del
+monitor llevaba `overflow: hidden`, que lo convierte en un contenedor de scroll quieto.
+
+**Decisión** · El iframe ocupa lo que queda de ventana bajo el título (`100dvh` menos la barra de arriba) y el monitor
+hace scroll por dentro, en su documento. La caja de filtros es `sticky` arriba, con `--sc-z-sticky` para quedar sobre la
+cabecera de la tabla (PrimeNG la pone a 2), y compacta: campos `sm` (27 px) y 10,5 px de aire vertical, 76 px en total.
+Pegada, cuadra sus esquinas de arriba y lleva `--sc-shadow-sm` (consulta de contenedor `scroll-state`; donde no la hay,
+se queda sin sombra). El raíz del monitor pasa a `overflow: clip`. La página no se mueve: sigue habiendo una sola barra.
+`sc-embed:height` se queda, solo para quitar el esqueleto.
+
+**Razón** · Es la única forma de que el `sticky` funcione sin que el Supervisor y el monitor hablen en cada scroll.
+
+**Descartadas** · (a) El Supervisor le manda al monitor cuánto ha bajado la página y el monitor mueve los filtros: un
+mensaje por fotograma entre documentos, con tirones, y más contrato para BI. (b) Los filtros en la página del
+Supervisor, fuera del iframe: el Supervisor tendría que conocer los servicios e idiomas de BI y mandarle cada cambio.
+(c) Contraer la barra al pegarse (sin rótulos): cambiar de alto mientras se hace scroll da saltos, y sin rótulo «Todos»
+no dice de qué.
+
+**Consecuencias** · Cambian R-2, R-3 (su motivo), R-4 (su uso), R-8 y CA-1 de los requerimientos de BI, y entran R-34 y
+CA-11. El Supervisor de verdad tiene que dar al iframe el alto de la ventana, no el que mande el monitor.
+
+---
+
 ## DD-297 · 2026-12-17 — Ley SAC por período: un calendario en rango con atajos a su izquierda sustituye a «Ejercicio» (enmienda DD-290 §1 y §2)
 
 **Contexto** · Para el monitor de la Ley SAC se pide filtrar por períodos concretos: hoy, ayer, esta semana, la semana
@@ -414,7 +442,7 @@ tocar: en el editor de la cuenta, la etiqueta «Contraseña» (`sc-password`) mi
 
 ## DD-290 · 2026-12-14 — Ley SAC tras la revisión con posventa y BI: «Agrupar por» encima de lo que agrupa, sin comparar con el año anterior, «Exportar» con su tabla y las definiciones junto a cada indicador
 
-> **Enmendada después** · §1 y §2 por DD-297 (2026-12-17): las fechas las manda «Período», no «Ejercicio», y la línea pequeña de cada indicador sigue el período. Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §1 y §2 por DD-297 (2026-12-17): las fechas las manda «Período», no «Ejercicio», y la línea pequeña de cada indicador sigue el período. R-2 por DD-298 (2026-12-17): el iframe ocupa la ventana y el monitor hace scroll dentro, con los filtros fijos arriba. Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · En la revisión del monitor de la Ley SAC con posventa y con BI, que lo construye, salieron cinco cosas:
 1. Quien lo probaba cambiaba «Agrupar por» y esperaba que cambiaran las cifras de los indicadores, que no cambian. El

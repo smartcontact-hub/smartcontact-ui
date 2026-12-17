@@ -1,24 +1,27 @@
 <main class="sac">
-  <!-- Filtros: recalculan todo el monitor. -->
-  <section class="sac__filters" [attr.aria-label]="'ley_sac.filters' | translate">
-    <div class="sac__fields">
-      <sc-select label="Servicio" [options]="serviceOpts" optionValue="value" [value]="service()" (valueChange)="service.set($any($event))" />
-      <sc-select label="Tipo de cliente" [options]="typeOpts" optionValue="value" [value]="clientType()" (valueChange)="clientType.set($any($event))" />
-      <sc-select label="Idioma" [options]="langOpts" optionValue="value" [value]="language()" (valueChange)="language.set($any($event))" />
-      <!-- El período manda en las fechas: los atajos («Hoy», «Esta semana», «Mes anterior», «Este año»…) a la izquierda y
-           el calendario para lo demás. Hasta hoy: no hay datos del futuro. -->
-      <sc-datepicker
-        label="Período"
-        selectionMode="range"
-        presetsPosition="start"
-        [presets]="periodPresets"
-        [minDate]="firstDay"
-        [maxDate]="today"
-        [range]="period()"
-        (rangeChange)="setPeriod($event)"
-      />
-    </div>
-  </section>
+  <!-- Filtros: recalculan todo el monitor. Se quedan arriba al bajar, en una barra compacta (DD-298). -->
+  <div class="sac__sticky">
+    <section class="sac__filters" [attr.aria-label]="'ley_sac.filters' | translate">
+      <div class="sac__fields">
+        <sc-select label="Servicio" size="sm" [options]="serviceOpts" optionValue="value" [value]="service()" (valueChange)="service.set($any($event))" />
+        <sc-select label="Tipo de cliente" size="sm" [options]="typeOpts" optionValue="value" [value]="clientType()" (valueChange)="clientType.set($any($event))" />
+        <sc-select label="Idioma" size="sm" [options]="langOpts" optionValue="value" [value]="language()" (valueChange)="language.set($any($event))" />
+        <!-- El período manda en las fechas: los atajos («Hoy», «Esta semana», «Mes anterior», «Este año»…) a la izquierda y
+             el calendario para lo demás. Hasta hoy: no hay datos del futuro. -->
+        <sc-datepicker
+          label="Período"
+          size="sm"
+          selectionMode="range"
+          presetsPosition="start"
+          [presets]="periodPresets"
+          [minDate]="firstDay"
+          [maxDate]="today"
+          [range]="period()"
+          (rangeChange)="setPeriod($event)"
+        />
+      </div>
+    </section>
+  </div>
 
   <!-- Lo del período entero: indicadores, actividad y mapa. «Agrupar por» no los cambia, así que va debajo de ellos. -->
   <section class="sac__overview" [attr.aria-label]="'ley_sac.indicators' | translate">

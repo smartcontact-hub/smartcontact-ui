@@ -13,6 +13,7 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  *   4. A 1207 px de iframe, el más estrecho del Supervisor de producción, la actividad baja debajo de los indicadores.
  *   5. Las fechas las manda «Período» (DD-297): atajos a la izquierda del calendario, por defecto «Este año», y
  *      «Agrupar por» apaga lo que daría una sola barra. El calendario cabe en el iframe de un móvil.
+ *   6. Los filtros se quedan arriba al bajar (DD-298): el iframe ocupa la ventana y el monitor hace scroll dentro.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -127,6 +128,20 @@ test('«Período» manda en las fechas: los atajos a la izquierda, «Hoy» filtr
     await expect(grano.getByRole('button', { name: opcion, exact: true }), `«${opcion}» en un solo día`).toHaveAttribute('data-p-disabled', 'true');
   }
   await expect(grano.getByRole('button', { name: 'Hora', exact: true })).toHaveAttribute('data-p-disabled', 'false');
+});
+
+test('los filtros se quedan arriba al bajar: el iframe ocupa la ventana y hace scroll dentro (DD-298)', async ({ page }) => {
+  const f = await abrir(page);
+  /* Una sola barra de scroll, la del iframe: la página no se mueve. */
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+  const filtros = f.locator('.sac__filters');
+  const arriba = (await filtros.boundingBox())!.y;
+  await f.locator('sc-panel', { hasText: 'Detalle por' }).scrollIntoViewIfNeeded();
+  await f.locator('sc-panel', { hasText: 'Detalle por' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await expect.poll(async () => (await filtros.boundingBox())!.y, { message: 'al bajar, los filtros siguen arriba del iframe' }).toBeLessThanOrEqual(arriba);
+  const iframe = (await page.locator(IFRAME).boundingBox())!;
+  expect(Math.round((await filtros.boundingBox())!.y), 'pegados al borde de arriba del iframe').toBe(Math.round(iframe.y));
+  await expect(f.getByLabel('Período')).toBeInViewport();
 });
 
 test('el calendario del período cabe en el iframe de un móvil', async ({ page }) => {

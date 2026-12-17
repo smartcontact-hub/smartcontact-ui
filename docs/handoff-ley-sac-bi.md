@@ -13,6 +13,15 @@ documento: no hace falta usar nuestro código.
 Notación: **R** son los requerimientos, **CA** los criterios de aceptación. «Debe» es obligatorio y «puede» es opcional.
 Los números no se reutilizan: un requerimiento que sale queda como «Retirado», con su motivo.
 
+### Cambios del 2026-12-17 (filtros fijos)
+
+1. **Los filtros se quedan arriba al bajar** (R-34): la caja de filtros es `position: sticky` y queda pegada al borde
+   de arriba del iframe mientras el resto hace scroll por debajo. Más compacta: campos pequeños y menos aire dentro.
+2. **El iframe ocupa la ventana y hace scroll por dentro** (R-2, cambia): el Supervisor le da el alto que queda bajo el
+   título, y quien hace scroll es el documento del monitor. Un `sticky` dentro de un iframe que crece hasta su contenido
+   no se pega nunca, porque ahí no hace scroll nada. Sigue habiendo una sola barra (CA-1): la página ya no se mueve.
+3. `sc-embed:height` se queda (R-4), pero el Supervisor solo lo usa para saber que el monitor está pintado (R-31).
+
 ### Cambios del 2026-12-17 (el período)
 
 1. **«Período» sustituye a «Ejercicio»** (R-8, R-33): un calendario de PrimeNG en rango con atajos a su izquierda
@@ -46,7 +55,8 @@ falla, filtrando por servicio, tipo de cliente, idioma y período.
 | Dentro del alcance (BI) | Fuera del alcance (lo hace el Supervisor) |
 | --- | --- |
 | Filtros, indicadores, actividad, mapa de carga, gráficas y tabla de detalle | Título de la página y breadcrumb |
-| Exportar la tabla de detalle a Excel, desde su panel | Margen exterior de la página y scroll |
+| Exportar la tabla de detalle a Excel, desde su panel | Margen exterior de la página y el alto del iframe |
+| El scroll del monitor y sus filtros fijos (R-2, R-34) | |
 | Las definiciones de los indicadores, en su tooltip | Elegir el tema |
 | Pintar en claro u oscuro, según el tema que reciba | |
 
@@ -57,12 +67,15 @@ falla, filtrando por servicio, tipo de cliente, idioma y período.
 **R-1. El contenido arranca pegado al borde del iframe**: sin título y sin margen exterior. El Supervisor ya deja el
 borde de 28 px.
 
-**R-2. Sin scroll propio.** El iframe crece hasta el alto de su contenido, y quien hace scroll es la página del
-Supervisor. Contenedor raíz con `overflow: hidden`.
+**R-2. El scroll es del monitor (cambia el 2026-12-17).** El Supervisor le da al iframe el alto que queda en la ventana
+bajo el título, y el monitor hace scroll por dentro: así sus filtros pueden quedarse arriba (R-34). Quien hace scroll es
+el documento del iframe (`html`), no un contenedor: nada por encima de los filtros con `overflow` distinto de `visible`
+o `clip` (un `overflow: hidden` en el raíz hace de él un contenedor de scroll que no se mueve, y el `sticky` no se pega).
+Antes el iframe crecía hasta su contenido y el scroll era el de la página; con eso un `sticky` dentro no funciona.
 
-**R-3. Ningún modal dentro del iframe.** El iframe mide lo que mide su contenido (unos 2000 px). Un modal dentro se
-centraría en ese alto, fuera de la vista, y su fondo no taparía el menú del Supervisor. Lo que se abre va anclado a lo
-que lo abre: los desplegables a su campo y las definiciones a su indicador (R-9).
+**R-3. Ningún modal dentro del iframe.** Un modal dentro taparía solo el monitor, no el menú ni la cabecera del
+Supervisor. Lo que se abre va anclado a lo que lo abre: los desplegables a su campo y las definiciones a su indicador
+(R-9).
 
 ### Contrato `postMessage`
 
@@ -70,7 +83,7 @@ Dos mensajes en JSON plano. Es lo único que el monitor está obligado a respeta
 
 | # | Dirección | Mensaje | Cuándo |
 | --- | --- | --- | --- |
-| R-4 | BI → Supervisor | `{ "type": "sc-embed:height", "height": 2004 }` | Al cargar y cada vez que cambie el alto del contenido (en px enteros) |
+| R-4 | BI → Supervisor | `{ "type": "sc-embed:height", "height": 2004 }` | Al cargar y cada vez que cambie el alto del contenido (en px enteros). Desde el 2026-12-17 el Supervisor solo lo usa para quitar su esqueleto (R-31) |
 | R-5 | Supervisor → BI | `{ "type": "sc-embed:theme", "mode": "light" \| "dark" }` | Al cargar el iframe y cada vez que el usuario cambie de tema |
 
 **R-6. Retirado (2026-12-14).** Era `sc-embed:download`: exportar va ahora dentro del monitor, junto a su tabla (R-30).
@@ -99,7 +112,8 @@ Tres cosas que se rompen si no se hacen así (lo medimos):
   `ResizeObserver` no salta.
 - **En producción**, cambiad el `'*'` por el origen del Supervisor y comprobad `e.origin`.
 
-**CA-1.** Con el monitor dentro del Supervisor solo hay una barra de scroll, la de la página, a cualquier ancho.
+**CA-1.** Con el monitor dentro del Supervisor solo hay una barra de scroll, la del monitor (R-2), a cualquier ancho: la
+página no se mueve.
 **CA-2.** El esqueleto de carga del Supervisor desaparece en cuanto llega el primer `height`.
 **CA-3.** Si el usuario cambia de tema con el monitor abierto, este cambia sin recargar.
 **CA-4.** El tooltip de la definición de un indicador sale pegado a su icono, con el ratón y con el teclado, sin que la
@@ -116,7 +130,17 @@ más.
 ### 3.1 Filtros
 
 **R-8.** Una caja con cuatro campos en fila, cada uno con su rótulo encima: tres desplegables y el período (R-33).
-Recalculan todo el monitor. Las fechas las manda solo «Período»: la agrupación (§3.5) no filtra, reparte.
+Recalculan todo el monitor. Las fechas las manda solo «Período»: la agrupación (§3.5) no filtra, reparte. La caja se
+queda arriba al bajar (R-34).
+
+**R-34. Filtros fijos y compactos.** La caja de filtros es `position: sticky; top: 0`, por encima de todo lo que pasa
+por debajo (la cabecera de la tabla de detalle incluida), y queda pegada al borde de arriba del iframe mientras el resto
+hace scroll. Compacta: campos en tamaño pequeño (`size="small"` en PrimeNG, 27 px de alto) y 10,5 px de aire arriba y
+abajo dentro de la caja; con los rótulos, unos 76 px en total. Pegada, lleva una sombra suave y sus esquinas de arriba
+rectas contra el borde.
+
+**CA-11.** Al bajar hasta la tabla de detalle, los cuatro filtros siguen visibles arriba del iframe y se pueden usar
+sin volver a subir. La página del Supervisor no hace scroll: solo el monitor.
 
 | Filtro | Opciones | Por defecto |
 | --- | --- | --- |

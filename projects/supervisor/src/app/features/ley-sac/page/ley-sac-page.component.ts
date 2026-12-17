@@ -6,8 +6,9 @@ import { ThemeService } from '@core/services/theme.service';
 import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
 
 /**
- * LEY SAC — la página del Supervisor que aloja el monitor de BI. El iframe crece con su contenido para que el
- * scroll sea el de la página. La página solo pone el título y el tema: exportar y las definiciones viven dentro del
+ * LEY SAC — la página del Supervisor que aloja el monitor de BI. El iframe ocupa lo que queda de ventana bajo el título
+ * y el monitor hace scroll por dentro: así sus filtros se quedan arriba al bajar (DD-298). La página no hace scroll, y
+ * sigue habiendo una sola barra. La página solo pone el título y el tema: exportar y las definiciones viven dentro del
  * monitor, junto a lo suyo (DD-290).
  *
  * Hoy el iframe carga `/embed/ley-sac` (nuestra reinterpretación); en producción apuntará a la URL de BI.
@@ -37,7 +38,6 @@ import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
             [attr.aria-label]="'ley_sac.monitor' | translate"
             width="100%"
             height="720"
-            [style.height.px]="height() || null"
             (load)="onLoad()"
           ></iframe>
         </div>
@@ -45,12 +45,20 @@ import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
     </div>
   `,
   styles: `
+    /* La ventana menos la barra de arriba: el título arriba y el iframe en todo lo demás. */
+    .ley-sac {
+      display: flex;
+      flex-direction: column;
+      block-size: calc(100dvh - var(--sc-topbar-height));
+    }
     .ley-sac__head {
       margin-block-end: var(--sc-spacing-1);
       .page__heading { margin: 0; }
     }
     .ley-sac__body {
       position: relative;
+      flex: 1;
+      min-block-size: 0;
     }
     .ley-sac__loading {
       position: absolute;
@@ -64,7 +72,7 @@ import { isScEmbedMessage, type ScEmbedMessage } from '../embed-protocol';
     .ley-sac__frame {
       display: block;
       inline-size: 100%;
-      block-size: 45rem;
+      block-size: 100%;
       border: 0;
       background: transparent;
       opacity: 0;
@@ -80,17 +88,14 @@ export class LeySacPageComponent {
   private readonly theme = inject(ThemeService);
   private readonly frame = viewChild<ElementRef<HTMLIFrameElement>>('frame');
 
-  protected readonly height = signal(0);
   protected readonly ready = signal(false);
 
   constructor() {
     const win = this.doc.defaultView;
     const onMessage = (e: MessageEvent) => {
       if (e.source !== this.frame()?.nativeElement.contentWindow || !isScEmbedMessage(e.data)) return;
-      if (e.data.type === 'sc-embed:height') {
-        this.height.set(e.data.height);
-        this.ready.set(true);
-      }
+      /* El alto ya no da el tamaño (el iframe ocupa la ventana, DD-298): solo dice que el monitor está pintado. */
+      if (e.data.type === 'sc-embed:height') this.ready.set(true);
     };
     win?.addEventListener('message', onMessage);
     inject(DestroyRef).onDestroy(() => win?.removeEventListener('message', onMessage));
