@@ -62,13 +62,16 @@ export class DiscardDialogService {
       tertiaryActionLabel: this.translate.instant('common.leave_discard'),
     });
     if (respuesta === 'tertiary') return true;
-    if (respuesta === 'action') setTimeout(() => void this.guardarYSeguir(editor, destino, porAtras));
+    if (respuesta === 'action') void this.guardarYSeguir(editor, destino, porAtras);
     return false;
   }
 
   private async guardarYSeguir(editor: EditorQueGuarda, destino: string, porAtras: boolean): Promise<void> {
+    // Este aviso aún se desvanece: lo que pregunte el guardado («¿Lo cambias en los 5 sitios?») no se abriría.
+    await this.cuando(() => !this.avisos.hay());
     if (!(await this.guardar(editor))) return;
-    await this.routerQuieto();
+    // Si guardar abrió otra página (un alta abre su edición), se deja llegar: así Atrás vuelve a lo guardado.
+    await this.cuando(() => !this.router.currentNavigation());
     if (porAtras) this.location.back();
     else void this.router.navigateByUrl(destino);
   }
@@ -94,12 +97,12 @@ export class DiscardDialogService {
     });
   }
 
-  /** Si guardar abrió otra página (un alta abre su edición), se deja llegar: así Atrás vuelve a lo guardado. */
-  private routerQuieto(): Promise<void> {
+  /** Espera a que `listo()` se cumpla: lo vuelve a mirar cada vez que cambia una señal de las que lee. */
+  private cuando(listo: () => boolean): Promise<void> {
     return new Promise((resolve) => {
       const espera = effect(
         () => {
-          if (this.router.currentNavigation()) return;
+          if (!listo()) return;
           queueMicrotask(() => espera.destroy());
           resolve();
         },

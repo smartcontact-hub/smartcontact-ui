@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import type { Observable } from 'rxjs';
 import {
   ScAlertModalComponent,
   ScAlertModalSurface,
@@ -7,21 +8,26 @@ import {
 } from '@smartcontact-hub/components';
 
 /**
- * Cuántos avisos hay abiertos. Lo lee quien espera a que acabe un guardado que puede preguntar antes («¿Lo cambias en
- * los 3 sitios?»): mientras el aviso sigue abierto, el guardado no ha terminado.
+ * Cuántos avisos hay en pantalla, también el que aún se desvanece al cerrarse. Lo lee quien abre un aviso tras otro
+ * (PrimeNG no abre un `sc-alert-modal` mientras otro sigue vivo: devuelve `null` y el segundo no llega a verse) y quien
+ * espera a que acabe un guardado que pregunta antes («¿Lo cambias en los 5 sitios?»).
  */
 @Injectable({ providedIn: 'root' })
 export class AvisosAbiertosService {
   private readonly abiertos = signal(0);
   readonly hay = computed(() => this.abiertos() > 0);
 
-  abrir(): void {
+  /** Cuenta el aviso hasta que se destruye, tras su animación de salida; lo que su respuesta pone en marcha ya arrancó. */
+  seguir(ref: { readonly onDestroy: Observable<unknown> }): void {
     this.abiertos.update((n) => n + 1);
-  }
-
-  /** En la tarea siguiente al cierre: lo que la respuesta pone en marcha (empezar a guardar) ya ha arrancado. */
-  cerrar(): void {
-    setTimeout(() => this.abiertos.update((n) => Math.max(0, n - 1)));
+    let contado = true;
+    const quitar = (): void => {
+      if (!contado) return;
+      contado = false;
+      this.abiertos.update((n) => Math.max(0, n - 1));
+    };
+    // Un aviso que PrimeNG no llegó a abrir no tiene ref: su `onDestroy` termina al momento.
+    ref.onDestroy.subscribe({ next: quitar, complete: quitar });
   }
 }
 
@@ -53,7 +59,6 @@ export function injectAlertModal(): (request: AlertModalRequest) => Promise<bool
   const avisos = inject(AvisosAbiertosService);
   return (request) =>
     new Promise<boolean>((resolve) => {
-      avisos.abrir();
       const ref = dynamicDialog.open<ScAlertModalComponent, unknown, Record<string, unknown>, 'action' | 'closed'>(
         ScAlertModalComponent,
         {
@@ -64,10 +69,9 @@ export function injectAlertModal(): (request: AlertModalRequest) => Promise<bool
           },
         },
       );
-      ref.onClose.subscribe((result) => {
-        resolve(result === 'action');
-        avisos.cerrar();
-      });
+      avisos.seguir(ref);
+      // Sin `complete`, un aviso que no llegó a abrirse dejaría la pregunta sin respuesta para siempre.
+      ref.onClose.subscribe({ next: (result) => resolve(result === 'action'), complete: () => resolve(false) });
     });
 }
 
@@ -85,7 +89,6 @@ export function injectAlertModalConTercero(): (request: AlertModalConTerceroRequ
   const avisos = inject(AvisosAbiertosService);
   return (request) =>
     new Promise((resolve) => {
-      avisos.abrir();
       const ref = dynamicDialog.open<ScAlertModalComponent, unknown, Record<string, unknown>, 'action' | 'tertiary' | 'closed'>(
         ScAlertModalComponent,
         {
@@ -97,9 +100,10 @@ export function injectAlertModalConTercero(): (request: AlertModalConTerceroRequ
           },
         },
       );
-      ref.onClose.subscribe((result) => {
-        resolve(result === 'action' || result === 'tertiary' ? result : 'closed');
-        avisos.cerrar();
+      avisos.seguir(ref);
+      ref.onClose.subscribe({
+        next: (result) => resolve(result === 'action' || result === 'tertiary' ? result : 'closed'),
+        complete: () => resolve('closed'),
       });
     });
 }

@@ -17,9 +17,11 @@ import { disableAnimations, forceLightTheme, goto, irASeccion } from './helpers'
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page, }, info) => {
   await forceLightTheme(page);
-  await disableAnimations(page);
+  // Una prueba va con las animaciones puestas, como lo usa cualquiera: el aviso que se cierra sigue vivo mientras se
+  // desvanece, y lo que se abra entonces tiene que llegar a verse.
+  if (!info.title.includes('con animaciones')) await disableAnimations(page);
 });
 
 interface Editor {
@@ -152,4 +154,16 @@ test('«Gestionar en Repositorios» del agente pregunta lo mismo y «Guardar y s
   await expect(page).toHaveURL(/\/admin\/repositorios$/);
   await goto(page, 'admin/agentes/editar/1');
   await expect(nombre).toHaveValue(tocado);
+});
+
+test('con animaciones, como lo usa cualquiera: el aviso del horario en uso llega a abrirse y «Guardar y salir» sigue', async ({ page }) => {
+  await goto(page, 'admin/horarios/editar/1');
+  await page.getByRole('button', { name: 'Añadir franja el sábado' }).click();
+  await salirPorLaBarra(page);
+  const a = await esperarAviso(page);
+  await a.getByRole('button', { name: 'Guardar y salir' }).click();
+  const enUso = aviso(page).filter({ hasText: '¿Lo cambias' });
+  await expect(enUso).toBeVisible();
+  await enUso.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page).not.toHaveURL(/\/admin\/horarios\/editar\/1/);
 });
