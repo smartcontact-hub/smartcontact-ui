@@ -13,84 +13,141 @@
   />
 </ng-template>
 
-<!-- El molde de los editores de Repositorios, el de Agendas (DD-292): cada sección en `surface="subtle"` con su
-     `sc-subsection`, y la primera, General. -->
+<!-- CON ÍNDICE (rama experimental): el molde de las fichas (DD-122, DD-170), como Tipificaciones. El nombre y el índice a
+     la izquierda y una sección a la vista. Sin la columna del resumen. Cada sección, el mismo cuerpo que en el molde de
+     Agendas (DD-292). -->
 <div class="page">
-  <div class="page__inner">
-    <h1 class="page__heading sc-text-title-semibold">{{ form().name.trim() || ('repositories.emails.trigger.create_title' | translate) }}</h1>
-
-    <sc-section-card titleKey="repositories.emails.section_general" surface="subtle" icon="tune">
-      <sc-subsection>
-        <div class="bloque">
-          <div class="grid grid--2">
-            <div class="field">
-              <sc-inputtext
-                inputId="trigger-name"
-                fluid
-                required
-                [label]="'repositories.columns.name' | translate"
-                [placeholder]="'repositories.emails.trigger.name_placeholder' | translate"
-                [value]="form().name"
-                [helperText]="nameHint()"
-                [error]="nameError()"
-                (valueChange)="update('name', $event)"
-                (focusout)="dejarNombre($event)"
-              />
-            </div>
-            <div class="field">
-              <sc-inputtext inputId="trigger-label" fluid [label]="'repositories.emails.trigger.label' | translate" [value]="form().label" (valueChange)="update('label', $event)" />
-            </div>
-            <div class="field field--full">
-              <sc-inputtext inputId="trigger-description" fluid [label]="'repositories.columns.description' | translate" [placeholder]="'repositories.placeholders.description' | translate" [value]="form().description" (valueChange)="update('description', $event)" />
-            </div>
-          </div>
+  <div class="page__inner page__inner--rail ficha-rail">
+    <div class="page__rail">
+      <div class="headline">
+        <div class="headline__who">
+          <h1 class="headline__name sc-text-title-semibold" [pTooltip]="titulo()" showOnEllipsis tooltipPosition="top">{{ titulo() }}</h1>
+          <span class="headline__meta sc-text-caption-regular">{{ headlineMeta() }}</span>
         </div>
-      </sc-subsection>
-    </sc-section-card>
+      </div>
 
-    <sc-section-card titleKey="repositories.emails.trigger.section_condition" surface="subtle" icon="filter_alt">
-      <sc-subsection>
-        <div class="bloque">
-          <div class="grid grid--3">
-            <div class="field">
-              <sc-select inputId="trigger-field" optionLabel="label" optionValue="value" [label]="'repositories.emails.trigger.field' | translate" [options]="fieldOptions()" [value]="form().field" (valueChange)="update('field', $any($event))" />
-            </div>
-            <div class="field">
-              <sc-select inputId="trigger-operator" optionLabel="label" optionValue="value" [label]="'repositories.emails.trigger.operator' | translate" [options]="operatorOptions()" [value]="form().operator" (valueChange)="update('operator', $any($event))" />
-            </div>
-            <div class="field">
-              <sc-inputtext inputId="trigger-value" fluid [label]="'repositories.emails.trigger.value' | translate" [value]="form().value" (valueChange)="update('value', $event)" />
-            </div>
-          </div>
-        </div>
-      </sc-subsection>
-    </sc-section-card>
+      <sc-form-section-nav
+        [sections]="navSections()"
+        [activeId]="nav.activa()"
+        [labelKey]="'common.form_index_aria'"
+        [sectionsWithErrors]="nav.conError()"
+        [sectionErrorHints]="sectionErrorHints()"
+        [sectionsWithChanges]="sectionsWithChanges()"
+        [sectionsDone]="alta.hechas()"
+        [sectionStates]="nav.marcadores()"
+        [flush]="true"
+        (activeChange)="nav.ir($event)"
+      />
+    </div>
 
-    <sc-section-card titleKey="repositories.emails.trigger.section_action" surface="subtle" icon="alt_route">
-      <sc-subsection>
-        <div class="bloque">
-          <div class="grid grid--2">
-            <div class="field">
-              <sc-select inputId="trigger-action" optionLabel="label" optionValue="value" [label]="'repositories.emails.action' | translate" [options]="actionOptions()" [value]="form().action" (valueChange)="update('action', $any($event))" />
-            </div>
-            <div class="field">
-              <sc-select inputId="trigger-target" optionLabel="label" optionValue="value" [label]="'repositories.emails.mailbox.target' | translate" [options]="targetOptions()" [value]="form().target" (valueChange)="update('target', $any($event) ?? '')" />
-            </div>
-          </div>
-        </div>
-      </sc-subsection>
-    </sc-section-card>
-
-    <sc-section-card titleKey="repositories.emails.trigger.section_mailbox" surface="subtle" icon="mail">
-      <sc-subsection>
-        <div class="bloque">
-          <div class="grid grid--2">
-            <div class="field">
-              <sc-select inputId="trigger-mailbox" optionLabel="label" optionValue="value" [label]="'repositories.emails.mailbox_singular_title' | translate" [options]="mailboxOptions()" [value]="form().mailboxId" (valueChange)="update('mailboxId', $any($event) ?? null)" />
-            </div>
-          </div>
-        </div>
-      </sc-subsection>
-    </sc-section-card>
+    <div class="page__main">
+      @switch (nav.activa()) {
+        @case (secciones.general) {
+          <ng-container *ngTemplateOutlet="seccionGeneral" />
+        }
+        @case (secciones.condition) {
+          <ng-container *ngTemplateOutlet="seccionCondicion" />
+        }
+        @case (secciones.action) {
+          <ng-container *ngTemplateOutlet="seccionAccion" />
+        }
+        @case (secciones.mailbox) {
+          <ng-container *ngTemplateOutlet="seccionCuenta" />
+        }
+      }
+      @if (mode() !== 'edit') {
+        <sc-alta-pie
+          [conAnterior]="alta.anterior() !== null"
+          [conSiguiente]="alta.siguiente() !== null"
+          (anterior)="nav.anterior()"
+          (siguiente)="nav.siguiente()"
+        />
+      }
+    </div>
   </div>
 </div>
+
+<!-- LAS SECCIONES, cada una en su plantilla: un solo cuerpo para el alta y la edición. -->
+<ng-template #seccionGeneral>
+  <sc-section-card [anchorId]="secciones.general" titleKey="repositories.emails.section_general" surface="subtle" icon="tune">
+    <sc-subsection>
+      <div class="bloque">
+        <div class="grid grid--2">
+          <div class="field">
+            <sc-inputtext
+              inputId="trigger-name"
+              fluid
+              required
+              [label]="'repositories.columns.name' | translate"
+              [placeholder]="'repositories.emails.trigger.name_placeholder' | translate"
+              [value]="form().name"
+              [helperText]="nameHint()"
+              [error]="nameError()"
+              (valueChange)="update('name', $event)"
+              (focusout)="dejarNombre($event)"
+            />
+          </div>
+          <div class="field">
+            <sc-inputtext inputId="trigger-label" fluid [label]="'repositories.emails.trigger.label' | translate" [value]="form().label" (valueChange)="update('label', $event)" />
+          </div>
+          <div class="field field--full">
+            <sc-inputtext inputId="trigger-description" fluid [label]="'repositories.columns.description' | translate" [placeholder]="'repositories.placeholders.description' | translate" [value]="form().description" (valueChange)="update('description', $event)" />
+          </div>
+        </div>
+      </div>
+    </sc-subsection>
+  </sc-section-card>
+</ng-template>
+
+<!-- Si llega un correo así… -->
+<ng-template #seccionCondicion>
+  <sc-section-card [anchorId]="secciones.condition" titleKey="repositories.emails.trigger.section_condition" surface="subtle" icon="filter_alt">
+    <sc-subsection>
+      <div class="bloque">
+        <div class="grid grid--3">
+          <div class="field">
+            <sc-select inputId="trigger-field" optionLabel="label" optionValue="value" [label]="'repositories.emails.trigger.field' | translate" [options]="fieldOptions()" [value]="form().field" (valueChange)="update('field', $any($event))" />
+          </div>
+          <div class="field">
+            <sc-select inputId="trigger-operator" optionLabel="label" optionValue="value" [label]="'repositories.emails.trigger.operator' | translate" [options]="operatorOptions()" [value]="form().operator" (valueChange)="update('operator', $any($event))" />
+          </div>
+          <div class="field">
+            <sc-inputtext inputId="trigger-value" fluid [label]="'repositories.emails.trigger.value' | translate" [value]="form().value" (valueChange)="update('value', $event)" />
+          </div>
+        </div>
+      </div>
+    </sc-subsection>
+  </sc-section-card>
+</ng-template>
+
+<!-- …haz esto. -->
+<ng-template #seccionAccion>
+  <sc-section-card [anchorId]="secciones.action" titleKey="repositories.emails.trigger.section_action" surface="subtle" icon="alt_route">
+    <sc-subsection>
+      <div class="bloque">
+        <div class="grid grid--2">
+          <div class="field">
+            <sc-select inputId="trigger-action" optionLabel="label" optionValue="value" [label]="'repositories.emails.action' | translate" [options]="actionOptions()" [value]="form().action" (valueChange)="update('action', $any($event))" />
+          </div>
+          <div class="field">
+            <sc-select inputId="trigger-target" optionLabel="label" optionValue="value" [label]="'repositories.emails.mailbox.target' | translate" [options]="targetOptions()" [value]="form().target" (valueChange)="update('target', $any($event) ?? '')" />
+          </div>
+        </div>
+      </div>
+    </sc-subsection>
+  </sc-section-card>
+</ng-template>
+
+<ng-template #seccionCuenta>
+  <sc-section-card [anchorId]="secciones.mailbox" titleKey="repositories.emails.trigger.section_mailbox" surface="subtle" icon="mail">
+    <sc-subsection>
+      <div class="bloque">
+        <div class="grid grid--2">
+          <div class="field">
+            <sc-select inputId="trigger-mailbox" optionLabel="label" optionValue="value" [label]="'repositories.emails.mailbox_singular_title' | translate" [options]="mailboxOptions()" [value]="form().mailboxId" (valueChange)="update('mailboxId', $any($event) ?? null)" />
+          </div>
+        </div>
+      </div>
+    </sc-subsection>
+  </sc-section-card>
+</ng-template>

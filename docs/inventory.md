@@ -67,7 +67,7 @@
 | `sc-field-msg` | CUSTOM | experimental (sin maestro en el Kit ni demo) | — | 2 inputs | — | — | — |
 | `sc-fileupload` | EXTENDED | ready | primeng/fileupload | 22 inputs | sc-field-msg | ✓ | — |
 | `sc-form-danger-zone` | CUSTOM | experimental (sin maestro en el Kit) | — | 3 inputs | sc-button | ✓ | — |
-| `sc-form-section-nav` | EXTENDED | experimental (sin maestro en el Kit) | primeng/tooltip | 9 inputs | sc-step-marker | ✓ | 6 |
+| `sc-form-section-nav` | EXTENDED | experimental (sin maestro en el Kit) | primeng/tooltip | 9 inputs | sc-step-marker | ✓ | 8 |
 | `sc-gauge` | CUSTOM | experimental (sin maestro en el Kit) | — | 9 inputs | — | ✓ | 1 |
 | `sc-group-popover` | STANDARD | experimental (sin maestro en el Kit) | primeng/tooltip | 3 inputs | — | ✓ | 5 |
 | `sc-icon-tile` | CUSTOM | ready | — | 3 inputs | — | ✓ | 1 |

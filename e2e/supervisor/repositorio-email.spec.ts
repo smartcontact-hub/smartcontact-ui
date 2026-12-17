@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { disableAnimations, forceLightTheme, goto, openKebabAction, pickSelectOption } from './helpers';
+import { disableAnimations, forceLightTheme, goto, irASeccion, openKebabAction, pickSelectOption } from './helpers';
 
 /**
  * EL REPOSITORIO DE EMAIL (DD-185): cuentas de correo y triggers, como la pestaña Emails de Voice, y no en Grupos. Con la
@@ -17,6 +17,8 @@ import { disableAnimations, forceLightTheme, goto, openKebabAction, pickSelectOp
  *   6. El hub de Repositorios tiene su tarjeta.
  *   7. Como los demás repositorios (DD-292 §5): «Creada» y «Modificada», la miga del alta dice su título y «Duplicar»
  *      abre el alta con la copia, sin las contraseñas.
+ *   8. CON ÍNDICE (rama experimental): los editores con el molde de las fichas, una sección a la vista con su índice;
+ *      cada una cabe entera a 1280×800 y `?seccion=` lleva a ella. Los recorridos de arriba pasan por el índice.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -81,16 +83,19 @@ test('crear una cuenta de correo con sus servidores', async ({ page }) => {
   await goto(page, 'admin/emails');
   await nueva(page, /^Nueva cuenta de correo/).click();
   await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/crear$/);
-  await expect(page.getByRole('heading', { name: 'Datos del correo entrante' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Datos del correo saliente' })).toBeVisible();
   await page.locator('#mailbox-name').fill('ventas@example.com');
+  // «Siguiente» lleva a la sección de al lado: el correo entrante.
+  await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Datos del correo entrante' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Datos del correo saliente' })).toHaveCount(0);
   await page.locator('#mailbox-incoming-host').fill('imap.example.com');
   await page.locator('#mailbox-incoming-port').fill('993');
   await page.locator('#mailbox-incoming-user').fill('ventas@example.com');
   await page.getByRole('button', { name: 'Probar entrada' }).click();
   await expect(page.getByText('Conexión correcta con el servidor de entrada')).toBeVisible();
   await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
-  await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/editar\/\d+/);
+  // La edición se abre en la sección que estaba abierta.
+  await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/editar\/\d+\?seccion=entrante$/);
   await expect(page.getByText('Cuenta de correo «ventas@example.com» creada')).toBeVisible();
   await goto(page, 'admin/emails');
   await expect(page.getByText('ventas@example.com', { exact: true })).toBeVisible();
@@ -99,6 +104,7 @@ test('crear una cuenta de correo con sus servidores', async ({ page }) => {
 test('crear un trigger con su condición, y quitarlo desde el «⋮» pide confirmación', async ({ page }) => {
   await goto(page, 'admin/emails/triggers/crear');
   await page.locator('#trigger-name').fill('Reclamaciones');
+  await irASeccion(page, 'Condición');
   await pickSelectOption(page, page.locator('#trigger-field'), 'Asunto');
   await pickSelectOption(page, page.locator('#trigger-operator'), 'Contenga');
   await page.locator('#trigger-value').fill('reclamación');
@@ -130,7 +136,7 @@ test('como los demás repositorios: «Creada» y «Modificada», la miga del alt
 
   // «Duplicar» abre el alta con la copia, «X (1)», que no existe hasta crearla (DD-234). La contraseña no viaja: no se
   // ve en el alta, y cada cuenta lleva la suya.
-  await goto(page, 'admin/emails/cuentas/editar/1');
+  await goto(page, 'admin/emails/cuentas/editar/1?seccion=entrante');
   await page.locator('#mailbox-incoming-password').fill('Lince-4821');
   await page.locator('sc-top-bar').getByRole('button', { name: 'Guardar', exact: true }).click();
   await expect(page.getByText('Cuenta de correo «soporte@example.com» actualizada')).toBeVisible();
@@ -138,6 +144,7 @@ test('como los demás repositorios: «Creada» y «Modificada», la miga del alt
   await openKebabAction(page, 'soporte@example.com', /Duplicar/);
   await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/crear\?seedFromId=1$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('soporte@example.com (1)');
+  await irASeccion(page, 'Datos del correo entrante');
   await expect(page.locator('#mailbox-incoming-host')).toHaveValue('imap.example.com');
   await expect(page.locator('#mailbox-incoming-password')).toHaveValue('');
   await page.locator('sc-top-bar').getByRole('button', { name: 'Crear cuenta', exact: true }).click();
@@ -147,6 +154,7 @@ test('como los demás repositorios: «Creada» y «Modificada», la miga del alt
   await openKebabAction(page, 'Facturas', /Duplicar/);
   await expect(page).toHaveURL(/\/admin\/emails\/triggers\/crear\?seedFromId=1$/);
   await expect(page.locator('#trigger-name')).toHaveValue('Facturas (1)');
+  await irASeccion(page, 'Condición');
   await expect(page.locator('#trigger-value')).toHaveValue('factura');
   await page.locator('sc-top-bar').getByRole('button', { name: 'Crear trigger', exact: true }).click();
   await expect(page.getByText('Trigger «Facturas (1)» creado')).toBeVisible();
@@ -163,6 +171,7 @@ test('borrar en uso lo dice y suelta (DD-252): la cuenta deja sin cuenta a sus t
 
   await page.getByRole('tab', { name: 'Triggers' }).click();
   await page.locator('tbody tr', { hasText: 'Facturas' }).getByText('Facturas', { exact: true }).click();
+  await irASeccion(page, 'Cuenta de correo');
   await expect(page.locator('#trigger-mailbox')).toHaveText('Ninguna');
 });
 
@@ -181,7 +190,7 @@ test('borrar en uso lo dice y suelta (DD-252): el trigger sale de las cuentas qu
   await dialogo.getByRole('button', { name: 'Eliminar', exact: true }).click();
   await expect(page.getByText('Trigger «Facturas» eliminado')).toBeVisible();
 
-  await goto(page, 'admin/emails/cuentas/editar/1');
+  await goto(page, 'admin/emails/cuentas/editar/1?seccion=triggers');
   const triggers = page.getByRole('group', { name: 'Triggers' });
   await expect(triggers.locator('sc-checkbox')).toHaveText(['Urgentes']);
   // Soltarlo no deja la cuenta con cambios: lo guardado ya no lo tiene.
@@ -225,4 +234,42 @@ test('los editores, con el molde de Agendas: General primero, secciones en gris 
 test('el hub de Repositorios tiene la tarjeta de Email', async ({ page }) => {
   await goto(page, 'admin/repositorios');
   await expect(page.locator('.repo-card', { hasText: 'Email' })).toHaveCount(1);
+});
+
+test('con índice (rama experimental): una sección a la vista, que cabe entera a 1280×800, y su `?seccion=`', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const fichas: { ruta: string; secciones: string[]; slugs: (string | null)[] }[] = [
+    {
+      ruta: 'admin/emails/cuentas/editar/1',
+      secciones: ['General', 'Datos del correo entrante', 'Datos del correo saliente', 'Triggers', 'Acción por defecto'],
+      slugs: [null, 'entrante', 'saliente', 'triggers', 'accion'],
+    },
+    {
+      ruta: 'admin/emails/triggers/editar/1',
+      secciones: ['General', 'Condición', 'Acción', 'Cuenta de correo'],
+      slugs: [null, 'condicion', 'accion', 'cuenta'],
+    },
+  ];
+  for (const { ruta, secciones, slugs } of fichas) {
+    for (const [i, nombre] of secciones.entries()) {
+      const slug = slugs[i];
+      await goto(page, slug ? `${ruta}?seccion=${slug}` : ruta);
+      await expect(page.locator('sc-form-section-nav .form-nav__item')).toHaveCount(secciones.length);
+      // Una sola sección en la página, la de la dirección, con su título.
+      await expect(page.locator('sc-section-card')).toHaveCount(1);
+      await expect(page.locator('sc-section-card').getByRole('heading', { level: 2 })).toHaveText(nombre);
+      const { fondo, alto, baja } = await page.evaluate(() => ({
+        fondo: document.querySelector('sc-section-card')!.getBoundingClientRect().bottom,
+        alto: window.innerHeight,
+        baja: document.scrollingElement!.scrollHeight > window.innerHeight + 1,
+      }));
+      expect(fondo, `${ruta} · ${nombre}`).toBeLessThanOrEqual(alto);
+      expect(baja, `${ruta} · ${nombre}: la página no baja`).toBe(false);
+    }
+  }
+
+  // Pulsar una fila del índice al editar la pone en la dirección.
+  await goto(page, 'admin/emails/cuentas/editar/1');
+  await irASeccion(page, 'Datos del correo saliente');
+  await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/editar\/1\?seccion=saliente$/);
 });

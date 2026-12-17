@@ -1047,7 +1047,7 @@
         "kit"
       ],
       "retirado": null,
-      "usedInSupervisor": 6,
+      "usedInSupervisor": 8,
       "cuando": "Para el índice lateral de un formulario largo, que dice por dónde vas.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/form-section-nav/sc-form-section-nav.component.ts"

@@ -1296,7 +1296,9 @@
         "in_use_bulk": "Têm {{count}} triggers: ficarão sem conta de correio.",
         "in_use_bulk_one": "Têm 1 trigger: ficará sem conta de correio.",
         "col_created": "Criada",
-        "col_modified": "Modificada"
+        "col_modified": "Modificada",
+        "emails_count": "{{count}} emails",
+        "emails_count_one": "1 email"
       },
       "trigger": {
         "create_title": "Novo trigger",

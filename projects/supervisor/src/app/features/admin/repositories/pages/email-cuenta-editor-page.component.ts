@@ -1,10 +1,13 @@
-import { Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { Component, computed, inject, input, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import {
   ScButtonComponent as ButtonComponent,
   ScCheckboxComponent as CheckboxComponent,
+  ScFormSectionNavComponent as FormSectionNavComponent,
+  type FormNavSection,
   ScInputNumberComponent as InputNumberComponent,
   ScInputTextComponent as InputTextComponent,
   ScMessageComponent,
@@ -30,8 +33,17 @@ import {
   MailboxesStore,
   SERVIDOR_VACIO,
 } from '../state/emails.store';
-import { ResultadoAccionService } from '@core/services';
-import { ayudaDeObligatorio, dejoElCampo, llegarAAncla, ocasionDeAvisar } from '@shared/utils/alta-secciones';
+import { ResultadoAccionService, SectionLinksService } from '@core/services';
+import { AltaPieComponent } from '@shared/components';
+import {
+  avisosDelIndice,
+  ayudaDeObligatorio,
+  dejoElCampo,
+  ocasionDeAvisar,
+  seccionesDeAlta,
+  type AvisoDeFicha,
+} from '@shared/utils/alta-secciones';
+import { navegacionDeFicha } from '@shared/utils/navegacion-de-ficha';
 
 interface MailboxDraft {
   readonly name: string;
@@ -51,20 +63,44 @@ const VACIO: MailboxDraft = {
   defaultTarget: '',
 };
 
+/** Las secciones de la ficha, en el orden de Voice. */
+const SECCIONES = {
+  general: 'mailbox-section-general',
+  incoming: 'mailbox-section-incoming',
+  outgoing: 'mailbox-section-outgoing',
+  triggers: 'mailbox-section-triggers',
+  action: 'mailbox-section-action',
+} as const;
+
+/** De qué sección es cada campo, para marcar en el índice las que tienen cambios sin guardar (DD-122). */
+const SECCION_DEL_CAMPO: Readonly<Record<keyof MailboxDraft, string>> = {
+  name: SECCIONES.general,
+  incoming: SECCIONES.incoming,
+  outgoing: SECCIONES.outgoing,
+  triggerIds: SECCIONES.triggers,
+  defaultAction: SECCIONES.action,
+  defaultTarget: SECCIONES.action,
+};
+
 /**
  * El editor de una cuenta de correo (repositorio de Email, DD-185), con las secciones de Voice: General (el nombre), los
  * datos del correo entrante y del saliente (cada uno con su prueba), los triggers que se le aplican y la acción por
- * defecto. Va en su propia ruta y con el molde de los editores de Repositorios, el de Agendas (DD-292): secciones en
- * `surface="subtle"` con su `sc-subsection`; Guardar y «Descartar cambios» en la barra de arriba, Guardar apagado
- * mientras falte algo y con el motivo en su tooltip (DD-219).
+ * defecto. Cada sección con el cuerpo del molde de Agendas (DD-292): `surface="subtle"` con su `sc-subsection`; Guardar y
+ * «Descartar cambios» en la barra de arriba, Guardar apagado mientras falte algo y con el motivo en su tooltip (DD-219).
+ *
+ * CON ÍNDICE (rama experimental): el molde de las fichas (DD-122, DD-170), como Tipificaciones. El nombre y el índice a
+ * la izquierda y una sección a la vista, con su `?seccion=` al editar y «Atrás» y «Siguiente» en el alta (DD-143, DD-280).
  */
 @Component({
   selector: 'sc-email-cuenta-editor-page',
   imports: [
+    AltaPieComponent,
     ButtonComponent,
     CheckboxComponent,
+    FormSectionNavComponent,
     InputNumberComponent,
     InputTextComponent,
+    NgTemplateOutlet,
     PasswordComponent,
     SectionCardComponent,
     SelectComponent,
@@ -85,8 +121,8 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   private readonly lang = injectLangChange();
   protected readonly triggers = inject(EmailTriggersStore);
   private readonly groups = inject(GroupsStore);
+  private readonly sectionLinks = inject(SectionLinksService);
 
-  private readonly injector = inject(Injector);
   private readonly topbarActions = viewChild<TemplateRef<unknown>>('topbarActions');
 
   constructor() {
@@ -105,7 +141,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   private readonly nombreGuardado = signal<string | null>(null);
   private mailboxId: number | null = null;
   private createdAt = '';
-  private totalEmails = 0;
+  private readonly totalEmails = signal(0);
 
   /** Las dos secciones de servidor, en el orden de Voice. */
   protected readonly lados = ['incoming', 'outgoing'] as const;
@@ -113,6 +149,49 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   protected readonly form = signal<MailboxDraft>(VACIO);
   private readonly dirtyState = createFormDirtyState(() => this.form());
   readonly formDirty = this.dirtyState.dirty;
+
+  /* ── El índice ────────────────────────────────────────────────────────── */
+
+  protected readonly secciones = SECCIONES;
+
+  /** `?seccion=` de la dirección. */
+  readonly seccion = input<string | undefined>();
+
+  protected readonly navSections = computed<readonly FormNavSection[]>(() =>
+    [
+      { id: SECCIONES.general, labelKey: 'repositories.emails.section_general', icon: 'tune' },
+      { id: SECCIONES.incoming, labelKey: 'repositories.emails.mailbox.section_incoming', icon: 'move_to_inbox' },
+      { id: SECCIONES.outgoing, labelKey: 'repositories.emails.mailbox.section_outgoing', icon: 'outbox' },
+      { id: SECCIONES.triggers, labelKey: 'repositories.emails.triggers', icon: 'bolt' },
+      { id: SECCIONES.action, labelKey: 'repositories.emails.mailbox.default_action', icon: 'alt_route' },
+    ].map((s) => ({ ...s, href: this.nav.href(s.id) })),
+  );
+
+  /** El alta con el índice de la edición (DD-143): solo General tiene algo obligatorio (el nombre, sin repetir). */
+  protected readonly alta = seccionesDeAlta({
+    secciones: this.navSections,
+    completa: (id) => id !== SECCIONES.general || (this.faltas().length === 0 && !this.nameTaken()),
+  });
+
+  /** Cómo se mueve uno por las secciones (DD-280). */
+  protected readonly nav = navegacionDeFicha({
+    alta: this.alta,
+    esAlta: () => this.mode() === 'create',
+    seccion: () => this.seccion(),
+    slugs: {
+      general: SECCIONES.general,
+      entrante: SECCIONES.incoming,
+      saliente: SECCIONES.outgoing,
+      triggers: SECCIONES.triggers,
+      accion: SECCIONES.action,
+    },
+    avisos: () => this.avisos(),
+  });
+
+  /** La plantilla de un servidor recibe su lado sin tipo: aquí vuelve a ser uno de los dos. */
+  protected lado(side: unknown): 'incoming' | 'outgoing' {
+    return side === 'outgoing' ? 'outgoing' : 'incoming';
+  }
 
   protected readonly actionOptions = computed(() => {
     this.lang();
@@ -164,6 +243,47 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     if (falta && dejoElCampo(event)) this.ocasion.tocar(falta);
   }
 
+  /** Los avisos del índice (DD-219): el nombre que falta, si se dice ya en rojo, o el repetido, que se dice en vivo. */
+  private readonly avisos = computed<readonly AvisoDeFicha[]>(() => {
+    this.lang();
+    const falta = this.faltas()[0];
+    if (falta && this.ocasion.acusaEnIndice(falta)) {
+      return [{ seccion: SECCIONES.general, texto: this.translate.instant(falta), ancla: 'mailbox-name' }];
+    }
+    if (this.nameTaken()) {
+      return [{ seccion: SECCIONES.general, texto: this.translate.instant('repositories.emails.mailbox.name_taken'), ancla: 'mailbox-name' }];
+    }
+    return [];
+  });
+
+  /** Lo que dice cada sección en el índice: en el alta, lo que falta (en gris hasta dejarla); al editar, el aviso a la vista (DD-217). */
+  protected readonly sectionErrorHints = computed<Readonly<Record<string, string>>>(() => {
+    this.lang();
+    if (this.mode() !== 'create') return avisosDelIndice(this.avisos());
+    if (this.faltas().length > 0) return { [SECCIONES.general]: this.translate.instant('common.summary_missing_name').replace(/^./, (c: string) => c.toUpperCase()) };
+    return avisosDelIndice(this.avisos());
+  });
+
+  protected readonly sectionsWithChanges = computed<ReadonlySet<string>>(() => {
+    if (this.mode() !== 'edit') return new Set<string>();
+    return new Set([...this.dirtyState.changedKeys()].map((k) => SECCION_DEL_CAMPO[k as keyof MailboxDraft]));
+  });
+
+  /* ── La cabecera ──────────────────────────────────────────────────────── */
+
+  protected readonly titulo = computed(() => {
+    this.lang();
+    return this.form().name.trim() || this.translate.instant('repositories.emails.mailbox.create_title');
+  });
+
+  /** Debajo del nombre, al editar: cuántos correos ha recibido. En el alta, nada (lo que falta lo dice el índice). */
+  protected readonly headlineMeta = computed(() => {
+    this.lang();
+    if (this.mode() === 'create') return '';
+    const n = this.totalEmails();
+    return this.translate.instant(`repositories.emails.mailbox.emails_count${n === 1 ? '_one' : ''}`, { count: n });
+  });
+
   protected readonly canSave = computed(
     () => this.faltas().length === 0 && !this.nameTaken() && (this.mode() === 'create' || this.formDirty()),
   );
@@ -180,6 +300,10 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   ngOnInit(): void {
     const raw = this.route.snapshot.paramMap.get('id');
     if (raw === null) {
+      // El alta no lleva la sección en la dirección: la abierta vive en el alta (DD-122 §4).
+      if (this.route.snapshot.queryParamMap.has('seccion')) {
+        void this.sectionLinks.go(this.sectionLinks.section(this.route, null), { replace: true });
+      }
       this.seedFromDuplicate();
       this.dirtyState.markPristine();
       return;
@@ -193,7 +317,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     this.mailboxId = mailbox.id;
     this.nombreGuardado.set(mailbox.name);
     this.createdAt = mailbox.createdAt;
-    this.totalEmails = mailbox.totalEmails;
+    this.totalEmails.set(mailbox.totalEmails);
     this.form.set({
       name: mailbox.name,
       incoming: mailbox.incoming,
@@ -282,7 +406,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     // que falta en rojo y lleva al campo. Con el nombre repetido, igual: su aviso ya está en rojo.
     if (this.faltas().length > 0 || this.nameTaken()) {
       this.ocasion.intentar();
-      llegarAAncla('mailbox-name', this.injector);
+      this.nav.irACampo(SECCIONES.general, 'mailbox-name');
       return;
     }
     if (!this.canSave()) return;
@@ -293,11 +417,13 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
       const created = this.store.addItem({ ...draft, createdAt: ahora(), modifiedAt: ahora(), totalEmails: 0 });
       this.dirtyState.markPristine();
       const creado = this.translate.instant('repositories.emails.mailbox.toasts.created', { name: created.name });
-      // El toast, ya en la ficha a la que se llega (DD-211 §5).
-      void this.router.navigateByUrl(`/admin/emails/cuentas/editar/${created.id}`, { replaceUrl: true }).then(() => this.resultado.contar(creado));
+      // La edición se abre en la sección que estaba abierta, y el toast, ya en la ficha a la que se llega (DD-211 §5).
+      void this.router
+        .navigate(['/admin/emails/cuentas/editar', created.id], { replaceUrl: true, queryParams: this.nav.parametros(this.nav.activa()) })
+        .then(() => this.resultado.contar(creado));
       return;
     }
-    this.store.updateItem(this.mailboxId!, { ...draft, createdAt: this.createdAt, modifiedAt: ahora(), totalEmails: this.totalEmails });
+    this.store.updateItem(this.mailboxId!, { ...draft, createdAt: this.createdAt, modifiedAt: ahora(), totalEmails: this.totalEmails() });
     this.nombreGuardado.set(draft.name);
     this.form.set(draft);
     this.dirtyState.markPristine();
@@ -307,5 +433,6 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
     this.ocasion.olvidar();
+    if (this.mode() === 'create') this.alta.reiniciar();
   }
 }

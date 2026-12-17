@@ -59,7 +59,8 @@ test('entidad de tipo lista: cada sinónimo es una etiqueta', async ({ page }) =
 });
 
 test('cuenta de correo: el puerto es un número de 1 a 65535', async ({ page }) => {
-  await goto(page, 'admin/emails/cuentas/crear');
+  // Con índice (rama experimental): el servidor entrante es su propia sección.
+  await goto(page, 'admin/emails/cuentas/editar/1?seccion=entrante');
   const puerto = page.locator('#mailbox-incoming-port');
   await expect(puerto).toHaveAttribute('type', 'number');
   await expect(puerto).toHaveAttribute('min', '1');

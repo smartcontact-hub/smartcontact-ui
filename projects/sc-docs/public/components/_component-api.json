@@ -5735,7 +5735,7 @@
       "cuando": "Para el índice lateral de un formulario largo, que dice por dónde vas.",
       "fuente": "projects/ui-smartcontact/src/lib/components/form-section-nav/sc-form-section-nav.component.ts",
       "figma": null,
-      "usosSupervisor": 6,
+      "usosSupervisor": 8,
       "relaciones": {
         "alternativas": [],
         "usa": [

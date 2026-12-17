@@ -1296,7 +1296,9 @@
         "in_use_bulk": "Ils ont {{count}} triggers : ils resteront sans compte de messagerie.",
         "in_use_bulk_one": "Ils ont 1 trigger : il restera sans compte de messagerie.",
         "col_created": "Créé",
-        "col_modified": "Modifié"
+        "col_modified": "Modifié",
+        "emails_count": "{{count}} emails",
+        "emails_count_one": "1 email"
       },
       "trigger": {
         "create_title": "Nouveau trigger",
