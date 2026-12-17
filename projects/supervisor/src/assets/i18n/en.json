@@ -1258,6 +1258,7 @@
       "trigger_singular": "trigger",
       "trigger_singular_title": "Trigger",
       "triggers_empty": "No triggers yet",
+      "mailboxes_empty": "No mail accounts yet",
       "mailbox": {
         "create_title": "New mail account",
         "create_breadcrumb": "New mail account",
@@ -1265,22 +1266,36 @@
         "create_submit": "Create account",
         "name_placeholder": "E.g. sales@example.com",
         "name_taken": "An account with this address already exists",
-        "section_incoming": "Incoming mail settings",
-        "section_outgoing": "Outgoing mail settings",
+        "section_mail": "Mail settings",
+        "section_incoming": "Incoming mail",
+        "section_outgoing": "Outgoing mail",
         "host": "Host",
+        "host_placeholder_incoming": "E.g. imap.example.com",
+        "host_placeholder_outgoing": "E.g. smtp.example.com",
         "port": "Port",
+        "port_placeholder_incoming": "E.g. 993",
+        "port_placeholder_outgoing": "E.g. 587",
         "user": "User",
         "password": "Password",
         "test_inbox": "Test inbox",
         "test_outbox": "Test outbox",
         "test_ok_incoming": "Incoming server connection successful",
         "test_ok_outgoing": "Outgoing server connection successful",
-        "test_missing": "The host, port or user is missing",
+        "test_missing": "Fill in all four fields to test the connection",
         "default_action": "Default action",
         "action_transfer": "Transfer",
         "action_queue": "Queue",
         "target": "Group",
         "no_target": "No group",
+        "applied_triggers": "Applied triggers",
+        "missing_incoming": "incoming mail",
+        "missing_outgoing": "outgoing mail",
+        "missing_target": "default group",
+        "errors": {
+          "incomplete_incoming": "Fill in all four incoming mail fields or none",
+          "incomplete_outgoing": "Fill in all four outgoing mail fields or none",
+          "target_required": "Choose the default group"
+        },
         "toasts": {
           "created": "Mail account \"{{name}}\" created",
           "updated": "Mail account \"{{name}}\" updated",
@@ -1291,10 +1306,6 @@
           "title": "Delete mail account \"{{name}}\"?",
           "title_bulk": "Delete {{count}} mail accounts?"
         },
-        "in_use": "It has {{count}} triggers: they will be left without a mail account.",
-        "in_use_one": "It has 1 trigger: it will be left without a mail account.",
-        "in_use_bulk": "They have {{count}} triggers: they will be left without a mail account.",
-        "in_use_bulk_one": "They have 1 trigger: it will be left without a mail account.",
         "col_created": "Created",
         "col_modified": "Modified",
         "emails_count": "{{count}} emails",
@@ -1305,14 +1316,14 @@
         "create_breadcrumb": "New trigger",
         "edit_breadcrumb": "Edit trigger",
         "create_submit": "Create trigger",
+        "section_config": "Configuration",
         "section_condition": "Condition",
         "section_action": "Action",
-        "section_mailbox": "Mail account",
+        "section_mailboxes": "Mail accounts",
         "label": "Label",
         "field": "Field",
         "operator": "Operator",
         "value": "Value",
-        "mailbox_none": "None",
         "fields": {
           "body": "Email body",
           "date": "Date",
@@ -1322,10 +1333,31 @@
           "to": "To"
         },
         "operators": {
-          "contains": "Contains",
-          "not_contains": "Does not contain",
-          "equals": "Equals",
-          "starts_with": "Starts with"
+          "lt": "Less than",
+          "eq": "Equal to",
+          "gt": "Greater than",
+          "contains": "Contains"
+        },
+        "actions": {
+          "queue": "Queue",
+          "self_reply": "Auto-reply",
+          "send_copy": "Send copy",
+          "transfer": "Transfer"
+        },
+        "template": "Template",
+        "copy_to": "Recipient",
+        "value_placeholder": "E.g. invoice",
+        "value_placeholder_address": "E.g. example.com",
+        "applied_in": "In {{count}} mail accounts",
+        "missing_value": "condition value",
+        "missing_copy": "copy recipient",
+        "missing_group": "group",
+        "missing_template": "template",
+        "errors": {
+          "value_required": "The condition value is required",
+          "copy_required": "The recipient is required",
+          "group_required": "Choose a group",
+          "template_required": "Choose a template"
         },
         "name_placeholder": "E.g. Invoices",
         "toasts": {
@@ -1349,7 +1381,12 @@
       "mailboxes_plural": "mail accounts",
       "triggers_plural": "triggers",
       "section_general": "General",
-      "action": "Action"
+      "action": "Action",
+      "address_placeholder": "E.g. sales@example.com",
+      "group_placeholder": "Choose a group",
+      "errors": {
+        "email_invalid": "Enter a valid email"
+      }
     },
     "search_placeholder": "Search {{entity}}…",
     "errors": {

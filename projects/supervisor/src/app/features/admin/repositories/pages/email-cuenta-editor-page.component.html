@@ -13,9 +13,9 @@
   />
 </ng-template>
 
-<!-- CON ÍNDICE (rama experimental): el molde de las fichas (DD-122, DD-170), como Tipificaciones. El nombre y el índice a
-     la izquierda y una sección a la vista, así que cada una cabe en la pantalla. Sin la columna del resumen: la cuenta no
-     tiene nada que resumir que no diga ya su sección. Cada sección, el mismo cuerpo que en el molde de Agendas (DD-292). -->
+<!-- El molde de las fichas (DD-122, DD-170), como Tipificaciones: el nombre y el índice a la izquierda y una sección a la
+     vista, así que cada una cabe en la pantalla. Sin la columna del resumen: la cuenta no tiene nada que resumir que no
+     diga ya su sección. Las tres secciones que se acordaron con el equipo: General, Datos de correo y Triggers. -->
 <div class="page">
   <div class="page__inner page__inner--rail ficha-rail">
     <div class="page__rail">
@@ -45,17 +45,11 @@
         @case (secciones.general) {
           <ng-container *ngTemplateOutlet="seccionGeneral" />
         }
-        @case (secciones.incoming) {
-          <ng-container *ngTemplateOutlet="seccionServidor; context: { $implicit: 'incoming' }" />
-        }
-        @case (secciones.outgoing) {
-          <ng-container *ngTemplateOutlet="seccionServidor; context: { $implicit: 'outgoing' }" />
+        @case (secciones.mail) {
+          <ng-container *ngTemplateOutlet="seccionCorreo" />
         }
         @case (secciones.triggers) {
           <ng-container *ngTemplateOutlet="seccionTriggers" />
-        }
-        @case (secciones.action) {
-          <ng-container *ngTemplateOutlet="seccionAccion" />
         }
       }
       @if (mode() !== 'edit') {
@@ -87,7 +81,7 @@
               [helperText]="nameHint()"
               [error]="nameError()"
               (valueChange)="setName($event)"
-              (focusout)="dejarNombre($event)"
+              (focusout)="dejar($event, 'name')"
             />
           </div>
         </div>
@@ -96,76 +90,126 @@
   </sc-section-card>
 </ng-template>
 
-<!-- Entrante y saliente, con los mismos cuatro datos y su prueba (los «Test Inbox» y «Test Outbox» de Voice): una plantilla
-     para las dos secciones, como ya lo era su tarjeta (DD-185). -->
-<ng-template #seccionServidor let-side>
-  <sc-section-card
-    [anchorId]="side === 'incoming' ? secciones.incoming : secciones.outgoing"
-    [titleKey]="'repositories.emails.mailbox.section_' + side"
-    surface="subtle"
-    [icon]="side === 'incoming' ? 'move_to_inbox' : 'outbox'"
-  >
-    <sc-subsection>
-      <div class="bloque">
-        <div class="grid grid--2">
-          <div class="field">
-            <sc-inputtext [inputId]="'mailbox-' + side + '-host'" fluid [label]="'repositories.emails.mailbox.host' | translate" [value]="form()[lado(side)].host" (valueChange)="setServer(lado(side), 'host', $event)" />
+<!-- Los datos del correo: el entrante y el saliente juntos, cada uno en su subsección con los cuatro datos de Voice y su
+     prueba (los «Test Inbox» y «Test Outbox»). Un servidor va completo o vacío: con algún dato escrito, los que faltan se
+     piden en su campo. -->
+<ng-template #seccionCorreo>
+  <sc-section-card [anchorId]="secciones.mail" titleKey="repositories.emails.mailbox.section_mail" surface="subtle" icon="mail">
+    @for (side of lados; track side) {
+      <sc-subsection
+        [titleKey]="'repositories.emails.mailbox.section_' + side"
+        [icon]="side === 'incoming' ? 'move_to_inbox' : 'outbox'"
+      >
+        <div class="bloque">
+          <div class="grid grid--2">
+            <div class="field">
+              <sc-inputtext
+                [inputId]="idDe(side, 'host')"
+                fluid
+                [label]="'repositories.emails.mailbox.host' | translate"
+                [placeholder]="('repositories.emails.mailbox.host_placeholder_' + side) | translate"
+                [value]="form()[side].host"
+                [helperText]="ayudaDeDato(side, 'host')"
+                [error]="errorDeDato(side, 'host')"
+                (valueChange)="setServer(side, 'host', $event)"
+                (focusout)="dejar($event, side + '.host')"
+              />
+            </div>
+            <div class="field">
+              <!-- Un número de 1 a 65535 (candidato 19 del barrido): ni letras ni puertos imposibles. -->
+              <sc-inputnumber
+                [inputId]="idDe(side, 'port')"
+                [label]="'repositories.emails.mailbox.port' | translate"
+                [placeholder]="('repositories.emails.mailbox.port_placeholder_' + side) | translate"
+                [min]="1"
+                [max]="65535"
+                [value]="portOf(side)"
+                [helperText]="ayudaDeDato(side, 'port')"
+                [error]="errorDeDato(side, 'port')"
+                (valueChange)="setServer(side, 'port', $event === null ? '' : '' + $event)"
+                (focusout)="dejar($event, side + '.port')"
+              />
+            </div>
+            <div class="field">
+              <sc-inputtext
+                [inputId]="idDe(side, 'user')"
+                fluid
+                [label]="'repositories.emails.mailbox.user' | translate"
+                [placeholder]="'repositories.emails.address_placeholder' | translate"
+                [value]="form()[side].user"
+                [helperText]="ayudaDeDato(side, 'user')"
+                [error]="errorDeDato(side, 'user')"
+                (valueChange)="setServer(side, 'user', $event)"
+                (focusout)="dejar($event, side + '.user')"
+              />
+            </div>
+            <div class="field">
+              <sc-password
+                [inputId]="idDe(side, 'password')"
+                fluid
+                [label]="'repositories.emails.mailbox.password' | translate"
+                [value]="form()[side].password"
+                [helperText]="ayudaDeDato(side, 'password')"
+                [error]="errorDeDato(side, 'password')"
+                (valueChange)="setServer(side, 'password', $event)"
+                (focusout)="dejar($event, side + '.password')"
+              />
+            </div>
           </div>
-          <div class="field">
-            <!-- Un número de 1 a 65535 (candidato 19 del barrido): ni letras ni puertos imposibles. -->
-            <sc-inputnumber [inputId]="'mailbox-' + side + '-port'" [label]="'repositories.emails.mailbox.port' | translate" [min]="1" [max]="65535" [value]="portOf(lado(side))" (valueChange)="setServer(lado(side), 'port', $event === null ? '' : '' + $event)" />
-          </div>
-          <div class="field">
-            <sc-inputtext [inputId]="'mailbox-' + side + '-user'" fluid [label]="'repositories.emails.mailbox.user' | translate" [value]="form()[lado(side)].user" (valueChange)="setServer(lado(side), 'user', $event)" />
-          </div>
-          <div class="field">
-            <sc-password [inputId]="'mailbox-' + side + '-password'" fluid [label]="'repositories.emails.mailbox.password' | translate" [value]="form()[lado(side)].password" (valueChange)="setServer(lado(side), 'password', $event)" />
-          </div>
-        </div>
-        <div class="emails__test">
-          <sc-button size="sm" variant="secondary" appearance="outlined" [label]="('repositories.emails.mailbox.test_' + (side === 'incoming' ? 'inbox' : 'outbox')) | translate" (clicked)="test(lado(side))" />
-          @if (prueba(); as r) {
-            @if (r.which === side) {
-              <sc-message [severity]="r.ok ? 'success' : 'warn'" variant="simple" size="sm" [icon]="r.ok ? 'check_circle' : 'info'" [text]="r.texto" />
+          <div class="emails__test">
+            <sc-button size="sm" variant="secondary" appearance="outlined" [label]="('repositories.emails.mailbox.test_' + (side === 'incoming' ? 'inbox' : 'outbox')) | translate" (clicked)="test(side)" />
+            @if (prueba(); as r) {
+              @if (r.which === side) {
+                <sc-message [severity]="r.ok ? 'success' : 'warn'" variant="simple" size="sm" [icon]="r.ok ? 'check_circle' : 'info'" [text]="r.texto" />
+              }
             }
-          }
+          </div>
         </div>
-      </div>
-    </sc-subsection>
+      </sc-subsection>
+    }
   </sc-section-card>
 </ng-template>
 
-<!-- Los triggers que se le aplican, en la rejilla de casillas de las fichas (`.checkbox-grid`): el lector dice «Triggers»
-     antes de cada una. -->
+<!-- Los triggers que aplica, en la rejilla de casillas de las fichas (`.checkbox-grid`): arriba los marcados, en su orden,
+     como los lista Voice. Aquí no se crean: tienen su pestaña. Y la acción por defecto, para el correo que no casa con
+     ninguno, con el grupo obligatorio. -->
 <ng-template #seccionTriggers>
   <sc-section-card [anchorId]="secciones.triggers" titleKey="repositories.emails.triggers" surface="subtle" icon="bolt">
-    <sc-subsection>
+    <sc-subsection titleKey="repositories.emails.mailbox.applied_triggers" icon="checklist">
       <div class="bloque">
-        @if (triggers.items().length === 0) {
+        @if (triggerList().length === 0) {
           <p class="emails__vacio sc-text-body-regular">{{ 'repositories.emails.triggers_empty' | translate }}</p>
         } @else {
-          <div class="checkbox-grid" role="group" [attr.aria-label]="'repositories.emails.triggers' | translate">
-            @for (t of triggers.items(); track t.id) {
+          <div class="checkbox-grid" role="group" [attr.aria-label]="'repositories.emails.mailbox.applied_triggers' | translate">
+            @for (t of triggerList(); track t.id) {
               <sc-checkbox [state]="hasTrigger(t.id) ? 'all' : 'none'" (cycle)="toggleTrigger(t.id)">{{ t.name }}</sc-checkbox>
             }
           </div>
         }
       </div>
     </sc-subsection>
-  </sc-section-card>
-</ng-template>
-
-<!-- La acción por defecto, en su sección y con los mismos dos campos que la acción de un trigger. -->
-<ng-template #seccionAccion>
-  <sc-section-card [anchorId]="secciones.action" titleKey="repositories.emails.mailbox.default_action" surface="subtle" icon="alt_route">
-    <sc-subsection>
+    <sc-subsection titleKey="repositories.emails.mailbox.default_action" icon="alt_route">
       <div class="bloque">
         <div class="grid grid--2">
           <div class="field">
             <sc-select inputId="mailbox-action" optionLabel="label" optionValue="value" [label]="'repositories.emails.action' | translate" [options]="actionOptions()" [value]="form().defaultAction" (valueChange)="setAction($event)" />
           </div>
           <div class="field">
-            <sc-select inputId="mailbox-target" optionLabel="label" optionValue="value" [label]="'repositories.emails.mailbox.target' | translate" [options]="targetOptions()" [value]="form().defaultTarget" (valueChange)="setTarget($event)" />
+            <sc-select
+              inputId="mailbox-target"
+              optionLabel="label"
+              optionValue="value"
+              required
+              filter
+              [label]="'repositories.emails.mailbox.target' | translate"
+              [placeholder]="'repositories.emails.group_placeholder' | translate"
+              [options]="targetOptions()"
+              [value]="form().defaultTarget || null"
+              [helperText]="targetHint()"
+              [error]="targetError()"
+              (valueChange)="setTarget($event)"
+              (focusout)="dejar($event, 'target')"
+            />
           </div>
         </div>
       </div>

@@ -200,6 +200,35 @@ export const EXPLORATIONS: readonly Exploration[] = [
     },
     history: [],
   },
+  {
+    id: 'email-voice',
+    title: 'Email, calcado de Voice y con índice',
+    version: {
+      date: '2026-12-17',
+      behavior:
+        'La cuenta en General, Datos de correo (entrante y saliente juntos) y Triggers (con la acción por defecto); el trigger en General y Configuración, con las opciones, los obligatorios y la relación con las cuentas de Voice.',
+      href: 'https://claude-project-thread-l2j10c.sc-supervisor.pages.dev/admin/emails/cuentas/editar/1?seccion=correo',
+    },
+    objective: '¿Quedan las cuentas de correo y los triggers como en Voice, con el índice que se acordó con el equipo?',
+    status: 'en-revision',
+    statusNote: 'Rama experimental claude/project-thread-l2j10c, sobre la versión con índice: no se funde sin un sí para ella.',
+    live: {
+      label: 'claude-project-thread-l2j10c.sc-supervisor.pages.dev',
+      href: 'https://claude-project-thread-l2j10c.sc-supervisor.pages.dev/admin/emails/cuentas/editar/1?seccion=correo',
+    },
+    history: [
+      {
+        date: '2026-12-17',
+        behavior: 'Con índice: cinco secciones en la cuenta y cuatro en el trigger, con las opciones que había antes de leer Voice.',
+        href: 'https://claude-email-indice-local.sc-supervisor.pages.dev/admin/emails/cuentas/editar/1',
+      },
+      {
+        date: '2026-12-16',
+        behavior: 'Lo de main: los dos editores en una página, con el molde de Agendas (DD-292).',
+        href: 'https://sc-supervisor.pages.dev/admin/emails/cuentas/editar/1',
+      },
+    ],
+  },
 ];
 
 /* ── LABORATORIOS ───────────────────────────────────────────────────────────────────────────────
