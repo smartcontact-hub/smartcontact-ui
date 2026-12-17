@@ -41,7 +41,8 @@ export const TRIGGER_OPERATORS: readonly TriggerOperator[] = ['contains', 'not_c
 
 /**
  * Un trigger: una condición sobre un correo y qué hacer cuando se cumple (transferirlo a un grupo o dejarlo en una cola).
- * Cuelga de un buzón (`mailboxId`), que es de quien lo aplica.
+ * TRIGGERS COMPARTIDOS (rama experimental): no es de ninguna cuenta. Se escribe una vez y lo usan las cuentas que lo
+ * marcan (`Mailbox.triggerIds`), que es el único sitio donde se guarda la relación.
  */
 export interface EmailTrigger {
   readonly id: number;
@@ -56,7 +57,6 @@ export interface EmailTrigger {
   readonly action: EmailAction;
   /** El grupo de destino (su nombre); vacío, «Ningún grupo». */
   readonly target: string;
-  readonly mailboxId: number | null;
 }
 
 const SIN_SERVIDOR: MailServer = { host: '', port: '', user: '', password: '' };
@@ -89,7 +89,6 @@ const TRIGGER_SEED: readonly EmailTrigger[] = [
     value: 'factura',
     action: 'transfer',
     target: '',
-    mailboxId: 1,
   },
   {
     id: 2,
@@ -103,7 +102,6 @@ const TRIGGER_SEED: readonly EmailTrigger[] = [
     value: 'urgente',
     action: 'queue',
     target: '',
-    mailboxId: 1,
   },
 ];
 
@@ -118,7 +116,8 @@ export const EmailTriggersStore = createRepoStore<EmailTrigger>('EmailTriggersSt
   storageKey: 'sc-email-triggers-repo',
   versionKey: 'sc-email-triggers-repo-v',
   // 2: el segundo trigger de fábrica se llama como un caso de verdad, «Urgentes» (DD-291), ahora que sale en el hub.
-  currentVersion: 2,
+  // 3: sin `mailboxId` (triggers compartidos, rama experimental).
+  currentVersion: 3,
   defaults: TRIGGER_SEED,
 });
 

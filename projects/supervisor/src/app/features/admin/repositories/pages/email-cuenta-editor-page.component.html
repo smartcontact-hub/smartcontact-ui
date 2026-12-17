@@ -98,7 +98,9 @@
 
       <!-- Los triggers que se le aplican, en la rejilla de casillas de las fichas (`.checkbox-grid`): el lector dice
            «Triggers» antes de cada una. -->
-      <sc-section-card class="rejilla__ancha" titleKey="repositories.emails.triggers" surface="subtle" icon="bolt">
+      <!-- TRIGGERS COMPARTIDOS (rama experimental): aquí, y solo aquí, se marca qué triggers usa la cuenta; la ayuda dice que
+           un trigger sirve a varias y dónde se crean. -->
+      <sc-section-card class="rejilla__ancha" titleKey="repositories.emails.triggers" hintKey="repositories.emails.mailbox.triggers_hint" surface="subtle" icon="bolt">
         <sc-subsection>
           <div class="bloque">
             @if (triggers.items().length === 0) {

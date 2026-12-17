@@ -14,7 +14,7 @@
 </ng-template>
 
 <!-- UNA PANTALLA (rama experimental): el editor entero a la vista, sin bajar, con las piezas del molde de Agendas (DD-292),
-     en una rejilla de dos columnas. Arriba, qué es (General) y a qué cuenta se aplica; debajo, la condición y la acción
+     en una rejilla de dos columnas. Arriba, qué es (General) y qué cuentas lo usan; debajo, la condición y la acción
      lado a lado: «si llega esto, haz esto». -->
 <div class="page">
   <div class="page__inner">
@@ -50,14 +50,20 @@
         </sc-subsection>
       </sc-section-card>
 
-      <sc-section-card fill titleKey="repositories.emails.trigger.section_mailbox" surface="subtle" icon="mail">
+      <!-- TRIGGERS COMPARTIDOS (rama experimental): qué cuentas lo usan, solo para leer, cada una con un enlace a la suya. La
+           relación se marca en un solo sitio, la cuenta (su sección Triggers), y lo dice la ayuda de la sección. -->
+      <sc-section-card fill titleKey="repositories.emails.trigger.section_used_by" hintKey="repositories.emails.trigger.used_by_hint" surface="subtle" icon="mail">
         <sc-subsection>
           <div class="bloque">
-            <div class="grid grid--2">
-              <div class="field field--full">
-                <sc-select inputId="trigger-mailbox" optionLabel="label" optionValue="value" [label]="'repositories.emails.mailbox_singular_title' | translate" [options]="mailboxOptions()" [value]="form().mailboxId" (valueChange)="update('mailboxId', $any($event) ?? null)" />
-              </div>
-            </div>
+            @if (cuentasQueLoUsan().length === 0) {
+              <p class="emails__vacio sc-text-body-regular">{{ 'repositories.emails.trigger.used_by_none' | translate }}</p>
+            } @else {
+              <ul class="emails__cuentas" [attr.aria-label]="'repositories.emails.trigger.section_used_by' | translate">
+                @for (c of cuentasQueLoUsan(); track c.id) {
+                  <li class="sc-text-body-regular"><a class="emails__enlace" [routerLink]="['/admin/emails/cuentas/editar', c.id]">{{ c.name }}</a></li>
+                }
+              </ul>
+            }
           </div>
         </sc-subsection>
       </sc-section-card>

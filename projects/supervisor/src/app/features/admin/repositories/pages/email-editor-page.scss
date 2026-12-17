@@ -44,3 +44,22 @@
 .rejilla__ancha {
   grid-column: 1 / -1;
 }
+
+/* TRIGGERS COMPARTIDOS (rama experimental): las cuentas que usan un trigger, una por línea y cada una un enlace a la suya,
+ * a 7 entre ellas (las piezas de un mismo grupo). */
+.emails__cuentas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.emails__enlace {
+  color: var(--sc-text-link);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

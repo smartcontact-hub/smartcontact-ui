@@ -37,8 +37,8 @@ const columnasTriggers: readonly RepoColumnDef<EmailTrigger>[] = [
  * El repositorio de Email (DD-185): las cuentas de correo y los triggers de la pestaña Emails de Voice, cada uno en su
  * pestaña del DS y con la lista de todos los repositorios (DD-292): buscador, «Acciones», columnas, selección, «⋮» con
  * Editar, Duplicar y Eliminar, la fila que abre su editor y «+ Nueva cuenta de correo» o «+ Nuevo trigger» arriba.
- * Borrar en uso avisa y suelta (DD-252): una cuenta deja sin cuenta a sus triggers, y un trigger sale de las cuentas que
- * lo aplican.
+ * Borrar en uso avisa y suelta (DD-252): un trigger sale de las cuentas que lo usan. Con los triggers compartidos (rama
+ * experimental), una cuenta no la usa nadie: se borra sin aviso y sus triggers siguen en su lista.
  *
  * Cada pestaña monta su lista: sus columnas, su búsqueda y su selección no se mezclan (las dos cuentan desde el id 1).
  * La pestaña elegida va en la dirección (`?vista=triggers`), para poder enlazarla.
@@ -115,7 +115,6 @@ export class EmailsPageComponent {
     duplicable: true,
     duplicateAsCreate: true,
     columnChoices: true,
-    uso: { aviso: (ids) => this.avisoCuentas(ids), soltar: (ids) => this.soltarCuentas(ids) },
   };
 
   protected readonly triggersConfig: RepoPageConfig<EmailTrigger> = {
@@ -168,18 +167,6 @@ export class EmailsPageComponent {
 
   /* ── Borrar en uso (DD-252): quién se queda apuntando a lo que se borra ─────────────────────────────────────────── */
 
-  /** Una cuenta la usan los triggers que cuelgan de ella. */
-  private avisoCuentas(ids: readonly number[]): string | null {
-    const quitar = new Set(ids);
-    const n = this.triggers.items().filter((t) => t.mailboxId !== null && quitar.has(t.mailboxId)).length;
-    return n === 0 ? null : this.aviso('mailbox', ids.length, n);
-  }
-
-  private soltarCuentas(ids: readonly number[]): void {
-    const quitar = new Set(ids);
-    for (const t of this.triggers.items()) if (t.mailboxId !== null && quitar.has(t.mailboxId)) this.triggers.updateItem(t.id, { mailboxId: null });
-  }
-
   /** Un trigger lo usan las cuentas que lo tienen marcado. */
   private avisoTriggers(ids: readonly number[]): string | null {
     const quitar = new Set(ids);
@@ -194,7 +181,7 @@ export class EmailsPageComponent {
     }
   }
 
-  private aviso(que: 'mailbox' | 'trigger', borrados: number, usos: number): string {
+  private aviso(que: 'trigger', borrados: number, usos: number): string {
     const clave = `repositories.emails.${que}.${borrados > 1 ? 'in_use_bulk' : 'in_use'}${usos === 1 ? '_one' : ''}`;
     return this.translate.instant(clave, { count: usos }) as string;
   }

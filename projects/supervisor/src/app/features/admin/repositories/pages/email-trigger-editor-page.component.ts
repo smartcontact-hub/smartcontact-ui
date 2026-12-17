@@ -1,5 +1,5 @@
 import { Component, computed, inject, Injector, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
 import {
@@ -40,7 +40,6 @@ interface TriggerDraft {
   readonly value: string;
   readonly action: EmailAction;
   readonly target: string;
-  readonly mailboxId: number | null;
 }
 
 const VACIO: TriggerDraft = {
@@ -52,17 +51,17 @@ const VACIO: TriggerDraft = {
   value: '',
   action: 'transfer',
   target: '',
-  mailboxId: null,
 };
 
 /**
  * El editor de un trigger (repositorio de Email, DD-185), con las secciones de Voice: General (nombre, etiqueta y
  * descripción), la condición (un campo del correo, un operador y un valor), la acción (transferir o cola, y a qué grupo)
- * y la cuenta de correo a la que se aplica. Con el molde de los editores de Repositorios, el de Agendas (DD-292).
+ * y las cuentas que lo usan (solo para leer: triggers compartidos, rama experimental). Con el molde de los editores de
+ * Repositorios, el de Agendas (DD-292).
  */
 @Component({
   selector: 'sc-email-trigger-editor-page',
-  imports: [ButtonComponent, InputTextComponent, SectionCardComponent, SelectComponent, SubsectionComponent, TooltipModule, TranslateModule],
+  imports: [ButtonComponent, InputTextComponent, SectionCardComponent, RouterLink, SelectComponent, SubsectionComponent, TooltipModule, TranslateModule],
   templateUrl: './email-trigger-editor-page.component.html',
   styleUrl: './email-editor-page.scss',
 })
@@ -93,7 +92,7 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
   /** La miga de la edición dice el nombre guardado, como en Grupos y Agentes (DD-238): el que se teclea aún no es el
    *  suyo. Al crear, el de la ruta. */
   private readonly nombreGuardado = signal<string | null>(null);
-  private triggerId: number | null = null;
+  private readonly idGuardado = signal<number | null>(null);
   private createdAt = '';
 
   protected readonly form = signal<TriggerDraft>(VACIO);
@@ -122,12 +121,15 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
       ...this.groups.groups().map((g) => ({ value: g.name, label: g.name })),
     ];
   });
-  protected readonly mailboxOptions = computed(() => {
-    this.lang();
-    return [
-      { value: null, label: this.translate.instant('repositories.emails.trigger.mailbox_none') },
-      ...this.mailboxes.items().map((m) => ({ value: m.id as number | null, label: m.name })),
-    ];
+  /** TRIGGERS COMPARTIDOS (rama experimental): las cuentas que lo tienen marcado, por su nombre. Solo se lee: se marca en
+   *  cada cuenta. Un trigger nuevo no lo usa ninguna. */
+  protected readonly cuentasQueLoUsan = computed(() => {
+    const id = this.idGuardado();
+    if (id === null) return [];
+    return this.mailboxes
+      .items()
+      .filter((m) => m.triggerIds.includes(id))
+      .sort((a, b) => a.name.localeCompare(b.name));
   });
 
   /*
@@ -178,7 +180,7 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
       return;
     }
     this.mode.set('edit');
-    this.triggerId = trigger.id;
+    this.idGuardado.set(trigger.id);
     this.nombreGuardado.set(trigger.name);
     this.createdAt = trigger.createdAt;
     const { id: _id, createdAt: _c, modifiedAt: _m, ...draft } = trigger;
@@ -227,7 +229,7 @@ export class EmailTriggerEditorPageComponent implements DirtyAware, OnInit {
       void this.router.navigateByUrl(`/admin/emails/triggers/editar/${created.id}`, { replaceUrl: true }).then(() => this.resultado.contar(creado));
       return;
     }
-    this.store.updateItem(this.triggerId!, { ...draft, createdAt: this.createdAt, modifiedAt: ahora() });
+    this.store.updateItem(this.idGuardado()!, { ...draft, createdAt: this.createdAt, modifiedAt: ahora() });
     this.nombreGuardado.set(draft.name);
     this.form.set(draft);
     this.dirtyState.markPristine();

@@ -10,8 +10,8 @@ import { disableAnimations, forceLightTheme, goto, openKebabAction, pickSelectOp
  *      a la tabla, el hueco del panel de `p-tabs`, como en primeng.dev.
  *   2. Una cuenta se crea con sus datos de servidor entrante y saliente, con su propio toast.
  *   3. Un trigger se crea con su condición; quitarlo, desde el «⋮», pide confirmación.
- *   4. Borrar en uso lo dice y suelta (DD-252): una cuenta deja sin cuenta a sus triggers, y un trigger sale de las
- *      cuentas que lo aplican.
+ *   4. Borrar en uso lo dice y suelta (DD-252): un trigger sale de las cuentas que lo usan. Con los triggers compartidos
+ *      (rama experimental), una cuenta no la usa nadie: se borra sin aviso y sus triggers siguen en la lista.
  *   5. Los editores, con el molde de Agendas: secciones en `surface="subtle"`, General la primera, el obligatorio en gris
  *      desde el principio y «Crear …»/«Guardar» apagados con el motivo en su tooltip (DD-219).
  *   6. El hub de Repositorios tiene su tarjeta.
@@ -152,18 +152,42 @@ test('como los demás repositorios: «Creada» y «Modificada», la miga del alt
   await expect(page.getByText('Trigger «Facturas (1)» creado')).toBeVisible();
 });
 
-test('borrar en uso lo dice y suelta (DD-252): la cuenta deja sin cuenta a sus triggers', async ({ page }) => {
+test('triggers compartidos (rama experimental): borrar una cuenta no pregunta por sus triggers, que siguen en la lista', async ({ page }) => {
   await goto(page, 'admin/emails');
   await openKebabAction(page, 'soporte@example.com', /Eliminar/);
   const dialogo = confirmar(page);
   await expect(dialogo).toHaveAccessibleName('¿Eliminar la cuenta de correo «soporte@example.com»?');
-  await expect(dialogo).toContainText('Tiene 2 triggers: se quedarán sin cuenta de correo.');
+  await expect(dialogo).not.toContainText('trigger');
   await dialogo.getByRole('button', { name: 'Eliminar', exact: true }).click();
   await expect(page.getByText('Cuenta de correo «soporte@example.com» eliminada')).toBeVisible();
 
   await page.getByRole('tab', { name: 'Triggers' }).click();
+  await expect(page.locator('tbody tr')).toHaveCount(2);
   await page.locator('tbody tr', { hasText: 'Facturas' }).getByText('Facturas', { exact: true }).click();
-  await expect(page.locator('#trigger-mailbox')).toHaveText('Ninguna');
+  await expect(page.getByText('Ninguna cuenta lo usa todavía')).toBeVisible();
+});
+
+test('triggers compartidos (rama experimental): la relación se marca solo en la cuenta, y el trigger dice quién lo usa', async ({ page }) => {
+  // En el trigger no se elige cuenta: se lee qué cuentas lo usan, cada una con su enlace.
+  await goto(page, 'admin/emails/triggers/editar/1');
+  await expect(page.locator('#trigger-mailbox')).toHaveCount(0);
+  const usan = page.locator('sc-section-card', { has: page.getByRole('heading', { name: 'Cuentas que lo usan' }) });
+  await expect(usan).toContainText('Se marca en cada cuenta, en su sección Triggers');
+  await expect(usan.getByRole('link')).toHaveText(['soporte@example.com']);
+
+  // «Urgentes» no lo marca ninguna cuenta, y lo dice.
+  await goto(page, 'admin/emails/triggers/editar/2');
+  await expect(page.getByText('Ninguna cuenta lo usa todavía')).toBeVisible();
+
+  // Se marca en la cuenta y el trigger lo cuenta.
+  await goto(page, 'admin/emails/cuentas/editar/1');
+  await expect(page.getByText('Se crean en la pestaña Triggers y cada uno puede servir a varias cuentas')).toBeVisible();
+  await page.getByRole('group', { name: 'Triggers' }).getByRole('checkbox', { name: 'Urgentes' }).click();
+  await page.locator('sc-top-bar').getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page.getByText('Cuenta de correo «soporte@example.com» actualizada')).toBeVisible();
+  await goto(page, 'admin/emails/triggers/editar/2');
+  await page.getByRole('link', { name: 'soporte@example.com' }).click();
+  await expect(page).toHaveURL(/\/admin\/emails\/cuentas\/editar\/1$/);
 });
 
 test('borrar en uso lo dice y suelta (DD-252): el trigger sale de las cuentas que lo aplican', async ({ page }) => {
