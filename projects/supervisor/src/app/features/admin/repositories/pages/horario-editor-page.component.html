@@ -73,9 +73,9 @@
             (valueChange)="update('timezone', $any($event))"
           />
           <!-- Al pie de la tarjeta, tras una raya, a la altura del pie de la semana (DD-294): la baldosa a la izquierda y, a su
-               lado, la clave y los sitios uno encima de otro. pieza nueva: DD-294, `sc-fact-row` pone el valor debajo de la
-               baldosa cuando no cabe en su línea, y en esta columna nunca cabe: aquí la baldosa ocupa las dos líneas. -->
+               lado, la clave y los sitios uno encima de otro. -->
           <div class="datos__usos aplicado">
+            <!-- pieza nueva: DD-294, la baldosa de sc-fact-row sola: el par pone el valor debajo de ella si no cabe, y aquí nunca cabe -->
             <sc-icon-tile icon="link" tone="brand" aria-hidden="true" />
             <dl class="aplicado__lista resumen__usos">
               <dt class="aplicado__clave sc-text-caption-regular">{{ 'repositories.horarios.applied_in' | translate }}</dt>
