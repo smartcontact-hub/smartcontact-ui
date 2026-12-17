@@ -37,6 +37,56 @@
 
 ---
 
+## DD-295 · 2026-12-17 — Los retoques con el usuario mirando se ven al momento y se comprueban una vez, al cerrar (enmienda DD-154 §1)
+
+**Contexto** · Al cerrar Horarios (SISMAC-4455, 2026-12-16) el usuario miraba la pantalla en su Mac y pedía ajustes de
+una línea: la caja hasta el suelo, el icono a la izquierda. Entre pedir uno y verlo pasaban de 4 a 19 minutos, cuando en
+otros repos un cambio se ve al guardar. Medido el 2026-12-17 sobre `main` (1cefba78), en un contenedor de 4 núcleos:
+- Ver el cambio de una pantalla no era el problema: el servidor de desarrollo lo enseña en 1,1–1,3 s, sin recargar.
+- El de un componente del DS sí: el Supervisor lo lee de `dist/` (DD-17), así que había que reconstruir el paquete
+  (13,5 s) y arrancar otra vez el servidor (14,5 s), que se queda en error mientras `dist/` se borra. 29–30 s, y la
+  página recargada.
+- Y cada retoque pagaba las comprobaciones de una entrega: las pruebas de Horarios (42, 1,8 min), `preflight` (2,2 min
+  el de una pantalla, 2,5 la cadena entera cuando toca el DS), el CI tras subir (unos 10 min en sus últimas 30 pasadas)
+  y, si tocaba el DS, su ejemplo en la doc y las capturas de sc-docs (4,5 min en `visual-baselines`). El gancho de
+  cierre pedía además `npm run revision` tras cada turno que escribía una pantalla (DD-123).
+- Y el ir y venir entre la nube y el Mac: cada tanda se subía desde la nube y el Mac la recogía, y dos sesiones sobre la
+  misma pantalla rehicieron una la tanda de la otra.
+
+**Decisión** · (enmienda DD-154 §1)
+1. **Mientras el usuario mira y pide retoques, los hace una sola sesión, en su máquina, con `npm run retoque`**: sirve
+   el Supervisor en http://localhost:4300 con la configuración `retoque` de `angular.json`, que lee el DS de su fuente
+   (`projects/supervisor/tsconfig.retoque.json`). Un cambio en una pantalla o en un componente del DS se ve sin recargar
+   la página.
+2. **Entre un retoque y otro no se comprueba nada**: ni pruebas, ni revisión de pantalla, ni `preflight`, ni líneas
+   base, ni doc del DS, ni subida.
+3. **Al darla por buena, `npm run retoque -- --cierre` y todas las comprobaciones una vez**: la revisión de cada
+   pantalla tocada, sus pruebas, `preflight` sobre el árbol final, la subida, el CI y, si tocó el DS, su ejemplo y sus
+   capturas. `--cierre` lista lo que toca según lo que cambió la rama.
+4. **Lo vigilan los ganchos**: con el retoque abierto (la marca `.cache/retoque.json` y su servidor vivo), `stop-guard`
+   no pide la revisión de pantalla y `bash-guard` no deja subir. Al cerrarlo, o si su servidor muere, los dos vuelven a
+   lo de siempre, y lo retocado sigue pendiente de revisión.
+
+**Razón** · Ninguna comprobación se quita (decisión de producto del 2026-12-14, al medir los checks del método): se
+pasan cuando hay algo que entregar, no en cada ajuste que el usuario está viendo en pantalla. Con el DS leído de su
+fuente, ver un retoque del DS pasa de 29–30 s a 2,1–2,6 s, sin recargar; y cinco retoques pagan una vez, no cinco, los
+unos 15 minutos de pruebas, `preflight` y CI.
+
+**Descartadas** ·
+- *Aligerar las comprobaciones* (dejar las pruebas de la pantalla solo al CI, un `preflight` sin builds): la decisión
+  del 2026-12-14 es no quitar ninguna.
+- *Que el Supervisor lea siempre el DS de su fuente*: el build de producción, `preflight` y el CI comprobarían otra
+  cosa que el paquete que se publica (DD-17). La configuración `retoque` solo la usa el servidor de desarrollo.
+- *Reconstruir el paquete en cada retoque del DS*: 29–30 s por retoque, con el servidor caído entre medias.
+- *Retocar desde la nube y que el Mac recoja cada subida*: cada tanda pasaba por `preflight` y subida antes de verse.
+
+**Consecuencias** · `npm run retoque` (`scripts/retoque.mjs`) con sus pruebas (`scripts/__tests__/retoque.test.mjs` y
+los casos DD-295 de `bash-guard` y `stop-guard`). En macOS mantiene el Mac despierto mientras sirve (`caffeinate`): si
+se duerme, la sesión que retoca se desconecta. Solo para el Supervisor; sc-docs y las demás apps siguen con `npm start`
+y `start:*`. Lo cuentan `CLAUDE.md` y `docs/coordinacion.md` §Retoques con el usuario mirando.
+
+---
+
 ## DD-293 · 2026-12-16 — En el editor de Horarios, la descripción va en su caja con su rótulo, y los horarios de ejemplo se escriben como en español
 
 **Contexto** · Al cerrar Horarios para la entrega a desarrollo, producto pidió una caja para la descripción. Desde DD-272
@@ -6426,6 +6476,8 @@ mantener. Se retoma si la mediana pasa de 10 min; los tiempos de cada lote los s
 ## DD-154 · 2026-10-04 — En local, solo las pruebas del bloque; un PR por lote
 
 > **Enmendada después** · §2 por DD-270 (2026-11-30). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §1 por DD-295 (2026-12-17): con un retoque abierto, la revisión de pantalla y las pruebas
+> esperan al cierre. Lo vigente es lo que dice esa entrada.
 
 **Contexto.** Los bloques E2, E3, E4 y D3 del frente de fichas (2026-10-02) fueron un PR cada uno, y cada
 ciclo tardó entre 89 y 118 minutos. Escribir el código, las pruebas y la documentación ocupó 13 minutos

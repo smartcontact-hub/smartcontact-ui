@@ -185,6 +185,7 @@ decisiones que la cambian o la completan más tarde.
 
 | DD | Fecha | Qué decide | Después |
 |---|---|---|---|
+| DD-295 | 2026-12-17 | Los retoques con el usuario mirando se ven al momento (`npm run retoque`, el DS desde su fuente) y se comprueban una vez, al cerrar (enmienda DD-154 §1) | |
 | DD-288 | 2026-12-14 | Las decisiones, en dos ficheros: lo que manda hoy en una línea por DD, y el historial entero aparte | |
 | DD-282 | 2026-12-13 | El DS y sc-docs, con el mismo lint que el Supervisor |  |
 | DD-280 | 2026-12-13 | La navegación por secciones de las fichas, en una sola pieza |  |
@@ -235,7 +236,7 @@ decisiones que la cambian o la completan más tarde.
 | DD-171 | 2026-10-05 | Un botón que abre un popup lo dice el `<button>` real, no el host `<sc-button>` |  |
 | DD-169 | 2026-10-05 | `sc-button secondary text` sube a slate-600: el cuarto botón bajo AA que §1.8 daba por cerrado |  |
 | DD-155 | 2026-10-04 | Los barridos de tus pantallas en local, el CI en 8 partes y un selector que no lo prueba todo por un fichero suelto |  |
-| DD-154 | 2026-10-04 | En local, solo las pruebas del bloque; un PR por lote | DD-270 |
+| DD-154 | 2026-10-04 | En local, solo las pruebas del bloque; un PR por lote | DD-270, DD-295 |
 | DD-153 | 2026-10-02 | Columnas en un icono y acciones fijas en los listados |  |
 | DD-134 | 2026-09-28 | Los commits firman con la cuenta del mantenedor, y ningún squash deja el mensaje a GitHub |  |
 | DD-120 | 2026-09-24 | El código no nombra a personas: la procedencia es la fuente, no quien lo pidió |  |

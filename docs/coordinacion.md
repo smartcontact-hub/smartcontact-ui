@@ -77,6 +77,25 @@ estaban puestos. Por eso «Cierra con» nombra lo que en local vigilan los ganch
 - Una pregunta de una respuesta: la contesta el coordinador.
 - Algo que espera a otro (un export del Kit, una respuesta de producto): queda en el hand-off, sin hilo abierto.
 
+## Retoques con el usuario mirando
+
+Cuando el usuario mira una pantalla y pide ajustes finos uno tras otro, cada uno tiene que verse en uno o dos minutos
+(DD-295). Medido el 2026-12-17, el tiempo no se iba en ver el cambio (1,1 s en una pantalla) sino en lo que se pagaba
+con cada uno: pruebas de la pantalla (1,8 min en Horarios), `preflight` (2,2–2,5), CI (unos 10), capturas de sc-docs si
+tocaba el DS (4,5), y el ir y venir entre la nube y su Mac. Así:
+
+1. **Los hace una sola sesión, en su Mac** (Remote Control en su carpeta o en un worktree), con `npm run retoque`
+   sirviendo la pantalla: recarga en caliente, también de los componentes del DS, y el Mac despierto mientras sirve.
+   El hilo de la nube no toca la rama mientras tanto: dos sesiones sobre la misma pantalla se pisan, y cada tanda
+   subida desde la nube tarda en llegar al Mac.
+2. **Entre retoques no se comprueba nada**: ni pruebas, ni `npm run revision`, ni `preflight`, ni líneas base, ni doc
+   del DS, ni subida. El retoque se enseña en cuanto se ve.
+3. **Al darla por buena**, `npm run retoque -- --cierre` y todo lo de siempre, una vez: revisión, pruebas de la
+   pantalla, `preflight`, subida, CI y, si tocó el DS, su ejemplo y sus capturas. Ninguna comprobación se quita: solo
+   cambia cuándo se pasan. Con el retoque abierto los ganchos no dejan subir; al cerrarlo vuelven a pedirlo todo.
+
+El coordinador se lo dice al hilo en cuanto el usuario empieza a pedir retoques mirando en local.
+
 ## El cuaderno
 
 El usuario lleva un cuaderno privado: las tareas largas para retomarlas meses después, cómo funciona el producto

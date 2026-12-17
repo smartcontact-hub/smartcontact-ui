@@ -11,7 +11,7 @@ del trabajo con agentes están en [AGENTS.md](AGENTS.md): léelas antes de tocar
   colgado, volcar credenciales, `git diff main...rama`, `for f in $VAR`), un PR con una captura de sc-docs sin
   regenerar y un PR o commit con atribución de la herramienta o rotulado para Rafa (el repo es público). Y no dejan
   cerrar sin leer el CI tras un push (`npm run ci:verdict`), sin `npm run revision` en la pantalla del Supervisor que
-  tocaste ni sin el parte de cierre (AGENTS.md §Session-Close, paso 6). Qué hace cada uno: AGENTS.md §Verification
+  tocaste (con un retoque abierto, espera a su cierre) ni sin el parte de cierre (AGENTS.md §Session-Close, paso 6). Qué hace cada uno: AGENTS.md §Verification
   tooling y la cabecera de cada fichero de `scripts/hooks/`. Salida explícita: `# sc:ok`.
 - **En un hilo de la nube los ganchos NO corren**: el hilo clona el repo después de arrancar, y se cargan al arrancar
   (medido el 2026-11-18 y el 2026-11-29). Lo que vigilan lo haces tú. Al empezar, desde la raíz,
@@ -55,6 +55,12 @@ Resumen operativo:
 - **Voz del código**: comentarios, commits y PRs sin nombres de personas ni citas de conversación;
   la procedencia es la DD, el ticket o el nodo de Figma (AGENTS.md §«Voz del código»; lo vigilan
   `audit:personal-names` y `bash-guard`).
+- **Retoques con el usuario mirando** (DD-295): si mira una pantalla en local y pide ajustes, `npm run retoque` la
+  sirve en http://localhost:4300 con recarga en caliente, también de los componentes del DS (los lee de su fuente).
+  Cada retoque es editar y que lo vea: entre uno y otro, ni pruebas, ni `revision`, ni preflight, ni líneas base, ni
+  doc, ni subida. Cuando la da por buena, `npm run retoque -- --cierre` y todo eso UNA vez (lo lista). No se quita
+  ninguna comprobación: con el retoque abierto la revisión espera y no se sube nada; al cerrarlo, los ganchos piden lo
+  de siempre. Se hace en su máquina, por una sola sesión ([`docs/coordinacion.md`](docs/coordinacion.md)).
 - **Antes de dar nada por bueno**: `npm run verify` (53 gates encadenados) y, si
   tocaste algo visual, SOLO las pruebas de lo que tocaste: la batería entera la corre el CI (DD-154). **Antes de pushear no basta `verify`**: el CI
   son 9 pasos, enumerados en `.github/workflows/ci.yml`; `npm run preflight:scope -- --run` corre
