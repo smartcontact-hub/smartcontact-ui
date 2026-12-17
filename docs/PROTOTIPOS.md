@@ -9,6 +9,31 @@
 > Cada fila de abajo es una foto fija: una etiqueta git que apunta a un commit exacto, y una URL
 > que sirve ese build y solo ese, para siempre.
 
+## Una entrega son tres piezas, y cambian juntas
+
+Desarrollo recibe tres piezas de cada pantalla. Se completan y no se repiten:
+
+| Pieza | Qué dice |
+| --- | --- |
+| La página de solución en COA | Qué hace la pantalla: el flujo, los textos, los casos, el clic derecho y los atajos, con una captura por estado |
+| La especificación en PDF, adjunta a esa página | Con qué componentes se construye y qué medidas tiene, con el mapa de componentes |
+| La versión congelada, en la tabla de abajo | La pantalla funcionando, y el código del que se parte |
+
+Lo que ya está en una pieza no se copia en otra: si hace falta, se remite a ella. Si dos piezas dicen cosas distintas,
+la entrega tiene un fallo: se arregla, no se elige una.
+
+**Un cambio después de entregar llega a las tres en el mismo paso.** Si solo cambia una, las otras siguen diciendo
+lo de antes y desarrollo no sabe a cuál hacer caso. El orden:
+
+1. El cambio, fundido en `main` y con el CI en verde.
+2. La congelada avanza a ese commit (abajo, «Salvo que se pida actualizarla»).
+3. La especificación, al día, y su PDF otra vez.
+4. La COA: primero la lista de qué se quita y qué se pone, y el sí de producto. Después se cambia en el editor de
+   Confluence, con «Notificar a los seguidores» desmarcada, y el PDF nuevo se sube como otra versión del mismo adjunto.
+5. La fila de la tabla, la última, con lo que cambia y «COA y especificación al día».
+
+De principio a fin lo hace una sola sesión: dos a la vez se pisan. La skill `/actualizar-entrega` lo lleva paso a paso.
+
 ## Cómo se congela una versión
 
 Con el trabajo ya mergeado en `main`, un comando:
@@ -38,9 +63,11 @@ que es el registro que de verdad importa.
 
 **Salvo que se pida actualizarla** (pasó el 2026-10-19 con 4058, 4062 y 4064, para que el ticket no
 cambie de enlace): con el cambio ya en `main`, la rama AVANZA a ese commit de `main` (el congelado
-anterior es su antepasado, así que no se reescribe nada) y la etiqueta se mueve con ella. La fila
-cambia la fecha y dice de qué commit venía. El hook de pre-push lo deja pasar sin la cadena, porque
-el commit ya está en `main`.
+anterior es su antepasado, así que no se reescribe nada). La etiqueta no hace falta moverla: el
+enlace lo sirve la rama. Si algún día se borra la rama, antes se lleva la etiqueta a su cabeza. La
+fila cambia la fecha y dice de qué commit venía. El hook de pre-push lo deja pasar sin la cadena,
+porque el commit ya está en `main`. Y con la rama llegan al día la especificación y la COA (arriba,
+«Una entrega son tres piezas»).
 
 `npm run proto:check` corre en `verify` y no deja que esta tabla mienta: cada fila necesita su
 etiqueta, y cada etiqueta `proto/*` su fila.

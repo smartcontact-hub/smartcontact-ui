@@ -186,6 +186,7 @@ decisiones que la cambian o la completan más tarde.
 
 | DD | Fecha | Qué decide | Después |
 |---|---|---|---|
+| DD-296 | 2026-12-17 | Una entrega son tres piezas (COA, especificación en PDF y congelada) y un cambio llega a las tres a la vez, por una sola sesión y sin notificar a nadie | |
 | DD-295 | 2026-12-17 | Los retoques con el usuario mirando se ven al momento (`npm run retoque`, el DS desde su fuente) y se comprueban una vez, al cerrar (enmienda DD-154 §1) | |
 | DD-288 | 2026-12-14 | Las decisiones, en dos ficheros: lo que manda hoy en una línea por DD, y el historial entero aparte | |
 | DD-282 | 2026-12-13 | El DS y sc-docs, con el mismo lint que el Supervisor |  |
@@ -275,7 +276,7 @@ decisiones que la cambian o la completan más tarde.
 | DD-60 | 2026-09-09 | Rápido en casa, completo en GitHub: los e2e salen del `preflight` local y viven solo en el CI |  |
 | DD-59 | 2026-09-09 | Un registro de despliegue solo puede escribir lo que ha MEDIDO, y el CI guarda la caja negra del rojo |  |
 | DD-58 | 2026-09-09 | El DS corta **1.0.0**, y se descarga por *release*, no por registro |  |
-| DD-56 | 2026-09-09 | Un enlace en un ticket apunta a una versión CONGELADA, no a la URL viva |  |
+| DD-56 | 2026-09-09 | Un enlace en un ticket apunta a una versión CONGELADA, no a la URL viva | DD-296 |
 | DD-51 | 2026-09-05 | El interlineado de los CONTROLES vuelve a la métrica de la fuente; la rampa se queda solo donde el Kit la ata | DD-91 |
 | DD-50 | 2026-09-05 | El estilo del overlay de un wrapper vive en SU componente del DS, y el CSS de app sin capa sobre `.p-*` pasa a trinquete |  |
 | DD-49 | 2026-09-04 | Ante una diferencia Figma↔web, primero se pregunta QUÉ LADO MANDA; y el que no tiene canal no manda nunca |  |

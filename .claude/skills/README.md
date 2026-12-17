@@ -61,7 +61,8 @@ directo, no hace falta memorizarlos.
 
 ## Convivencia con lo que ya teníamos
 
-- `reflect`, `auditoria-semanal` y `probar-prototipos` (desempatar versiones con personas, DD-256) son nuestras, no
+- `reflect`, `auditoria-semanal`, `probar-prototipos` (desempatar versiones con personas, DD-256) y
+  `actualizar-entrega` (llevar un cambio a la COA, la especificación y la congelada a la vez, DD-296) son nuestras, no
   se tocan.
 - La familia `design-*` (impeccable, etc.) genera estética. Esta familia
   verifica y ordena con nuestro sistema. Verbos distintos, no compiten.
