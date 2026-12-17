@@ -47,9 +47,9 @@ acababan el 12 de noviembre, así que «Hoy» o «Esta semana» habrían salido 
 
 **Decisión** ·
 1. **«Período» sustituye a «Ejercicio»**, en su mismo sitio de la caja de filtros: `sc-datepicker` en rango
-   (`p-datepicker`), con ocho atajos (Hoy, Ayer, Esta semana, Semana anterior, Este mes, Mes anterior, Este año y Año
-   anterior), sin días futuros y desde el primero con datos. Por defecto, «Este año», que enseña lo mismo que el
-   ejercicio en curso; el ejercicio pasado es «Año anterior».
+   (`p-datepicker`), con los siete atajos del selector de fechas de Estadísticas (Hoy, Ayer, Esta semana, Semana
+   anterior, Este mes, Mes anterior y Este año), sin días futuros y desde el primero con datos. Por defecto, «Este
+   año», que enseña lo mismo que el ejercicio en curso; un año pasado se elige en el calendario.
 2. **El período manda en todo el monitor.** La línea pequeña de cada indicador es su evolución dentro del período (por
    horas hasta dos días, por días hasta 92 y por meses en lo demás; un recuento, en media por unidad). «Agrupar por»
    agrupa dentro del período y apaga las opciones que darían un solo grupo; si apaga la elegida, vuelve a «Hora». El
@@ -64,12 +64,15 @@ acababan el 12 de noviembre, así que «Hoy» o «Esta semana» habrían salido 
    suman R-33 y CA-10.
 
 **Razón** · Dos filtros de fecha a la vez se contradicen («2025» y «Hoy»), así que uno solo manda y el ejercicio pasa a
-ser dos de sus atajos. Para quien supervisa, los atajos son la forma normal de elegir y el calendario la excepción: por
-eso van delante, en columna y con el elegido marcado, y no en el pie, donde ocho botones partían en tres filas.
+ser uno de sus atajos. Los atajos son los de Estadísticas, para que el selector de fechas sea el mismo en todas partes.
+Para quien supervisa, los atajos son la forma normal de elegir y el calendario la excepción: por eso van delante, en
+columna y con el elegido marcado, y no en el pie, donde siete botones partían en varias filas.
 
 **Descartadas** ·
 - *Dejar «Ejercicio» y añadir «Período» dentro del año*: dos controles para lo mismo, y combinaciones sin sentido.
-- *Atajos en el pie, como en Conversaciones*: con ocho no caben en una fila y no dicen cuál está elegido.
+- *«Año anterior» como atajo*, por el ejercicio pasado que daba «Ejercicio»: no está en el selector de Estadísticas, que
+  es el que se quiere en todas partes. Un año pasado se elige en el calendario.
+- *Atajos en el pie, como en Conversaciones*: con siete no caben en una fila y no dicen cuál está elegido.
 - *Un `p-listbox` al lado de un calendario en línea dentro de un `p-popover`*: es la forma de la captura de referencia,
   pero son tres piezas para lo que el datepicker ya hace solo con su plantilla `#buttonbar`, y su campo dejaría de ser
   el del DS.

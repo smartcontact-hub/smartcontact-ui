@@ -16,7 +16,7 @@ Los números no se reutilizan: un requerimiento que sale queda como «Retirado»
 ### Cambios del 2026-12-17 (el período)
 
 1. **«Período» sustituye a «Ejercicio»** (R-8, R-33): un calendario de PrimeNG en rango con atajos a su izquierda
-   («Hoy», «Ayer», «Esta semana», «Semana anterior», «Este mes», «Mes anterior», «Este año», «Año anterior»). Por
+   («Hoy», «Ayer», «Esta semana», «Semana anterior», «Este mes», «Mes anterior» y «Este año»). Por
    defecto, «Este año», que enseña lo mismo que el ejercicio en curso. Dos filtros de fecha a la vez podían
    contradecirse (2025 y «Hoy»).
 2. **El período manda en todo el monitor**: indicadores, su línea pequeña, actividad, mapa, gráficas y detalle. La línea
@@ -128,7 +128,8 @@ Recalculan todo el monitor. Las fechas las manda solo «Período»: la agrupaci�
 **R-33. Período.** `p-datepicker` con `selectionMode="range"`, en su campo con el icono del calendario. Al abrirlo:
 
 - a la izquierda, en una columna y separados del calendario por una línea, los atajos, en este orden: Hoy, Ayer, Esta
-  semana, Semana anterior, Este mes, Mes anterior, Este año y Año anterior. Son botones dentro de la plantilla
+  semana, Semana anterior, Este mes, Mes anterior y Este año, los del selector de fechas de Estadísticas (sin «Año
+  anterior»: un año pasado se elige en el calendario). Son botones dentro de la plantilla
   `#buttonbar` del datepicker, en un grupo con nombre accesible «Atajos»; sin «Hoy / Limpiar» (el período no se vacía);
 - a la derecha, el calendario de un mes, con la semana de lunes a domingo, sin días futuros (`maxDate` = hoy) ni
   anteriores al primero con datos (`minDate`).
@@ -331,8 +332,8 @@ ve, con los filtros y la agrupación aplicados y la cabecera en negrita. Nombre 
 `ley-sac_<desde>_<hasta>_<agrupación>_<AAAA-MM-DD>.xlsx`, con las fechas del período en `AAAA-MM-DD`. No muestra aviso: la descarga es el resultado, y un aviso dentro del
 iframe saldría arriba del monitor, lejos del botón.
 
-**CA-8.** Con «Mes» y «Año anterior» (2025) elegidos, el fichero se llama `ley-sac_2025-01-01_2025-12-31_month_<hoy>.xlsx` y
-tiene una fila por mes.
+**CA-8.** Con «Mes» y del 1 de enero al 31 de diciembre de 2025 elegidos, el fichero se llama
+`ley-sac_2025-01-01_2025-12-31_month_<hoy>.xlsx` y tiene una fila por mes.
 
 ---
 

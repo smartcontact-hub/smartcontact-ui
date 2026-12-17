@@ -64,7 +64,8 @@ const isoDia = (d: Date) =>
 /**
  * Los atajos del período, del más corto al más largo. Se resuelven al pulsar: «Hoy» es el día en que se usa. Lo que va
  * en curso («Esta semana», «Este mes», «Este año») acaba hoy; lo anterior, entero. «Este año» es lo que antes era el
- * ejercicio en curso, y «Año anterior», el ejercicio pasado.
+ * ejercicio en curso. Son los del selector de fechas de Estadísticas, el mismo en todas partes: sin «Año anterior», que
+ * no está en él; un año pasado se elige en el calendario.
  */
 const PERIODOS: readonly ScDatepickerPreset[] = [
   { label: 'Hoy', resolve: () => [masDias(new Date(), 0), masDias(new Date(), 0)] },
@@ -77,7 +78,6 @@ const PERIODOS: readonly ScDatepickerPreset[] = [
     resolve: () => [new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1), new Date(new Date().getFullYear(), new Date().getMonth(), 0)],
   },
   { label: 'Este año', resolve: () => [new Date(new Date().getFullYear(), 0, 1), masDias(new Date(), 0)] },
-  { label: 'Año anterior', resolve: () => [new Date(new Date().getFullYear() - 1, 0, 1), new Date(new Date().getFullYear() - 1, 11, 31)] },
 ];
 /** Por defecto, «Este año»: lo mismo que enseñaba el ejercicio en curso. */
 const PERIODO_INICIAL = PERIODOS[6];
@@ -148,7 +148,7 @@ export class LeySacMonitorComponent {
 
   // ─── Período ──────────────────────────────────────────────────────────────
   /* Un solo control manda en las fechas (DD-297). «Ejercicio» y un período a la vez podían contradecirse (2025 y
-   * «Hoy»), así que el ejercicio pasa a ser dos atajos del período: «Este año» y «Año anterior». */
+   * «Hoy»), así que el ejercicio en curso pasa a ser un atajo del período, «Este año». */
   protected readonly periodPresets = PERIODOS;
   protected readonly firstDay = SAC_FIRST_DAY;
   protected readonly today = masDias(new Date(), 0);
