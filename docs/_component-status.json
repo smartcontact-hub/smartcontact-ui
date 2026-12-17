@@ -1351,7 +1351,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 52,
+      "usedInSupervisor": 51,
       "cuando": "Para texto de una línea. Si puede ocupar varias, `sc-textarea`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/inputtext/sc-inputtext.component.ts"
@@ -1794,7 +1794,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 40,
+      "usedInSupervisor": 42,
       "cuando": "Para una sección con título dentro de un formulario o una ficha.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/section-card/sc-section-card.component.ts"
@@ -2126,7 +2126,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 6,
+      "usedInSupervisor": 7,
       "cuando": "Para texto que puede ocupar varias líneas: una descripción, una nota, el motivo de algo. Si siempre cabe en una, `sc-inputtext`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/textarea/sc-textarea.component.ts"

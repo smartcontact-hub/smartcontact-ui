@@ -6948,7 +6948,7 @@
       "cuando": "Para texto de una línea. Si puede ocupar varias, `sc-textarea`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/inputtext/sc-inputtext.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=23-835",
-      "usosSupervisor": 52,
+      "usosSupervisor": 51,
       "relaciones": {
         "alternativas": [
           "sc-textarea"
@@ -9197,7 +9197,7 @@
       "cuando": "Para una sección con título dentro de un formulario o una ficha.",
       "fuente": "projects/ui-smartcontact/src/lib/components/section-card/sc-section-card.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=12610-23284",
-      "usosSupervisor": 40,
+      "usosSupervisor": 42,
       "relaciones": {
         "alternativas": [],
         "usa": [
@@ -10709,7 +10709,7 @@
       "cuando": "Para texto que puede ocupar varias líneas: una descripción, una nota, el motivo de algo. Si siempre cabe en una, `sc-inputtext`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/textarea/sc-textarea.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=6209-7402",
-      "usosSupervisor": 6,
+      "usosSupervisor": 7,
       "relaciones": {
         "alternativas": [
           "sc-inputtext"
