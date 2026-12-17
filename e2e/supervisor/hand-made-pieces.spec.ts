@@ -94,6 +94,9 @@ const INVENTARIO: Record<string, number> = {
    * calendarios, y una sola por mapa. No es una etiqueta ni un contador: `sc-badge` cuenta y `sc-avatar` es una persona, y
    * ninguno tiene la variante «hoy». Va a Figma y a sc-docs como pieza del mapa de la semana, con sus variantes. */
   'fila__letra.sc-text-body-semibold (sc-horario-semana-vista)': 1,
+  /* La baldosa del DS de «Aplicado en», al pie de la tarjeta de datos de Horarios (DD-294): es la de `sc-fact-row`, sola,
+   * porque en esa columna el valor del par bajaba debajo de la baldosa; aquí la baldosa ocupa la clave y el valor. */
+  'sc-icon-tile.sc-icon-tile--brand (sc-horario-editor-page)': 1,
 };
 
 test('las pantallas no dibujan pastillas a mano fuera del inventario', async ({ page }) => {

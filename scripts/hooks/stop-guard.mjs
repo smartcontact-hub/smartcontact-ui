@@ -32,6 +32,9 @@
  *      hojas del Supervisor con Edit/Write y no corrió `npm run revision` DESPUÉS, bloquea una vez.
  *      El primer filtro visual de una pantalla no puede ser el usuario: la revisión la captura a
  *      1440, mide la agrupación y deja las capturas para mirarlas con `better-layout`.
+ *      Con un RETOQUE abierto (`npm run retoque`, DD-295) espera: el usuario está mirando la pantalla mientras se
+ *      retoca, y la revisión de cada retoque costaba más que el retoque. No se pierde: lo escrito sigue pendiente en el
+ *      transcript y la pide en cuanto el retoque se cierra (`--cierre`) o su servidor muere.
  *
  * `stop_hook_active` evita el bucle: a la segunda deja parar.
  *
@@ -50,6 +53,7 @@ import {
   usaPreflight,
 } from './bash-guard.mjs';
 import { DESTINO_AYUDA, pendientes, rutaRegistro } from './correction-capture.mjs';
+import { retoqueEnCurso } from '../retoque.mjs';
 
 /**
  * Lo que va entre comillas es un DATO, no un comando: un patrón de `grep`, un mensaje de commit,
@@ -337,6 +341,16 @@ export function pantallasSinRevisar(jsonl) {
   return [...pendientes];
 }
 
+/**
+ * Las pantallas que bloquean el cierre: las de `pantallasSinRevisar`, salvo con un retoque abierto (DD-295), que las
+ * deja para cuando se cierre. `retoque` se inyecta en las pruebas; por defecto lee la marca del árbol de `cwd`.
+ */
+export function revisionPendiente(jsonl, cwd, { retoque = retoqueEnCurso } = {}) {
+  const sinRevisar = pantallasSinRevisar(jsonl);
+  if (!sinRevisar.length) return [];
+  return retoque(cwd) ? [] : sinRevisar;
+}
+
 /** El motivo lleva el comando y lo que se hace con su salida, no solo el aviso. */
 export function motivoSinRevision(rutas) {
   return [
@@ -598,7 +612,7 @@ function main() {
 
     if (verdeSinLeer(ultimoMensaje(jsonl), actosBash(delTurno(jsonl)))) return bloquear(MOTIVO_VERDE_SIN_LEER);
 
-    const sinRevisar = pantallasSinRevisar(jsonl);
+    const sinRevisar = revisionPendiente(jsonl, input.cwd || process.cwd());
     if (sinRevisar.length) return bloquear(motivoSinRevision(sinRevisar));
 
     if (!invocoReflect(jsonl)) return;

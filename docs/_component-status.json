@@ -1,6 +1,6 @@
 {
   "generated": "component-audit.mjs",
-  "summary": "64 componentes · 22 custom · 10 standard · 32 extended · 46 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.",
+  "summary": "64 componentes · 22 custom · 10 standard · 32 extended · 47 usados en Supervisor · estado (DD-190): 36 ready, 25 experimental, 3 deprecated.",
   "components": [
     {
       "name": "alert-modal",
@@ -294,7 +294,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 187,
+      "usedInSupervisor": 190,
       "cuando": "Para una ACCIÓN. Si navega a otro sitio sin cambiar nada, debería ser un enlace.",
       "sobreObsoleto": [
         {
@@ -351,7 +351,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 40,
+      "usedInSupervisor": 38,
       "cuando": "Para un sí/no independiente, o para la casilla de un grupo elegido A MEDIAS (tiene tercer estado). Para activar algo al instante, `sc-toggleswitch`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/checkbox/sc-checkbox.component.ts"
@@ -383,7 +383,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 6,
+      "usedInSupervisor": 5,
       "cuando": "Para un valor ya elegido que se puede quitar (un filtro puesto, un destinatario). No es un botón.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/chip/sc-chip.component.ts"
@@ -1130,7 +1130,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 0,
+      "usedInSupervisor": 1,
       "cuando": "Para dar a una fila de datos o a un título su icono con peso propio (un resumen). Un icono suelto junto a un texto es `sc-icon`; una persona, `sc-avatar`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/icon-tile/sc-icon-tile.component.ts"
@@ -1774,10 +1774,11 @@
       "kind": "CUSTOM",
       "primengBase": "—",
       "cva": false,
-      "inputs": 9,
+      "inputs": 10,
       "api": [
         "anchorId",
         "collapsible",
+        "fill",
         "flush",
         "headingLevel",
         "hintKey",
@@ -1794,7 +1795,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 40,
+      "usedInSupervisor": 42,
       "cuando": "Para una sección con título dentro de un formulario o una ficha.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/section-card/sc-section-card.component.ts"
@@ -1890,7 +1891,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 27,
+      "usedInSupervisor": 28,
       "cuando": "Para elegir una opción de 2-4 que se explican solas, todas visibles. Si cambia de COLECCIÓN en vez de filtrar, son pestañas (DD-113).",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/selectbutton/sc-selectbutton.component.ts"
@@ -2090,7 +2091,7 @@
       "kind": "EXTENDED",
       "primengBase": "primeng/textarea",
       "cva": false,
-      "inputs": 20,
+      "inputs": 21,
       "api": [
         "ariaDescribedBy",
         "autoResize",
@@ -2105,6 +2106,7 @@
         "inputId",
         "invalid",
         "label",
+        "maxlength",
         "name",
         "placeholder",
         "readonly",
@@ -2126,7 +2128,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 6,
+      "usedInSupervisor": 7,
       "cuando": "Para texto que puede ocupar varias líneas: una descripción, una nota, el motivo de algo. Si siempre cabe en una, `sc-inputtext`.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/textarea/sc-textarea.component.ts"

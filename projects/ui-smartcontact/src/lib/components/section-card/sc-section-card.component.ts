@@ -27,6 +27,7 @@ import { SC_ICON_SIZE_DEFAULT, ScIconComponent } from '@smartcontact-hub/icons';
   styleUrl: './sc-section-card.component.scss',
   host: {
     '[class.sc-section-card--flush]': 'flush()',
+    '[class.sc-section-card--fill]': 'fill()',
     '[class.sc-section-card--page]': 'headingLevel() === 1',
     '[class.sc-section-card--card]': "surface() === 'card'",
   },
@@ -46,6 +47,12 @@ export class ScSectionCardComponent {
   readonly initiallyCollapsed = input(false, { transform: booleanAttribute });
   /** Flush (sin caja): quita fondo/borde/radio + padding lateral; el contenido va a sangre. */
   readonly flush = input(false, { transform: booleanAttribute });
+  /**
+   * `true` estira la caja hasta el alto que le dé quien la coloca (una fila de rejilla con otra tarjeta más alta al lado), y
+   * su cuerpo con ella: lo que lleve `margin-block-start: auto` dentro baja al pie. Sin esto, la caja mide su contenido y al
+   * lado de otra más alta queda corta (DD-294).
+   */
+  readonly fill = input(false, { transform: booleanAttribute });
   /**
    * `false` quita la cabecera (icono y título) cuando ya la dice quien contiene la sección, como
    * la cabecera de un `sc-drawer`: repetida, el mismo título salía dos veces seguidas. El nombre se

@@ -1,0 +1,27 @@
+/* El Supervisor con el DS leído de su FUENTE, para `npm run retoque` (DD-295).
+ *
+ * El build normal lee `@smartcontact-hub/components` de `dist/` (tsconfig.json de la raíz, DD-17): un cambio en un
+ * componente del DS no se ve hasta reconstruir el paquete y arrancar otra vez el servidor, que se cae mientras
+ * `dist/` se borra. Aquí el paquete y sus trozos apuntan a su fuente, como ya hace `tsconfig.lib.json` con los trozos,
+ * y el servidor lo recarga en caliente igual que una pantalla. Los iconos siguen en `dist/` (los construye
+ * `retoque.mjs` si faltan). Los tokens ya llegan por su fuente (`styles/main.scss`).
+ *
+ * Solo para retocar: el build de producción, `preflight` y el CI siguen leyendo `dist/`, así que lo que se entrega se
+ * comprueba con el paquete construido. `paths` no se hereda por partes: repite los de la raíz. */
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "paths": {
+      "@smartcontact-hub/styles": ["../../dist/design-tokens"],
+      "@smartcontact-hub/icons": ["../../dist/ui-smartcontact-icons"],
+      "@smartcontact-hub/components": ["../ui-smartcontact/src/public-api.ts"],
+      "@smartcontact-hub/components/*": [
+        "../ui-smartcontact/src/lib/components/*/index.ts",
+        "../ui-smartcontact/src/lib/*/index.ts"
+      ],
+      "@shared/*": ["./src/app/shared/*"],
+      "@core/*": ["./src/app/core/*"],
+      "@features/*": ["./src/app/features/*"]
+    }
+  }
+}

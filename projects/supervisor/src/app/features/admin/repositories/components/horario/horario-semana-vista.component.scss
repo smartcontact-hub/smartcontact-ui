@@ -15,12 +15,8 @@
   gap: var(--sc-spacing-1);
 }
 
-.sv__total {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Una rejilla de tres columnas (día · línea · «+» y «Repetir en…»): la línea mide siempre lo mismo, tenga cada día las franjas
+/* Las horas de la semana, al pie de la columna de las de cada día y empezando donde empiezan ellas (DD-294). */
+/* Una rejilla de tres columnas (día · línea · horas, «+» y «Copiar el día»): la línea mide siempre lo mismo, tenga cada día las franjas
  * que tenga (sus horas van escritas en la propia barra: sin una columna que las repita). El eje y las filas la comparten. */
 .sv__rejilla {
   --col-dia: var(--sc-spacing-2-5);
@@ -83,9 +79,10 @@
   align-items: center;
 }
 
-/* «+» y «Repetir en…», iguales en todos los días y en la misma columna. El «+» se ve siempre, en el gris del botón de texto: sin el
-   ratón encima, la semana enseña que se edita (DD-281). «Repetir en…» sale en la fila bajo el ratón, con el foco dentro o con uno
-   de sus globos abierto; con la semana vacía (o sin ratón), siempre. Su sitio está reservado: al aparecer, nada salta. */
+/* Las horas del día, el «+» y «Copiar el día», iguales en todos los días y en la misma columna. El «+» se ve siempre, en el gris del
+   botón de texto: sin el ratón encima, la semana enseña que se edita (DD-281). «Copiar el día» sale en la fila bajo el ratón, con el
+   foco dentro o con uno de sus globos abierto; con la semana vacía (o sin ratón), siempre. Su sitio está reservado: al aparecer,
+   nada salta (DD-294). */
 .fila__acciones {
   grid-column: 3;
   grid-row: 1;
@@ -94,19 +91,34 @@
   gap: var(--sc-spacing-0-25);
 }
 
-.fila__repetir {
+/* Las horas del día: un ancho fijo, el de la cifra más larga («23h 45m» en inglés, 52 px), para que con «9 h» o con «7 h 30» el
+   mapa mida lo mismo y el «+» caiga en el mismo sitio en todas las filas; y a la derecha, pegadas a su «+», como las cifras de una
+   columna: el aire queda entre el mapa y la cifra, no entre la cifra y su botón (DD-294). */
+.fila__horas {
+  min-inline-size: var(--sc-spacing-4);
+  text-align: end;
+  color: var(--sc-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fila__copiar {
   opacity: 0;
   transition: opacity 150ms ease-out;
 
   .fila:hover &,
   .fila:focus-within &,
-  .fila--activa &,
-  .sv--vacia & {
+  .fila--activa & {
     opacity: 1;
   }
 
   @media (hover: none) {
     opacity: 1;
+  }
+
+  /* Un día sin franjas: nada que copiar. */
+  &--vacio {
+    visibility: hidden;
   }
 }
 
@@ -273,15 +285,52 @@
   color: var(--sc-text-secondary);
 }
 
-/* Debajo del mapa (tras el eje y los siete días), solo con la semana vacía: cómo se usa. */
+/* Debajo del mapa (tras el eje y los siete días): con la semana vacía, cómo se usa; siempre, a la derecha, qué es cada color. */
 .sv__pie {
   grid-column: 2;
   grid-row: 9;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-1);
   margin-block-start: var(--sc-spacing-0-5);
+}
+
+.sv__leyenda {
+  display: flex;
+  gap: var(--sc-spacing-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leyenda {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-375);
+  color: var(--sc-text-secondary);
+}
+
+/* Una muestra de cada color, con el radio de la barra. */
+.leyenda__muestra {
+  inline-size: var(--sc-spacing-1);
+  block-size: var(--sc-spacing-0-75);
+  border-radius: var(--barra-radio);
+
+  &--abierto {
+    background: var(--sc-bg-info);
+  }
+
+  &--fuera {
+    background: var(--sc-bg-danger-subtle);
+    box-shadow: inset 0 0 0 1px var(--sc-border-subtle);
+  }
 }
 
 .sv__ayuda {
   margin: 0;
+  margin-inline-start: auto;
   color: var(--sc-text-secondary);
 }
 
@@ -306,6 +355,34 @@
   pointer-events: none;
   transition-property: opacity;
   transition-duration: 150ms;
+}
+
+/* La × de quitar un tramo (DD-294): a la derecha de sus horas, un respiro después, en el blanco del tramo. Sale al pasar el
+   ratón por el tramo; encima, su círculo se aclara. No sale con su globo abierto (ya tiene la papelera) ni mientras se arrastra. */
+.barra__quitar {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(50% + var(--texto) / 2 + var(--sc-spacing-0-25));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sc-spacing-1-75);
+  block-size: var(--sc-spacing-1-75);
+  translate: 0 -50%;
+  border-radius: var(--sc-radius-full);
+  color: var(--sc-text-on-info);
+  cursor: pointer;
+  opacity: 0;
+  transition-property: opacity, background-color;
+  transition-duration: 150ms;
+
+  .barra--movible:hover:not(.barra--abierta) & {
+    opacity: 1;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--sc-text-on-info) 25%, transparent);
+  }
 }
 
 /* Mide el texto de los tramos con su misma letra (`etiquetaQueCabe`), sin verse ni ocupar sitio. */
@@ -504,7 +581,7 @@
   color: var(--sc-text-secondary);
 }
 
-/* «Copiar a…»: los días en una columna, la nota y el botón al pie. */
+/* «Copiar el día»: los días en una columna, la nota y el botón al pie. */
 .copia {
   display: flex;
   flex-direction: column;
@@ -512,19 +589,10 @@
   min-inline-size: calc(var(--sc-spacing-5) * 3);
 }
 
-.copia__dias {
+/* Los siete días en una fila (DD-294) y, debajo, los atajos. */
+.copia__atajos {
   display: flex;
-  flex-direction: column;
-  gap: var(--sc-spacing-0-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* «De lunes a viernes» encima de los días, separado por una raya: marca un grupo, no un día. */
-.copia__grupo {
-  padding-block-end: var(--sc-spacing-0-5);
-  border-block-end: 1px solid var(--sc-border-subtle);
+  gap: var(--sc-spacing-0-25);
 }
 
 .copia__nota {

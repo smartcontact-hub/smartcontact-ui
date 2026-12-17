@@ -37,7 +37,151 @@
 
 ---
 
+## DD-295 · 2026-12-17 — Los retoques con el usuario mirando se ven al momento y se comprueban una vez, al cerrar (enmienda DD-154 §1)
+
+**Contexto** · Al cerrar Horarios (SISMAC-4455, 2026-12-16) el usuario miraba la pantalla en su Mac y pedía ajustes de
+una línea: la caja hasta el suelo, el icono a la izquierda. Entre pedir uno y verlo pasaban de 4 a 19 minutos, cuando en
+otros repos un cambio se ve al guardar. Medido el 2026-12-17 sobre `main` (1cefba78), en un contenedor de 4 núcleos:
+- Ver el cambio de una pantalla no era el problema: el servidor de desarrollo lo enseña en 1,1–1,3 s, sin recargar.
+- El de un componente del DS sí: el Supervisor lo lee de `dist/` (DD-17), así que había que reconstruir el paquete
+  (13,5 s) y arrancar otra vez el servidor (14,5 s), que se queda en error mientras `dist/` se borra. 29–30 s, y la
+  página recargada.
+- Y cada retoque pagaba las comprobaciones de una entrega: las pruebas de Horarios (42, 1,8 min), `preflight` (2,2 min
+  el de una pantalla, 2,5 la cadena entera cuando toca el DS), el CI tras subir (unos 10 min en sus últimas 30 pasadas)
+  y, si tocaba el DS, su ejemplo en la doc y las capturas de sc-docs (4,5 min en `visual-baselines`). El gancho de
+  cierre pedía además `npm run revision` tras cada turno que escribía una pantalla (DD-123).
+- Y el ir y venir entre la nube y el Mac: cada tanda se subía desde la nube y el Mac la recogía, y dos sesiones sobre la
+  misma pantalla rehicieron una la tanda de la otra.
+
+**Decisión** · (enmienda DD-154 §1)
+1. **Mientras el usuario mira y pide retoques, los hace una sola sesión, en su máquina, con `npm run retoque`**: sirve
+   el Supervisor en http://localhost:4300 con la configuración `retoque` de `angular.json`, que lee el DS de su fuente
+   (`projects/supervisor/tsconfig.retoque.json`). Un cambio en una pantalla o en un componente del DS se ve sin recargar
+   la página.
+2. **Entre un retoque y otro no se comprueba nada**: ni pruebas, ni revisión de pantalla, ni `preflight`, ni líneas
+   base, ni doc del DS, ni subida.
+3. **Al darla por buena, `npm run retoque -- --cierre` y todas las comprobaciones una vez**: la revisión de cada
+   pantalla tocada, sus pruebas, `preflight` sobre el árbol final, la subida, el CI y, si tocó el DS, su ejemplo y sus
+   capturas. `--cierre` lista lo que toca según lo que cambió la rama.
+4. **Lo vigilan los ganchos**: con el retoque abierto (la marca `.cache/retoque.json` y su servidor vivo), `stop-guard`
+   no pide la revisión de pantalla y `bash-guard` no deja subir. Al cerrarlo, o si su servidor muere, los dos vuelven a
+   lo de siempre, y lo retocado sigue pendiente de revisión.
+
+**Razón** · Ninguna comprobación se quita (decisión de producto del 2026-12-14, al medir los checks del método): se
+pasan cuando hay algo que entregar, no en cada ajuste que el usuario está viendo en pantalla. Con el DS leído de su
+fuente, ver un retoque del DS pasa de 29–30 s a 2,1–2,6 s, sin recargar; y cinco retoques pagan una vez, no cinco, los
+unos 15 minutos de pruebas, `preflight` y CI.
+
+**Descartadas** ·
+- *Aligerar las comprobaciones* (dejar las pruebas de la pantalla solo al CI, un `preflight` sin builds): la decisión
+  del 2026-12-14 es no quitar ninguna.
+- *Que el Supervisor lea siempre el DS de su fuente*: el build de producción, `preflight` y el CI comprobarían otra
+  cosa que el paquete que se publica (DD-17). La configuración `retoque` solo la usa el servidor de desarrollo.
+- *Reconstruir el paquete en cada retoque del DS*: 29–30 s por retoque, con el servidor caído entre medias.
+- *Retocar desde la nube y que el Mac recoja cada subida*: cada tanda pasaba por `preflight` y subida antes de verse.
+
+**Consecuencias** · `npm run retoque` (`scripts/retoque.mjs`) con sus pruebas (`scripts/__tests__/retoque.test.mjs` y
+los casos DD-295 de `bash-guard` y `stop-guard`). En macOS mantiene el Mac despierto mientras sirve (`caffeinate`): si
+se duerme, la sesión que retoca se desconecta. Solo para el Supervisor; sc-docs y las demás apps siguen con `npm start`
+y `start:*`. Lo cuentan `CLAUDE.md` y `docs/coordinacion.md` §Retoques con el usuario mirando.
+
+---
+
+## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los datos y la semana en dos tarjetas, copiar el día a los que se marquen, las horas de cada día y el clic derecho en el mapa
+
+**Contexto** · Al revisar el editor cerrado (DD-293) para rehacer la entrega, producto lo comparó con la tabla de la propuesta
+de diseño (nombre, descripción y zona en una fila de campos; las horas de cada día a la derecha del mapa; la leyenda; «Este
+horario se usa en 11 sitios») y señaló cinco cosas: el título que se escribe y la caja de la descripción debajo eran dos
+formas de escribir en la misma cabecera; el tooltip de «Aplicado en» y después el globo eran dos pasos para leer lo mismo;
+«¿Los cambias también?» salía tras cada cambio de un día igual a otros, y se hacía pesado; «Repetir en…» sonaba a la
+repetición de un calendario («repetir el sábado de lunes a viernes»), no a copiar las franjas de un día; y faltaba la cifra
+de horas, que es lo que se comprueba al cerrar un turno. En una segunda vuelta, con el cambio en local: «7 h 30 min» al lado
+de cada día descolocaba la columna; el botón de texto «Copiar a…» pesaba más que el icono de antes; lo que no se escribe
+(dónde se aplica, la semana, las horas) pedía un resumen como el de las demás fichas; faltaba un atajo para el fin de semana;
+y quitar una franja con el ratón pedía abrir su globo.
+
+**Decisión** · (enmienda DD-271, DD-272 §1, §3, §5 y §7, DD-281 §2 y DD-293 §1 y §2)
+1. **Dos tarjetas de sección, como en Festivos y en las fichas** (`sc-section-card`). A la izquierda, **«General»**, a su
+   medida (20 rem: caben enteras las 420 zonas): nombre (`sc-inputtext`, obligatorio con el aviso de DD-219; al crear, el cursor empieza en él),
+   descripción en su caja, que crece con el texto (`sc-textarea`, DD-293), zona horaria (`sc-select`; la hora de allí,
+   cuando no es la tuya, es su ayuda, DD-289) y «Aplicado en». A la derecha, **«Semana habitual»**, con el resto del ancho.
+   Las dos acaban en el mismo suelo (`fill`, variante nueva de `sc-section-card`: la caja llena el alto de su fila y su
+   cuerpo baja lo último al pie), con «Aplicado en» al pie de la suya, tras una raya, a la altura del pie de la semana: la baldosa a la izquierda
+   y, a su lado, la clave y los sitios uno encima de otro. Por
+   debajo de 1.280, «General» pasa encima, con sus campos en dos columnas, y el mapa recupera todo el ancho.
+2. **El título repite el nombre como texto** («Nuevo horario» mientras está vacío), sin lápiz: se escribe en un solo sitio.
+3. **«Aplicado en» en la tarjeta de los datos, y al pie del mapa, la semana escrita y lo que suma.** «Aplicado en»
+   (`sc-fact-row`: «Reclamaciones y 4 calendarios»; un sitio solo es su nombre, acortado a 32 letras y entero para el
+   lector; un grupo enlaza a su ficha; una cifra abre la lista entera en el globo de DD-272 §5; sin usos, «Sin usar
+   todavía»). Al pie de «Semana habitual», tras una raya: la semana como la leen Grupos › Chat y la lista («L–J
+   09:00–18:00 · V 09:00–15:00», en trozos que bajan enteros: nunca «09:00–» / «15:00») y, a la derecha, «42 h a la
+   semana». Fuera los chips y el tooltip con los 15 primeros.
+4. **Fuera «¿Los cambias también?»**: cambiar un día solo cambia ese día. Para llevarlo a otros, copiar el día. Se queda
+   «¿Lo repites de lunes a viernes?» tras la primera franja de la semana, que es cuando ahorra trabajo.
+5. **Copiar el día, con el icono del calendario que se repite** (`event_repeat`; su nombre, «Copiar el lunes a otros días», es
+   su tooltip). La norma de iconos (DD-200) suma el concepto «copiar días» (`SC_ICONS.copiarDias`): copiar a secas sigue siendo
+   el portapapeles (`content_copy`), y Calendarios hereda este. Sale
+   en cada día con franjas, al pasar por la fila o con el foco (DD-281 §2). Abre «Copiar el lunes a» con los siete días en
+   una fila (`sc-selectbutton` múltiple, L M X J V S D, con el nombre entero para el lector), los atajos «Laborables», «Fin de
+   semana» y «Todos», y «Copiar», apagado hasta elegir un día. Los días que ya tienen esas horas (el de origen incluido) salen
+   marcados y apagados («Martes, ya con estas horas»): el selector enseña cómo quedará la semana y lo que falta.
+6. **Las horas de cada día**, cortas: «9 h», «7 h 30» (en «7h 30m», «7 h 30», «7h30» según el idioma), a la izquierda del
+   «+», en gris, en cifras tabulares y en una columna de ancho fijo: el «+» no se mueve tenga el día las horas que tenga.
+   La leyenda «En hora · Fuera de hora», al pie del mapa. La cifra da un saltito (`animate-sc-bump`) cuando cambia lo
+   guardado en el día, no mientras se arrastra.
+7. **Clic derecho en el mapa**, con el menú de las filas de las tablas (DD-96: el `p-menu` en globo del «⋮», abierto desde un
+   punto en el puntero, con su rojo de lo destructivo): en una franja, «Editar horas»,
+   «Copiar el lunes a otros días» y «Eliminar franja»; en un hueco, «Añadir franja aquí» (su media hora, como un clic ahí;
+   apagado si no cabe) y, si el día tiene franjas, copiarlo y «Vaciar el lunes». Es un atajo: todo está también a la vista.
+8. **Una × al pasar el ratón por una franja**, a la derecha de sus horas y lejos de los bordes que se agarran: solo en las
+   franjas con sitio para ella (si no, se quita con Supr, el globo o el clic derecho). La quita al soltar; Ctrl/Cmd + Z la
+   devuelve; con un globo abierto, el clic solo lo cierra (DD-277). Junto a ella no sale la raya de partir. Una × (quitar de
+   la semana) y no la papelera, que la norma de iconos reserva para eliminar algo guardado; su tooltip, «Quitar franja».
+
+**Razón** · Quien abre Horarios lo hace pocas veces al año: gana lo que ya conoce de las demás fichas. Un campo con rótulo
+dice sin leer nada dónde se escribe, y la fila de tres campos es la pieza que desarrollo ya monta. El resumen es el sitio
+donde las demás fichas dicen lo que no se escribe; y la cifra de horas es lo único que la barra no dice: 9:00–14:00 y
+15:30–19:00 son 8 h 30, y hasta ahora había que sumarlo de cabeza. Las horas cortas caben en una columna fija en los cuatro
+idiomas («23 h 45» es la más larga). La × de DD-271 se quitó porque caía en el centro de las franjas estrechas y pegada al
+borde que se estira en las anchas; junto al texto y solo con sitio, no cae en ninguno de los dos. Lo que cuesta la
+tarjeta de los datos al lado: la media hora del mapa mide 13 px a 1.280, 16,7 a 1.440 y 20 a 1.600 (antes, unos 22 a
+1.440); todas las franjas de Postventa siguen teniendo su ×.
+
+**Descartadas** ·
+- *El resumen como una línea bajo el título*: la primera vuelta; con el total de la semana y la semana escrita, eran tres
+  datos sueltos en la cabecera.
+- *El resumen en la columna de la derecha de las fichas* (`.ficha-summary`, 240 px, con «Semana» escrita): se leía en vez
+  de verse y le quitaba 240 px al mapa desde 1.340.
+- *Los campos arriba con dos tarjetas de resumen al lado* («Días abiertos 5/7» con anillo, y «Aplicado en»): los días
+  abiertos ya los dice el mapa, y las tarjetas quedaban medio vacías.
+- *Los tres campos en una fila (1 : 2 : 1)*: con «Aplicado en» y la zona, la cabecera tenía cuatro cosas sueltas; en su
+  tarjeta, como en las demás pantallas de Repositorios, se leen de un vistazo.
+- *La semana en lista de días con «Añadir tramo»*: más fácil de leer, pero pierde arrastrar sobre las horas.
+- *Dejar el nombre en el título (DD-272)*: con la descripción en su caja (DD-293), la cabecera tenía dos formas de escribir.
+- *Preguntar «¿Los cambias también?» solo la primera vez*: sigue siendo una pregunta tras un gesto que no la pedía.
+- *«Copiar a…» como botón de texto*: se leía bien, pero en siete filas pesaba más que el mapa. El icono con su tooltip, el
+  título del globo («Copiar el lunes a») y el clic derecho lo explican.
+- *El icono de copiar (`content_copy`)*: se lee «al portapapeles», y el editor ya tiene Ctrl/Cmd + C y V para las franjas.
+- *`p-contextmenu` para el clic derecho*: otro componente con otro estilo para el mismo menú (su opción destructiva no salía en
+  rojo); DD-96 ya lo había descartado para las tablas.
+- *«7 h 30 min»*: no cabe en una columna estrecha y empujaba el «+».
+- *La × en todas las franjas*: en las estrechas caería donde se pulsa para abrir sus horas (DD-271).
+
+**Consecuencias** · Vuelven las horas por día y la leyenda que DD-271 quitó («cada dato, una vez»): la barra dice cuándo; la
+cifra, cuánto. Fuera las claves `name_title_placeholder`, `rename`, `usage_more`, `sv.days_range`, `sv.also_*` y
+`sv.repeat_weekdays`; nuevas `sv.copy_weekdays`, `sv.copy_weekend`, `sv.copy_every_day`,
+`sv.copy_same`, `sv.duration_*`, `sv.legend_*`, `sv.menu_*` y `sv.slot_remove_hover`, en es, en, fr y pt (`sv.total` vuelve a usarse al pie
+de la semana). `e2e/supervisor/horarios-estres.spec.ts` suma las pruebas de las horas, el resumen, la ×, el clic derecho y «Fin de
+semana», y reescribe las de copiar, «Aplicado en», el nombre y la descripción. La COA y la entrega de SISMAC-4455 se rehacen
+con esto. Del DS, la norma de iconos (`copiarDias` en `sc-icon-meanings.ts` y su regla en `audit:icons`) y la variante `fill`
+de `sc-section-card` y el tope `maxlength` de `sc-textarea` (el campo deja de escribir en el tope, en vez de dejar ver
+letras que no se guardan), los dos apagados por defecto; nada de tokens.
+
+---
+
 ## DD-293 · 2026-12-16 — En el editor de Horarios, la descripción va en su caja con su rótulo, y los horarios de ejemplo se escriben como en español
+
+> **Enmendada después** · §1 y §2 por DD-294 (2026-12-16). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · Al cerrar Horarios para la entrega a desarrollo, producto pidió una caja para la descripción. Desde DD-272
 se escribía en el subtítulo, sin rótulo ni borde: con texto se leía como un subtítulo más y, vacía, solo un «Añade una
@@ -631,6 +775,8 @@ quien los usa: el compilador ya no los emite. Con las reglas puestas, una pieza 
 
 ## DD-281 · 2026-12-13 — El editor de Horarios tras las recomendaciones del estrés
 
+> **Enmendada después** · §2 por DD-294 (2026-12-16). Lo vigente es lo que dice esa entrada.
+
 **Contexto** · El estrés del editor de Horarios (DD-277) dejó seis puntos de gravedad media o baja que cambiaban lo que se ve o lo
 decidido en DD-271, así que quedaron como recomendación. Medido a 1.280 px sobre un build de producción:
 1. Una franja de 30 minutos mide 21,6 px y sus dos bordes que se agarran se comían casi todo: solo a ±3 px del centro un clic
@@ -974,7 +1120,7 @@ guardar».
 
 ## DD-272 · 2026-12-01 — En el editor de Horarios, el nombre y la descripción se escriben en el título y el subtítulo
 
-> **Enmendada después** · §3 por DD-277 (2026-12-11); §4 por DD-289 (2026-12-14); §2 y §8 por DD-293 (2026-12-16). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §3 por DD-277 (2026-12-11); §4 por DD-289 (2026-12-14); §2 y §8 por DD-293 (2026-12-16); §1, §3, §5 y §7 por DD-294 (2026-12-16). Lo vigente es lo que dice esa entrada.
 
 **Contexto** · El editor de un horario es de una sola vista (sin pestañas): su título repetía el nombre que se escribía en
 un campo «Nombre» unos píxeles más abajo, y la descripción y la zona iban en la misma fila. En los editores de
@@ -1034,7 +1180,7 @@ que sea la regla de los editores de una sola vista (Horarios, Festivos…), no u
 
 ## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
 
-> **Enmendada después** · DD-277 (2026-12-11) y DD-281 (2026-12-13). Lo vigente es lo que dicen esas entradas.
+> **Enmendada después** · DD-277 (2026-12-11), DD-281 (2026-12-13) y DD-294 (2026-12-16). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus
 franjas: dos visibles, el resto tras un «+N», y el «+» desaparecía con dos franjas. Una prueba de estrés lo midió: la
@@ -6426,6 +6572,8 @@ mantener. Se retoma si la mediana pasa de 10 min; los tiempos de cada lote los s
 ## DD-154 · 2026-10-04 — En local, solo las pruebas del bloque; un PR por lote
 
 > **Enmendada después** · §2 por DD-270 (2026-11-30). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §1 por DD-295 (2026-12-17): con un retoque abierto, la revisión de pantalla y las pruebas
+> esperan al cierre. Lo vigente es lo que dice esa entrada.
 
 **Contexto.** Los bloques E2, E3, E4 y D3 del frente de fichas (2026-10-02) fueron un PR cada uno, y cada
 ciclo tardó entre 89 y 118 minutos. Escribir el código, las pruebas y la documentación ocupó 13 minutos
