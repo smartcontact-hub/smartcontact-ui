@@ -37,6 +37,32 @@
 
 ---
 
+## DD-300 · 2026-12-17 — En los editores de Email, el índice y la sección acaban a la misma altura
+
+**Contexto** · Con el índice de DD-298, la caja gris del índice y la de la sección acababan cada una donde le tocaba, y el
+usuario pidió empatar los suelos para que se vea armónico (2026-12-17, con capturas de producción). Medido a 1440: la
+sección acababa de 121 px por encima del índice (la General de la cuenta, en el alta) a 333 por debajo (Datos de correo).
+
+**Decisión** ·
+1. **Un solo suelo**: las dos cajas miden lo que la más alta. La sección llena su fila (`fill` de `sc-section-card`,
+   DD-294) y, dentro, crece la última caja blanca, así que el gris de abajo no se ensancha. La caja del índice llena lo
+   que le deja el nombre, con los rótulos arriba.
+2. **El pie del alta** («Atrás», «Siguiente») baja a una fila propia, bajo la sección, para que no cuente en el suelo.
+3. **El índice sigue fijo al bajar**: el carril mide como mucho la ventana, y una sección más larga que ella lo lleva
+   hasta el final, donde los suelos vuelven a coincidir.
+4. Solo en Email, con piezas del DS sin tocarlas: la app coloca sus anfitriones (`sc-form-section-nav`, `sc-subsection`).
+
+**Razón** · Dos cajas vecinas que casi coinciden se leen como un error; a la misma altura se leen como un bloque.
+
+**Descartadas** ·
+- *Estirar las dos sin tope*: con una sección más larga que la ventana, el carril dejaba de quedarse fijo y el índice se
+  iba al bajar.
+- *Solo una altura mínima en la sección*: arreglaba el caso de la sección corta y dejaba el de la larga.
+- *Una opción nueva en el índice del DS*: no hace falta para esto y arrastraría a todas las apps.
+
+**Consecuencias** · Las demás fichas con índice (agente, grupo, usuario, Tipificaciones) tienen el mismo salto, de 264 a
+366 px medido en agente y grupo; quedan como estaban hasta que se decida llevarlo al molde.
+
 ## DD-299 · 2026-12-17 — Ley SAC: los filtros se quedan arriba al bajar; el iframe ocupa la ventana y el monitor hace scroll dentro (enmienda DD-290 R-2)
 
 **Contexto** · En la revisión con BI del 2026-12-17 se pide que la cabecera de filtros del monitor quede fija al hacer
