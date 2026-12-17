@@ -99,7 +99,9 @@
 /* Atajos en columna (`presetsPosition="start"`): el panel en dos, los atajos a la izquierda y el calendario a la
  * derecha, separados por una línea como la del pie. Cada atajo mide lo que una fila de días (7 + 20 + 7 frente a
  * 28 + 3,5 + 3,5), así que la columna y el calendario respiran igual. Las tres clases las pone `pt`. */
-.sc-datepicker__panel--presets-start {
+/* La clase va doble a propósito: en línea, PrimeNG pone `.p-datepicker-panel-inline { display: inline-block }`, con el
+ * mismo peso y cargado después, y la columna caía debajo del calendario (medido en la captura de sc-docs). */
+.sc-datepicker__panel--presets-start.sc-datepicker__panel--presets-start {
   display: grid;
   grid-template-columns: auto auto;
   align-items: start;
@@ -166,7 +168,7 @@
  * calendario se aprieta para caber en 239 px, lo que mide el monitor de la Ley SAC a 375: menos aire alrededor del
  * panel y entre los días, que siguen midiendo 28. */
 @media (max-width: 30rem) {
-  .sc-datepicker__panel--presets-start {
+  .sc-datepicker__panel--presets-start.sc-datepicker__panel--presets-start {
     grid-template-columns: auto;
     padding: var(--sc-spacing-0-5);
   }

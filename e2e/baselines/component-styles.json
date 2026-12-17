@@ -3696,7 +3696,7 @@
       "padding-bottom": "0px",
       "padding-left": "0px",
       "gap": "normal",
-      "min-height": "0px",
+      "min-height": "auto",
       "border-radius": "0px",
       "border-top-width": "0px",
       "border-bottom-width": "0px",
