@@ -38,6 +38,9 @@
     }
   },
   "datepicker": {
+    "atajos-en-columna": {
+      "aria-allowed-attr": 7
+    },
     "varios-dias-sueltos": {
       "aria-allowed-attr": 3
     }

@@ -81,6 +81,8 @@ columna y con el elegido marcado, y no en el pie, donde siete botones partían e
 
 **Consecuencias** · BI tiene que montar el período (R-33) en el monitor que construye. La opción apagada de «Agrupar por»
 la marca PrimeNG con `data-p-disabled`, sin `disabled` ni `aria-disabled`: un lector de pantalla no la anuncia apagada.
+La demo «Atajos en columna» de sc-docs abre con una semana marcada, y PrimeNG repite `aria-selected` en el `span` de cada
+día: entra en el tope de `e2e/baselines/a11y.json` (7), por lo mismo que «Varios días sueltos» (DD-253).
 
 ---
 
