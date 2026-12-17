@@ -206,10 +206,11 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   /**
    * La semana como la leen Grupos › Chat y la lista («L–J 09:00–18:00; V 09:00–15:00»), al pie del mapa (DD-294), en sus
    * trozos: cada trozo baja entero. Tras cada raya, un unidor de palabras (U+2060): la línea no se parte en «09:00–» / «15:00».
+   * Con las noches enteras, como se guardan: «L–D 23:00–07:00», no los dos trozos que se editan en el mapa.
    */
   protected readonly semanaEnTrozos = computed(() => {
     this.lang();
-    return resumenDeLaSemana(this.form().week, this.diasCortos(), this.translate.instant('repositories.horarios.closed'), this.translate.instant('repositories.horarios.all_day'))
+    return resumenDeLaSemana(unirMedianoche(this.form().week), this.diasCortos(), this.translate.instant('repositories.horarios.closed'), this.translate.instant('repositories.horarios.all_day'))
       .split('; ')
       .map((trozo) => trozo.replaceAll('–', '–\u2060'));
   });

@@ -278,6 +278,8 @@ test('límites: el nombre llega a 60 caracteres y la descripción a 100', async 
 test('noche: 23:00–07:00 se ve en dos franjas, la del día y la de la madrugada del siguiente, y al guardar sigue igual', async ({ page }) => {
   await goto(page, TURNO_NOCHE);
   await expect.poll(() => franjas(page, 1)).toEqual(['0:00–7:00', '23:00–24:00']);
+  // Al pie, la semana como se guarda y como la lee la lista: la noche entera, no sus dos trozos.
+  await expect(page.locator('.semana-pie__semana')).toHaveText(/^L–\u2060?D 23:00–\u2060?07:00$/);
 
   await page.locator('#horario-description').fill('Guardias de noche');
   await page.keyboard.press('Control+s');
