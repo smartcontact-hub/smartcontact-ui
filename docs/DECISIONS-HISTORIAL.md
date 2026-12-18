@@ -37,6 +37,41 @@
 
 ---
 
+## DD-303 · 2026-12-18 — Diseñador VUI en el Supervisor: el árbol del flujo en `p-tree` y el horario del marcador, del repositorio o propio del nodo (prototipo experimental)
+
+**Contexto** · El Diseñador VUI de producción es un iframe del Voice antiguo: una lista de servicios (número, nombre,
+ACD, horario) y, por servicio, un árbol de nodos con un panel por nodo; el marcador tiene la pestaña Horarios con tres
+franjas por día y festivos. En la reunión con desarrollo del 2026-12-17 se acordó que un nodo carga un horario de
+Repositorios › Horarios y que, si se edita en el nodo, pasa a ser propio del nodo y deja de seguir al repositorio (como
+las tipificaciones); en la fase 2, solo un selector de solo lectura con enlace a Repositorios. Faltaba ver cómo se lleva
+eso en una pantalla del Supervisor.
+
+**Decisión** · Prototipo en la rama experimental `claude/vui-horarios`, sin fundir a main sin el sí de producto:
+1. **Lista de servicios** con `sc-list-page` (número, nombre, ACD, horario y cuántos nodos tienen horas propias) que abre
+   el diseñador del servicio en `/vui-designer/:id`.
+2. **El árbol del flujo es `p-tree`** (pieza nueva en el Supervisor: ninguna pantalla tenía un árbol), con su teclado y su
+   selección; el nodo elegido va en la dirección (`?nodo=`) y no se deselecciona con un segundo clic. Cada marcador
+   enseña su horario en un chip, gris si sigue al repositorio y en ámbar si es propio.
+3. **Fase 1**: el marcador elige un horario activo en hora peninsular y de hasta 3 franjas por día; cambiar sus horas o
+   festivos lo hace propio del nodo (vuelve a enlazado si queda igual que el del repositorio), avisa de los marcadores
+   del mismo flujo que siguen con ese horario y ofrece llevarles las horas, y «Volver al del repositorio» lo deshace con
+   un globo de confirmación.
+4. **Fase 2**: se elige y se mira (la semana en solo lectura), con «Editar en Repositorios»; un nodo con horas propias de
+   la fase 1 ofrece «Crear horario en Repositorios», que crea uno con su nombre y lo enlaza.
+5. **«Aplicado en»** de Repositorios › Horarios cuenta los nodos del VUI que siguen al horario (no los propios) y lleva a
+   cada uno; los sitios se unen con coma y una «y» antes del último.
+
+**Razón** · El árbol de producción no se pudo abrir solo leyendo; la forma sale de la captura del diseñador de producción
+y de lo acordado con desarrollo. `p-tree` da el teclado y la accesibilidad de un árbol sin hacerlo a mano
+(`audit:screen-hygiene` rechaza un `role="tree"` a mano).
+
+**Descartadas** · Un árbol a mano con botones de plegar: sin teclado de árbol y con botones de solo icono. Editar las
+horas también en la fase 2: contradice el selector de solo lectura acordado.
+
+**Consecuencias** · La vista de la semana de Horarios admite otro tope de franjas (`maxFranjas`) y un modo de solo
+lectura. Quedan por confirmar con desarrollo qué pasa con los nodos propios al llegar la fase 2 y la acción del
+marcador, que no se pudo ver en producción.
+
 ## DD-301 · 2026-12-18 — Los triggers de una cuenta de Email se ordenan arrastrando: ese orden es el de ejecución, y la acción por defecto cierra la lista, fija (enmienda DD-298 §1)
 
 **Contexto** · DD-298 dejó los triggers de la cuenta en una rejilla de casillas, arriba los aplicados y en su orden, sin
