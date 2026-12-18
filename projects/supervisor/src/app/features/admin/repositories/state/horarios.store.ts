@@ -1,6 +1,6 @@
 import { createRepoStore } from '@core/services/local-store.factory';
 
-import { type Horario, normalizarHorario } from './horarios.core.mjs';
+import { type Horario, normalizarHorario, ZONA_PENINSULAR } from './horarios.core.mjs';
 import { HORARIOS_SEMILLA } from './horarios.semilla.mjs';
 
 export type { Horario } from './horarios.core.mjs';
@@ -16,5 +16,7 @@ export const HorariosStore = createRepoStore<Horario>('HorariosStore', {
   versionKey: 'sc-horarios-repo-v',
   currentVersion: 1,
   defaults: HORARIOS_SEMILLA,
-  normalize: (item) => normalizarHorario(item as unknown as Record<string, unknown>),
+  // Fase 1 (DD-302): sin zonas, todas las horas son de la España peninsular. Lo guardado con otra zona (de cuando se elegía) se
+  // lee en la peninsular, como lo leería Voice; la zona vuelve en la fase 2.
+  normalize: (item) => ({ ...normalizarHorario(item as unknown as Record<string, unknown>), timezone: ZONA_PENINSULAR }),
 });

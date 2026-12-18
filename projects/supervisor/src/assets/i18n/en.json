@@ -1573,6 +1573,8 @@
       "usage_groups_one": "1 group",
       "usage_calendars": "{{count}} calendars",
       "usage_calendars_one": "1 calendar",
+      "usage_voice": "{{count}} places in Voice",
+      "usage_voice_one": "1 place in Voice",
       "usage_and": "and",
       "see_uses": "Used in {{count}} places",
       "see_uses_one": "Used in 1 place",
@@ -1632,8 +1634,8 @@
         "add_break_at": "Split at {{time}}",
         "no_fit_short": "Doesn't fit",
         "no_fit": "Doesn't fit on {{day}}: it would overlap another slot",
-        "max_short": "Max 4",
-        "max_full": "{{day}} already has 4 slots, the maximum",
+        "max_short": "Max 3",
+        "max_full": "{{day}} already has 3 slots, the maximum",
         "copy_weekdays": "Weekdays",
         "copy_every_day": "All",
         "duration_h": "{{h}}h",
@@ -1651,6 +1653,7 @@
       "col_schedule": "Schedule",
       "uses": {
         "calendars": "Calendars",
+        "voice": "Voice",
         "groups": "Groups",
         "vui": "VUI",
         "mailboxes": "Mailboxes",
@@ -1777,7 +1780,7 @@
         "slots_vacia": "A time slot starts and ends at the same time",
         "slots_solape": "Two time slots overlap",
         "slots_noche": "Only the last time slot can end the next day",
-        "week_muchas": "No more than 4 slots per day",
+        "week_muchas": "No more than 3 slots per day",
         "week_corta": "A slot lasts at least 30 minutes"
       },
       "cols": {
@@ -1809,6 +1812,10 @@
       "active_hint": "Only active schedules can be chosen in a group.",
       "in_use_bulk": "{{count}} groups use them: they will have no schedule and be open at any time.",
       "in_use_bulk_one": "1 group uses them: it will have no schedule and be open at any time.",
+      "in_use_voice": "{{count}} places in Voice use it: they keep its hours as their own.",
+      "in_use_voice_one": "1 place in Voice uses it: it keeps its hours as its own.",
+      "in_use_voice_bulk": "{{count}} places in Voice use them: they keep their hours as their own.",
+      "in_use_voice_bulk_one": "1 place in Voice uses them: it keeps their hours as its own.",
       "festivos_leave": {
         "title": "Save the changes?",
         "body": "To go to Holidays, save the schedule first."
@@ -1818,9 +1825,8 @@
       "save_in_use": {
         "title": "Change it in all {{count}} places?",
         "title_one": "Change it where it's used?",
-        "body": "It's used by {{uses}}. If you just want to try other hours, save it as a copy: nothing changes.",
-        "copy": "Save as copy",
-        "body_one": "It's used by {{uses}}. If you just want to try other hours, save it as a copy: nothing changes."
+        "body": "It's used by {{uses}}. To try other hours without changing it, duplicate it from the list.",
+        "body_one": "It's used by {{uses}}. To try other hours without changing it, duplicate it from the list."
       },
       "zones": {
         "madrid": "Madrid",
@@ -1863,6 +1869,7 @@
       },
       "usage_search_groups": "Search groups",
       "usage_search_calendars": "Search calendars",
+      "usage_search_voice": "Search in Voice",
       "usage_no_match": "Nothing matches “{{query}}”"
     },
     "festivos": {

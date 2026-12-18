@@ -9340,7 +9340,7 @@
       "cuando": "Para elegir UNA de muchas. Si son pocas y caben a la vista, `sc-radiobutton` o `sc-selectbutton` ahorran un clic.",
       "fuente": "projects/ui-smartcontact/src/lib/components/select/sc-select.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=156-5882",
-      "usosSupervisor": 75,
+      "usosSupervisor": 74,
       "relaciones": {
         "alternativas": [
           "sc-radiobutton",
