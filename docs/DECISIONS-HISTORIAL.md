@@ -37,6 +37,48 @@
 
 ---
 
+## DD-301 · 2026-12-18 — Los triggers de una cuenta de Email se ordenan arrastrando: ese orden es el de ejecución, y la acción por defecto cierra la lista, fija (enmienda DD-298 §1)
+
+**Contexto** · DD-298 dejó los triggers de la cuenta en una rejilla de casillas, arriba los aplicados y en su orden, sin
+arrastre hasta que desarrollo dijera si el backend usa el orden. En la reunión con desarrollo del 2026-12-17 lo dijeron:
+la lista de Voice se arrastra, el orden es el de ejecución (de arriba abajo, y gana el primero que se cumple) y la
+acción por defecto es la última y no debe poder moverse. Medido en Voice en producción, solo leyendo: los triggers son
+un `<ul class="ui-sortable">` de jQuery UI, una fila por trigger (casilla y nombre) y la acción por defecto como el
+último `<li>`, sin asa en ninguna fila (`handle: false`, se arrastra la fila entera) y con `items: "> *"`, así que en
+Voice también se puede arrastrar la acción por defecto: es lo que se vio en la reunión y no debe pasar. Al guardar,
+Voice manda los marcados en el orden de la lista (`triggers[]`). En la rejilla de tres columnas del Supervisor, además,
+el orden se leía de izquierda a derecha, no de arriba abajo.
+
+**Decisión** ·
+1. **Una fila por trigger, de arriba abajo, y se arrastra para ordenarla** (`cdkDropList`, solo en vertical y dentro de
+   la lista), con la fila del globo de columnas (DD-257): el asa de seis puntos, que se oscurece al pasar, y la casilla.
+   Se arrastra la fila entera, como en Voice; la casilla sigue marcándose con un clic. Bajo el título, «En este orden: se
+   aplica el primero que se cumpla».
+2. **Se arrastran todos, marcados o no**, como en Voice: lo que se guarda son los marcados en el orden de la lista. Mover
+   uno sin marcar no es un cambio que guardar; mover uno marcado por encima de otro marcado, sí. Marcar no mueve la
+   fila. Al abrir, los aplicados arriba en su orden y después los demás (DD-298); «Descartar cambios» vuelve a ese orden.
+3. **La acción por defecto cierra la lista, fija**: tras una raya, con candado donde las filas llevan el asa (el de la
+   columna fija del globo de columnas) y sus dos campos, la acción y el grupo, en la columna de las casillas. Va fuera de
+   la zona de arrastre: no se mueve ni se puede poner nada detrás de ella. Deja de ser una subsección aparte.
+4. Como en los demás listados (DD-274), se ordena solo arrastrando: sin mover con el teclado ni «Subir»/«Bajar».
+
+**Razón** · Desarrollo confirmó que el backend ejecuta los triggers en ese orden, así que el orden es un dato que la
+migración tiene que conservar y que posventa tiene que poder cambiar. La lista vertical con la acción por defecto al pie
+dice la cadena tal cual se ejecuta.
+
+**Descartadas** ·
+- *Calcar también que la acción por defecto se arrastre*: es el fallo que se vio en Voice en la reunión.
+- *La acción por defecto en su subsección aparte* (como en DD-298): seguía al final, pero no se leía como el último
+  paso de la cadena, que es lo que es.
+- *Arrastrar solo los marcados*, con los demás quietos debajo: Voice deja ordenar todos y un trigger que se marca entra
+  donde está; así no hay que explicar adónde va.
+- *Mover con el teclado (Alt+↑/↓)*: DD-274 lo quitó de los listados para que ningún COA lo cuente como novedad.
+
+**Consecuencias** · `Mailbox.triggerIds` ya guardaba el orden (DD-298): no cambia el almacén. Quien no puede arrastrar se
+queda con el orden de partida, como en las columnas (WCAG 2.1.1, ver DD-274). Figma sigue sin pantallas de Email.
+
+---
+
 ## DD-300 · 2026-12-17 — En los editores de Email, el índice y la sección acaban a la misma altura
 
 **Contexto** · Con el índice de DD-298, la caja gris del índice y la de la sección acababan cada una donde le tocaba, y el
@@ -96,6 +138,8 @@ CA-11. El Supervisor de verdad tiene que dar al iframe el alto de la ventana, no
 ---
 
 ## DD-298 · 2026-12-17 — Email calcado de Voice y con índice: la cuenta en tres secciones, el trigger en dos, y la relación entre ellas de muchos a muchos
+
+> **Enmendada después** · §1 y «Descartadas» (arrastrar el orden de los triggers) por DD-301 (2026-12-18): los triggers de la cuenta se ordenan arrastrando y la acción por defecto cierra la lista, fija. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · DD-292 dejó Email con las piezas de los demás repositorios, pero con los campos que se habían traído en
 DD-185 §9 sin repasarlos contra el original. En la revisión con el equipo (2026-12-17) se pidió migrar «tal cual» lo que

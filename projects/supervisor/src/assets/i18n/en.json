@@ -1288,6 +1288,7 @@
         "target": "Group",
         "no_target": "No group",
         "applied_triggers": "Applied triggers",
+        "applied_triggers_hint": "In this order: the first one that matches applies",
         "missing_incoming": "incoming mail",
         "missing_outgoing": "outgoing mail",
         "missing_target": "default group",

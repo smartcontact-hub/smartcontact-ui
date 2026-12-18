@@ -1288,6 +1288,7 @@
         "target": "Grupo",
         "no_target": "Nenhum grupo",
         "applied_triggers": "Triggers que aplica",
+        "applied_triggers_hint": "Por esta ordem: aplica-se o primeiro que se cumprir",
         "missing_incoming": "correio de entrada",
         "missing_outgoing": "correio de saída",
         "missing_target": "grupo por defeito",

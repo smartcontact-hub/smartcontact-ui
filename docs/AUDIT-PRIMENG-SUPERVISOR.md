@@ -207,7 +207,7 @@ Expone todo lo que PrimeNG documenta.
 
 Expone todo lo que PrimeNG documenta.
 
-### `sc-subsection` · 39 usos · —
+### `sc-subsection` · 38 usos · —
 
 Expone todo lo que PrimeNG documenta.
 

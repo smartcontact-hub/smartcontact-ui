@@ -22,6 +22,95 @@
   color: var(--sc-text-subtle);
 }
 
+/* LOS TRIGGERS DE LA CUENTA, EN SU ORDEN (DD-301): una fila por trigger, de arriba abajo como se ejecutan, y la acción por
+ * defecto cerrando la cadena. Las filas, las del globo de columnas (DD-257): el asa de seis puntos en `--sc-border-strong`,
+ * que se oscurece al pasar por la fila, y la casilla a 8,75. La fila entera se arrastra, como en Voice; la casilla sigue
+ * marcándose con un clic (el arrastre empieza al mover). Sin fondo al pasar: el asa queda en el borde del contenido, en
+ * la vertical de los campos de las demás secciones. Entre la lista y la acción por defecto, 14 y su raya: son dos
+ * cosas, el orden y lo que pasa si nada se cumple. */
+.emails__cadena {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+}
+
+.emails__orden {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.emails__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-625);
+  padding-block: var(--sc-spacing-0-375);
+  cursor: grab;
+  user-select: none;
+}
+
+.emails__asa,
+.emails__candado {
+  flex: none;
+  color: var(--sc-border-strong);
+}
+
+.emails__asa {
+  transition: color var(--sc-transition-fast) var(--sc-easing-default);
+}
+
+.emails__trigger:hover .emails__asa {
+  color: var(--sc-icon-secondary);
+}
+
+/* Mientras se arrastra: la fila que se lleva, en una tarjeta con la sombra de los desplegables; su hueco, a medio tono;
+ * las demás se apartan con la transición corta del DS. La tarjeta sale 8,75 a la izquierda para que el asa no toque su
+ * borde, y el contenido no se mueve: el asa sigue bajo el puntero, en la vertical de las demás. */
+.emails-trigger-arrastre {
+  margin-inline-start: calc(var(--sc-spacing-0-625) * -1);
+  padding-inline: var(--sc-spacing-0-625);
+  background: var(--sc-bg-surface);
+  border-radius: var(--sc-radius-200);
+  box-shadow: var(--sc-shadow-dropdown);
+  cursor: grabbing;
+}
+
+.emails__trigger.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+.emails__orden.cdk-drop-list-dragging .emails__trigger:not(.cdk-drag-placeholder),
+.emails__trigger.cdk-drag-animating {
+  transition: transform var(--sc-transition-fast) var(--sc-easing-default);
+}
+
+/* La acción por defecto: el candado donde las filas llevan el asa y, en la columna de las casillas, su título y sus dos
+ * campos (7 entre ellos: son una pieza). */
+.emails__defecto {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--sc-spacing-0-625);
+  row-gap: var(--sc-spacing-0-5);
+  padding-block-start: var(--sc-spacing-1);
+  border-block-start: 1px solid var(--sc-border-default);
+}
+
+.emails__defecto-cabeza {
+  display: contents;
+}
+
+.emails__candado {
+  align-self: center;
+}
+
+.emails__defecto-titulo {
+  color: var(--sc-text-primary);
+}
+
+.emails__defecto-campos {
+  grid-column: 2;
+}
+
 /* CON ÍNDICE (DD-298): el molde de las fichas (`.ficha-rail`, en `styles/_page.scss`) sin la columna del resumen, que
  * aquí no hay. Nombre e índice (lo que mida el carril: 235 con el índice en su caja, DD-221) y la sección, con el tope de
  * Contact Center (1200). Los tres nombres de clase ganan a la regla del molde con la caja, que pone tres columnas.

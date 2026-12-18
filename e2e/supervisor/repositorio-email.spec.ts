@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { disableAnimations, forceLightTheme, goto, irASeccion, openKebabAction, pickSelectOption } from './helpers';
 
@@ -22,6 +22,9 @@ import { disableAnimations, forceLightTheme, goto, irASeccion, openKebabAction, 
  *   8. CON ÍNDICE: los editores con el molde de las fichas, una sección a la vista con su índice; cada una cabe entera
  *      a 1280×800 y `?seccion=` lleva a ella. La cuenta, en General, Datos de correo y Triggers; el trigger, en General y
  *      Configuración, como se acordó con el equipo. Los recorridos de arriba pasan por el índice.
+ *   9. EL ORDEN DE LOS TRIGGERS (DD-301): en la cuenta se ordenan arrastrando y ese orden es el de ejecución; la acción
+ *      por defecto cierra la lista, fija y sin asa. Mover uno sin marcar no es un cambio; mover uno marcado, sí, y se
+ *      guarda.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -190,7 +193,7 @@ test('el trigger, como en Voice: cada campo con sus operadores y cada acción co
 test('la relación entre cuentas y triggers es una: se marca desde el trigger y la cuenta la ve, al final de su orden', async ({ page }) => {
   // La cuenta lista arriba los triggers que aplica, en su orden, y después los demás.
   await goto(page, 'admin/emails/cuentas/editar/1?seccion=triggers');
-  const triggers = page.getByRole('group', { name: 'Triggers que aplica' });
+  const triggers = page.getByRole('list', { name: 'Triggers que aplica' });
   await expect(triggers.locator('sc-checkbox')).toHaveText(['Acuse de recibo', 'Facturas', 'Urgentes']);
 
   await goto(page, 'admin/emails/triggers/editar/2?seccion=configuracion');
@@ -205,6 +208,60 @@ test('la relación entre cuentas y triggers es una: se marca desde el trigger y 
   // Las palabras de antes siguen llevando a su sección: «accion» es ahora Triggers.
   await goto(page, 'admin/emails/cuentas/editar/1?seccion=accion');
   await expect(page.locator('sc-section-card').getByRole('heading', { level: 2 })).toHaveText('Triggers');
+});
+
+test('el orden de los triggers es el de ejecución: se arrastran y la acción por defecto va fija al final (DD-301)', async ({ page }) => {
+  await goto(page, 'admin/emails/cuentas/editar/1?seccion=triggers');
+  const lista = page.getByRole('list', { name: 'Triggers que aplica' });
+  const filas = lista.getByRole('listitem');
+  const fila = (nombre: string) => filas.filter({ has: page.locator('sc-checkbox', { hasText: nombre }) });
+  /** Los nombres, en el orden de la lista (la fila dice también el nombre del glifo del asa). */
+  const nombres = lista.locator('sc-checkbox');
+  const guardar = page.locator('sc-top-bar').getByRole('button', { name: 'Guardar', exact: true });
+  const defecto = page.getByRole('group', { name: 'Acción por defecto' });
+  // Lo que dice el orden, bajo el título; cada trigger con su asa, y la acción por defecto, con candado y sin asa.
+  await expect(page.getByText('En este orden: se aplica el primero que se cumpla', { exact: true })).toBeVisible();
+  await expect(nombres).toHaveText(['Acuse de recibo', 'Facturas', 'Urgentes']);
+  await expect(lista.locator('.emails__asa')).toHaveCount(3);
+  await expect(defecto.locator('.emails__asa')).toHaveCount(0);
+  await expect(defecto.locator('.emails__candado')).toHaveCount(1);
+
+  /** Arrastra una fila por su asa hasta la mitad de arriba (o de abajo) de otra cosa. */
+  const arrastrar = async (nombre: string, destino: Locator, borde: 'arriba' | 'abajo') => {
+    const asa = await fila(nombre).locator('.emails__asa').boundingBox();
+    const caja = await destino.boundingBox();
+    await page.mouse.move(asa!.x + asa!.width / 2, asa!.y + asa!.height / 2);
+    await page.mouse.down();
+    const y = borde === 'arriba' ? caja!.y + 2 : caja!.y + caja!.height - 2;
+    await page.mouse.move(asa!.x + asa!.width / 2, y, { steps: 12 });
+    await page.mouse.up();
+  };
+
+  // Mover uno sin marcar no cambia lo que se guarda: «Guardar» sigue apagado.
+  await arrastrar('Urgentes', fila('Acuse de recibo'), 'arriba');
+  await expect(nombres).toHaveText(['Urgentes', 'Acuse de recibo', 'Facturas']);
+  await expect(guardar).toBeDisabled();
+
+  // Mover uno marcado por encima de otro marcado sí es un cambio, y se guarda en ese orden.
+  await arrastrar('Facturas', fila('Acuse de recibo'), 'arriba');
+  await expect(nombres).toHaveText(['Urgentes', 'Facturas', 'Acuse de recibo']);
+  await expect(guardar).toBeEnabled();
+  await guardar.click();
+  await expect(page.getByText('Cuenta de correo «soporte@example.com» actualizada')).toBeVisible();
+  const guardados = () =>
+    page.evaluate(() => (JSON.parse(localStorage.getItem('sc-mailboxes-repo') ?? '[]') as { id: number; triggerIds: number[] }[]).find((m) => m.id === 1)?.triggerIds);
+  await expect.poll(guardados).toEqual([1, 3]);
+
+  // Arrastrar hasta debajo de la acción por defecto la deja la última: nada se pone detrás de ella.
+  await arrastrar('Facturas', defecto, 'abajo');
+  await expect(nombres).toHaveText(['Urgentes', 'Acuse de recibo', 'Facturas']);
+  const [ultima, cierre] = await Promise.all([filas.last().boundingBox(), defecto.boundingBox()]);
+  expect(cierre!.y, 'la acción por defecto, debajo de la última fila').toBeGreaterThanOrEqual(ultima!.y + ultima!.height);
+
+  // Al volver, los que aplica arriba y en su orden guardado; los demás, detrás.
+  await page.getByRole('button', { name: 'Descartar cambios', exact: true }).click();
+  await goto(page, 'admin/emails/cuentas/editar/1?seccion=triggers');
+  await expect(nombres).toHaveText(['Facturas', 'Acuse de recibo', 'Urgentes']);
 });
 
 test('como los demás repositorios: «Creada» y «Modificada», la miga del alta dice su título y «Duplicar» abre el alta con la copia (DD-292)', async ({
@@ -283,7 +340,7 @@ test('borrar en uso lo dice y suelta (DD-252): el trigger sale de las cuentas qu
   await expect(page.getByText('Trigger «Facturas» eliminado')).toBeVisible();
 
   await goto(page, 'admin/emails/cuentas/editar/1?seccion=triggers');
-  const triggers = page.getByRole('group', { name: 'Triggers que aplica' });
+  const triggers = page.getByRole('list', { name: 'Triggers que aplica' });
   await expect(triggers.locator('sc-checkbox')).toHaveText(['Acuse de recibo', 'Urgentes']);
   // Soltarlo no deja la cuenta con cambios: lo guardado ya no lo tiene.
   await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeDisabled();

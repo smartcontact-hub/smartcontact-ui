@@ -2028,7 +2028,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 39,
+      "usedInSupervisor": 38,
       "cuando": "Para un nivel más dentro de una sección, plegable si lo secundario estorba.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/subsection/sc-subsection.component.ts"
