@@ -115,6 +115,19 @@ El de las seis recomendaciones de Horarios (2026-12-13, DD-281; su trampa de `ev
 Email fuera de «Próximamente» (2026-12-15, DD-291; su «No hecho» de Figma sigue en pie y su trampa del `track e.id`, ahí):
 `git show 57ee4b3f:docs/handoff/supervisor-fichas.md`.
 
+## ✅ 2026-12-18 · Los triggers de la cuenta de Email se ordenan arrastrando (DD-301)
+
+> **Sello:** rama `claude/email-triggers-orden` sobre `main` HEAD `01411929` (#748).
+
+- **Hecho**: en la sección Triggers de la cuenta, una fila por trigger que se arrastra (`cdkDropList`, la fila del globo
+  de columnas); el orden es el de ejecución y se guardan los marcados en ese orden. La acción por defecto cierra la lista,
+  fija y con candado, fuera de la zona de arrastre. Lo confirmó desarrollo en la reunión del 2026-12-17; en Voice se lee
+  en su `ul.ui-sortable`.
+- **Visto y no tocado**: Plantillas ya tiene el tipo email (seis de ejemplo) y la autorespuesta del trigger solo ofrece
+  esas; no hacía falta añadir nada.
+- **Trampa**: el `sc-icon` escribe el nombre del glifo como texto, así que el texto de la fila lleva «drag_indicator»:
+  el orden se lee en `sc-checkbox`, no en el `listitem`.
+
 ## ✅ 2026-12-17 · Email calcado de Voice y con índice (DD-298)
 
 > **Sello:** rama `claude/project-thread-l2j10c` sobre `main` HEAD `57ee4b3f`, con la versión con índice
@@ -213,8 +226,6 @@ Email fuera de «Próximamente» (2026-12-15, DD-291; su «No hecho» de Figma s
 
 ## ⏸️ ESPERANDO — no preguntar
 
-- **Devs:** si el backend usa el orden de los triggers de una cuenta (Voice deja arrastrarlo, DD-298). Hasta saberlo, no
-  se arrastra y uno nuevo entra al final.
 - **Producto:** validar en producción el índice único y las tres fichas en su molde (DD-122), con el antes y después.
   La forma de agente y usuario ya está decidida: el índice lateral (las variantes de `comparar/fichas` quedan de
   referencia).

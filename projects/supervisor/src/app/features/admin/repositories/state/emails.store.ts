@@ -28,8 +28,9 @@ export interface Mailbox {
   readonly incoming: MailServer;
   readonly outgoing: MailServer;
   /**
-   * Los triggers que aplica, EN SU ORDEN: Voice los lista arriba en el orden guardado y manda ese orden al guardar. Es
-   * el único sitio donde vive la relación entre cuentas y triggers: el editor del trigger marca la misma, desde su lado.
+   * Los triggers que aplica, EN SU ORDEN, que es el de ejecución: de arriba abajo, gana el primero que se cumple (DD-301).
+   * Voice los lista arriba en el orden guardado, se arrastran y manda ese orden al guardar. Es el único sitio donde vive
+   * la relación entre cuentas y triggers: el editor del trigger marca la misma, desde su lado.
    */
   readonly triggerIds: readonly number[];
   readonly defaultAction: EmailAction;

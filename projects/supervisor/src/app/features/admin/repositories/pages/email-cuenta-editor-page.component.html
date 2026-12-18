@@ -170,46 +170,59 @@
   </sc-section-card>
 </ng-template>
 
-<!-- Los triggers que aplica, en la rejilla de casillas de las fichas (`.checkbox-grid`): arriba los marcados, en su orden,
-     como los lista Voice. Aquí no se crean: tienen su pestaña. Y la acción por defecto, para el correo que no casa con
-     ninguno, con el grupo obligatorio. -->
+<!-- Los triggers, como en Voice: una lista que se ordena arrastrando, y ese orden es el de ejecución, de arriba abajo; gana
+     el primero que se cumple (DD-301). Arriba los marcados, en su orden; los demás también se arrastran, como en Voice, y
+     su sitio cuenta al marcarlos. Aquí no se crean: tienen su pestaña. La acción por defecto, para el correo que no casa con
+     ninguno, cierra la lista: fija, con candado donde los triggers llevan el asa (como la columna fija del globo de
+     columnas, DD-257) y fuera de la zona de arrastre, así que nada se pone detrás de ella. -->
 <ng-template #seccionTriggers>
   <sc-section-card [anchorId]="secciones.triggers" titleKey="repositories.emails.triggers" surface="subtle" icon="bolt" fill>
-    <sc-subsection titleKey="repositories.emails.mailbox.applied_triggers" icon="checklist">
-      <div class="bloque">
+    <sc-subsection titleKey="repositories.emails.mailbox.applied_triggers" hintKey="repositories.emails.mailbox.applied_triggers_hint" icon="checklist">
+      <div class="emails__cadena">
         @if (triggerList().length === 0) {
           <p class="emails__vacio sc-text-body-regular">{{ 'repositories.emails.triggers_empty' | translate }}</p>
         } @else {
-          <div class="checkbox-grid" role="group" [attr.aria-label]="'repositories.emails.mailbox.applied_triggers' | translate">
+          <ol
+            class="emails__orden"
+            [attr.aria-label]="'repositories.emails.mailbox.applied_triggers' | translate"
+            cdkDropList
+            cdkDropListLockAxis="y"
+            (cdkDropListDropped)="moverTrigger($event)"
+          >
             @for (t of triggerList(); track t.id) {
-              <sc-checkbox [state]="hasTrigger(t.id) ? 'all' : 'none'" (cycle)="toggleTrigger(t.id)">{{ t.name }}</sc-checkbox>
+              <li class="emails__trigger" cdkDrag cdkDragBoundary=".emails__orden" cdkDragPreviewClass="emails-trigger-arrastre">
+                <sc-icon class="emails__asa" name="drag_indicator" size="sm" aria-hidden="true" />
+                <sc-checkbox [state]="hasTrigger(t.id) ? 'all' : 'none'" (cycle)="toggleTrigger(t.id)">{{ t.name }}</sc-checkbox>
+              </li>
             }
-          </div>
+          </ol>
         }
-      </div>
-    </sc-subsection>
-    <sc-subsection titleKey="repositories.emails.mailbox.default_action" icon="alt_route">
-      <div class="bloque">
-        <div class="grid grid--2">
-          <div class="field">
-            <sc-select inputId="mailbox-action" optionLabel="label" optionValue="value" [label]="'repositories.emails.action' | translate" [options]="actionOptions()" [value]="form().defaultAction" (valueChange)="setAction($event)" />
+        <div class="emails__defecto" role="group" aria-labelledby="mailbox-default-title">
+          <div class="emails__defecto-cabeza">
+            <sc-icon class="emails__candado" name="lock" size="sm" aria-hidden="true" />
+            <span id="mailbox-default-title" class="emails__defecto-titulo sc-text-body-regular">{{ 'repositories.emails.mailbox.default_action' | translate }}</span>
           </div>
-          <div class="field">
-            <sc-select
-              inputId="mailbox-target"
-              optionLabel="label"
-              optionValue="value"
-              required
-              filter
-              [label]="'repositories.emails.mailbox.target' | translate"
-              [placeholder]="'repositories.emails.group_placeholder' | translate"
-              [options]="targetOptions()"
-              [value]="form().defaultTarget || null"
-              [helperText]="targetHint()"
-              [error]="targetError()"
-              (valueChange)="setTarget($event)"
-              (focusout)="dejar($event, 'target')"
-            />
+          <div class="grid grid--2 emails__defecto-campos">
+            <div class="field">
+              <sc-select inputId="mailbox-action" optionLabel="label" optionValue="value" [label]="'repositories.emails.action' | translate" [options]="actionOptions()" [value]="form().defaultAction" (valueChange)="setAction($event)" />
+            </div>
+            <div class="field">
+              <sc-select
+                inputId="mailbox-target"
+                optionLabel="label"
+                optionValue="value"
+                required
+                filter
+                [label]="'repositories.emails.mailbox.target' | translate"
+                [placeholder]="'repositories.emails.group_placeholder' | translate"
+                [options]="targetOptions()"
+                [value]="form().defaultTarget || null"
+                [helperText]="targetHint()"
+                [error]="targetError()"
+                (valueChange)="setTarget($event)"
+                (focusout)="dejar($event, 'target')"
+              />
+            </div>
           </div>
         </div>
       </div>

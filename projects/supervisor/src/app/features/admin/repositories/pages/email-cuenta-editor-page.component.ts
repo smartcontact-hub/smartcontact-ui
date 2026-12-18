@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, type OnInit, signal, type TemplateRef, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { CdkDrag, CdkDropList, type CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TooltipModule } from 'primeng/tooltip';
@@ -16,6 +17,7 @@ import {
   ScSelectComponent as SelectComponent,
   ScSubsectionComponent as SubsectionComponent,
 } from '@smartcontact-hub/components';
+import { ScIconComponent as IconComponent } from '@smartcontact-hub/icons';
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
@@ -110,15 +112,18 @@ interface Obligatorio {
  *
  * Lo obligatorio es lo de Voice: el nombre; cada servidor, completo o vacío (los cuatro datos o ninguno); y el grupo de la
  * acción por defecto. El usuario de un servidor tiene que ser una dirección de correo. Los triggers se marcan aquí pero no
- * se crean: tienen su pestaña.
+ * se crean: tienen su pestaña. Se ordenan arrastrando, y ese orden es el de ejecución (DD-301).
  */
 @Component({
   selector: 'sc-email-cuenta-editor-page',
   imports: [
     AltaPieComponent,
     ButtonComponent,
+    CdkDrag,
+    CdkDropList,
     CheckboxComponent,
     FormSectionNavComponent,
+    IconComponent,
     InputNumberComponent,
     InputTextComponent,
     NgTemplateOutlet,
@@ -226,14 +231,17 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   protected readonly targetOptions = computed(() => this.groups.groups().map((g) => ({ value: g.name, label: g.name })));
 
   /**
-   * Los triggers, como los lista Voice: arriba los que aplica, en su orden, y después los demás. El orden se toma al abrir
-   * y no se mueve al marcar, así que una casilla no salta bajo el dedo; los marcados se guardan en ese orden.
+   * Los triggers, como los lista Voice: arriba los que aplica, en su orden, y después los demás (`orden` guarda los que
+   * van delante: al abrir, los aplicados). Es una lista que se ordena arrastrando (DD-301): de arriba abajo, el primero
+   * que se cumple decide, y la acción por defecto va fija al final, fuera de la lista. Marcar no mueve la fila, así que
+   * una casilla no salta bajo el dedo; los marcados se guardan en el orden de la lista. Se arrastran también los no
+   * marcados, como en Voice: su sitio cuenta al marcarlos.
    */
-  private readonly ordenAlAbrir = signal<readonly number[]>([]);
+  private readonly orden = signal<readonly number[]>([]);
   protected readonly triggerList = computed(() => {
     const todos = this.triggers.items();
-    const primero = new Map(this.ordenAlAbrir().map((id, i) => [id, i]));
-    return [...todos].sort((a, b) => (primero.get(a.id) ?? Infinity) - (primero.get(b.id) ?? Infinity) || a.id - b.id);
+    const puesto = new Map(this.orden().map((id, i) => [id, i]));
+    return [...todos].sort((a, b) => (puesto.get(a.id) ?? Infinity) - (puesto.get(b.id) ?? Infinity) || a.id - b.id);
   });
 
   protected readonly nameTaken = computed(() => {
@@ -449,7 +457,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
         void this.sectionLinks.go(this.sectionLinks.section(this.route, null), { replace: true });
       }
       this.seedFromDuplicate();
-      this.ordenAlAbrir.set(this.form().triggerIds);
+      this.orden.set(this.form().triggerIds);
       this.dirtyState.markPristine();
       return;
     }
@@ -471,7 +479,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
       defaultAction: mailbox.defaultAction,
       defaultTarget: mailbox.defaultTarget,
     });
-    this.ordenAlAbrir.set(mailbox.triggerIds);
+    this.orden.set(mailbox.triggerIds);
     this.dirtyState.markPristine();
   }
 
@@ -525,6 +533,21 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
       if (marcados.has(id)) marcados.delete(id);
       else marcados.add(id);
       return { ...f, triggerIds: this.triggerList().map((t) => t.id).filter((t) => marcados.has(t)) };
+    });
+  }
+
+  /**
+   * Se ha soltado un trigger en otro puesto (DD-301). La lista queda en ese orden y los marcados lo siguen: mover uno sin
+   * marcar no es un cambio que guardar, mover uno marcado por encima de otro marcado sí.
+   */
+  protected moverTrigger(event: Pick<CdkDragDrop<unknown>, 'previousIndex' | 'currentIndex'>): void {
+    if (event.previousIndex === event.currentIndex) return;
+    const ids = this.triggerList().map((t) => t.id);
+    moveItemInArray(ids, event.previousIndex, event.currentIndex);
+    this.orden.set(ids);
+    this.form.update((f) => {
+      const marcados = new Set(f.triggerIds);
+      return { ...f, triggerIds: ids.filter((t) => marcados.has(t)) };
     });
   }
 
@@ -585,6 +608,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
 
   protected discard(): void {
     this.form.set(this.dirtyState.pristineValue());
+    this.orden.set(this.form().triggerIds);
     this.ocasion.olvidar();
     this.prueba.set(null);
     if (this.mode() === 'create') this.alta.reiniciar();
