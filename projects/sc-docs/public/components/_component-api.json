@@ -10436,7 +10436,7 @@
       "cuando": "Para un nivel más dentro de una sección, plegable si lo secundario estorba.",
       "fuente": "projects/ui-smartcontact/src/lib/components/subsection/sc-subsection.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=12610-23193",
-      "usosSupervisor": 39,
+      "usosSupervisor": 38,
       "relaciones": {
         "alternativas": [],
         "usa": [],

@@ -96,7 +96,7 @@
 | `sc-slot` | CUSTOM | experimental (sin maestro en el Kit) | — | 4 inputs | — | ✓ | 12 |
 | `sc-step-marker` | CUSTOM | experimental (sin maestro en el Kit ni demo) | — | 1 inputs | — | — | — |
 | `sc-sticky-form-header` | CUSTOM | deprecated | — | 4 inputs | sc-button | ✓ | — |
-| `sc-subsection` | CUSTOM | ready | — | 6 inputs | — | ✓ | 39 |
+| `sc-subsection` | CUSTOM | ready | — | 6 inputs | — | ✓ | 38 |
 | `sc-tabs` | STANDARD | ready | primeng/tabs | 1 inputs | — | ✓ | 3 |
 | `sc-tag` | EXTENDED | ready | primeng/tag, primeng/tooltip | 8 inputs | — | ✓ | 31 |
 | `sc-textarea` | EXTENDED | ready | primeng/textarea | 21 inputs | sc-field-label sc-button sc-field-msg | ✓ | 7 |

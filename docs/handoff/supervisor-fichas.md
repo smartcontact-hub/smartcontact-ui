@@ -114,6 +114,8 @@ trampa del globo que tarda en irse, usar `toHaveCount(0)`): `git show f7f1aa97:d
 El de las seis recomendaciones de Horarios (2026-12-13, DD-281; su trampa de `eventCoalescing` y `[dismissable]`, ahí) y el de
 Email fuera de «Próximamente» (2026-12-15, DD-291; su «No hecho» de Figma sigue en pie y su trampa del `track e.id`, ahí):
 `git show 57ee4b3f:docs/handoff/supervisor-fichas.md`.
+El del flujo de Email con las piezas de los demás repositorios (2026-12-15, DD-292; su trampa de `repo-list-page` y
+`ngProjectAs`, ahí): `git show 01411929:docs/handoff/supervisor-fichas.md`.
 
 ## ✅ 2026-12-18 · Los triggers de la cuenta de Email se ordenan arrastrando (DD-301)
 
@@ -142,19 +144,6 @@ Email fuera de «Próximamente» (2026-12-15, DD-291; su «No hecho» de Figma s
 - **No hecho**: arrastrar el orden de los triggers (espera a desarrollo, abajo); Figma sigue sin pantallas de Email.
 - **Trampa**: en Playwright, cerrar la lista de un `sc-select` con Escape deja el foco y el siguiente clic coge opciones
   ya desmontadas: ciérrala eligiendo una opción. La casilla marcada se lee en `sc-checkbox input[aria-checked="true"]`.
-
-## ✅ 2026-12-15 · El flujo de Email, con las piezas de los demás repositorios (DD-292)
-
-> **Sello:** rama `claude/email-ds` sobre `main` HEAD `f7f1aa97` (#734 fundido).
-
-- **Hecho**: la lista en dos pestañas del DS (`?vista=triggers`), cada una con `sc-repo-list-page` y el borrado en uso que
-  avisa y suelta; los dos editores con el molde de Agendas (General primero, DD-219, toasts propios, «Acción» de rótulo).
-  Siete pruebas en `repositorio-email.spec.ts`, en rojo sobre `main`.
-- **Después (2026-12-16)**: el hueco de la tira a la tabla, el del panel de `p-tabs` (12,25, #737); `sc-password` rotula
-  como los demás campos (DD-187); y §5, como los demás repositorios: «Duplicar», «Creada»/«Modificada» y la miga del alta.
-- **No hecho**: Figma no tiene pantallas de Email.
-- **Trampa**: `repo-list-page` no reenviaba nada a `sc-list-page`: las pestañas entran por `[scListBeforeToolbar]` con
-  `ngProjectAs`. Cada pestaña monta su lista (`@if`): con una sola, búsqueda y selección pasaban a la otra.
 
 ## SIGUIENTE — sin preguntar
 
