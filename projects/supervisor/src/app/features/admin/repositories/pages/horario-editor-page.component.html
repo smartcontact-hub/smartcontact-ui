@@ -28,9 +28,9 @@
     <!-- DD-294: el título dice el nombre, como en Agendas, Festivos y Email. -->
     <h1 class="page__heading cabecera sc-text-title-semibold">{{ form().name.trim() || ('repositories.horarios.create_title' | translate) }}</h1>
 
-    <!-- DD-294: dos tarjetas. A la izquierda, lo que se escribe (nombre, descripción y zona) y dónde se aplica; a la derecha, la
-         semana: el mapa, las horas de cada día y, al pie, la semana escrita y lo que suma. Por debajo de 1340, los datos pasan
-         encima y el mapa recupera el ancho. -->
+    <!-- DD-294: dos tarjetas. A la izquierda, lo que se escribe (nombre y descripción; sin zona en la fase 1, DD-302) y dónde
+         se aplica; a la derecha, la semana: el mapa, las horas de cada día y, al pie, la semana escrita y lo que suma. Por
+         debajo de 1340, los datos pasan encima y el mapa recupera el ancho. -->
     <div class="dos-columnas">
       <sc-section-card class="dos-columnas__datos" titleKey="repositories.horarios.section_general" icon="tune" fill>
         <div class="datos">
@@ -58,19 +58,6 @@
             [placeholder]="'repositories.placeholders.description' | translate"
             [value]="form().description"
             (valueChange)="update('description', $event)"
-          />
-          <!-- Bajo la zona, qué hora es allí cuando no es la de quien mira (DD-289). -->
-          <sc-select
-            inputId="horario-zona"
-            filter
-            filterBy="busca"
-            [label]="'repositories.horarios.timezone' | translate"
-            [helperText]="relojAlli() ?? undefined"
-            [options]="zonas()"
-            optionLabel="label"
-            optionValue="value"
-            [value]="form().timezone"
-            (valueChange)="update('timezone', $any($event))"
           />
           <!-- Al pie de la tarjeta, tras una raya, a la altura del pie de la semana (DD-294): la baldosa a la izquierda y, a su
                lado, la clave y los sitios uno encima de otro. -->
@@ -114,7 +101,6 @@
         <sc-horario-semana-vista
           class="semana-mapa"
           [semana]="form().week"
-          [zona]="form().timezone"
           [falta]="faltaDeSemana()"
           (semanaChange)="update('week', $event)"
         />

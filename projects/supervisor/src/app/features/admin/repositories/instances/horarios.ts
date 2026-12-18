@@ -12,34 +12,23 @@ import { HorarioUsoService } from '../state/horario-uso.service';
 import { CLAVE_DE_USO, usosDelHorario } from '../state/horario-usos';
 import { gruposDeLaSemana, MINUTOS_DEL_DIA, resumenDeLaSemana, textoDeFranja } from '../state/horarios.core.mjs';
 import { type Horario, HorariosStore } from '../state/horarios.store';
-import { lugarDeZona } from '../state/zonas-horarias';
 
 interface Datos {
   readonly resumen: (h: Horario) => string;
   readonly celda: (h: Horario) => ScheduleCell;
   readonly uso: (h: Horario) => string;
   readonly usos: (h: Horario) => readonly UseEntry[];
-  readonly zona: (h: Horario) => string;
 }
 
 /**
  * Nombre, descripción, horario (la semana en texto), estado y uso (qué grupos lo usan, sus nombres al pasar,
- * como en Tipificaciones: DD-254). Lo demás, en su editor.
+ * como en Tipificaciones: DD-254). Lo demás, en su editor. Sin columna de zona: en la fase 1 todas las horas son de la España
+ * peninsular (DD-302).
  */
 const columnas = (d: Datos): readonly RepoColumnDef<Horario>[] => [
   // Sin ancho: es la columna que crece.
   { key: 'name', labelKey: 'repositories.columns.name', kind: 'text', accessor: (i) => i.name, emphasis: true, sortable: true },
   { key: 'description', labelKey: 'repositories.columns.description', kind: 'truncate', accessor: (i) => i.description, sortable: true, hideBelow: 1000 },
-  {
-    key: 'timezone',
-    labelKey: 'repositories.horarios.timezone',
-    kind: 'text',
-    width: '160px',
-    // El lugar, no el nombre técnico: «Ciudad de México», no «America/Mexico_City».
-    accessor: d.zona,
-    sortable: true,
-    hideBelow: 900,
-  },
   {
     key: 'week',
     // El horario dibujado: grupos de días con su franja y su barra de 24 h; el detalle por día, en el tooltip.
@@ -114,21 +103,17 @@ export class HorariosPageComponent {
       },
       resumen: (h) => resumenDeLaSemana(h.week, this.textos().dias, this.textos().cerrado, this.textos().siempre),
       uso: (h) => this.usoTexto(h.id),
-      zona: (h) => {
-        this.lang();
-        return lugarDeZona(h.timezone, (clave) => this.translate.instant(clave) as string);
-      },
       usos: (h) => {
         this.lang();
         return usosDelHorario(h.id, this.groupsStore.groups(), this.serviciosVui.items()).map((u) => ({
           label: this.translate.instant(`repositories.horarios.uses.${CLAVE_DE_USO[u.tipo]}`) as string,
-          tone: u.tipo === 'calendarios' ? ('warning' as const) : ('info' as const),
+          tone: u.tipo === 'grupos' ? ('info' as const) : ('warning' as const),
           names: u.items.map((i) => i.nombre),
         }));
       },
     }),
     fields: [{ key: 'name', labelKey: 'repositories.columns.name', type: 'text', required: true, placeholderKey: 'repositories.horarios.name_placeholder' }],
-    searchKeys: ['name', 'timezone', 'description'],
+    searchKeys: ['name', 'description'],
     filePrefix: 'horarios',
     sheetNameKey: 'repositories.horarios.title',
     uso: { aviso: (ids) => this.uso.aviso(ids), soltar: (ids) => this.uso.soltar(ids) },

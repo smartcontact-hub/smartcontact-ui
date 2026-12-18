@@ -142,12 +142,28 @@ export const HORARIOS: readonly HorariosAutoria[] = [
             id: 'hibrido',
             title: 'Horarios, la solución',
             summary:
-              'La elegida para producción: la tabla con lo mejor del cierre. El editor es solo la semana, dibujada en un mapa de 24 h, y dónde se aplica va junto al título.',
+              'La de producción, en su fase 1: la tabla con lo mejor del cierre. El editor es solo la semana, dibujada en un mapa de 24 h, con tres franjas por día como mucho y en hora peninsular.',
             origin: 'Sale de la tabla y del cierre',
             source: PR(689),
             links: [
               { label: 'Lista', href: 'https://sc-supervisor.pages.dev/admin/horarios' },
               { label: 'Editor', href: 'https://sc-supervisor.pages.dev/admin/horarios/editar/1' },
+            ],
+          },
+          {
+            // DD-302: desarrollo construye antes la fase 1 (la de producción); esta es la entrega entera, congelada para después.
+            id: 'fase-2',
+            title: 'Horarios, fase 2',
+            summary:
+              'La entrega entera, congelada para la segunda fase: cuatro franjas por día, la zona horaria con «Ahora allí» y «Guardar como copia» al guardar uno en uso.',
+            origin: 'Congelada de la solución',
+            source: {
+              label: 'Su rama congelada',
+              href: 'https://github.com/smartcontact-hub/smartcontact-ui/tree/proto/sismac-4455-fase-2',
+            },
+            links: [
+              { label: 'Lista', href: 'https://proto-sismac-4455-fase-2.sc-supervisor.pages.dev/admin/horarios' },
+              { label: 'Editor', href: 'https://proto-sismac-4455-fase-2.sc-supervisor.pages.dev/admin/horarios/editar/9' },
             ],
           },
           {

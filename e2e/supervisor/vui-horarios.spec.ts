@@ -71,13 +71,25 @@ test('fase 2: el horario se elige y se mira; sus horas se editan en Repositorios
   await expect(panel(page).getByRole('button', { name: 'Crear horario en Repositorios', exact: true })).toBeVisible();
 });
 
-test('Repositorios › Horarios: «Aplicado en» cuenta los nodos del VUI que siguen al horario y lleva a cada uno', async ({ page }) => {
+test('Repositorios › Horarios: «Aplicado en» cuenta los nodos del VUI entre los sitios de Voice y lleva a cada uno', async ({ page }) => {
   await goto(page, 'admin/horarios/editar/1');
-  const aplicado = page.getByRole('button', { name: '4 nodos del VUI', exact: true });
+  const aplicado = page.getByRole('button', { name: '5 sitios de Voice', exact: true });
   await aplicado.click();
-  const enlace = page.getByRole('link', { name: 'Atención al cliente › En horario de atención' });
+  const enlace = page.getByRole('link', { name: 'IVR › Atención al cliente › En horario de atención' });
   await expect(enlace).toBeVisible();
   await enlace.click();
   await expect(page).toHaveURL(/\/vui-designer\/1\?nodo=/);
   await expect(page.getByRole('treeitem', { name: 'En horario de atención', selected: true })).toBeVisible();
+});
+
+test('Repositorios › Horarios: al eliminar un horario, los nodos del VUI que lo seguían se quedan con sus horas', async ({ page }) => {
+  await goto(page, 'admin/horarios');
+  await page.getByRole('row').filter({ hasText: 'Postventa' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: /Eliminar/ }).click();
+  await expect(page.getByText('En Voice lo usan 3 sitios: se quedan con sus horas como propias.')).toBeVisible();
+  await page.getByRole('button', { name: 'Eliminar', exact: true }).last().click();
+
+  await goto(page, 'vui-designer/3');
+  await expect(page.getByRole('treeitem', { name: 'Atención de postventa' })).toContainText('Horario propio');
+  await expect(page.getByRole('treeitem', { name: 'Fuera de horario' })).toContainText('Fuera del horario propio');
 });

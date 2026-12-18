@@ -69,13 +69,11 @@ export const HORARIOS_SEMILLA = [
   {
     ...base,
     id: 6,
-    name: 'Horario LATAM',
-    timezone: 'America/Mexico_City',
-    // Sus horas son de Ciudad de México, como dice su zona (DD-289). Antes eran 14:00–22:00, las de Madrid escritas con la zona de
-    // México: el apaño de cuando un horario no tenía zona, que es justo lo que la zona viene a quitar.
-    description: 'Atención a Latinoamérica en hora de Ciudad de México',
-    week: semana([[480, 1020]]),
-    holidayCalendarIds: [2],
+    name: 'Citas',
+    // Tres franjas, el máximo de un día en la fase 1 (DD-302): un ejemplo de verdad del tope. Era «Horario LATAM», en hora de
+    // Ciudad de México: sin zonas en la fase 1, todas las horas son de la España peninsular.
+    description: 'Citas con pausa a media mañana y a mediodía',
+    week: semana([[480, 600], [660, 840], [960, 1200]], []),
   },
   { ...base, id: 7, name: 'Emergencias 24/7', description: 'Cobertura continua sin interrupciones', week: semana([[0, 1440]], [[0, 1440]]) },
   { ...base, id: 8, name: 'Horario de verano', description: 'Jornada intensiva de verano (julio–agosto)', status: 'inactive', week: semana([[480, 900]]) },

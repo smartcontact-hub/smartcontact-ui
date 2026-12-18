@@ -7,7 +7,7 @@
       [options]="opciones()"
       optionLabel="label"
       optionValue="value"
-      [value]="horario()?.horarioId ?? null"
+      [value]="valorElegido()"
       [helperText]="resumen()"
       (valueChange)="elegir($event)"
     />
@@ -36,10 +36,12 @@
           [severity]="propio() ? 'warn' : 'info'"
         />
         <p class="vh__origen-texto sc-text-body-regular">
-          {{ (propio() ? 'vui.horario.own_hint' : 'vui.horario.linked_hint') | translate: { schedule: delRepo()?.name ?? '' } }}
+          {{ claveDelOrigen() | translate: { schedule: origen() } }}
         </p>
         @if (propio()) {
-          <sc-button variant="secondary" appearance="text" size="sm" [label]="'vui.horario.relink' | translate" (clicked)="volverAlRepositorio($event)" />
+          @if (delRepo()) {
+            <sc-button variant="secondary" appearance="text" size="sm" [label]="'vui.horario.relink' | translate" (clicked)="volverAlRepositorio($event)" />
+          }
         } @else if (delRepo(); as repo) {
           <a class="vh__enlace sc-text-body-semibold" [routerLink]="['/admin/horarios/editar', repo.id]">{{ 'vui.horario.open_repo' | translate }}</a>
         }
@@ -79,7 +81,7 @@
       <!-- Fase 2: se elige y se mira; las horas se editan en Repositorios. -->
       @if (propio()) {
         <sc-message severity="warn" variant="outlined" class="vh__aviso">
-          <span class="vh__aviso-texto">{{ 'vui.horario.phase2_own' | translate: { schedule: delRepo()?.name ?? '' } }}</span>
+          <span class="vh__aviso-texto">{{ 'vui.horario.phase2_own' | translate: { schedule: origen() } }}</span>
           <sc-button variant="warn" appearance="text" size="sm" [label]="'vui.horario.create_in_repo' | translate" (clicked)="crearEnRepositorios()" />
         </sc-message>
       } @else if (delRepo(); as repo) {

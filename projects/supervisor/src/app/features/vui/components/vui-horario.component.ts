@@ -29,6 +29,9 @@ import { lugarSiEsOtroReloj } from '@features/admin/repositories/state/zonas-hor
 import { type CasoDeHorario, type HorarioDeNodo, type NodoVui, nodosDe } from '../state/vui.model';
 
 /** La hora de los nodos en la fase 1: la peninsular de España, sin zonas (Canarias, a mano). */
+/** El valor del desplegable para unas horas propias cuyo horario del repositorio se eliminó. */
+const PROPIO_SIN_REPO = 'propio';
+
 export const ZONA_DE_LOS_NODOS = 'Europe/Madrid';
 /** Las franjas por día que guarda hoy el motor de Voice. En la fase 2 llega la cuarta, con el repositorio. */
 export const FRANJAS_DEL_NODO = 3;
@@ -99,6 +102,17 @@ export class VuiHorarioComponent {
     return id === null ? null : (this.horariosStore.items().find((h) => h.id === id) ?? null);
   });
 
+  /** De dónde salen sus horas, en una frase: del repositorio, propias o propias de un horario que se eliminó. */
+  protected readonly claveDelOrigen = computed(() => {
+    const propio = this.propio();
+    if (!propio) return 'vui.horario.linked_hint';
+    return propio.origen ? 'vui.horario.own_deleted_hint' : 'vui.horario.own_hint';
+  });
+  /** Lo elegido en el desplegable: el horario del repositorio, «Propio de este nodo» si el suyo se eliminó, o ninguno. */
+  protected readonly valorElegido = computed(() => this.horario()?.horarioId ?? (this.propio() ? PROPIO_SIN_REPO : null));
+  /** El nombre del horario del que salen sus horas: el del repositorio, o el que tenía si se eliminó. */
+  protected readonly origen = computed(() => this.propio()?.origen ?? this.delRepo()?.name ?? '');
+
   /** La semana que se ve (las noches en sus dos trozos, como la edita el mapa). */
   protected readonly semana = computed<Semana>(() => partirMedianoche(this.propio()?.semana ?? this.delRepo()?.week ?? []));
   protected readonly festivos = computed<readonly number[]>(() => this.propio()?.festivos ?? this.delRepo()?.holidayCalendarIds ?? []);
@@ -125,10 +139,12 @@ export class VuiHorarioComponent {
     const actual = this.horario()?.horarioId ?? null;
     const cabe = (h: { timezone: string; week: Semana }): boolean =>
       this.fase() === 2 || (h.timezone === ZONA_DE_LOS_NODOS && partirMedianoche(h.week).every((d) => d.length <= FRANJAS_DEL_NODO));
-    const horarios = this.horariosStore
+    const horarios: { value: number | string | null; label: string }[] = this.horariosStore
       .items()
       .filter((h) => h.id === actual || (h.status === 'active' && cabe(h)))
       .map((h) => ({ value: h.id, label: h.name }));
+    // Horas propias de un horario que ya no está: se enseñan como lo que son, no como «Sin horario».
+    if (actual === null && this.propio()) horarios.unshift({ value: PROPIO_SIN_REPO, label: this.translate.instant('vui.horario.state_own') as string });
     return [{ value: null, label: this.translate.instant('vui.horario.none') as string }, ...horarios];
   });
 
@@ -171,7 +187,7 @@ export class VuiHorarioComponent {
     this.lang();
     const lista = this.descolgados();
     if (lista.length === 0) return null;
-    const nombre = this.delRepo()?.name ?? '';
+    const nombre = this.origen();
     return lista.length === 1
       ? (this.translate.instant('vui.horario.drift_one', { node: lista[0]!.nombre, schedule: nombre }) as string)
       : (this.translate.instant('vui.horario.drift', { count: lista.length, schedule: nombre }) as string);
@@ -184,6 +200,7 @@ export class VuiHorarioComponent {
   }
 
   protected elegir(valor: unknown): void {
+    if (valor === PROPIO_SIN_REPO) return;
     const id = typeof valor === 'number' ? valor : null;
     const actual = this.horario();
     if (id === (actual?.horarioId ?? null) && !actual?.propio) return;
@@ -200,9 +217,11 @@ export class VuiHorarioComponent {
   private hacerPropio(semana: Semana, festivos: readonly number[]): void {
     const h = this.horario();
     const repo = this.delRepo();
-    if (!h || !repo) return;
-    const comoElRepo = mismaSemana(semana, repo.week) && mismosFestivos(festivos, repo.holidayCalendarIds);
-    this.emitir({ ...h, propio: comoElRepo ? null : { semana: unirMedianoche(semana), festivos: [...festivos] } });
+    if (!h) return;
+    // Sin su horario en el repositorio (se eliminó), siguen siendo propias: no hay a qué volver.
+    const comoElRepo = !!repo && mismaSemana(semana, repo.week) && mismosFestivos(festivos, repo.holidayCalendarIds);
+    const origen = this.propio()?.origen;
+    this.emitir({ ...h, propio: comoElRepo ? null : { semana: unirMedianoche(semana), festivos: [...festivos], ...(origen ? { origen } : {}) } });
   }
 
   protected cambiarSemana(semana: Semana): void {

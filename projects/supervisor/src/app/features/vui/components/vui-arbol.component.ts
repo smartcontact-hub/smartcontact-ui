@@ -91,10 +91,10 @@ export class VuiArbolComponent {
 
   private etiquetaDeHorario(n: NodoVui, nombres: ReadonlyMap<number, string>): FilaDelArbol['horario'] {
     const h = n.tipo === 'marcador' ? n.horario : null;
-    if (!h || h.horarioId === null) return null;
+    if (!h || (h.horarioId === null && !h.propio)) return null;
     const propio = !!h.propio;
     const clave = `vui.tree.${propio ? 'own' : 'linked'}_${h.caso === 'fuera' ? 'out' : 'in'}`;
-    return { texto: this.translate.instant(clave, { name: nombres.get(h.horarioId) ?? '' }) as string, fuera: h.caso === 'fuera', propio };
+    return { texto: this.translate.instant(clave, { name: h.horarioId === null ? '' : (nombres.get(h.horarioId) ?? '') }) as string, fuera: h.caso === 'fuera', propio };
   }
 
   /** La fila de una plantilla del árbol (el contexto de `p-tree` no lleva tipo). */

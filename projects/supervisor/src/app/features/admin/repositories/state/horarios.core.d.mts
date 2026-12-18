@@ -154,6 +154,7 @@ export function normalizarHorario(crudo: Record<string, unknown>): Horario;
 export function siguienteId(lista: readonly { id: number }[]): number;
 export declare const FRANJA_MINIMA: number;
 export declare const FRANJAS_POR_DIA: number;
+export declare const ZONA_PENINSULAR: string;
 export declare const NOMBRE_MAXIMO: number;
 export declare const DESCRIPCION_MAXIMA: number;
 export declare function duracionDe(franja: Franja): number;

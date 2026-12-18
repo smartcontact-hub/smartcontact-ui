@@ -52,7 +52,7 @@ export class VuiServiciosPageComponent {
     const nombres = new Map(this.horariosStore.items().map((h) => [h.id, h.name]));
     return this.store.items().map((s) => {
       const conHorario = nodosConHorario(s);
-      const enlazados = conHorario.filter((n) => !n.horario!.propio).map((n) => nombres.get(n.horario!.horarioId!) ?? '');
+      const enlazados = conHorario.filter((n) => !n.horario!.propio && n.horario!.horarioId !== null).map((n) => nombres.get(n.horario!.horarioId!) ?? '');
       return {
         ...s,
         colas: colasDe(s),

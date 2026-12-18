@@ -22,12 +22,22 @@ export type CasoDeHorario = 'dentro' | 'fuera';
  * pasa a ser PROPIO de ese nodo (`propio`), como una tipificación cambiada en Voice: desde entonces lo que cambie en
  * Repositorios ya no le llega. Sin `propio`, el nodo sigue al repositorio en cascada.
  *
+ * Si el horario del repositorio se elimina, los nodos se quedan con sus horas como propias y sueltan su id (`horarioId`
+ * null, con `origen`): el siguiente horario que se cree heredaría ese id (DD-252, DD-302).
+ *
  * Fase 2: el nodo solo elige el horario y lo enseña; se edita en Repositorios. `propio` no se usa.
  */
 export interface HorarioDeNodo {
   readonly caso: CasoDeHorario;
   readonly horarioId: number | null;
-  readonly propio: { readonly semana: Semana; readonly festivos: readonly number[] } | null;
+  readonly propio: HorasPropias | null;
+}
+
+/** Las horas de un nodo cambiadas en él. `origen`: el nombre del horario del que partió, si ya no está en el repositorio. */
+export interface HorasPropias {
+  readonly semana: Semana;
+  readonly festivos: readonly number[];
+  readonly origen?: string;
 }
 
 export interface NodoVui {
@@ -94,5 +104,5 @@ export function colasDe(servicio: ServicioVui): string[] {
 
 /** Los nodos del flujo con condición de horario. */
 export function nodosConHorario(servicio: ServicioVui): NodoVui[] {
-  return nodosDe(servicio.flujo).filter((n) => n.tipo === 'marcador' && !!n.horario && n.horario.horarioId !== null);
+  return nodosDe(servicio.flujo).filter((n) => n.tipo === 'marcador' && !!n.horario && (n.horario.horarioId !== null || !!n.horario.propio));
 }

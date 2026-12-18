@@ -1573,8 +1573,8 @@
       "usage_groups_one": "1 groupe",
       "usage_calendars": "{{count}} calendriers",
       "usage_calendars_one": "1 calendrier",
-      "usage_vui": "{{count}} nœuds VUI",
-      "usage_vui_one": "1 nœud VUI",
+      "usage_voice": "{{count}} endroits dans Voice",
+      "usage_voice_one": "1 endroit dans Voice",
       "usage_and": "et",
       "see_uses": "Utilisé dans {{count}} endroits",
       "see_uses_one": "Utilisé dans 1 endroit",
@@ -1653,6 +1653,7 @@
       "col_schedule": "Horaire",
       "uses": {
         "calendars": "Calendriers",
+        "voice": "Voice",
         "groups": "Groupes",
         "vui": "VUI",
         "mailboxes": "Boîtes mail",
@@ -1779,7 +1780,7 @@
         "slots_vacia": "Une plage commence et finit à la même heure",
         "slots_solape": "Deux plages se chevauchent",
         "slots_noche": "Seule la dernière plage peut finir le lendemain",
-        "week_muchas": "4 plages par jour au maximum",
+        "week_muchas": "3 plages par jour au maximum",
         "week_corta": "Une plage dure au moins 30 minutes"
       },
       "cols": {
@@ -1811,6 +1812,10 @@
       "active_hint": "Seuls les horaires actifs peuvent être choisis dans un groupe.",
       "in_use_bulk": "{{count}} groupes les utilisent\u00a0: ils n’auront plus d’horaire et seront ouverts à toute heure.",
       "in_use_bulk_one": "1 groupe les utilise\u00a0: il n’aura plus d’horaire et sera ouvert à toute heure.",
+      "in_use_voice": "{{count}} endroits dans Voice l’utilisent : ils gardent ses horaires comme les leurs.",
+      "in_use_voice_one": "1 endroit dans Voice l’utilise : il garde ses horaires comme les siens.",
+      "in_use_voice_bulk": "{{count}} endroits dans Voice les utilisent : ils gardent leurs horaires comme les leurs.",
+      "in_use_voice_bulk_one": "1 endroit dans Voice les utilise : il garde leurs horaires comme les siens.",
       "festivos_leave": {
         "title": "Sauvegarder les modifications ?",
         "body": "Pour aller à Jours fériés, sauvegardez d'abord l'horaire."
@@ -1820,9 +1825,8 @@
       "save_in_use": {
         "title": "Le modifier aux {{count}} endroits ?",
         "title_one": "Le modifier là où il est utilisé ?",
-        "body": "Il est utilisé par {{uses}}. Pour simplement essayer d'autres horaires, enregistrez-le comme copie : rien ne change.",
-        "copy": "Enregistrer comme copie",
-        "body_one": "Il est utilisé par {{uses}}. Pour simplement essayer d'autres horaires, enregistrez-le comme copie : rien ne change."
+        "body": "Il est utilisé par {{uses}}. Pour essayer d'autres horaires sans le modifier, dupliquez-le depuis la liste.",
+        "body_one": "Il est utilisé par {{uses}}. Pour essayer d'autres horaires sans le modifier, dupliquez-le depuis la liste."
       },
       "zones": {
         "madrid": "Madrid",
@@ -1865,7 +1869,7 @@
       },
       "usage_search_groups": "Rechercher un groupe",
       "usage_search_calendars": "Rechercher un calendrier",
-      "usage_search_vui": "Rechercher un nœud",
+      "usage_search_voice": "Rechercher dans Voice",
       "usage_no_match": "Aucun résultat pour « {{query}} »"
     },
     "festivos": {
@@ -3463,6 +3467,7 @@
       "state_own": "Propre à ce nœud",
       "linked_hint": "Suit «\u00a0{{schedule}}\u00a0»\u00a0: ce qui change dans Référentiels change ici.",
       "own_hint": "Parti de «\u00a0{{schedule}}\u00a0» et modifié ici\u00a0: les changements dans Référentiels ne lui parviennent plus.",
+      "own_deleted_hint": "Parti de «\u00a0{{schedule}}\u00a0», supprimé de Référentiels\u00a0: le nœud a gardé ses heures.",
       "relink": "Revenir à celui du référentiel",
       "relink_title": "Revenir à l’horaire du référentiel",
       "relink_body": "Les heures et les jours fériés de ce nœud redeviennent ceux de «\u00a0{{schedule}}\u00a0».",

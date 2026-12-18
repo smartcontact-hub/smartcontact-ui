@@ -58,8 +58,9 @@ eso en una pantalla del Supervisor.
    un globo de confirmación.
 4. **Fase 2**: se elige y se mira (la semana en solo lectura), con «Editar en Repositorios»; un nodo con horas propias de
    la fase 1 ofrece «Crear horario en Repositorios», que crea uno con su nombre y lo enlaza.
-5. **«Aplicado en»** de Repositorios › Horarios cuenta los nodos del VUI que siguen al horario (no los propios) y lleva a
-   cada uno; los sitios se unen con coma y una «y» antes del último.
+5. **«Aplicado en»** de Repositorios › Horarios cuenta los nodos del VUI que siguen al horario (no los propios) entre los
+   sitios de Voice de DD-302 §4, como los de IVR, y lleva a cada uno; Click to Call y Memory siguen siendo de ejemplo. Al
+   eliminar el horario, esos nodos se quedan con sus horas y sus festivos como propios.
 
 **Razón** · El árbol de producción no se pudo abrir solo leyendo; la forma sale de la captura del diseñador de producción
 y de lo acordado con desarrollo. `p-tree` da el teclado y la accesibilidad de un árbol sin hacerlo a mano
@@ -71,6 +72,55 @@ horas también en la fase 2: contradice el selector de solo lectura acordado.
 **Consecuencias** · La vista de la semana de Horarios admite otro tope de franjas (`maxFranjas`) y un modo de solo
 lectura. Quedan por confirmar con desarrollo qué pasa con los nodos propios al llegar la fase 2 y la acción del
 marcador, que no se pudo ver en producción.
+
+## DD-302 · 2026-12-18 — Horarios en dos fases: la fase 1, como Voice hoy (tres franjas por día, sin zona y el aviso de guardar con dos botones); la entrega entera, congelada para la fase 2 (enmienda DD-271, DD-289 y DD-294)
+
+**Contexto** · Al revisar la entrega de Horarios (SISMAC-4455), desarrollo midió que construirla tal cual obligaba a cambiar
+todo lo que usa horarios en Voice (IVR, centralita, AED, Click to Call y Memory): Voice guarda en cada día como mucho tres
+pares de inicio y fin, y no tiene zonas horarias. El editor admitía cuatro franjas por día y una zona por horario (DD-271,
+DD-289). Con tres franjas y sin zona, el comportamiento de las franjas (estirar, partir, copiar) les vale tal cual. Contaron
+además cómo convive el repositorio con Voice en la fase 1: un horario del repositorio se carga en un nodo de IVR, en Click
+to Call o en Memory y queda unido a él (también los de hoy, el día de la migración); guardarlo en el repositorio lo cambia
+en todos; editarlo en el nodo lo deja como propio de ese nodo, como las tipificaciones. El aviso de guardar un horario en
+uso era el único con tres botones, una variante del aviso que desarrollo no quiere sumar ahora.
+
+**Decisión** ·
+1. **Tres franjas por día como mucho**, contadas como se ve el día de 0 a 24 h, que es como lo guarda Voice: la madrugada de
+   un turno de noche ocupa una de las tres del día siguiente. Con tres, el «+» se apaga y lo dice («El lunes ya tiene 3
+   franjas, el máximo»), dibujar otra enseña «Máximo 3» y no se crea, y partir una franja no se ofrece. El tope vive en
+   `FRANJAS_POR_DIA` (`horarios.core.mjs`), y la validación lo cuenta con `partirMedianoche`.
+2. **Sin zona horaria**: todas las horas son de la España peninsular (`ZONA_PENINSULAR`). Salen el campo «Zona horaria» del
+   editor, «Ahora allí» y la columna de la lista. Lo guardado con otra zona se lee en la peninsular. La raya de ahora y «Hoy»
+   van en hora peninsular; quien mira desde otro reloj lee «Hoy en Madrid», como hasta ahora.
+3. **El aviso de guardar un horario en uso, con dos botones**: Cancelar y Guardar. Sale «Guardar como copia»; el texto dice
+   cómo probar otras horas sin tocarlo («duplícalo desde la lista»).
+4. **«Aplicado en» dice los sitios de Voice que lo cargaron**, junto a los grupos que atienden el chat con él: guardar se los
+   cambia a todos y el aviso los cuenta («Lo usan 1 grupo y 2 sitios de Voice»). Salen los calendarios, que llegan con
+   Calendarios. El prototipo no tiene Voice: los sitios son de ejemplo por horario, como lo eran los calendarios.
+   **Eliminar un horario que usa Voice** no deja a esos sitios sin horario: se quedan con sus horas como propias, igual que
+   al editarlo en el nodo, y el diálogo de eliminar lo dice («En Voice lo usan 2 sitios: se quedan con sus horas como
+   propias.»). Los grupos siguen como hasta ahora (DD-252): vuelven a «Siempre».
+5. **La entrega entera se congela para la fase 2** en la rama `proto/sismac-4455-fase-2` (el commit de la entrega del
+   2026-12-17, `50c06261`), con su ficha en el Lab de sc-docs. La fase 2 trae de vuelta la cuarta franja, la zona y, en
+   Voice, el selector de solo lectura con el enlace a Repositorios.
+
+**Razón** · Desarrollo puede construir la fase 1 sin implicar a los equipos de Voice; la entrega entera habría esperado a
+todos. Lo que la fase 1 quita no se pierde: está congelado y es la fase 2.
+
+**Descartadas** ·
+- *Contar las franjas por día sin partir los turnos de noche* (como se guardan aquí): un martes podría tener tres franjas
+  propias y la madrugada del lunes, cuatro tramos que Voice no admite.
+- *Esconder la zona y la cuarta franja con un interruptor y dejar el código*: desarrollo parte del código del prototipo, y
+  se llevaría la fase 2 apagada dentro. La fase 2 está congelada.
+- *Dejar «Aplicado en» solo con los grupos*: guardar cambiaría nodos de IVR sin decirlo.
+- *Al eliminar, dejar sin horario los sitios de Voice, como a los grupos*: un nodo «Fuera de horario» de una IVR se quedaría
+  sin saber cuándo se atiende.
+
+**Consecuencias** · La entrega de SISMAC-4455 (congelada, especificación y COA) se rehace para la fase 1. Quedan para
+contrastar con desarrollo que los nodos de Voice se queden con las horas al eliminar el horario (§4), y que en Voice el
+campo de hora solo acepta «0900» (el nuestro lee «9», «9:00» o «900», DD-278).
+
+---
 
 ## DD-301 · 2026-12-18 — Los triggers de una cuenta de Email se ordenan arrastrando: ese orden es el de ejecución, y la acción por defecto cierra la lista, fija (enmienda DD-298 §1)
 
@@ -379,6 +429,8 @@ y `start:*`. Lo cuentan `CLAUDE.md` y `docs/coordinacion.md` §Retoques con el u
 
 ## DD-294 · 2026-12-16 — El editor de Horarios, más sencillo: los datos y la semana en dos tarjetas, copiar el día a los que se marquen, las horas de cada día y el clic derecho en el mapa
 
+> **Enmendada después** · §1 y §3 por DD-302 (2026-12-18): la tarjeta «General» sin zona, y «Aplicado en» con los sitios de Voice en vez de los calendarios. Lo vigente es lo que dice esa entrada.
+
 **Contexto** · Al revisar el editor cerrado (DD-293) para rehacer la entrega, producto lo comparó con la tabla de la propuesta
 de diseño (nombre, descripción y zona en una fila de campos; las horas de cada día a la derecha del mapa; la leyenda; «Este
 horario se usa en 11 sitios») y señaló cinco cosas: el título que se escribe y la caja de la descripción debajo eran dos
@@ -666,6 +718,8 @@ Cuando el iframe esté montado, BI ajusta los contenedores a las resoluciones re
 ---
 
 ## DD-289 · 2026-12-14 — Horarios en varias zonas: la hora de allí junto a la tuya, el cambio de hora resuelto y un horario nuevo en la zona de la cuenta
+
+> **Enmendada después** · entera por DD-302 (2026-12-18): en la fase 1 no hay zona horaria y todas las horas son de la España peninsular; lo de esta entrada vuelve en la fase 2. Lo vigente es lo que dice esa entrada.
 
 **Contexto** · En la revisión de Horarios con posventa salió que, con servicios en varios países (Latinoamérica es lo primero
 que sale fuera), quien configura hace a mano la cuenta de la diferencia de hora; que hoy, en producción, las horas de un
@@ -1474,7 +1528,7 @@ que sea la regla de los editores de una sola vista (Horarios, Festivos…), no u
 
 ## DD-271 · 2026-12-01 — El editor de la semana de Horarios: las mismas acciones en cada día, las horas en la barra y copiar sin fundir
 
-> **Enmendada después** · DD-277 (2026-12-11), DD-281 (2026-12-13) y DD-294 (2026-12-16). Lo vigente es lo que dicen esas entradas.
+> **Enmendada después** · DD-277 (2026-12-11), DD-281 (2026-12-13), DD-294 (2026-12-16) y DD-302 (2026-12-18), que en la fase 1 deja el tope en tres franjas por día. Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · En el editor de la semana (mapa de arrastre), cada día llevaba a su derecha los campos de hora de sus
 franjas: dos visibles, el resto tras un «+N», y el «+» desaparecía con dos franjas. Una prueba de estrés lo midió: la

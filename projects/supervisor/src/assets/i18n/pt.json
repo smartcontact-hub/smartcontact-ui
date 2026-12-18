@@ -1573,8 +1573,8 @@
       "usage_groups_one": "1 grupo",
       "usage_calendars": "{{count}} calendários",
       "usage_calendars_one": "1 calendário",
-      "usage_vui": "{{count}} nós do VUI",
-      "usage_vui_one": "1 nó do VUI",
+      "usage_voice": "{{count}} lugares no Voice",
+      "usage_voice_one": "1 lugar no Voice",
       "usage_and": "e",
       "see_uses": "Usado em {{count}} lugares",
       "see_uses_one": "Usado em 1 lugar",
@@ -1653,6 +1653,7 @@
       "col_schedule": "Horário",
       "uses": {
         "calendars": "Calendários",
+        "voice": "Voice",
         "groups": "Grupos",
         "vui": "VUI",
         "mailboxes": "Caixas de e-mail",
@@ -1779,7 +1780,7 @@
         "slots_vacia": "Uma faixa começa e acaba à mesma hora",
         "slots_solape": "Duas faixas sobrepõem-se",
         "slots_noche": "Só a última faixa pode acabar no dia seguinte",
-        "week_muchas": "No máximo 4 faixas por dia",
+        "week_muchas": "No máximo 3 faixas por dia",
         "week_corta": "Uma faixa dura pelo menos 30 minutos"
       },
       "cols": {
@@ -1811,6 +1812,10 @@
       "active_hint": "Só os horários ativos se podem escolher num grupo.",
       "in_use_bulk": "São usados por {{count}} grupos: ficarão sem horário e atenderão a qualquer hora.",
       "in_use_bulk_one": "São usados por 1 grupo: ficará sem horário e atenderá a qualquer hora.",
+      "in_use_voice": "É usado por {{count}} lugares no Voice: ficam com o horário como próprio.",
+      "in_use_voice_one": "É usado por 1 lugar no Voice: fica com o horário como próprio.",
+      "in_use_voice_bulk": "São usados por {{count}} lugares no Voice: ficam com o horário como próprio.",
+      "in_use_voice_bulk_one": "São usados por 1 lugar no Voice: fica com o horário como próprio.",
       "festivos_leave": {
         "title": "Salvar as alterações?",
         "body": "Para ir a Feriados, salve antes o horário."
@@ -1820,9 +1825,8 @@
       "save_in_use": {
         "title": "Alterar nos {{count}} lugares?",
         "title_one": "Alterar onde é usado?",
-        "body": "É usado por {{uses}}. Se você só quer testar outro horário, salve como cópia: nada muda.",
-        "copy": "Salvar como cópia",
-        "body_one": "É usado por {{uses}}. Se você só quer testar outro horário, salve como cópia: nada muda."
+        "body": "É usado por {{uses}}. Para testar outro horário sem alterá-lo, duplique-o na lista.",
+        "body_one": "É usado por {{uses}}. Para testar outro horário sem alterá-lo, duplique-o na lista."
       },
       "zones": {
         "madrid": "Madri",
@@ -1865,7 +1869,7 @@
       },
       "usage_search_groups": "Pesquisar grupo",
       "usage_search_calendars": "Pesquisar calendário",
-      "usage_search_vui": "Pesquisar nó",
+      "usage_search_voice": "Pesquisar no Voice",
       "usage_no_match": "Nenhum com “{{query}}”"
     },
     "festivos": {
@@ -3463,6 +3467,7 @@
       "state_own": "Próprio deste nó",
       "linked_hint": "Segue «{{schedule}}»: o que mudar em Repositórios muda aqui.",
       "own_hint": "Partiu de «{{schedule}}» e foi alterado aqui: o que mudar em Repositórios já não lhe chega.",
+      "own_deleted_hint": "Partiu de «{{schedule}}», que foi eliminado dos Repositórios: o nó ficou com as suas horas.",
       "relink": "Voltar ao do repositório",
       "relink_title": "Voltar ao horário do repositório",
       "relink_body": "As horas e os feriados deste nó voltam a ser os de «{{schedule}}».",
