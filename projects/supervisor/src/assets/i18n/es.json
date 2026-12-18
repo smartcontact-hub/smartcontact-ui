@@ -1573,6 +1573,8 @@
       "usage_groups_one": "1 grupo",
       "usage_calendars": "{{count}} calendarios",
       "usage_calendars_one": "1 calendario",
+      "usage_voice": "{{count}} sitios de Voice",
+      "usage_voice_one": "1 sitio de Voice",
       "usage_and": "y",
       "see_uses": "Usado en {{count}} sitios",
       "see_uses_one": "Usado en 1 sitio",
@@ -1632,8 +1634,8 @@
         "add_break_at": "Partir a las {{time}}",
         "no_fit_short": "No cabe",
         "no_fit": "No cabe el {{day}}: pisaría otra franja",
-        "max_short": "Máximo 4",
-        "max_full": "El {{day}} ya tiene 4 franjas, el máximo",
+        "max_short": "Máximo 3",
+        "max_full": "El {{day}} ya tiene 3 franjas, el máximo",
         "copy_weekdays": "Laborables",
         "copy_every_day": "Todos",
         "duration_h": "{{h}} h",
@@ -1651,6 +1653,7 @@
       "col_schedule": "Horario",
       "uses": {
         "calendars": "Calendarios",
+        "voice": "Voice",
         "groups": "Grupos",
         "vui": "VUI",
         "mailboxes": "Buzones de email",
@@ -1777,7 +1780,7 @@
         "slots_vacia": "Una franja empieza y acaba a la misma hora",
         "slots_solape": "Dos franjas se pisan",
         "slots_noche": "Solo la última franja puede acabar al día siguiente",
-        "week_muchas": "Como mucho 4 franjas por día",
+        "week_muchas": "Como mucho 3 franjas por día",
         "week_corta": "Una franja dura al menos 30 minutos"
       },
       "cols": {
@@ -1809,6 +1812,10 @@
       "active_hint": "Solo los horarios activos se pueden elegir en un grupo.",
       "in_use_bulk": "Los usan {{count}} grupos: se quedarán sin horario y atenderán a cualquier hora.",
       "in_use_bulk_one": "Los usa 1 grupo: se quedará sin horario y atenderá a cualquier hora.",
+      "in_use_voice": "En Voice lo usan {{count}} sitios: se quedan con sus horas como propias.",
+      "in_use_voice_one": "En Voice lo usa 1 sitio: se queda con sus horas como propias.",
+      "in_use_voice_bulk": "En Voice los usan {{count}} sitios: se quedan con sus horas como propias.",
+      "in_use_voice_bulk_one": "En Voice los usa 1 sitio: se queda con sus horas como propias.",
       "festivos_leave": {
         "title": "¿Guardar los cambios?",
         "body": "Para ir a Festivos, guarda antes el horario."
@@ -1818,9 +1825,8 @@
       "save_in_use": {
         "title": "¿Lo cambias en los {{count}} sitios?",
         "title_one": "¿Lo cambias donde se usa?",
-        "body": "Lo usan {{uses}}. Si solo quieres probar otro horario, guárdalo como copia: no cambia nada.",
-        "copy": "Guardar como copia",
-        "body_one": "Lo usa {{uses}}. Si solo quieres probar otro horario, guárdalo como copia: no cambia nada."
+        "body": "Lo usan {{uses}}. Para probar otras horas sin cambiarlo, duplícalo desde la lista.",
+        "body_one": "Lo usa {{uses}}. Para probar otras horas sin cambiarlo, duplícalo desde la lista."
       },
       "zones": {
         "madrid": "Madrid",
@@ -1863,6 +1869,7 @@
       },
       "usage_search_groups": "Buscar grupo",
       "usage_search_calendars": "Buscar calendario",
+      "usage_search_voice": "Buscar en Voice",
       "usage_no_match": "Ninguno con «{{query}}»"
     },
     "festivos": {

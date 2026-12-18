@@ -11,14 +11,12 @@ import {
   ScInputTextComponent,
   ScSearchComponent,
   ScSectionCardComponent,
-  ScSelectComponent,
   ScTextareaComponent,
 } from '@smartcontact-hub/components';
 
 import type { DirtyAware } from '@core/guards';
 import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
-import { injectAlertModal, injectAlertModalConTercero, ResultadoAccionService } from '@core/services';
-import { LanguageService } from '@core/services/language.service';
+import { injectAlertModal, ResultadoAccionService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
 import { ayudaDeObligatorio, dejoElCampo, ocasionDeAvisar } from '@shared/utils/alta-secciones';
@@ -40,16 +38,17 @@ import {
   resumenDeLaSemana,
   unirMedianoche,
   validarSemana,
-  zonaParaUnoNuevo,
+  ZONA_PENINSULAR,
 } from '../state/horarios.core.mjs';
 import { HorariosStore } from '../state/horarios.store';
-import { opcionesDeZona, relojDeAlli, sinAcentos, zonaDeQuienMira } from '../state/zonas-horarias';
+import { sinAcentos } from '../state/zonas-horarias';
 
 type Borrador = Omit<Horario, 'id'>;
 
 const VACIO: Borrador = {
   name: '',
-  timezone: 'Europe/Madrid',
+  // Fase 1 (DD-302): sin zona que elegir; las horas son de la España peninsular.
+  timezone: ZONA_PENINSULAR,
   description: '',
   status: 'active',
   // De primeras, sin configurar: ningún día tiene franjas ni está cerrado.
@@ -61,7 +60,7 @@ const VACIO: Borrador = {
 
 const FALTA_NOMBRE = 'repositories.horarios.errors.name_required';
 /** Lo que cambia CUÁNDO se atiende (no el nombre ni la descripción): si el horario se usa, guardar lo avisa. */
-const CAMPOS_DE_HORAS: ReadonlySet<string> = new Set(['week', 'timezone', 'periods', 'specials', 'holidayCalendarIds']);
+const CAMPOS_DE_HORAS: ReadonlySet<string> = new Set(['week', 'periods', 'specials', 'holidayCalendarIds']);
 /** Cuántos pasos se pueden deshacer con Ctrl/Cmd + Z. */
 const MAX_PASOS = 50;
 /** Un nombre suelto en «Se usa en», como mucho de estas letras; más largo, acaba en «…» y el entero se lee en su lista. */
@@ -92,7 +91,6 @@ const paraGuardar = (b: Borrador): Borrador => ({ ...b, week: unirMedianoche(b.w
     RouterLink,
     ScInputTextComponent,
     ScSearchComponent,
-    ScSelectComponent,
     ScSectionCardComponent,
     ScTextareaComponent,
     TooltipModule,
@@ -108,9 +106,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly groupsStore = inject(GroupsStore);
   private readonly resultado = inject(ResultadoAccionService);
   private readonly alertModal = injectAlertModal();
-  private readonly alertModalConTercero = injectAlertModalConTercero();
   private readonly translate = inject(TranslateService);
-  private readonly language = inject(LanguageService);
   private readonly lang = injectLangChange();
 
   private readonly topbarActions = viewChild<TemplateRef<unknown>>('topbarActions');
@@ -222,32 +218,6 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     return this.translate.instant('repositories.horarios.sv.total', { hours: total }) as string;
   });
 
-  private readonly traducir = (clave: string, params?: Record<string, string>): string => this.translate.instant(clave, params) as string;
-  /** La zona elegida, aparte del formulario: escribir el nombre no rehace la lista de zonas. */
-  private readonly zonaElegida = computed(() => this.form().timezone);
-  /**
-   * Las zonas como se leen («Ciudad de México (UTC-6)», ver `zonas-horarias`): primero la elegida y las que ya usan los
-   * horarios de la cuenta, luego las de siempre y al final el resto. Se busca con o sin acentos y por el nombre técnico.
-   */
-  protected readonly zonas = computed(() => {
-    this.lang();
-    const enUso = [this.zonaElegida(), ...this.store.items().map((h) => h.timezone)];
-    return opcionesDeZona(enUso, this.traducir, new Date(), this.language.locale());
-  });
-
-  /** El instante de ahora, al minuto: lo que marca el reloj de la zona del horario. */
-  private readonly ahora = signal(Date.now());
-  /**
-   * Bajo la zona, cuando su reloj no marca lo mismo que el de quien mira, qué hora es allí y cuánto va de un reloj a otro
-   * («Ahora allí: 5:00 (7 h menos que tú)», DD-289): la cuenta que posventa hacía a mano con cada servicio de otro país. Con la
-   * misma hora, nada (DD-272 §4: cada dato, una vez).
-   */
-  protected readonly relojAlli = computed(() => {
-    this.lang();
-    return relojDeAlli(this.zonaElegida(), new Date(this.ahora()), this.traducir, this.language.locale());
-  });
-
-
   /** Las cabeceras de las dos tablas, en el idioma de la app. */
   /** Los grupos que atienden con este horario (DD-152): cambiarlo les cambia a ellos. */
   protected readonly grupos = computed(() => {
@@ -255,29 +225,30 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     if (id === null || this.mode() !== 'edit') return [];
     return this.groupsStore.groups().filter((g) => subcanalesConHorario(g).some((s) => s.id === id));
   });
-  /** Dónde se usa: por sitios (grupos y calendarios), cada uno con sus nombres. */
+  /** Dónde se usa: por sitios (grupos y Voice), cada uno con sus nombres. */
   protected readonly usos = computed(() => usosDelHorario(this.mode() === 'edit' ? this.horarioId() : null, this.groupsStore.groups()));
 
   /** Cuántos sitios usan este horario (para el aviso al guardar). */
   private readonly cuantosDe = (tipo: TipoDeUso): number => this.usos().find((u) => u.tipo === tipo)?.items.length ?? 0;
   protected readonly nGrupos = computed(() => this.cuantosDe('grupos'));
-  protected readonly nCalendarios = computed(() => this.cuantosDe('calendarios'));
-  protected readonly totalUsos = computed(() => this.nGrupos() + this.nCalendarios());
-  /** «7 grupos y 5 calendarios», para el aviso al guardar. */
+  protected readonly nVoz = computed(() => this.cuantosDe('voz'));
+  protected readonly totalUsos = computed(() => this.nGrupos() + this.nVoz());
+  /** «7 grupos y 5 sitios de Voice», para el aviso al guardar. */
   private readonly usosTexto = computed(() => {
     this.lang();
     const partes = this.usos().map((u) => this.cuantos(u.tipo, u.items.length));
     return partes.join(` ${this.translate.instant('repositories.horarios.usage_and')} `);
   });
 
-  /** «12 grupos», «1 calendario». */
+  /** «12 grupos», «1 sitio de Voice». */
   private cuantos(tipo: TipoDeUso, n: number): string {
     return this.translate.instant(`repositories.horarios.usage_${CLAVE_DE_USO[tipo]}${n === 1 ? '_one' : ''}`, { count: n }) as string;
   }
 
   /**
-   * «Aplicado en Reclamaciones y 4 calendarios» (DD-294): por cada sitio, su cifra o, si es uno solo, su nombre (acortado si es
-   * largo). Una cifra abre la lista entera en un globo pegado a ella; sin tooltip, que repetía lo mismo con otro gesto.
+   * «Aplicado en Reclamaciones y 3 sitios de Voice» (DD-294, DD-302): por cada sitio, su cifra o, si es uno solo, su nombre
+   * (acortado si es largo). Una cifra abre la lista entera en un globo pegado a ella; sin tooltip, que repetía lo mismo con otro
+   * gesto.
    */
   protected readonly partesDeUso = computed(() => {
     this.lang();
@@ -286,8 +257,8 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
       return {
         tipo: u.tipo,
         etiqueta: uno === null ? this.cuantos(u.tipo, u.items.length) : acortar(uno.nombre, NOMBRE_EN_LINEA),
-        // Uno solo: su nombre lleva a su ficha (un grupo) o se queda en texto (un calendario, aún sin pantalla); una lista de uno
-        // no dice nada más.
+        // Uno solo: su nombre lleva a su ficha (un grupo) o se queda en texto (un sitio de Voice, fuera del Supervisor); una
+        // lista de uno no dice nada más.
         uno: uno !== null,
         grupoId: uno?.grupoId ?? null,
         entero: uno && uno.nombre.length > NOMBRE_EN_LINEA ? uno.nombre : null,
@@ -352,9 +323,8 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   /* ── Deshacer paso a paso (Ctrl/Cmd + Z) y «Descartar cambios» (todo) ──────────────────────────────────────────── */
 
   /**
-   * Cada paso guarda solo lo que deshace: la semana y la zona. Guardar el borrador entero devolvía también el nombre y la
-   * descripción de antes, escritos después del gesto que se deshacía (DD-277). «Descartar cambios» sí guarda todo: ⌘Z lo
-   * recupera entero.
+   * Cada paso guarda solo lo que deshace: la semana. Guardar el borrador entero devolvía también el nombre y la descripción de
+   * antes, escritos después del gesto que se deshacía (DD-277). «Descartar cambios» sí guarda todo: ⌘Z lo recupera entero.
    */
   private atras: Partial<Borrador>[] = [];
   private adelante: Partial<Borrador>[] = [];
@@ -368,7 +338,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     return this.translate.instant('repositories.horarios.discard_hint', { key: ES_MAC ? '⌘Z' : 'Ctrl+Z' }) as string;
   });
 
-  /** Ctrl/Cmd + Z: vuelve al estado de antes del último cambio de la semana o de la zona (lo escrito en un campo lo deshace el campo). */
+  /** Ctrl/Cmd + Z: vuelve al estado de antes del último cambio de la semana (lo escrito en un campo lo deshace el campo). */
   private deshacer(): void {
     const previo = this.atras.pop();
     if (!previo) return;
@@ -425,16 +395,13 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   ngOnInit(): void {
     // La misma página sirve otro horario sin desmontarse (al guardar como copia se pasa a la copia): se carga cada vez que cambia el id.
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => this.cargar(p.get('id')));
-    const reloj = setInterval(() => this.ahora.set(Date.now()), 60_000);
-    this.destroyRef.onDestroy(() => clearInterval(reloj));
   }
 
   private cargar(raw: string | null): void {
     this.olvidarPasos();
     this.ocasion.olvidar();
     if (raw === null) {
-      // Un horario nuevo nace en la zona que más usa la cuenta (sin ninguno, en la de quien lo crea), no en una fija (DD-289).
-      this.form.set({ ...VACIO, timezone: zonaParaUnoNuevo(this.store.items().map((h) => h.timezone), zonaDeQuienMira()) });
+      this.form.set(VACIO);
       this.seedFromDuplicate();
       this.dirtyState.markPristine();
       // Un horario nuevo empieza por su nombre: el cursor, en su campo (DD-272 §3).
@@ -479,10 +446,10 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   }
 
   protected update<K extends keyof Borrador>(key: K, value: Borrador[K]): void {
-    // Cada gesto sobre la semana (o la zona) es un paso que Ctrl/Cmd + Z deshace; el nombre y la descripción los deshace su campo.
+    // Cada gesto sobre la semana es un paso que Ctrl/Cmd + Z deshace; el nombre y la descripción los deshace su campo.
     if (key !== 'name' && key !== 'description') {
-      const { week, timezone } = this.form();
-      this.atras = [...this.atras.slice(-(MAX_PASOS - 1)), { week, timezone }];
+      const { week } = this.form();
+      this.atras = [...this.atras.slice(-(MAX_PASOS - 1)), { week }];
       this.adelante = [];
     }
     if (key === 'name') this.nombreAutoenfocado = false;
@@ -507,33 +474,21 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   }
 
   /**
-   * Guardar un horario que se usa cambia las horas de todos esos sitios: se dice antes cuántos son y se ofrece guardarlo como
-   * copia (un horario nuevo con estas horas, sin tocar el que se usa).
+   * Guardar un horario que se usa cambia las horas de todos esos sitios: se dice antes cuántos son. Con dos botones, Cancelar y
+   * Guardar (fase 1, DD-302): sin «Guardar como copia», el tercero que pedía otra variante del aviso. Para probar otro horario
+   * sin tocar este, Duplicar en la lista.
    */
   private async guardarConUsos(): Promise<void> {
     const n = this.totalUsos();
-    const respuesta = await this.alertModalConTercero({
+    const guardar = await this.alertModal({
       variant: 'info',
       surface: 'plain',
       title: this.translate.instant(`repositories.horarios.save_in_use.title${n === 1 ? '_one' : ''}`, { count: n }),
       message: this.translate.instant(`repositories.horarios.save_in_use.body${n === 1 ? '_one' : ''}`, { uses: this.usosTexto() }),
       actionLabel: this.translate.instant('common.save'),
       secondaryActionLabel: this.translate.instant('common.cancel'),
-      tertiaryActionLabel: this.translate.instant('repositories.horarios.save_in_use.copy'),
     });
-    if (respuesta === 'action') this.guardar();
-    else if (respuesta === 'tertiary') this.guardarComoCopia();
-  }
-
-  /** Un horario nuevo con lo que hay en pantalla y el nombre «X (1)»; el de verdad queda como estaba. */
-  private guardarComoCopia(): void {
-    const f = this.form();
-    const nombre = nombreDeCopia(f.name.trim(), this.store.items().map((h) => h.name));
-    const created = this.store.addItem(paraGuardar({ ...f, name: nombre, description: f.description.trim() }));
-    this.form.set(this.dirtyState.pristineValue());
-    this.olvidarPasos();
-    const creado = this.translate.instant('repositories.horarios.toasts.created', { name: created.name });
-    void this.router.navigateByUrl(`/admin/horarios/editar/${created.id}`).then(() => this.resultado.contar(creado));
+    if (guardar) this.guardar();
   }
 
   private guardar(): void {

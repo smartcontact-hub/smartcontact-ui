@@ -22,6 +22,9 @@
 const DIA = 86_400_000;
 export const MINUTOS_DEL_DIA = 1440;
 
+/** La zona de todas las horas en la fase 1 (DD-302): la España peninsular. Canarias va una hora por detrás y no se distingue. */
+export const ZONA_PENINSULAR = 'Europe/Madrid';
+
 /** Los colores que puede llevar un periodo: los de etiqueta del sistema, menos el gris (que es «cerrado»). */
 export const COLORES_DE_PERIODO = ['blue', 'green', 'purple', 'orange', 'teal', 'amber', 'red', 'brown'];
 
@@ -304,11 +307,15 @@ export function coberturaAnual(horario, anio, calendarios = []) {
 
 /**
  * LÍMITES DE UN HORARIO (decisión de producto del 2026-12-01, medidos en el editor a 1280 px): una franja dura al menos media
- * hora (una de 15 minutos mide 11 px en el mapa y sus dos bordes la tapan), un día tiene como mucho cuatro (con más no se lee
- * ninguna hora) y el nombre y la descripción caben enteros en el título y el subtítulo (60 y 100 caracteres).
+ * hora (una de 15 minutos mide 11 px en el mapa y sus dos bordes la tapan) y el nombre y la descripción caben enteros en el
+ * título y el subtítulo (60 y 100 caracteres).
+ *
+ * Un día tiene como mucho TRES franjas (fase 1, DD-302): las mismas que admite hoy cada día de un horario de Voice (tres pares
+ * de inicio y fin). Se cuentan como se ve el día de 0 a 24 h, que es como lo guarda Voice: la madrugada de un turno de noche
+ * ocupa una de las tres del día siguiente. Cuatro era el tope de lectura del mapa (2026-12-01) y vuelve en la fase 2.
  */
 export const FRANJA_MINIMA = 30;
-export const FRANJAS_POR_DIA = 4;
+export const FRANJAS_POR_DIA = 3;
 export const NOMBRE_MAXIMO = 60;
 export const DESCRIPCION_MAXIMA = 100;
 
@@ -344,7 +351,8 @@ export function validarSemana(semana) {
     const franjas = semana?.[dia] ?? [];
     const codigo = validarFranjas(franjas);
     if (codigo) return { dia, codigo };
-    if (franjas.length > FRANJAS_POR_DIA) return { dia, codigo: 'muchas' };
+    // Contadas de 0 a 24 h: el día con la madrugada del anterior (`partirMedianoche`), como en el mapa y en Voice (DD-302).
+    if ((partirMedianoche(semana)[dia] ?? []).length > FRANJAS_POR_DIA) return { dia, codigo: 'muchas' };
     if (franjas.some((f) => duracionDe(f) < FRANJA_MINIMA)) return { dia, codigo: 'corta' };
     const nocturna = franjas.find(cruzaMedianoche);
     if (nocturna) {
