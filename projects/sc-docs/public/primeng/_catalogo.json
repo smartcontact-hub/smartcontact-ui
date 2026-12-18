@@ -181,8 +181,8 @@
           "enlace": "https://primeng.dev/tree",
           "sirve": "El árbol a la vista, con selección, casillas, arrastre y filtro.",
           "cuando": "La jerarquía es el contenido de la pantalla, no un campo.",
-          "aqui": "Sin uso: descartado para tipificaciones, que se dibujan en columnas por nivel (DD-174, DD-195)",
-          "estado": "sin-uso",
+          "aqui": "Usado sin wrapper en el árbol del flujo del Diseñador VUI (DD-303); descartado para tipificaciones, que se dibujan en columnas por nivel (DD-174, DD-195)",
+          "estado": "directo",
           "obsoleto": false
         }
       ]
