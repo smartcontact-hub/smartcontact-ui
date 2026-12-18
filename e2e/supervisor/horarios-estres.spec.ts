@@ -256,9 +256,11 @@ test('límites: la madrugada de un turno de noche ocupa una de las 3 franjas del
   // «Turno de noche» abre cada día de 23:00 a 7:00: en el mapa, el martes ya tiene dos franjas (0:00–7:00 y 23:00–24:00).
   await goto(page, TURNO_NOCHE);
   await expect.poll(async () => (await franjas(page, 1)).length).toBe(2);
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 3, su tope de franjas.
   await expect(fila(page, 1).getByRole('button', { name: 'El martes ya tiene 3 franjas, el máximo' })).toHaveCount(0);
   await arrastrar(page, 1, 9 * 60, 12 * 60);
   await expect.poll(async () => (await franjas(page, 1)).length).toBe(3);
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 3, su tope de franjas.
   await expect(fila(page, 1).getByRole('button', { name: 'El martes ya tiene 3 franjas, el máximo' })).toBeDisabled();
 });
 

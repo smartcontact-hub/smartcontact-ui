@@ -39,6 +39,7 @@ test('fase 1: cambiar las horas en el nodo lo hace propio, con tope de 3 franjas
   const anadir = page.getByRole('button', { name: /Añadir franja el sábado/ });
   await anadir.click();
   await anadir.click();
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en el nodo dice 3, el tope de la fase 1.
   await expect(page.getByRole('button', { name: 'El sábado ya tiene 3 franjas, el máximo', exact: true })).toBeDisabled();
 
   await page.getByRole('button', { name: 'Volver al del repositorio', exact: true }).click();
