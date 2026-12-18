@@ -278,6 +278,16 @@ export const LABS: readonly Lab[] = [
     label: 'claude-simulador-centralita.sc-supervisor.pages.dev',
   },
   {
+    /* Rama experimental claude/vui-horarios: no se funde sin el sí de producto. */
+    id: 'lab-vui-horarios',
+    title: 'Diseñador VUI con horarios',
+    question: '¿Cómo entra un horario de Repositorios en un nodo del VUI, y qué pasa si se cambia allí?',
+    controls: ['Fase 1 o fase 2', 'Cambiar las horas de un nodo', 'Aplicado en, en Repositorios › Horarios'],
+    where: 'Fase 1 y Fase 2, arriba a la derecha del servicio.',
+    href: 'https://claude-vui-horarios.sc-supervisor.pages.dev/vui-designer/2',
+    label: 'claude-vui-horarios.sc-supervisor.pages.dev',
+  },
+  {
     id: 'lab-color-atencion',
     title: 'Color de atención',
     question: '¿Qué color lleva el botón principal, cómo queda en el resto de la interfaz y qué implica en los tokens?',

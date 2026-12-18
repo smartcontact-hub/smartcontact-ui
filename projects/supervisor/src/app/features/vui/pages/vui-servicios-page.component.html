@@ -1,0 +1,54 @@
+<!-- La lista de los servicios de voz; la fila abre su flujo. -->
+<sc-list-page
+  [heading]="'sidebar.vui_designer' | translate"
+  [rows]="filas()"
+  [columns]="columnas()"
+  [searchPlaceholder]="'vui.list.search' | translate"
+  [searchFn]="buscar"
+  [rowMenuColumn]="false"
+  noResultsKey="vui.list.no_results"
+  tableTestId="vui-servicios"
+  rowOpenable
+  (rowOpen)="abrir($event)"
+/>
+
+<ng-template #numeroTpl let-s>
+  <span class="servicios__numero">{{ numeroLegible(s.numero) }}</span>
+</ng-template>
+
+<ng-template #nombreTpl let-s>
+  <span class="sc-text-body-semibold">{{ s.name }}</span>
+</ng-template>
+
+<!-- La primera cola y cuántas más, como la tabla de Voice. -->
+<ng-template #colasTpl let-s>
+  @if (s.colas.length > 0) {
+    <span class="servicios__lista">
+      <span class="servicios__primero">{{ s.colas[0] }}</span>
+      @if (s.colas.length > 1) {
+        <span class="servicios__mas">{{ 'vui.list.more' | translate: { count: s.colas.length - 1 } }}</span>
+      }
+    </span>
+  } @else {
+    <span class="servicios__nada">{{ 'vui.list.none' | translate }}</span>
+  }
+</ng-template>
+
+<!-- Los horarios del repositorio que usa y, si los hay, los propios de sus nodos. -->
+<ng-template #horarioTpl let-s>
+  @if (s.horarios.length > 0 || s.propios > 0) {
+    <span class="servicios__lista">
+      @if (s.horarios.length > 0) {
+        <span class="servicios__primero">{{ s.horarios[0] }}</span>
+        @if (s.horarios.length > 1) {
+          <span class="servicios__mas">{{ 'vui.list.more' | translate: { count: s.horarios.length - 1 } }}</span>
+        }
+      }
+      @if (s.propios > 0) {
+        <span class="servicios__propio sc-text-caption-semibold">{{ (s.propios === 1 ? 'vui.list.own_one' : 'vui.list.own') | translate: { count: s.propios } }}</span>
+      }
+    </span>
+  } @else {
+    <span class="servicios__nada">{{ 'vui.horario.none' | translate }}</span>
+  }
+</ng-template>

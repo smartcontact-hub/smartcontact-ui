@@ -1,5 +1,5 @@
 <!-- Nada del mapa se arrastra como texto o imagen del navegador: cada arrastre es un gesto suyo. -->
-<div class="sv" [class.sv--vacia]="vacia()" (dragstart)="$event.preventDefault()">
+<div class="sv" [class.sv--vacia]="vacia()" [class.sv--solo-lectura]="soloLectura()" (dragstart)="$event.preventDefault()">
   <span #sonda class="sv__sonda sc-text-caption-semibold" aria-hidden="true"></span>
   <span class="visually-hidden" aria-live="polite">{{ anuncio() }}</span>
   <div class="sv__rejilla">
@@ -117,32 +117,34 @@
           <span class="fila__acciones">
             <!-- DD-294: cuántas horas se atiende ese día; un día sin franjas, nada (ya lo dice su línea). -->
             <span class="fila__horas sc-text-caption-regular" [scAnimateOnChange]="d.guardados" animateClass="animate-sc-bump">{{ d.horas }}</span>
-            <!-- pieza nueva: DD-271, el «+» de solo icono en cada día. Su nombre es su tooltip (también apagado): sin hueco,
-                 dice por qué. -->
-            <sc-button
-              variant="secondary"
-              appearance="text"
-              size="sm"
-              icon="add"
-              [disabled]="!d.hueco"
-              [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : d.lleno ? 'repositories.horarios.sv.max_full' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre }"
-              (clicked)="anadir(d.indice)"
-            />
-            <!-- pieza nueva: DD-271, copiar el día de solo icono: el del calendario que se repite, que la norma de iconos da a «copiar
-                 días» (DD-294; el de copiar, a secas, es el del portapapeles). Su nombre es su tooltip. Abre los siete días para
-                 marcar a cuáles se copia (DD-294). Un día sin franjas no tiene nada que copiar: su botón no se ve, pero guarda su sitio. -->
-            <sc-button
-              class="fila__copiar"
-              [class.fila__copiar--vacio]="d.franjas.length === 0"
-              [attr.aria-hidden]="d.franjas.length === 0 ? true : null"
-              [attr.inert]="d.franjas.length === 0 ? '' : null"
-              variant="secondary"
-              appearance="text"
-              size="sm"
-              icon="event_repeat"
-              [ariaLabel]="'repositories.horarios.sv.copy_day' | translate: { day: d.nombre }"
-              (clicked)="abrirCopiar(d.indice, $event)"
-            />
+            @if (!soloLectura()) {
+              <!-- pieza nueva: DD-271, el «+» de solo icono en cada día. Su nombre es su tooltip (también apagado): sin hueco,
+                   dice por qué. -->
+              <sc-button
+                variant="secondary"
+                appearance="text"
+                size="sm"
+                icon="add"
+                [disabled]="!d.hueco"
+                [ariaLabel]="(d.hueco ? 'repositories.horarios.sv.add' : d.lleno ? 'repositories.horarios.sv.max_full' : 'repositories.horarios.sv.add_full') | translate: { day: d.nombre, max: maxFranjas() }"
+                (clicked)="anadir(d.indice)"
+              />
+              <!-- pieza nueva: DD-271, copiar el día de solo icono: el del calendario que se repite, que la norma de iconos da a «copiar
+                   días» (DD-294; el de copiar, a secas, es el del portapapeles). Su nombre es su tooltip. Abre los siete días para
+                   marcar a cuáles se copia (DD-294). Un día sin franjas no tiene nada que copiar: su botón no se ve, pero guarda su sitio. -->
+              <sc-button
+                class="fila__copiar"
+                [class.fila__copiar--vacio]="d.franjas.length === 0"
+                [attr.aria-hidden]="d.franjas.length === 0 ? true : null"
+                [attr.inert]="d.franjas.length === 0 ? '' : null"
+                variant="secondary"
+                appearance="text"
+                size="sm"
+                icon="event_repeat"
+                [ariaLabel]="'repositories.horarios.sv.copy_day' | translate: { day: d.nombre }"
+                (clicked)="abrirCopiar(d.indice, $event)"
+              />
+            }
           </span>
           @if (falta()?.dia === d.indice) {
             <p class="fila__error field__error sc-text-caption-regular" role="alert">{{ 'repositories.horarios.errors.week_' + falta()!.codigo | translate }}</p>
@@ -159,7 +161,7 @@
         <li class="leyenda sc-text-caption-regular"><span class="leyenda__muestra leyenda__muestra--abierto" aria-hidden="true"></span>{{ 'repositories.horarios.sv.legend_open' | translate }}</li>
         <li class="leyenda sc-text-caption-regular"><span class="leyenda__muestra leyenda__muestra--fuera" aria-hidden="true"></span>{{ 'repositories.horarios.sv.legend_closed' | translate }}</li>
       </ul>
-      @if (vacia()) {
+      @if (vacia() && !soloLectura()) {
         <p class="sv__ayuda sc-text-caption-regular">{{ 'repositories.horarios.sv.how_to' | translate }}</p>
       }
     </div>

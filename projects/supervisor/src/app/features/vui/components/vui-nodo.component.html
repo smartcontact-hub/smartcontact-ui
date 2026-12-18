@@ -1,0 +1,85 @@
+<div class="nodo">
+  <!-- Cómo se llama (qué es lo dice el título de la tarjeta). -->
+  <div class="nodo__cabeza">
+    <sc-inputtext
+      class="nodo__nombre"
+      inputId="vui-nodo-nombre"
+      fluid
+      [label]="'vui.node.name' | translate"
+      [value]="nodo().nombre"
+      (valueChange)="cambiar({ nombre: $event })"
+    />
+  </div>
+
+  @switch (nodo().tipo) {
+    @case ('marcador') {
+      <!-- Las condiciones del marcador, en las pestañas de Voice. -->
+      <sc-tabs class="nodo__pestanas" [ariaLabel]="'vui.node.tabs_aria' | translate" [tabs]="pestanas()" [value]="pestana()" (valueChange)="elegirPestana($event)" />
+      @switch (pestana()) {
+        @case ('voz') {
+          <div class="nodo__campos">
+            <sc-inputtags
+              inputId="vui-nodo-frases"
+              [label]="'vui.node.phrases' | translate"
+              [placeholder]="'vui.node.phrases_placeholder' | translate"
+              [helperText]="'vui.node.phrases_hint' | translate"
+              [value]="nodo().frases ?? []"
+              (valueChange)="cambiar({ frases: $event })"
+            />
+            <sc-select
+              class="nodo__corto"
+              inputId="vui-nodo-tecla"
+              [label]="'vui.node.key' | translate"
+              [options]="teclas()"
+              optionLabel="label"
+              optionValue="value"
+              [value]="nodo().tecla ?? null"
+              (valueChange)="cambiarTecla($event)"
+            />
+          </div>
+        }
+        @case ('horario') {
+          <sc-vui-horario [nodo]="nodo()" [flujo]="flujo()" [fase]="fase()" (cambios)="cambiosDeHorario.emit($event)" />
+        }
+        @case ('origen') {
+          <div class="nodo__campos">
+            <sc-inputtags
+              inputId="vui-nodo-origenes"
+              [label]="'vui.node.origins' | translate"
+              [placeholder]="'vui.node.origins_placeholder' | translate"
+              [helperText]="'vui.node.origins_hint' | translate"
+              [value]="nodo().origenes ?? []"
+              (valueChange)="cambiar({ origenes: $event })"
+            />
+          </div>
+        }
+      }
+    }
+    @case ('locucion') {
+      <sc-textarea
+        inputId="vui-nodo-texto"
+        fluid
+        autoResize
+        [rows]="3"
+        [label]="'vui.node.text' | translate"
+        [value]="nodo().texto ?? ''"
+        (valueChange)="cambiar({ texto: $event })"
+      />
+    }
+    @case ('transferencia') {
+      <sc-select
+        class="nodo__medio"
+        inputId="vui-nodo-destino"
+        [label]="'vui.node.queue' | translate"
+        [options]="opcionesDeCola()"
+        optionLabel="label"
+        optionValue="value"
+        [value]="nodo().destino ?? null"
+        (valueChange)="cambiarDestino($event)"
+      />
+    }
+    @default {
+      <p class="nodo__ayuda sc-text-body-regular">{{ 'vui.types.' + nodo().tipo + '_hint' | translate }}</p>
+    }
+  }
+</div>

@@ -258,6 +258,16 @@ export class HorarioSemanaVistaComponent {
   /** Lo que le pasa a la semana (`validarSemana`), para decirlo bajo su día; `null` si vale. */
   readonly falta = input<{ readonly dia: number; readonly codigo: string } | null>(null);
   readonly semanaChange = output<Semana>();
+  /**
+   * Cuántas franjas admite un día. Por defecto, las del repositorio; un nodo del Diseñador VUI pide 3, las que guarda hoy el
+   * motor de Voice (rama experimental claude/vui-horarios, fase 1 acordada con desarrollo el 2026-12-17).
+   */
+  readonly maxFranjas = input(FRANJAS_POR_DIA);
+  /**
+   * Solo para mirar: las franjas no se aprietan, no se arrastran ni se escriben, y la columna de la derecha deja solo las horas
+   * que suma cada día. Es la semana de un horario que se edita en otro sitio (el nodo del Diseñador VUI en fase 2).
+   */
+  readonly soloLectura = input(false);
 
   /** El instante de ahora en la zona del horario; se refresca cada minuto. */
   private readonly ahora = signal(Date.now());
@@ -481,6 +491,7 @@ export class HorarioSemanaVistaComponent {
   protected abrirMenu(event: MouseEvent, dia: number): void {
     // El menú del navegador taparía el nuestro y no ofrece nada de la semana.
     event.preventDefault();
+    if (this.soloLectura()) return;
     if (this.arrastre()) return;
     const nombre = this.nombreDelDia(dia);
     const propios = this.propios(dia);
@@ -626,7 +637,7 @@ export class HorarioSemanaVistaComponent {
     };
     // Abierta con un clic en la franja: se ofrece partirla donde se hizo el clic (la raya que se veía); si no, una pausa en medio.
     // Con el día lleno (cuatro franjas), partir haría una quinta: no se ofrece.
-    const lleno = this.propios(e.dia).length >= FRANJAS_POR_DIA;
+    const lleno = this.propios(e.dia).length >= this.maxFranjas();
     const punto = this.corteAlAbrir();
     const corte = punto === null || lleno ? null : corteEn(e.franja, punto);
     return {
@@ -941,7 +952,7 @@ export class HorarioSemanaVistaComponent {
   private sitioEn(dia: number, f: Franja): Franja | null {
     const sitio = this.sitioLibre(dia, f);
     // Con el día lleno, tampoco: sería la quinta (salvo que se una a una que toca).
-    return sitio && unir([...this.propios(dia), sitio]).length <= FRANJAS_POR_DIA ? sitio : null;
+    return sitio && unir([...this.propios(dia), sitio]).length <= this.maxFranjas() ? sitio : null;
   }
 
   private sitioLibre(dia: number, f: Franja): Franja | null {
@@ -972,8 +983,8 @@ export class HorarioSemanaVistaComponent {
 
   private noCabe(dia: number): void {
     // Vaciado antes: el mismo aviso dos veces seguidas también se oye las dos.
-    const clave = this.propios(dia).length >= FRANJAS_POR_DIA ? 'max_full' : 'no_fit';
-    const texto = this.translate.instant(`repositories.horarios.sv.${clave}`, { day: this.nombreDelDia(dia) }) as string;
+    const clave = this.propios(dia).length >= this.maxFranjas() ? 'max_full' : 'no_fit';
+    const texto = this.translate.instant(`repositories.horarios.sv.${clave}`, { day: this.nombreDelDia(dia), max: this.maxFranjas() }) as string;
     this.anuncio.set('');
     setTimeout(() => this.anuncio.set(texto), 50);
   }
@@ -1018,7 +1029,7 @@ export class HorarioSemanaVistaComponent {
       // Llevado a otro día, el tramo deja su sitio; si allí no cabe, se queda donde estaba (es donde volverá al soltar).
       const quitado = drag?.dia === i && !drag.copiar && this.llevada()?.sitio ? drag.idx : -1;
       const todos = [
-        ...editables.map(([a, b], idx) => ({ a, b, idx, editable: true })).filter((t) => t.idx !== quitado),
+        ...editables.map(([a, b], idx) => ({ a, b, idx, editable: !this.soloLectura() })).filter((t) => t.idx !== quitado),
         ...fijos.map(([a, b]) => ({ a, b, idx: -1, editable: false })),
       ];
       // Solo lo que cae en la escala (un trozo que se salga se recorta).
@@ -1044,8 +1055,8 @@ export class HorarioSemanaVistaComponent {
       const llevada = this.llevada();
       if (llevada?.destino === i) {
         const [a, b] = llevada.sitio ?? llevada.bruta;
-        const corto = this.propios(i).length >= FRANJAS_POR_DIA ? 'max_short' : 'no_fit_short';
-        const texto = llevada.sitio ? rangoTexto(a, b) : (this.translate.instant(`repositories.horarios.sv.${corto}`) as string);
+        const corto = this.propios(i).length >= this.maxFranjas() ? 'max_short' : 'no_fit_short';
+        const texto = llevada.sitio ? rangoTexto(a, b) : (this.translate.instant(`repositories.horarios.sv.${corto}`, { max: this.maxFranjas() }) as string);
         fantasma = { izq: this.pct(a), ancho: this.pct(b) - this.pct(a), texto, cabe: !!llevada.sitio };
       }
       // Lo que se va eligiendo; si el día ya tiene sus cuatro franjas (y esta no se une a otra), lo dice ahí mismo y no se crea.
@@ -1053,8 +1064,8 @@ export class HorarioSemanaVistaComponent {
       if (drag?.vivo && drag.dia === i && drag.modo === 'nuevo') {
         const r = this.rangoElegido(drag);
         if (r) {
-          const cabe = unir([...propios, r]).length <= FRANJAS_POR_DIA;
-          const texto = cabe ? rangoTexto(r[0], r[1]) : (this.translate.instant('repositories.horarios.sv.max_short') as string);
+          const cabe = unir([...propios, r]).length <= this.maxFranjas();
+          const texto = cabe ? rangoTexto(r[0], r[1]) : (this.translate.instant('repositories.horarios.sv.max_short', { max: this.maxFranjas() }) as string);
           seleccion = { izq: this.pct(r[0]), ancho: this.pct(r[1]) - this.pct(r[0]), texto, cabe };
         }
       }
@@ -1083,8 +1094,8 @@ export class HorarioSemanaVistaComponent {
         franjas,
         nombre: largo.format(aFecha(fecha)),
         // Un día cerrado no lo dice aquí: ya lo dice su línea (fuera de hora). El lector sí lo oye (`aria`).
-        hueco: propios.length < FRANJAS_POR_DIA && sitioParaOtra(this.obstaculos(i, -1)) !== null,
-        lleno: propios.length >= FRANJAS_POR_DIA,
+        hueco: propios.length < this.maxFranjas() && sitioParaOtra(this.obstaculos(i, -1)) !== null,
+        lleno: propios.length >= this.maxFranjas(),
         copiado: this.copiados().includes(i),
         minutos,
         horas: minutos > 0 ? this.duracion(minutos) : '',
@@ -1121,6 +1132,7 @@ export class HorarioSemanaVistaComponent {
 
   /** Apretar en un hueco: queda elegido en el acto (media hora) y se amplía arrastrando sin soltar. Apretar sobre un tramo ya abierto no elige nada. */
   protected empezar(event: PointerEvent, dia: number): void {
+    if (this.soloLectura()) return;
     if (event.button !== 0 || (event.target as HTMLElement).closest('.barra')) return;
     if (this.retenerGlobo(event)) return;
     sinTextoElegido();
@@ -1217,7 +1229,7 @@ export class HorarioSemanaVistaComponent {
       if (a.cierra && (!a.vivo || Math.abs(event.clientX - a.x0) < UMBRAL)) return;
       const r = this.rangoElegido(a);
       if (!r) return;
-      if (unir([...franjas, r]).length > FRANJAS_POR_DIA) return this.noCabe(a.dia);
+      if (unir([...franjas, r]).length > this.maxFranjas()) return this.noCabe(a.dia);
       if (Math.abs(event.clientX - a.x0) >= UMBRAL) {
         this.poner(a.dia, unir([...franjas, r]));
         return;
@@ -1336,6 +1348,7 @@ export class HorarioSemanaVistaComponent {
     const quitar = (): void => {
       if (this.guia()) this.guia.set(null);
     };
+    if (this.soloLectura()) return quitar();
     if (this.arrastre() || event.pointerType === 'touch') return quitar();
     const m = this.minutoDe(event, event.currentTarget as HTMLElement);
     const barra = sobre.closest<HTMLElement>('.barra');
@@ -1346,7 +1359,7 @@ export class HorarioSemanaVistaComponent {
       const idx = Number(barra.dataset['idx']);
       const f = this.propios(dia)[idx];
       const punto = Math.round(m / HUECO) * HUECO;
-      if (f && corteEn(f, punto) && this.propios(dia).length < FRANJAS_POR_DIA) nueva = { dia, minuto: punto, corte: idx };
+      if (f && corteEn(f, punto) && this.propios(dia).length < this.maxFranjas()) nueva = { dia, minuto: punto, corte: idx };
     }
     if (!nueva) return quitar();
     const g = this.guia();
@@ -1392,6 +1405,7 @@ export class HorarioSemanaVistaComponent {
    * pega: `diaDondePegar`); Suprimir lo borra; las flechas lo mueven (← → de 15 en 15 minutos, ↑ ↓ de día) y con Mayús ← → cambian su final.
    */
   protected teclas(event: KeyboardEvent): void {
+    if (this.soloLectura()) return;
     if (this.copiarConAlt(event)) return;
     const objetivo = event.target as HTMLElement | null;
     // Escribiendo en un campo (las horas de las franjas, el nombre…), las teclas son del campo.

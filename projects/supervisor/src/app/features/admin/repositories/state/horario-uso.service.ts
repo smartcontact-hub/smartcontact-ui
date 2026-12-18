@@ -3,8 +3,10 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { type ChatSubchannel, type Group, resolveGroup } from '@features/admin/groups/data/groups-data';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
+import { cambiarNodo, nodosConHorario } from '@features/vui/state/vui.model';
+import { ServiciosVuiStore } from '@features/vui/state/vui.store';
 
-import { sitiosDeVozDeEjemplo } from './horario-voz';
+import { sitiosDeVoz } from './horario-voz';
 import { HorariosStore } from './horarios.store';
 
 /** Los subcanales de un grupo que atienden con un horario de verdad: Web Chat activo y WhatsApp activo y con número. */
@@ -27,6 +29,8 @@ export function subcanalesConHorario(g: Group): readonly { readonly sub: ChatSub
 @Injectable({ providedIn: 'root' })
 export class HorarioUsoService {
   private readonly groupsStore = inject(GroupsStore);
+  private readonly horariosStore = inject(HorariosStore);
+  private readonly serviciosVui = inject(ServiciosVuiStore);
   private readonly translate = inject(TranslateService);
 
   /** Los grupos que atienden con alguno de ellos (solo los subcanales que lo usan de verdad). */
@@ -38,7 +42,7 @@ export class HorarioUsoService {
   aviso(ids: readonly number[]): string | null {
     const varios = ids.length > 1 ? '_bulk' : '';
     const n = this.grupos(new Set(ids)).length;
-    const voz = new Set(ids.flatMap((id) => sitiosDeVozDeEjemplo(id).map((s) => s.nombre))).size;
+    const voz = new Set(ids.flatMap((id) => sitiosDeVoz(id, this.serviciosVui.items()).map((s) => s.nombre))).size;
     const partes = [
       n > 0 ? this.translate.instant(`repositories.horarios.in_use${varios}${n === 1 ? '_one' : ''}`, { count: n }) : '',
       voz > 0 ? this.translate.instant(`repositories.horarios.in_use_voice${varios}${voz === 1 ? '_one' : ''}`, { count: voz }) : '',
@@ -46,14 +50,37 @@ export class HorarioUsoService {
     return partes.length > 0 ? partes.join(' ') : null;
   }
 
-  /** Al eliminarlos, los grupos que los tenían (en cualquier subcanal, activo o no) vuelven a «Siempre». */
+  /**
+   * Al eliminarlos, los grupos que los tenían (en cualquier subcanal, activo o no) vuelven a «Siempre», y los nodos del
+   * Diseñador VUI que los seguían se quedan con sus horas y festivos como propios (DD-302, DD-303).
+   */
   soltar(ids: readonly number[]): void {
     const quitar = new Set(ids);
+    this.quedarseConLasHoras(quitar);
     for (const g of this.groupsStore.groups()) {
       const actuales = g.chat?.attendanceScheduleIds;
       if (!actuales || !Object.values(actuales).some((id) => typeof id === 'number' && quitar.has(id))) continue;
       const limpios = Object.fromEntries(Object.entries(actuales).map(([sub, id]) => [sub, typeof id === 'number' && quitar.has(id) ? null : id]));
       this.groupsStore.updateGroup(g.id, { chat: { ...g.chat, attendanceScheduleIds: limpios } });
+    }
+  }
+
+  /**
+   * Los nodos del VUI de un horario que se elimina se quedan con sus horas y sus festivos (los que lo seguían los copian) y
+   * sueltan su id, con el nombre del que partieron: el siguiente horario que se cree lo heredaría.
+   */
+  private quedarseConLasHoras(quitar: ReadonlySet<number>): void {
+    const horarios = new Map(this.horariosStore.items().map((h) => [h.id, h]));
+    for (const servicio of this.serviciosVui.items()) {
+      let flujo = servicio.flujo;
+      for (const n of nodosConHorario(servicio)) {
+        const h = n.horario!;
+        const repo = h.horarioId === null ? undefined : horarios.get(h.horarioId);
+        if (!repo || !quitar.has(repo.id)) continue;
+        const propio = h.propio ?? { semana: repo.week, festivos: [...repo.holidayCalendarIds] };
+        flujo = cambiarNodo(flujo, n.id, (nodo) => ({ ...nodo, horario: { ...h, horarioId: null, propio: { ...propio, origen: repo.name } } }));
+      }
+      if (flujo !== servicio.flujo) this.serviciosVui.updateItem(servicio.id, { flujo });
     }
   }
 }

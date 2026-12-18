@@ -41,7 +41,7 @@ Ordenado por lo que ahorraría. «Caso» es dónde se usaría hoy.
 | Prioridad | Componente | Caso en el producto | Decisión (DD-195) |
 |---|---|---|---|
 | Alta | **InputTags** | «Dominios permitidos» de Web Chat (campo + «Añadir» + chips). También etiquetas libres. | **Hecho**: `sc-inputtags` (wrapper Extended), en los dominios de la ficha de grupo. Sustituye a las tres piezas hechas a mano. |
-| Alta | **TreeSelect · Tree** | Las tipificaciones son un árbol de niveles. | **No**: DD-187 §5 dibuja el árbol entero en columnas por nivel (DD-174), con «+» por fila y tirador, que Tree no da; y el grupo elige una tipificación entera (un desplegable), no una hoja. TreeSelect tendría caso en sc-agent, al cerrar una conversación: se decide allí. |
+| Alta | **TreeSelect · Tree** | Las tipificaciones son un árbol de niveles. | **No**: DD-187 §5 dibuja el árbol entero en columnas por nivel (DD-174), con «+» por fila y tirador, que Tree no da; y el grupo elige una tipificación entera (un desplegable), no una hoja. TreeSelect tendría caso en sc-agent, al cerrar una conversación: se decide allí. Tree sí entra en el árbol del flujo del Diseñador VUI (DD-303, sección 3). |
 | Alta | **OrderList** | Ordenar columnas en el selector de columnas de los listados. | **No**: DD-176 §7 ya calca el ejemplo «Column Toggle» de primeng.dev (Popover, Checkbox y arrastre), que es nativo; se ordena solo arrastrando (DD-274). OrderList añadiría una segunda lista con sus cuatro botones de mover. |
 | Media | **CommandMenu** | La paleta de comandos (Cmd+K). | **No** (revisado): ver `sc-command-palette` en la sección 2. |
 | Media | **Rating** | La valoración del chat («de una a cinco estrellas», revisión del 2026-10-06) en el agente y en los informes. | Sin decidir: sería nuevo. |
@@ -93,6 +93,7 @@ wrapper no tiene página en sc-docs ni medida en la línea base de estilos. El g
 | Rating | supervisor (`lab/tabla`, celda de «Valoración» en modo `readonly`) | El nativo tal cual (DD-113): el DS ya trae el tema listo (`sc-preset/rating.ts`), sin wrapper propio todavía. Demuestra contenido rico en celda (estrellas), no sustituye ningún componente del DS. |
 | TreeTable | supervisor (`lab/arbol`) | El nativo tal cual: el DS ya trae el tema listo (`sc-preset/treetable.ts`), sin wrapper propio todavía. Jerarquía de verdad (equipos → agentes), no una tabla plana, no sustituye a `sc-datatable`. |
 | ContextMenu | supervisor (`lab/arbol`, «Menú contextual») | El nativo tal cual, solo en el laboratorio: es el ejemplo «ContextMenu» de primeng.dev/treetable (`ttContextMenuRow`), en el `body` para que salga en el clic. En los listados sigue sin caso: el «⋮» ya lo cubre. |
+| Tree | supervisor (el árbol del flujo del Diseñador VUI, `vui-arbol`, prototipo experimental) | El nativo tal cual (DD-113, DD-303): el DS ya trae el tema (`sc-preset/tree.ts`); da el teclado y la selección de un árbol, que a mano no tenía. Sin wrapper: una pantalla. |
 | Chart | supervisor (monitor Ley SAC, `/embed/ley-sac`: cumplimiento, tiempos y las líneas de cada indicador) | El nativo tal cual (DD-113) sobre Chart.js, coloreado con tokens `--sc-*` leídos en tiempo de ejecución para que siga al tema. Excepción acotada a una pantalla que en producción servirá BI en un iframe: sin wrapper ni preset. |
 
 **Tabs** ya tiene wrapper (`sc-tabs`, DD-195): Plantillas, el reproductor de Memory y la página «Uso» de sc-docs lo
@@ -168,7 +169,7 @@ Los 111, agrupados por el trabajo que hacen. Un uso equivocado casi nunca es «e
 |---|---|---|---|
 | TreeSelect | Un desplegable con un árbol: uno, varios o con casillas (`selectionMode`). | Las opciones tienen niveles, vale elegir cualquiera y ayuda ver el árbol para orientarse. `filter` busca dentro. | Sin uso: descartado para tipificaciones (DD-195); caso abierto en sc-agent, al cerrar una conversación |
 | CascadeSelect | Un desplegable por niveles, en columnas que se abren una tras otra. | Hay que llegar a una hoja por pocos niveles bien conocidos (país, provincia, ciudad). No busca ni elige varias, y solo elige hojas. | Sin caso hoy (sección 4) |
-| Tree | El árbol a la vista, con selección, casillas, arrastre y filtro. | La jerarquía es el contenido de la pantalla, no un campo. | Sin uso: descartado para tipificaciones, que se dibujan en columnas por nivel (DD-174, DD-195) |
+| Tree | El árbol a la vista, con selección, casillas, arrastre y filtro. | La jerarquía es el contenido de la pantalla, no un campo. | Usado sin wrapper en el árbol del flujo del Diseñador VUI (DD-303); descartado para tipificaciones, que se dibujan en columnas por nivel (DD-174, DD-195) |
 
 ### 6.4 Ordenar y repartir
 

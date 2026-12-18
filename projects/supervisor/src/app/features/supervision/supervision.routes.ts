@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { formDirtyGuard } from '@core/guards';
+
 const placeholder = () =>
   import('../../core/layout/placeholder-page/placeholder-page.component').then(
     (m) => m.PlaceholderPageComponent,
@@ -41,7 +43,21 @@ export const supervisionRoutes: Routes = [
     loadComponent: () => import('../ley-sac/page/ley-sac-page.component').then((m) => m.LeySacPageComponent),
   },
   { path: 'scc', loadComponent: placeholder },
-  { path: 'vui-designer', loadComponent: placeholder },
+  {
+    /* El diseñador VUI (rama experimental claude/vui-horarios): sus servicios y el flujo de cada uno, para ver cómo entran
+     * los horarios de Repositorios en un nodo. */
+    path: 'vui-designer',
+    data: { breadcrumb: { labelKey: 'sidebar.vui_designer' } },
+    children: [
+      { path: '', loadComponent: () => import('../vui/pages/vui-servicios-page.component').then((m) => m.VuiServiciosPageComponent) },
+      {
+        path: ':id',
+        data: { breadcrumb: { labelKey: 'vui.edit_breadcrumb' } },
+        loadComponent: () => import('../vui/pages/vui-disenador-page.component').then((m) => m.VuiDisenadorPageComponent),
+        canDeactivate: [formDirtyGuard],
+      },
+    ],
+  },
   { path: 'centro-control', loadComponent: placeholder },
   { path: 'mask-manager', loadComponent: placeholder },
 ];

@@ -236,6 +236,7 @@ test('límites: con 3 franjas, el «+» dice por qué no y dibujar otra enseña 
     if (h === 1) await contestarNo(page);
   }
   await expect.poll(async () => (await franjas(page, 0)).length).toBe(3);
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 3, su tope de franjas.
   await expect(fila(page, 0).getByRole('button', { name: 'El lunes ya tiene 3 franjas, el máximo' })).toBeDisabled();
 
   const a = await enMinuto(page, 0, 15 * 60 + 10);
@@ -243,9 +244,11 @@ test('límites: con 3 franjas, el «+» dice por qué no y dibujar otra enseña 
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move(b.x, b.y, { steps: 8 });
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 3, su tope de franjas.
   await expect(pista(page, 0).locator('.seleccion--no-cabe')).toHaveText('Máximo 3');
   await page.mouse.up();
   await expect.poll(async () => (await franjas(page, 0)).length).toBe(3);
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 3, su tope de franjas.
   await expect(anuncio(page)).toHaveText('El lunes ya tiene 3 franjas, el máximo');
 });
 
@@ -253,9 +256,11 @@ test('límites: la madrugada de un turno de noche ocupa una de las 3 franjas del
   // «Turno de noche» abre cada día de 23:00 a 7:00: en el mapa, el martes ya tiene dos franjas (0:00–7:00 y 23:00–24:00).
   await goto(page, TURNO_NOCHE);
   await expect.poll(async () => (await franjas(page, 1)).length).toBe(2);
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 3, su tope de franjas.
   await expect(fila(page, 1).getByRole('button', { name: 'El martes ya tiene 3 franjas, el máximo' })).toHaveCount(0);
   await arrastrar(page, 1, 9 * 60, 12 * 60);
   await expect.poll(async () => (await franjas(page, 1)).length).toBe(3);
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 3, su tope de franjas.
   await expect(fila(page, 1).getByRole('button', { name: 'El martes ya tiene 3 franjas, el máximo' })).toBeDisabled();
 });
 
@@ -351,13 +356,17 @@ test('«Aplicado en», en el resumen: un grupo solo es su enlace, y los sitios d
   await goto(page, POSTVENTA);
   const usos = page.locator('.datos .resumen__usos');
   await expect(usos.locator('.aplicado__clave')).toContainText('Aplicado en');
-  await expect(usos.locator('.aplicado__valor')).toHaveText(/^\s*Reclamaciones y 2 sitios de Voice\s*$/);
+  await expect(usos.locator('.aplicado__valor')).toHaveText(/^\s*Reclamaciones y 3 sitios de Voice\s*$/);
   await expect(usos.getByRole('link', { name: 'Reclamaciones' })).toHaveAttribute('href', /\/admin\/grupos\/editar\/12$/);
   await usos.getByRole('button', { name: /sitios de Voice$/ }).click();
   const lista = page.locator('.p-popover .usos');
   await expect(lista).toBeVisible();
-  // De ejemplo por id (`horario-usos.ts`): el prototipo no tiene Voice.
-  await expect(lista.getByRole('listitem')).toHaveText(['IVR › Reservas › Bienvenida', 'Memory › Recordatorio de citas']);
+  // Los de IVR son los nodos del Diseñador VUI que lo siguen (DD-303); Memory, de ejemplo por id (`horario-voz.ts`).
+  await expect(lista.getByRole('listitem')).toHaveText([
+    'IVR › Postventa Barcelona › Atención de postventa',
+    'IVR › Postventa Barcelona › Fuera de horario',
+    'Memory › Recordatorio de citas',
+  ]);
 });
 
 /* ── Guardar ─────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -727,7 +736,7 @@ test('en uso: borrar un horario que usa un grupo lo dice (y lo que pasa en Voice
   await page.getByRole('menuitem', { name: /Eliminar/ }).click();
   await expect(page.getByText('Lo usa 1 grupo: se quedará sin horario y atenderá a cualquier hora.')).toBeVisible();
   // Los sitios de Voice que lo cargaron se quedan con sus horas: una IVR no se queda sin horario (DD-302).
-  await expect(page.getByText('En Voice lo usan 2 sitios: se quedan con sus horas como propias.')).toBeVisible();
+  await expect(page.getByText('En Voice lo usan 3 sitios: se quedan con sus horas como propias.')).toBeVisible();
   await page.getByRole('button', { name: 'Eliminar', exact: true }).last().click();
 
   // Un horario nuevo: con el id del borrado libre, es el que lo heredaría.
@@ -767,7 +776,7 @@ for (const ancho of [1024, 1340, 1440, 1920]) {
 }
 
 // Sin zona en la fase 1 (DD-302): se lee «Aplicado en» y los sitios de Voice, en cada idioma.
-for (const [idioma, texto] of [['en', '2 places in Voice'], ['fr', '2 endroits dans Voice'], ['pt', '2 lugares no Voice']] as const) {
+for (const [idioma, texto] of [['en', '3 places in Voice'], ['fr', '3 endroits dans Voice'], ['pt', '3 lugares no Voice']] as const) {
   test(`idiomas: en ${idioma}, sin claves sin traducir`, async ({ page }) => {
     await page.addInitScript((l) => localStorage.setItem('sc-language', l), idioma);
     await goto(page, POSTVENTA);

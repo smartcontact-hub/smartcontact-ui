@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
+import { ServiciosVuiStore } from '@features/vui/state/vui.store';
 
 import { DIAS_DE_LA_SEMANA } from '../components/horario/horario-semana.component';
 import { RepoListPageComponent } from '../components/repo-list-page.component';
@@ -49,13 +50,14 @@ export class HorariosPageComponent {
   private readonly uso = inject(HorarioUsoService);
   protected readonly store = inject(HorariosStore);
   private readonly groupsStore = inject(GroupsStore);
+  private readonly serviciosVui = inject(ServiciosVuiStore);
   private readonly translate = inject(TranslateService);
   private readonly lang = injectLangChange();
 
   /** Los sitios donde se usa un horario, en una línea: «Grupos, VUI, Buzones de email». */
   private usoTexto(id: number): string {
     this.lang();
-    return usosDelHorario(id, this.groupsStore.groups())
+    return usosDelHorario(id, this.groupsStore.groups(), this.serviciosVui.items())
       .map((u) => this.translate.instant(`repositories.horarios.uses.${CLAVE_DE_USO[u.tipo]}`) as string)
       .join(', ');
   }
@@ -103,7 +105,7 @@ export class HorariosPageComponent {
       uso: (h) => this.usoTexto(h.id),
       usos: (h) => {
         this.lang();
-        return usosDelHorario(h.id, this.groupsStore.groups()).map((u) => ({
+        return usosDelHorario(h.id, this.groupsStore.groups(), this.serviciosVui.items()).map((u) => ({
           label: this.translate.instant(`repositories.horarios.uses.${CLAVE_DE_USO[u.tipo]}`) as string,
           tone: u.tipo === 'grupos' ? ('info' as const) : ('warning' as const),
           names: u.items.map((i) => i.nombre),

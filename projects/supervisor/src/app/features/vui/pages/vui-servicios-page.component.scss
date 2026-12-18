@@ -1,0 +1,29 @@
+/* La lista de servicios: el número en cifras de ancho fijo para que se lean en columna; «N más» y lo que no hay, en gris; los
+ * horarios propios, en el tono de aviso, que es lo que deja de seguir a Repositorios. */
+:host {
+  display: block;
+  height: 100%;
+}
+
+.servicios__numero {
+  font-variant-numeric: tabular-nums;
+}
+
+.servicios__lista {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-25) var(--sc-spacing-0-5);
+}
+
+.servicios__mas,
+.servicios__nada {
+  color: var(--sc-text-secondary);
+}
+
+.servicios__propio {
+  padding: var(--sc-spacing-0-125) var(--sc-spacing-0-375);
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-bg-warning-subtle);
+  color: var(--sc-text-warning);
+}

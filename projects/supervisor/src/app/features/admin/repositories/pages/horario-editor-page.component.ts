@@ -19,6 +19,7 @@ import { useTopbarActions } from '@core/layout/top-bar/use-topbar-actions';
 import { injectAlertModal, ResultadoAccionService } from '@core/services';
 import { injectLangChange } from '@core/utils/lang-change';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
+import { ServiciosVuiStore } from '@features/vui/state/vui.store';
 import { ayudaDeObligatorio, dejoElCampo, ocasionDeAvisar } from '@shared/utils/alta-secciones';
 import { nombreDeCopia } from '@shared/utils/copy-name';
 import { useAndamiajeDeEditor } from '@shared/utils/andamiaje-editor';
@@ -104,6 +105,7 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
   private readonly router = inject(Router);
   private readonly store = inject(HorariosStore);
   private readonly groupsStore = inject(GroupsStore);
+  private readonly serviciosVui = inject(ServiciosVuiStore);
   private readonly resultado = inject(ResultadoAccionService);
   private readonly alertModal = injectAlertModal();
   private readonly translate = inject(TranslateService);
@@ -225,14 +227,11 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
     if (id === null || this.mode() !== 'edit') return [];
     return this.groupsStore.groups().filter((g) => subcanalesConHorario(g).some((s) => s.id === id));
   });
-  /** Dónde se usa: por sitios (grupos y Voice), cada uno con sus nombres. */
-  protected readonly usos = computed(() => usosDelHorario(this.mode() === 'edit' ? this.horarioId() : null, this.groupsStore.groups()));
+  /** Dónde se usa: por sitios (grupos y Voice, con los nodos del Diseñador VUI), cada uno con sus nombres. */
+  protected readonly usos = computed(() => usosDelHorario(this.mode() === 'edit' ? this.horarioId() : null, this.groupsStore.groups(), this.serviciosVui.items()));
 
   /** Cuántos sitios usan este horario (para el aviso al guardar). */
-  private readonly cuantosDe = (tipo: TipoDeUso): number => this.usos().find((u) => u.tipo === tipo)?.items.length ?? 0;
-  protected readonly nGrupos = computed(() => this.cuantosDe('grupos'));
-  protected readonly nVoz = computed(() => this.cuantosDe('voz'));
-  protected readonly totalUsos = computed(() => this.nGrupos() + this.nVoz());
+  protected readonly totalUsos = computed(() => this.usos().reduce((n, u) => n + u.items.length, 0));
   /** «7 grupos y 5 sitios de Voice», para el aviso al guardar. */
   private readonly usosTexto = computed(() => {
     this.lang();
@@ -252,15 +251,19 @@ export class HorarioEditorPageComponent implements DirtyAware, OnInit {
    */
   protected readonly partesDeUso = computed(() => {
     this.lang();
-    return this.usos().map((u) => {
+    const usos = this.usos();
+    const y = this.translate.instant('repositories.horarios.usage_and') as string;
+    return usos.map((u, i) => {
       const uno = u.items.length === 1 ? u.items[0]! : null;
       return {
         tipo: u.tipo,
+        antes: i === 0 ? '' : i === usos.length - 1 ? ` ${y} ` : ', ',
         etiqueta: uno === null ? this.cuantos(u.tipo, u.items.length) : acortar(uno.nombre, NOMBRE_EN_LINEA),
-        // Uno solo: su nombre lleva a su ficha (un grupo) o se queda en texto (un sitio de Voice, fuera del Supervisor); una
-        // lista de uno no dice nada más.
+        // Uno solo: su nombre lleva a su ficha (un grupo, un nodo del Diseñador VUI) o se queda en texto (un sitio de Voice de
+        // ejemplo, fuera del Supervisor); una lista de uno no dice nada más.
         uno: uno !== null,
         grupoId: uno?.grupoId ?? null,
+        enlace: uno?.enlace ?? null,
         entero: uno && uno.nombre.length > NOMBRE_EN_LINEA ? uno.nombre : null,
       };
     });

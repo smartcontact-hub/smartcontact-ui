@@ -17,8 +17,8 @@
     "ejes": "wght 400–600 (ajustados los dos extremos) · FILL 0–1 · opsz 24 y GRAD 0 fijos",
     "mas": "Rounded (DD-240)"
   },
-  "sha256": "67221c4034dec4dbc873fb9b0076442a5a62d9a8b8866f32f0764fa78f195621",
-  "bytes": 66052,
+  "sha256": "5bd3ba7f66cea87c85cfcc5942fde69c694aa7f3e230d6a0b58e83260c64b060",
+  "bytes": 66860,
   "iconos": [
     "123",
     "2d",
@@ -58,6 +58,7 @@
     "calendar_month",
     "calendar_today",
     "call",
+    "call_end",
     "call_made",
     "campaign",
     "cancel",
@@ -230,6 +231,7 @@
     "person",
     "person_add",
     "phone",
+    "phone_forwarded",
     "photo",
     "photo_camera",
     "pin",
@@ -344,6 +346,7 @@
     "view_list",
     "visibility",
     "visibility_off",
+    "volume_up",
     "warning",
     "waving_hand",
     "weight",
@@ -514,6 +517,16 @@
       "600": {
         "ajuste": 0.939,
         "peso": 635
+      }
+    },
+    "call_end": {
+      "400": {
+        "ajuste": 0.884,
+        "peso": 495
+      },
+      "600": {
+        "ajuste": 0.87,
+        "peso": 680
       }
     },
     "campaign": {
@@ -1362,6 +1375,13 @@
       "600": {
         "ajuste": 0.847,
         "peso": 695
+      }
+    },
+    "phone_forwarded": {
+      "400": null,
+      "600": {
+        "ajuste": 0.924,
+        "peso": 645
       }
     },
     "photo_camera": {
