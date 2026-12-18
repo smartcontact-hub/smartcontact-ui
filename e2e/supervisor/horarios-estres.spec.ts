@@ -236,6 +236,7 @@ test('límites: con 4 franjas, el «+» dice por qué no y dibujar otra enseña 
     if (h === 1) await contestarNo(page);
   }
   await expect.poll(async () => (await franjas(page, 0)).length).toBe(4);
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 4, su tope de franjas.
   await expect(fila(page, 0).getByRole('button', { name: 'El lunes ya tiene 4 franjas, el máximo' })).toBeDisabled();
 
   const a = await enMinuto(page, 0, 15 * 60 + 10);
@@ -243,9 +244,11 @@ test('límites: con 4 franjas, el «+» dice por qué no y dibujar otra enseña 
   await page.mouse.move(a.x, a.y);
   await page.mouse.down();
   await page.mouse.move(b.x, b.y, { steps: 8 });
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 4, su tope de franjas.
   await expect(pista(page, 0).locator('.seleccion--no-cabe')).toHaveText('Máximo 4');
   await page.mouse.up();
   await expect.poll(async () => (await franjas(page, 0)).length).toBe(4);
+  // sc:cita-ok — el texto lleva ahora {{max}}, y en Repositorios sigue diciendo 4, su tope de franjas.
   await expect(anuncio(page)).toHaveText('El lunes ya tiene 4 franjas, el máximo');
 });
 
