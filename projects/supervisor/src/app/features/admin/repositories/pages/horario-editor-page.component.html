@@ -82,10 +82,9 @@
               <!-- Cada sitio con su cifra abre su lista entera en un globo pegado a ella; uno solo, su nombre, que lleva a su ficha
                    si la tiene. Sin tooltip: una sola forma de ver los nombres. Sin usos, dicho sin aviso (DD-217). -->
               <dd class="aplicado__valor sc-text-body-regular">
-                @for (c of partesDeUso(); track c.tipo; let primero = $first) {
-                  @if (!primero) {
-                    {{ 'repositories.horarios.usage_and' | translate }}
-                  }
+                @for (c of partesDeUso(); track c.tipo) {
+                  <!-- Coma entre los sitios e «y» antes del último: el texto va entero en el span, sin el espacio de la plantilla. -->
+                  @if (c.antes) {<span>{{ c.antes }}</span>}
                   @if (!c.uno) {
                     <button
                       type="button"
@@ -96,6 +95,8 @@
                     >{{ c.etiqueta }}</button>
                   } @else if (c.grupoId !== null) {
                     <a class="resumen__uso" [routerLink]="['/admin/grupos/editar', c.grupoId]" [attr.aria-label]="c.entero">{{ c.etiqueta }}</a>
+                  } @else if (c.enlace; as e) {
+                    <a class="resumen__uso" [routerLink]="e.ruta" [queryParams]="e.query" [attr.aria-label]="c.entero">{{ c.etiqueta }}</a>
                   } @else {
                     <span><span aria-hidden="true">{{ c.etiqueta }}</span><span class="visually-hidden">{{ c.entero ?? c.etiqueta }}</span></span>
                   }
@@ -152,6 +153,8 @@
               <li class="usos__item sc-text-body-regular">
                 @if (i.grupoId !== undefined) {
                   <a class="usos__enlace" [routerLink]="['/admin/grupos/editar', i.grupoId]">{{ i.nombre }}</a>
+                } @else if (i.enlace; as e) {
+                  <a class="usos__enlace" [routerLink]="e.ruta" [queryParams]="e.query">{{ i.nombre }}</a>
                 } @else {
                   {{ i.nombre }}
                 }

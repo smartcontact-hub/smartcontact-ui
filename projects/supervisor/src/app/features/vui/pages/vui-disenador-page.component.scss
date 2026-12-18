@@ -1,0 +1,51 @@
+/* El diseñador: el servicio arriba, con la fase de los horarios a su derecha, y debajo el árbol a su medida y el nodo con el
+ * resto. Las dos tarjetas acaban en el mismo suelo; por debajo de 1024, una encima de otra. */
+:host {
+  display: block;
+  height: 100%;
+  background: var(--sc-bg-canvas);
+}
+
+.disenador__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sc-spacing-1) var(--sc-spacing-2);
+  margin-block-end: var(--sc-spacing-1);
+}
+
+.disenador__titulo .page__heading {
+  margin: 0;
+}
+
+.disenador__numero {
+  margin: var(--sc-spacing-0-25) 0 0;
+  color: var(--sc-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* La fase: rótulo encima, los dos botones y, debajo, qué cambia en ella. */
+.disenador__fase {
+  display: grid;
+  justify-items: start;
+  gap: var(--sc-spacing-0-375);
+  max-width: 22rem;
+}
+
+.disenador__rotulo,
+.disenador__ayuda {
+  margin: 0;
+  color: var(--sc-text-secondary);
+}
+
+.disenador__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+  gap: var(--sc-spacing-1);
+  align-items: stretch;
+
+  @media (max-width: 1023px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

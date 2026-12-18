@@ -341,7 +341,7 @@ test('«Aplicado en», en el resumen: un grupo solo es su enlace, y una cifra ab
   await goto(page, POSTVENTA);
   const usos = page.locator('.datos .resumen__usos');
   await expect(usos.locator('.aplicado__clave')).toContainText('Aplicado en');
-  await expect(usos.locator('.aplicado__valor')).toHaveText(/^\s*Reclamaciones y \d+ calendarios\s*$/);
+  await expect(usos.locator('.aplicado__valor')).toHaveText(/^\s*Reclamaciones, \d+ nodos del VUI y \d+ calendarios\s*$/);
   await expect(usos.getByRole('link', { name: 'Reclamaciones' })).toHaveAttribute('href', /\/admin\/grupos\/editar\/12$/);
   await usos.getByRole('button', { name: /calendarios$/ }).click();
   const lista = page.locator('.p-popover .usos');

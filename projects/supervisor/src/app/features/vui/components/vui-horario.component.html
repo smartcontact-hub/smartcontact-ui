@@ -1,0 +1,111 @@
+<div class="vh">
+  <!-- Qué horario y cuándo pasa la llamada: dentro de sus horas o fuera. -->
+  <div class="vh__eleccion">
+    <sc-select
+      inputId="vui-horario"
+      [label]="'vui.horario.label' | translate"
+      [options]="opciones()"
+      optionLabel="label"
+      optionValue="value"
+      [value]="horario()?.horarioId ?? null"
+      [helperText]="resumen()"
+      (valueChange)="elegir($event)"
+    />
+    @if (horario(); as h) {
+      <div class="vh__caso">
+        <span id="vui-horario-caso" class="vh__rotulo sc-text-caption-semibold">{{ 'vui.horario.case_label' | translate }}</span>
+        <sc-selectbutton
+          ariaLabelledBy="vui-horario-caso"
+          [options]="casos()"
+          optionLabel="label"
+          optionValue="value"
+          [allowEmpty]="false"
+          [value]="h.caso"
+          (valueChange)="elegirCaso($event)"
+        />
+      </div>
+    }
+  </div>
+
+  @if (horario(); as h) {
+    @if (fase() === 1) {
+      <!-- De dónde salen las horas: del repositorio (en cascada) o del propio nodo. -->
+      <div class="vh__origen" [class.vh__origen--propio]="propio()">
+        <sc-tag
+          [value]="(propio() ? 'vui.horario.state_own' : 'vui.horario.state_linked') | translate"
+          [severity]="propio() ? 'warn' : 'info'"
+        />
+        <p class="vh__origen-texto sc-text-body-regular">
+          {{ (propio() ? 'vui.horario.own_hint' : 'vui.horario.linked_hint') | translate: { schedule: delRepo()?.name ?? '' } }}
+        </p>
+        @if (propio()) {
+          <sc-button variant="secondary" appearance="text" size="sm" [label]="'vui.horario.relink' | translate" (clicked)="volverAlRepositorio($event)" />
+        } @else if (delRepo(); as repo) {
+          <a class="vh__enlace sc-text-body-semibold" [routerLink]="['/admin/horarios/editar', repo.id]">{{ 'vui.horario.open_repo' | translate }}</a>
+        }
+      </div>
+
+      @if (avisoDescolgados(); as aviso) {
+        <sc-message severity="warn" variant="outlined" class="vh__aviso">
+          <span class="vh__aviso-texto">{{ aviso }}</span>
+          <sc-button variant="warn" appearance="text" size="sm" [label]="'vui.horario.drift_apply' | translate" (clicked)="llevarALosDemas()" />
+        </sc-message>
+      }
+
+      @for (mapa of mapas(); track mapa.clave) {
+        <sc-horario-semana-vista
+          class="vh__mapa"
+          [semana]="semana()"
+          [zona]="zona()"
+          [maxFranjas]="franjasDelNodo"
+          [falta]="falta()"
+          (semanaChange)="cambiarSemana($event)"
+        />
+      }
+      <p class="vh__nota sc-text-caption-regular">{{ 'vui.horario.phase1_note' | translate: { max: franjasDelNodo } }}</p>
+
+      <sc-multiselect
+        inputId="vui-horario-festivos"
+        [label]="'vui.horario.holidays' | translate"
+        [placeholder]="'vui.horario.holidays_none' | translate"
+        [options]="opcionesDeFestivos()"
+        optionLabel="label"
+        optionValue="value"
+        display="chip"
+        [value]="festivosElegidos()"
+        (valueChange)="cambiarFestivos($event)"
+      />
+    } @else {
+      <!-- Fase 2: se elige y se mira; las horas se editan en Repositorios. -->
+      @if (propio()) {
+        <sc-message severity="warn" variant="outlined" class="vh__aviso">
+          <span class="vh__aviso-texto">{{ 'vui.horario.phase2_own' | translate: { schedule: delRepo()?.name ?? '' } }}</span>
+          <sc-button variant="warn" appearance="text" size="sm" [label]="'vui.horario.create_in_repo' | translate" (clicked)="crearEnRepositorios()" />
+        </sc-message>
+      } @else if (delRepo(); as repo) {
+        <div class="vh__origen">
+          <sc-tag [value]="'vui.horario.state_linked' | translate" severity="info" />
+          <p class="vh__origen-texto sc-text-body-regular">{{ 'vui.horario.phase2_hint' | translate }}</p>
+          <a class="vh__enlace sc-text-body-semibold" [routerLink]="['/admin/horarios/editar', repo.id]">{{ 'vui.horario.edit_in_repo' | translate }}</a>
+        </div>
+      }
+
+      @for (mapa of mapas(); track mapa.clave) {
+        <sc-horario-semana-vista class="vh__mapa" [semana]="semana()" [zona]="zona()" [soloLectura]="true" />
+      }
+
+      <div class="vh__festivos">
+        <span class="vh__rotulo sc-text-caption-semibold">{{ 'vui.horario.holidays' | translate }}</span>
+        <p class="sc-text-body-regular">
+          @for (nombre of nombresDeFestivos(); track nombre; let ultimo = $last) {
+            {{ nombre }}{{ ultimo ? '' : ', ' }}
+          } @empty {
+            {{ 'vui.horario.holidays_none' | translate }}
+          }
+        </p>
+      </div>
+    }
+  } @else {
+    <p class="vh__vacio sc-text-body-regular">{{ 'vui.horario.none_hint' | translate }}</p>
+  }
+</div>
