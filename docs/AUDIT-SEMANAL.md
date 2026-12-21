@@ -13,6 +13,64 @@
 
 ---
 
+## 2026-12-21
+
+> Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
+> los cuatro idiomas) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel
+> de Cloudflare). Contra AGENTS.md/.impeccable.md/customs-catalog.md/DOCS-INDEX.md.
+> Fuentes comparadas: `git log` desde la pasada del 2026-12-14 (#720 a #751 en `main`: Email, DD-291,
+> DD-292, DD-298, DD-300 y DD-301; Horarios, DD-289, DD-293, DD-294 y DD-302; Ley SAC, DD-290, DD-297 y
+> DD-299; entregas, DD-296; retoque, DD-295; el reparto de decisiones, DD-288); las claves i18n cambiadas
+> en la semana (Email, Horarios, zonas), leídas en los cuatro idiomas; las dos fichas nuevas de Email
+> comparadas línea a línea entre sí y con las demás fichas; `FRANJAS_POR_DIA` contra los comentarios del
+> editor de la semana; `docs/DECISIONS.md` contra su promesa de orden («de la más nueva a la más vieja»,
+> cuadra); el script `verify` de `package.json` partido por `&&` (53, como dice `CLAUDE.md`); los
+> hand-offs de `docs/handoff/` contra `NEXT-SESSION.md` (10 y 10); PRs abiertos por la API de GitHub;
+> `npm run audit:cf-config` con token (los seis proyectos, como el repo espera). La cifra de componentes
+> del README no se mira: la vigila `docs:coherence`. «Cuatro franjas» en el Lab (`horarios.data.ts:158`)
+> no se marca: describe la entrega congelada para la fase 2. Las casillas abiertas del 2026-12-14 siguen
+> abiertas, con las líneas movidas (medido hoy: `sc-datepicker.component.ts:350`, `en.json:1631`,
+> `sc-datepicker.translations.ts:15` y `:33`); la de DD-283 se queda a medias: su fila de `DECISIONS.md`
+> ya no habla de la rama, pero `DECISIONS-HISTORIAL.md:1057` aún dice que no se funde a `main`.
+
+### Deuda de código
+
+- [ ] **P2** El índice de una ficha junta lo que falta por sección con el mismo bloque copiado en seis
+      fichas: `items.join(', ').replace(/^./, …)` tras agrupar `obligatorios()` por `seccion`
+      (`email-cuenta-editor-page.component.ts:404`, `email-trigger-editor-page.component.ts:363`,
+      `group-form-page.component.ts:481`, `agent-form-page.component.ts:600`, `user-form-page.component.ts:316`,
+      `tipificacion-ficha-page.component.ts:284`); las dos de Email, nuevas esta semana, lo vuelven a copiar
+      aunque `shared/utils/alta-secciones.ts:179` (`avisosDelIndice`) ya es la pieza del índice. → una función
+      junto a `avisosDelIndice` que reciba los obligatorios y el traductor y devuelva el texto por sección
+      (con un hueco para los extras, como la cola de Grupos), y que las seis la llamen. [arréglalo]
+- [ ] **P3** El francés y el portugués de la cuenta de Email calcan «datos» del castellano donde el inglés
+      ya dice «fields»: `fr.json:1284` («Remplissez les quatre données…»), `fr.json:1296-1297`
+      («…les quatre données du courrier entrant ou aucune»), `pt.json:1284` y `pt.json:1296-1297` («Preencha
+      os quatro dados…»). → fr «Remplissez les quatre champs pour tester la connexion» y «Remplissez les
+      quatre champs du courrier entrant, ou aucun» (y saliente); pt «Preencha os quatro campos para testar a
+      ligação» y «Preencha os quatro campos do correio de entrada, ou nenhum» (y de saída). [arréglalo]
+- [ ] **P3** Dos comentarios del editor de la semana de Horarios siguen en cuatro franjas por día
+      (`horario-semana-vista.component.ts:628`, «Con el día lleno (cuatro franjas), partir haría una quinta»,
+      y `:1051`, «si el día ya tiene sus cuatro franjas»), cuando DD-302 lo bajó a tres y el código lee
+      `FRANJAS_POR_DIA = 3` (`horarios.core.mjs:318`). → que digan «lleno (`FRANJAS_POR_DIA`)» sin la cifra,
+      para que no vuelvan a envejecer. [arréglalo]
+
+### Deriva de docs
+
+Sin hallazgos nuevos (la de DD-283 del 2026-12-14 sigue abierta, ver la cabecera).
+
+### Trabajo sin mergear
+
+- [ ] PR #679 «Entrega a desarrollo sacada del prototipo, sin maqueta de Figma (piloto: editor de
+      Horarios)» — borrador, abierto hace 21 d, mergeable, CI verde → decidir: fundirlo, archivarlo
+      (`archive/<nombre>` y cerrar) o cerrarlo.
+
+### Panel de Cloudflare
+
+Sin hallazgos: los seis proyectos están como el repo espera.
+
+---
+
 ## 2026-12-14
 
 > Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
