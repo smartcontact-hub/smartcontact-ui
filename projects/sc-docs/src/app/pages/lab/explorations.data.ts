@@ -269,14 +269,14 @@ export interface Lab {
 
 export const LABS: readonly Lab[] = [
   {
-    /* Página suelta en `public/explorations/hora-punta/`: juega sobre el motor de la centralita simulada (DD-283). */
-    id: 'lab-hora-punta',
-    title: 'Hora punta, el juego',
-    question: '¿Qué le pasa a un contact center en un pico si mueves a la gente a tiempo, tarde o nada?',
-    controls: ['Pasar agentes de un grupo a otro', 'Cuántas llamadas caben en cada cola'],
-    where: 'Las tres cajas de abajo, una por grupo. Dura tres minutos.',
-    href: '/explorations/hora-punta/index.html',
-    label: 'sc-doc.pages.dev/explorations/hora-punta',
+    /* Página suelta en `public/explorations/ola-grande/`: WebGL2 y JavaScript, sin librerías. */
+    id: 'lab-ola-grande',
+    title: 'Ola grande, el juego',
+    question: '¿Hasta dónde llega un navegador en 3D, sin motor ni librerías?',
+    controls: ['Girar y entrar en el tubo', 'Saltos y mortales'],
+    where: 'Las flechas del teclado o, en el móvil, el dedo.',
+    href: '/explorations/ola-grande/index.html',
+    label: 'sc-doc.pages.dev/explorations/ola-grande',
   },
   {
     id: 'lab-simulador',

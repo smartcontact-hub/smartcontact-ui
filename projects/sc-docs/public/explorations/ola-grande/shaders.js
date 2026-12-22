@@ -19,16 +19,16 @@ float el2v(float y){float e=asin(clamp(y,-1.,1.))/(PI*.5);return e<=0.?0.:(-.2+s
 vec2 dir2uv(vec3 d){return vec2(atan(d.x,-d.z)/(2.*PI)+.5,el2v(d.y));}
 `;
 const WAVEGL = `
-uniform sampler2D uT1,uT2;uniform vec2 uEdge;uniform float uTime,uAlto;
+uniform sampler2D uT1,uT2;uniform vec2 uEdge;uniform float uTime;
 const float PMIN=-160.,PMAX=100.,NP=261.,NS=256.;
 vec4 tab(sampler2D t,float p,float s){vec2 u=vec2(clamp(s,0.,1.)*(NS-1.),(clamp(p,PMIN,PMAX)-PMIN)/(PMAX-PMIN)*(NP-1.));
  ivec2 i=ivec2(min(floor(u),vec2(NS-2.,NP-2.)));vec2 f=u-vec2(i);
  return mix(mix(texelFetch(t,i,0),texelFetch(t,i+ivec2(1,0),0),f.x),mix(texelFetch(t,i+ivec2(0,1),0),texelFetch(t,i+ivec2(1,1),0),f.x),f.y);}
-float hmod(float x){return uAlto*(.95+.06*sin(x*.031)+.04*sin(x*.077+1.));}
+float hmod(float x){return .95+.06*sin(x*.031)+.04*sin(x*.077+1.);}
 float phaseAt(float x){float a=x-uEdge.x,b=uEdge.y-x,k=14.,h=clamp(.5+.5*(b-a)/k,0.,1.);
  return clamp(mix(b,a,h)-k*h*(1.-h)+2.*sin(x*.21)+1.2*sin(x*.53),PMIN,PMAX);}
 `;
-export const S = {};
+const S = {};
 S.quadVS = `#version 300 es
 out vec2 uv;void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0,1);}`;
 
@@ -288,12 +288,12 @@ void main(){
 
 // ---------- spray ----------
 S.partVS = HEAD + `layout(location=0)in vec4 a;layout(location=1)in vec4 b;layout(location=2)in vec4 c;
-uniform mat4 uVP;uniform vec3 uCam,uRight,uUp;uniform vec2 uEdge;uniform float uTube,uAlto;out vec2 q;out vec4 v;out float lit;out float vd;
+uniform mat4 uVP;uniform vec3 uCam,uRight,uUp;uniform vec2 uEdge;uniform float uTube;out vec2 q;out vec4 v;out float lit;out float vd;
 void main(){vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)&1)*2.-1.;vec3 P=a.xyz;float sz=a.w;
  vec2 vs=vec2(dot(b.xyz,uRight),dot(b.xyz,uUp));float sp=length(vs);vec2 ax=sp>.3?vs/sp:vec2(cos(c.y*6.3),sin(c.y*6.3));
  float st=sz*(1.+min(sp*c.z,2.6));vec2 of=ax*k.x*st+vec2(-ax.y,ax.x)*k.y*sz;
  P+=uRight*of.x+uUp*of.y;q=k;v=vec4(b.w,c.y,c.x,c.w);vd=distance(a.xyz,uCam);
- float te=uSun.y/-uSun.z;float line=12.4*uAlto-max(a.z,0.)*te;float e=min(a.x-uEdge.x,uEdge.y-a.x);line=mix(line,5.-max(a.z-4.,0.)*te,smoothstep(-14.,-40.,e));
+ float te=uSun.y/-uSun.z;float line=12.4-max(a.z,0.)*te;float e=min(a.x-uEdge.x,uEdge.y-a.x);line=mix(line,5.-max(a.z-4.,0.)*te,smoothstep(-14.,-40.,e));
  lit=a.z<0.?1.:smoothstep(-1.5,2.,a.y-line);
  v.x*=smoothstep(.6,3.,vd)*mix(1.,.14,uTube*smoothstep(15.,6.,vd));
  gl_Position=v.x<.003?vec4(2,2,2,1):uVP*vec4(P,1);}`;

@@ -1,17 +1,10 @@
-// Dibujo, cámara, spray y bucle de la ola, en WebGL2 sin librerías. `crearOla` prepara todo y devuelve con qué moverla.
-import { Wave as W } from './perfil.mjs';
-import { Sim, V3 as V } from './surfista.mjs';
-import { S } from './shaders.mjs';
-
-/**
- * Pinta la ola en `cv`. `avance(0..1)` cuenta la preparación. `subir` corre la escena hacia arriba (en pantallas de alto 2)
- * para lo que tape el panel. `quieto` pinta un solo fotograma. Falla si no hay WebGL2.
- */
-export async function crearOla(cv, { avance = () => {}, subir = () => 0, quieto = false } = {}) {
+// Dibujo, cámara, spray, sonido y bucle.
+(() => {
+const $ = id => document.getElementById(id), cv = $('c'), W = Wave, V = V3, Q = new URLSearchParams(location.search);
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
-const fail = t => { throw new Error(t); };
-if (!gl) fail('sin WebGL2');
-if (!gl.getExtension('EXT_color_buffer_float')) fail('sin color de alto rango');
+const fail = t => { $('lt').textContent = t; $('bar').style.display = 'none'; throw new Error(t); };
+if (!gl) fail('Este navegador no tiene WebGL2.');
+if (!gl.getExtension('EXT_color_buffer_float')) fail('Esta tarjeta gráfica no permite color de alto rango.');
 gl.getExtension('OES_texture_float_linear');
 const MOBILE = matchMedia('(pointer:coarse)').matches;
 const SUN = V.norm([-.46, .47, -.76]), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b-a)*k;
@@ -58,7 +51,7 @@ function inv4(m) { // Gauss-Jordan
   const o = new Float32Array(16); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) o[c*4+r] = a[r][c+4]; return o; }
 
 // ---------- recursos ----------
-const X = {}; const wait = () => new Promise(r => setTimeout(r, 0)); const bar = avance;
+const X = {}; const wait = () => new Promise(r => setTimeout(r, 0)); const bar = k => $('bar').firstChild.style.width = k*100 + '%';
 async function build() {
   const P = {}; for (const [n, vs, fs] of [['water', S.waterVS, S.waterFS], ['sky', S.quadVS, S.skyFS], ['bake', S.quadVS, S.sky], ['wtex', S.quadVS, S.waterTex], ['ftex', S.quadVS, S.foamTex], ['fmap', S.quadVS, S.fmap], ['rider', S.quadVS, S.rider], ['part', S.partVS, S.partFS], ['mblur', S.quadVS, S.mblur], ['down', S.quadVS, S.down], ['up', S.quadVS, S.up], ['final', S.quadVS, S.final]]) { P[n] = prog(n, vs, fs); await wait(); }
   X.P = P; bar(.12);
@@ -82,7 +75,7 @@ async function build() {
   X.n = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, X.n); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, n, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, w, gl.REPEAT);
   // cielo, nubes y costa: una panorámica, a trozos para no bloquear la GPU
   const sw = MOBILE ? 4096 : 8192, sh = sw/8; X.sky = tex(sw, sh, gl.R11F_G11F_B10F, { mip: 1, repS: 1 }); const sf = fbo(X.sky), tx = 16, ty = 4;
-  gl.enable(gl.SCISSOR_TEST); const px = new Float32Array(4);
+  $('lt').textContent = 'Pintando nubes y acantilados'; gl.enable(gl.SCISSOR_TEST); const px = new Float32Array(4);
   for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) { use(P.bake, { uN: X.n }); gl.scissor(i*sw/tx, j*sh/ty, sw/tx, sh/ty); full(sf, sw, sh); gl.readPixels(i*sw/tx, j*sh/ty, 1, 1, gl.RGBA, gl.FLOAT, px); bar(.35+.65*(j*tx+i+1)/(tx*ty)); await wait(); }
   gl.disable(gl.SCISSOR_TEST); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, X.sky); gl.generateMipmap(gl.TEXTURE_2D);
   // malla del mar
@@ -99,7 +92,7 @@ async function build() {
 }
 
 // ---------- lienzos ----------
-let T = null, rs = (MOBILE ? .6 : .85), vw = 0, vh = 0;
+let T = null, rs = +Q.get('escala') || (MOBILE ? .6 : .85), vw = 0, vh = 0;
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, 2), cw = Math.max(2, Math.round(innerWidth*dpr)), ch = Math.max(2, Math.round(innerHeight*dpr)), cap = Math.min(1, Math.sqrt(2.1e6/(cw*ch)));
   const w = Math.max(2, Math.round(cw*cap*rs)), h = Math.max(2, Math.round(ch*cap*rs)); if (T && T.w === w && T.h === h) return;
@@ -151,21 +144,30 @@ function packParts(rd) { // primero las de detrás del surfista, luego las de de
 
 // ---------- cámara ----------
 const cam = { p: [0, 8, 30], v: [0, 0, 0], look: [0, 4, 0], f: [1, 0, 0], r: [0, 0, 1], u: [0, 1, 0], fov: 62, dir: [1, 0], shake: 0, wet: 0, roll: 0 };
-// Desde la playa, baja y de lado: así la altura de la ola se lee contra el horizonte y se ve venir la espuma.
+let shot = null;
 function stepCam(dt) {
-  const P = sim.P, d = sim.auto.dir, o = cam.p.slice(); cam.dir[0] += (d-cam.dir[0])*(1-Math.exp(-dt*.9)); const D = cam.dir[0];
-  const q = [P[0]-D*15, 3.4+Math.max(0, P[1]-9)*.22, 35], L = [P[0]+(cv.clientWidth < cv.clientHeight ? -4 : D*7), 4.6*W.alto+.6+Math.max(0, P[1]-5)*.3, 0];
-  if (V.len(V.add(q, o, -1)) > 60) { cam.p = q; cam.look = L; } else { const k = 1-Math.exp(-dt*5); cam.p = V.mix(o, q, k); cam.look = V.mix(cam.look, L, k); }
+  const P = sim.P, v = sim.V; let dx = v[0], dz = v[2]*.55; if (Math.hypot(dx, dz) < 4) { dx = cam.dir[0]; dz = cam.dir[1]; } if (Math.abs(dx) < 3) dx = (Math.sign(cam.dir[0])||1)*3;
+  const l = Math.hypot(dx, dz), k = 1-Math.exp(-dt*1.9); cam.dir[0] += (dx/l-cam.dir[0])*k; cam.dir[1] += (dz/l-cam.dir[1])*k; const m = Math.hypot(...cam.dir)||1, d = [cam.dir[0]/m, cam.dir[1]/m]; if (cam.air) { d[0] = lerp(d[0], d[0]*.55, cam.air); d[1] = lerp(d[1], -.84, cam.air); }
+  const tb = sim.tube, air = sim.air && !sim.drop ? Math.min(1, sim.airT*1.6) : 0; cam.air = lerp(cam.air||0, air, 1-Math.exp(-dt*3)); const A = cam.air;
+  const back = lerp(8.2, 6.2, tb) + A*3.5, high = lerp(2.6, .7, tb) + A*.4 - P[1]*.06, out = lerp(4.6, .6, tb) + A*3.4;
+  let q = [P[0]-d[0]*back, P[1]+high, P[2]-d[1]*back*.7+out];
+  if (tb > 0) { // dentro del tubo la cámara va por su eje, sin cruzar el labio
+    const sg = P[0]-sim.edge.x1 < sim.edge.x2-P[0] ? 1 : -1, x = P[0]-sg*clamp(W.phase(P[0], sim.edge)+17, 3.4, 6.4), p = W.phase(x, sim.edge);
+    const zi = W.bil(W.Z, p, 11/W.SEG), zo = Math.min(14, W.bil(W.Z, p, 7/W.SEG)), k = Math.min(1, tb*1.6); q = V.mix(q, [x, clamp(P[1]*.45+1.5, 2, 4), zi+(zo-zi)*.48], k); }
+  for (let i = 0; i < 3; i++) { const c = W.closest(q[0], q[1], q[2], sim.edge), mn = lerp(1.7, .8, tb); if (c.d < mn) q = c.f ? V.add(q, c.f.n, Math.min(3, mn-c.d)) : [q[0], q[1]+mn-c.d, q[2]]; }
+  const o = cam.p.slice(), s = 1-Math.exp(-dt*(4.2+tb*8)), sx = 1-Math.exp(-dt*(7+tb*8)); if (V.len(V.add(q, o, -1)) > 60) cam.p = q; else cam.p = [lerp(o[0], q[0], sx), lerp(o[1], q[1], s), lerp(o[2], q[2], s)];
+  const c = W.closest(...cam.p, sim.edge); if (c.d < .7) cam.p = c.f ? V.add(cam.p, c.f.n, .7-c.d) : [cam.p[0], cam.p[1]+.7-c.d, cam.p[2]];
   const vv = V.mul(V.add(cam.p, o, -1), 1/Math.max(dt, 1e-3)); cam.v = V.len(vv) > 60 ? [0, 0, 0] : vv;
-  cam.fov = 46; cam.shake *= Math.exp(-dt*3.5); cam.roll = 0;
+  const L = [P[0]+d[0]*(3+tb*3), P[1]+.9+A*.3-(1-A)*P[1]*.03, P[2]+d[1]*2-(1-tb)*1.1], ks = 1-Math.exp(-dt*9); cam.look = V.len(V.add(L, cam.look, -1)) > 60 ? L : V.mix(cam.look, L, ks);
+  cam.fov = lerp(cam.fov, 58+clamp(V.len(v)-10, 0, 16)*.75+tb*12, 1-Math.exp(-dt*3)); cam.shake *= Math.exp(-dt*3.5); cam.roll = lerp(cam.roll, -sim.steer*.05*(sim.air ? 0 : 1), 1-Math.exp(-dt*4));
 }
 function view() {
-  const p = cam.p, look = cam.look, fov = cam.fov, t = time, sy = subir();
+  let p = cam.p, look = cam.look, fov = cam.fov; const t = time; if (shot) { p = V.add(sim.P, shot.off); look = V.add(sim.P, shot.look||[0, 1, 0]); if (shot.abs) { p = shot.abs; look = shot.look; } fov = shot.fov||55; }
   const sh = cam.shake + (sim.air ? 0 : V.len(sim.V)*.0005); cam.at = p; let f = V.norm(V.add(look, p, -1)); f = V.norm(V.add(f, [Math.sin(t*31), Math.sin(t*37+1), Math.sin(t*29+2)], sh*.03));
   let r = V.norm(V.cross(f, [0, 1, 0])), u = V.cross(r, f); if (cam.roll) { r = V.rot(r, f, cam.roll); u = V.rot(u, f, cam.roll); }
   cam.f = f; cam.r = r; cam.u = u; const asp = vw/vh, ff = asp < 1 ? Math.min(88, fov*1.25) : fov, g = 1/Math.tan(ff*Math.PI/360), A = .12, B = 9000;
-  const pr = new Float32Array([g/asp, 0, 0, 0, 0, g, 0, 0, 0, -sy, (B+A)/(A-B), -1, 0, 0, 2*A*B/(A-B), 0]), vm = new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -V.dot(r, p), -V.dot(u, p), V.dot(f, p), 1]);
-  return { vp: mul4(pr, vm), p, g, A, B, asp, sy };
+  const pr = new Float32Array([g/asp, 0, 0, 0, 0, g, 0, 0, 0, 0, (B+A)/(A-B), -1, 0, 0, 2*A*B/(A-B), 0]), vm = new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -V.dot(r, p), -V.dot(u, p), V.dot(f, p), 1]);
+  return { vp: mul4(pr, vm), p, g, A, B, asp };
 }
 
 // ---------- postura ----------
@@ -188,33 +190,52 @@ function pose(dt) {
   return { M, O, J: new Float32Array(J.flat()), F, A: new Float32Array(cp.flatMap(c => wd(c[0]))), B: new Float32Array(cp.flatMap(c => wd(c[1]))), R: new Float32Array(cp.map(c => c[2])) };
 }
 
+// ---------- sonido ----------
+let au = null; function sound() {
+  if (au) return au.c.resume(); const C = window.AudioContext||window.webkitAudioContext; if (!C) return; const c = new C(), n = c.createBuffer(1, c.sampleRate*4, c.sampleRate), d = n.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { b = b*.97+(Math.random()*2-1)*.03; d[i] = b*6+(Math.random()*2-1)*.18; }
+  const m = c.createGain(); m.gain.value = .5; m.connect(c.destination); const ch = (type, f, q) => { const s = c.createBufferSource(); s.buffer = n; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(m); s.start(0, Math.random()*3); return { fl, g }; };
+  au = { c, m, sea: ch('lowpass', 420, .3), wind: ch('bandpass', 700, .7), carve: ch('highpass', 1800, .5), on: true };
+}
+function mix() { if (!au) return; const t = au.c.currentTime, s = (p, v) => p.setTargetAtTime(v, t, .08), d = Math.min(sim.P[0]-sim.edge.x1, sim.edge.x2-sim.P[0]); s(au.sea.g.gain, .35+.75*clamp(1-d/70, 0, 1)); s(au.sea.fl.frequency, lerp(380, 900, clamp(1-d/60, 0, 1))*(1-sim.tube*.55)); s(au.wind.g.gain, .05+V.len(sim.V)*.008+(sim.air ? .12 : 0)); s(au.carve.g.gain, sim.air||sim.dead > 0 ? 0 : clamp(sim.slip/30, 0, .32)); s(au.m.gain, au.on && playing && !paused ? .5 : au.on ? .12 : 0); }
+
+// ---------- mandos ----------
+const key = {}, inp = { steer: 0, pump: 0, stall: 0, flip: 0, grab: 0 }, touch = { id: null, x: 0, dx: 0, two: false }; let playing = false, paused = false;
+const start = () => { if (!document.body.classList.contains('ready') || playing) return; playing = true; document.body.classList.add('play'); sim.score = 0; sim.spawn(); sound(); };
+addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); if (e.repeat) return; key[e.code] = 1; if (!playing) { if (['Space', 'Enter'].includes(e.code)) { start(); $('go').blur(); } return; } if (e.code === 'KeyH') document.body.classList.toggle('clean'); if (e.code === 'KeyM' && au) au.on = !au.on; if (e.code === 'KeyP' || e.code === 'Escape') { paused = !paused; say(paused ? 'En pausa' : '', paused ? 'Pulsa P para seguir' : '', paused ? 1e9 : 1); } });
+addEventListener('keyup', e => key[e.code] = 0); addEventListener('blur', () => { for (const k in key) key[k] = 0; });
+$('go').addEventListener('click', start);
+cv.addEventListener('pointerdown', e => { if (!playing) return; if (touch.id === null) { touch.id = e.pointerId; touch.x = e.clientX; touch.dx = 0; } else touch.two = e.pointerId; });
+addEventListener('pointermove', e => { if (e.pointerId === touch.id) touch.dx = clamp((e.clientX-touch.x)/70, -1, 1); }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerId === touch.id) { touch.id = null; touch.dx = 0; } if (e.pointerId === touch.two) touch.two = false; });
+function read() { inp.steer = clamp((key.ArrowLeft||key.KeyA ? 1 : 0)-(key.ArrowRight||key.KeyD ? 1 : 0)-touch.dx, -1, 1); inp.pump = key.ArrowUp||key.KeyW||touch.id !== null ? 1 : 0; inp.stall = key.ArrowDown||key.KeyS||touch.two !== false ? 1 : 0; inp.flip = (key.KeyS||key.ArrowDown ? 1 : 0)-(key.KeyW||key.ArrowUp ? 1 : 0); inp.grab = key.Space||touch.two !== false ? 1 : 0; return inp; }
+let msgT = 0; function say(a, b, t = 1.7) { const m = $('msg'); m.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; m.append(s); } m.classList.toggle('on', !!a); msgT = t; }
+
 // ---------- fotograma ----------
-const sim = new Sim(), inp = {}, meta = { alto: .6, presion: 0 }; let paused = false, time = 0, pvp = null, fx0 = 0, fp = [0, 0], lastS = null, fade = 1; const FW = 256;
+const sim = new Sim(); let time = 0, pvp = null, fx0 = 0, fp = [0, 0], lastS = null, fade = 1; const FW = 256;
 function update(dt) {
-  time += dt; const k = 1-Math.exp(-dt*.7); W.alto = lerp(W.alto, meta.alto, k); sim.presion = lerp(sim.presion, meta.presion, k);
-  sim.step(dt, Object.assign(inp, { flip: 0 }, sim.pilot(dt)));
-  for (const e of sim.ev) { if (e.type === 'land') { splash(sim.P, e.power); cam.shake = e.power*.8; cam.wet = Math.max(cam.wet, e.power*.5); } if (e.type === 'wipe') { cam.shake = 1; cam.wet = 1; } if (e.type === 'spawn') lastS = null; }
-  sim.ev.length = 0; emitWave(dt); emitRider(dt); stepParts(dt); stepCam(dt); cam.wet *= Math.exp(-dt*.45);
-  fade = sim.dead > 0 ? clamp(sim.dead/.5, 0, 1) : Math.min(1, fade+dt*2.5);
+  time += dt; const i = playing && !api.auto ? read() : Object.assign(inp, { flip: 0 }, sim.pilot(dt)); sim.step(dt, i);
+  for (const e of sim.ev) { if (e.type === 'land') { splash(sim.P, e.power); cam.shake = e.power*.8; cam.wet = Math.max(cam.wet, e.power*.6); } if (e.type === 'trick' && playing) say(e.label, `+${e.v}${e.combo > 1 ? '  ×'+e.combo : ''}`); if (e.type === 'wipe') { cam.shake = 1; cam.wet = 1; if (playing) say(e.why, '', 1.6); } if (e.type === 'spawn') { lastS = null; } }
+  sim.ev.length = 0; emitWave(dt); emitRider(dt); stepParts(dt); stepCam(dt); if (sim.slip > 6 && !sim.air) cam.wet = Math.min(.5, cam.wet+dt*.15); cam.wet *= Math.exp(-dt*.45);
+  fade = sim.dead > 0 ? clamp(sim.dead/.5, 0, 1) : Math.min(1, fade+dt*2.5); if (msgT > 0 && (msgT -= dt) <= 0) $('msg').classList.remove('on');
+  if (playing) { $('score').textContent = sim.score.toLocaleString('es-ES'); $('combo').textContent = sim.tubeT > .5 && sim.tube > .5 ? `En el tubo ${sim.tubeT.toFixed(1)} s` : sim.combo > 1 ? `×${sim.combo}` : ''; } mix();
 }
 function draw(dt) {
   resize(); const P = X.P, e = [sim.edge.x1, sim.edge.x2], v = view(), ivp = inv4(v.vp), ps = pose(dt);
   // espuma persistente
   const cell = FW/1024, nx = Math.floor((sim.P[0]-FW/2)/cell)*cell; if (!lastS) lastS = [sim.P[0], sim.s]; const fr = W.frame(sim.P[0], sim.s, sim.edge);
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); [X.fm[0], X.fm[1]] = [X.fm[1], X.fm[0]]; const tl = V.add(sim.P, sim.h, -.7), st = sim.s - V.dot(sim.h, fr.t)*.7/fr.ds, a0 = Math.hypot(tl[0]-lastS[0]) > 8 ? [tl[0], st] : lastS;
-  use(P.fmap, { uAlto: W.alto, uT1: X.t1, uT2: X.t2, uEdge: e, uTime: time, uPrev: X.fm[1].t, uWin: [nx, fx0||nx, FW, 0], uDt: dt, uR0: [...a0, 0, 0], uR1: [tl[0], st, fr.ds, .34+sim.load*.45], uWake: sim.air||sim.dead > 0 ? 0 : .72+.28*Math.min(1, sim.load) }); full(X.fm[0].f, 1024, 512); fx0 = nx; lastS = [tl[0], st];
+  use(P.fmap, { uT1: X.t1, uT2: X.t2, uEdge: e, uTime: time, uPrev: X.fm[1].t, uWin: [nx, fx0||nx, FW, 0], uDt: dt, uR0: [...a0, 0, 0], uR1: [tl[0], st, fr.ds, .34+sim.load*.45], uWake: sim.air||sim.dead > 0 ? 0 : .72+.28*Math.min(1, sim.load) }); full(X.fm[0].f, 1024, 512); fx0 = nx; lastS = [tl[0], st];
   // cielo y mar
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.ms); gl.viewport(0, 0, vw, vh); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   use(P.sky, { uIVP: ivp, uCam: v.p, uSky: X.sky }); full(T.ms, vw, vh); gl.enable(gl.DEPTH_TEST);
   const rc = V.add(sim.P, sim.n, .7);
-  use(P.water, { uAlto: W.alto, uVP: v.vp, uCam: v.p, uRider: rc, uT1: X.t1, uT2: X.t2, uW: X.w, uFT: X.f, uF: X.fm[0].t, uSky: X.sky, uEdge: e, uTime: time, uWin: [nx, 0, FW, 0], uCapA: ps.A, uCapB: ps.B, uCapR: ps.R }); gl.bindVertexArray(X.sea); gl.drawElements(gl.TRIANGLES, X.seaN, gl.UNSIGNED_INT, 0); gl.disable(gl.DEPTH_TEST);
+  use(P.water, { uVP: v.vp, uCam: v.p, uRider: rc, uT1: X.t1, uT2: X.t2, uW: X.w, uFT: X.f, uF: X.fm[0].t, uSky: X.sky, uEdge: e, uTime: time, uWin: [nx, 0, FW, 0], uCapA: ps.A, uCapB: ps.B, uCapR: ps.R }); gl.bindVertexArray(X.sea); gl.drawElements(gl.TRIANGLES, X.seaN, gl.UNSIGNED_INT, 0); gl.disable(gl.DEPTH_TEST);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.cf); gl.blitFramebuffer(0, 0, vw, vh, 0, 0, vw, vh, gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT, gl.NEAREST);
   use(P.mblur, { uC: T.c, uDepth: T.d, uIVP: ivp, uPVP: pvp||v.vp, uShut: clamp(.0125/Math.max(dt, .004), 0, 1.5), uDt: dt }); full(T.c2f, vw, vh); pvp = v.vp;
   // spray detrás, surfista, spray delante
   const cp0 = cam.p; cam.p = v.p; const [na, nb] = packParts(V.dot(V.add(rc, v.p, -1), cam.f)); cam.p = cp0; gl.bindBuffer(gl.ARRAY_BUFFER, X.pb); gl.bufferData(gl.ARRAY_BUFFER, NPART*48, gl.DYNAMIC_DRAW); if (na) gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf, 0, na*12); if (nb < NPART) gl.bufferSubData(gl.ARRAY_BUFFER, nb*48, buf, nb*12); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const parts = (o, n) => { if (!n) return; use(P.part, { uAlto: W.alto, uTube: sim.tube, uVP: v.vp, uCam: v.p, uRight: cam.r, uUp: cam.u, uEdge: e, uFT: X.f, uDepth: T.d, uNF: [v.A, v.B], uIVP: ivp, uRes: [vw, vh] }); gl.bindVertexArray(X.pv); for (let i = 0; i < 3; i++) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, o*48+i*16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); };
+  const parts = (o, n) => { if (!n) return; use(P.part, { uTube: sim.tube, uVP: v.vp, uCam: v.p, uRight: cam.r, uUp: cam.u, uEdge: e, uFT: X.f, uDepth: T.d, uNF: [v.A, v.B], uIVP: ivp, uRes: [vw, vh] }); gl.bindVertexArray(X.pv); for (let i = 0; i < 3; i++) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, o*48+i*16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); };
   gl.bindFramebuffer(gl.FRAMEBUFFER, T.c2f); gl.viewport(0, 0, vw, vh); parts(0, na);
-  const z = V.dot(V.add(rc, v.p, -1), cam.f); if (z > .4) { const cx = V.dot(V.add(rc, v.p, -1), cam.r)/z*v.g/v.asp, cy = V.dot(V.add(rc, v.p, -1), cam.u)/z*v.g+v.sy, ry = 1.75/z*v.g*1.15, rx = ry/v.asp;
+  const z = V.dot(V.add(rc, v.p, -1), cam.f); if (z > .4) { const cx = V.dot(V.add(rc, v.p, -1), cam.r)/z*v.g/v.asp, cy = V.dot(V.add(rc, v.p, -1), cam.u)/z*v.g, ry = 1.75/z*v.g*1.15, rx = ry/v.asp;
     const x0 = Math.max(-1, cx-rx), x1 = Math.min(1, cx+rx), y0 = Math.max(-1, cy-ry), y1 = Math.min(1, cy+ry); if (x1 > x0 && y1 > y0) { const te = sim.air ? sim.P[1] > 9 ? 1 : .5 : W.bil(X.li.L, W.phase(sim.P[0], sim.edge), sim.s);
       const X0 = Math.round((x0*.5+.5)*vw), Y0 = Math.round((y0*.5+.5)*vh), w = Math.max(1, Math.round((x1-x0)*.5*vw)), h = Math.max(1, Math.round((y1-y0)*.5*vh)); po.lit = lerp(po.lit||0, te, .2);
       use(P.rider, { uIVP: ivp, uCam: v.p, uRP: ps.O, uRM: ps.M, J: ps.J, uLit: po.lit, uPx: 2/(v.g*vh), uSide: ps.F, uDepth: T.d, uSky: X.sky, uBox: [X0/vw*2-1, Y0/vh*2-1, w/vw*2, h/vh*2] }); gl.viewport(X0, Y0, w, h); gl.bindVertexArray(vao0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.viewport(0, 0, vw, vh); } }
@@ -226,16 +247,9 @@ function draw(dt) {
 }
 // Si va lento baja la resolución; si sobra, la sube
 let last = 0, ema = 16, cool = 0, hold = 0, wait2 = 5000, up = false; function loop(t) {
-  requestAnimationFrame(loop); const raw = t-last; last = t; if (raw > 400) return; ema += (raw-ema)*.05; cool -= raw; hold -= raw;
-  if (cool < 0) { if (ema > 21 && rs > .6) { rs = Math.max(.6, rs*.9); wait2 = up ? Math.min(60000, wait2*2) : wait2; up = false; cool = 1600; hold = wait2; } else if (ema < 17.6 && rs < 1 && hold <= 0) { rs = Math.min(1, rs*1.08); up = true; cool = 2500; } else up = false; }
+  if (api.manual) return; requestAnimationFrame(loop); const raw = t-last; last = t; if (raw > 400) return; ema += (raw-ema)*.05; cool -= raw; hold -= raw;
+  if (cool < 0 && !Q.get('escala')) { if (ema > 21 && rs > .6) { rs = Math.max(.6, rs*.9); wait2 = up ? Math.min(60000, wait2*2) : wait2; up = false; cool = 1600; hold = wait2; } else if (ema < 17.6 && rs < 1 && hold <= 0) { rs = Math.min(1, rs*1.08); up = true; cool = 2500; } else up = false; }
   const dt = clamp(raw/1000, .001, .04); if (!paused) { update(dt); draw(dt); } }
-await build(); W.alto = meta.alto; for (let i = 0; i < 150; i++) update(1/60);
-if (quieto) { update(1/60); draw(1/60); draw(1/60); addEventListener('resize', () => draw(1/60)); } else requestAnimationFrame(t => { last = t; loop(t); });
-return {
-  /** `alto` (0,45 a 1,15) y `presion` (0 a 1): la ola va hacia ahí poco a poco. */
-  fijar(alto, presion) { meta.alto = clamp(alto, .4, 1.2); meta.presion = clamp(presion, 0, 1); },
-  caer() { sim.die('ola'); },
-  pausar(si) { paused = si; },
-  get ritmo() { return { ms: ema, escala: rs }; },
-};
-}
+const api = window.__surf = { sim, cam, manual: false, auto: false, start, get ms() { return ema; }, get rs() { return [rs, vw, vh]; }, shot: s => { shot = s; }, run(sec, f, quick) { this.manual = true; const n = Math.round(sec*60); for (let i = 0; i < n; i++) { update(1/60); if (!quick || i > n-20) draw(1/60); if (f && f(sim)) return i/60; } return sec; }, resume() { if (this.manual) { this.manual = false; requestAnimationFrame(loop); } }, X, draw };
+const t0 = performance.now(); build().then(() => { for (let i = 0; i < 150; i++) update(1/60); api.load = performance.now()-t0; document.body.classList.add('ready'); requestAnimationFrame(t => { last = t; loop(t); }); }).catch(e => { console.error(e); if (!$('lt').textContent.startsWith('E')) $('lt').textContent = 'No ha arrancado: ' + e.message; });
+})();
