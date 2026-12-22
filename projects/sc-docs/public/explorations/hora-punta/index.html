@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hora punta</title>
+<meta name="description" content="Tres minutos al frente de un contact center: la ola crece con las llamadas en espera y la bajas moviendo agentes.">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/tokens/tokens/layers/01-primitive.css">
+<link rel="stylesheet" href="hora-punta.css">
+</head>
+<body data-fase="carga">
+<canvas id="mar" aria-hidden="true"></canvas>
+
+<header class="cima">
+  <div class="reloj"><span>Lunes</span><strong id="hora">10:00</strong><div class="dia" aria-hidden="true"><i id="dia"></i></div></div>
+  <div class="aviso" id="aviso" role="status" hidden><b></b><span></span></div>
+  <div class="nota"><strong id="nota">–</strong><span>atendidas a tiempo</span></div>
+</header>
+
+<p class="espera" aria-hidden="true"><strong id="esperando">0</strong><span id="esperando-txt">esperando</span></p>
+
+<main class="sala" id="sala" aria-label="Agentes por grupo"></main>
+
+<section class="hoja" id="inicio" aria-labelledby="t-inicio">
+  <h1 id="t-inicio">Hora punta</h1>
+  <p>Llevas un contact center un lunes de 10:00 a 12:00. La ola son las llamadas que esperan. Si se cansan y cuelgan, la espuma te alcanza.</p>
+  <ul>
+    <li>Pulsa en un agente para pasarlo a su otro grupo.</li>
+    <li>Cambia cuántas llamadas caben en cada cola.</li>
+    <li>Los avisos llegan unos minutos antes. Anticípate.</li>
+  </ul>
+  <button class="principal" id="empezar" disabled>Preparando el mar</button>
+  <p class="letra">Dura tres minutos. Una llamada cuenta como atendida a tiempo si espera 20 segundos o menos.</p>
+</section>
+
+<section class="hoja hoja--final" id="final" aria-labelledby="t-final" tabindex="-1" hidden>
+  <h2 id="t-final"></h2>
+  <div class="marcas" id="marcas"></div>
+  <p id="cuentas"></p>
+  <ul id="claves"></ul>
+  <div class="botones"><button class="principal" id="repetir">Repetir este lunes</button><button id="otro">Jugar otro lunes</button></div>
+  <p class="letra">El día lo calcula la centralita simulada del Supervisor. En el juego, cada agente atiende un solo grupo a la vez.</p>
+</section>
+
+<button class="pausa" id="pausa" aria-pressed="false">Pausa</button>
+<script type="module" src="hora-punta.mjs"></script>
+</body>
+</html>

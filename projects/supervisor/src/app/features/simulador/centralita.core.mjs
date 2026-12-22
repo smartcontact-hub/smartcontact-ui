@@ -118,7 +118,7 @@ export function llegadasDe({ semilla, dia, diaDeLaSemana, grupo, canal, catalogo
   const canales = grupo.canales.filter((c) => c in PESO_DEL_CANAL);
   const pesoTotal = canales.reduce((a, c) => a + PESO_DEL_CANAL[c], 0);
   if (!pesoTotal || !canales.includes(canal)) return [];
-  const delDia = (VOLUMEN_POR_PRIORIDAD[grupo.prioridad] ?? 30) * FACTOR_DEL_DIA[diaDeLaSemana] * (PESO_DEL_CANAL[canal] / pesoTotal);
+  const delDia = (grupo.volumen ?? VOLUMEN_POR_PRIORIDAD[grupo.prioridad] ?? 30) * FACTOR_DEL_DIA[diaDeLaSemana] * (PESO_DEL_CANAL[canal] / pesoTotal);
   const salida = canal === 'phone' && esDeSalida(grupo.nombre) ? 0.85 : canal === 'phone' ? 0.04 : 0;
   const [mediana, desvio] = DURACION[canal];
   const llegadas = [];

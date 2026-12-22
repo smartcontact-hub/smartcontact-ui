@@ -189,6 +189,22 @@ import { Component, input } from '@angular/core';
             }
           </g>
         }
+        @case ('lab-hora-punta') {
+          <!-- Hora punta: la ola de llamadas en espera y, debajo, las tres cajas de los grupos con sus agentes. -->
+          <g class="arte__formas">
+            <circle cx="372" cy="44" r="30" fill="url(#lab-grad-lima)" />
+            <path d="M0 200V150C70 150 92 34 196 30c62-2 92 40 78 72-10-22-40-30-60-12-26 24 0 62 60 62h166v48z" fill="url(#lab-grad-mar)" />
+          </g>
+          <g class="arte__capa">
+            @for (x of [96, 206, 316]; track x; let i = $index) {
+              <rect class="arte__ventana" [attr.x]="x" y="112" width="100" height="100" rx="12" />
+              <rect class="arte__raya arte__raya--fuerte" [attr.x]="x + 12" y="126" width="44" height="6" rx="3" />
+              @for (d of [0, 26, 52]; track d; let j = $index) {
+                <rect [class]="i === 1 && j < 2 ? 'arte__acento' : 'arte__campo'" [attr.x]="x + 12 + d" y="144" width="22" height="14" rx="7" />
+              }
+            }
+          </g>
+        }
         @case ('lab-vui-horarios') {
           <!-- Diseñador VUI con horarios: el árbol del flujo a la izquierda, con su nodo elegido, y a la derecha la semana del
                nodo, con hasta tres franjas por día (fase 1). -->

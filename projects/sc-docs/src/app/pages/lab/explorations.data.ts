@@ -269,6 +269,16 @@ export interface Lab {
 
 export const LABS: readonly Lab[] = [
   {
+    /* Página suelta en `public/explorations/hora-punta/`: juega sobre el motor de la centralita simulada (DD-283). */
+    id: 'lab-hora-punta',
+    title: 'Hora punta, el juego',
+    question: '¿Qué le pasa a un contact center en un pico si mueves a la gente a tiempo, tarde o nada?',
+    controls: ['Pasar agentes de un grupo a otro', 'Cuántas llamadas caben en cada cola'],
+    where: 'Las tres cajas de abajo, una por grupo. Dura tres minutos.',
+    href: '/explorations/hora-punta/index.html',
+    label: 'sc-doc.pages.dev/explorations/hora-punta',
+  },
+  {
     id: 'lab-simulador',
     title: 'Centralita simulada',
     question: 'Si cambio un horario, un grupo o un agente, ¿qué les pasa al Dashboard y a Conversaciones?',

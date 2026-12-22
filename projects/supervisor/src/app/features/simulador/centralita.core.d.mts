@@ -27,6 +27,8 @@ export interface GrupoSim {
   readonly id: number;
   readonly nombre: string;
   readonly prioridad: PrioridadSim;
+  /** Contactos de un laborable entero. Sin él, los de su prioridad (`VOLUMEN_POR_PRIORIDAD`). */
+  readonly volumen?: number;
   readonly canales: readonly CanalSim[];
   readonly colas: Readonly<Record<FamiliaSim, ColaSim>>;
   /** El horario de atención de Web Chat y WhatsApp (id de Horarios); `null` = siempre. */
