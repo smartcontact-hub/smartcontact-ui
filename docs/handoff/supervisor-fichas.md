@@ -129,8 +129,9 @@ orden, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
   no se escribe otra; «Probar» espera 800 ms y conecta solo con hosts de `example.com`; la pestaña de `?vista=` se
   recuerda al llegar por enlace.
 - **No hecho**: el suelo único (DD-300) en agente, grupo, usuario y Tipificaciones; se descartó por ahora.
-- **Para la entrega**: los borradores de la COA y de las validaciones de SISMAC-4457 están fuera del repo, en la carpeta
-  de entregables del usuario.
+- **Para la entrega**: congelada como `proto/SISMAC-4457` sobre `9dfe6e77` (#755). Los borradores de la COA, de las
+  validaciones (29 casos que se comprueban solos contra la congelada) y la especificación en PDF están fuera del repo,
+  en la carpeta de entregables del usuario.
 
 ## ✅ 2026-12-22 · Un agente puede quedarse en un grupo sin canales, desde su ficha (DD-306)
 
