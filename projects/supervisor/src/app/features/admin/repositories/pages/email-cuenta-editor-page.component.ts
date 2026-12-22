@@ -252,7 +252,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   /* ── Lo obligatorio (DD-219) ──────────────────────────────────────────── */
 
   /**
-   * LA CONTRASEÑA GUARDADA no vuelve a la pantalla (DD-304): al editar, su campo llega vacío y dice que hay una. Escribir otra la
+   * LA CONTRASEÑA GUARDADA no vuelve a la pantalla (DD-307): al editar, su campo llega vacío y dice que hay una. Escribir otra la
    * cambia; dejarlo vacío la conserva. Cuenta como escrita mientras el servidor tenga algún otro dato: si se vacían los
    * tres, el servidor queda vacío entero y se borra con ellos.
    */
@@ -588,7 +588,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   protected readonly probando = signal<Lado | null>(null);
 
   /**
-   * Probar un servidor (DD-304): con algún dato sin poner, lo dice sin intentarlo; con los cuatro, intenta conectar y dice si pudo
+   * Probar un servidor (DD-307): con algún dato sin poner, lo dice sin intentarlo; con los cuatro, intenta conectar y dice si pudo
    * (como los «Test Inbox» y «Test Outbox» de Voice, que fallan si el servidor no responde o no acepta el usuario). El
    * prototipo no sale a ninguna parte: conecta con los servidores de ejemplo (`example.com`) y con cualquier otro falla,
    * tras la espera de un intento de verdad.

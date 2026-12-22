@@ -81,7 +81,7 @@ export class EmailsPageComponent {
   protected readonly vista = signal<Vista>(this.vistaDeLaRuta() ?? ultimaVista);
 
   constructor() {
-    // La pestaña a la que se llega por un enlace es también a la que se vuelve desde un editor, no solo la que se pulsó (DD-304).
+    // La pestaña a la que se llega por un enlace es también a la que se vuelve desde un editor, no solo la que se pulsó (DD-307).
     ultimaVista = this.vista();
   }
 

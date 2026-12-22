@@ -119,7 +119,7 @@ El del flujo de Email con las piezas de los demás repositorios (2026-12-15, DD-
 El de Email calcado de Voice y con índice (2026-12-17, DD-298 y DD-300; su trampa de cerrar un `sc-select` con Escape en
 Playwright, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
 
-## ✅ 2026-12-22 · La contraseña guardada, la prueba que falla y la pestaña de vuelta en Email (DD-304)
+## ✅ 2026-12-22 · La contraseña guardada, la prueba que falla y la pestaña de vuelta en Email (DD-307)
 
 > **Sello:** rama `claude/project-thread-l2j10c` sobre `main` HEAD `c4d8c6b0` (#753).
 

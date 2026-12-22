@@ -37,7 +37,7 @@
 
 ---
 
-## DD-304 · 2026-12-22 — La cuenta de Email: la contraseña guardada no se vuelve a ver, la prueba de conexión puede fallar y se vuelve a la pestaña de la dirección
+## DD-307 · 2026-12-22 — La cuenta de Email: la contraseña guardada no se vuelve a ver, la prueba de conexión puede fallar y se vuelve a la pestaña de la dirección
 
 **Contexto** · Al preparar la entrega de Email (SISMAC-4457) salieron tres cosas en producción, medidas el 2026-12-18:
 el ojo del campo enseñaba entera la contraseña guardada de una cuenta; «Probar entrada» con un servidor inventado

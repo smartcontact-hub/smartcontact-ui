@@ -456,7 +456,7 @@ test('un solo suelo (DD-300): la caja del índice y la de la sección acaban a l
   }
 });
 
-test('la cuenta guarda la contraseña sin enseñarla, la prueba puede fallar y se vuelve a la pestaña del enlace (DD-304)', async ({ page }) => {
+test('la cuenta guarda la contraseña sin enseñarla, la prueba puede fallar y se vuelve a la pestaña del enlace (DD-307)', async ({ page }) => {
   await goto(page, 'admin/emails/cuentas/editar/1?seccion=correo');
   const pass = page.locator('#mailbox-incoming-password');
   // La guardada no llega al campo: vacío, con su ayuda, y la cuenta se puede guardar sin escribirla otra vez.
