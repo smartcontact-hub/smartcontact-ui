@@ -6,7 +6,7 @@ export interface ItemDeUso {
   /** Etiquetas del sitio: los canales de un grupo, el producto de Voice. */
   readonly etiquetas: readonly string[];
   readonly grupoId?: number;
-  /** A dónde lleva su nombre, si no es un grupo: el nodo del Diseñador VUI (rama experimental claude/vui-horarios, DD-303). */
+  /** A dónde lleva su nombre, si no es un grupo: el nodo en el clon del Diseñador VUI (DD-303, DD-304). */
   readonly enlace?: { readonly ruta: readonly (string | number)[]; readonly query: Readonly<Record<string, string>> };
 }
 
@@ -43,7 +43,7 @@ export function nodosDelVui(id: number, servicios: readonly ServicioVui[]): Item
   return servicios.flatMap((s) =>
     nodosConHorario(s)
       .filter((n) => n.horario!.horarioId === id && !n.horario!.propio)
-      .map((n) => ({ nombre: `IVR › ${s.name} › ${n.nombre}`, etiquetas: ['IVR'], enlace: { ruta: ['/vui-designer', s.id], query: { nodo: n.id } } })),
+      .map((n) => ({ nombre: `IVR › ${s.name} › ${n.nombre}`, etiquetas: ['IVR'], enlace: { ruta: ['/vui'], query: { servicio: String(s.id), nodo: n.id } } })),
   );
 }
 

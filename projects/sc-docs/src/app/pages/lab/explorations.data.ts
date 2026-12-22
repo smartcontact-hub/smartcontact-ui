@@ -288,6 +288,16 @@ export const LABS: readonly Lab[] = [
     label: 'claude-vui-horarios.sc-supervisor.pages.dev',
   },
   {
+    /* Rama experimental claude/vui-clon (DD-304): no se funde sin el sí de producto. */
+    id: 'lab-vui-clon',
+    title: 'Diseñador VUI como el de hoy, con horarios',
+    question: '¿Cómo se ve la fase 1 de horarios en el Diseñador VUI que ya se usa, con su mismo aspecto?',
+    controls: ['Condiciones › Horarios de cualquier nodo', 'Cambiar las horas o añadir un horario', 'Aplicado en, en Repositorios › Horarios'],
+    where: 'Clic en un nodo y, en su panel, Condiciones › Horarios.',
+    href: 'https://claude-vui-clon.sc-supervisor.pages.dev/vui',
+    label: 'claude-vui-clon.sc-supervisor.pages.dev',
+  },
+  {
     id: 'lab-color-atencion',
     title: 'Color de atención',
     question: '¿Qué color lleva el botón principal, cómo queda en el resto de la interfaz y qué implica en los tokens?',

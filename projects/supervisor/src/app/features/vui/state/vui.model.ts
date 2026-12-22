@@ -11,8 +11,11 @@ import type { Semana } from '@features/admin/repositories/state/horarios.core.mj
  */
 export type TipoDeNodo = 'rama' | 'marcador' | 'reconocimiento' | 'intencion' | 'locucion' | 'transferencia' | 'colgar';
 
-/** Cuándo pasa la llamada por el nodo: si llega dentro de las horas del horario o fuera de ellas. */
-export type CasoDeHorario = 'dentro' | 'fuera';
+/**
+ * Cuándo pasa la llamada por el nodo: si llega dentro de las horas del horario, fuera de ellas o en fin de semana (el
+ * tercer caso de Voice, visto en producción el 2026-12-22 y traído con su clon, DD-304).
+ */
+export type CasoDeHorario = 'dentro' | 'fuera' | 'finde';
 
 /**
  * El horario de un nodo. Sale siempre de uno de Repositorios (`horarioId`); el día de la migración, cada horario que ya
@@ -33,11 +36,15 @@ export interface HorarioDeNodo {
   readonly propio: HorasPropias | null;
 }
 
-/** Las horas de un nodo cambiadas en él. `origen`: el nombre del horario del que partió, si ya no está en el repositorio. */
+/**
+ * Las horas de un nodo cambiadas en él. `origen`: el nombre del horario del que partió, si ya no está en el repositorio.
+ * `nombre`: el de un horario creado en el propio nodo («Añadir horario» del clon, DD-304).
+ */
 export interface HorasPropias {
   readonly semana: Semana;
   readonly festivos: readonly number[];
   readonly origen?: string;
+  readonly nombre?: string;
 }
 
 export interface NodoVui {
@@ -45,7 +52,10 @@ export interface NodoVui {
   readonly tipo: TipoDeNodo;
   readonly nombre: string;
   readonly hijos: readonly NodoVui[];
-  /** Marcador: su condición de horario; `null`, sin ella (pasa a cualquier hora). */
+  /**
+   * Su condición de horario; `null`, sin ella (pasa a cualquier hora). En producción la tiene cualquier nodo
+   * (Condiciones › Horarios); el diseñador del DS solo la enseña en los marcadores y el clon, en todos (DD-304).
+   */
   readonly horario?: HorarioDeNodo | null;
   /** Marcador: lo que tiene que decir o marcar quien llama. */
   readonly frases?: readonly string[];
@@ -102,7 +112,7 @@ export function colasDe(servicio: ServicioVui): string[] {
   return [...new Set(nodosDe(servicio.flujo).flatMap((n) => (n.tipo === 'transferencia' && n.destino ? [n.destino] : [])))];
 }
 
-/** Los nodos del flujo con condición de horario. */
+/** Los nodos del flujo con condición de horario, sean del tipo que sean (DD-304). */
 export function nodosConHorario(servicio: ServicioVui): NodoVui[] {
-  return nodosDe(servicio.flujo).filter((n) => n.tipo === 'marcador' && !!n.horario && (n.horario.horarioId !== null || !!n.horario.propio));
+  return nodosDe(servicio.flujo).filter((n) => !!n.horario && (n.horario.horarioId !== null || !!n.horario.propio));
 }

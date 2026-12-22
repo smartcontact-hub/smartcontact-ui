@@ -93,7 +93,8 @@ export class VuiArbolComponent {
     const h = n.tipo === 'marcador' ? n.horario : null;
     if (!h || (h.horarioId === null && !h.propio)) return null;
     const propio = !!h.propio;
-    const clave = `vui.tree.${propio ? 'own' : 'linked'}_${h.caso === 'fuera' ? 'out' : 'in'}`;
+    const caso = h.caso === 'fuera' ? 'out' : h.caso === 'finde' ? 'weekend' : 'in';
+    const clave = `vui.tree.${propio ? 'own' : 'linked'}_${caso}`;
     return { texto: this.translate.instant(clave, { name: h.horarioId === null ? '' : (nombres.get(h.horarioId) ?? '') }) as string, fuera: h.caso === 'fuera', propio };
   }
 

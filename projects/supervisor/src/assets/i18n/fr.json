@@ -3424,7 +3424,9 @@
       "linked_in": "{{name}}",
       "linked_out": "Hors {{name}}",
       "own_in": "Horaire propre",
-      "own_out": "Hors horaire propre"
+      "own_out": "Hors horaire propre",
+      "linked_weekend": "{{name}}, le week-end",
+      "own_weekend": "Horaire propre, le week-end"
     },
     "types": {
       "rama": "Branche",
@@ -3463,6 +3465,7 @@
       "case_label": "L’appel passe",
       "case_dentro": "Pendant l’horaire",
       "case_fuera": "Hors horaire",
+      "case_finde": "Le week-end",
       "state_linked": "Du référentiel",
       "state_own": "Propre à ce nœud",
       "linked_hint": "Suit «\u00a0{{schedule}}\u00a0»\u00a0: ce qui change dans Référentiels change ici.",

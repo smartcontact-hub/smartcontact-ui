@@ -1,0 +1,999 @@
+/*
+ * CLON DEL DISEÑADOR VUI DE PRODUCCIÓN (DD-304). Es una RÉPLICA, como agent y cuscare (DD-35, DD-37): cada valor se
+ * copió del VUI de supervisor.smart-contact.com (el iframe de nvoice) el 2026-12-22, medido en capturas a 1,8 píxeles por
+ * píxel CSS, y va crudo a propósito: tokenizarlo lo haría menos parecido a lo que se ve en producción. Nada de aquí es
+ * del DS ni debe copiarse a una pantalla del DS.
+ */
+
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/roboto-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/roboto-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Roboto';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/roboto-latin-700-normal.woff2') format('woff2');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #f4f6fc;
+  color: #333;
+  font-family: 'Roboto', sans-serif;
+  font-size: 13px;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: #000;
+}
+
+.nv-icono {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  vertical-align: middle;
+}
+
+.nv-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px 28px 19px;
+}
+
+/* ---------------------------------------------------------------- Lista de servicios */
+
+.nv-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  margin: 6px 0 4px;
+}
+
+.nv-cabecera__texto {
+  font-size: 13px;
+  color: #333;
+}
+
+.nv-tarjeta {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  background: #fff;
+  border: 1px solid #cfd3de;
+  border-radius: 4px;
+}
+
+.nv-servicios {
+  flex-direction: column;
+  padding: 16px 0 24px 24px;
+  border-color: #e9ebf1;
+  box-shadow: 0 1px 3px rgba(35, 49, 85, 0.06);
+}
+
+.nv-buscador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px 4px;
+}
+
+.nv-buscador__recargar {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #233155;
+  cursor: pointer;
+}
+
+.nv-buscador__recargar .nv-icono {
+  width: 18px;
+  height: 18px;
+}
+
+.nv-buscador__caja {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nv-buscador__caja .nv-icono {
+  position: absolute;
+  left: 6px;
+  width: 14px;
+  height: 14px;
+  color: #777;
+}
+
+.nv-buscador__caja input {
+  width: 140px;
+  height: 23px;
+  padding: 0 6px 0 26px;
+  border: 1px solid #9aa1b2;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.nv-buscador__caja input::placeholder {
+  color: #999;
+}
+
+.nv-tabla {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding-right: 4px;
+}
+
+.nv-tabla__fila {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  min-height: 36px;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.nv-tabla__cabeza {
+  min-height: 34px;
+  border-bottom: 0;
+}
+
+.nv-tabla__cuerpo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.nv-tabla__cuerpo .nv-tabla__fila {
+  cursor: pointer;
+}
+
+.nv-tabla__cuerpo .nv-tabla__fila:hover {
+  background: #f7f9fd;
+}
+
+.nv-tabla__celda {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 22px;
+  border-right: 1px solid #eef0f4;
+  font-size: 12px;
+  color: #555;
+}
+
+.nv-tabla__celda:last-child {
+  border-right: 0;
+}
+
+.nv-tabla__celda--grande {
+  font-size: 13px;
+  color: #333;
+}
+
+.nv-tabla__mas {
+  font-size: 11px;
+  color: #555;
+  white-space: nowrap;
+}
+
+.nv-tabla__titulo {
+  justify-content: space-between;
+  padding: 0 4px 0 22px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nv-tabla__titulo--activo {
+  color: #5bc8e0;
+  font-weight: 400;
+}
+
+.nv-orden {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nv-orden::before,
+.nv-orden::after {
+  content: '';
+  border: 4px solid transparent;
+  border-width: 0 4px 4px;
+  border-bottom-color: #c5c9d3;
+}
+
+.nv-orden::after {
+  border-width: 4px 4px 0;
+  border-top-color: #c5c9d3;
+}
+
+.nv-orden--asc::before {
+  border-bottom-color: #5bc8e0;
+}
+
+.nv-orden--asc::after {
+  border-top-color: transparent;
+}
+
+.nv-orden--desc::before {
+  border-bottom-color: transparent;
+}
+
+.nv-orden--desc::after {
+  border-top-color: #5bc8e0;
+}
+
+.nv-tabla__vacia {
+  padding: 12px 22px;
+  font-size: 12px;
+  color: #333;
+}
+
+/* ---------------------------------------------------------------- Diseñador: título */
+
+.nv-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  margin: 6px 0 7px;
+}
+
+.nv-titulo__texto {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #233155;
+  letter-spacing: 0.2px;
+}
+
+.nv-titulo__insignia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #c7c4bc;
+  border-radius: 50%;
+  background: #d8d6d0;
+  color: #f4f6fc;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nv-titulo__acciones {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+  padding-right: 6px;
+}
+
+.nv-titulo__acciones .nv-icono--cian {
+  color: #5bc8e0;
+}
+
+.nv-titulo__acciones .nv-icono--ajustes {
+  width: 18px;
+  height: 18px;
+  color: #233155;
+}
+
+.nv-volver {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #233155;
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- Diseñador: árbol */
+
+.nv-arbol {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 16px 0 0 19px;
+  overflow: hidden;
+}
+
+.nv-arbol__desplazable {
+  height: 100%;
+  padding-bottom: 16px;
+  overflow: auto;
+}
+
+.nv-arbol__herramientas {
+  position: absolute;
+  top: 12px;
+  right: 22px;
+  display: flex;
+  gap: 4px;
+  color: #777;
+}
+
+.nv-arbol__herramientas .nv-icono {
+  width: 16px;
+  height: 16px;
+}
+
+.nv-arbol--con-panel {
+  flex: 0 0 49%;
+}
+
+/* La barra de desplazamiento del árbol, que en producción separa el árbol del panel: gris pizarra, 4 px. */
+.nv-arbol--con-panel::after {
+  content: '';
+  position: absolute;
+  top: 16px;
+  right: 0;
+  bottom: 96px;
+  width: 4px;
+  border-radius: 2px;
+  background: #6d768c;
+}
+
+.nv-ramas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nv-ramas .nv-ramas {
+  position: relative;
+  margin-left: 24px;
+}
+
+/* La línea de puntos que baja del desplegable del padre hasta su último hijo. */
+.nv-ramas .nv-ramas::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  bottom: 13px;
+  left: -19px;
+  border-left: 1px dotted #b8b8b8;
+}
+
+.nv-rama {
+  position: relative;
+}
+
+.nv-ramas .nv-ramas > .nv-rama::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: -19px;
+  width: 15px;
+  border-top: 1px dotted #b8b8b8;
+}
+
+.nv-rama__fila {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  white-space: nowrap;
+}
+
+.nv-desplegar {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 11px;
+  height: 11px;
+  margin-right: 12px;
+  padding: 0;
+  border: 1px solid #bbb;
+  background: #fff;
+  cursor: pointer;
+}
+
+.nv-desplegar::before,
+.nv-desplegar::after {
+  content: '';
+  position: absolute;
+  background: #aaa;
+}
+
+.nv-desplegar::before {
+  width: 5px;
+  height: 1px;
+}
+
+.nv-desplegar--cerrado::after {
+  width: 1px;
+  height: 5px;
+}
+
+.nv-desplegar--hueco {
+  visibility: hidden;
+}
+
+.nv-nodo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding: 0 3px 0 1px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: none;
+  font-size: 12.5px;
+  color: #777;
+  cursor: pointer;
+}
+
+.nv-nodo .nv-icono {
+  width: 20px;
+  height: 20px;
+}
+
+.nv-nodo--elegido {
+  border-color: #60d3e4;
+  background: #5ecfe2;
+}
+
+.nv-nodo--salida {
+  border-color: #61dbee;
+}
+
+.nv-tipo--marcador {
+  color: #788197;
+}
+.nv-tipo--salto {
+  color: #69c664;
+}
+.nv-tipo--ia {
+  color: #5ecfe2;
+}
+.nv-tipo--locucion {
+  color: #7c6ae8;
+}
+.nv-tipo--telefono {
+  color: #3a7be0;
+}
+.nv-tipo--agente {
+  color: #f2b042;
+}
+.nv-tipo--variables {
+  color: #5bc8e0;
+}
+.nv-tipo--colgar {
+  color: #e2574c;
+}
+
+/* El reloj del nodo con horario: el texto de su horario a la derecha, como una nota. */
+.nv-nodo__horario {
+  margin-left: 8px;
+  font-size: 11px;
+  color: #9aa1b2;
+}
+
+/* ---------------------------------------------------------------- Diseñador: panel del nodo */
+
+.nv-panel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 14px 13px 27px;
+}
+
+.nv-panel__cerrar {
+  position: absolute;
+  top: 9px;
+  right: 22px;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #777;
+  cursor: pointer;
+}
+
+.nv-panel__cerrar .nv-icono {
+  width: 16px;
+  height: 16px;
+}
+
+.nv-panel__cabeza {
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  padding: 23px 16px 0 7px;
+}
+
+.nv-panel__nombre {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.nv-panel__nombre .nv-icono {
+  width: 26px;
+  height: 26px;
+  margin-top: -2px;
+}
+
+.nv-panel__nombre input {
+  flex: 1;
+  min-width: 0;
+  max-width: 305px;
+  height: 35px;
+  padding: 0 8px;
+  border: 1px solid #d2d6e0;
+  border-radius: 4px;
+  font-size: 17px;
+  color: #a3a8b0;
+}
+
+.nv-accion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nv-accion label {
+  font-size: 14px;
+  color: #333;
+}
+
+.nv-accion__fila {
+  display: flex;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.nv-select-grande {
+  width: 155px;
+  height: 35px;
+  padding: 0 8px;
+  border: 1px solid #d2d6e0;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 13px;
+  color: #000;
+  opacity: 1;
+}
+
+.nv-select-grande--corto {
+  width: 100px;
+  margin-bottom: 0;
+  align-self: flex-start;
+}
+
+.nv-pestanas {
+  display: flex;
+  margin: 18px 0 0 -14px;
+  border-bottom: 1px solid #ddd;
+}
+
+.nv-pestana {
+  position: relative;
+  padding: 10px 16px 14px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  color: #777;
+  cursor: pointer;
+}
+
+.nv-pestana--activa::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 5px;
+  border-radius: 3px 3px 0 0;
+  background: #233155;
+}
+
+.nv-panel__cuerpo {
+  flex: 1;
+  min-height: 0;
+  margin-left: -14px;
+  padding-right: 8px;
+  overflow-y: auto;
+  scrollbar-color: #6d768c transparent;
+  scrollbar-width: thin;
+}
+
+.nv-segmentos {
+  display: flex;
+  margin: 9px 0 12px;
+  border: 1px solid #cfd3de;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.nv-segmento {
+  flex: 1;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid #cfd3de;
+  background: #fff;
+  font-size: 12.5px;
+  color: #777;
+  cursor: pointer;
+}
+
+.nv-segmento:last-child {
+  border-right: 0;
+}
+
+.nv-segmento--activo {
+  background: #233155;
+  color: #fff;
+}
+
+.nv-seccion {
+  margin: 14px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #ddd;
+  font-size: 12.5px;
+  color: #000;
+}
+
+.nv-seccion--primera {
+  margin-top: 12px;
+}
+
+.nv-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+  font-size: 12.5px;
+  color: #000;
+}
+
+.nv-fila + .nv-fila {
+  margin-top: 4px;
+}
+
+.nv-etiqueta {
+  flex: none;
+  width: 60px;
+}
+
+.nv-etiqueta--gris {
+  color: #333;
+}
+
+.nv-campo,
+.nv-select {
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid #d2d6e0;
+  border-radius: 2px;
+  background: #fff;
+  font-size: 13px;
+  color: #000;
+  opacity: 1;
+}
+
+.nv-campo[readonly] {
+  outline: none;
+}
+
+.nv-select {
+  width: 300px;
+  padding: 0 2px 0 6px;
+}
+
+.nv-campo--nombre {
+  width: 300px;
+  margin-left: 20px;
+}
+
+.nv-enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  color: #777;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nv-enlace:hover {
+  text-decoration: underline;
+}
+
+.nv-enlace--azul {
+  color: #3498db;
+}
+
+.nv-nota {
+  max-width: 560px;
+  margin: 8px 0 0 70px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #777;
+}
+
+.nv-nota--aviso {
+  color: #b9770e;
+}
+
+.nv-gris {
+  color: #777;
+}
+
+.nv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #777;
+}
+
+.nv-check input {
+  margin: 0;
+}
+
+/* La semana: siete días, tres pares de inicio y fin (las tres franjas de Voice). */
+.nv-semana {
+  margin-top: 40px;
+  padding: 26px 19px 20px;
+  border: 1px solid #d2d6e0;
+  border-bottom-width: 0;
+}
+
+.nv-semana__rejilla {
+  display: grid;
+  grid-template-columns: 67px repeat(7, 48px);
+  column-gap: 27px;
+  row-gap: 10px;
+  align-items: center;
+  font-size: 12.5px;
+  color: #000;
+}
+
+.nv-semana__dia {
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.nv-hora {
+  width: 48px;
+  height: 15px;
+  padding: 0 3px;
+  border: 1px solid #d2d6e0;
+  border-radius: 2px;
+  font-size: 11px;
+  line-height: 13px;
+  color: #000;
+  text-align: center;
+}
+
+.nv-hora--mal {
+  border-color: #e74c3c;
+  background: #fdf1f0;
+}
+
+.nv-festivos {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 26px 0 10px;
+  font-size: 12.5px;
+  color: #000;
+}
+
+.nv-festivos__boton {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #777;
+  cursor: pointer;
+}
+
+.nv-festivos__caja {
+  min-height: 80px;
+  padding: 6px 8px;
+  border: 1px solid #d2d6e0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #333;
+}
+
+.nv-festivos__lista {
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1px solid #d2d6e0;
+  background: #fff;
+}
+
+.nv-festivos__lista label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  font-size: 12.5px;
+  color: #333;
+}
+
+.nv-error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #e74c3c;
+}
+
+/* Tablas del panel: intenciones, variables, orígenes. */
+.nv-mini {
+  display: grid;
+  grid-template-columns: 160px 165px 1fr;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 14px;
+  font-size: 12.5px;
+}
+
+.nv-mini__cabeza {
+  margin-bottom: -4px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #d3d3d3;
+  color: #233155;
+}
+
+.nv-mini .nv-campo {
+  width: 100%;
+  height: 20px;
+}
+
+.nv-pastilla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  border: 1px solid #60d3e4;
+  background: #d8f4f8;
+  font-size: 12.5px;
+  color: #1a1a1a;
+}
+
+.nv-barra-gris {
+  display: inline-block;
+  width: 115px;
+  height: 15px;
+  background: #777;
+}
+
+.nv-texto {
+  width: 100%;
+  min-height: 62px;
+  padding: 6px 6px;
+  border: 1px solid #d2d6e0;
+  font-size: 11px;
+  color: #333;
+  resize: none;
+}
+
+.nv-pie {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 10px 8px 0 0;
+}
+
+.nv-pie__estado {
+  margin-right: auto;
+  font-size: 12px;
+  color: #777;
+}
+
+.nv-boton {
+  height: 24px;
+  padding: 0 14px;
+  border: 1px solid #e6e8f1;
+  border-radius: 3px;
+  background: #f4f6fc;
+  font-size: 14px;
+  color: #233155;
+  cursor: pointer;
+}
+
+.nv-boton--primario {
+  border-color: #233155;
+  background: #233155;
+  color: #fff;
+}
+
+.nv-boton--pequeno {
+  height: 20px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+/* La espera de producción: cuatro puntos cian. */
+.nv-carga {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nv-carga span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #b9ecf4;
+  animation: nv-punto 0.8s infinite;
+}
+
+.nv-carga span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.nv-carga span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.nv-carga span:nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+@keyframes nv-punto {
+  0%,
+  100% {
+    background: #b9ecf4;
+  }
+  25% {
+    background: #5ecfe2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-carga span {
+    animation: none;
+  }
+}

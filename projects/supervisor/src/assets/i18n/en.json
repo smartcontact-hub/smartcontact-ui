@@ -3424,7 +3424,9 @@
       "linked_in": "{{name}}",
       "linked_out": "Outside {{name}}",
       "own_in": "Custom schedule",
-      "own_out": "Outside custom schedule"
+      "own_out": "Outside custom schedule",
+      "linked_weekend": "{{name}}, at the weekend",
+      "own_weekend": "Custom schedule, at the weekend"
     },
     "types": {
       "rama": "Branch",
@@ -3463,6 +3465,7 @@
       "case_label": "The call goes through",
       "case_dentro": "Within the schedule",
       "case_fuera": "Outside the schedule",
+      "case_finde": "At the weekend",
       "state_linked": "From the repository",
       "state_own": "Custom to this node",
       "linked_hint": "Follows “{{schedule}}”: what changes in Repositories changes here.",

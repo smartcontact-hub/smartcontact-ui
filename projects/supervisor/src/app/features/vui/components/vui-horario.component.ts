@@ -127,7 +127,7 @@ export class VuiHorarioComponent {
 
   protected readonly casos = computed(() => {
     this.lang();
-    return (['dentro', 'fuera'] as const).map((value) => ({ value, label: this.translate.instant(`vui.horario.case_${value}`) as string }));
+    return (['dentro', 'fuera', 'finde'] as const).map((value) => ({ value, label: this.translate.instant(`vui.horario.case_${value}`) as string }));
   });
 
   /**
@@ -209,7 +209,7 @@ export class VuiHorarioComponent {
 
   protected elegirCaso(valor: unknown): void {
     const h = this.horario();
-    if (!h || (valor !== 'dentro' && valor !== 'fuera') || valor === h.caso) return;
+    if (!h || (valor !== 'dentro' && valor !== 'fuera' && valor !== 'finde') || valor === h.caso) return;
     this.emitir({ ...h, caso: valor as CasoDeHorario });
   }
 

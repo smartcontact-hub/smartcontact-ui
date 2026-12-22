@@ -44,8 +44,15 @@ export const supervisionRoutes: Routes = [
   },
   { path: 'scc', loadComponent: placeholder },
   {
-    /* El diseñador VUI (rama experimental claude/vui-horarios): sus servicios y el flujo de cada uno, para ver cómo entran
-     * los horarios de Repositorios en un nodo. */
+    /* El diseñador VUI, clon literal del de producción (DD-304, rama experimental claude/vui-clon): el menú lleva aquí. La
+     * versión con el DS sigue en `vui-designer`. */
+    path: 'vui',
+    data: { breadcrumb: { labelKey: 'sidebar.vui_designer' } },
+    loadComponent: () => import('../vui/pages/vui-clon-page.component').then((m) => m.VuiClonPageComponent),
+  },
+  {
+    /* El diseñador VUI con el DS (rama experimental claude/vui-horarios): sus servicios y el flujo de cada uno, para ver
+     * cómo entran los horarios de Repositorios en un nodo. */
     path: 'vui-designer',
     data: { breadcrumb: { labelKey: 'sidebar.vui_designer' } },
     children: [

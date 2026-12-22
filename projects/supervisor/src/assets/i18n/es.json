@@ -3424,7 +3424,9 @@
       "linked_in": "{{name}}",
       "linked_out": "Fuera de {{name}}",
       "own_in": "Horario propio",
-      "own_out": "Fuera del horario propio"
+      "own_out": "Fuera del horario propio",
+      "linked_weekend": "{{name}}, en fin de semana",
+      "own_weekend": "Horario propio, en fin de semana"
     },
     "types": {
       "rama": "Rama",
@@ -3463,6 +3465,7 @@
       "case_label": "La llamada pasa",
       "case_dentro": "Dentro del horario",
       "case_fuera": "Fuera del horario",
+      "case_finde": "En fin de semana",
       "state_linked": "Del repositorio",
       "state_own": "Propio de este nodo",
       "linked_hint": "Sigue a «{{schedule}}»: lo que cambie en Repositorios cambia aquí.",

@@ -79,8 +79,11 @@ test('Repositorios › Horarios: «Aplicado en» cuenta los nodos del VUI entre 
   const enlace = page.getByRole('link', { name: 'IVR › Atención al cliente › En horario de atención' });
   await expect(enlace).toBeVisible();
   await enlace.click();
-  await expect(page).toHaveURL(/\/vui-designer\/1\?nodo=/);
-  await expect(page.getByRole('treeitem', { name: 'En horario de atención', selected: true })).toBeVisible();
+  // Lleva al nodo en el clon del diseñador, el que abre el menú (DD-304), con su horario a la vista.
+  await expect(page).toHaveURL(/\/vui\?servicio=1&nodo=/);
+  const clon = page.frameLocator('iframe.vui-clon__marco');
+  await expect(clon.getByRole('textbox', { name: 'Nombre del nodo' })).toHaveValue('En horario de atención');
+  await expect(clon.getByRole('button', { name: 'Horarios', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Repositorios › Horarios: al eliminar un horario, los nodos del VUI que lo seguían se quedan con sus horas', async ({ page }) => {
