@@ -585,7 +585,7 @@
     },
     {
       "selector": "sc-skeleton",
-      "usedInSupervisor": 4
+      "usedInSupervisor": 6
     },
     {
       "selector": "sc-slot",
