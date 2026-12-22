@@ -104,6 +104,51 @@ quien se quedó sin canales desde su ficha: es la regla del grupo, que no se toc
 
 ---
 
+## DD-305 · 2026-12-22 — Diseñador VUI calcado del de producción, dentro del Supervisor en un iframe, con los horarios de la fase 1 en todos los nodos (prototipo)
+
+**Contexto** · La versión del Diseñador VUI hecha con el DS (DD-303) enseña los horarios en un nodo, pero no se parece a
+lo que usan hoy: cuesta comparar y presentar el cambio a quien conoce la pantalla de producción. Producción la sirve el
+Voice antiguo (nvoice) en un iframe de otro origen dentro del Supervisor, con su propio aspecto. Al leerla (solo
+lectura), todos los nodos, no solo el marcador, tienen Condiciones › Voz+Dtmf | Horarios | Origen; Horarios trae
+«Horario», «Caso» (dentro del horario, fuera de él o en fin de semana) y «Añadir horario» (nombre, de lunes a domingo
+con tres pares de inicio y fin, calendario de festivos, «Compartir este horario con otros servicios» y «Guardar
+horario»).
+
+**Decisión** · Prototipo, en main con el sí de producto del 2026-12-22 (nació en la rama experimental `claude/vui-clon`):
+1. **Una réplica literal** de la lista de servicios y del diseñador (árbol, panel del nodo y sus pestañas) en
+   `projects/supervisor/public/nvoice/`, HTML, CSS y JS sin framework, con los colores, letras y medidas sacados de las
+   capturas de producción. Como las réplicas de agent y cuscare (DD-35, DD-37), queda fuera del DS y exenta de las
+   reglas de tipografía literal del `token-guard`.
+2. **Dentro del Supervisor en un iframe**, en `/vui`, como en producción: el menú lleva ahí, y el servicio y el nodo van
+   en la dirección (`?servicio=&nodo=`). La página del Supervisor y la réplica hablan por `postMessage` del mismo origen:
+   el Supervisor le pasa los servicios, los horarios y los festivos de Repositorios, y guarda lo que la réplica le
+   manda. La versión del DS sigue en `/vui-designer`.
+3. **Horarios de la fase 1 en todos los nodos**: «Horario» lista los de Repositorios; elegido uno, la rejilla enseña sus
+   horas (hora peninsular, tres franjas por día) y sus festivos; tocarlos lo hace propio del nodo, con una nota que lo
+   dice y «Volver al de Repositorios», y vuelve a enlazado si queda igual. «Añadir horario» crea uno propio con nombre.
+   «Caso» admite también «en fin de semana». Las horas mal escritas salen en rojo y el nodo no se guarda.
+4. **El resto del diseñador funciona como el de producción**: cada pestaña se edita y se guarda en el nodo (locución,
+   condiciones, AI, intenciones, salto, transferencia, AED y variables, con sus nodos de salto elegidos del árbol); la
+   acción cambia las pestañas y el icono; el clic derecho en un nodo (o Mayúsculas+F10) añade un hijo o lo elimina con
+   su confirmación; el árbol busca por nombre y lo despliega o pliega entero. Los flujos tienen el tamaño de los de
+   producción: el del restaurante, nodo a nodo como el de producción, y una centralita de más de cien nodos.
+5. **«Aplicado en»** del editor de horarios lleva a `/vui` con el servicio y el nodo.
+
+**Razón** · Comparar con lo de hoy pide verlo igual que hoy: la diferencia tiene que ser solo lo que cambia (los horarios),
+no el aspecto. El iframe repite cómo lo monta producción y aísla la réplica del CSS del DS.
+
+**Descartadas** · Retocar la versión del DS hasta que se parezca: el DS impone sus letras, sus medidas y sus piezas, y
+seguiría sin parecerse. Clonar la página de producción guardándola desde el navegador: trae su código, sus datos y su
+sesión, y no se puede tocar.
+
+**Consecuencias** · Fuera de la réplica: «Compartir este horario con otros servicios» (lo sustituye Repositorios) y la
+fase 2. Cambiar de nodo descarta lo que no se haya guardado, como en producción. Lo de cada pestaña se guarda en el nodo
+(`detalle`), que el diseñador del DS no lee. Cómo se añaden nodos en producción no se llegó a ver: el menú del clic
+derecho es una suposición, a confirmar. La exención del `token-guard` cubre solo
+la tipografía de esa carpeta; el resto del guardián le sigue aplicando.
+
+---
+
 ## DD-304 · 2026-12-22 — Ley SAC: los filtros, en la talla normal de los campos (enmienda DD-299, solo la talla)
 
 **Contexto** · DD-299 puso los cuatro filtros del monitor en `sm` (letra de 12 px, campo de 27) para compactar la barra
@@ -121,6 +166,45 @@ texto, la barra sigue pegada al bajar y el calendario sale por encima de ella. N
 
 **Consecuencias** · Cambia R-34 de los requerimientos para BI: campos en el tamaño por defecto de PrimeNG, sin
 `size="small"`. «Exportar» y la tabla de detalle siguen en `sm`. Prueba: `e2e/supervisor/ley-sac.spec.ts`.
+
+---
+
+## DD-303 · 2026-12-18 — Diseñador VUI en el Supervisor: el árbol del flujo en `p-tree` y el horario del marcador, del repositorio o propio del nodo (prototipo)
+
+**Contexto** · El Diseñador VUI de producción es un iframe del Voice antiguo: una lista de servicios (número, nombre,
+ACD, horario) y, por servicio, un árbol de nodos con un panel por nodo; el marcador tiene la pestaña Horarios con tres
+franjas por día y festivos. En la reunión con desarrollo del 2026-12-17 se acordó que un nodo carga un horario de
+Repositorios › Horarios y que, si se edita en el nodo, pasa a ser propio del nodo y deja de seguir al repositorio (como
+las tipificaciones); en la fase 2, solo un selector de solo lectura con enlace a Repositorios. Faltaba ver cómo se lleva
+eso en una pantalla del Supervisor.
+
+**Decisión** · Prototipo, en main junto con DD-305 y con el mismo sí de producto (nació en la rama experimental
+`claude/vui-horarios`):
+1. **Lista de servicios** con `sc-list-page` (número, nombre, ACD, horario y cuántos nodos tienen horas propias) que abre
+   el diseñador del servicio en `/vui-designer/:id`.
+2. **El árbol del flujo es `p-tree`** (pieza nueva en el Supervisor: ninguna pantalla tenía un árbol), con su teclado y su
+   selección; el nodo elegido va en la dirección (`?nodo=`) y no se deselecciona con un segundo clic. Cada marcador
+   enseña su horario en un chip, gris si sigue al repositorio y en ámbar si es propio.
+3. **Fase 1**: el marcador elige un horario activo en hora peninsular y de hasta 3 franjas por día; cambiar sus horas o
+   festivos lo hace propio del nodo (vuelve a enlazado si queda igual que el del repositorio), avisa de los marcadores
+   del mismo flujo que siguen con ese horario y ofrece llevarles las horas, y «Volver al del repositorio» lo deshace con
+   un globo de confirmación.
+4. **Fase 2**: se elige y se mira (la semana en solo lectura), con «Editar en Repositorios»; un nodo con horas propias de
+   la fase 1 ofrece «Crear horario en Repositorios», que crea uno con su nombre y lo enlaza.
+5. **«Aplicado en»** de Repositorios › Horarios cuenta los nodos del VUI que siguen al horario (no los propios) entre los
+   sitios de Voice de DD-302 §4, como los de IVR, y lleva a cada uno; Click to Call y Memory siguen siendo de ejemplo. Al
+   eliminar el horario, esos nodos se quedan con sus horas y sus festivos como propios.
+
+**Razón** · El árbol de producción no se pudo abrir solo leyendo; la forma sale de la captura del diseñador de producción
+y de lo acordado con desarrollo. `p-tree` da el teclado y la accesibilidad de un árbol sin hacerlo a mano
+(`audit:screen-hygiene` rechaza un `role="tree"` a mano).
+
+**Descartadas** · Un árbol a mano con botones de plegar: sin teclado de árbol y con botones de solo icono. Editar las
+horas también en la fase 2: contradice el selector de solo lectura acordado.
+
+**Consecuencias** · La vista de la semana de Horarios admite otro tope de franjas (`maxFranjas`) y un modo de solo
+lectura. Quedan por confirmar con desarrollo qué pasa con los nodos propios al llegar la fase 2 y la acción del
+marcador, que no se pudo ver en producción.
 
 ---
 

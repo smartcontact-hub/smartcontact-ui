@@ -55,8 +55,12 @@ const FONT_ALLOW = new Set([]);
  * solo mira `.scss/.css` (23 font-size literales sin detectar). `cuscare` usa
  * ficheros `.scss` y por eso saltó. Misma decisión de diseño, distinto resultado
  * según dónde viviera el CSS: eso era la incoherencia, no cuscare.
+ *
+ * `projects/supervisor/public/nvoice/` es el clon del Diseñador VUI de producción que el Supervisor
+ * carga en un iframe, como el iframe de producción (DD-305): mismo motivo, sus medidas salen del
+ * producto real.
  */
-const REPLICA_APPS = ['projects/agent/', 'projects/agent-mini/', 'projects/cuscare/'];
+const REPLICA_APPS = ['projects/agent/', 'projects/agent-mini/', 'projects/cuscare/', 'projects/supervisor/public/nvoice/'];
 
 /**
  * EXENCIÓN CONDICIONADA, por LÍNEA — la forma estrecha de `REPLICA_APPS`.

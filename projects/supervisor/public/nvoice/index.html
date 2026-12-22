@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Diseñador VUI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <!--
+      Clon del Diseñador VUI de producción (DD-305): el Supervisor lo carga en un iframe, como producción carga nvoice,
+      y le pasa los servicios y los horarios de Repositorios por mensajes (nvoice.js, «El puente»).
+    -->
+    <link rel="stylesheet" href="nvoice.css" />
+  </head>
+  <body>
+    <main id="nv-app" class="nv-app" aria-live="polite"></main>
+    <script src="iconos.js"></script>
+    <script src="nvoice.js"></script>
+  </body>
+</html>

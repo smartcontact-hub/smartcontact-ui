@@ -1,0 +1,86 @@
+/* La pestaña Horario de un nodo: la elección arriba, de dónde salen las horas, el mapa de la semana y los festivos. Los
+ * bloques, a 14; dentro de cada uno, a 7. */
+:host {
+  display: block;
+}
+
+.vh {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+}
+
+/* El horario a su medida y, a su lado, «Pasa la llamada»; en estrecho, uno debajo de otro. */
+.vh__eleccion {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) auto;
+  gap: var(--sc-spacing-1);
+  align-items: start;
+
+  @media (max-width: 899px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vh__caso,
+.vh__festivos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+}
+
+.vh__rotulo {
+  color: var(--sc-text-secondary);
+}
+
+.vh__festivos p {
+  margin: 0;
+}
+
+/* De dónde salen las horas: la etiqueta, lo que significa y su acción, en una línea que baja entera si no cabe. */
+.vh__origen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sc-spacing-0-5) var(--sc-spacing-0-75);
+}
+
+.vh__origen-texto {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--sc-text-secondary);
+}
+
+.vh__enlace {
+  color: var(--sc-text-link);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--sc-radius-xs);
+  }
+}
+
+/* El aviso con su acción al final de la frase, sin partirla. */
+.vh__aviso {
+  display: block;
+}
+
+.vh__aviso-texto {
+  margin-inline-end: var(--sc-spacing-0-5);
+}
+
+.vh__nota {
+  margin: var(--sc-spacing-neg-0-5) 0 0;
+  color: var(--sc-text-secondary);
+}
+
+.vh__vacio {
+  margin: 0;
+  color: var(--sc-text-secondary);
+}

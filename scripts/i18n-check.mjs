@@ -97,6 +97,11 @@ const EXCEPCIONES_DIVERGENCIA = [
     frases: ['Creada', 'Modificada'],
     motivo: 'concordancia de género: cuentas de correo ("compte", masculino: "Créé") vs categorías y plantillas ("Créée")',
   },
+  {
+    locales: ['fr'],
+    frases: ['Número'],
+    motivo: 'el número de teléfono de un servicio del Diseñador VUI ("Numéro") vs el tipo de dato de una entidad ("Nombre")',
+  },
 ];
 
 const SEP = '─'.repeat(60);

@@ -1,0 +1,37 @@
+/* El panel de un nodo: qué es y su nombre arriba, y debajo lo que hace. Bloques a 14, rótulo y campo a 7. */
+:host {
+  display: block;
+}
+
+.nodo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+}
+
+.nodo__cabeza {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+}
+
+.nodo__nombre,
+.nodo__medio {
+  max-width: 28rem;
+}
+
+.nodo__corto {
+  max-width: 12rem;
+}
+
+.nodo__campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+  max-width: 36rem;
+}
+
+.nodo__ayuda {
+  margin: 0;
+  color: var(--sc-text-secondary);
+}

@@ -1,0 +1,56 @@
+/* El árbol del flujo es el `p-tree` del tema (sangría, chevrón, selección y foco salen de sus tokens). Aquí solo lo de dentro
+ * de cada fila: el icono del tipo, el nombre y, si tiene horario, de cuál. Los iconos, en el gris del texto secundario: el
+ * color se reserva para el horario propio, que es lo que hay que ver. */
+:host {
+  display: block;
+}
+
+.arbol {
+  display: block;
+}
+
+.arbol__fila {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sc-spacing-0-375);
+  min-width: 0;
+}
+
+.arbol__icono {
+  flex: 0 0 auto;
+  color: var(--sc-icon-secondary);
+}
+
+.arbol__nombre {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--sc-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El horario, al final de la fila: de cuál es, en gris; propio, en el tono de aviso. */
+.arbol__horario {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  min-width: 0;
+  margin-inline-start: auto;
+  padding: var(--sc-spacing-0-125) var(--sc-spacing-0-375);
+  border-radius: var(--sc-radius-sm);
+  background: var(--sc-bg-subtle);
+  color: var(--sc-text-secondary);
+  white-space: nowrap;
+}
+
+.arbol__horario-texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.arbol__horario--propio {
+  background: var(--sc-bg-warning-subtle);
+  color: var(--sc-text-warning);
+}

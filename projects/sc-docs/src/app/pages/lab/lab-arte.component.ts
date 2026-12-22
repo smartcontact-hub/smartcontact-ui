@@ -189,6 +189,60 @@ import { Component, input } from '@angular/core';
             }
           </g>
         }
+        @case ('lab-vui-horarios') {
+          <!-- Diseñador VUI con horarios: el árbol del flujo a la izquierda, con su nodo elegido, y a la derecha la semana del
+               nodo, con hasta tres franjas por día (fase 1). -->
+          <g class="arte__formas">
+            <circle cx="400" cy="190" r="80" fill="url(#lab-grad-esfera)" />
+            <circle cx="40" cy="30" r="56" fill="url(#lab-grad-lima)" />
+          </g>
+          <g class="arte__capa">
+            <rect class="arte__ventana" x="40" y="34" width="140" height="180" rx="12" />
+            @for (r of arbolVui; track $index; let i = $index) {
+              <circle [class]="i === 2 ? 'arte__acento' : 'arte__punto'" [attr.cx]="56 + r.nivel * 14" [attr.cy]="r.y + 3" r="4" />
+              <rect [class]="i === 2 ? 'arte__raya arte__raya--fuerte' : 'arte__raya'" [attr.x]="66 + r.nivel * 14" [attr.y]="r.y" [attr.width]="r.ancho" height="6" rx="3" />
+            }
+            <rect class="arte__ventana" x="196" y="34" width="244" height="180" rx="14" />
+            <rect class="arte__raya arte__raya--fuerte" x="214" y="52" width="72" height="7" rx="3.5" />
+            @for (d of semanaVui; track $index; let i = $index) {
+              <rect class="arte__campo" x="214" [attr.y]="78 + i * 18" width="208" height="12" rx="6" />
+              @for (f of d; track $index) {
+                <rect class="arte__acento" [attr.x]="214 + f[0] * 8.6" [attr.y]="78 + i * 18" [attr.width]="(f[1] - f[0]) * 8.6" height="12" rx="6" />
+              }
+            }
+          </g>
+        }
+        @case ('lab-vui-clon') {
+          <!-- Diseñador VUI calcado del de hoy (DD-305): una sola ventana, el árbol a la izquierda con su nodo elegido, la barra
+               de scroll que los separa y, a la derecha, las pestañas, Voz+Dtmf | Horarios | Origen y la rejilla de la semana
+               con tres pares de inicio y fin por día, escrita de lunes a viernes. -->
+          <g class="arte__formas">
+            <circle cx="410" cy="30" r="64" fill="url(#lab-grad-esfera)" />
+            <circle cx="30" cy="180" r="52" fill="url(#lab-grad-lima)" />
+          </g>
+          <g class="arte__capa">
+            <rect class="arte__ventana" x="24" y="22" width="392" height="160" rx="10" />
+            @for (r of arbolClon; track $index; let i = $index) {
+              @if (i === 2) {
+                <rect class="arte__acento-suave" [attr.x]="48 + r.nivel * 14" [attr.y]="r.y - 4" [attr.width]="r.ancho + 16" height="14" rx="2" />
+              }
+              <rect [class]="i === 2 ? 'arte__acento' : 'arte__punto'" [attr.x]="50 + r.nivel * 14" [attr.y]="r.y" width="6" height="6" rx="1.5" />
+              <rect [class]="i === 2 ? 'arte__raya arte__raya--fuerte' : 'arte__raya'" [attr.x]="60 + r.nivel * 14" [attr.y]="r.y + 1" [attr.width]="r.ancho" height="4" rx="2" />
+            }
+            <rect class="arte__raya arte__raya--fuerte" x="198" y="36" width="3" height="118" rx="1.5" />
+            <rect class="arte__raya" x="216" y="38" width="34" height="5" rx="2.5" />
+            <rect class="arte__raya arte__raya--fuerte" x="262" y="38" width="44" height="5" rx="2.5" />
+            <rect class="arte__acento" x="258" y="50" width="52" height="3" rx="1.5" />
+            @for (x of [212, 276, 340]; track x; let i = $index) {
+              <rect [class]="i === 1 ? 'arte__acento' : 'arte__campo'" [attr.x]="x" y="60" width="64" height="12" rx="1" />
+            }
+            @for (c of rejillaClon; track $index) {
+              <rect [class]="c.llena ? 'arte__acento' : 'arte__campo'" [attr.x]="c.x" [attr.y]="c.y" width="18" height="8" rx="1.5" />
+            }
+            <rect class="arte__campo" x="318" y="164" width="38" height="11" rx="1" />
+            <rect class="arte__acento" x="362" y="164" width="40" height="11" rx="1" />
+          </g>
+        }
         @case ('prueba') {
           <!-- Pruebas con usuarios (DD-256): dos versiones lado a lado, una con su ✓, y la barra de la prueba debajo. -->
           <g class="arte__formas">
@@ -328,6 +382,46 @@ export class LabArteComponent {
 
   /** Los ocho colores del laboratorio de color de atención, de la paleta del DS. */
   protected readonly muestras = ['sky', 'blue', 'violet', 'purple', 'emerald', 'teal', 'amber', 'orange'] as const;
+  /** El árbol del diseñador VUI: nivel y largo de cada fila; la tercera es el nodo elegido. */
+  protected readonly arbolVui = [
+    { nivel: 0, y: 52, ancho: 54 },
+    { nivel: 1, y: 72, ancho: 62 },
+    { nivel: 1, y: 92, ancho: 70 },
+    { nivel: 2, y: 112, ancho: 52 },
+    { nivel: 2, y: 132, ancho: 60 },
+    { nivel: 1, y: 152, ancho: 66 },
+    { nivel: 2, y: 172, ancho: 48 },
+    { nivel: 0, y: 192, ancho: 58 },
+  ];
+
+  /** La semana del nodo, de lunes a sábado, en horas de 0 a 24: comidas y cenas, el lunes cerrado. */
+  protected readonly semanaVui: readonly (readonly (readonly [number, number])[])[] = [
+    [],
+    [[13, 16], [20, 23.5]],
+    [[13, 16], [20, 23.5]],
+    [[9, 11], [13, 16], [20, 23.5]],
+    [[13, 16], [20, 24]],
+    [[13, 16]],
+  ];
+
+  /** El árbol del VUI calcado del de hoy: nivel y largo de cada fila; la tercera es el nodo elegido. */
+  protected readonly arbolClon = [
+    { nivel: 0, y: 40, ancho: 46 },
+    { nivel: 1, y: 58, ancho: 64 },
+    { nivel: 1, y: 76, ancho: 56 },
+    { nivel: 2, y: 94, ancho: 70 },
+    { nivel: 2, y: 112, ancho: 50 },
+    { nivel: 1, y: 130, ancho: 62 },
+    { nivel: 2, y: 148, ancho: 44 },
+  ];
+
+  /** La rejilla de la semana: siete días por tres pares de inicio y fin; de lunes a viernes, mañana y tarde escritas. */
+  protected readonly rejillaClon = Array.from({ length: 6 * 7 }, (_, i) => {
+    const fila = Math.floor(i / 7);
+    const dia = i % 7;
+    return { x: 230 + dia * 24, y: 84 + fila * 12, llena: dia < 5 && fila < 4 };
+  });
+
   /** Las barras del Dashboard de la centralita: el día creciendo hasta la hora del mundo (la última, en acento). */
   protected readonly barras = [28, 46, 64, 52, 74, 88, 60, 40] as const;
 }

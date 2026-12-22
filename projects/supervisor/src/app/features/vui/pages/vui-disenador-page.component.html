@@ -1,0 +1,59 @@
+<ng-template #topbarActions>
+  @if (formDirty()) {
+    <sc-button variant="secondary" appearance="outlined" [label]="'common.discard_changes' | translate" (clicked)="descartar()" />
+  }
+  <sc-button
+    variant="primary"
+    [disabled]="!formDirty()"
+    [pTooltip]="formDirty() ? '' : ('common.no_changes' | translate)" tooltipPosition="bottom" tooltipEvent="both"
+    [label]="'common.save' | translate"
+    (clicked)="guardar()"
+  />
+</ng-template>
+
+<div class="page">
+  <div class="page__inner page__inner--resultado">
+    <!-- El servicio y, a la derecha, en qué fase de los horarios se mira (prototipo: las dos sobre el mismo flujo). -->
+    <div class="disenador__cabeza">
+      <div class="disenador__titulo">
+        <h1 class="page__heading sc-text-title-semibold">{{ nombreGuardado() }}</h1>
+        <p class="disenador__numero sc-text-body-regular">{{ numero() }}</p>
+      </div>
+      <div class="disenador__fase">
+        <span id="vui-fase" class="disenador__rotulo sc-text-caption-semibold">{{ 'vui.phase_label' | translate }}</span>
+        <sc-selectbutton
+          ariaLabelledBy="vui-fase"
+          size="sm"
+          [options]="fases()"
+          optionLabel="label"
+          optionValue="value"
+          [allowEmpty]="false"
+          [value]="fase()"
+          (valueChange)="elegirFase($event)"
+        />
+        <p class="disenador__ayuda sc-text-caption-regular">{{ ayudaDeFase() }}</p>
+      </div>
+    </div>
+
+    @if (flujo(); as raiz) {
+      <div class="disenador__cuerpo">
+        <sc-section-card class="disenador__arbol" titleKey="vui.flow" icon="account_tree" fill>
+          <sc-vui-arbol [raiz]="raiz" [elegido]="elegido()" [ariaLabel]="arbolAria()" (elegir)="elegir($event)" />
+        </sc-section-card>
+        @if (nodo(); as n) {
+          <!-- El título dice qué es el nodo elegido, con el icono de su árbol. -->
+          <sc-section-card class="disenador__nodo" [titleKey]="'vui.types.' + n.tipo" [icon]="iconos[n.tipo]" fill>
+            <sc-vui-nodo
+              [nodo]="n"
+              [flujo]="raiz"
+              [fase]="fase()"
+              [colas]="colas()"
+              (cambio)="cambiarNodo($event)"
+              (cambiosDeHorario)="cambiarHorarios($event)"
+            />
+          </sc-section-card>
+        }
+      </div>
+    }
+  </div>
+</div>

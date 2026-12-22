@@ -1,0 +1,28 @@
+<!-- pieza nueva: DD-303, primer árbol del Supervisor; p-tree da el teclado y la accesibilidad de un árbol -->
+<!-- El árbol de PrimeNG con su teclado. La selección es la del elegido de fuera y no se quita con otro clic. -->
+<p-tree
+  class="arbol"
+  [value]="nodos()"
+  selectionMode="single"
+  [metaKeySelection]="false"
+  [(selectionKeys)]="seleccion"
+  [ariaLabel]="ariaLabel()"
+  (onNodeSelect)="alElegir($event)"
+  (onNodeUnselect)="seguirElegido($event)"
+  (onNodeExpand)="abrir($event, true)"
+  (onNodeCollapse)="abrir($event, false)"
+>
+  <ng-template #node let-node>
+    @let f = fila(node);
+    <span class="arbol__fila">
+      <sc-icon [class]="'arbol__icono arbol__icono--' + f.nodo.tipo" [name]="iconos[f.nodo.tipo]" size="sm" />
+      <span class="arbol__nombre sc-text-body-regular">{{ f.nodo.nombre }}</span>
+      @if (f.horario; as h) {
+        <span class="arbol__horario sc-text-caption-semibold" [class.arbol__horario--propio]="h.propio">
+          <sc-icon [name]="h.fuera ? 'event_busy' : 'schedule'" size="sm" [weight]="600" />
+          <span class="arbol__horario-texto">{{ h.texto }}</span>
+        </span>
+      }
+    </span>
+  </ng-template>
+</p-tree>

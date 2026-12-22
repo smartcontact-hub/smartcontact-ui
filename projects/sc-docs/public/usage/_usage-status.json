@@ -565,11 +565,11 @@
     },
     {
       "selector": "sc-inputtags",
-      "usedInSupervisor": 2
+      "usedInSupervisor": 4
     },
     {
       "selector": "sc-message",
-      "usedInSupervisor": 6
+      "usedInSupervisor": 8
     },
     {
       "selector": "sc-panel",
@@ -585,7 +585,7 @@
     },
     {
       "selector": "sc-skeleton",
-      "usedInSupervisor": 4
+      "usedInSupervisor": 6
     },
     {
       "selector": "sc-slot",
@@ -597,11 +597,11 @@
     },
     {
       "selector": "sc-tabs",
-      "usedInSupervisor": 3
+      "usedInSupervisor": 4
     },
     {
       "selector": "sc-textarea",
-      "usedInSupervisor": 7
+      "usedInSupervisor": 8
     }
   ]
 }

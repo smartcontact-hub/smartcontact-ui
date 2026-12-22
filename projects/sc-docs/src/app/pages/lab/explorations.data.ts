@@ -278,6 +278,26 @@ export const LABS: readonly Lab[] = [
     label: 'claude-simulador-centralita.sc-supervisor.pages.dev',
   },
   {
+    /* La versión del DS (DD-303): en main con el clon (DD-305). */
+    id: 'lab-vui-horarios',
+    title: 'Diseñador VUI con horarios',
+    question: '¿Cómo entra un horario de Repositorios en un nodo del VUI, y qué pasa si se cambia allí?',
+    controls: ['Fase 1 o fase 2', 'Cambiar las horas de un nodo', 'Aplicado en, en Repositorios › Horarios'],
+    where: 'Fase 1 y Fase 2, arriba a la derecha del servicio.',
+    href: 'https://sc-supervisor.pages.dev/vui-designer/2',
+    label: 'sc-supervisor.pages.dev',
+  },
+  {
+    /* El clon del diseñador de producción (DD-305), en main. */
+    id: 'lab-vui-clon',
+    title: 'Diseñador VUI como el de hoy, con horarios',
+    question: '¿Cómo se ve la fase 1 de horarios en el Diseñador VUI que ya se usa, con su mismo aspecto?',
+    controls: ['Condiciones › Horarios de cualquier nodo', 'Editar cualquier pestaña y guardar', 'Clic derecho en un nodo: añadir o eliminar'],
+    where: 'Clic en un nodo y, en su panel, Condiciones › Horarios.',
+    href: 'https://sc-supervisor.pages.dev/vui',
+    label: 'sc-supervisor.pages.dev',
+  },
+  {
     id: 'lab-color-atencion',
     title: 'Color de atención',
     question: '¿Qué color lleva el botón principal, cómo queda en el resto de la interfaz y qué implica en los tokens?',
