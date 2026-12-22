@@ -278,24 +278,24 @@ export const LABS: readonly Lab[] = [
     label: 'claude-simulador-centralita.sc-supervisor.pages.dev',
   },
   {
-    /* Rama experimental claude/vui-horarios: no se funde sin el sí de producto. */
+    /* La versión del DS (DD-303): en main con el clon (DD-305). */
     id: 'lab-vui-horarios',
     title: 'Diseñador VUI con horarios',
     question: '¿Cómo entra un horario de Repositorios en un nodo del VUI, y qué pasa si se cambia allí?',
     controls: ['Fase 1 o fase 2', 'Cambiar las horas de un nodo', 'Aplicado en, en Repositorios › Horarios'],
     where: 'Fase 1 y Fase 2, arriba a la derecha del servicio.',
-    href: 'https://claude-vui-horarios.sc-supervisor.pages.dev/vui-designer/2',
-    label: 'claude-vui-horarios.sc-supervisor.pages.dev',
+    href: 'https://sc-supervisor.pages.dev/vui-designer/2',
+    label: 'sc-supervisor.pages.dev',
   },
   {
-    /* Rama experimental claude/vui-clon (DD-305): no se funde sin el sí de producto. */
+    /* El clon del diseñador de producción (DD-305), en main. */
     id: 'lab-vui-clon',
     title: 'Diseñador VUI como el de hoy, con horarios',
     question: '¿Cómo se ve la fase 1 de horarios en el Diseñador VUI que ya se usa, con su mismo aspecto?',
     controls: ['Condiciones › Horarios de cualquier nodo', 'Editar cualquier pestaña y guardar', 'Clic derecho en un nodo: añadir o eliminar'],
     where: 'Clic en un nodo y, en su panel, Condiciones › Horarios.',
-    href: 'https://claude-vui-clon.sc-supervisor.pages.dev/vui',
-    label: 'claude-vui-clon.sc-supervisor.pages.dev',
+    href: 'https://sc-supervisor.pages.dev/vui',
+    label: 'sc-supervisor.pages.dev',
   },
   {
     id: 'lab-color-atencion',

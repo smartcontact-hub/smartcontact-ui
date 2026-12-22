@@ -804,7 +804,7 @@
           </div>
           <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--corto">Destino:</span><input class="nv-campo" style="width: 64px" aria-label="Destino" data-form="formTransfer.destino" value="${esc(f.destino)}" autocomplete="off" /></div>
           <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--corto">Tiempo espera:</span><input class="nv-campo" style="width: 62px" aria-label="Tiempo espera" data-form="formTransfer.espera" value="${esc(f.espera)}" inputmode="numeric" /> segundos</div>
-          <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--corto">Orden:</span><select class="nv-select" style="width: 122px" aria-label="Orden" data-form="formTransfer.orden"><option value="">--</option>${[1, 2, 3, 4, 5].map((o) => `<option ${String(o) === f.orden ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+          <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--corto">Orden:</span><select class="nv-select nv-select--orden" style="width: 122px" aria-label="Orden" data-form="formTransfer.orden"><option value="">--</option>${[1, 2, 3, 4, 5].map((o) => `<option ${String(o) === f.orden ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
           <div class="nv-caja-doble__botones">
             <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="destino-anadir">Añadir destino</button>
             <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="lista-vaciar" data-ruta="detalle.transfer.destinos">Borrar todos</button>
@@ -909,7 +909,7 @@
       .map((o, i) => `<li class="nv-origenes__fila"><span>${esc(o.familia)}</span><span>${esc(o.origen)}</span><span>${esc(o.descripcion)}</span>${quitar('detalle.origenes', i, `el origen ${o.origen}`)}</li>`)
       .join('');
     return `
-      <div class="nv-seccion nv-seccion--primera">Configuración Orígenes</div>
+      <div class="nv-seccion nv-seccion--primera">Configuración Orígenes<svg class="nv-nube" viewBox="0 0 24 22" aria-hidden="true" focusable="false"><path d="M8 14H6A4 4 0 0 1 5.6 6A5.5 5.5 0 0 1 16 4.5A4.5 4.5 0 0 1 18 14H16M12 8V20M9 17L12 20L15 17"/></svg></div>
       <div class="nv-caja-doble nv-caja-doble--origenes">
         <div class="nv-origenes">
           <div class="nv-origenes__fila nv-gris"><span>Familias</span><span>Prefijo</span><span>Origen</span></div>

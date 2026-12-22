@@ -104,7 +104,7 @@ quien se quedó sin canales desde su ficha: es la regla del grupo, que no se toc
 
 ---
 
-## DD-305 · 2026-12-22 — Diseñador VUI calcado del de producción, dentro del Supervisor en un iframe, con los horarios de la fase 1 en todos los nodos (prototipo experimental)
+## DD-305 · 2026-12-22 — Diseñador VUI calcado del de producción, dentro del Supervisor en un iframe, con los horarios de la fase 1 en todos los nodos (prototipo)
 
 **Contexto** · La versión del Diseñador VUI hecha con el DS (DD-303) enseña los horarios en un nodo, pero no se parece a
 lo que usan hoy: cuesta comparar y presentar el cambio a quien conoce la pantalla de producción. Producción la sirve el
@@ -114,7 +114,7 @@ lectura), todos los nodos, no solo el marcador, tienen Condiciones › Voz+Dtmf 
 con tres pares de inicio y fin, calendario de festivos, «Compartir este horario con otros servicios» y «Guardar
 horario»).
 
-**Decisión** · Prototipo en la rama experimental `claude/vui-clon`, sin fundir a main sin el sí de producto:
+**Decisión** · Prototipo, en main con el sí de producto del 2026-12-22 (nació en la rama experimental `claude/vui-clon`):
 1. **Una réplica literal** de la lista de servicios y del diseñador (árbol, panel del nodo y sus pestañas) en
    `projects/supervisor/public/nvoice/`, HTML, CSS y JS sin framework, con los colores, letras y medidas sacados de las
    capturas de producción. Como las réplicas de agent y cuscare (DD-35, DD-37), queda fuera del DS y exenta de las
@@ -169,7 +169,7 @@ texto, la barra sigue pegada al bajar y el calendario sale por encima de ella. N
 
 ---
 
-## DD-303 · 2026-12-18 — Diseñador VUI en el Supervisor: el árbol del flujo en `p-tree` y el horario del marcador, del repositorio o propio del nodo (prototipo experimental)
+## DD-303 · 2026-12-18 — Diseñador VUI en el Supervisor: el árbol del flujo en `p-tree` y el horario del marcador, del repositorio o propio del nodo (prototipo)
 
 **Contexto** · El Diseñador VUI de producción es un iframe del Voice antiguo: una lista de servicios (número, nombre,
 ACD, horario) y, por servicio, un árbol de nodos con un panel por nodo; el marcador tiene la pestaña Horarios con tres
@@ -178,7 +178,8 @@ Repositorios › Horarios y que, si se edita en el nodo, pasa a ser propio del n
 las tipificaciones); en la fase 2, solo un selector de solo lectura con enlace a Repositorios. Faltaba ver cómo se lleva
 eso en una pantalla del Supervisor.
 
-**Decisión** · Prototipo en la rama experimental `claude/vui-horarios`, sin fundir a main sin el sí de producto:
+**Decisión** · Prototipo, en main junto con DD-305 y con el mismo sí de producto (nació en la rama experimental
+`claude/vui-horarios`):
 1. **Lista de servicios** con `sc-list-page` (número, nombre, ACD, horario y cuántos nodos tienen horas propias) que abre
    el diseñador del servicio en `/vui-designer/:id`.
 2. **El árbol del flujo es `p-tree`** (pieza nueva en el Supervisor: ninguna pantalla tenía un árbol), con su teclado y su

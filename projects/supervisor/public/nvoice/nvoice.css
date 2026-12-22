@@ -818,11 +818,12 @@ textarea {
   border-bottom-width: 0;
 }
 
-/* La rejilla de producción: rótulo de 36 px y siete columnas de 44 px a 70 px una de otra. */
+/* La rejilla de producción: rótulo de 36 px y siete columnas de 44 px a 70 px una de otra. En una ventana más
+   estrecha (un portátil de 1280 px) el hueco encoge para que el domingo quepa. */
 .nv-semana__rejilla {
   display: grid;
   grid-template-columns: 36px repeat(7, 44px);
-  column-gap: 26px;
+  column-gap: min(26px, calc((100% - 344px) / 7));
   row-gap: 8px;
   align-items: center;
   font-size: 12.5px;
@@ -1303,12 +1304,19 @@ textarea {
   min-height: 24px;
 }
 
-.nv-fila--contexto {
+/* El aire va con `.nv-fila +` delante: sin él gana el `.nv-fila + .nv-fila` general (4 px). */
+.nv-fila + .nv-fila--contexto {
   margin-top: 21px;
 }
 
 .nv-fila--contexto + .nv-fila--contexto {
   margin-top: 2px;
+}
+
+/* Rareza de producción, copiada: la casilla cae 9 px por debajo de su rótulo. */
+.nv-fila--contexto input[type='checkbox'] {
+  position: relative;
+  top: 9px;
 }
 
 /* Salto: «CONDICIÓN» sin raya, con el visto caído a la derecha; la fila del nodo, y el texto a la altura de la pastilla. */
@@ -1381,12 +1389,21 @@ textarea {
   margin-top: 3px;
 }
 
+/* En una ventana estrecha el rótulo cede hasta su texto, para que «segundos» no se salga de la caja. */
+.nv-caja-doble__form .nv-rotulo {
+  flex-shrink: 1;
+}
+
 .nv-check--cola {
   margin-left: 11px;
 }
 
 .nv-caja-doble__form > .nv-fila--prieta:first-child {
-  margin-bottom: 5px;
+  margin-bottom: 9px;
+}
+
+.nv-caja-doble--origenes .nv-caja-doble__form > .nv-fila--prieta:first-child {
+  margin-bottom: 0;
 }
 
 .nv-fila--transfer-salto {
@@ -1620,6 +1637,24 @@ textarea {
   margin-top: 23px;
 }
 
+/* Rareza de producción, copiada: «Orden» empieza 17 px a la izquierda de los otros campos. */
+.nv-select--orden {
+  margin-left: -17px;
+}
+
+/* La nube de «Configuración Orígenes», gris y algo caída, como en producción. */
+.nv-nube {
+  width: 17px;
+  height: 16px;
+  margin-left: 12px;
+  vertical-align: -5px;
+  fill: none;
+  stroke: #555;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .nv-caja-doble--origenes .nv-caja-doble__botones {
   gap: 11px;
   margin-top: 17px;
@@ -1647,7 +1682,7 @@ textarea {
 
 .nv-caja-doble--origenes .nv-caja-doble__form {
   flex-basis: 47.3%;
-  padding-top: 11px;
+  padding-top: 9px;
 }
 
 .nv-caja-doble__botones {
@@ -1675,13 +1710,14 @@ textarea {
 }
 
 .nv-origenes ul {
-  margin: 0;
+  margin: 0 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* 138 · 93 · 28 px a tamaño de producción; en proporción si la caja encoge, para que «Origen» no se corte. */
 .nv-origenes__fila {
-  grid-template-columns: 138px 93px 1fr 22px;
+  grid-template-columns: minmax(0, 138fr) minmax(0, 93fr) minmax(0, 28fr) 22px;
 }
 
 .nv-origenes > .nv-origenes__fila {
