@@ -47,6 +47,7 @@ No toques: <pantallas, componentes o ficheros que lleva otro hilo>
 Parte de: <DD, ficheros y líneas>
 DD reservada: DD-<n>
 Se comprueba con: <la sonda, en rojo con el fallo puesto>
+Tiempo: <objetivo, p. ej. «unos 60 minutos»>; si no llega, no recorta: dice qué falta y por qué
 Para y pregunta si: <decisiones de producto o visuales>
 Reglas del Project: <las que le tocan: rama experimental o main, /better-ui, cómo se llama cada versión, sparring>
 Cuaderno: <la nota de la tarea y su «Dónde estamos», copiado; o «ninguna»>
@@ -56,6 +57,9 @@ Cierra con: PR con la plantilla, `preflight:scope` antes del push, CI leído con
 
 La línea «Reglas del Project» existe porque los hilos reciben las instrucciones del Project como descripción del
 proyecto, no como reglas (medido en un hilo el 2026-11-16). Lo que el hilo tenga que cumplir viaja en su encargo.
+
+«Tiempo» orienta, no corta: según la guía de Anthropic para Opus 5.6, un objetivo acelera las tareas largas, pero
+algunas se pararon antes de acabar (sin medir aquí). Por eso la línea pide decir lo que falta en vez de darlo por hecho.
 
 Tampoco les llegan los ganchos de `.claude/settings.json`: el hilo arranca sin el repo, lo clona después, y los
 ganchos se cargan al arrancar. Medido en un hilo el 2026-11-18: `gh run list --limit 1`, que `bash-guard` deniega

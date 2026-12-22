@@ -274,6 +274,12 @@ usuario, no se decide solo. La IA construye; esta pasada es la que critica, y el
 puede ser el usuario. Si escribes plantillas u hojas del Supervisor y cierras sin revisarlas, el hook de
 Stop te lo para una vez.
 
+**En una pantalla nueva o rehecha, además, un crítico que no la haya visto** (decisión de producto, 2026-12-22): un
+subagente nuevo, que no edita, recibe las capturas de `.cache/revision/`, qué viene a hacer el usuario en esa pantalla
+y preguntas concretas (qué no se entiende, qué se corta o se amontona, qué pieza no se parece a sus hermanas), nunca
+«mejórala» ni tu opinión. Contrasta cada hallazgo con esta guía y con las DD antes de tocar nada. Dos rondas como
+máximo; lo que quede, al usuario en una lista. Un retoque suelto no lo lleva.
+
 **Mapa de composición** — punteros, no prosa: la razón vive donde apunta cada línea. Nace de
 medir que ninguno de estos nombres aparecía en AGENTS ni en CLAUDE, así que la regla existía en
 el código y el agente no la leía nunca (DD-53).
