@@ -80,6 +80,11 @@ export class EmailsPageComponent {
 
   protected readonly vista = signal<Vista>(this.vistaDeLaRuta() ?? ultimaVista);
 
+  constructor() {
+    // La pestaña a la que se llega por un enlace es también a la que se vuelve desde un editor, no solo la que se pulsó (DD-304).
+    ultimaVista = this.vista();
+  }
+
   protected readonly tabsAria = computed(() => {
     this.lang();
     return this.translate.instant('repositories.emails.tabs_aria') as string;

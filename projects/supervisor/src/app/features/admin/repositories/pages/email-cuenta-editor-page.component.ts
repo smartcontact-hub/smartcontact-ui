@@ -251,9 +251,26 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
 
   /* ── Lo obligatorio (DD-219) ──────────────────────────────────────────── */
 
+  /**
+   * LA CONTRASEÑA GUARDADA no vuelve a la pantalla (DD-304): al editar, su campo llega vacío y dice que hay una. Escribir otra la
+   * cambia; dejarlo vacío la conserva. Cuenta como escrita mientras el servidor tenga algún otro dato: si se vacían los
+   * tres, el servidor queda vacío entero y se borra con ellos.
+   */
+  private readonly guardadas = signal<Readonly<Record<Lado, string>>>({ incoming: '', outgoing: '' });
+
+  protected hayGuardada(lado: Lado): boolean {
+    const s = this.form()[lado];
+    return !!this.guardadas()[lado] && !s.password && (['host', 'port', 'user'] as const).some((d) => s[d].trim());
+  }
+
+  /** Si un dato de un servidor está puesto: escrito o, la contraseña, guardada. */
+  private lleno(lado: Lado, dato: DatoServidor): boolean {
+    return !!this.form()[lado][dato].trim() || (dato === 'password' && this.hayGuardada(lado));
+  }
+
   /** Un servidor a medias: con algún dato, pero no los cuatro. Vacío entero vale, como en Voice. */
-  private aMedias(s: MailServer): boolean {
-    const llenos = DATOS_SERVIDOR.filter((d) => s[d].trim()).length;
+  private aMedias(lado: Lado): boolean {
+    const llenos = DATOS_SERVIDOR.filter((d) => this.lleno(lado, d)).length;
     return llenos > 0 && llenos < DATOS_SERVIDOR.length;
   }
 
@@ -275,12 +292,11 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
       },
     ];
     for (const lado of this.lados) {
-      const s = f[lado];
-      const parcial = this.aMedias(s);
+      const parcial = this.aMedias(lado);
       for (const dato of DATOS_SERVIDOR) {
         out.push({
           clave: `${lado}.${dato}`,
-          falta: parcial && !s[dato].trim(),
+          falta: parcial && !this.lleno(lado, dato),
           seccion: SECCIONES.mail,
           ancla: this.idDe(lado, dato),
           aviso: `repositories.emails.mailbox.errors.incomplete_${lado}`,
@@ -354,7 +370,13 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   protected ayudaDeDato(lado: Lado, dato: DatoServidor): string | undefined {
     this.lang();
     if (dato === 'user' && this.userMal(lado)) return undefined;
+    if (dato === 'password' && this.hayGuardada(lado)) return this.translate.instant('repositories.emails.mailbox.password_saved');
     return this.ayudaDe(`${lado}.${dato}`);
+  }
+
+  /** El campo de una contraseña guardada no la enseña: lleva puntos en su lugar, que se van al escribir. */
+  protected ejemploDeContrasena(lado: Lado): string | undefined {
+    return this.hayGuardada(lado) ? '••••••••' : undefined;
   }
 
   protected readonly targetError = computed<string | undefined>(() => {
@@ -471,10 +493,11 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     this.nombreGuardado.set(mailbox.name);
     this.createdAt = mailbox.createdAt;
     this.totalEmails.set(mailbox.totalEmails);
+    this.guardadas.set({ incoming: mailbox.incoming.password, outgoing: mailbox.outgoing.password });
     this.form.set({
       name: mailbox.name,
-      incoming: mailbox.incoming,
-      outgoing: mailbox.outgoing,
+      incoming: { ...mailbox.incoming, password: '' },
+      outgoing: { ...mailbox.outgoing, password: '' },
       triggerIds: mailbox.triggerIds,
       defaultAction: mailbox.defaultAction,
       defaultTarget: mailbox.defaultTarget,
@@ -520,6 +543,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
   protected setServer(which: Lado, key: keyof MailServer, value: string): void {
     this.form.update((f) => ({ ...f, [which]: { ...f[which], [key]: value } }));
     this.prueba.set(null);
+    this.probando.set(null);
   }
 
   protected hasTrigger(id: number): boolean {
@@ -559,18 +583,34 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     this.form.update((f) => ({ ...f, defaultTarget: typeof value === 'string' ? value : '' }));
   }
 
-  /** El resultado de la última prueba de un servidor, junto a su botón (DD-191). La prueba no sale a ninguna parte: dice
-   *  si el servidor está completo y bien escrito para intentarla. Se borra al tocar sus datos, como en Voice. */
-  protected readonly prueba = signal<{ which: Lado; ok: boolean; texto: string } | null>(null);
+  /** El resultado de la última prueba de un servidor, junto a su botón (DD-191). Se borra al tocar sus datos, como en Voice. */
+  protected readonly prueba = signal<{ which: Lado; tipo: 'ok' | 'falta' | 'falla'; texto: string } | null>(null);
+  protected readonly probando = signal<Lado | null>(null);
 
+  /**
+   * Probar un servidor (DD-304): con algún dato sin poner, lo dice sin intentarlo; con los cuatro, intenta conectar y dice si pudo
+   * (como los «Test Inbox» y «Test Outbox» de Voice, que fallan si el servidor no responde o no acepta el usuario). El
+   * prototipo no sale a ninguna parte: conecta con los servidores de ejemplo (`example.com`) y con cualquier otro falla,
+   * tras la espera de un intento de verdad.
+   */
   protected test(which: Lado): void {
-    const s = this.form()[which];
-    const ok = DATOS_SERVIDOR.every((d) => s[d].trim()) && !this.userMal(which);
-    this.prueba.set({
-      which,
-      ok,
-      texto: this.translate.instant(ok ? `repositories.emails.mailbox.test_ok_${which}` : 'repositories.emails.mailbox.test_missing'),
-    });
+    const completo = DATOS_SERVIDOR.every((d) => this.lleno(which, d)) && !this.userMal(which);
+    if (!completo) {
+      this.prueba.set({ which, tipo: 'falta', texto: this.translate.instant('repositories.emails.mailbox.test_missing') });
+      return;
+    }
+    this.prueba.set(null);
+    this.probando.set(which);
+    const conecta = /(^|\.)example\.com$/i.test(this.form()[which].host.trim());
+    setTimeout(() => {
+      if (this.probando() !== which) return;
+      this.probando.set(null);
+      this.prueba.set({
+        which,
+        tipo: conecta ? 'ok' : 'falla',
+        texto: this.translate.instant(`repositories.emails.mailbox.test_${conecta ? 'ok' : 'failed'}_${which}`),
+      });
+    }, 800);
   }
 
   protected save(): void {
@@ -587,8 +627,11 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     if (!this.canSave()) return;
     this.ocasion.olvidar();
     const f = this.form();
-    const limpio = (s: MailServer): MailServer => ({ host: s.host.trim(), port: s.port.trim(), user: s.user.trim(), password: s.password });
-    const draft = { ...f, name: f.name.trim(), incoming: limpio(f.incoming), outgoing: limpio(f.outgoing) };
+    const limpio = (lado: Lado): MailServer => {
+      const s = f[lado];
+      return { host: s.host.trim(), port: s.port.trim(), user: s.user.trim(), password: s.password || (this.hayGuardada(lado) ? this.guardadas()[lado] : '') };
+    };
+    const draft = { ...f, name: f.name.trim(), incoming: limpio('incoming'), outgoing: limpio('outgoing') };
     if (this.mode() === 'create') {
       const created = this.store.addItem({ ...draft, createdAt: ahora(), modifiedAt: ahora(), totalEmails: 0 });
       this.dirtyState.markPristine();
@@ -601,7 +644,8 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     }
     this.store.updateItem(this.mailboxId!, { ...draft, createdAt: this.createdAt, modifiedAt: ahora(), totalEmails: this.totalEmails() });
     this.nombreGuardado.set(draft.name);
-    this.form.set(draft);
+    this.guardadas.set({ incoming: draft.incoming.password, outgoing: draft.outgoing.password });
+    this.form.set({ ...draft, incoming: { ...draft.incoming, password: '' }, outgoing: { ...draft.outgoing, password: '' } });
     this.dirtyState.markPristine();
     this.resultado.contar(this.translate.instant('repositories.emails.mailbox.toasts.updated', { name: draft.name }));
   }
@@ -611,6 +655,7 @@ export class EmailCuentaEditorPageComponent implements DirtyAware, OnInit {
     this.orden.set(this.form().triggerIds);
     this.ocasion.olvidar();
     this.prueba.set(null);
+    this.probando.set(null);
     if (this.mode() === 'create') this.alta.reiniciar();
   }
 }
