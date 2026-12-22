@@ -116,9 +116,21 @@ Email fuera de «Próximamente» (2026-12-15, DD-291; su «No hecho» de Figma s
 `git show 57ee4b3f:docs/handoff/supervisor-fichas.md`.
 El del flujo de Email con las piezas de los demás repositorios (2026-12-15, DD-292; su trampa de `repo-list-page` y
 `ngProjectAs`, ahí): `git show 01411929:docs/handoff/supervisor-fichas.md`.
+El de Email calcado de Voice y con índice (2026-12-17, DD-298 y DD-300; su trampa de cerrar un `sc-select` con Escape en
+Playwright, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
+El de los triggers de Email que se ordenan arrastrando (2026-12-18, DD-301; su trampa del texto de `sc-icon` al leer el
+orden, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
 
-El de Email calcado de Voice y con índice (2026-12-17, DD-298 y DD-300; su «No hecho» de Figma sigue en pie y sus trampas
-de Playwright con `sc-select` y `sc-checkbox`, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
+## ✅ 2026-12-22 · La contraseña guardada, la prueba que falla y la pestaña de vuelta en Email (DD-307)
+
+> **Sello:** rama `claude/project-thread-l2j10c` sobre `main` HEAD `c4d8c6b0` (#753).
+
+- **Hecho**: al editar una cuenta, la contraseña guardada no llega al campo (vive aparte, en el editor) y se conserva si
+  no se escribe otra; «Probar» espera 800 ms y conecta solo con hosts de `example.com`; la pestaña de `?vista=` se
+  recuerda al llegar por enlace.
+- **No hecho**: el suelo único (DD-300) en agente, grupo, usuario y Tipificaciones; se descartó por ahora.
+- **Para la entrega**: los borradores de la COA y de las validaciones de SISMAC-4457 están fuera del repo, en la carpeta
+  de entregables del usuario.
 
 ## ✅ 2026-12-22 · Un agente puede quedarse en un grupo sin canales, desde su ficha (DD-306)
 
@@ -128,19 +140,6 @@ de Playwright con `sc-select` y `sc-checkbox`, ahí): `git show c4d8c6b0:docs/ha
   canal en General no lo saca de ningún grupo. La ficha del grupo no cambia, a propósito.
 - **No hecho**: que la ficha del grupo haga lo mismo (evolutivo, lo pide producto). Las congeladas no se
   tocan; en la próxima entrega, revisar que la COA de la SISMAC-4062 diga la regla nueva (sin comprobar).
-
-## ✅ 2026-12-18 · Los triggers de la cuenta de Email se ordenan arrastrando (DD-301)
-
-> **Sello:** rama `claude/email-triggers-orden` sobre `main` HEAD `01411929` (#748).
-
-- **Hecho**: en la sección Triggers de la cuenta, una fila por trigger que se arrastra (`cdkDropList`, la fila del globo
-  de columnas); el orden es el de ejecución y se guardan los marcados en ese orden. La acción por defecto cierra la lista,
-  fija y con candado, fuera de la zona de arrastre. Lo confirmó desarrollo en la reunión del 2026-12-17; en Voice se lee
-  en su `ul.ui-sortable`.
-- **Visto y no tocado**: Plantillas ya tiene el tipo email (seis de ejemplo) y la autorespuesta del trigger solo ofrece
-  esas; no hacía falta añadir nada.
-- **Trampa**: el `sc-icon` escribe el nombre del glifo como texto, así que el texto de la fila lleva «drag_indicator»:
-  el orden se lee en `sc-checkbox`, no en el `listitem`.
 
 ## SIGUIENTE — sin preguntar
 
