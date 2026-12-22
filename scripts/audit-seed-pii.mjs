@@ -124,6 +124,9 @@ export const TELEFONOS_PERMITIDOS = new Map([
   ['933210987', 'supervisor (vui.semilla, rama claude/vui-horarios): inventado, número de un servicio del Diseñador VUI'],
   ['914560789', 'supervisor (vui.semilla, rama claude/vui-horarios): inventado, número de un servicio del Diseñador VUI'],
   ['917000111', 'supervisor (vui.semilla, rama claude/vui-horarios): inventado, número de un servicio del Diseñador VUI'],
+  ['932001122', 'supervisor (vui.semilla, rama claude/vui-clon): inventado, teléfono del restaurante en una transferencia del Diseñador VUI'],
+  ['910223344', 'supervisor (vui.semilla, rama claude/vui-clon): inventado, gestor de cuenta en una transferencia del Diseñador VUI'],
+  ['910223399', 'supervisor (vui.semilla, rama claude/vui-clon): inventado, desborde en una transferencia del Diseñador VUI'],
   ['900100200', 'supervisor (agendas + WhatsApp de la ficha de grupo): inventado, serie 900 correlativa'],
   ['900100201', 'supervisor (agendas): inventado, serie 900 correlativa'],
   ['900100202', 'supervisor (agendas): inventado, serie 900 correlativa'],
@@ -170,7 +173,7 @@ export const TELEFONOS_PERMITIDOS = new Map([
   // PROPIA SMART CONTACT, copiadas de la app real, y confirmadas como líneas corporativas el
   // 2026-09-07. Se quedan a propósito: el número de una empresa no es dato de una persona, y en
   // la réplica dicen la verdad. Si algún día hay que quitarlos, será por otra razón que esta.
-  ['917945449', 'supervisor (groups-data + top-bar): línea de la casa, confirmado el 2026-09-07'],
+  ['917945449', 'supervisor (groups-data + top-bar, y la centralita de vui.semilla): línea de la casa, confirmado el 2026-09-07'],
   ['918371548', 'supervisor (groups-data): línea de la casa, confirmado el 2026-09-07'],
 ]);
 

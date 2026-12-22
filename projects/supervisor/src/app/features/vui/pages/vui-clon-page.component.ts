@@ -8,14 +8,34 @@ import { FestivosStore } from '@features/admin/repositories/state/festivos.store
 import { partirMedianoche, type Semana, unirMedianoche } from '@features/admin/repositories/state/horarios.core.mjs';
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
 
-import { type CasoDeHorario, cambiarNodo, type HorarioDeNodo } from '../state/vui.model';
+import {
+  anadirHijo,
+  buscarNodo,
+  type CasoDeHorario,
+  cambiarNodo,
+  type DetalleDeNodo,
+  type HorarioDeNodo,
+  type NodoVui,
+  nodosDe,
+  quitarNodo,
+  TIPO_POR_ACCION,
+} from '../state/vui.model';
 import { ServiciosVuiStore } from '../state/vui.store';
 
 /** Lo que manda el clon (`public/nvoice/nvoice.js`, «El puente»). */
 type MensajeDelClon =
   | { readonly type: 'nvoice:listo' }
   | { readonly type: 'nvoice:ruta'; readonly servicio: number | null; readonly nodo: string | null }
-  | { readonly type: 'nvoice:guardar'; readonly servicio: number; readonly nodo: string; readonly horario: unknown }
+  | {
+      readonly type: 'nvoice:guardar';
+      readonly servicio: number;
+      readonly nodo: string;
+      readonly horario: unknown;
+      readonly nombre?: unknown;
+      readonly detalle?: unknown;
+    }
+  | { readonly type: 'nvoice:anadir'; readonly servicio: number; readonly padre: string; readonly id: string; readonly nombre: unknown; readonly accion: unknown }
+  | { readonly type: 'nvoice:eliminar'; readonly servicio: number; readonly nodo: string }
   | { readonly type: 'nvoice:abrir'; readonly ruta: readonly (string | number)[] };
 
 const CASOS: readonly CasoDeHorario[] = ['dentro', 'fuera', 'finde'];
@@ -49,13 +69,30 @@ function horarioDelClon(v: unknown): HorarioDeNodo | null | undefined {
   };
 }
 
+/** El nombre de un nodo: texto, sin espacios a los lados y de 1 a 100 letras. */
+function nombreDelClon(v: unknown): string | undefined {
+  const t = typeof v === 'string' ? v.trim() : '';
+  return t && t.length <= 100 ? t : undefined;
+}
+
+/** El detalle de un nodo (sus pestañas): un objeto que se pueda guardar y de un tamaño razonable; si no, no se guarda. */
+function detalleDelClon(v: unknown): DetalleDeNodo | undefined {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+  try {
+    const texto = JSON.stringify(v);
+    return texto.length <= 60_000 ? (JSON.parse(texto) as DetalleDeNodo) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * EL DISEÑADOR VUI, CLON LITERAL DE PRODUCCIÓN (DD-305, rama experimental claude/vui-clon). Producción enseña el diseñador
  * de nvoice en un iframe dentro del Supervisor; aquí el iframe carga su réplica (`public/nvoice/`), que se pinta con los
  * valores de producción y no con el DS (como agent y cuscare, DD-35, DD-37).
  *
  * Esta página es el Supervisor alrededor: le pasa al clon los servicios del VUI y los horarios y festivos de Repositorios,
- * guarda el horario de un nodo cuando el clon lo pide, y lleva en la dirección qué servicio y qué nodo se ven, para que
+ * guarda lo que el clon pide (el nombre, las pestañas y el horario de un nodo, y los nodos que se añaden o se quitan), y lleva en la dirección qué servicio y qué nodo se ven, para que
  * «Aplicado en» de un horario abra su nodo y Atrás funcione.
  */
 @Component({
@@ -179,7 +216,38 @@ export class VuiClonPageComponent {
         const horario = horarioDelClon(msg.horario);
         const servicio = this.servicios.getItem(msg.servicio);
         if (horario === undefined || !servicio || typeof msg.nodo !== 'string') return;
-        this.servicios.updateItem(servicio.id, { flujo: cambiarNodo(servicio.flujo, msg.nodo, (n) => ({ ...n, horario })) });
+        // El nombre y las pestañas, si llegan y valen; el horario, siempre (DD-305).
+        const nombre = msg.nombre === undefined ? undefined : nombreDelClon(msg.nombre);
+        const detalle = msg.detalle === undefined ? undefined : detalleDelClon(msg.detalle);
+        if ((msg.nombre !== undefined && !nombre) || (msg.detalle !== undefined && !detalle)) return;
+        const tipo = detalle && typeof detalle['accion'] === 'string' ? TIPO_POR_ACCION[detalle['accion']] : undefined;
+        const esRaiz = servicio.flujo.id === msg.nodo;
+        this.servicios.updateItem(servicio.id, {
+          flujo: cambiarNodo(servicio.flujo, msg.nodo, (n) => ({
+            ...n,
+            horario,
+            ...(nombre ? { nombre } : {}),
+            ...(detalle ? { detalle } : {}),
+            ...(tipo && !esRaiz ? { tipo } : {}),
+          })),
+        });
+        break;
+      }
+      case 'nvoice:anadir': {
+        // Un nodo nuevo, hijo de otro: el clon propone el id (el siguiente libre) y aquí se comprueba que lo sea.
+        const servicio = this.servicios.getItem(msg.servicio);
+        const nombre = nombreDelClon(msg.nombre);
+        const accion = typeof msg.accion === 'string' && TIPO_POR_ACCION[msg.accion] ? msg.accion : null;
+        const libre = typeof msg.id === 'string' && /^n\d+$/.test(msg.id) && !this.servicios.items().some((s) => nodosDe(s.flujo).some((n) => n.id === msg.id));
+        if (!servicio || !nombre || !accion || !libre || typeof msg.padre !== 'string' || !buscarNodo(servicio.flujo, msg.padre)) return;
+        const nuevo: NodoVui = { id: msg.id, tipo: TIPO_POR_ACCION[accion], nombre, hijos: [], horario: null, detalle: { accion } };
+        this.servicios.updateItem(servicio.id, { flujo: anadirHijo(servicio.flujo, msg.padre, nuevo) });
+        break;
+      }
+      case 'nvoice:eliminar': {
+        const servicio = this.servicios.getItem(msg.servicio);
+        if (!servicio || typeof msg.nodo !== 'string' || servicio.flujo.id === msg.nodo) return;
+        this.servicios.updateItem(servicio.id, { flujo: quitarNodo(servicio.flujo, msg.nodo) });
         break;
       }
       case 'nvoice:abrir':

@@ -10,11 +10,15 @@
  * - «Añadir horario» crea un horario propio del nodo, como hoy, sin la casilla «Compartir con otros servicios»: compartir
  *   un horario es justo lo que hace Repositorios.
  *
- * El resto del panel es la réplica de lo que se ve en producción, para mirar: solo se guarda el horario del nodo.
+ * El resto del diseñador funciona como en producción: cada pestaña se edita y se guarda (locución, condiciones, AI,
+ * intenciones, salto, transferencia, AED y variables), la acción del nodo cambia sus pestañas, y en el árbol se añaden y
+ * se quitan nodos (clic derecho en un nodo) y se buscan por su nombre. Guardar guarda el nodo entero; Cancelar lo descarta
+ * y cierra el panel, y abrir otro nodo descarta lo que no se guardó, como en producción.
  *
  * EL PUENTE. El Supervisor (vui-clon-page) manda `nvoice:datos` con los servicios, los horarios y los calendarios de
  * festivos, y `nvoice:ir` cuando cambia su dirección. El clon responde con `nvoice:listo`, `nvoice:ruta` (qué servicio y
- * qué nodo se ven), `nvoice:guardar` (el horario de un nodo) y `nvoice:abrir` (una ruta del Supervisor).
+ * qué nodo se ven), `nvoice:guardar` (el nombre, las pestañas y el horario de un nodo), `nvoice:anadir` y
+ * `nvoice:eliminar` (un nodo del árbol) y `nvoice:abrir` (una ruta del Supervisor).
  */
 (function () {
   'use strict';
@@ -31,25 +35,44 @@
     ['finde', 'Si la llamada se produce en fin de semana'],
   ];
   const VOZ = 'Castellano - Lucía - M - POLLY* (por defecto)';
+  const VOCES = [VOZ, 'Castellano - Sergio - H - POLLY*', 'Castellano - Lucía - M - NEURAL', 'Català - Arlet - M - AZURE', 'Mexicano - Mia - M - POLLY*', 'Inglés - Joanna - M - POLLY*'];
+  const IDIOMAS = ['Español', 'Catalán', 'Inglés', 'Francés', 'Portugués'];
+  const FAMILIAS = ['Número oculto', 'Prefijo', 'Fijo nacional', 'Móvil nacional', 'Internacional'];
+  const VARIABLES = ['Nombre', 'Primer_Apellido', 'Segundo_Apellido', 'Teléfono', 'Email', 'Código_postal', 'Número_pedido', 'Motivo', 'Comensales', 'Fecha_reserva', 'Hora_reserva', 'Zona_reserva', 'Alergia alimentaria', 'Trona', 'Carrito', 'Producto', 'Cantidad', 'Hora_recogida'];
+  const AED_FIJOS = ['Atención general (4520)', 'Facturación (4521)', 'Soporte técnico (4530)', 'Ventas (4560)', 'Reclamaciones (4610)', 'Reservas sala (4650)'];
+  const MAX_TEXTO = 3000;
 
-  /* Lo que pinta cada tipo de nodo del prototipo con las acciones de producción. */
-  const TIPOS = {
-    marcador: { accion: 'No hay acción', icono: 'marcador', pestanas: ['condiciones'], inicial: 'condiciones' },
-    rama: { accion: 'Salto', icono: 'salto', pestanas: ['condiciones', 'salto'], inicial: 'salto' },
-    intencion: { accion: 'Salto', icono: 'salto', pestanas: ['condiciones', 'salto'], inicial: 'salto' },
-    reconocimiento: { accion: 'AI', icono: 'ia', pestanas: ['locucion', 'condiciones', 'ai', 'intenciones'], inicial: 'intenciones' },
-    locucion: { accion: 'Solo locución', icono: 'locucion', pestanas: ['locucion', 'condiciones'], inicial: 'locucion' },
-    transferencia: { accion: 'Aed', icono: 'agente', pestanas: ['locucion', 'condiciones', 'aed'], inicial: 'aed' },
-    colgar: { accion: 'Colgar', icono: 'colgar', pestanas: ['locucion', 'condiciones'], inicial: 'locucion' },
+  /* Las acciones de producción: su nombre en el desplegable, su icono y sus pestañas. */
+  const ACCIONES = [
+    ['marcador', 'No hay acción'],
+    ['locucion', 'Solo locución'],
+    ['ai', 'AI'],
+    ['salto', 'Salto'],
+    ['transferencia', 'Transferencia'],
+    ['aed', 'Aed'],
+    ['variables', 'Variables'],
+    ['colgar', 'Colgar'],
+  ];
+  const POR_ACCION = {
+    marcador: { icono: 'marcador', pestanas: ['condiciones'], inicial: 'condiciones' },
+    locucion: { icono: 'locucion', pestanas: ['locucion', 'condiciones'], inicial: 'locucion' },
+    ai: { icono: 'ia', pestanas: ['locucion', 'condiciones', 'ai', 'intenciones'], inicial: 'intenciones' },
+    salto: { icono: 'salto', pestanas: ['condiciones', 'salto'], inicial: 'salto' },
+    transferencia: { icono: 'telefono', pestanas: ['locucion', 'condiciones', 'transfer'], inicial: 'transfer' },
+    aed: { icono: 'agente', pestanas: ['locucion', 'condiciones', 'aed'], inicial: 'aed' },
+    variables: { icono: 'variables', pestanas: ['locucion', 'condiciones', 'ai', 'variables'], inicial: 'variables' },
+    colgar: { icono: 'colgar', pestanas: ['locucion', 'condiciones'], inicial: 'locucion' },
   };
-  const ACCIONES = ['No hay acción', 'Solo locución', 'AI', 'Salto', 'Transferencia', 'Aed', 'Variables', 'Colgar'];
-  const PESTANAS = { locucion: 'Locución', condiciones: 'Condiciones', ai: 'AI', intenciones: 'Intenciones', salto: 'Salto', aed: 'AED' };
+  /* Los nodos sin acción guardada toman la de su tipo del prototipo. */
+  const ACCION_POR_TIPO = { marcador: 'marcador', rama: 'salto', intencion: 'salto', reconocimiento: 'ai', locucion: 'locucion', transferencia: 'aed', colgar: 'colgar' };
+  const PESTANAS = { locucion: 'Locución', condiciones: 'Condiciones', ai: 'AI', intenciones: 'Intenciones', salto: 'Salto', transfer: 'Transfer', aed: 'AED', variables: 'Variables' };
 
   const E = {
     datos: null,
     servicioId: null,
     nodoId: null,
     filtro: '',
+    ficheroOrigenes: null,
     orden: { col: 'numero', dir: 1 },
     cerrados: new Set(),
     pestana: null,
@@ -61,6 +84,15 @@
     festivosAbierto: false,
     cargando: false,
     estado: '',
+    estadoMal: false,
+    // Lo que se edita del nodo abierto (nombre y pestañas) y cómo estaba al abrirlo, para saber si hay cambios.
+    edicion: null,
+    original: '',
+    formTransfer: null,
+    formOrigen: null,
+    busqueda: { abierta: false, texto: '', indice: 0 },
+    menu: null,
+    pendiente: null,
   };
 
   /* ------------------------------------------------------------------ utilidades */
@@ -110,10 +142,82 @@
     const s = servicio();
     return s && E.nodoId ? buscarNodo(s.flujo, E.nodoId) : null;
   };
-  const tipoDe = (n, esRaiz) => (esRaiz ? TIPOS.marcador : TIPOS[n.tipo] || TIPOS.marcador);
   const esRaiz = (n) => !!servicio() && servicio().flujo.id === n.id;
+  /** La acción de producción de un nodo: la guardada, o la de su tipo. La raíz no tiene acción. */
+  const accionDe = (n) => (esRaiz(n) ? 'marcador' : (n.detalle && POR_ACCION[n.detalle.accion] && n.detalle.accion) || ACCION_POR_TIPO[n.tipo] || 'marcador');
+  /** La acción que se ve: la del panel mientras se edita el nodo abierto. */
+  const accionVista = (n) => (E.edicion && n.id === E.nodoId ? E.edicion.detalle.accion : accionDe(n));
+  const clonar = (v) => JSON.parse(JSON.stringify(v));
 
   const mismasCeldas = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  /* ------------------------------------------------------------------ lo que se edita de un nodo */
+
+  const nueve = (lista) => Array.from({ length: 9 }, (_, i) => (lista && lista[i]) || '');
+
+  function textoPorDefecto(n, accion) {
+    if (n.texto) return n.texto;
+    if (accion === 'ai') return '¿En qué podemos ayudarle?';
+    if (accion === 'colgar') return 'Gracias por su llamada.';
+    return '';
+  }
+
+  /** Las intenciones de un nodo AI del prototipo que no las guardó: sus hijos de intención y adónde lleva cada uno. */
+  const intencionesDeHijos = (n) =>
+    n.hijos.filter((h) => h.tipo === 'intencion').map((h) => ({ texto: h.nombre, destino: h.hijos[0] ? h.hijos[0].id : h.id }));
+
+  /**
+   * Todo lo de las pestañas de un nodo, con lo que trae guardado y, lo que no, con los valores de producción. Es lo que
+   * se edita en el panel y lo que se guarda en `detalle`.
+   */
+  function completar(n) {
+    const d = n.detalle ? clonar(n.detalle) : {};
+    const accion = accionDe(n);
+    const condicionesDeSalto = d.salto && d.salto.condiciones;
+    return {
+      accion,
+      locucion: { voz: VOZ, texto: textoPorDefecto(n, accion), audio: '', espera: accion === 'ai' || accion === 'variables' ? 'Un momento, por favor.' : '', audioEspera: '', ...(d.locucion || {}) },
+      condiciones: { dtmf: n.tecla || '', cualquierPulsacion: false, idioma: '', idiomaPorTerminos: false, ...(d.condiciones || {}), terminos: nueve((d.condiciones && d.condiciones.terminos) || n.frases) },
+      origenes: d.origenes || (n.origenes || []).map((o) => ({ familia: 'Prefijo', origen: o, descripcion: '' })),
+      ia: { grabacion: '15', silencioInicial: '3', silencioFinal: '2', timeout: '10', idioma: 'Español', usarContexto: false, guardarContexto: false, ...(d.ia || {}) },
+      intenciones: d.intenciones || intencionesDeHijos(n),
+      variablesIa: d.variablesIa || [],
+      salto: {
+        voz: VOZ,
+        ...(d.salto || {}),
+        condiciones: condicionesDeSalto || [{ tipo: 'Salto a nodo', destino: n.hijos[0] ? n.hijos[0].id : '', locucion: false, modo: 'texto', texto: '' }],
+      },
+      transfer: { distribucion: 'secuencial', destinos: [], ocupado: '', noResponde: '', otro: '', ...(d.transfer || {}) },
+      aed: { aed: n.destino || '', url: '', dinamica: 'posterior', notificaciones: '', eventos: { inicio: false, conversacion: false, fin: false }, noDisponible: '', ...(d.aed || {}) },
+      variables: {
+        lista: [],
+        salidas: [
+          { causa: 'Salto OK captura', destino: '' },
+          { causa: 'Error de exceso de intentos', destino: '' },
+        ],
+        ...(d.variables || {}),
+      },
+    };
+  }
+
+  const partesDe = (ruta) => ruta.split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p));
+  function leer(ruta) {
+    return partesDe(ruta).reduce((o, p) => (o == null ? undefined : o[p]), E.edicion);
+  }
+  function fijar(ruta, valor) {
+    const partes = partesDe(ruta);
+    const ultima = partes.pop();
+    const destino = partes.reduce((o, p) => o[p], E.edicion);
+    destino[ultima] = valor;
+  }
+
+  function cargarEdicion() {
+    const n = nodo();
+    E.edicion = n ? { nombre: n.nombre, detalle: completar(n) } : null;
+    E.original = JSON.stringify(E.edicion);
+    E.formTransfer = { tipo: 'telefono', destino: '', espera: '60', orden: '' };
+    E.formOrigen = { familia: 'Número oculto', origen: 'oculto', descripcion: 'Número oculto' };
+  }
   const ordenar = (ids) => [...ids].sort((x, y) => x - y);
 
   /* ------------------------------------------------------------------ horario del nodo */
@@ -209,7 +313,7 @@
 
   const sucio = () => {
     const n = nodo();
-    return !!n && JSON.stringify(horarioEscrito()) !== JSON.stringify(n.horario || null);
+    return !!n && (JSON.stringify(horarioEscrito()) !== JSON.stringify(n.horario || null) || JSON.stringify(E.edicion) !== E.original);
   };
 
   /* ------------------------------------------------------------------ navegación */
@@ -219,6 +323,9 @@
     E.cerrados = new Set();
     E.nodoId = null;
     E.borrador = null;
+    E.edicion = null;
+    E.menu = null;
+    E.busqueda = { abierta: false, texto: '', indice: 0 };
     if (nodoId) abrirNodo(nodoId, aHorarios, false);
     enviar({ type: 'nvoice:ruta', servicio: id, nodo: nodoId });
     pintar();
@@ -229,11 +336,13 @@
     if (!s || !buscarNodo(s.flujo, id)) return;
     E.nodoId = id;
     for (const antepasado of caminoA(s.flujo, id) || []) E.cerrados.delete(antepasado);
-    const t = tipoDe(nodo(), esRaiz(nodo()));
-    E.pestana = aHorarios ? 'condiciones' : t.inicial;
+    E.pestana = aHorarios ? 'condiciones' : POR_ACCION[accionDe(nodo())].inicial;
     E.segmento = aHorarios ? 'horarios' : 'voz';
     E.estado = '';
+    E.estadoMal = false;
+    E.menu = null;
     cargarBorrador();
+    cargarEdicion();
     if (avisar) enviar({ type: 'nvoice:ruta', servicio: s.id, nodo: id });
     // La espera de producción, corta: un nodo tarda un momento en abrirse.
     E.cargando = true;
@@ -247,6 +356,7 @@
   function cerrarNodo() {
     E.nodoId = null;
     E.borrador = null;
+    E.edicion = null;
     E.estado = '';
     enviar({ type: 'nvoice:ruta', servicio: E.servicioId, nodo: null });
     pintar();
@@ -256,6 +366,8 @@
     E.servicioId = null;
     E.nodoId = null;
     E.borrador = null;
+    E.edicion = null;
+    E.menu = null;
     enviar({ type: 'nvoice:ruta', servicio: null, nodo: null });
     pintar();
   }
@@ -286,9 +398,20 @@
     return nombres;
   }
 
-  function colasDelServicio(s) {
-    return [...new Set(nodosDe(s.flujo).flatMap((n) => (n.tipo === 'transferencia' && n.destino ? [n.destino] : [])))];
+  /** Las colas del ACD a las que pasa un nodo: la de su AED o las colas de su transferencia. */
+  function colasDelNodo(n) {
+    const d = n.detalle || {};
+    const accion = accionDe(n);
+    if (accion === 'aed') return [(d.aed && d.aed.aed) || n.destino].filter(Boolean);
+    if (accion === 'transferencia') return ((d.transfer && d.transfer.destinos) || []).filter((x) => x.tipo === 'cola').map((x) => x.destino);
+    return [];
   }
+
+  function colasDelServicio(s) {
+    return [...new Set(nodosDe(s.flujo).flatMap(colasDelNodo))];
+  }
+
+  const colasDeTodos = () => [...new Set(E.datos.servicios.flatMap((s) => nodosDe(s.flujo).flatMap(colasDelNodo)))];
 
   const conMas = (lista) =>
     lista.length ? `${esc(lista[0])}${lista.length > 1 ? ` <span class="nv-tabla__mas">${lista.length - 1} más</span>` : ''}` : '';
@@ -346,9 +469,27 @@
 
   /* --- Diseñador */
 
+  /** Los nodos que casan con la búsqueda del árbol, en el orden en que se leen. */
+  function encontrados() {
+    const t = E.busqueda.texto.trim().toLowerCase();
+    const s = servicio();
+    return t && s ? nodosDe(s.flujo).filter((n) => n.nombre.toLowerCase().includes(t)) : [];
+  }
+
   function disenador() {
     const s = servicio();
     const n = nodo();
+    const hallados = encontrados();
+    // Lo que hay que desplegar para ver lo encontrado.
+    const abiertos = new Set(hallados.flatMap((h) => caminoA(s.flujo, h.id) || []));
+    const conHijos = nodosDe(s.flujo).filter((x) => x.hijos.length && x.id !== s.flujo.id);
+    const todoAbierto = conHijos.every((x) => !E.cerrados.has(x.id));
+    const busqueda = E.busqueda.abierta
+      ? `<div class="nv-buscar-nodo">
+          <input id="nv-buscar-nodo" type="search" placeholder="Buscar nodo..." aria-label="Buscar nodo" value="${esc(E.busqueda.texto)}" data-accion="buscar-nodo" autocomplete="off" />
+          <span class="nv-buscar-nodo__cuenta" role="status">${E.busqueda.texto.trim() ? (hallados.length ? `${Math.min(E.busqueda.indice, hallados.length - 1) + 1} de ${hallados.length}` : 'Sin resultados') : ''}</span>
+        </div>`
+      : '';
     return `
       <div class="nv-titulo">
         <button type="button" class="nv-volver" data-accion="lista" aria-label="Volver a los servicios">${icono('volver')}</button>
@@ -358,20 +499,26 @@
       </div>
       <section class="nv-tarjeta" aria-label="Flujo de ${esc(s.name)}">
         <div class="nv-arbol ${n ? 'nv-arbol--con-panel' : ''}">
-          <span class="nv-arbol__herramientas" aria-hidden="true">${icono('ampliar')}${icono('buscar_nodo')}</span>
+          <span class="nv-arbol__herramientas">
+            <button type="button" class="nv-herramienta" data-accion="todo" aria-label="${todoAbierto ? 'Plegar todo' : 'Desplegar todo'}">${icono('ampliar')}</button>
+            <button type="button" class="nv-herramienta ${E.busqueda.abierta ? 'nv-herramienta--activa' : ''}" data-accion="abrir-busqueda" aria-label="Buscar nodo" aria-expanded="${E.busqueda.abierta}">${icono('buscar_nodo')}</button>
+          </span>
+          ${busqueda}
           <div class="nv-arbol__desplazable">
-            <ul class="nv-ramas" role="tree" aria-label="Nodos del flujo">${rama(s.flujo, true)}</ul>
+            <ul class="nv-ramas" role="tree" aria-label="Nodos del flujo">${rama(s.flujo, abiertos, new Set(hallados.map((h) => h.id)))}</ul>
           </div>
+          ${menu()}
         </div>
         ${n ? panel(n) : ''}
       </section>`;
   }
 
-  function rama(n, esLaRaiz = false) {
-    const t = tipoDe(n, esLaRaiz);
-    const cerrado = E.cerrados.has(n.id);
+  function rama(n, abiertos, hallados) {
+    const icon = POR_ACCION[accionVista(n)].icono;
+    const cerrado = E.cerrados.has(n.id) && !abiertos.has(n.id);
     const elegido = E.nodoId === n.id;
     const salida = !!nodo() && nodo().hijos.some((h) => h.id === n.id);
+    const nombre = elegido && E.edicion ? E.edicion.nombre : n.nombre;
     const desplegar = n.hijos.length
       ? `<button type="button" class="nv-desplegar ${cerrado ? 'nv-desplegar--cerrado' : ''}" data-accion="desplegar" data-id="${esc(n.id)}" aria-label="${cerrado ? 'Desplegar' : 'Plegar'} ${esc(n.nombre)}"></button>`
       : '<span class="nv-desplegar nv-desplegar--hueco" aria-hidden="true"></span>';
@@ -379,42 +526,63 @@
       <li class="nv-rama" role="treeitem" aria-expanded="${n.hijos.length ? !cerrado : 'false'}" aria-selected="${elegido}">
         <div class="nv-rama__fila">
           ${desplegar}
-          <button type="button" class="nv-nodo ${elegido ? 'nv-nodo--elegido' : ''} ${salida ? 'nv-nodo--salida' : ''}" data-accion="nodo" data-id="${esc(n.id)}">
-            ${icono(t.icono, `nv-tipo--${t.icono === 'agente' ? 'agente' : t.icono}`)}<span>${esc(n.nombre)}</span>
+          <button type="button" id="nv-nodo-${esc(n.id)}" class="nv-nodo ${elegido ? 'nv-nodo--elegido' : ''} ${salida ? 'nv-nodo--salida' : ''} ${hallados.has(n.id) ? 'nv-nodo--encontrado' : ''}" data-accion="nodo" data-id="${esc(n.id)}" aria-haspopup="menu">
+            ${icono(icon, `nv-tipo--${icon}`)}<span>${esc(nombre)}</span>
           </button>
         </div>
-        ${n.hijos.length && !cerrado ? `<ul class="nv-ramas" role="group">${n.hijos.map((h) => rama(h)).join('')}</ul>` : ''}
+        ${n.hijos.length && !cerrado ? `<ul class="nv-ramas" role="group">${n.hijos.map((h) => rama(h, abiertos, hallados)).join('')}</ul>` : ''}
       </li>`;
   }
 
+  /** El menú del clic derecho en un nodo: añadir un hijo o eliminarlo, con su confirmación en el mismo menú. */
+  function menu() {
+    const m = E.menu;
+    const s = servicio();
+    const n = m && s ? buscarNodo(s.flujo, m.id) : null;
+    if (!n) return '';
+    const raizDelFlujo = n.id === s.flujo.id;
+    const debajo = nodosDe(n).length - 1;
+    const cuerpo = m.confirmar
+      ? `<p class="nv-menu__pregunta">¿Eliminar «${esc(n.nombre)}»${debajo ? ` y ${debajo === 1 ? 'el nodo' : `los ${debajo} nodos`} que cuelgan de él` : ''}?</p>
+         <div class="nv-menu__botones">
+           <button type="button" class="nv-boton" role="menuitem" data-accion="menu-cancelar">Cancelar</button>
+           <button type="button" class="nv-boton nv-boton--peligro" role="menuitem" data-accion="menu-eliminar-si">Eliminar</button>
+         </div>`
+      : `<button type="button" class="nv-menu__opcion" role="menuitem" data-accion="menu-anadir">Añadir nodo hijo</button>
+         <button type="button" class="nv-menu__opcion" role="menuitem" data-accion="menu-eliminar" ${raizDelFlujo ? 'disabled' : ''}>Eliminar nodo</button>`;
+    return `<div class="nv-menu" role="menu" aria-label="Acciones de ${esc(n.nombre)}" style="left: ${m.x}px; top: ${m.y}px">${cuerpo}</div>`;
+  }
+
   function panel(n) {
-    const t = tipoDe(n, esRaiz(n));
-    if (E.cargando) {
+    if (E.cargando || !E.edicion) {
       return `<div class="nv-panel"><div class="nv-carga" role="status" aria-label="Cargando el nodo"><span></span><span></span><span></span><span></span></div></div>`;
     }
-    const pestanas = t.pestanas
+    const d = E.edicion.detalle;
+    const a = POR_ACCION[d.accion];
+    const raizDelFlujo = esRaiz(n);
+    const pestanas = a.pestanas
       .map(
         (p) =>
           `<button type="button" role="tab" class="nv-pestana ${E.pestana === p ? 'nv-pestana--activa' : ''}" aria-selected="${E.pestana === p}" data-accion="pestana" data-pestana="${p}">${PESTANAS[p]}</button>`,
       )
       .join('');
     return `
-      <div class="nv-panel" aria-label="Nodo ${esc(n.nombre)}">
+      <div class="nv-panel" aria-label="Nodo ${esc(E.edicion.nombre)}">
         <button type="button" class="nv-panel__cerrar" data-accion="cerrar" aria-label="Cerrar">${icono('cerrar')}</button>
         <div class="nv-panel__cabeza">
-          <label class="nv-panel__nombre">${icono(t.icono, `nv-tipo--${t.icono}`)}<input id="nv-nombre-nodo" aria-label="Nombre del nodo" value="${esc(n.nombre)}" readonly /></label>
+          <label class="nv-panel__nombre">${icono(a.icono, `nv-tipo--${a.icono}`)}<input id="nv-nombre-nodo" aria-label="Nombre del nodo" value="${esc(E.edicion.nombre)}" data-campo="nombre" data-eco="nodo" maxlength="100" autocomplete="off" /></label>
           <div class="nv-accion__fila">
             <div class="nv-accion">
               <label for="nv-accion">Acción:</label>
-              <select id="nv-accion" class="nv-select-grande" disabled>${ACCIONES.map((a) => `<option ${a === t.accion ? 'selected' : ''}>${a}</option>`).join('')}</select>
+              <select id="nv-accion" class="nv-select-grande" data-accion="accion" ${raizDelFlujo ? 'disabled' : ''}>${ACCIONES.map(([v, t]) => `<option value="${v}" ${v === d.accion ? 'selected' : ''}>${t}</option>`).join('')}</select>
             </div>
-            ${t.accion === 'AI' ? '<select class="nv-select-grande nv-select-grande--corto" aria-label="Tipo de AI" disabled><option>Intenciones</option></select>' : ''}
+            ${d.accion === 'ai' ? '<select class="nv-select-grande nv-select-grande--corto" aria-label="Tipo de AI"><option>Intenciones</option></select>' : ''}
           </div>
         </div>
         <div class="nv-pestanas" role="tablist">${pestanas}</div>
-        <div class="nv-panel__cuerpo" role="tabpanel">${cuerpo(n)}</div>
+        <div class="nv-panel__cuerpo" role="tabpanel" aria-label="${PESTANAS[E.pestana] || ''}">${cuerpo(n)}</div>
         <div class="nv-pie">
-          <span class="nv-pie__estado" role="status">${esc(E.estado)}</span>
+          <span class="nv-pie__estado ${E.estadoMal ? 'nv-pie__estado--mal' : ''}" role="status">${esc(E.estado)}</span>
           <button type="button" class="nv-boton" data-accion="cancelar">Cancelar</button>
           <button type="button" class="nv-boton nv-boton--primario" data-accion="guardar">Guardar</button>
         </div>
@@ -422,67 +590,138 @@
   }
 
   function cuerpo(n) {
+    const d = E.edicion.detalle;
+    if (!POR_ACCION[d.accion].pestanas.includes(E.pestana)) E.pestana = POR_ACCION[d.accion].inicial;
     switch (E.pestana) {
       case 'locucion':
-        return locucion(n);
+        return pLocucion(d);
       case 'ai':
-        return ia();
+        return pIa();
       case 'intenciones':
-        return intenciones(n);
+        return pIntenciones(d);
       case 'salto':
-        return salto(n);
+        return pSalto(d);
+      case 'transfer':
+        return pTransfer(d);
       case 'aed':
-        return aed(n);
+        return pAed(d);
+      case 'variables':
+        return pVariables(d);
       default:
         return condiciones(n);
     }
   }
 
-  /* --- Pestañas de mirar (réplica de producción) */
+  /* --- Piezas de las pestañas */
 
-  function vozTts() {
-    return `<div class="nv-fila"><span>TTS Voz:</span><select class="nv-select" aria-label="TTS Voz" disabled><option>${VOZ}</option></select></div>`;
+  const opciones = (lista, elegido) => lista.map((v) => `<option ${v === elegido ? 'selected' : ''}>${esc(v)}</option>`).join('');
+
+  function vozTts(ruta) {
+    const actual = leer(ruta);
+    return `<div class="nv-fila"><span>TTS Voz:</span><select class="nv-select" aria-label="TTS Voz" data-campo="${ruta}">${opciones(VOCES.includes(actual) ? VOCES : [actual, ...VOCES], actual)}</select></div>`;
   }
 
-  function locucion(n) {
-    const texto = n.texto || (n.tipo === 'reconocimiento' ? '¿En qué podemos ayudarle?' : n.tipo === 'colgar' ? 'Gracias por su llamada.' : '');
+  /** Un campo de texto de una fila con su rótulo a la izquierda. */
+  function campo(rotulo, ruta, ancho = 130, { extra = '', clase = '', nombre = rotulo } = {}) {
+    return `<div class="nv-fila"><span class="nv-rotulo ${clase}">${rotulo}</span><input class="nv-campo" style="width: ${ancho}px" aria-label="${esc(nombre)}" data-campo="${ruta}" value="${esc(leer(ruta))}" autocomplete="off" ${extra} /></div>`;
+  }
+
+  function casilla(texto, ruta, extra = '') {
+    return `<label class="nv-check" ${extra}><input type="checkbox" data-campo="${ruta}" ${leer(ruta) ? 'checked' : ''} /> ${texto}</label>`;
+  }
+
+  function radio(texto, ruta, valor) {
+    return `<label class="nv-check"><input type="radio" name="${ruta}" value="${esc(valor)}" data-campo="${ruta}" ${leer(ruta) === valor ? 'checked' : ''} /> ${texto}</label>`;
+  }
+
+  /** Los nodos del flujo para elegir adónde salta algo: su nombre y, si se repite, el de su padre. */
+  function nodosParaSaltar() {
+    const s = servicio();
+    const todos = nodosDe(s.flujo);
+    const veces = new Map();
+    todos.forEach((x) => veces.set(x.nombre, (veces.get(x.nombre) || 0) + 1));
+    const padreDe = new Map();
+    todos.forEach((x) => x.hijos.forEach((h) => padreDe.set(h.id, x)));
+    return todos.map((x) => ({ id: x.id, nombre: veces.get(x.nombre) > 1 && padreDe.get(x.id) ? `${x.nombre} · ${padreDe.get(x.id).nombre}` : x.nombre }));
+  }
+
+  /** El nodo al que salta algo: la pastilla de producción (cian con nodo, gris sin él), que se despliega para elegirlo. */
+  function destino(ruta, rotulo, vacio = 'gris') {
+    const actual = leer(ruta) || '';
+    const lista = nodosParaSaltar();
+    const existe = lista.some((x) => x.id === actual);
+    return `<select class="nv-destino ${existe ? '' : `nv-destino--${vacio}`}" aria-label="${esc(rotulo)}" data-campo="${ruta}" data-repintar>
+        <option value="" ${existe ? '' : 'selected'}>${vacio === 'boton' ? 'Seleccionar nodo' : ''}</option>
+        ${lista.map((x) => `<option value="${esc(x.id)}" ${x.id === actual ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}
+      </select>`;
+  }
+
+  /** «Audio · + Añadir»: el fichero se elige en el ordenador y se guarda su nombre (en el prototipo no se sube). */
+  function audio(ruta, rotulo) {
+    const nombre = leer(ruta);
+    return nombre
+      ? `<div class="nv-fila"><span class="nv-archivo">${esc(nombre)}</span><button type="button" class="nv-icono-boton" data-accion="lista-vaciar" data-ruta="${ruta}" aria-label="Quitar ${esc(rotulo)}">${icono('papelera')}</button></div>`
+      : `<label class="nv-enlace nv-enlace--fichero">+ Añadir<input type="file" accept="audio/*" class="nv-oculto" data-accion="audio" data-ruta="${ruta}" aria-label="Añadir ${esc(rotulo)}" /></label>`;
+  }
+
+  const quitar = (ruta, i, rotulo) =>
+    `<button type="button" class="nv-icono-boton" data-accion="lista-quitar" data-ruta="${ruta}" data-i="${i}" aria-label="Quitar ${esc(rotulo)}">${icono('papelera')}</button>`;
+
+  /* --- Locución */
+
+  function pLocucion(d) {
+    const l = d.locucion;
+    const espera = d.accion === 'ai' || d.accion === 'variables';
     return `
       <div class="nv-seccion nv-seccion--primera">Locución de entrada</div>
-      ${vozTts()}
-      <div class="nv-fila" style="margin-top: 22px">Texto ${3000 - texto.length} caracteres permitidos <span class="nv-gris" aria-hidden="true">✓</span></div>
-      <textarea class="nv-texto" aria-label="Texto de la locución" readonly>${esc(texto)}</textarea>
+      ${vozTts('detalle.locucion.voz')}
+      <div class="nv-fila nv-fila--aire">Texto&nbsp;<span id="nv-cuenta-texto">${MAX_TEXTO - l.texto.length}</span>&nbsp;caracteres permitidos <span class="nv-gris" aria-hidden="true">✓</span></div>
+      <textarea class="nv-texto" aria-label="Texto de la locución" data-campo="detalle.locucion.texto" data-cuenta="nv-cuenta-texto" maxlength="${MAX_TEXTO}">${esc(l.texto)}</textarea>
       <div class="nv-fila">Audio</div>
-      <button type="button" class="nv-enlace" disabled>+ Añadir</button>
+      ${audio('detalle.locucion.audio', 'audio de la locución')}
       ${
-        n.tipo === 'reconocimiento'
-          ? `<div class="nv-seccion">Locución de espera</div><div class="nv-fila">Texto caracteres permitidos</div><textarea class="nv-texto" aria-label="Locución de espera" readonly>Un momento, por favor.</textarea>`
+        espera
+          ? `<div class="nv-seccion">Locución de espera</div>
+             <div class="nv-fila">Texto&nbsp;<span id="nv-cuenta-espera">${MAX_TEXTO - l.espera.length}</span>&nbsp;caracteres permitidos</div>
+             <textarea class="nv-texto" aria-label="Locución de espera" data-campo="detalle.locucion.espera" data-cuenta="nv-cuenta-espera" maxlength="${MAX_TEXTO}">${esc(l.espera)}</textarea>
+             <div class="nv-fila">Audio</div>
+             ${audio('detalle.locucion.audioEspera', 'audio de espera')}`
           : ''
       }`;
   }
 
-  function ia() {
-    const campo = (rotulo, valor) =>
-      `<div class="nv-fila"><span style="width: 128px">${rotulo}</span><input class="nv-campo" style="width: 130px" value="${valor}" aria-label="${rotulo}" readonly /></div>`;
+  /* --- AI */
+
+  function pIa() {
+    const ruta = 'detalle.ia';
     return `
       <div class="nv-seccion nv-seccion--primera">Configuración AI</div>
-      ${campo('Tiempo maximo grabación (segundos)', 15)}
-      ${campo('Tiempo de silencio inicial (segundos)', 3)}
-      ${campo('Tiempo de silencio final (segundos)', 2)}
-      ${campo('Timeout AI (segundos)', 10)}
-      <div class="nv-fila"><span style="width: 128px">Idioma de reconocimiento</span><select class="nv-select" style="width: 130px" aria-label="Idioma de reconocimiento" disabled><option>Español</option></select></div>
-      <div class="nv-fila" style="margin-top: 18px"><span style="width: 128px">Utilizar contexto</span><input type="checkbox" aria-label="Utilizar contexto" disabled /></div>
-      <div class="nv-fila"><span style="width: 128px">Almacenar contexto</span><input type="checkbox" aria-label="Almacenar contexto" disabled /></div>`;
+      ${campo('Tiempo maximo grabación (segundos)', `${ruta}.grabacion`, 130, { extra: 'inputmode="numeric"' })}
+      ${campo('Tiempo de silencio inicial (segundos)', `${ruta}.silencioInicial`, 130, { extra: 'inputmode="numeric"' })}
+      ${campo('Tiempo de silencio final (segundos)', `${ruta}.silencioFinal`, 130, { extra: 'inputmode="numeric"' })}
+      ${campo('Timeout AI (segundos)', `${ruta}.timeout`, 130, { extra: 'inputmode="numeric"' })}
+      <div class="nv-fila nv-fila--aire"><span class="nv-rotulo">Idioma de reconocimiento</span><select class="nv-select" style="width: 130px" aria-label="Idioma de reconocimiento" data-campo="${ruta}.idioma">${opciones(IDIOMAS, leer(`${ruta}.idioma`))}</select></div>
+      <div class="nv-fila nv-fila--aire"><span class="nv-rotulo">Utilizar contexto</span><input type="checkbox" aria-label="Utilizar contexto" data-campo="${ruta}.usarContexto" ${leer(`${ruta}.usarContexto`) ? 'checked' : ''} /></div>
+      <div class="nv-fila"><span class="nv-rotulo">Almacenar contexto</span><input type="checkbox" aria-label="Almacenar contexto" data-campo="${ruta}.guardarContexto" ${leer(`${ruta}.guardarContexto`) ? 'checked' : ''} /></div>`;
   }
 
-  function intenciones(n) {
-    const filas = n.hijos
-      .filter((h) => h.tipo === 'intencion')
+  /** «Selecciona Variable»: el desplegable que añade una variable a la lista. */
+  function eligeVariable(ruta, ya) {
+    const libres = VARIABLES.filter((v) => !ya.includes(v));
+    return `<select class="nv-elige-variable" aria-label="Selecciona Variable" data-accion="variable-anadir" data-ruta="${ruta}"><option value="">Selecciona Variable</option>${libres.map((v) => `<option>${esc(v)}</option>`).join('')}</select>`;
+  }
+
+  function pIntenciones(d) {
+    const filas = d.intenciones
       .map(
-        (h) => `
-        <input class="nv-campo" value="${esc(h.nombre)}" aria-label="Intención" readonly />
-        <span class="nv-pastilla">${esc(h.hijos[0] ? h.hijos[0].nombre : h.nombre)}</span>
-        <span class="nv-gris">${icono('papelera')}</span>`,
+        (it, i) => `
+        <input class="nv-campo" value="${esc(it.texto)}" aria-label="Intención ${i + 1}" data-campo="detalle.intenciones.${i}.texto" autocomplete="off" />
+        ${destino(`detalle.intenciones.${i}.destino`, `Nodo salto de la intención ${i + 1}`, 'cian')}
+        <span class="nv-acciones">${quitar('detalle.intenciones', i, `la intención ${i + 1}`)}</span>`,
       )
+      .join('');
+    const variables = d.variablesIa
+      .map((v, i) => `<span class="nv-variable">${esc(v)}</span><span class="nv-acciones">${quitarConGuion('detalle.variablesIa', i, v)}</span>`)
       .join('');
     return `
       <div class="nv-seccion nv-seccion--primera">Intenciones</div>
@@ -490,45 +729,141 @@
         <span class="nv-mini__cabeza">Intención</span><span class="nv-mini__cabeza">Nodo salto</span><span class="nv-mini__cabeza">Acciones Nodo</span>
         ${filas}
       </div>
-      <p><button type="button" class="nv-enlace" disabled>+ Añadir intención</button></p>`;
+      <p><button type="button" class="nv-enlace" data-accion="lista-anadir" data-ruta="detalle.intenciones" data-molde="intencion">+ Añadir intención</button></p>
+      <div class="nv-seccion">Variables</div>
+      <div class="nv-variables">
+        <span class="nv-mini__cabeza">Nombre</span><span class="nv-mini__cabeza">Acción</span>
+        ${variables}
+      </div>
+      <div class="nv-fila nv-fila--aire">${eligeVariable('detalle.variablesIa', d.variablesIa)}</div>`;
   }
 
-  function salto(n) {
-    const destino = n.hijos[0] ? n.hijos[0].nombre : '';
+  /** El «—» de producción que quita una fila. */
+  const quitarConGuion = (ruta, i, rotulo) =>
+    `<button type="button" class="nv-guion" data-accion="lista-quitar" data-ruta="${ruta}" data-i="${i}" aria-label="Quitar ${esc(rotulo)}"></button>`;
+
+  /* --- Salto */
+
+  function pSalto(d) {
+    const condiciones = d.salto.condiciones
+      .map((c, i) => {
+        const base = `detalle.salto.condiciones.${i}`;
+        return `
+        <div class="nv-seccion">CONDICIÓN: ${i === 0 ? 'Por defecto' : `Intento ${i + 1}`} <span class="nv-gris" aria-hidden="true">✓</span></div>
+        <div class="nv-fila">
+          <select class="nv-select" style="width: 80px" aria-label="Tipo de salto ${i + 1}" data-campo="${base}.tipo">${opciones(['Salto a nodo', 'Colgar'], c.tipo)}</select>
+          ${c.tipo === 'Colgar' ? '' : destino(`${base}.destino`, `Nodo del salto ${i + 1}`, 'gris')}
+          ${i === 0 ? '' : quitar('detalle.salto.condiciones', i, `la condición ${i + 1}`)}
+          ${casilla('Locución', `${base}.locucion`, 'style="margin-left: auto"')}
+        </div>
+        ${
+          c.locucion
+            ? `<div class="nv-fila nv-fila--arriba">
+                <span class="nv-radios">${radio('Texto', `${base}.modo`, 'texto')}${radio('Archivo', `${base}.modo`, 'archivo')}</span>
+                ${
+                  c.modo === 'archivo'
+                    ? `<span class="nv-salto-audio">${audio(`${base}.audio`, `audio del salto ${i + 1}`)}</span>`
+                    : `<textarea class="nv-texto" aria-label="Locución del salto ${i + 1}" data-campo="${base}.texto" maxlength="${MAX_TEXTO}">${esc(c.texto)}</textarea>`
+                }
+              </div>`
+            : ''
+        }`;
+      })
+      .join('');
     return `
       <div class="nv-seccion nv-seccion--primera">Acción salto</div>
-      ${vozTts()}
-      <div class="nv-seccion">CONDICIÓN: Por defecto <span class="nv-gris" aria-hidden="true">✓</span></div>
-      <div class="nv-fila">
-        <select class="nv-select" style="width: 80px" aria-label="Salto" disabled><option>Salto a nodo</option></select>
-        <span class="nv-pastilla" style="width: 115px; border-color: #777; background: #777; color: #fff">${esc(destino)}</span>
-        <span class="nv-gris">${icono('papelera')}</span>
-        <label class="nv-check" style="margin-left: auto"><input type="checkbox" checked disabled /> Locución</label>
-      </div>
-      <div class="nv-fila">
-        <label class="nv-check"><input type="radio" checked disabled /> Texto</label>
-        <label class="nv-check"><input type="radio" disabled /> Archivo</label>
-        <textarea class="nv-texto" aria-label="Locución del salto" readonly>${esc(n.nombre)}</textarea>
-      </div>
-      <p><button type="button" class="nv-enlace" disabled>+ Añadir condición de intento</button></p>`;
+      ${vozTts('detalle.salto.voz')}
+      ${condiciones}
+      <p><button type="button" class="nv-enlace" data-accion="lista-anadir" data-ruta="detalle.salto.condiciones" data-molde="condicion">+ Añadir condición de intento</button></p>`;
   }
 
-  function aed(n) {
+  /* --- Transferencia */
+
+  function pTransfer(d) {
+    const t = d.transfer;
+    const f = E.formTransfer;
+    const lista = t.destinos.length
+      ? t.destinos
+          .map(
+            (x, i) =>
+              `<li class="nv-destinos__fila"><span>${x.tipo === 'cola' ? 'Cola' : 'Teléfono'}</span><span>${esc(x.destino)}</span><span>${esc(x.espera)} s</span>${quitar('detalle.transfer.destinos', i, `el destino ${x.destino}`)}</li>`,
+          )
+          .join('')
+      : '';
+    const salto = (rotulo, campoDe) => `<div class="nv-fila nv-fila--aire"><span class="nv-gris nv-rotulo">${rotulo}</span>${destino(`detalle.transfer.${campoDe}`, `${rotulo}: nodo`, 'boton')}</div>`;
+    return `
+      <div class="nv-seccion nv-seccion--primera">Transferencia</div>
+      <div class="nv-fila">Distribución de llamadas: ${radio('Secuencial', 'detalle.transfer.distribucion', 'secuencial')}${radio('Porcentual', 'detalle.transfer.distribucion', 'porcentual')}</div>
+      <div class="nv-caja-doble">
+        <ul class="nv-destinos" aria-label="Destinos de la transferencia">${lista}</ul>
+        <div class="nv-caja-doble__form">
+          <div class="nv-fila">
+            <label class="nv-check"><input type="radio" name="nv-ft-tipo" data-form="formTransfer.tipo" value="telefono" ${f.tipo === 'telefono' ? 'checked' : ''} /> Teléfono</label>
+            <label class="nv-check"><input type="radio" name="nv-ft-tipo" data-form="formTransfer.tipo" value="cola" ${f.tipo === 'cola' ? 'checked' : ''} /> Cola</label>
+          </div>
+          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Destino:</span><input class="nv-campo" style="width: 70px" aria-label="Destino" data-form="formTransfer.destino" value="${esc(f.destino)}" autocomplete="off" /></div>
+          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Tiempo espera:</span><input class="nv-campo" style="width: 45px" aria-label="Tiempo espera" data-form="formTransfer.espera" value="${esc(f.espera)}" inputmode="numeric" /> segundos</div>
+          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Orden:</span><select class="nv-select" style="width: 85px" aria-label="Orden" data-form="formTransfer.orden"><option value="">--</option>${[1, 2, 3, 4, 5].map((o) => `<option ${String(o) === f.orden ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+          <div class="nv-caja-doble__botones">
+            <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="destino-anadir">Añadir destino</button>
+            <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="lista-vaciar" data-ruta="detalle.transfer.destinos">Borrar todos</button>
+          </div>
+        </div>
+      </div>
+      <div class="nv-seccion">Saltar a otro nodo si la transferencia no se ha podido realizar</div>
+      ${salto('Ocupado', 'ocupado')}
+      ${salto('No responde', 'noResponde')}
+      ${salto('Otro motivo', 'otro')}`;
+  }
+
+  /* --- AED */
+
+  function pAed(d) {
+    const colas = [...new Set([...AED_FIJOS, ...colasDeTodos(), d.aed.aed].filter(Boolean))].sort((x, y) => x.localeCompare(y, 'es'));
     return `
       <div class="nv-seccion nv-seccion--primera">AED</div>
-      <div class="nv-fila"><span style="width: 110px">Seleccione el AED</span><select class="nv-select" style="width: 200px" aria-label="Seleccione el AED" disabled><option>${esc(n.destino || '')}</option></select></div>
-      <div class="nv-fila"><span style="width: 110px">ACD Agent - URL</span><input class="nv-campo" style="width: 340px" aria-label="ACD Agent - URL" readonly /></div>
-      <div class="nv-fila"><span style="width: 110px">Dinámica de URL</span>
-        <label class="nv-check"><input type="radio" disabled /> previa al descuelgue</label>
-        <label class="nv-check"><input type="radio" checked disabled /> posterior al descuelgue</label></div>
+      <div class="nv-fila"><span class="nv-rotulo nv-rotulo--aed">Seleccione el AED</span><select class="nv-select" style="width: 200px" aria-label="Seleccione el AED" data-campo="detalle.aed.aed"><option value=""></option>${opciones(colas, d.aed.aed)}</select></div>
+      ${campo('ACD Agent - URL', 'detalle.aed.url', 340, { clase: 'nv-rotulo--aed' })}
+      <div class="nv-fila"><span class="nv-rotulo nv-rotulo--aed">Dinámica de URL</span>${radio('previa al descuelgue', 'detalle.aed.dinamica', 'previa')}${radio('posterior al descuelgue', 'detalle.aed.dinamica', 'posterior')}</div>
       <div class="nv-seccion">Notificaciones</div>
-      <div class="nv-fila"><span style="width: 110px">URL</span><input class="nv-campo" style="width: 340px" aria-label="URL de notificaciones" readonly /></div>
-      <div class="nv-fila"><span style="width: 110px">Eventos</span>
-        <label class="nv-check"><input type="checkbox" disabled /> Inicio llamada</label>
-        <label class="nv-check"><input type="checkbox" disabled /> Inicio conversación</label>
-        <label class="nv-check"><input type="checkbox" disabled /> Fin de conversación</label></div>
+      ${campo('URL', 'detalle.aed.notificaciones', 340, { clase: 'nv-rotulo--aed', nombre: 'URL de notificaciones' })}
+      <div class="nv-fila"><span class="nv-rotulo nv-rotulo--aed">Eventos</span>${casilla('Inicio llamada', 'detalle.aed.eventos.inicio')}${casilla('Inicio conversación', 'detalle.aed.eventos.conversacion')}${casilla('Fin de conversación', 'detalle.aed.eventos.fin')}</div>
       <div class="nv-seccion">Saltar a otro nodo si la llamada no se ha podido atender</div>
-      <div class="nv-fila"><span class="nv-gris" style="width: 170px">El operador no está disponible</span><span class="nv-barra-gris"></span></div>`;
+      <div class="nv-fila"><span class="nv-gris nv-rotulo nv-rotulo--largo">El operador no está disponible</span>${destino('detalle.aed.noDisponible', 'El operador no está disponible: nodo', 'gris')}</div>`;
+  }
+
+  /* --- Variables */
+
+  function pVariables(d) {
+    const v = d.variables;
+    const filas = v.lista
+      .map(
+        (x, i) => `
+        <input class="nv-campo" value="${esc(x.nombre)}" aria-label="Variable ${i + 1}" data-campo="detalle.variables.lista.${i}.nombre" autocomplete="off" />
+        <input type="checkbox" class="nv-variables__obligatoria" aria-label="${esc(x.nombre)} obligatoria" data-campo="detalle.variables.lista.${i}.obligatoria" ${x.obligatoria ? 'checked' : ''} />
+        <span class="nv-acciones">${quitarConGuion('detalle.variables.lista', i, x.nombre)}</span>`,
+      )
+      .join('');
+    const salidas = v.salidas
+      .map(
+        (x, i) => `
+        <span>${esc(x.causa)}</span>
+        ${destino(`detalle.variables.salidas.${i}.destino`, `${x.causa}: nodo salto`, 'cian')}
+        <span class="nv-acciones"><button type="button" class="nv-icono-boton" data-accion="salida-vaciar" data-i="${i}" aria-label="Quitar el nodo de ${esc(x.causa)}">${icono('papelera')}</button></span>`,
+      )
+      .join('');
+    return `
+      <div class="nv-seccion nv-seccion--primera">Variables</div>
+      <div class="nv-variables nv-variables--tres">
+        <span class="nv-mini__cabeza">Nombre</span><span class="nv-mini__cabeza">Obligatoria</span><span class="nv-mini__cabeza">Acción</span>
+        ${filas}
+      </div>
+      <div class="nv-fila nv-fila--aire">${eligeVariable('detalle.variables.lista', v.lista.map((x) => x.nombre))}</div>
+      <div class="nv-seccion">Salidas</div>
+      <div class="nv-mini">
+        <span class="nv-mini__cabeza">Causa</span><span class="nv-mini__cabeza">Nodo salto</span><span class="nv-mini__cabeza">Acciones Nodo</span>
+        ${salidas}
+      </div>`;
   }
 
   /* --- Condiciones: voz y teclas, horarios, origen */
@@ -536,44 +871,57 @@
   function condiciones(n) {
     const segmento = (clave, texto) =>
       `<button type="button" class="nv-segmento ${E.segmento === clave ? 'nv-segmento--activo' : ''}" aria-pressed="${E.segmento === clave}" data-accion="segmento" data-segmento="${clave}">${texto}</button>`;
-    const contenido = E.segmento === 'horarios' ? horarios() : E.segmento === 'origen' ? origen(n) : vozYTeclas(n);
+    const contenido = E.segmento === 'horarios' ? horarios() : E.segmento === 'origen' ? pOrigen() : vozYTeclas(n);
     return `<div class="nv-segmentos">${segmento('voz', 'Voz+Dtmf')}${segmento('horarios', 'Horarios')}${segmento('origen', 'Origen')}</div>${contenido}`;
   }
 
-  function vozYTeclas(n) {
-    const frases = n.frases || [];
+  function vozYTeclas() {
+    const c = 'detalle.condiciones';
     const terminos = Array.from(
       { length: 9 },
-      (_, i) => `<div class="nv-fila"><span style="width: 55px">Término ${i + 1}</span><input class="nv-campo" style="width: 150px" aria-label="Término ${i + 1}" value="${esc(frases[i] || '')}" readonly /></div>`,
+      (_, i) => `<div class="nv-fila"><span style="width: 55px">Término ${i + 1}</span><input class="nv-campo" style="width: 150px" aria-label="Término ${i + 1}" data-campo="${c}.terminos.${i}" value="${esc(leer(`${c}.terminos.${i}`))}" autocomplete="off" /></div>`,
     ).join('');
+    const idioma = leer(`${c}.idioma`);
     return `
       <div class="nv-seccion nv-seccion--primera">Introducir DTMF</div>
-      <div class="nv-fila"><span>DTMF</span><input class="nv-campo" style="width: 130px" aria-label="DTMF" value="${esc(n.tecla || '')}" readonly />
-        <label class="nv-check" style="margin-left: auto; margin-right: 90px"><input type="checkbox" disabled /> Acceder con cualquier otra pulsación</label></div>
+      <div class="nv-fila"><span>DTMF</span><input class="nv-campo" style="width: 130px" aria-label="DTMF" data-campo="${c}.dtmf" value="${esc(leer(`${c}.dtmf`))}" inputmode="numeric" autocomplete="off" />
+        ${casilla('Acceder con cualquier otra pulsación', `${c}.cualquierPulsacion`, 'style="margin-left: auto; margin-right: 90px"')}</div>
       <div class="nv-seccion">Idioma</div>
-      <div class="nv-fila"><span>Nodo:</span><select class="nv-select" style="width: 130px" aria-label="Idioma del nodo" disabled><option></option></select><span>| Heredado: Español</span>
-        <label class="nv-check" style="margin-left: auto"><input type="checkbox" disabled /> Activar selección de idioma en términos reconocibles</label></div>
+      <div class="nv-fila"><span>Nodo:</span><select class="nv-select" style="width: 130px" aria-label="Idioma del nodo" data-campo="${c}.idioma"><option value=""></option>${opciones(IDIOMAS, idioma)}</select><span>| Heredado: Español</span>
+        ${casilla('Activar selección de idioma en términos reconocibles', `${c}.idiomaPorTerminos`, 'style="margin-left: auto"')}</div>
       <div class="nv-seccion">Términos reconocibles</div>
       ${terminos}`;
   }
 
-  function origen(n) {
-    const filas = (n.origenes || []).map((o) => `<div class="nv-fila"><span style="width: 110px">Prefijo</span><span style="width: 90px">${esc(o)}</span><span>Origen</span></div>`).join('');
+  function pOrigen() {
+    const lista = E.edicion.detalle.origenes;
+    const f = E.formOrigen;
+    const filas = lista
+      .map((o, i) => `<li class="nv-origenes__fila"><span>${esc(o.familia)}</span><span>${esc(o.origen)}</span><span>${esc(o.descripcion)}</span>${quitar('detalle.origenes', i, `el origen ${o.origen}`)}</li>`)
+      .join('');
     return `
       <div class="nv-seccion nv-seccion--primera">Configuración Orígenes</div>
-      <div style="display: flex; border: 1px solid #d2d6e0; min-height: 112px">
-        <div style="flex: 1; border-right: 1px solid #d2d6e0; padding: 6px 8px">
-          <div class="nv-fila nv-gris"><span style="width: 110px">Familias</span><span style="width: 90px">Prefijo</span><span>Origen</span></div>
-          ${filas}
+      <div class="nv-caja-doble">
+        <div class="nv-origenes">
+          <div class="nv-origenes__fila nv-gris"><span>Familias</span><span>Prefijo</span><span>Origen</span></div>
+          <ul aria-label="Orígenes">${filas}</ul>
         </div>
-        <div style="width: 200px; padding: 6px 8px">
-          <div class="nv-fila"><span style="width: 80px">Familia:</span><select class="nv-select" style="width: 100px" aria-label="Familia" disabled><option>Número oculto</option></select></div>
-          <div class="nv-fila"><span style="width: 80px">Origen:</span><input class="nv-campo" style="width: 100px" value="oculto" aria-label="Origen" readonly /></div>
-          <div class="nv-fila"><span style="width: 80px">Descripción:</span><input class="nv-campo" style="width: 100px" value="Número oculto" aria-label="Descripción" readonly /></div>
+        <div class="nv-caja-doble__form">
+          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Familia:</span><select class="nv-select" style="width: 100px" aria-label="Familia" data-form="formOrigen.familia">${opciones(FAMILIAS, f.familia)}</select></div>
+          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Origen:</span><input class="nv-campo" style="width: 100px" aria-label="Origen" data-form="formOrigen.origen" value="${esc(f.origen)}" autocomplete="off" /></div>
+          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Descripción:</span><input class="nv-campo" style="width: 100px" aria-label="Descripción" data-form="formOrigen.descripcion" value="${esc(f.descripcion)}" autocomplete="off" /></div>
+          <div class="nv-caja-doble__botones">
+            <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="origen-anadir">Añadir origen</button>
+            <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="lista-vaciar" data-ruta="detalle.origenes">Borrar todos</button>
+          </div>
         </div>
       </div>
-      <div class="nv-fila" style="margin-top: 14px">Fichero</div>
-      <div class="nv-fila"><button type="button" class="nv-enlace" disabled>+ Añadir</button><button type="button" class="nv-boton nv-boton--primario nv-boton--pequeno" disabled>Importar</button></div>`;
+      <div class="nv-fila nv-fila--aire">Fichero</div>
+      <div class="nv-fila">
+        <label class="nv-enlace nv-enlace--fichero">+ Añadir<input type="file" accept=".csv,.txt,text/csv,text/plain" class="nv-oculto" data-accion="origenes-fichero" aria-label="Añadir fichero de orígenes" /></label>
+        <span class="nv-archivo">${esc(E.ficheroOrigenes ? E.ficheroOrigenes.nombre : '')}</span>
+        <button type="button" class="nv-boton nv-boton--primario nv-boton--pequeno" data-accion="origenes-importar" ${E.ficheroOrigenes ? '' : 'disabled'}>Importar</button>
+      </div>`;
   }
 
   /* --- Horarios (fase 1) */
@@ -722,31 +1070,182 @@
 
   function guardar() {
     const n = nodo();
-    if (!n) return;
+    if (!n || !E.edicion) return;
     if (E.celdas) {
       const { errores } = leerCeldas(E.celdas, true);
       E.errores = errores;
       if (errores.size) {
-        E.estado = '';
+        E.estado = 'Revisa las horas del horario';
+        E.estadoMal = true;
+        E.pestana = 'condiciones';
+        E.segmento = 'horarios';
         pintar();
         return;
       }
     }
+    const nombre = E.edicion.nombre.trim();
+    if (!nombre) {
+      E.estado = 'El nodo necesita un nombre';
+      E.estadoMal = true;
+      pintar();
+      document.getElementById('nv-nombre-nodo')?.focus();
+      return;
+    }
+    E.edicion.nombre = nombre;
     const h = horarioEscrito();
     if (h && h.propio && !h.horarioId && !h.propio.nombre) h.propio = { ...h.propio, nombre: 'Nuevo horario' };
     if (!sucio()) {
       E.estado = 'Sin cambios';
+      E.estadoMal = false;
       pintar();
       return;
     }
-    enviar({ type: 'nvoice:guardar', servicio: E.servicioId, nodo: n.id, horario: h ? { ...h, caso: E.caso } : null });
+    enviar({ type: 'nvoice:guardar', servicio: E.servicioId, nodo: n.id, nombre, detalle: E.edicion.detalle, horario: h ? { ...h, caso: E.caso } : null });
+    // Lo guardado es ahora lo de partida: lo que vuelva del Supervisor ya no cuenta como cambio.
+    E.original = JSON.stringify(E.edicion);
     E.estado = 'Nodo guardado';
+    E.estadoMal = false;
+    pintar();
+  }
+
+  /* --- Listas de las pestañas: añadir, quitar y vaciar */
+
+  const MOLDES = {
+    intencion: () => ({ texto: '', destino: '' }),
+    condicion: () => ({ tipo: 'Salto a nodo', destino: '', locucion: false, modo: 'texto', texto: '' }),
+  };
+
+  function anadirALista(ruta, molde) {
+    leer(ruta).push(MOLDES[molde]());
+    pintar();
+    // El foco, al campo de la fila nueva.
+    const campos = document.querySelectorAll(`[data-campo^="${ruta}."]`);
+    const ultimo = [...campos].filter((c) => c.tagName === 'INPUT' || c.tagName === 'SELECT').pop();
+    ultimo?.closest('.nv-mini, .nv-panel__cuerpo')?.querySelectorAll(`[data-campo^="${ruta}.${leer(ruta).length - 1}."]`)[0]?.focus();
+  }
+
+  function quitarDeLista(ruta, i) {
+    leer(ruta).splice(i, 1);
+    pintar();
+  }
+
+  function vaciar(ruta) {
+    const actual = leer(ruta);
+    fijar(ruta, Array.isArray(actual) ? [] : '');
+    pintar();
+  }
+
+  function anadirDestino() {
+    const f = E.formTransfer;
+    const texto = f.destino.trim();
+    if (!texto) {
+      E.estado = 'Escribe el destino de la transferencia';
+      E.estadoMal = true;
+      pintar();
+      document.querySelector('[data-form="formTransfer.destino"]')?.focus();
+      return;
+    }
+    E.edicion.detalle.transfer.destinos.push({ tipo: f.tipo, destino: texto, espera: f.espera.trim() || '60', orden: f.orden });
+    E.formTransfer = { tipo: f.tipo, destino: '', espera: '60', orden: '' };
+    E.estado = '';
+    E.estadoMal = false;
+    pintar();
+  }
+
+  function anadirOrigen() {
+    const f = E.formOrigen;
+    if (!f.origen.trim()) {
+      E.estado = 'Escribe el origen';
+      E.estadoMal = true;
+      pintar();
+      return;
+    }
+    E.edicion.detalle.origenes.push({ familia: f.familia, origen: f.origen.trim(), descripcion: f.descripcion.trim() });
+    E.formOrigen = { familia: 'Prefijo', origen: '', descripcion: '' };
+    E.estado = '';
+    E.estadoMal = false;
+    pintar();
+  }
+
+  /** Un fichero de orígenes: una línea por origen, «familia;origen;descripción» (o solo el origen, que va como prefijo). */
+  function importarOrigenes() {
+    const f = E.ficheroOrigenes;
+    if (!f) return;
+    const nuevos = f.texto
+      .split(/\r?\n/)
+      .map((l) => l.split(/[;,\t]/).map((x) => x.trim()))
+      .filter((p) => p.some(Boolean))
+      .map((p) => (p.length >= 2 ? { familia: FAMILIAS.includes(p[0]) ? p[0] : 'Prefijo', origen: p[1], descripcion: p[2] || '' } : { familia: 'Prefijo', origen: p[0], descripcion: '' }));
+    E.edicion.detalle.origenes.push(...nuevos);
+    E.ficheroOrigenes = null;
+    E.estado = nuevos.length === 1 ? '1 origen importado' : `${nuevos.length} orígenes importados`;
+    E.estadoMal = false;
+    pintar();
+  }
+
+  /* --- El árbol: buscar, desplegar todo y el menú del clic derecho */
+
+  function desplegarTodo() {
+    const s = servicio();
+    const conHijos = nodosDe(s.flujo).filter((x) => x.hijos.length && x.id !== s.flujo.id);
+    const todoAbierto = conHijos.every((x) => !E.cerrados.has(x.id));
+    E.cerrados = todoAbierto ? new Set(conHijos.map((x) => x.id)) : new Set();
+    pintar();
+  }
+
+  function irAlEncontrado(paso) {
+    const lista = encontrados();
+    if (!lista.length) return;
+    E.busqueda.indice = (E.busqueda.indice + paso + lista.length) % lista.length;
+    abrirNodo(lista[E.busqueda.indice].id);
+    document.getElementById('nv-buscar-nodo')?.focus();
+  }
+
+  function abrirMenu(id, x, y) {
+    const arbol = document.querySelector('.nv-arbol');
+    if (!arbol) return;
+    const caja = arbol.getBoundingClientRect();
+    E.menu = { id, x: Math.max(8, Math.min(x - caja.left, caja.width - 190)), y: Math.max(8, y - caja.top), confirmar: false };
+    pintar();
+    document.querySelector('.nv-menu [role="menuitem"]:not([disabled])')?.focus();
+  }
+
+  function cerrarMenu(devolverFoco = true) {
+    const id = E.menu && E.menu.id;
+    E.menu = null;
+    pintar();
+    if (devolverFoco && id) document.getElementById(`nv-nodo-${id}`)?.focus();
+  }
+
+  function anadirNodo() {
+    const padreId = E.menu.id;
+    const todos = E.datos.servicios.flatMap((s) => nodosDe(s.flujo));
+    const id = `n${Math.max(0, ...todos.map((x) => Number(String(x.id).slice(1)) || 0)) + 1}`;
+    E.menu = null;
+    E.cerrados.delete(padreId);
+    E.pendiente = id;
+    enviar({ type: 'nvoice:anadir', servicio: E.servicioId, padre: padreId, id, nombre: 'Nuevo nodo', accion: 'marcador' });
+    pintar();
+  }
+
+  function eliminarNodo() {
+    const s = servicio();
+    const n = buscarNodo(s.flujo, E.menu.id);
+    E.menu = null;
+    if (!n || n.id === s.flujo.id) return pintar();
+    // Si el panel abierto es de lo que se quita, se cierra.
+    if (E.nodoId && nodosDe(n).some((x) => x.id === E.nodoId)) cerrarNodo();
+    enviar({ type: 'nvoice:eliminar', servicio: E.servicioId, nodo: n.id });
     pintar();
   }
 
   document.addEventListener('click', (ev) => {
+    if (E.menu && !ev.target.closest('.nv-menu')) {
+      E.menu = null;
+      if (!ev.target.closest('[data-accion]')) return pintar();
+    }
     const el = ev.target.closest('[data-accion]');
-    if (!el) return;
+    if (!el || el.tagName === 'SELECT' || el.type === 'file') return;
     const accion = el.dataset.accion;
     if (accion === 'servicio') abrirServicio(Number(el.dataset.id));
     else if (accion === 'ordenar') {
@@ -780,6 +1279,34 @@
       E.errores = new Set();
       pintar();
     } else if (accion === 'ver-repo') enviar({ type: 'nvoice:abrir', ruta: ['/admin/horarios/editar', E.borrador.horarioId] });
+    else if (accion === 'lista-anadir') anadirALista(el.dataset.ruta, el.dataset.molde);
+    else if (accion === 'lista-quitar') quitarDeLista(el.dataset.ruta, Number(el.dataset.i));
+    else if (accion === 'lista-vaciar') vaciar(el.dataset.ruta);
+    else if (accion === 'salida-vaciar') {
+      E.edicion.detalle.variables.salidas[Number(el.dataset.i)].destino = '';
+      pintar();
+    } else if (accion === 'destino-anadir') anadirDestino();
+    else if (accion === 'origen-anadir') anadirOrigen();
+    else if (accion === 'origenes-importar') importarOrigenes();
+    else if (accion === 'todo') desplegarTodo();
+    else if (accion === 'abrir-busqueda') {
+      E.busqueda = { abierta: !E.busqueda.abierta, texto: '', indice: 0 };
+      pintar();
+      if (E.busqueda.abierta) document.getElementById('nv-buscar-nodo')?.focus();
+    } else if (accion === 'menu-anadir') anadirNodo();
+    else if (accion === 'menu-eliminar') {
+      E.menu = { ...E.menu, confirmar: true };
+      pintar();
+      document.querySelector('[data-accion="menu-cancelar"]')?.focus();
+    } else if (accion === 'menu-cancelar') cerrarMenu();
+    else if (accion === 'menu-eliminar-si') eliminarNodo();
+  });
+
+  document.addEventListener('contextmenu', (ev) => {
+    const el = ev.target.closest('[data-accion="nodo"]');
+    if (!el) return;
+    ev.preventDefault();
+    abrirMenu(el.dataset.id, ev.clientX, ev.clientY);
   });
 
   document.addEventListener('keydown', (ev) => {
@@ -787,13 +1314,75 @@
     if (fila && (ev.key === 'Enter' || ev.key === ' ')) {
       ev.preventDefault();
       abrirServicio(Number(fila.dataset.id));
+      return;
+    }
+    // El menú de un nodo, también con el teclado: la tecla de menú o Mayúsculas+F10.
+    const enNodo = ev.target.closest && ev.target.closest('[data-accion="nodo"]');
+    if (enNodo && (ev.key === 'ContextMenu' || (ev.shiftKey && ev.key === 'F10'))) {
+      ev.preventDefault();
+      const r = enNodo.getBoundingClientRect();
+      abrirMenu(enNodo.dataset.id, r.left + 24, r.bottom);
+      return;
+    }
+    if (E.menu && ev.key === 'Escape') {
+      ev.preventDefault();
+      cerrarMenu();
+      return;
+    }
+    if (E.menu && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+      const items = [...document.querySelectorAll('.nv-menu [role="menuitem"]:not([disabled])')];
+      const i = items.indexOf(document.activeElement);
+      items[(i + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+      ev.preventDefault();
+      return;
+    }
+    if (ev.target.id === 'nv-buscar-nodo') {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        irAlEncontrado(ev.shiftKey ? -1 : encontrados().length && E.nodoId === (encontrados()[E.busqueda.indice] || {}).id ? 1 : 0);
+      } else if (ev.key === 'Escape') {
+        E.busqueda = { abierta: false, texto: '', indice: 0 };
+        pintar();
+        document.querySelector('[data-accion="abrir-busqueda"]')?.focus();
+      }
     }
   });
 
   document.addEventListener('change', (ev) => {
     const el = ev.target;
     const accion = el.dataset && el.dataset.accion;
-    if (accion === 'hora') alCambiarHora(el);
+    if (el.dataset && el.dataset.campo && E.edicion) {
+      // Selects, casillas y opciones de las pestañas: se apuntan y, si cambian lo que se ve, se repinta.
+      const valor = el.type === 'checkbox' ? el.checked : el.value;
+      if (el.type === 'radio' && !el.checked) return;
+      fijar(el.dataset.campo, valor);
+      if (el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'radio') pintar();
+      return;
+    }
+    if (el.dataset && el.dataset.form) {
+      const [form, clave] = el.dataset.form.split('.');
+      E[form] = { ...E[form], [clave]: el.value };
+      return;
+    }
+    if (accion === 'accion') {
+      E.edicion.detalle.accion = el.value;
+      E.pestana = POR_ACCION[el.value].inicial;
+      pintar();
+    } else if (accion === 'variable-anadir' && el.value) {
+      const ruta = el.dataset.ruta;
+      leer(ruta).push(ruta === 'detalle.variablesIa' ? el.value : { nombre: el.value, obligatoria: false });
+      pintar();
+      document.querySelector(`[data-accion="variable-anadir"][data-ruta="${ruta}"]`)?.focus();
+    } else if (accion === 'audio' && el.files && el.files[0]) {
+      fijar(el.dataset.ruta, el.files[0].name);
+      pintar();
+    } else if (accion === 'origenes-fichero' && el.files && el.files[0]) {
+      const fichero = el.files[0];
+      fichero.text().then((texto) => {
+        E.ficheroOrigenes = { nombre: fichero.name, texto };
+        pintar();
+      });
+    } else if (accion === 'hora') alCambiarHora(el);
     else if (accion === 'horario') elegirHorario(el.value);
     else if (accion === 'caso') {
       E.caso = el.value;
@@ -812,8 +1401,26 @@
   document.addEventListener('input', (ev) => {
     const el = ev.target;
     const accion = el.dataset && el.dataset.accion;
+    if (el.dataset && el.dataset.campo && E.edicion && el.type !== 'checkbox' && el.type !== 'radio' && el.tagName !== 'SELECT') {
+      // Lo que se escribe se apunta sin repintar, para no perder el foco ni lo que se está escribiendo.
+      fijar(el.dataset.campo, el.value);
+      if (el.dataset.cuenta) document.getElementById(el.dataset.cuenta).textContent = String(MAX_TEXTO - el.value.length);
+      if (el.dataset.eco === 'nodo') {
+        const enArbol = document.querySelector(`#nv-nodo-${CSS.escape(E.nodoId)} span`);
+        if (enArbol) enArbol.textContent = el.value;
+      }
+      return;
+    }
+    if (el.dataset && el.dataset.form) {
+      const [form, clave] = el.dataset.form.split('.');
+      E[form] = { ...E[form], [clave]: el.value };
+      return;
+    }
     if (accion === 'buscar') {
       E.filtro = el.value;
+      pintar();
+    } else if (accion === 'buscar-nodo') {
+      E.busqueda = { ...E.busqueda, texto: el.value, indice: 0 };
       pintar();
     } else if (accion === 'nombre' && E.borrador && E.borrador.propio) {
       E.borrador = { ...E.borrador, propio: { ...E.borrador.propio, nombre: el.value } };
@@ -831,11 +1438,26 @@
       if (primera && msg.servicio) {
         E.servicioId = msg.servicio;
         if (msg.nodo) abrirNodo(msg.nodo, true, false);
+      } else if (E.nodoId && !nodo()) {
+        cerrarNodo();
       } else if (E.nodoId && !sucio()) {
         // Lo guardado vuelve del Supervisor: el panel enseña lo que quedó.
         cargarBorrador();
+        cargarEdicion();
       }
       if (E.servicioId && !servicio()) E.servicioId = null;
+      if (E.pendiente && servicio() && buscarNodo(servicio().flujo, E.pendiente)) {
+        // El nodo recién añadido: se abre con su nombre listo para cambiarlo.
+        const id = E.pendiente;
+        E.pendiente = null;
+        abrirNodo(id);
+        setTimeout(() => {
+          const nombre = document.getElementById('nv-nombre-nodo');
+          nombre?.focus();
+          nombre?.select();
+        }, 320);
+        return;
+      }
       pintar();
     } else if (msg.type === 'nvoice:ir') {
       const mismo = msg.servicio === E.servicioId && (msg.nodo || null) === E.nodoId;
@@ -843,10 +1465,12 @@
       if (!msg.servicio) {
         E.servicioId = null;
         E.nodoId = null;
+        E.edicion = null;
         pintar();
       } else {
         E.servicioId = msg.servicio;
         E.nodoId = null;
+        E.edicion = null;
         if (msg.nodo) abrirNodo(msg.nodo, true, false);
         else pintar();
       }

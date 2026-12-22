@@ -66,7 +66,29 @@ export interface NodoVui {
   readonly texto?: string;
   /** Transferencia: la cola del ACD («Facturación (4521)»). */
   readonly destino?: string;
+  /**
+   * Lo que el clon del diseñador de producción (DD-305) guarda del nodo además de su nombre y su horario: la acción de
+   * producción (`accion`: marcador, locucion, ai, salto, transferencia, aed, variables, colgar) y lo de cada pestaña
+   * (locución, condiciones, AI, intenciones, salto, transferencia, AED, variables). Lo escribe y lo lee el clon
+   * (`public/nvoice/nvoice.js`, `completar`); el diseñador del DS no lo usa.
+   */
+  readonly detalle?: DetalleDeNodo;
 }
+
+/** Ver `NodoVui.detalle`: forma libre, la del clon; solo se comprueba que sea un objeto que se pueda guardar. */
+export type DetalleDeNodo = Readonly<Record<string, unknown>>;
+
+/** Las acciones de producción, y el tipo de nodo del prototipo que mejor les cuadra (el árbol del DS lee el tipo). */
+export const TIPO_POR_ACCION: Readonly<Record<string, TipoDeNodo>> = {
+  marcador: 'marcador',
+  locucion: 'locucion',
+  ai: 'reconocimiento',
+  salto: 'rama',
+  transferencia: 'transferencia',
+  aed: 'transferencia',
+  variables: 'reconocimiento',
+  colgar: 'colgar',
+};
 
 export interface ServicioVui {
   readonly id: number;
@@ -97,6 +119,18 @@ export function cambiarNodo(raiz: NodoVui, id: string, cambio: (n: NodoVui) => N
   return tocado ? { ...raiz, hijos } : raiz;
 }
 
+/** El árbol con `nuevo` como último hijo del nodo `padreId`. */
+export function anadirHijo(raiz: NodoVui, padreId: string, nuevo: NodoVui): NodoVui {
+  return cambiarNodo(raiz, padreId, (p) => ({ ...p, hijos: [...p.hijos, nuevo] }));
+}
+
+/** El árbol sin el nodo `id` ni lo que cuelga de él. La raíz no se quita. */
+export function quitarNodo(raiz: NodoVui, id: string): NodoVui {
+  if (!raiz.hijos.length) return raiz;
+  const hijos = raiz.hijos.filter((h) => h.id !== id).map((h) => quitarNodo(h, id));
+  return hijos.length !== raiz.hijos.length || hijos.some((h, i) => h !== raiz.hijos[i]) ? { ...raiz, hijos } : raiz;
+}
+
 /** Los antepasados de un nodo, de la raíz a su padre: lo que hay que desplegar para verlo. */
 export function caminoA(raiz: NodoVui, id: string): string[] | null {
   if (raiz.id === id) return [];
@@ -110,6 +144,12 @@ export function caminoA(raiz: NodoVui, id: string): string[] | null {
 /** Las colas del ACD a las que transfiere el flujo, sin repetir y en el orden en que aparecen. */
 export function colasDe(servicio: ServicioVui): string[] {
   return [...new Set(nodosDe(servicio.flujo).flatMap((n) => (n.tipo === 'transferencia' && n.destino ? [n.destino] : [])))];
+}
+
+/** El siguiente id libre de nodo, contando todos los servicios: los ids no se repiten entre flujos. */
+export function siguienteIdDeNodo(servicios: readonly ServicioVui[]): string {
+  const max = Math.max(0, ...servicios.flatMap((s) => nodosDe(s.flujo).map((n) => Number(n.id.slice(1)) || 0)));
+  return `n${max + 1}`;
 }
 
 /** Los nodos del flujo con condición de horario, sean del tipo que sean (DD-305). */

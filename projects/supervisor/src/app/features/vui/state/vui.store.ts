@@ -8,6 +8,7 @@ import { SERVICIOS_VUI_SEMILLA } from './vui.semilla';
 export const ServiciosVuiStore = createRepoStore<ServicioVui>('ServiciosVuiStore', {
   storageKey: 'sc-vui-servicios',
   versionKey: 'sc-vui-servicios-v',
-  currentVersion: 1,
+  // 2: los flujos de producción, con su detalle por pestaña y la centralita (DD-305).
+  currentVersion: 2,
   defaults: SERVICIOS_VUI_SEMILLA,
 });

@@ -60,7 +60,12 @@ horario»).
    horas (hora peninsular, tres franjas por día) y sus festivos; tocarlos lo hace propio del nodo, con una nota que lo
    dice y «Volver al de Repositorios», y vuelve a enlazado si queda igual. «Añadir horario» crea uno propio con nombre.
    «Caso» admite también «en fin de semana». Las horas mal escritas salen en rojo y el nodo no se guarda.
-4. **«Aplicado en»** del editor de horarios lleva a `/vui` con el servicio y el nodo.
+4. **El resto del diseñador funciona como el de producción**: cada pestaña se edita y se guarda en el nodo (locución,
+   condiciones, AI, intenciones, salto, transferencia, AED y variables, con sus nodos de salto elegidos del árbol); la
+   acción cambia las pestañas y el icono; el clic derecho en un nodo (o Mayúsculas+F10) añade un hijo o lo elimina con
+   su confirmación; el árbol busca por nombre y lo despliega o pliega entero. Los flujos tienen el tamaño de los de
+   producción: el del restaurante, nodo a nodo como el de producción, y una centralita de más de cien nodos.
+5. **«Aplicado en»** del editor de horarios lleva a `/vui` con el servicio y el nodo.
 
 **Razón** · Comparar con lo de hoy pide verlo igual que hoy: la diferencia tiene que ser solo lo que cambia (los horarios),
 no el aspecto. El iframe repite cómo lo monta producción y aísla la réplica del CSS del DS.
@@ -70,7 +75,9 @@ seguiría sin parecerse. Clonar la página de producción guardándola desde el 
 sesión, y no se puede tocar.
 
 **Consecuencias** · Fuera de la réplica: «Compartir este horario con otros servicios» (lo sustituye Repositorios) y la
-fase 2. Cambiar de nodo descarta lo que no se haya guardado, como en producción. La exención del `token-guard` cubre solo
+fase 2. Cambiar de nodo descarta lo que no se haya guardado, como en producción. Lo de cada pestaña se guarda en el nodo
+(`detalle`), que el diseñador del DS no lee. Cómo se añaden nodos en producción no se llegó a ver: el menú del clic
+derecho es una suposición, a confirmar. La exención del `token-guard` cubre solo
 la tipografía de esa carpeta; el resto del guardián le sigue aplicando.
 
 ## DD-303 · 2026-12-18 — Diseñador VUI en el Supervisor: el árbol del flujo en `p-tree` y el horario del marcador, del repositorio o propio del nodo (prototipo experimental)
