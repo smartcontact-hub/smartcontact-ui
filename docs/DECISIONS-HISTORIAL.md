@@ -37,6 +37,34 @@
 
 ---
 
+## DD-307 · 2026-12-22 — La cuenta de Email: la contraseña guardada no se vuelve a ver, la prueba de conexión puede fallar y se vuelve a la pestaña de la dirección
+
+**Contexto** · Al preparar la entrega de Email (SISMAC-4457) salieron tres cosas en producción, medidas el 2026-12-18:
+el ojo del campo enseñaba entera la contraseña guardada de una cuenta; «Probar entrada» con un servidor inventado
+(«imap.otro-servidor.com») decía «Conexión correcta», cuando en Voice la prueba falla si el servidor no responde o no
+acepta el usuario (sus respuestas 408 y 401); y entrar por un enlace a `?vista=triggers`, abrir uno y volver por la miga
+dejaba en «Cuentas de correo». El usuario aprobó las tres el 2026-12-22, con capturas de antes y después.
+
+**Decisión** ·
+1. **La contraseña guardada no vuelve a la pantalla**. Al editar, su campo llega vacío, con puntos de ejemplo y la ayuda
+   «Hay una guardada. Escribe otra solo para cambiarla». Escribir otra la cambia; dejarlo vacío la conserva. Cuenta como
+   puesta mientras el servidor tenga algún otro dato: vaciar los otros tres deja el servidor vacío y la borra.
+2. **La prueba de conexión tiene tres resultados**: conecta («Conexión correcta con el servidor de entrada»), falta algún
+   dato («Completa los cuatro datos para probar la conexión», como hasta ahora) y no conecta («No se ha podido conectar
+   con el servidor de entrada. Revisa los cuatro datos», en rojo). Mientras prueba, el botón espera. El prototipo no sale
+   a ninguna parte: conecta con los servidores de ejemplo (`example.com`) y con cualquier otro falla.
+3. **Se vuelve a la pestaña por la que se entró**, también cuando se llegó por un enlace y no pulsándola.
+
+**Razón** · Una contraseña que cualquiera con acceso a la pantalla puede leer no debe viajar de vuelta al navegador; una
+prueba que nunca falla no prueba nada.
+
+**Descartadas** ·
+- *Ojo solo para lo que se escribe, con la guardada en puntos dentro del campo*: el campo parecería tener ocho caracteres
+  escritos y no se sabría si al guardar se mandan.
+
+**Consecuencias** · La COA y las validaciones de SISMAC-4457 describen los tres casos. Llevar el suelo único de DD-300 a
+agente, grupo, usuario y Tipificaciones se propuso a la vez y se descartó por ahora.
+
 ## DD-305 · 2026-12-22 — Diseñador VUI calcado del de producción, dentro del Supervisor en un iframe, con los horarios de la fase 1 en todos los nodos (prototipo experimental)
 
 **Contexto** · La versión del Diseñador VUI hecha con el DS (DD-303) enseña los horarios en un nodo, pero no se parece a
