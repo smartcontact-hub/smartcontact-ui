@@ -101,6 +101,7 @@ asignación conserva su Habilitado y sus niveles, que era la razón de DD-150 an
 lista y no sale al guardar otra cosa. Al activar un canal en el grupo, lo gana quien no atiende ninguno (DD-223), también
 quien se quedó sin canales desde su ficha: es la regla del grupo, que no se toca. Lo fijan
 `agente-canales-permitidos.spec.ts` y, en el grupo, `asignacion-agentes-lista.spec.ts`. Las versiones congeladas no cambian.
+
 ---
 
 ## DD-304 · 2026-12-22 — Ley SAC: los filtros, en la talla normal de los campos (enmienda DD-299, solo la talla)
