@@ -117,6 +117,18 @@ Email fuera de «Próximamente» (2026-12-15, DD-291; su «No hecho» de Figma s
 El del flujo de Email con las piezas de los demás repositorios (2026-12-15, DD-292; su trampa de `repo-list-page` y
 `ngProjectAs`, ahí): `git show 01411929:docs/handoff/supervisor-fichas.md`.
 
+El de Email calcado de Voice y con índice (2026-12-17, DD-298 y DD-300; su «No hecho» de Figma sigue en pie y sus trampas
+de Playwright con `sc-select` y `sc-checkbox`, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-22 · Un agente puede quedarse en un grupo sin canales, desde su ficha (DD-306)
+
+> **Sello:** rama `areses/agente-sin-canales-en-grupo-8cb43b` sobre `main` HEAD `c4d8c6b0` (#753).
+
+- **Hecho**: en la ficha del agente, el último canal de un grupo se quita en su casilla y desde la cabecera, y quitar un
+  canal en General no lo saca de ningún grupo. La ficha del grupo no cambia, a propósito.
+- **No hecho**: que la ficha del grupo haga lo mismo (evolutivo, lo pide producto). Las congeladas no se
+  tocan; en la próxima entrega, revisar que la COA de la SISMAC-4062 diga la regla nueva (sin comprobar).
+
 ## ✅ 2026-12-18 · Los triggers de la cuenta de Email se ordenan arrastrando (DD-301)
 
 > **Sello:** rama `claude/email-triggers-orden` sobre `main` HEAD `01411929` (#748).
@@ -129,21 +141,6 @@ El del flujo de Email con las piezas de los demás repositorios (2026-12-15, DD-
   esas; no hacía falta añadir nada.
 - **Trampa**: el `sc-icon` escribe el nombre del glifo como texto, así que el texto de la fila lleva «drag_indicator»:
   el orden se lee en `sc-checkbox`, no en el `listitem`.
-
-## ✅ 2026-12-17 · Email calcado de Voice y con índice (DD-298)
-
-> **Sello:** rama `claude/project-thread-l2j10c` sobre `main` HEAD `57ee4b3f`, con la versión con índice
-> (`claude/email-indice-local`, `7a8860f0`) dentro.
-
-- **Hecho**: la cuenta en General, Datos de correo y Triggers; el trigger en General y Configuración, con los campos,
-  operadores, acciones y obligatorios medidos en Voice (solo leyendo). La relación cuenta-trigger, de muchos a muchos y en
-  un solo sitio (`Mailbox.triggerIds`, ordenada); el trigger la edita desde Cuentas de correo. Los slugs de antes llevan a
-  su sección (`antiguos`). Entrada en el Lab de sc-docs, ya oficial.
-- **Después (DD-300)**: el índice y la sección acaban a la misma altura; el pie del alta, en su fila. Las demás fichas
-  con índice tienen el mismo salto (264 a 366 en agente y grupo), sin tocar.
-- **No hecho**: arrastrar el orden de los triggers (espera a desarrollo, abajo); Figma sigue sin pantallas de Email.
-- **Trampa**: en Playwright, cerrar la lista de un `sc-select` con Escape deja el foco y el siguiente clic coge opciones
-  ya desmontadas: ciérrala eligiendo una opción. La casilla marcada se lee en `sc-checkbox input[aria-checked="true"]`.
 
 ## SIGUIENTE — sin preguntar
 

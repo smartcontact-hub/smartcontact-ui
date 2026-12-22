@@ -2884,10 +2884,7 @@
       "allowed": {
         "title": "Canaux autorisés",
         "remove_body": "Il ne traite plus {{channels}} dans {{count}} groupes. Continuer ?",
-        "remove_body_orphaned": "Il ne traite plus {{channels}} dans {{count}} groupes, et quitte {{groups}}, qui n'ont plus aucun canal. Continuer ?",
-        "remove_body_one": "Il ne traite plus {{channels}} dans 1 groupe. Continuer ?",
-        "remove_body_orphaned_one": "Il ne traite plus {{channels}} dans 1 groupe, et quitte {{groups}}, qui n'a plus aucun canal. Continuer ?",
-        "remove_body_orphaned_single": "Il ne traite plus {{channels}} dans {{count}} groupes, et quitte {{groups}}, qui n'a plus aucun canal. Continuer ?"
+        "remove_body_one": "Il ne traite plus {{channels}} dans 1 groupe. Continuer ?"
       },
       "permissions": {
         "manage_devices": "Gestion d'appareils",

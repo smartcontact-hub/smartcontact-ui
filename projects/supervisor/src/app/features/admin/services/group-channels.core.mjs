@@ -6,8 +6,8 @@
  * de agentes (`agent-channel-table`) y la tabla de grupos de la ficha de agente
  * (`group-assignment-table`)— y `docs/ROADMAP.md` pedía extraerlas «la próxima vez que haya que
  * cambiar la regla de cascada». La visión de producto de grupos (2026-09-25) la cambia: Chat pasa a
- * ser el padre de Web Chat y WhatsApp, y un agente asignado no se queda sin canales. Por eso nacen
- * aquí, puras, y las prueba `scripts/__tests__/group-channels.test.mjs` dentro de `verify`.
+ * ser el padre de Web Chat y WhatsApp, y en la ficha de grupo un agente asignado no se queda sin
+ * canales (en la del agente sí, desde DD-306). Por eso nacen aquí, puras, y las prueba `scripts/__tests__/group-channels.test.mjs` dentro de `verify`.
  *
  * EN EL GRUPO, `chat` es Web Chat y `whatsapp` su hermano: el grupo ofrece los cuatro, y WhatsApp tiene su número y
  * su «Salida». EN EL ENLACE DE UN AGENTE, desde DD-147, `chat` es la FAMILIA Chat (Web Chat y WhatsApp): el agente
@@ -191,9 +191,9 @@ export function isLastChannel(link, channel) {
 }
 
 /**
- * Pone o quita un canal a UN agente dentro de un grupo. Con `minOne`, quitar el último no hace nada:
- * un agente asignado sin canales es un estado que no significa nada (para sacarlo del grupo está
- * «Quitar»).
+ * Pone o quita un canal a UN agente dentro de un grupo. Con `minOne`, quitar el último no hace nada: lo
+ * usa la ficha de grupo, donde un agente asignado atiende al menos uno (DD-121 §8). La ficha del agente va sin él: ahí
+ * se puede quedar en el grupo sin canales (DD-306).
  * @template {{ channels: readonly string[] }} L
  * @param {L} link
  * @param {string} channel
