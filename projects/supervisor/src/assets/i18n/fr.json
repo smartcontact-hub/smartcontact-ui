@@ -3425,8 +3425,8 @@
       "linked_out": "Hors {{name}}",
       "own_in": "Horaire propre",
       "own_out": "Hors horaire propre",
-      "linked_weekend": "{{name}}, le week-end",
-      "own_weekend": "Horaire propre, le week-end"
+      "linked_finde": "{{name}}, le week-end",
+      "own_finde": "Horaire propre, le week-end"
     },
     "types": {
       "rama": "Branche",

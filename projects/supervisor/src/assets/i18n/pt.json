@@ -3425,8 +3425,8 @@
       "linked_out": "Fora de {{name}}",
       "own_in": "Horário próprio",
       "own_out": "Fora do horário próprio",
-      "linked_weekend": "{{name}}, no fim de semana",
-      "own_weekend": "Horário próprio, no fim de semana"
+      "linked_finde": "{{name}}, no fim de semana",
+      "own_finde": "Horário próprio, no fim de semana"
     },
     "types": {
       "rama": "Ramo",

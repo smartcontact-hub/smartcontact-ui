@@ -3425,8 +3425,8 @@
       "linked_out": "Outside {{name}}",
       "own_in": "Custom schedule",
       "own_out": "Outside custom schedule",
-      "linked_weekend": "{{name}}, at the weekend",
-      "own_weekend": "Custom schedule, at the weekend"
+      "linked_finde": "{{name}}, at the weekend",
+      "own_finde": "Custom schedule, at the weekend"
     },
     "types": {
       "rama": "Branch",
