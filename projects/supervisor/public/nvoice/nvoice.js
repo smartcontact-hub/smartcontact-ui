@@ -571,10 +571,10 @@
         <button type="button" class="nv-panel__cerrar" data-accion="cerrar" aria-label="Cerrar">${icono('cerrar')}</button>
         <div class="nv-panel__cabeza">
           <label class="nv-panel__nombre">${icono(a.icono, `nv-tipo--${a.icono}`)}<input id="nv-nombre-nodo" aria-label="Nombre del nodo" value="${esc(E.edicion.nombre)}" data-campo="nombre" data-eco="nodo" maxlength="100" autocomplete="off" /></label>
-          <div class="nv-accion__fila">
+          <div class="nv-accion__fila ${d.accion === 'ai' ? '' : 'nv-accion__fila--sola'}">
             <div class="nv-accion">
               <label for="nv-accion">Acción:</label>
-              <select id="nv-accion" class="nv-select-grande" data-accion="accion" ${raizDelFlujo ? 'disabled' : ''}>${ACCIONES.map(([v, t]) => `<option value="${v}" ${v === d.accion ? 'selected' : ''}>${t}</option>`).join('')}</select>
+              <select id="nv-accion" class="nv-select-grande ${d.accion === 'ai' ? 'nv-select-grande--ia' : ''}" data-accion="accion" ${raizDelFlujo ? 'disabled' : ''}>${ACCIONES.map(([v, t]) => `<option value="${v}" ${v === d.accion ? 'selected' : ''}>${t}</option>`).join('')}</select>
             </div>
             ${d.accion === 'ai' ? '<select class="nv-select-grande nv-select-grande--corto" aria-label="Tipo de AI"><option>Intenciones</option></select>' : ''}
           </div>
@@ -627,6 +627,8 @@
   }
 
   function casilla(texto, ruta, extra = '') {
+    // «class-extra»: la casilla de producción con su rótulo debajo (Locución del salto, idioma por términos).
+    if (extra === 'class-extra') return `<label class="nv-check nv-check--bajo"><input type="checkbox" data-campo="${ruta}" ${leer(ruta) ? 'checked' : ''} /><span>${texto}</span></label>`;
     return `<label class="nv-check" ${extra}><input type="checkbox" data-campo="${ruta}" ${leer(ruta) ? 'checked' : ''} /> ${texto}</label>`;
   }
 
@@ -646,11 +648,11 @@
   }
 
   /** El nodo al que salta algo: la pastilla de producción (cian con nodo, gris sin él), que se despliega para elegirlo. */
-  function destino(ruta, rotulo, vacio = 'gris') {
+  function destino(ruta, rotulo, vacio = 'gris', ancho = 0) {
     const actual = leer(ruta) || '';
     const lista = nodosParaSaltar();
     const existe = lista.some((x) => x.id === actual);
-    return `<select class="nv-destino ${existe ? '' : `nv-destino--${vacio}`}" aria-label="${esc(rotulo)}" data-campo="${ruta}" data-repintar>
+    return `<select class="nv-destino ${existe ? '' : `nv-destino--${vacio}`}" ${ancho ? `style="width: ${ancho}px"` : ''} aria-label="${esc(rotulo)}" data-campo="${ruta}" data-repintar>
         <option value="" ${existe ? '' : 'selected'}>${vacio === 'boton' ? 'Seleccionar nodo' : ''}</option>
         ${lista.map((x) => `<option value="${esc(x.id)}" ${x.id === actual ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}
       </select>`;
@@ -674,17 +676,17 @@
     const espera = d.accion === 'ai' || d.accion === 'variables';
     return `
       <div class="nv-seccion nv-seccion--primera">Locución de entrada</div>
-      ${vozTts('detalle.locucion.voz')}
-      <div class="nv-fila nv-fila--aire">Texto&nbsp;<span id="nv-cuenta-texto">${MAX_TEXTO - l.texto.length}</span>&nbsp;caracteres permitidos <span class="nv-gris" aria-hidden="true">✓</span></div>
-      <textarea class="nv-texto" aria-label="Texto de la locución" data-campo="detalle.locucion.texto" data-cuenta="nv-cuenta-texto" maxlength="${MAX_TEXTO}">${esc(l.texto)}</textarea>
-      <div class="nv-fila">Audio</div>
+      <div class="nv-voz">${vozTts('detalle.locucion.voz')}</div>
+      <div class="nv-fila nv-fila--texto"><span>Texto <span id="nv-cuenta-texto">${MAX_TEXTO - l.texto.length}</span> caracteres permitidos</span><span class="nv-visto" aria-hidden="true">✓</span></div>
+      <textarea class="nv-texto nv-texto--locucion" aria-label="Texto de la locución" data-campo="detalle.locucion.texto" data-cuenta="nv-cuenta-texto" maxlength="${MAX_TEXTO}">${esc(l.texto)}</textarea>
+      <div class="nv-fila nv-fila--audio">Audio</div>
       ${audio('detalle.locucion.audio', 'audio de la locución')}
       ${
         espera
-          ? `<div class="nv-seccion">Locución de espera</div>
-             <div class="nv-fila">Texto&nbsp;<span id="nv-cuenta-espera">${MAX_TEXTO - l.espera.length}</span>&nbsp;caracteres permitidos</div>
-             <textarea class="nv-texto" aria-label="Locución de espera" data-campo="detalle.locucion.espera" data-cuenta="nv-cuenta-espera" maxlength="${MAX_TEXTO}">${esc(l.espera)}</textarea>
-             <div class="nv-fila">Audio</div>
+          ? `<div class="nv-seccion nv-seccion--espera">Locución de espera</div>
+             <div class="nv-fila"><span>Texto <span id="nv-cuenta-espera">${MAX_TEXTO - l.espera.length}</span> caracteres permitidos</span></div>
+             <textarea class="nv-texto nv-texto--locucion" aria-label="Locución de espera" data-campo="detalle.locucion.espera" data-cuenta="nv-cuenta-espera" maxlength="${MAX_TEXTO}">${esc(l.espera)}</textarea>
+             <div class="nv-fila nv-fila--audio">Audio</div>
              ${audio('detalle.locucion.audioEspera', 'audio de espera')}`
           : ''
       }`;
@@ -696,13 +698,13 @@
     const ruta = 'detalle.ia';
     return `
       <div class="nv-seccion nv-seccion--primera">Configuración AI</div>
-      ${campo('Tiempo maximo grabación (segundos)', `${ruta}.grabacion`, 130, { extra: 'inputmode="numeric"' })}
-      ${campo('Tiempo de silencio inicial (segundos)', `${ruta}.silencioInicial`, 130, { extra: 'inputmode="numeric"' })}
-      ${campo('Tiempo de silencio final (segundos)', `${ruta}.silencioFinal`, 130, { extra: 'inputmode="numeric"' })}
-      ${campo('Timeout AI (segundos)', `${ruta}.timeout`, 130, { extra: 'inputmode="numeric"' })}
-      <div class="nv-fila nv-fila--aire"><span class="nv-rotulo">Idioma de reconocimiento</span><select class="nv-select" style="width: 130px" aria-label="Idioma de reconocimiento" data-campo="${ruta}.idioma">${opciones(IDIOMAS, leer(`${ruta}.idioma`))}</select></div>
-      <div class="nv-fila nv-fila--aire"><span class="nv-rotulo">Utilizar contexto</span><input type="checkbox" aria-label="Utilizar contexto" data-campo="${ruta}.usarContexto" ${leer(`${ruta}.usarContexto`) ? 'checked' : ''} /></div>
-      <div class="nv-fila"><span class="nv-rotulo">Almacenar contexto</span><input type="checkbox" aria-label="Almacenar contexto" data-campo="${ruta}.guardarContexto" ${leer(`${ruta}.guardarContexto`) ? 'checked' : ''} /></div>`;
+      ${campo('Tiempo maximo grabación (segundos)', `${ruta}.grabacion`, 183, { extra: 'inputmode="numeric"', clase: 'nv-rotulo--ia' })}
+      ${campo('Tiempo de silencio inicial (segundos)', `${ruta}.silencioInicial`, 183, { extra: 'inputmode="numeric"', clase: 'nv-rotulo--ia' })}
+      ${campo('Tiempo de silencio final (segundos)', `${ruta}.silencioFinal`, 183, { extra: 'inputmode="numeric"', clase: 'nv-rotulo--ia' })}
+      ${campo('Timeout AI (segundos)', `${ruta}.timeout`, 183, { extra: 'inputmode="numeric"', clase: 'nv-rotulo--ia' })}
+      <div class="nv-fila nv-fila--aire"><span class="nv-rotulo nv-rotulo--ia">Idioma de reconocimiento</span><select class="nv-select" style="width: 183px" aria-label="Idioma de reconocimiento" data-campo="${ruta}.idioma">${opciones(IDIOMAS, leer(`${ruta}.idioma`))}</select></div>
+      <div class="nv-fila nv-fila--contexto"><span class="nv-rotulo nv-rotulo--ia">Utilizar contexto</span><input type="checkbox" aria-label="Utilizar contexto" data-campo="${ruta}.usarContexto" ${leer(`${ruta}.usarContexto`) ? 'checked' : ''} /></div>
+      <div class="nv-fila nv-fila--contexto"><span class="nv-rotulo nv-rotulo--ia">Almacenar contexto</span><input type="checkbox" aria-label="Almacenar contexto" data-campo="${ruta}.guardarContexto" ${leer(`${ruta}.guardarContexto`) ? 'checked' : ''} /></div>`;
   }
 
   /** «Selecciona Variable»: el desplegable que añade una variable a la lista. */
@@ -716,12 +718,12 @@
       .map(
         (it, i) => `
         <input class="nv-campo" value="${esc(it.texto)}" aria-label="Intención ${i + 1}" data-campo="detalle.intenciones.${i}.texto" autocomplete="off" />
-        ${destino(`detalle.intenciones.${i}.destino`, `Nodo salto de la intención ${i + 1}`, 'cian')}
+        ${destino(`detalle.intenciones.${i}.destino`, `Nodo salto de la intención ${i + 1}`, 'cian', 151)}
         <span class="nv-acciones">${quitar('detalle.intenciones', i, `la intención ${i + 1}`)}</span>`,
       )
       .join('');
     const variables = d.variablesIa
-      .map((v, i) => `<span class="nv-variable">${esc(v)}</span><span class="nv-acciones">${quitarConGuion('detalle.variablesIa', i, v)}</span>`)
+      .map((v, i) => `<span class="nv-variable">${esc(v)}</span><span class="nv-acciones">${quitarConGuion('detalle.variablesIa', i, v)}</span>${i === 0 ? eligeVariable('detalle.variablesIa', d.variablesIa) : ''}`)
       .join('');
     return `
       <div class="nv-seccion nv-seccion--primera">Intenciones</div>
@@ -732,10 +734,9 @@
       <p><button type="button" class="nv-enlace" data-accion="lista-anadir" data-ruta="detalle.intenciones" data-molde="intencion">+ Añadir intención</button></p>
       <div class="nv-seccion">Variables</div>
       <div class="nv-variables">
-        <span class="nv-mini__cabeza">Nombre</span><span class="nv-mini__cabeza">Acción</span>
-        ${variables}
-      </div>
-      <div class="nv-fila nv-fila--aire">${eligeVariable('detalle.variablesIa', d.variablesIa)}</div>`;
+        <span class="nv-mini__cabeza">Nombre</span><span class="nv-mini__cabeza">Acción</span><span class="nv-mini__cabeza"></span>
+        ${variables || eligeVariable('detalle.variablesIa', d.variablesIa)}
+      </div>`;
   }
 
   /** El «—» de producción que quita una fila. */
@@ -749,16 +750,16 @@
       .map((c, i) => {
         const base = `detalle.salto.condiciones.${i}`;
         return `
-        <div class="nv-seccion">CONDICIÓN: ${i === 0 ? 'Por defecto' : `Intento ${i + 1}`} <span class="nv-gris" aria-hidden="true">✓</span></div>
-        <div class="nv-fila">
-          <select class="nv-select" style="width: 80px" aria-label="Tipo de salto ${i + 1}" data-campo="${base}.tipo">${opciones(['Salto a nodo', 'Colgar'], c.tipo)}</select>
-          ${c.tipo === 'Colgar' ? '' : destino(`${base}.destino`, `Nodo del salto ${i + 1}`, 'gris')}
-          ${i === 0 ? '' : quitar('detalle.salto.condiciones', i, `la condición ${i + 1}`)}
-          ${casilla('Locución', `${base}.locucion`, 'style="margin-left: auto"')}
+        <div class="nv-condicion">CONDICIÓN: ${i === 0 ? 'Por defecto' : `Intento ${i + 1}`}<span class="nv-condicion__visto" aria-hidden="true">✓</span></div>
+        <div class="nv-fila nv-fila--salto">
+          <select class="nv-select nv-select--salto" aria-label="Tipo de salto ${i + 1}" data-campo="${base}.tipo">${opciones(['Salto a nodo', 'Colgar'], c.tipo)}</select>
+          <span class="nv-salto__nodo">${c.tipo === 'Colgar' ? '' : destino(`${base}.destino`, `Nodo del salto ${i + 1}`, 'gris', 164)}</span>
+          ${i === 0 ? `<button type="button" class="nv-icono-boton" data-accion="lista-vaciar" data-ruta="${base}.destino" aria-label="Quitar el nodo del salto ${i + 1}">${icono('papelera')}</button>` : quitar('detalle.salto.condiciones', i, `la condición ${i + 1}`)}
+          ${casilla('Locución', `${base}.locucion`, 'class-extra')}
         </div>
         ${
           c.locucion
-            ? `<div class="nv-fila nv-fila--arriba">
+            ? `<div class="nv-fila nv-fila--locucion-salto">
                 <span class="nv-radios">${radio('Texto', `${base}.modo`, 'texto')}${radio('Archivo', `${base}.modo`, 'archivo')}</span>
                 ${
                   c.modo === 'archivo'
@@ -772,7 +773,7 @@
       .join('');
     return `
       <div class="nv-seccion nv-seccion--primera">Acción salto</div>
-      ${vozTts('detalle.salto.voz')}
+      <div class="nv-voz nv-voz--salto">${vozTts('detalle.salto.voz')}</div>
       ${condiciones}
       <p><button type="button" class="nv-enlace" data-accion="lista-anadir" data-ruta="detalle.salto.condiciones" data-molde="condicion">+ Añadir condición de intento</button></p>`;
   }
@@ -790,20 +791,20 @@
           )
           .join('')
       : '';
-    const salto = (rotulo, campoDe) => `<div class="nv-fila nv-fila--aire"><span class="nv-gris nv-rotulo">${rotulo}</span>${destino(`detalle.transfer.${campoDe}`, `${rotulo}: nodo`, 'boton')}</div>`;
+    const salto = (rotulo, campoDe) => `<div class="nv-fila nv-fila--transfer-salto"><span class="nv-gris nv-rotulo nv-rotulo--transfer">${rotulo}</span>${destino(`detalle.transfer.${campoDe}`, `${rotulo}: nodo`, 'boton', 150)}</div>`;
     return `
       <div class="nv-seccion nv-seccion--primera">Transferencia</div>
       <div class="nv-fila">Distribución de llamadas: ${radio('Secuencial', 'detalle.transfer.distribucion', 'secuencial')}${radio('Porcentual', 'detalle.transfer.distribucion', 'porcentual')}</div>
-      <div class="nv-caja-doble">
+      <div class="nv-caja-doble nv-caja-doble--transfer">
         <ul class="nv-destinos" aria-label="Destinos de la transferencia">${lista}</ul>
         <div class="nv-caja-doble__form">
-          <div class="nv-fila">
+          <div class="nv-fila nv-fila--prieta">
             <label class="nv-check"><input type="radio" name="nv-ft-tipo" data-form="formTransfer.tipo" value="telefono" ${f.tipo === 'telefono' ? 'checked' : ''} /> Teléfono</label>
-            <label class="nv-check"><input type="radio" name="nv-ft-tipo" data-form="formTransfer.tipo" value="cola" ${f.tipo === 'cola' ? 'checked' : ''} /> Cola</label>
+            <label class="nv-check nv-check--cola"><input type="radio" name="nv-ft-tipo" data-form="formTransfer.tipo" value="cola" ${f.tipo === 'cola' ? 'checked' : ''} /> Cola</label>
           </div>
-          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Destino:</span><input class="nv-campo" style="width: 70px" aria-label="Destino" data-form="formTransfer.destino" value="${esc(f.destino)}" autocomplete="off" /></div>
-          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Tiempo espera:</span><input class="nv-campo" style="width: 45px" aria-label="Tiempo espera" data-form="formTransfer.espera" value="${esc(f.espera)}" inputmode="numeric" /> segundos</div>
-          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Orden:</span><select class="nv-select" style="width: 85px" aria-label="Orden" data-form="formTransfer.orden"><option value="">--</option>${[1, 2, 3, 4, 5].map((o) => `<option ${String(o) === f.orden ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
+          <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--corto">Destino:</span><input class="nv-campo" style="width: 64px" aria-label="Destino" data-form="formTransfer.destino" value="${esc(f.destino)}" autocomplete="off" /></div>
+          <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--corto">Tiempo espera:</span><input class="nv-campo" style="width: 62px" aria-label="Tiempo espera" data-form="formTransfer.espera" value="${esc(f.espera)}" inputmode="numeric" /> segundos</div>
+          <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--corto">Orden:</span><select class="nv-select" style="width: 122px" aria-label="Orden" data-form="formTransfer.orden"><option value="">--</option>${[1, 2, 3, 4, 5].map((o) => `<option ${String(o) === f.orden ? 'selected' : ''}>${o}</option>`).join('')}</select></div>
           <div class="nv-caja-doble__botones">
             <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="destino-anadir">Añadir destino</button>
             <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="lista-vaciar" data-ruta="detalle.transfer.destinos">Borrar todos</button>
@@ -822,14 +823,18 @@
     const colas = [...new Set([...AED_FIJOS, ...colasDeTodos(), d.aed.aed].filter(Boolean))].sort((x, y) => x.localeCompare(y, 'es'));
     return `
       <div class="nv-seccion nv-seccion--primera">AED</div>
-      <div class="nv-fila"><span class="nv-rotulo nv-rotulo--aed">Seleccione el AED</span><select class="nv-select" style="width: 200px" aria-label="Seleccione el AED" data-campo="detalle.aed.aed"><option value=""></option>${opciones(colas, d.aed.aed)}</select></div>
-      ${campo('ACD Agent - URL', 'detalle.aed.url', 340, { clase: 'nv-rotulo--aed' })}
-      <div class="nv-fila"><span class="nv-rotulo nv-rotulo--aed">Dinámica de URL</span>${radio('previa al descuelgue', 'detalle.aed.dinamica', 'previa')}${radio('posterior al descuelgue', 'detalle.aed.dinamica', 'posterior')}</div>
+      <div class="nv-aed">
+        <div class="nv-fila"><span class="nv-rotulo nv-rotulo--aed">Seleccione el AED</span><select class="nv-select" style="width: 212px" aria-label="Seleccione el AED" data-campo="detalle.aed.aed"><option value=""></option>${opciones(colas, d.aed.aed)}</select></div>
+        ${campo('ACD Agent - URL', 'detalle.aed.url', 357, { clase: 'nv-rotulo--aed' })}
+        <div class="nv-fila"><span class="nv-rotulo nv-rotulo--aed">Dinámica de URL</span>${radio('previa al descuelgue', 'detalle.aed.dinamica', 'previa')}${radio('posterior al descuelgue', 'detalle.aed.dinamica', 'posterior')}</div>
+      </div>
       <div class="nv-seccion">Notificaciones</div>
-      ${campo('URL', 'detalle.aed.notificaciones', 340, { clase: 'nv-rotulo--aed', nombre: 'URL de notificaciones' })}
-      <div class="nv-fila"><span class="nv-rotulo nv-rotulo--aed">Eventos</span>${casilla('Inicio llamada', 'detalle.aed.eventos.inicio')}${casilla('Inicio conversación', 'detalle.aed.eventos.conversacion')}${casilla('Fin de conversación', 'detalle.aed.eventos.fin')}</div>
+      <div class="nv-aed">
+        ${campo('URL', 'detalle.aed.notificaciones', 369, { clase: 'nv-rotulo--url', nombre: 'URL de notificaciones' })}
+        <div class="nv-fila"><span class="nv-rotulo nv-rotulo--eventos">Eventos</span>${casilla('Inicio llamada', 'detalle.aed.eventos.inicio')}${casilla('Inicio conversación', 'detalle.aed.eventos.conversacion')}${casilla('Fin de conversación', 'detalle.aed.eventos.fin')}</div>
+      </div>
       <div class="nv-seccion">Saltar a otro nodo si la llamada no se ha podido atender</div>
-      <div class="nv-fila"><span class="nv-gris nv-rotulo nv-rotulo--largo">El operador no está disponible</span>${destino('detalle.aed.noDisponible', 'El operador no está disponible: nodo', 'gris')}</div>`;
+      <div class="nv-fila"><span class="nv-gris nv-rotulo nv-rotulo--largo">El operador no está disponible</span>${destino('detalle.aed.noDisponible', 'El operador no está disponible: nodo', 'gris', 154)}</div>`;
   }
 
   /* --- Variables */
@@ -841,26 +846,26 @@
         (x, i) => `
         <input class="nv-campo" value="${esc(x.nombre)}" aria-label="Variable ${i + 1}" data-campo="detalle.variables.lista.${i}.nombre" autocomplete="off" />
         <input type="checkbox" class="nv-variables__obligatoria" aria-label="${esc(x.nombre)} obligatoria" data-campo="detalle.variables.lista.${i}.obligatoria" ${x.obligatoria ? 'checked' : ''} />
-        <span class="nv-acciones">${quitarConGuion('detalle.variables.lista', i, x.nombre)}</span>`,
+        <span class="nv-acciones">${quitarConGuion('detalle.variables.lista', i, x.nombre)}</span>
+        ${i === 0 ? eligeVariable('detalle.variables.lista', v.lista.map((y) => y.nombre)) : ''}`,
       )
       .join('');
     const salidas = v.salidas
       .map(
         (x, i) => `
         <span>${esc(x.causa)}</span>
-        ${destino(`detalle.variables.salidas.${i}.destino`, `${x.causa}: nodo salto`, 'cian')}
+        ${destino(`detalle.variables.salidas.${i}.destino`, `${x.causa}: nodo salto`, 'cian', 178)}
         <span class="nv-acciones"><button type="button" class="nv-icono-boton" data-accion="salida-vaciar" data-i="${i}" aria-label="Quitar el nodo de ${esc(x.causa)}">${icono('papelera')}</button></span>`,
       )
       .join('');
     return `
       <div class="nv-seccion nv-seccion--primera">Variables</div>
       <div class="nv-variables nv-variables--tres">
-        <span class="nv-mini__cabeza">Nombre</span><span class="nv-mini__cabeza">Obligatoria</span><span class="nv-mini__cabeza">Acción</span>
-        ${filas}
+        <span class="nv-mini__cabeza">Nombre</span><span class="nv-mini__cabeza">Obligatoria</span><span class="nv-mini__cabeza">Acción</span><span class="nv-mini__cabeza"></span>
+        ${filas || eligeVariable('detalle.variables.lista', [])}
       </div>
-      <div class="nv-fila nv-fila--aire">${eligeVariable('detalle.variables.lista', v.lista.map((x) => x.nombre))}</div>
-      <div class="nv-seccion">Salidas</div>
-      <div class="nv-mini">
+      <div class="nv-seccion nv-seccion--salidas">Salidas</div>
+      <div class="nv-mini nv-mini--salidas">
         <span class="nv-mini__cabeza">Causa</span><span class="nv-mini__cabeza">Nodo salto</span><span class="nv-mini__cabeza">Acciones Nodo</span>
         ${salidas}
       </div>`;
@@ -879,16 +884,20 @@
     const c = 'detalle.condiciones';
     const terminos = Array.from(
       { length: 9 },
-      (_, i) => `<div class="nv-fila"><span style="width: 55px">Término ${i + 1}</span><input class="nv-campo" style="width: 150px" aria-label="Término ${i + 1}" data-campo="${c}.terminos.${i}" value="${esc(leer(`${c}.terminos.${i}`))}" autocomplete="off" /></div>`,
+      (_, i) => `<div class="nv-fila nv-fila--termino"><span class="nv-rotulo nv-rotulo--termino">Término ${i + 1}</span><input class="nv-campo" style="width: 214px" aria-label="Término ${i + 1}" data-campo="${c}.terminos.${i}" value="${esc(leer(`${c}.terminos.${i}`))}" autocomplete="off" /></div>`,
     ).join('');
     const idioma = leer(`${c}.idioma`);
     return `
       <div class="nv-seccion nv-seccion--primera">Introducir DTMF</div>
-      <div class="nv-fila"><span>DTMF</span><input class="nv-campo" style="width: 130px" aria-label="DTMF" data-campo="${c}.dtmf" value="${esc(leer(`${c}.dtmf`))}" inputmode="numeric" autocomplete="off" />
-        ${casilla('Acceder con cualquier otra pulsación', `${c}.cualquierPulsacion`, 'style="margin-left: auto; margin-right: 90px"')}</div>
+      <div class="nv-dos-columnas">
+        <div class="nv-fila nv-fila--junta"><span>DTMF</span><input class="nv-campo" style="width: 119px" aria-label="DTMF" data-campo="${c}.dtmf" value="${esc(leer(`${c}.dtmf`))}" inputmode="numeric" autocomplete="off" /></div>
+        ${casilla('Acceder con cualquier otra pulsación', `${c}.cualquierPulsacion`)}
+      </div>
       <div class="nv-seccion">Idioma</div>
-      <div class="nv-fila"><span>Nodo:</span><select class="nv-select" style="width: 130px" aria-label="Idioma del nodo" data-campo="${c}.idioma"><option value=""></option>${opciones(IDIOMAS, idioma)}</select><span>| Heredado: Español</span>
-        ${casilla('Activar selección de idioma en términos reconocibles', `${c}.idiomaPorTerminos`, 'style="margin-left: auto"')}</div>
+      <div class="nv-dos-columnas nv-dos-columnas--idioma">
+        <div class="nv-fila nv-fila--junta"><span>Nodo:</span><select class="nv-select" style="width: 119px" aria-label="Idioma del nodo" data-campo="${c}.idioma"><option value=""></option>${opciones(IDIOMAS, idioma)}</select><span class="nv-heredado">| Heredado: Español</span></div>
+        ${casilla('Activar selección de idioma en términos reconocibles', `${c}.idiomaPorTerminos`, 'class-extra')}
+      </div>
       <div class="nv-seccion">Términos reconocibles</div>
       ${terminos}`;
   }
@@ -901,23 +910,23 @@
       .join('');
     return `
       <div class="nv-seccion nv-seccion--primera">Configuración Orígenes</div>
-      <div class="nv-caja-doble">
+      <div class="nv-caja-doble nv-caja-doble--origenes">
         <div class="nv-origenes">
           <div class="nv-origenes__fila nv-gris"><span>Familias</span><span>Prefijo</span><span>Origen</span></div>
           <ul aria-label="Orígenes">${filas}</ul>
         </div>
         <div class="nv-caja-doble__form">
-          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Familia:</span><select class="nv-select" style="width: 100px" aria-label="Familia" data-form="formOrigen.familia">${opciones(FAMILIAS, f.familia)}</select></div>
-          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Origen:</span><input class="nv-campo" style="width: 100px" aria-label="Origen" data-form="formOrigen.origen" value="${esc(f.origen)}" autocomplete="off" /></div>
-          <div class="nv-fila"><span class="nv-rotulo nv-rotulo--corto">Descripción:</span><input class="nv-campo" style="width: 100px" aria-label="Descripción" data-form="formOrigen.descripcion" value="${esc(f.descripcion)}" autocomplete="off" /></div>
+          <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--origen">Familia:</span><select class="nv-select" style="width: 110px" aria-label="Familia" data-form="formOrigen.familia">${opciones(FAMILIAS, f.familia)}</select></div>
+          <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--origen">Origen:</span><input class="nv-campo" style="width: 110px" aria-label="Origen" data-form="formOrigen.origen" value="${esc(f.origen)}" autocomplete="off" /></div>
+          <div class="nv-fila nv-fila--prieta"><span class="nv-rotulo nv-rotulo--origen">Descripción:</span><input class="nv-campo" style="width: 110px" aria-label="Descripción" data-form="formOrigen.descripcion" value="${esc(f.descripcion)}" autocomplete="off" /></div>
           <div class="nv-caja-doble__botones">
             <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="origen-anadir">Añadir origen</button>
             <button type="button" class="nv-boton nv-boton--pequeno nv-boton--gris" data-accion="lista-vaciar" data-ruta="detalle.origenes">Borrar todos</button>
           </div>
         </div>
       </div>
-      <div class="nv-fila nv-fila--aire">Fichero</div>
-      <div class="nv-fila">
+      <div class="nv-fichero">Fichero</div>
+      <div class="nv-fila nv-fila--fichero">
         <label class="nv-enlace nv-enlace--fichero">+ Añadir<input type="file" accept=".csv,.txt,text/csv,text/plain" class="nv-oculto" data-accion="origenes-fichero" aria-label="Añadir fichero de orígenes" /></label>
         <span class="nv-archivo">${esc(E.ficheroOrigenes ? E.ficheroOrigenes.nombre : '')}</span>
         <button type="button" class="nv-boton nv-boton--primario nv-boton--pequeno" data-accion="origenes-importar" ${E.ficheroOrigenes ? '' : 'disabled'}>Importar</button>
@@ -960,16 +969,16 @@
       <div class="nv-seccion nv-seccion--primera">Horario</div>
       <div class="nv-fila">
         <label class="nv-etiqueta" for="nv-horario">Horario</label>
-        <select id="nv-horario" class="nv-select" data-accion="horario"><option value="" ${b ? '' : 'selected'}>Ningun horario seleccionado</option>${opciones}${propio}</select>
-        <button type="button" class="nv-enlace" style="margin-left: 32px" data-accion="anadir">Añadir horario</button>
+        <select id="nv-horario" class="nv-select nv-select--horario" data-accion="horario"><option value="" ${b ? '' : 'selected'}>Ningun horario seleccionado</option>${opciones}${propio}</select>
+        <button type="button" class="nv-enlace" style="margin-left: 26px" data-accion="anadir">Añadir horario</button>
       </div>
       <div class="nv-fila">
         <label class="nv-etiqueta" for="nv-caso">Caso</label>
-        <select id="nv-caso" class="nv-select" data-accion="caso">${casos}</select>
+        <select id="nv-caso" class="nv-select nv-select--horario" data-accion="caso">${casos}</select>
       </div>
       ${
         propioSinRepo
-          ? `<div class="nv-fila"><label class="nv-etiqueta nv-etiqueta--gris" for="nv-nombre-horario">Nombre</label><input id="nv-nombre-horario" class="nv-campo nv-campo--nombre" style="margin-left: 0" data-accion="nombre" placeholder="Nuevo horario (escriba aqui el nuevo nombre)" value="${esc(b.propio.nombre || '')}" /></div>`
+          ? `<div class="nv-fila"><label class="nv-etiqueta nv-etiqueta--gris" for="nv-nombre-horario">Nombre</label><input id="nv-nombre-horario" class="nv-campo nv-campo--nombre" data-accion="nombre" placeholder="Nuevo horario (escriba aqui el nuevo nombre)" value="${esc(b.propio.nombre || '')}" /></div>`
           : ''
       }
       ${nota}`;

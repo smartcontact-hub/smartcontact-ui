@@ -380,38 +380,52 @@ textarea {
   list-style: none;
 }
 
+/* Cada nivel entra 22 px: el desplegable del hijo cae bajo el icono del padre, como en producción. */
 .nv-ramas .nv-ramas {
-  position: relative;
-  margin-left: 24px;
-}
-
-/* La línea de puntos que baja del desplegable del padre hasta su último hijo. */
-.nv-ramas .nv-ramas::before {
-  content: '';
-  position: absolute;
-  top: -7px;
-  bottom: 13px;
-  left: -19px;
-  border-left: 1px dotted #b8b8b8;
+  margin-left: 22px;
 }
 
 .nv-rama {
   position: relative;
 }
 
+/* La línea gris continua que une a los hermanos: baja por la columna de sus desplegables y, en el último, se para en su fila. */
 .nv-ramas .nv-ramas > .nv-rama::before {
   content: '';
   position: absolute;
-  top: 13px;
-  left: -19px;
-  width: 15px;
-  border-top: 1px dotted #b8b8b8;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  border-left: 1px solid #d3d3d3;
+}
+
+.nv-ramas .nv-ramas > .nv-rama:first-child::before {
+  top: -3px;
+}
+
+.nv-ramas .nv-ramas > .nv-rama:last-child::before {
+  bottom: auto;
+  height: 12px;
+}
+
+.nv-ramas .nv-ramas > .nv-rama:first-child:last-child::before {
+  height: 15px;
+}
+
+/* El tramo que llega de la línea al icono (en una hoja, a través del hueco del desplegable). */
+.nv-ramas .nv-ramas > .nv-rama::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 5px;
+  width: 11px;
+  border-top: 1px solid #d3d3d3;
 }
 
 .nv-rama__fila {
   display: flex;
   align-items: center;
-  height: 26px;
+  height: 24px;
   white-space: nowrap;
 }
 
@@ -424,9 +438,9 @@ textarea {
   justify-content: center;
   width: 11px;
   height: 11px;
-  margin-right: 12px;
+  margin-right: 5px;
   padding: 0;
-  border: 1px solid #bbb;
+  border: 1px solid #c8c8c8;
   background: #fff;
   cursor: pointer;
 }
@@ -455,9 +469,9 @@ textarea {
 .nv-nodo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 3px;
   height: 22px;
-  padding: 0 3px 0 1px;
+  padding: 0 6px 0 2px;
   border: 1px solid transparent;
   border-radius: 2px;
   background: none;
@@ -520,7 +534,7 @@ textarea {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: 0 14px 13px 27px;
+  padding: 0 14px 8px 27px;
 }
 
 .nv-panel__cerrar {
@@ -542,32 +556,35 @@ textarea {
 
 .nv-panel__cabeza {
   display: flex;
-  align-items: flex-end;
-  gap: 32px;
-  padding: 23px 16px 0 7px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 31px 13px 0 11px;
 }
 
 .nv-panel__nombre {
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+  margin-top: 10px;
 }
 
 .nv-panel__nombre .nv-icono {
-  width: 26px;
-  height: 26px;
-  margin-top: -2px;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -3px;
 }
 
 .nv-panel__nombre input {
-  flex: 1;
+  flex: 0 1 281px;
+  width: 281px;
   min-width: 0;
-  max-width: 305px;
-  height: 35px;
+  height: 33px;
   padding: 0 8px;
-  border: 1px solid #d2d6e0;
+  border: 1px solid #e3e6ed;
   border-radius: 4px;
   font-size: 17px;
   color: #a3a8b0;
@@ -576,41 +593,52 @@ textarea {
 .nv-accion {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 
 .nv-accion label {
   font-size: 14px;
+  line-height: 17px;
   color: #333;
 }
 
 .nv-accion__fila {
   display: flex;
-  align-items: flex-end;
-  gap: 40px;
+  flex: none;
+  align-items: flex-start;
+  gap: 38px;
+}
+
+/* Sin el desplegable de AI, el de la acción acaba 40 px antes. */
+.nv-accion__fila--sola {
+  margin-right: 40px;
 }
 
 .nv-select-grande {
-  width: 155px;
-  height: 35px;
-  padding: 0 8px;
+  width: 143px;
+  height: 32px;
+  padding: 0 6px;
   border: 1px solid #d2d6e0;
   border-radius: 4px;
   background: #fff;
-  font-size: 13px;
+  font-size: 12px;
   color: #000;
   opacity: 1;
 }
 
+.nv-select-grande--ia {
+  width: 93px;
+}
+
 .nv-select-grande--corto {
-  width: 100px;
-  margin-bottom: 0;
-  align-self: flex-start;
+  width: 92px;
+  margin-top: 10px;
+  padding: 0 4px;
 }
 
 .nv-pestanas {
   display: flex;
-  margin: 18px 0 0 -14px;
+  margin: 16px -3px 0 -1px;
   border-bottom: 1px solid #ddd;
 }
 
@@ -638,8 +666,7 @@ textarea {
 .nv-panel__cuerpo {
   flex: 1;
   min-height: 0;
-  margin-left: -14px;
-  padding-right: 8px;
+  margin: 0 -3px 0 -1px;
   overflow-y: auto;
   scrollbar-color: #6d768c transparent;
   scrollbar-width: thin;
@@ -647,7 +674,7 @@ textarea {
 
 .nv-segmentos {
   display: flex;
-  margin: 9px 0 12px;
+  margin: 8px 0 20px;
   border: 1px solid #cfd3de;
   border-radius: 3px;
   overflow: hidden;
@@ -655,7 +682,7 @@ textarea {
 
 .nv-segmento {
   flex: 1;
-  height: 26px;
+  height: 22px;
   padding: 0;
   border: 0;
   border-right: 1px solid #cfd3de;
@@ -675,15 +702,15 @@ textarea {
 }
 
 .nv-seccion {
-  margin: 14px 0 14px;
-  padding-bottom: 6px;
+  margin: 14px 0 8px;
+  padding-bottom: 5px;
   border-bottom: 2px solid #ddd;
   font-size: 12.5px;
   color: #000;
 }
 
 .nv-seccion--primera {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 .nv-fila {
@@ -699,9 +726,12 @@ textarea {
   margin-top: 4px;
 }
 
+/* «Horario» y «Caso»: los desplegables empiezan a 51 px, como en producción. */
 .nv-etiqueta {
   flex: none;
-  width: 60px;
+  width: 46px;
+  margin-right: -5px;
+  white-space: nowrap;
 }
 
 .nv-etiqueta--gris {
@@ -715,7 +745,7 @@ textarea {
   border: 1px solid #d2d6e0;
   border-radius: 2px;
   background: #fff;
-  font-size: 13px;
+  font-size: 12px;
   color: #000;
   opacity: 1;
 }
@@ -730,8 +760,8 @@ textarea {
 }
 
 .nv-campo--nombre {
-  width: 300px;
-  margin-left: 20px;
+  width: 276px;
+  margin-left: 18px;
 }
 
 .nv-enlace {
@@ -754,7 +784,7 @@ textarea {
 
 .nv-nota {
   max-width: 560px;
-  margin: 8px 0 0 70px;
+  margin: 8px 0 0 51px;
   font-size: 12px;
   line-height: 1.45;
   color: #777;
@@ -772,7 +802,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 12px;
   color: #777;
 }
 
@@ -783,16 +813,17 @@ textarea {
 /* La semana: siete días, tres pares de inicio y fin (las tres franjas de Voice). */
 .nv-semana {
   margin-top: 40px;
-  padding: 26px 19px 20px;
+  padding: 22px 30px 20px 17px;
   border: 1px solid #d2d6e0;
   border-bottom-width: 0;
 }
 
+/* La rejilla de producción: rótulo de 36 px y siete columnas de 44 px a 70 px una de otra. */
 .nv-semana__rejilla {
   display: grid;
-  grid-template-columns: 67px repeat(7, 48px);
-  column-gap: 27px;
-  row-gap: 10px;
+  grid-template-columns: 36px repeat(7, 44px);
+  column-gap: 26px;
+  row-gap: 8px;
   align-items: center;
   font-size: 12.5px;
   color: #000;
@@ -804,7 +835,7 @@ textarea {
 }
 
 .nv-hora {
-  width: 48px;
+  width: 44px;
   height: 15px;
   padding: 0 3px;
   border: 1px solid #d2d6e0;
@@ -824,7 +855,7 @@ textarea {
   display: flex;
   align-items: center;
   gap: 22px;
-  margin: 26px 0 10px;
+  margin: 18px 0 8px;
   font-size: 12.5px;
   color: #000;
 }
@@ -839,7 +870,7 @@ textarea {
 }
 
 .nv-festivos__caja {
-  min-height: 80px;
+  min-height: 102px;
   padding: 6px 8px;
   border: 1px solid #d2d6e0;
   font-size: 12.5px;
@@ -870,25 +901,39 @@ textarea {
 }
 
 /* Tablas del panel: intenciones, variables, orígenes. */
+/* Intenciones: columnas de 153 px (el campo de 140 y la pastilla de 151); salidas, de 183 y 202. */
 .nv-mini {
   display: grid;
-  grid-template-columns: 160px 165px 1fr;
+  grid-template-columns: 153px 152px 1fr;
   align-items: center;
-  column-gap: 14px;
   row-gap: 14px;
   font-size: 12.5px;
 }
 
+.nv-mini--salidas {
+  grid-template-columns: 183px 202px 1fr;
+  row-gap: 18px;
+}
+
 .nv-mini__cabeza {
-  margin-bottom: -4px;
-  padding-bottom: 7px;
+  align-self: end;
+  margin-bottom: -2px;
+  padding-bottom: 6px;
   border-bottom: 1px solid #d3d3d3;
   color: #233155;
 }
 
 .nv-mini .nv-campo {
-  width: 100%;
+  width: 140px;
   height: 20px;
+}
+
+.nv-mini .nv-acciones {
+  padding-left: 7px;
+}
+
+.nv-mini--salidas .nv-acciones {
+  padding-left: 0;
 }
 
 .nv-pastilla {
@@ -912,6 +957,7 @@ textarea {
 .nv-texto {
   width: 100%;
   min-height: 62px;
+  margin: 0;
   padding: 6px 6px;
   border: 1px solid #d2d6e0;
   font-size: 11px;
@@ -924,7 +970,11 @@ textarea {
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  padding: 10px 8px 0 0;
+  padding: 10px 28px 0 0;
+}
+
+.nv-pie .nv-boton {
+  height: 22px;
 }
 
 .nv-pie__estado {
@@ -1127,16 +1177,245 @@ textarea {
   width: 128px;
 }
 
+/* Las columnas de rótulos de cada pestaña, medidas en producción (el hueco de la fila, 10 px, aparte). */
+.nv-rotulo--ia {
+  width: 174px;
+  line-height: 1.1;
+}
+
+.nv-rotulo--termino {
+  width: 55px;
+  white-space: nowrap;
+}
+
 .nv-rotulo--corto {
-  width: 80px;
+  width: 122px;
+  white-space: nowrap;
+}
+
+.nv-rotulo--origen {
+  width: 116px;
+  white-space: nowrap;
+}
+
+.nv-rotulo--transfer {
+  width: 141px;
 }
 
 .nv-rotulo--aed {
-  width: 110px;
+  width: 98px;
+  white-space: nowrap;
+}
+
+.nv-rotulo--url {
+  width: 86px;
+}
+
+.nv-rotulo--eventos {
+  width: 89px;
 }
 
 .nv-rotulo--largo {
-  width: 170px;
+  width: 177px;
+  white-space: nowrap;
+}
+
+.nv-aed .nv-fila {
+  gap: 5px;
+  min-height: 22px;
+}
+
+.nv-aed .nv-fila + .nv-fila {
+  margin-top: 3px;
+}
+
+.nv-aed .nv-check {
+  margin-right: 6px;
+}
+
+.nv-aed + .nv-seccion {
+  margin-top: 10px;
+}
+
+/* Locución: los aires de producción entre la voz, el texto y el audio. */
+.nv-voz {
+  margin-top: 20px;
+}
+
+.nv-voz--salto {
+  margin-top: 4px;
+  padding: 0 0 26px 19px;
+  border-bottom: 1px solid #cfcfcf;
+}
+
+.nv-fila--texto {
+  margin-top: 31px;
+}
+
+.nv-visto {
+  margin-left: 2px;
+  font-size: 15px;
+  color: #000;
+}
+
+.nv-texto--locucion {
+  height: 90px;
+  margin-top: 10px;
+}
+
+.nv-fila--audio {
+  margin-top: 8px;
+}
+
+.nv-seccion--espera {
+  margin-top: 18px;
+}
+
+/* Voz+Dtmf: la columna derecha empieza a 296 px, como en producción. */
+.nv-dos-columnas {
+  display: grid;
+  grid-template-columns: 296px 1fr;
+  align-items: center;
+  min-height: 26px;
+}
+
+.nv-fila--junta {
+  gap: 5px;
+}
+
+.nv-dos-columnas--idioma {
+  padding: 3px 0 9px;
+}
+
+.nv-heredado {
+  margin-left: -2px;
+  white-space: nowrap;
+}
+
+.nv-check--bajo {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.nv-fila--termino {
+  gap: 4px;
+  min-height: 24px;
+}
+
+.nv-fila--contexto {
+  margin-top: 21px;
+}
+
+.nv-fila--contexto + .nv-fila--contexto {
+  margin-top: 2px;
+}
+
+/* Salto: «CONDICIÓN» sin raya, con el visto caído a la derecha; la fila del nodo, y el texto a la altura de la pastilla. */
+.nv-condicion {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: #000;
+}
+
+.nv-condicion__visto {
+  position: relative;
+  top: 9px;
+  margin-left: -4px;
+  font-size: 16px;
+}
+
+.nv-fila--salto {
+  gap: 0;
+  margin-top: 26px;
+}
+
+.nv-select--salto {
+  width: 84px;
+  padding: 0 0 0 4px;
+  font-size: 11px;
+}
+
+.nv-salto__nodo {
+  display: inline-flex;
+  width: 117px;
+  margin-left: 33px;
+  overflow: visible;
+}
+
+.nv-fila--salto > .nv-icono-boton {
+  margin-left: 69px;
+}
+
+.nv-fila--salto > .nv-check--bajo {
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.nv-fila--salto > .nv-check--bajo input {
+  margin-left: 3px;
+}
+
+.nv-fila--locucion-salto {
+  align-items: center;
+  gap: 0;
+  margin-top: 13px;
+}
+
+.nv-fila--locucion-salto .nv-radios {
+  width: 119px;
+  padding-top: 0;
+}
+
+.nv-fila--locucion-salto .nv-texto {
+  flex: 1;
+  height: 87px;
+}
+
+/* Transferencia */
+.nv-fila--prieta {
+  min-height: 22px;
+}
+
+.nv-fila + .nv-fila--prieta {
+  margin-top: 3px;
+}
+
+.nv-check--cola {
+  margin-left: 11px;
+}
+
+.nv-caja-doble__form > .nv-fila--prieta:first-child {
+  margin-bottom: 5px;
+}
+
+.nv-fila--transfer-salto {
+  gap: 5px;
+}
+
+.nv-fila--transfer-salto + .nv-fila--transfer-salto {
+  margin-top: 26px;
+}
+
+/* Orígenes */
+.nv-fichero {
+  margin-top: 26px;
+  font-size: 12.5px;
+  color: #000;
+}
+
+.nv-fila--fichero {
+  gap: 15px;
+  min-height: 24px;
+  margin-top: 0;
+}
+
+.nv-archivo:empty {
+  display: none;
+}
+
+.nv-select--horario {
+  width: 278px;
 }
 
 .nv-fila--aire {
@@ -1150,7 +1429,7 @@ textarea {
 .nv-radios {
   display: flex;
   flex: none;
-  gap: 10px;
+  gap: 8px;
   padding-top: 18px;
 }
 
@@ -1177,19 +1456,19 @@ textarea {
 }
 
 .nv-destino--gris {
-  width: 115px;
-  height: 15px;
+  width: 164px;
+  height: 21px;
   border-color: #8a8a8a;
   background: #8a8a8a;
   color: #8a8a8a;
 }
 
 .nv-destino--boton {
-  width: 105px;
-  height: 16px;
+  width: 150px;
+  height: 18px;
   border-color: #dcdcdc;
   background: #e6e6e6;
-  font-size: 10.5px;
+  font-size: 11.5px;
   color: #333;
 }
 
@@ -1264,31 +1543,45 @@ textarea {
   background-image: linear-gradient(#c0392b, #c0392b);
 }
 
+/* Variables: el nombre en 132 px; «Selecciona Variable» a 295 px, a la derecha de la primera fila. */
 .nv-variables {
   display: grid;
-  grid-template-columns: 130px 1fr;
+  grid-template-columns: 159px 136px 1fr;
   align-items: center;
-  column-gap: 26px;
-  row-gap: 10px;
+  row-gap: 14px;
   font-size: 12.5px;
 }
 
 .nv-variables--tres {
-  grid-template-columns: 92px 56px 1fr;
-  column-gap: 14px;
+  grid-template-columns: 153px 65px 77px 1fr;
 }
 
-.nv-variables .nv-campo {
-  width: 100%;
+.nv-variables > .nv-variable,
+.nv-variables > .nv-campo {
+  grid-column: 1;
+}
+
+.nv-variables > .nv-elige-variable {
+  grid-column: -2 / -1;
+  justify-self: start;
+}
+
+.nv-variables .nv-campo,
+.nv-variable {
+  width: 132px;
   height: 20px;
 }
 
 .nv-variables__obligatoria {
   justify-self: center;
+  margin: 0;
+}
+
+.nv-variables--tres .nv-acciones {
+  padding-left: 14px;
 }
 
 .nv-variable {
-  height: 20px;
   padding: 1px 4px;
   border: 1px solid #d2d6e0;
   color: #333;
@@ -1310,15 +1603,30 @@ textarea {
 }
 
 /* Transferencia y orígenes: la lista a la izquierda y el formulario a la derecha, en una caja. */
+/* Transferencia y orígenes: la lista a la izquierda y el formulario a la derecha, en una caja (mitad y mitad en Transfer). */
 .nv-caja-doble {
   display: flex;
-  min-height: 126px;
+  min-height: 163px;
   margin-top: 6px;
   border: 1px solid #d2d6e0;
 }
 
+.nv-caja-doble--transfer {
+  min-height: 188px;
+  margin-top: 15px;
+}
+
+.nv-caja-doble--origenes {
+  margin-top: 23px;
+}
+
+.nv-caja-doble--origenes .nv-caja-doble__botones {
+  gap: 11px;
+  margin-top: 17px;
+}
+
 .nv-caja-doble > :first-child {
-  flex: 1;
+  flex: 1 1 50%;
   min-width: 0;
   margin: 0;
   padding: 6px 8px;
@@ -1326,17 +1634,28 @@ textarea {
   list-style: none;
 }
 
+.nv-caja-doble--origenes > :first-child {
+  flex-basis: 52.7%;
+  padding: 10px 0 0 21px;
+}
+
 .nv-caja-doble__form {
-  width: 210px;
-  padding: 6px 8px;
+  flex: 1 1 50%;
+  min-width: 0;
+  padding: 2px 4px 6px 13px;
+}
+
+.nv-caja-doble--origenes .nv-caja-doble__form {
+  flex-basis: 47.3%;
+  padding-top: 11px;
 }
 
 .nv-caja-doble__botones {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 27px;
 }
 
 .nv-boton--gris {
@@ -1362,5 +1681,10 @@ textarea {
 }
 
 .nv-origenes__fila {
-  grid-template-columns: 96px 70px 1fr 22px;
+  grid-template-columns: 138px 93px 1fr 22px;
+}
+
+.nv-origenes > .nv-origenes__fila {
+  margin-right: 10px;
+  border-bottom: 1px solid #e3e3e3;
 }
