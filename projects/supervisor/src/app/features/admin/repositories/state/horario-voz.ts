@@ -6,7 +6,7 @@ export interface ItemDeUso {
   /** Etiquetas del sitio: los canales de un grupo, el producto de Voice. */
   readonly etiquetas: readonly string[];
   readonly grupoId?: number;
-  /** A dónde lleva su nombre, si no es un grupo: el nodo en el clon del Diseñador VUI (DD-303, DD-304). */
+  /** A dónde lleva su nombre, si no es un grupo: el nodo en el clon del Diseñador VUI (DD-303, DD-305). */
   readonly enlace?: { readonly ruta: readonly (string | number)[]; readonly query: Readonly<Record<string, string>> };
 }
 

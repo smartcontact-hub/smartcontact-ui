@@ -199,7 +199,7 @@ Expone todo lo que PrimeNG documenta.
 
 Expone todo lo que PrimeNG documenta.
 
-### `sc-skeleton` · 4 usos · primeng/skeleton
+### `sc-skeleton` · 6 usos · primeng/skeleton
 
 Expone todo lo que PrimeNG documenta.
 

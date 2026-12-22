@@ -1,5 +1,5 @@
 /*
- * Iconos del clon del Diseñador VUI (DD-304): los trazos de Material Symbols Outlined (Apache 2.0), sacados de
+ * Iconos del clon del Diseñador VUI (DD-305): los trazos de Material Symbols Outlined (Apache 2.0), sacados de
  * @fontsource-variable/material-symbols-outlined con peso 400, tamaño óptico 20 y relleno 0 o 1 según el icono de
  * producción. Caja de 960 × 960. Se nombran por lo que pintan en el diseñador, no por su nombre de Material: el gate de
  * la fuente de iconos del DS cuenta cada nombre de Material escrito en el código.

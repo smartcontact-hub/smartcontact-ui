@@ -112,7 +112,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       {
         labelKey: 'sidebar.vui_designer',
         icon: 'workflow',
-        /* El clon literal de producción (DD-304); la versión con el DS sigue en /vui-designer. */
+        /* El clon literal de producción (DD-305); la versión con el DS sigue en /vui-designer. */
         path: '/vui',
       },
       {

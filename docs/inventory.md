@@ -92,7 +92,7 @@
 | `sc-section-card` | CUSTOM | ready | — | 10 inputs | sc-button | ✓ | 41 |
 | `sc-select` | EXTENDED | ready | primeng/select | 30 inputs | sc-field-label sc-field-msg | ✓ | 77 |
 | `sc-selectbutton` | EXTENDED | ready | primeng/selectbutton | 15 inputs | sc-field-msg | ✓ | 30 |
-| `sc-skeleton` | EXTENDED | ready | primeng/skeleton | 6 inputs | — | ✓ | 4 |
+| `sc-skeleton` | EXTENDED | ready | primeng/skeleton | 6 inputs | — | ✓ | 6 |
 | `sc-slot` | CUSTOM | experimental (sin maestro en el Kit) | — | 4 inputs | — | ✓ | 12 |
 | `sc-step-marker` | CUSTOM | experimental (sin maestro en el Kit ni demo) | — | 1 inputs | — | — | — |
 | `sc-sticky-form-header` | CUSTOM | deprecated | — | 4 inputs | sc-button | ✓ | — |

@@ -213,7 +213,7 @@ import { Component, input } from '@angular/core';
           </g>
         }
         @case ('lab-vui-clon') {
-          <!-- Diseñador VUI calcado del de hoy (DD-304): una sola ventana, el árbol a la izquierda con su nodo elegido, la barra
+          <!-- Diseñador VUI calcado del de hoy (DD-305): una sola ventana, el árbol a la izquierda con su nodo elegido, la barra
                de scroll que los separa y, a la derecha, las pestañas, Voz+Dtmf | Horarios | Origen y la rejilla de la semana
                con tres pares de inicio y fin por día, escrita de lunes a viernes. -->
           <g class="arte__formas">

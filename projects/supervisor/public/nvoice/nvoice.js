@@ -1,5 +1,5 @@
 /*
- * CLON DEL DISEÑADOR VUI DE PRODUCCIÓN (DD-304). Pinta la lista de servicios y el diseñador de flujos como los pinta hoy
+ * CLON DEL DISEÑADOR VUI DE PRODUCCIÓN (DD-305). Pinta la lista de servicios y el diseñador de flujos como los pinta hoy
  * nvoice dentro del Supervisor, con la pestaña Condiciones › Horarios de la fase 1 acordada con desarrollo el 2026-12-17:
  *
  * - Todos los nodos tienen Condiciones › Horarios, como en producción.

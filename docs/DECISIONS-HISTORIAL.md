@@ -37,7 +37,7 @@
 
 ---
 
-## DD-304 · 2026-12-22 — Diseñador VUI calcado del de producción, dentro del Supervisor en un iframe, con los horarios de la fase 1 en todos los nodos (prototipo experimental)
+## DD-305 · 2026-12-22 — Diseñador VUI calcado del de producción, dentro del Supervisor en un iframe, con los horarios de la fase 1 en todos los nodos (prototipo experimental)
 
 **Contexto** · La versión del Diseñador VUI hecha con el DS (DD-303) enseña los horarios en un nodo, pero no se parece a
 lo que usan hoy: cuesta comparar y presentar el cambio a quien conoce la pantalla de producción. Producción la sirve el

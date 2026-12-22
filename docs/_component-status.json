@@ -1919,7 +1919,7 @@
       "estado": "ready",
       "faltas": [],
       "retirado": null,
-      "usedInSupervisor": 4,
+      "usedInSupervisor": 6,
       "cuando": "Para el hueco de lo que está cargando, con su forma. Evita el salto que da aparecer de golpe.",
       "sobreObsoleto": [],
       "fuente": "projects/ui-smartcontact/src/lib/components/skeleton/sc-skeleton.component.ts"

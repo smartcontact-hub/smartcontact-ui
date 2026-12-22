@@ -2,7 +2,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { disableAnimations, forceLightTheme, goto } from './helpers';
 
 /*
- * El clon literal del Diseñador VUI de producción (DD-304, rama experimental). El menú lo abre dentro de un iframe, como
+ * El clon literal del Diseñador VUI de producción (DD-305, rama experimental). El menú lo abre dentro de un iframe, como
  * producción abre nvoice; cualquier nodo tiene Condiciones › Horarios con los horarios de Repositorios, y en la fase 1
  * cambiar sus horas en el nodo lo hace propio del nodo.
  */

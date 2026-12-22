@@ -50,7 +50,7 @@ function horarioDelClon(v: unknown): HorarioDeNodo | null | undefined {
 }
 
 /**
- * EL DISEÑADOR VUI, CLON LITERAL DE PRODUCCIÓN (DD-304, rama experimental claude/vui-clon). Producción enseña el diseñador
+ * EL DISEÑADOR VUI, CLON LITERAL DE PRODUCCIÓN (DD-305, rama experimental claude/vui-clon). Producción enseña el diseñador
  * de nvoice en un iframe dentro del Supervisor; aquí el iframe carga su réplica (`public/nvoice/`), que se pinta con los
  * valores de producción y no con el DS (como agent y cuscare, DD-35, DD-37).
  *

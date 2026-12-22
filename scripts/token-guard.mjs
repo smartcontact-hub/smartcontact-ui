@@ -57,7 +57,7 @@ const FONT_ALLOW = new Set([]);
  * según dónde viviera el CSS: eso era la incoherencia, no cuscare.
  *
  * `projects/supervisor/public/nvoice/` es el clon del Diseñador VUI de producción que el Supervisor
- * carga en un iframe, como el iframe de producción (DD-304): mismo motivo, sus medidas salen del
+ * carga en un iframe, como el iframe de producción (DD-305): mismo motivo, sus medidas salen del
  * producto real.
  */
 const REPLICA_APPS = ['projects/agent/', 'projects/agent-mini/', 'projects/cuscare/', 'projects/supervisor/public/nvoice/'];

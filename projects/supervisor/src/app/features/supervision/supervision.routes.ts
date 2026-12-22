@@ -44,7 +44,7 @@ export const supervisionRoutes: Routes = [
   },
   { path: 'scc', loadComponent: placeholder },
   {
-    /* El diseñador VUI, clon literal del de producción (DD-304, rama experimental claude/vui-clon): el menú lleva aquí. La
+    /* El diseñador VUI, clon literal del de producción (DD-305, rama experimental claude/vui-clon): el menú lleva aquí. La
      * versión con el DS sigue en `vui-designer`. */
     path: 'vui',
     data: { breadcrumb: { labelKey: 'sidebar.vui_designer' } },
