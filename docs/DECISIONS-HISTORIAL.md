@@ -37,6 +37,26 @@
 
 ---
 
+## DD-304 · 2026-12-22 — Ley SAC: los filtros, en la talla normal de los campos (enmienda DD-299, solo la talla)
+
+**Contexto** · DD-299 puso los cuatro filtros del monitor en `sm` (letra de 12 px, campo de 27) para compactar la barra
+que se queda fija. La barra de filtros de Conversaciones va en la talla normal, así que el mismo control se leía a dos tallas.
+
+**Decisión** · Servicio, Tipo de cliente, Idioma y Período van en la talla normal del DS, sin `size`: letra de 14 px y
+campo de 32,5. La barra pasa de 75,5 a 80,5 px de alto. Lo demás de DD-299 sigue igual: `sticky`, el iframe del alto de la
+ventana, los 10,5 px de aire vertical, la sombra al pegarse y el cierre de lo que se despliega.
+
+**Razón** · Consistencia con los demás flujos: el mismo campo se lee igual en todas las pantallas. Cuesta 5 px de alto.
+Medido en local con el iframe a 1207 px y con la ventana a 1440 y 1920: los cuatro caben en una fila sin recortar el
+texto, la barra sigue pegada al bajar y el calendario sale por encima de ella. Nada del monitor dependía de su alto.
+
+**Descartadas** · Seguir en `sm`: gana 5 px a cambio de una talla distinta de la de los demás flujos.
+
+**Consecuencias** · Cambia R-34 de los requerimientos para BI: campos en el tamaño por defecto de PrimeNG, sin
+`size="small"`. «Exportar» y la tabla de detalle siguen en `sm`. Prueba: `e2e/supervisor/ley-sac.spec.ts`.
+
+---
+
 ## DD-302 · 2026-12-18 — Horarios en dos fases: la fase 1, como Voice hoy (tres franjas por día, sin zona y el aviso de guardar con dos botones); la entrega entera, congelada para la fase 2 (enmienda DD-271, DD-289 y DD-294)
 
 **Contexto** · Al revisar la entrega de Horarios (SISMAC-4455), desarrollo midió que construirla tal cual obligaba a cambiar
@@ -155,6 +175,8 @@ sección acababa de 121 px por encima del índice (la General de la cuenta, en e
 366 px medido en agente y grupo; quedan como estaban hasta que se decida llevarlo al molde.
 
 ## DD-299 · 2026-12-17 — Ley SAC: los filtros se quedan arriba al bajar; el iframe ocupa la ventana y el monitor hace scroll dentro (enmienda DD-290 R-2)
+
+> **Enmendada después** · la talla de los campos por DD-304 (2026-12-22): los filtros van en la talla normal (14 px) y la barra mide 80,5 px. Lo vigente es lo que dice esa entrada; lo demás sigue igual.
 
 **Contexto** · En la revisión con BI del 2026-12-17 se pide que la cabecera de filtros del monitor quede fija al hacer
 scroll y que sea más compacta, para que quepan más datos y se escaneen antes. El monitor vivía en un iframe que crecía

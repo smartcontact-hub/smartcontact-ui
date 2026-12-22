@@ -13,11 +13,17 @@ documento: no hace falta usar nuestro código.
 Notación: **R** son los requerimientos, **CA** los criterios de aceptación. «Debe» es obligatorio y «puede» es opcional.
 Los números no se reutilizan: un requerimiento que sale queda como «Retirado», con su motivo.
 
+### Cambios del 2026-12-22 (talla de los filtros)
+
+1. **Los cuatro filtros van en el tamaño normal de los campos** (R-34, cambia): letra de 14 px, sin `size="small"`, como
+   los filtros de Conversaciones. La barra pasa a medir unos 80 px de alto. Lo demás de R-34 sigue igual.
+
 ### Cambios del 2026-12-17 (filtros fijos)
 
 1. **Los filtros se quedan arriba al bajar** (R-34): la caja de filtros es `position: sticky` y queda pegada al borde
-   de arriba del iframe mientras el resto hace scroll por debajo. Más compacta: campos pequeños y menos aire dentro. Lo
-   que abren sale por encima de ella y se cierra al clicar fuera del iframe, con Escape y al bajar (CA-12).
+   de arriba del iframe mientras el resto hace scroll por debajo. Más compacta: campos pequeños (cambia el
+   2026-12-22) y menos aire dentro. Lo que abren sale por encima de ella y se cierra al clicar fuera del iframe, con
+   Escape y al bajar (CA-12).
 2. **El iframe ocupa la ventana y hace scroll por dentro** (R-2, cambia): el Supervisor le da el alto que queda bajo el
    título, y quien hace scroll es el documento del monitor. Un `sticky` dentro de un iframe que crece hasta su contenido
    no se pega nunca, porque ahí no hace scroll nada. Sigue habiendo una sola barra (CA-1): la página ya no se mueve.
@@ -136,8 +142,8 @@ queda arriba al bajar (R-34).
 
 **R-34. Filtros fijos y compactos.** La caja de filtros es `position: sticky; top: 0`, por encima de todo lo que pasa
 por debajo (la cabecera de la tabla de detalle incluida), y queda pegada al borde de arriba del iframe mientras el resto
-hace scroll. Compacta: campos en tamaño pequeño (`size="small"` en PrimeNG, 27 px de alto) y 10,5 px de aire arriba y
-abajo dentro de la caja; con los rótulos, unos 76 px en total. Pegada, lleva una sombra suave y sus esquinas de arriba
+hace scroll. Campos en el tamaño normal de PrimeNG (sin `size`: letra de 14 px y 32,5 px de alto) y 10,5 px de aire arriba
+y abajo dentro de la caja; con los rótulos, unos 80 px en total. Pegada, lleva una sombra suave y sus esquinas de arriba
 rectas contra el borde. Su capa queda justo por debajo de la de los desplegables, para que el calendario y los
 desplegables que abre salgan por encima de ella y no tapados por su borde de abajo.
 

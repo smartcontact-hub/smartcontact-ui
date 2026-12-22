@@ -15,6 +15,7 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  *      «Agrupar por» apaga lo que daría una sola barra. El calendario cabe en el iframe de un móvil.
  *   6. Los filtros se quedan arriba al bajar (DD-299): el iframe ocupa la ventana y el monitor hace scroll dentro. Lo que
  *      abren se cierra al clicar fuera del iframe, con Escape y al bajar, y sale por encima de la barra.
+ *   7. Los filtros van en la talla normal de los campos, 14 px (DD-304), y caben en una fila a 1207 px de iframe.
  */
 
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -152,6 +153,29 @@ test('los filtros se quedan arriba al bajar: el iframe ocupa la ventana y hace s
   const iframe = (await page.locator(IFRAME).boundingBox())!;
   expect(Math.round((await filtros.boundingBox())!.y), 'pegados al borde de arriba del iframe').toBe(Math.round(iframe.y));
   await expect(f.getByLabel('Período')).toBeInViewport();
+});
+
+test('los filtros van en la talla normal de los campos y caben en una fila a 1207 px (DD-304)', async ({ page }) => {
+  const f = await abrir(page);
+  const ancho = async () => (await page.locator(IFRAME).boundingBox())!.width;
+  await page.setViewportSize({ width: 1207 + 1440 - (await ancho()), height: 900 });
+  await expect.poll(ancho).toBe(1207);
+
+  const campos = f.locator('.sac__filters').locator('.p-select, .p-datepicker');
+  await expect(campos).toHaveCount(4);
+  const medidas = await campos.evaluateAll((els) =>
+    els.map((el) => {
+      const texto = el.querySelector('.p-select-label, input')!;
+      return {
+        letra: getComputedStyle(texto).fontSize,
+        cabe: texto.scrollWidth <= texto.clientWidth,
+        y: Math.round(el.getBoundingClientRect().y),
+      };
+    }),
+  );
+  expect(medidas.map((m) => m.letra), 'la letra de los cuatro campos').toEqual(Array(4).fill('14px'));
+  expect(medidas.every((m) => m.cabe), 'ningún valor se recorta').toBe(true);
+  expect(new Set(medidas.map((m) => m.y)).size, 'los cuatro en una fila').toBe(1);
 });
 
 test('el calendario del período cabe en el iframe de un móvil', async ({ page }) => {
