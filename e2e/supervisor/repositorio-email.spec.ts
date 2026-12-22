@@ -455,3 +455,35 @@ test('un solo suelo (DD-300): la caja del índice y la de la sección acaban a l
     expect(seccion - blanca, `${ruta}: gris bajo la última caja blanca`).toBeLessThan(24);
   }
 });
+
+test('la cuenta guarda la contraseña sin enseñarla, la prueba puede fallar y se vuelve a la pestaña del enlace (DD-307)', async ({ page }) => {
+  await goto(page, 'admin/emails/cuentas/editar/1?seccion=correo');
+  const pass = page.locator('#mailbox-incoming-password');
+  // La guardada no llega al campo: vacío, con su ayuda, y la cuenta se puede guardar sin escribirla otra vez.
+  await expect(pass).toHaveValue('');
+  await expect(page.locator('#mailbox-incoming-password-msg')).toHaveText('Hay una guardada. Escribe otra solo para cambiarla');
+  await page.getByRole('button', { name: 'Probar entrada' }).click();
+  await expect(page.getByText('Conexión correcta con el servidor de entrada')).toBeVisible();
+  // Con un servidor que no responde, la prueba lo dice; tocar un dato quita el resultado.
+  await page.locator('#mailbox-incoming-host').fill('imap.otro-servidor.com');
+  await expect(page.getByText('Conexión correcta con el servidor de entrada')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Probar entrada' }).click();
+  await expect(page.getByText('No se ha podido conectar con el servidor de entrada. Revisa los cuatro datos')).toBeVisible();
+  // Guardar sin escribir la contraseña la conserva: sigue sin verse y sigue contando como puesta.
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  await expect(page.getByText('Cuenta de correo «soporte@example.com» actualizada')).toBeVisible();
+  await page.reload();
+  await expect(pass).toHaveValue('');
+  await expect(page.locator('#mailbox-incoming-password-msg')).toHaveText('Hay una guardada. Escribe otra solo para cambiarla');
+  // Vaciar los otros tres deja el servidor vacío entero: la guardada se va con ellos y no pide nada.
+  for (const dato of ['host', 'port', 'user']) await page.locator(`#mailbox-incoming-${dato}`).fill('');
+  await expect(page.locator('#mailbox-incoming-password-msg')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Guardar', exact: true })).toBeEnabled();
+
+  // Se llega a Triggers por un enlace, se abre uno y la miga vuelve a Triggers.
+  await goto(page, 'admin/emails?vista=triggers');
+  await page.getByRole('row').filter({ hasText: 'Facturas' }).click();
+  await expect(page.locator('#trigger-name')).toBeVisible();
+  await page.locator('sc-top-bar').getByRole('link', { name: 'Email', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Triggers' })).toHaveAttribute('aria-selected', 'true');
+});

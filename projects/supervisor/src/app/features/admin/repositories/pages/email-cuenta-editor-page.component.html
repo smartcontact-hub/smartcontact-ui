@@ -149,6 +149,7 @@
                 fluid
                 [label]="'repositories.emails.mailbox.password' | translate"
                 [value]="form()[side].password"
+                [placeholder]="ejemploDeContrasena(side)"
                 [helperText]="ayudaDeDato(side, 'password')"
                 [error]="errorDeDato(side, 'password')"
                 (valueChange)="setServer(side, 'password', $event)"
@@ -157,10 +158,16 @@
             </div>
           </div>
           <div class="emails__test">
-            <sc-button size="sm" variant="secondary" appearance="outlined" [label]="('repositories.emails.mailbox.test_' + (side === 'incoming' ? 'inbox' : 'outbox')) | translate" (clicked)="test(side)" />
+            <sc-button size="sm" variant="secondary" appearance="outlined" [loading]="probando() === side" [label]="('repositories.emails.mailbox.test_' + (side === 'incoming' ? 'inbox' : 'outbox')) | translate" (clicked)="test(side)" />
             @if (prueba(); as r) {
               @if (r.which === side) {
-                <sc-message [severity]="r.ok ? 'success' : 'warn'" variant="simple" size="sm" [icon]="r.ok ? 'check_circle' : 'info'" [text]="r.texto" />
+                <sc-message
+                  [severity]="r.tipo === 'ok' ? 'success' : r.tipo === 'falla' ? 'danger' : 'warn'"
+                  variant="simple"
+                  size="sm"
+                  [icon]="r.tipo === 'ok' ? 'check_circle' : r.tipo === 'falla' ? 'error' : 'info'"
+                  [text]="r.texto"
+                />
               }
             }
           </div>
