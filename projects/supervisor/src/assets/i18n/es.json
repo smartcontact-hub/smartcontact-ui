@@ -2890,10 +2890,7 @@
       "allowed": {
         "title": "Canales permitidos",
         "remove_body": "Deja de atender {{channels}} en {{count}} grupos. ¿Continuar?",
-        "remove_body_orphaned": "Deja de atender {{channels}} en {{count}} grupos, y sale de {{groups}}, que se quedan sin ningún canal. ¿Continuar?",
-        "remove_body_one": "Deja de atender {{channels}} en 1 grupo. ¿Continuar?",
-        "remove_body_orphaned_one": "Deja de atender {{channels}} en 1 grupo, y sale de {{groups}}, que se queda sin ningún canal. ¿Continuar?",
-        "remove_body_orphaned_single": "Deja de atender {{channels}} en {{count}} grupos, y sale de {{groups}}, que se queda sin ningún canal. ¿Continuar?"
+        "remove_body_one": "Deja de atender {{channels}} en 1 grupo. ¿Continuar?"
       },
       "permissions": {
         "manage_devices": "Gestión de dispositivos",

@@ -86,7 +86,7 @@ test('toggleLinkChannel con minOne: el último canal no se quita (y devuelve el 
   const last = { agentId: 1, channels: ['whatsapp'] };
   assert.equal(isLastChannel(last, 'whatsapp'), true);
   assert.equal(toggleLinkChannel(last, 'whatsapp', { minOne: true }), last);
-  // Sin minOne (lo de hoy) sí se queda vacío.
+  // Sin minOne, como en la ficha del agente (DD-306), sí se queda vacío.
   assert.deepEqual(toggleLinkChannel(last, 'whatsapp').channels, []);
   // Con dos, minOne deja quitar uno.
   assert.deepEqual(toggleLinkChannel({ agentId: 1, channels: ['phone', 'whatsapp'] }, 'phone', { minOne: true }).channels, ['whatsapp']);

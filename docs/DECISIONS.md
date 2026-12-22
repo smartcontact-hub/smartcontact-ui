@@ -21,6 +21,7 @@ así que las reglas de composición estaban escritas y eran inencontrables al co
 
 | Tema | DD |
 |---|---|
+| Desde la ficha del agente, un agente puede quedarse en un grupo sin canales: el último se quita en su casilla o con la de la cabecera, y quitar un canal en General no lo saca de ningún grupo · en la ficha del grupo sigue la regla de siempre, a propósito, hasta su evolutivo (enmienda DD-187 §3, DD-250 §3 y DD-121 §8) | DD-306 |
 | Ley SAC: los filtros del monitor, en la talla normal de los campos (14 px), como los de los demás flujos; la barra fija mide 80,5 px (enmienda DD-299, solo la talla) | DD-304 |
 | Horarios en fase 1, como Voice hoy: tres franjas por día como mucho, contadas de 0 a 24 h (la madrugada de un turno de noche ocupa una del día siguiente) · sin zona: todas las horas, de la España peninsular · el aviso de guardar uno en uso con Cancelar y Guardar, sin «Guardar como copia» · «Aplicado en» con los grupos y los sitios de Voice que lo cargaron, sin calendarios; al eliminarlo, esos sitios de Voice se quedan con sus horas · la entrega entera, congelada en `proto/sismac-4455-fase-2` y en el Lab para la fase 2 (enmienda DD-271, DD-289 y DD-294 §1 y §3) | DD-302 |
 | La cuenta de Email: la contraseña guardada no se vuelve a ver (campo vacío que la conserva; escribir otra la cambia) · «Probar» conecta, pide los cuatro datos o dice que no ha podido conectar, en rojo · se vuelve a la pestaña de la dirección, también si se llegó por un enlace | DD-307 |

@@ -40,7 +40,6 @@ import { Channel, GroupAgentLink } from '@features/admin/services/group-agent-li
 import {
   clampLinksToChannels,
   familiesOf,
-  isLastChannel,
   newLinkFor,
   permittedFamilies,
   toggleLinkChannel,
@@ -88,6 +87,9 @@ const REM = { assigned: 3.5, group: 12, channel: { phone: 7, chat: 4.5, email: 4
  * «Activación por grupo» (Configuración) deja al agente habilitarse él mismo en cada grupo, desde su puesto: aquí su
  * Habilitado se ve pero no se toca, y la casilla de «todos» no lo cuenta (SISMAC-4058, que vuelve al candado de DD-187 §2
  * que la revisión del 2026-10-14 había quitado). Lo mismo en la tabla del grupo.
+ *
+ * **Aquí sí se quita el último canal de un grupo** (DD-306), con su casilla o con la de la cabecera: el agente sigue
+ * asignado, sin canales. En la tabla del grupo, todavía no: allí la regla es la de siempre (DD-121 §8).
  *
  * No persiste nada: el formulario tiene el `links` canónico y lo guarda en `GroupAgentLinksStore`.
  */
@@ -276,10 +278,6 @@ export class GroupAssignmentTableComponent {
     return link?.channels.includes(channel as Channel) ?? false;
   }
 
-  protected isLastChannel(link: GroupAgentLink | null, channel: string): boolean {
-    return !!link && isLastChannel(link, channel);
-  }
-
   /** Los que pueden ser el de sus salientes: asignados y con Teléfono marcado, en el orden de la tabla. Con todos los
    *  asignados, no solo los que deja ver el filtro. */
   protected readonly outboundOptions = computed(() => {
@@ -339,8 +337,7 @@ export class GroupAssignmentTableComponent {
     const remove = this.headerState(field) === 'all';
     return this.headerRows(field).filter((row) => {
       if (field === 'assigned') return remove ? !!row.link : !row.link;
-      if (remove) return this.isOn(row, field) && (field === 'active' || !this.isLastChannel(row.link, field));
-      return !this.isOn(row, field);
+      return this.isOn(row, field) === remove;
     });
   }
 
@@ -391,7 +388,6 @@ export class GroupAssignmentTableComponent {
               ? toggleLinkChannel(
                   clampLinksToChannels([l], groups.get(l.groupId)?.channels ?? [], () => this.allowedChannels())[0],
                   field as Channel,
-                  { minOne: true },
                 )
               : l,
           ),
@@ -426,9 +422,7 @@ export class GroupAssignmentTableComponent {
     this.linksChange.emit(
       this.links().map((l) =>
         l.groupId === groupId
-          ? toggleLinkChannel(clampLinksToChannels([l], group?.channels ?? [], () => this.allowedChannels())[0], field as Channel, {
-              minOne: true,
-            })
+          ? toggleLinkChannel(clampLinksToChannels([l], group?.channels ?? [], () => this.allowedChannels())[0], field as Channel)
           : l,
       ),
     );
