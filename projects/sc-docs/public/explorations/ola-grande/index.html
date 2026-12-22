@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ola grande</title>
+<link rel="icon" href="/favicon.svg">
+<meta name="description" content="Juego de surf de olas gigantes en 3D que funciona en el navegador, hecho con WebGL2 y JavaScript sin motor. Se surfea una pared turquesa, se entra en el tubo y se hacen aéreos y mortales con el teclado o con el dedo.">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b2233;overflow:hidden;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(22px,env(safe-area-inset-top)) 28px;text-shadow:0 1px 10px rgba(4,24,40,.55);opacity:0;transition:opacity .5s}
+.play #hud{opacity:1}.clean #hud{opacity:0}
+#score{font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+#combo{font-size:16px;font-weight:600;margin-top:6px;color:#ffd9a0;min-height:20px}
+#msg{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:clamp(24px,3.4vw,42px);font-weight:600;opacity:0;transition:opacity .25s;text-wrap:balance;padding:0 20px}
+#msg small{display:block;font-size:.55em;font-weight:500;color:#ffd9a0;margin-top:4px}#msg.on{opacity:1}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 clamp(24px,6vw,84px) clamp(32px,8vh,80px);transition:opacity .5s;background:linear-gradient(transparent 45%,rgba(4,22,38,.62))}
+.play #intro{opacity:0;pointer-events:none}
+h1{margin:0 0 14px;font-size:clamp(44px,8vw,104px);font-weight:700;letter-spacing:-.035em;line-height:.95}
+#keys{margin:0 0 24px;font-size:16px;line-height:1.7;max-width:62ch;color:#dcebf3}#keys b{color:#fff;font-weight:600}
+button{font:inherit;font-size:18px;font-weight:600;color:#0c2a3f;background:#fff;border:0;border-radius:10px;padding:13px 26px;cursor:pointer}
+button:hover{background:#ffe3b8}button:focus-visible{outline:3px solid #ffd9a0;outline-offset:3px}
+#load{position:fixed;inset:0;background:#0b2233;display:grid;place-items:center;transition:opacity .8s;font-size:17px;text-align:center;padding:24px}
+#bar{width:220px;height:3px;background:#1f4257;margin:14px auto 0}#bar i{display:block;height:100%;width:0;background:#8fe0e0}
+.ready #load{opacity:0;pointer-events:none}
+.touch{display:none}@media(pointer:coarse){.touch{display:block}.desk{display:none}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="score">0</div><div id="combo"></div><div id="msg" role="status"></div></div>
+<div id="intro"><h1>Ola grande</h1>
+<div id="keys"><div class="desk"><b>← →</b> girar. En el aire, rotar &nbsp; <b>↑</b> bombear &nbsp; <b>↓</b> frenar para entrar en el tubo<br><b>W S</b> mortales en el aire &nbsp; <b>Espacio</b> agarrar la tabla &nbsp; <b>H</b> ocultar marcador &nbsp; <b>M</b> sonido</div>
+<div class="touch"><b>Arrastra</b> a los lados para girar y rotar. <b>Segundo dedo</b> para frenar y entrar en el tubo.</div></div>
+<button id="go">Coger la ola</button></div>
+<div id="load"><div><span id="lt">Levantando el mar</span><div id="bar"><i></i></div></div></div>
+<script src="wave.js"></script><script src="sim.js"></script><script src="shaders.js"></script><script src="game.js"></script>
+</body></html>

@@ -189,6 +189,17 @@ import { Component, input } from '@angular/core';
             }
           </g>
         }
+        @case ('lab-ola-grande') {
+          <!-- Ola grande: la ola que rompe y la tabla con su estela bajando por la pared. -->
+          <g class="arte__formas">
+            <circle cx="372" cy="50" r="30" fill="url(#lab-grad-lima)" />
+            <path d="M0 200V150C70 150 92 34 196 30c62-2 92 40 78 72-10-22-40-30-60-12-26 24 0 62 60 62h166v48z" fill="url(#lab-grad-mar)" />
+          </g>
+          <g class="arte__capa">
+            <path class="arte__raya--claro" d="M96 104c26 34 52 50 84 56-36 4-66-14-84-56z" />
+            <rect class="arte__raya--claro" x="176" y="156" width="52" height="8" rx="4" transform="rotate(8 202 160)" />
+          </g>
+        }
         @case ('lab-vui-horarios') {
           <!-- Diseñador VUI con horarios: el árbol del flujo a la izquierda, con su nodo elegido, y a la derecha la semana del
                nodo, con hasta tres franjas por día (fase 1). -->

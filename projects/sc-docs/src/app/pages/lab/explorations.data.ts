@@ -269,6 +269,16 @@ export interface Lab {
 
 export const LABS: readonly Lab[] = [
   {
+    /* Página suelta en `public/explorations/ola-grande/`: WebGL2 y JavaScript, sin librerías. */
+    id: 'lab-ola-grande',
+    title: 'Ola grande, el juego',
+    question: '¿Hasta dónde llega un navegador en 3D, sin motor ni librerías?',
+    controls: ['Girar y entrar en el tubo', 'Saltos y mortales'],
+    where: 'Las flechas del teclado o, en el móvil, el dedo.',
+    href: '/explorations/ola-grande/index.html',
+    label: 'sc-doc.pages.dev/explorations/ola-grande',
+  },
+  {
     id: 'lab-simulador',
     title: 'Centralita simulada',
     question: 'Si cambio un horario, un grupo o un agente, ¿qué les pasa al Dashboard y a Conversaciones?',
