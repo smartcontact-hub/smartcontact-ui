@@ -1772,7 +1772,7 @@
       "cuando": "Para un sí/no independiente, o para la casilla de un grupo elegido A MEDIAS (tiene tercer estado). Para activar algo al instante, `sc-toggleswitch`.",
       "fuente": "projects/ui-smartcontact/src/lib/components/checkbox/sc-checkbox.component.ts",
       "figma": "https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System?node-id=148-6321",
-      "usosSupervisor": 39,
+      "usosSupervisor": 38,
       "relaciones": {
         "alternativas": [
           "sc-toggleswitch"

@@ -84,15 +84,11 @@
   </span>
 </ng-template>
 
-<!-- Una columna por familia. Un grupo que no la ofrece no tiene nada que marcar: un guion, no una casilla apagada. -->
+<!-- Una columna por familia. Un grupo que no la ofrece no tiene nada que marcar: un guion, no una casilla apagada.
+     El último canal también se quita: el agente sigue en el grupo, sin canales (DD-306). En la tabla del grupo, no. -->
 <ng-template #channelTpl let-row let-col="col">
   @if (!offers(row.group, col.field)) {
     <span class="assign__none sc-text-body-regular"><sc-celda-vacia [texto]="'agents.form.assigned.channel_not_offered' | translate" /></span>
-  } @else if (isLastChannel(row.link, col.field)) {
-    <span class="assign__locked" [pTooltip]="'groups.form.assigned.last_channel_hint' | translate" tooltipPosition="top">
-      <sc-checkbox state="all" [disabled]="true"
-        [ariaLabel]="'groups.form.assigned.last_channel_aria' | translate: { name: row.group.name, channel: col.header }" />
-    </span>
   } @else {
     <sc-checkbox
       [disabled]="!row.link || pending()"

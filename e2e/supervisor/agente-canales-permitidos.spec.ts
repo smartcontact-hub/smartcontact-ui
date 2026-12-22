@@ -56,18 +56,101 @@ test('quitar un permiso avisa de sus grupos y solo recorta los enlaces al guarda
   await permissions.getByRole('checkbox', { name: 'Teléfono', exact: true }).click();
   await expect(permissions.getByRole('checkbox', { name: 'Teléfono', exact: true })).not.toBeChecked();
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
-  // Quitar canales hace lo mismo que en la ficha de grupo (DD-187 §3): el grupo que se queda sin ninguno sale al guardar.
+  // El aviso dice en cuántos grupos y nada más: de «Grupo telefónico», donde era el último, el agente no sale (DD-306).
   const dialog = page.getByRole('alertdialog', { name: 'Vas a quitar canales' });
-  await expect(dialog).toContainText('Grupo telefónico');
+  await expect(dialog).toContainText('Deja de atender Teléfono en 2 grupos. ¿Continuar?');
+  await expect(dialog).not.toContainText('sale de');
   await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('sc-group-agent-links')!)[0].channels)).toEqual(['phone', 'chat']);
   await page.getByRole('button', { name: 'Guardar', exact: true }).click();
   await dialog.getByRole('button', { name: 'Sí, quitar', exact: true }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sc-agents')!)[0].allowedChannels)).toEqual(['chat', 'email']);
   const links = await page.evaluate(() => JSON.parse(localStorage.getItem('sc-group-agent-links')!));
-  expect(links).toEqual([{ agentId: 1, groupId: 11, channels: ['chat'], active: true, levels: { phone: 1, chat: 10 } }]);
+  expect(links).toEqual([
+    { agentId: 1, groupId: 11, channels: ['chat'], active: true, levels: { phone: 1, chat: 10 } },
+    { agentId: 1, groupId: 12, channels: [], active: false },
+  ]);
   await page.reload();
   await expect(permissions.getByRole('checkbox', { name: 'Teléfono', exact: true })).not.toBeChecked();
+  // Ya asignado, sigue asignado aunque el grupo no le deje ningún canal.
+  await goto(page, 'admin/agentes/editar/1?seccion=grupos');
+  const fila = page.locator('sc-group-assignment-table tbody tr', { hasText: 'Grupo telefónico' });
+  await expect(fila).toContainText('Sin canales compatibles');
+  await expect(fila.getByRole('checkbox', { name: /^Asignado —/ })).toBeChecked();
+});
+
+/* DD-306: desde la ficha del agente, el último canal de un grupo se quita y el agente sigue en él. */
+const enlacesDe = (page: Page) =>
+  page.evaluate(() => (JSON.parse(localStorage.getItem('sc-group-agent-links')!) as { groupId: number; channels: string[]; active: boolean }[])
+    .map((l) => [l.groupId, l.channels.join('+'), l.active]));
+
+test('el último canal de un grupo se quita en su casilla: sigue asignado, Habilitado no cambia y se guarda; el grupo lo conserva', async ({ page }) => {
+  await seed(page);
+  await goto(page, 'admin/agentes/editar/1?seccion=grupos');
+  const tabla = page.locator('sc-group-assignment-table');
+  const mixto = tabla.locator('tbody tr', { hasText: 'Grupo mixto' });
+  const guardar = page.getByRole('button', { name: 'Guardar', exact: true });
+  const canal = (nombre: string) => mixto.getByRole('checkbox', { name: `Grupo mixto — ${nombre}`, exact: true });
+  await canal('Teléfono').click();
+  await expect(canal('Teléfono')).not.toBeChecked();
+  await expect(canal('Chat')).toBeEnabled();
+  await canal('Chat').click();
+  await expect(canal('Chat')).not.toBeChecked();
+  // Se puede volver a marcar: no queda apagada.
+  await expect(canal('Chat')).toBeEnabled();
+  await expect(mixto.getByRole('checkbox', { name: /^Asignado —/ })).toBeChecked();
+  await expect(mixto.getByRole('switch')).toBeChecked();
+  await guardar.click();
+  await expect.poll(() => enlacesDe(page)).toEqual([[11, '', true], [12, 'phone', false]]);
+  await page.reload();
+  await expect(mixto.getByRole('checkbox', { name: /^Asignado —/ })).toBeChecked();
+  await expect(canal('Chat')).not.toBeChecked();
+
+  // En la ficha del grupo sigue en su lista, y guardar otra cosa no lo saca.
+  await goto(page, 'admin/grupos/editar/11?seccion=agentes');
+  const enElGrupo = page.locator('sc-agent-channel-table tbody tr', { hasText: 'Agente Chat' });
+  await expect(enElGrupo.getByRole('checkbox', { name: /^Asignado —/ })).toBeChecked();
+  // Con Web Chat en vez de WhatsApp, que en la semilla no tiene número y no deja guardar el grupo.
+  await page.evaluate(() => {
+    const grupos = JSON.parse(localStorage.getItem('sc-groups')!);
+    grupos[0].channels = ['phone', 'chat'];
+    localStorage.setItem('sc-groups', JSON.stringify(grupos));
+  });
+  await goto(page, 'admin/grupos/editar/11?seccion=general');
+  await page.locator('#group-name').fill('Grupo mixto E2E');
+  await guardar.click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('sc-groups')!)[0].name)).toBe('Grupo mixto E2E');
+  await expect.poll(async () => (await enlacesDe(page)).sort()).toEqual([[11, '', true], [12, 'phone', false]]);
+});
+
+test('la casilla de la cabecera quita el canal también donde es el último; con Teléfono y sin ningún grupo con él, no se guarda', async ({ page }) => {
+  await seed(page);
+  await goto(page, 'admin/agentes/editar/1?seccion=grupos');
+  const tabla = page.locator('sc-group-assignment-table');
+  await tabla.getByRole('columnheader', { name: 'Teléfono', exact: true }).getByRole('checkbox').click();
+  await page.getByRole('alertdialog', { name: /Teléfono.*2 grupos/ }).getByRole('button', { name: 'Quitar', exact: true }).click();
+  for (const grupo of ['Grupo mixto', 'Grupo telefónico']) {
+    await expect(tabla.getByRole('checkbox', { name: `${grupo} — Teléfono`, exact: true })).not.toBeChecked();
+    await expect(tabla.getByRole('checkbox', { name: `Asignado — ${grupo}`, exact: true })).toBeChecked();
+  }
+  const guardar = page.getByRole('button', { name: 'Guardar', exact: true });
+  await expect(guardar).toBeDisabled();
+  await guardar.hover({ force: true });
+  await expect(page.locator('.p-tooltip')).toContainText('Falta: un grupo para las salientes');
+  // Con Teléfono en uno, se guarda, y el otro queda sin canales.
+  await tabla.getByRole('checkbox', { name: 'Grupo mixto — Teléfono', exact: true }).click();
+  await guardar.click();
+  await expect.poll(() => enlacesDe(page)).toEqual([[11, 'phone+chat', true], [12, '', false]]);
+});
+
+test('sin Teléfono en General, se guarda aunque ninguno de sus grupos le deje un canal: cuenta como asignado', async ({ page }) => {
+  await seed(page, true);
+  await goto(page, 'admin/agentes/editar/1?seccion=grupos');
+  await page.getByRole('checkbox', { name: 'Grupo mixto — Chat', exact: true }).click();
+  await page.getByRole('button', { name: 'Guardar', exact: true }).click();
+  // El enlace guardado traía Teléfono, que no tiene en General: el aviso de siempre, por él.
+  await page.getByRole('alertdialog', { name: 'Vas a quitar canales' }).getByRole('button', { name: 'Sí, quitar', exact: true }).click();
+  await expect.poll(() => enlacesDe(page)).toEqual([[11, '', true], [12, '', false]]);
 });
 
 test('Contact Center guarda canales permitidos y el alta hereda Chat sin alterar los agentes existentes', async ({ page }) => {

@@ -2887,10 +2887,7 @@
       "allowed": {
         "title": "Allowed channels",
         "remove_body": "They stop handling {{channels}} in {{count}} groups. Continue?",
-        "remove_body_orphaned": "They stop handling {{channels}} in {{count}} groups, and leave {{groups}}, which are left with no channel. Continue?",
-        "remove_body_one": "They stop handling {{channels}} in 1 group. Continue?",
-        "remove_body_orphaned_one": "They stop handling {{channels}} in 1 group, and leave {{groups}}, which is left with no channel. Continue?",
-        "remove_body_orphaned_single": "They stop handling {{channels}} in {{count}} groups, and leave {{groups}}, which is left with no channel. Continue?"
+        "remove_body_one": "They stop handling {{channels}} in 1 group. Continue?"
       },
       "permissions": {
         "manage_devices": "Device management",

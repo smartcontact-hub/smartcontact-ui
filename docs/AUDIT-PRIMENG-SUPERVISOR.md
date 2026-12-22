@@ -151,7 +151,7 @@ Cambiarlas rompe API pública nuestra, así que es un major (DD-58): se propone,
 
 Expone todo lo que PrimeNG documenta.
 
-### `sc-checkbox` · 39 usos · —
+### `sc-checkbox` · 38 usos · —
 
 Expone todo lo que PrimeNG documenta.
 

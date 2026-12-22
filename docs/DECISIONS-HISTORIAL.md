@@ -65,6 +65,45 @@ prueba que nunca falla no prueba nada.
 **Consecuencias** · La COA y las validaciones de SISMAC-4457 describen los tres casos. Llevar el suelo único de DD-300 a
 agente, grupo, usuario y Tipificaciones se propuso a la vez y se descartó por ahora.
 
+## DD-306 · 2026-12-22 — Desde la ficha del agente, un agente puede quedarse en un grupo sin canales (enmienda DD-187 §3, DD-250 §3 y, en la tabla del agente, DD-121 §8)
+
+**Contexto** · Producto y desarrollo acordaron el 2026-12-16, y producto confirmó el 2026-12-22, que un agente puede seguir
+asignado a un grupo sin atender en él ningún canal. La aplicación ya lo hace desde la ficha del agente; el prototipo, del
+que sale la próxima entrega, no: el último canal iba bloqueado en la tabla, la casilla de la cabecera lo saltaba, y quitar
+un canal en General sacaba al agente de los grupos en los que era el último.
+
+**Decisión** · Solo en la ficha del agente, en el alta y al editar:
+1. **El último canal de un grupo se quita en su casilla**, como los demás. El agente sigue asignado y su Habilitado no
+   cambia. Desaparece ahí el aviso «Debe atender al menos un canal…».
+2. **La casilla de «todos» de la cabecera quita el canal en todos los grupos a la vista**, también donde es el último.
+3. **Quitar un canal en General no saca al agente de ningún grupo.** «Vas a quitar canales» dice solo en cuántos deja de
+   atenderlo («Deja de atender Chat en 2 grupos. ¿Continuar?») y, al aceptar, sigue asignado a todos con su Habilitado y
+   sus niveles. Salen los textos `remove_body_orphaned*` de los cuatro idiomas.
+4. **Para «Hace falta al menos un grupo» cuenta cualquier grupo asignado**, con canales o sin ellos.
+
+**Lo que no cambia** ·
+- La ficha del grupo: el último canal de un agente no se quita desde su tabla (DD-121 §8), y si el grupo pierde un canal,
+  quien se queda sin ninguno sale con su aviso (DD-223 §3). Que haga lo mismo que la del agente queda como evolutivo: hasta
+  entonces las dos fichas se comportan distinto a propósito.
+- Un grupo sin canales compatibles no se puede asignar («Sin canales compatibles»); si ya estaba asignado, sigue.
+- Con Call Blending y Teléfono, sin un grupo con Teléfono no se guarda («Falta: un grupo para las salientes»).
+
+**Razón** · El prototipo tiene que decir lo que la aplicación ya hace: es de donde se escribe la entrega. Y conservar la
+asignación conserva su Habilitado y sus niveles, que era la razón de DD-150 antes de DD-187.
+
+**Descartadas** ·
+- *Cambiar a la vez la ficha del grupo*: es lo que pide la simetría de DD-187 §3, pero producto lo deja para un evolutivo.
+- *Quitar `minOne` de las reglas comunes*: la tabla del grupo lo sigue usando; la del agente deja de pasarlo.
+- *Avisar en la fila de que se queda sin canales*: las casillas vacías ya lo dicen, y el resumen dice «Sin canales» cuando
+  no atiende por ninguno.
+
+**Consecuencias** · La ficha del grupo ya respetaba a quien se cargó sin canales: un agente que llega así sigue en su
+lista y no sale al guardar otra cosa. Al activar un canal en el grupo, lo gana quien no atiende ninguno (DD-223), también
+quien se quedó sin canales desde su ficha: es la regla del grupo, que no se toca. Lo fijan
+`agente-canales-permitidos.spec.ts` y, en el grupo, `asignacion-agentes-lista.spec.ts`. Las versiones congeladas no cambian.
+
+---
+
 ## DD-305 · 2026-12-22 — Diseñador VUI calcado del de producción, dentro del Supervisor en un iframe, con los horarios de la fase 1 en todos los nodos (prototipo experimental)
 
 **Contexto** · La versión del Diseñador VUI hecha con el DS (DD-303) enseña los horarios en un nodo, pero no se parece a
@@ -108,6 +147,28 @@ fase 2. Cambiar de nodo descarta lo que no se haya guardado, como en producción
 derecho es una suposición, a confirmar. La exención del `token-guard` cubre solo
 la tipografía de esa carpeta; el resto del guardián le sigue aplicando.
 
+---
+
+## DD-304 · 2026-12-22 — Ley SAC: los filtros, en la talla normal de los campos (enmienda DD-299, solo la talla)
+
+**Contexto** · DD-299 puso los cuatro filtros del monitor en `sm` (letra de 12 px, campo de 27) para compactar la barra
+que se queda fija. La barra de filtros de Conversaciones va en la talla normal, así que el mismo control se leía a dos tallas.
+
+**Decisión** · Servicio, Tipo de cliente, Idioma y Período van en la talla normal del DS, sin `size`: letra de 14 px y
+campo de 32,5. La barra pasa de 75,5 a 80,5 px de alto. Lo demás de DD-299 sigue igual: `sticky`, el iframe del alto de la
+ventana, los 10,5 px de aire vertical, la sombra al pegarse y el cierre de lo que se despliega.
+
+**Razón** · Consistencia con los demás flujos: el mismo campo se lee igual en todas las pantallas. Cuesta 5 px de alto.
+Medido en local con el iframe a 1207 px y con la ventana a 1440 y 1920: los cuatro caben en una fila sin recortar el
+texto, la barra sigue pegada al bajar y el calendario sale por encima de ella. Nada del monitor dependía de su alto.
+
+**Descartadas** · Seguir en `sm`: gana 5 px a cambio de una talla distinta de la de los demás flujos.
+
+**Consecuencias** · Cambia R-34 de los requerimientos para BI: campos en el tamaño por defecto de PrimeNG, sin
+`size="small"`. «Exportar» y la tabla de detalle siguen en `sm`. Prueba: `e2e/supervisor/ley-sac.spec.ts`.
+
+---
+
 ## DD-303 · 2026-12-18 — Diseñador VUI en el Supervisor: el árbol del flujo en `p-tree` y el horario del marcador, del repositorio o propio del nodo (prototipo experimental)
 
 **Contexto** · El Diseñador VUI de producción es un iframe del Voice antiguo: una lista de servicios (número, nombre,
@@ -143,6 +204,8 @@ horas también en la fase 2: contradice el selector de solo lectura acordado.
 **Consecuencias** · La vista de la semana de Horarios admite otro tope de franjas (`maxFranjas`) y un modo de solo
 lectura. Quedan por confirmar con desarrollo qué pasa con los nodos propios al llegar la fase 2 y la acción del
 marcador, que no se pudo ver en producción.
+
+---
 
 ## DD-302 · 2026-12-18 — Horarios en dos fases: la fase 1, como Voice hoy (tres franjas por día, sin zona y el aviso de guardar con dos botones); la entrega entera, congelada para la fase 2 (enmienda DD-271, DD-289 y DD-294)
 
@@ -262,6 +325,8 @@ sección acababa de 121 px por encima del índice (la General de la cuenta, en e
 366 px medido en agente y grupo; quedan como estaban hasta que se decida llevarlo al molde.
 
 ## DD-299 · 2026-12-17 — Ley SAC: los filtros se quedan arriba al bajar; el iframe ocupa la ventana y el monitor hace scroll dentro (enmienda DD-290 R-2)
+
+> **Enmendada después** · la talla de los campos por DD-304 (2026-12-22): los filtros van en la talla normal (14 px) y la barra mide 80,5 px. Lo vigente es lo que dice esa entrada; lo demás sigue igual.
 
 **Contexto** · En la revisión con BI del 2026-12-17 se pide que la cabecera de filtros del monitor quede fija al hacer
 scroll y que sea más compacta, para que quepan más datos y se escaneen antes. El monitor vivía en un iframe que crecía
@@ -2593,6 +2658,9 @@ la zona de cada horario, sin la hora del cambio. Las horas de la semilla «Postv
 
 ## DD-250 · 2026-11-10 — Fuera el candado de canal: la tabla del agente enseña solo los canales que tiene marcados
 
+> **§3 enmendado por DD-306** (2026-12-22): en la tabla de grupos del agente, el último canal sí se quita; en la del
+> grupo, no.
+
 **Contexto** · Desde DD-187 §2 y DD-217 §13, las dos tablas de asignación pintan un candado en el canal que el grupo ofrece y el agente no tiene marcado en General. El candado lleva a General › Canales y tiene el tooltip «X no está entre sus canales: se marcan en General». Producto decide quitarlo, con su enlace y su tooltip.
 
 **Decisión** ·
@@ -3434,7 +3502,8 @@ congelada 4062 sirve aún el `tag` Info hasta que avance a este commit.
 
 ## DD-225 · 2026-10-23 — Agentes como sus borradores de COA: borrar varios, Teléfono y Estado de inicio, Estado ordenable y por familias de color, el índice del alta con marcadores y lo que no se copia al duplicar
 
-> **Enmendada después** · §10 por DD-284 (2026-12-13). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · §11 por DD-306 (2026-12-22) · §10 por DD-284 (2026-12-13). Lo vigente es lo que dicen esas
+> entradas.
 
 **Contexto** · Los borradores de «SOLUCIÓN SISMAC-4060 Sección Agentes» y «SOLUCIÓN SISMAC-4062 Creación/Edición
 Agentes» (2026-10-23) se escribieron frase a frase contra el prototipo y Figma. Producto decidió doce puntos en los que
@@ -5423,8 +5492,8 @@ y el esqueleto de página comunes con la escalera en la cabecera, y las etiqueta
 > **§4 enmendado por DD-218** (2026-10-20): la tabla de agentes del grupo ya no filtra por equipos ni por estado
 > (queda para otra fase).
 >
-> **Enmendada después** · §2 por DD-250 (2026-11-10) · §12 por DD-244 (2026-10-31) · DD-217 (2026-10-20) · §2 por
-> DD-204 (2026-10-14). Lo vigente es lo que dicen esas entradas.
+> **Enmendada después** · §3 por DD-306 (2026-12-22): en la ficha del agente, quitar canales no lo saca de sus grupos ·
+> §2 por DD-250 (2026-11-10) · §12 por DD-244 (2026-10-31) · DD-217 (2026-10-20) · §2 por DD-204 (2026-10-14). Lo vigente es lo que dicen esas entradas.
 
 **Contexto** · El primer design review de agentes y tipificaciones (2026-10-09), el pptx de producto con lo que pide la
 ficha de agente, la propuesta dibujada de producto para la tipificación en el grupo y el chat del equipo. La ficha de
@@ -5709,6 +5778,8 @@ suelto): cuatro secciones, dos formas de leerlas.
 ---
 
 ## DD-181 · 2026-10-06 — Cada columna de la tabla de agentes del grupo se marca entera desde su cabecera
+
+> **Enmendada por DD-306** (2026-12-22) solo en la ficha del agente: su casilla de cabecera quita también el último canal.
 
 **Contexto** · DD-176 §4 dejó la casilla de «todos» solo en Asignado: los canales y Habilitado se cambiaban fila a fila.
 En la revisión de la ficha de grupo, sección Agentes, hace falta marcar o desmarcar una columna entera.
@@ -7154,7 +7225,8 @@ TreeTable ni la tabla de grupos de la ficha del agente.
 
 ## DD-150 · 2026-10-02 — Canales permitidos del agente (E3)
 
-> **Enmendada después** · DD-187 (2026-10-09). Lo vigente es lo que dice esa entrada.
+> **Enmendada después** · DD-306 (2026-12-22): la asignación sin canales vuelve a conservarse en la ficha del agente ·
+> DD-187 (2026-10-09). Lo vigente es lo que dicen esas entradas.
 
 **Contexto.** Un enlace con un grupo no concede a la persona todos sus canales. La tabla, el panel, el listado y
 el resumen deben expresar el mismo conjunto efectivo: enlace ∩ familias del grupo ∩ permisos del agente.
@@ -7241,6 +7313,8 @@ subestrategia de reparto. TreeTable y el flujo de asignación completo quedan fu
 ---
 
 ## DD-147 · 2026-10-02 — El agente atiende por familias: Teléfono, Chat y Email (E1a)
+
+> **Enmendada por DD-306** (2026-12-22): en la ficha del agente, un enlace se puede quedar sin ninguna familia.
 
 **Por qué.** La revisión de producto del 2026-10-01 distingue la oferta del grupo de lo que atiende un agente.
 Web Chat y WhatsApp comparten la asignación Chat; separarlos duplicaba columnas y podía quitarle Chat a un agente
@@ -9098,7 +9172,8 @@ Rojo primero: 12 de 16 casos de la unitaria del índice contra el componente ant
 > **Enmendada por DD-217** (2026-10-20): General deja de ser la puerta del alta, los canales del grupo son opcionales
 > (sin canales, se pertenece sin canal) y «Crear grupo» está siempre activo.
 >
-> **Enmendada después** · DD-218 (2026-10-20) · §2 por DD-144 (2026-10-01) · §11 por DD-143 (2026-10-01) · §11 por
+> **Enmendada después** · §8 por DD-306 (2026-12-22), solo en la ficha del agente · DD-218 (2026-10-20) · §2 por DD-144
+> (2026-10-01) · §11 por DD-143 (2026-10-01) · §11 por
 > DD-142 (2026-10-01) · §5 por DD-141 (2026-10-01) · §3 por DD-126 (2026-09-27) · §2 por DD-122 (2026-09-27). Lo
 > vigente es lo que dicen esas entradas.
 

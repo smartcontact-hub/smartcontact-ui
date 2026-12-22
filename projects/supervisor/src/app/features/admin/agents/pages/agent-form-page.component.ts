@@ -451,9 +451,9 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
 
   /**
    * LO OBLIGATORIO, en el orden de la ficha (la revisión de agentes de producto, 2026-10-09): nombre, email, extensión, el
-   * móvil si suena en el teléfono y al menos un canal, en General; al menos un grupo, un canal en cada uno y, si atiende
-   * teléfono y el cliente tiene Call Blending, el grupo de sus salientes, en Grupos (SISMAC-4062). Cada uno con el campo
-   * al que se llega (`ancla`) y cómo se nombra en «Falta: …» del botón y en el índice (`etiqueta`). De aquí salen el botón
+   * móvil si suena en el teléfono y al menos un canal, en General; al menos un grupo, con canales o sin
+   * ellos (DD-306), y, si atiende teléfono y el cliente tiene Call Blending, el grupo de sus salientes, en Grupos
+   * (SISMAC-4062). Cada uno con el campo al que se llega (`ancla`) y cómo se nombra en «Falta: …» del botón y en el índice (`etiqueta`). De aquí salen el botón
    * apagado, el aviso gris o rojo de cada campo y el índice: una sola lista, así no pueden decir cosas distintas (DD-219).
    */
   private readonly faltas = computed<readonly FaltaDelAgente[]>(() => {
@@ -475,14 +475,11 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     if (f.allowedChannels.length === 0) {
       out.push({ seccion: g, motivo: 'agents.errors.channels_required', ancla: 'agent-channels-title', etiqueta: s + 'missing_channel' });
     }
-    // Los grupos que valen son los que le dejan algún canal, y los que no tienen ninguno (DD-217: ahí se pertenece sin
-    // canal). El que se queda sin canales porque se le quitaron sale al guardar (`save`).
-    const sinCanales = new Set(this.availableGroups().filter((grupo) => grupo.channels.length === 0).map((grupo) => grupo.id));
-    const valen = this.linksVistos().filter((l) => l.channels.length > 0 || sinCanales.has(l.groupId));
-    if (valen.length === 0) {
+    // Cuenta cualquier grupo asignado, también el que se queda sin canales (DD-306).
+    if (f.links.length === 0) {
       out.push({ seccion: gr, motivo: 'agents.errors.group_required', ancla: 'agent-groups-error', etiqueta: s + 'missing_group' });
     }
-    if (valen.length > 0 && this.conCallBlending && f.allowedChannels.includes('phone') && this.outboundGroupId() === null) {
+    if (f.links.length > 0 && this.conCallBlending && f.allowedChannels.includes('phone') && this.outboundGroupId() === null) {
       out.push({ seccion: gr, motivo: 'agents.errors.outbound_required', ancla: 'agent-outbound', etiqueta: s + 'missing_outbound' });
     }
     // Con «Personalizado», su URL: sin ella no hay nada que enseñarle.
@@ -1033,10 +1030,10 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   }
 
   /**
-   * QUITAR CANALES, IGUAL QUE EN LA FICHA DE GRUPO (revisión del 2026-10-09): una asignación sin canales no existe. Si
-   * al quitar un canal de General algún grupo se queda sin ninguno, el agente sale de él al guardar, y antes se pregunta
-   * con las palabras del grupo («Vas a quitar canales», «Sí, quitar»), diciendo de cuáles. Hasta ese día esta ficha
-   * conservaba la asignación vacía (DD-150) y la del grupo la quitaba (DD-147): la misma acción daba dos resultados.
+   * QUITAR CANALES NO SACA AL AGENTE DE NINGÚN GRUPO (DD-306, enmienda DD-187 §3). Al quitar un canal de General deja de
+   * atenderlo en sus grupos, y antes se pregunta en cuántos («Vas a quitar canales», «Sí, quitar»); donde era el último,
+   * sigue asignado, sin canales y con su Habilitado y sus niveles. En la ficha de grupo, quien se queda sin canales
+   * porque el grupo pierde uno sale de él (DD-121): las dos fichas se comportan distinto a propósito.
    */
   protected async save(): Promise<void> {
     if (this.saving() || (this.mode() === 'edit' && !this.dirtyState.dirty())) return;
@@ -1052,19 +1049,15 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     const allowed = new Set(this.form().allowedChannels);
     const affected = this.form().links.filter(link => link.channels.some(channel => !allowed.has(channel)));
     if (affected.length) {
-      const nombres = new Map(this.availableGroups().map(group => [group.id, group.name]));
       const quitados = canonicalizeChannels(affected.flatMap(link => link.channels.filter(channel => !allowed.has(channel))));
-      const sinCanales = new Set(this.availableGroups().filter(group => group.channels.length === 0).map(group => group.id));
-      const salen = this.linksVistos().filter(link => link.channels.length === 0 && !sinCanales.has(link.groupId));
       const etiquetas: Readonly<Record<string, string>> = FAMILY_LABEL_KEYS;
       const accepted = await this.alertModal({
         variant: 'error',
         surface: 'plain',
         title: this.translate.instant('groups.form.cascade.title'),
-        message: this.translate.instant(this.removeBodyKey(affected.length, salen.length), {
+        message: this.translate.instant(affected.length === 1 ? 'agents.form.allowed.remove_body_one' : 'agents.form.allowed.remove_body', {
           channels: quitados.map(c => this.translate.instant(etiquetas[c])).join(', '),
           count: affected.length,
-          groups: salen.map(link => nombres.get(link.groupId) ?? String(link.groupId)).join(', '),
         }),
         actionLabel: this.translate.instant('groups.form.cascade.confirm'),
         secondaryActionLabel: this.translate.instant('common.cancel'),
@@ -1134,14 +1127,6 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
     }, 400);
   }
 
-  /** La frase del aviso de quitar canales, con su número: «en 1 grupo», no «en 1 grupos» (SISMAC-4062, DD-225). */
-  private removeBodyKey(grupos: number, salen: number): string {
-    const base = 'agents.form.allowed.remove_body';
-    if (salen === 0) return grupos === 1 ? `${base}_one` : base;
-    if (grupos === 1) return `${base}_orphaned_one`;
-    return salen === 1 ? `${base}_orphaned_single` : `${base}_orphaned`;
-  }
-
   /* ── «Gestionar en Repositorios»: sale de la ficha, así que con cambios pide guardar antes, como la de grupo ──── */
 
   /** La dirección del enlace, para abrirlo en otra pestaña con Cmd+clic o el botón central, que no pregunta nada. */
@@ -1205,8 +1190,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
   }
 
   /**
-   * Cada enlace con su agente y sus canales recortados; el que se queda sin ninguno, fuera (ver `save`), salvo en un
-   * grupo sin canales, donde se pertenece sin canal (DD-217).
+   * Cada enlace con su agente y sus canales recortados; el que se queda sin ninguno, sigue (DD-306).
    */
   private normalizeLinks(
     links: readonly GroupAgentLink[],
@@ -1217,8 +1201,7 @@ export class AgentFormPageComponent implements DirtyAware, OnInit {
       .map(link => {
         const clamped = clampLinksToChannels([link], groups.get(link.groupId) ?? [], () => this.form().allowedChannels)[0];
         return clamped.agentId === agentId ? clamped : { ...clamped, agentId };
-      })
-      .filter(link => link.channels.length > 0 || (groups.get(link.groupId) ?? []).length === 0);
+      });
   }
 
   /** Vuelve al último estado guardado (al formulario vacío en un alta; a la copia, al duplicar). Es el
