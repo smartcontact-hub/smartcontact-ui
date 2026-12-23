@@ -24,6 +24,22 @@
            `flush`: la barra ya pone su aire; con el relleno propio de la miga
            medía 91 en vez de 75 (2026-09-14). -->
       <sc-breadcrumb class="top-bar__breadcrumb" flush [model]="crumbModel()" />
+      <!-- La lección de esta pantalla, pegada al nombre que explica. A la derecha, su tooltip caía sobre «Guardar». Es un
+           enlace y abre otra pestaña: un formulario a medias se queda como estaba. -->
+      @if (leccion(); as l) {
+        <a
+          class="top-bar__lesson"
+          [href]="l.enlace"
+          target="_blank"
+          rel="noopener"
+          [attr.aria-label]="l.nombre"
+          [pTooltip]="l.texto"
+          tooltipEvent="both"
+          tooltipPosition="bottom"
+        >
+          <sc-icon name="help" size="inherit" />
+        </a>
+      }
     }
   </div>
 

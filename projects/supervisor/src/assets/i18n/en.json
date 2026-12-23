@@ -1030,6 +1030,8 @@
     "go_to_dashboard": "Go to dashboard",
     "back_to": "Back to {{name}}",
     "keyboard_shortcuts": "Keyboard shortcuts (?)",
+    "lesson": "Get to know {{name}} in a minute",
+    "new_tab": "opens in a new tab",
     "user": {
       "help": "Help center",
       "logout": "Log out",

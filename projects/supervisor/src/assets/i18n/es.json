@@ -1030,6 +1030,8 @@
     "go_to_dashboard": "Ir al dashboard",
     "back_to": "Volver a {{name}}",
     "keyboard_shortcuts": "Atajos de teclado (?)",
+    "lesson": "Conoce {{name}} en un minuto",
+    "new_tab": "se abre en otra pestaña",
     "user": {
       "help": "Centro de ayuda",
       "logout": "Cerrar sesión",

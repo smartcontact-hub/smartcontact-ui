@@ -69,7 +69,8 @@
     }
   }
 
-  &__home {
+  &__home,
+  &__lesson {
     /* El ancho de un botón pequeño de solo icono del DS (28). */
     width: var(--sc-cmp-button-sm-icon-only-width);
     height: var(--sc-cmp-button-sm-icon-only-width);
@@ -96,6 +97,13 @@
     }
   }
 
+  /* Pegada a la miga: el hueco del lead (12) menos lo que el botón ya trae de aire alrededor del icono. */
+  &__lesson {
+    flex-shrink: 0;
+    margin-left: calc(var(--sc-spacing-0-5) * -1);
+    text-decoration: none;
+  }
+
   &__lead-divider {
     width: 1px;
     height: var(--sc-spacing-1-143);
@@ -105,9 +113,10 @@
 
   /* La miga la pinta `sc-breadcrumb` (puente Figma→código): el aspecto sale del
    * preset del DS, idéntico a Figma. Solo se le deja encoger en el flex del
-   * lead para que una ruta larga no empuje al avatar. */
+   * lead para que una ruta larga no empuje al avatar, y ocupa lo que mide, para
+   * que la lección quede junto al nombre de la pantalla. */
   &__breadcrumb {
-    flex: 1 1 0;
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
   }
@@ -226,6 +235,11 @@
   .top-bar {
     flex-wrap: wrap;
     row-gap: var(--sc-spacing-0-5);
+  }
+
+  /* Aquí el lead se queda sin ancho y la lección caería debajo del menú lateral. */
+  .top-bar__lesson {
+    display: none;
   }
 
   .top-bar__slot,

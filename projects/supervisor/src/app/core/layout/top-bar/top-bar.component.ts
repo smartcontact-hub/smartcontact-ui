@@ -1,10 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
-import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import type { MenuItem } from 'primeng/api';
 import { MenuModule } from 'primeng/menu';
+import { filter, map } from 'rxjs';
 
+import { enlaceALeccion, leccionDe } from '@core/utils/academy';
 import { injectLangChange } from '@core/utils/lang-change';
 import { BreadcrumbService } from '../../services/breadcrumb.service';
 import { AuthService } from '../../services/auth.service';
@@ -78,6 +81,27 @@ export class TopBarComponent {
   /** Acciones primarias de la página (CTA / Guardar-Cancelar) proyectadas vía
    * template. Modelo "todo arriba" (experiment S59). */
   protected readonly slotActions = this.topBarSlot.actions;
+
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  /** La lección de la pantalla a la vista, con su enlace y sus textos, o `null` si no tiene. */
+  protected readonly leccion = computed(() => {
+    const idioma = this.lang();
+    const leccion = leccionDe(this.url());
+    if (!leccion) return null;
+    const texto: string = this.translate.instant('topbar.lesson', { name: this.translate.instant(leccion.nombreKey) });
+    return {
+      enlace: enlaceALeccion(leccion, idioma),
+      texto,
+      nombre: `${texto} (${this.translate.instant('topbar.new_tab')})`,
+    };
+  });
 
   /* Hard-coded today; eventually flows from a Supervisor / session service. */
   protected readonly userName = 'Mario Supervisor';

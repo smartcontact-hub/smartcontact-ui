@@ -1030,6 +1030,8 @@
     "go_to_dashboard": "Aller au tableau de bord",
     "back_to": "Retour à {{name}}",
     "keyboard_shortcuts": "Raccourcis clavier (?)",
+    "lesson": "Découvrez {{name}} en une minute",
+    "new_tab": "s'ouvre dans un nouvel onglet",
     "user": {
       "help": "Centre d'aide",
       "logout": "Déconnexion",
