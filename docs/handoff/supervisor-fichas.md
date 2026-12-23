@@ -120,6 +120,18 @@ El de Email calcado de Voice y con índice (2026-12-17, DD-298 y DD-300; su tram
 Playwright, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
 El de los triggers de Email que se ordenan arrastrando (2026-12-18, DD-301; su trampa del texto de `sc-icon` al leer el
 orden, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
+El de quedarse en un grupo sin canales desde la ficha del agente (2026-12-22, DD-306, sin trampas propias; su «No hecho»
+sigue en pie: la ficha del grupo, y revisar que la COA de la SISMAC-4062 diga la regla nueva): `git show
+0b5f5fdb:docs/handoff/supervisor-fichas.md`.
+
+## ✅ 2026-12-23 · Emails en Figma y enlazado desde su COA (SISMAC-4457)
+
+> **Sello:** rama `areses/eager-euclid-badc47` sobre `main` HEAD `0b5f5fdb` (#749).
+
+- **Hecho**: la página Emails de Figma (`5754:20046`) con índice, hand-off, 51 pantallas en cinco secciones, su hoja «Cómo
+  se comporta» y el mapa de componentes, sacadas de la congelada; la COA de 4457, en v4, con sus enlaces.
+- **No hecho**: la tarjeta Email en el hub de Repositorios de Figma: allí solo salen los repositorios que desarrollo ya
+  tiene. Lo que falta en el Kit, en la ficha 77 de `docs/figma-pendiente.md`.
 
 ## ✅ 2026-12-22 · La contraseña guardada, la prueba que falla y la pestaña de vuelta en Email (DD-307)
 
@@ -132,15 +144,6 @@ orden, ahí): `git show c4d8c6b0:docs/handoff/supervisor-fichas.md`.
 - **Para la entrega**: congelada como `proto/SISMAC-4457` sobre `9dfe6e77` (#755). Los borradores de la COA, de las
   validaciones (29 casos que se comprueban solos contra la congelada) y la especificación en PDF están fuera del repo,
   en la carpeta de entregables del usuario.
-
-## ✅ 2026-12-22 · Un agente puede quedarse en un grupo sin canales, desde su ficha (DD-306)
-
-> **Sello:** rama `areses/agente-sin-canales-en-grupo-8cb43b` sobre `main` HEAD `c4d8c6b0` (#753).
-
-- **Hecho**: en la ficha del agente, el último canal de un grupo se quita en su casilla y desde la cabecera, y quitar un
-  canal en General no lo saca de ningún grupo. La ficha del grupo no cambia, a propósito.
-- **No hecho**: que la ficha del grupo haga lo mismo (evolutivo, lo pide producto). Las congeladas no se
-  tocan; en la próxima entrega, revisar que la COA de la SISMAC-4062 diga la regla nueva (sin comprobar).
 
 ## SIGUIENTE — sin preguntar
 

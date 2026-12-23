@@ -1019,12 +1019,11 @@ Figma) y sus entradas de ejemplo. La flecha, **hecha el 2026-11-03**: las 30 (3 
 - **Variables sale de «Próximamente» (DD-255, 2026-11-16)**: en los hubs de la página (pasos 01 a 06 y el mapa
   `3998:532`), la tarjeta Variables pierde la marca y toma el estado de las que abren panel. El COA de 4064 se corrige igual.
   Horarios salió antes (DD-251) y aquí no consta: mídelo antes.
-- **Email sale de «Próximamente» (DD-291, 2026-12-15)**: igual que Variables, en los hubs de la página y en el mapa
-  `3998:532`, la tarjeta Email pierde la marca; su panel lleva una entrada por cuenta de correo y otra por trigger, con
-  «Cuenta de correo» o «Trigger» de detalle. El COA de 4064 se corrige igual.
-- **El flujo de Email, con las piezas de los repositorios (DD-292, 2026-12-15)**: Figma no tiene pantallas de Email
-  (§71). Si se dibujan, la página lleva las dos listas en pestañas del DS con la lista de los repositorios, y los dos
-  editores, el molde de Agendas (General primero).
+- ~~**Email sale de «Próximamente» (DD-291, 2026-12-15)**~~ → **sin objeto** (medido el 2026-12-23): desde el 2026-11-25
+  el hub de Figma solo lleva los repositorios implementados en desarrollo (decisión de producto), así que no hay tarjetas
+  «Próximamente» ni tarjeta Email, en las pantallas ni en el mapa. La de Email se pone cuando desarrollo la tenga.
+- ~~**El flujo de Email, con las piezas de los repositorios (DD-292, 2026-12-15)**~~ → **HECHO el 2026-12-23**, en la
+  página Emails (`5754:20046`), desde el prototipo congelado `proto/SISMAC-4457`. Lo que le falta al Kit, en la ficha 77.
 - **Enlaces de Figma en los COA** de 4438, 4440 y 4064 (páginas `4077:58411`, `4067:100978` y `3491:35886`): van en los
   prompts de `~/Documents/Claude/2026-10 Empate flujos AED/`; los pega y publica Rafa.
 
@@ -1171,6 +1170,38 @@ Lo que queda ajustado a mano, y lo que le falta al Kit para quitarlo:
   el mapa se queda corto; en la app llena el molde (hasta 1600). Al subir la pieza al Kit, la pista va en `FILL`.
 - **Título editable** (alta 01): la pieza (ficha 75) no tiene foco vacío; el alta abre con el cursor en el nombre y la
   pantalla usa `Vacío`.
+
+---
+
+## 77 · Emails en Figma: las piezas locales y lo que falta en el Kit (SISMAC-4457; 2026-12-23)
+
+**Estado:** abierta · **Dónde:** fichero del Supervisor, página Emails (`5754:20046`): listado (`5774:13222`), alta y
+edición de cuenta (`5768:958`, `5769:45896`), alta y edición de trigger (`5770:7969`, `5771:8837`) y mapa (`5777:15146`);
+las piezas, en «Componentes del Supervisor», sección «Emails: piezas nuevas para el Kit» (`5760:385`) · **Cómo se
+comprueba:** `node tools/figma-revision.mjs <nodo de la pantalla>` en las cinco secciones, con todas las listas vacías, y
+las piezas de abajo en el Kit.
+
+Revisión del 2026-12-23, pantalla a pantalla (la sección entera pasa del límite de `use_figma`), en las 51 pantallas y
+las 4 copias del mapa: `costuras`, `sinEstilo`, `menusApretados`, `camposAMano`, `sinVariable` y `fueraDelKit`, vacías.
+
+- **Ocho piezas locales**, montadas con instancias del Kit y sus estados como variantes: «Servidor de correo»
+  (`5761:12593`), «Prueba de conexión» (`5761:2703`), «Fila de trigger» (`5762:1312`), «Acción por defecto» (`5762:1423`),
+  «Condición del trigger» (`5763:1805`), «Acción del trigger» (`5763:2125`), «General de la cuenta» (`5765:15094`) y
+  «General del trigger» (`5765:15223`). Solo «Fila de trigger» (asa, casilla y tarjeta al arrastrar) pide sitio en el Kit;
+  las demás son composiciones de esta sección.
+- **Cuatro iconos** que no están en la librería: `bolt`, `move_to_inbox`, `outbox` y `filter_alt` (`5760:386`, `5760:388`,
+  `5760:390`, `5760:392`).
+- **`select-input`** (`componentesFueraDelKit`): etiqueta a 14/21 y ayuda a 12/21, las dos oscuras, y la ayuda no pasa a
+  rojo con `Invalid`. El `inputtext` ya lleva 12/18, en gris y en rojo. Uno al lado del otro (Condición, Acción) se ven
+  distintos y la caja baja 2 px. `datepicker` arrastra dentro un `inputtext` con la etiqueta y la ayuda oscuras.
+- **`nav-item`** (`retoques`): sin relleno en reposo (la app lo lleva en blanco sobre el índice; igual en Grupos), y el
+  texto de debajo no tiene tono para lo que falta: en la app va oscuro y «Sin revisar» y «En curso», en gris.
+- **`button-small`** sin estado de carga: el botón «Probar entrada» mientras prueba lo cuenta la hoja.
+- **`inputnumber`** sin alineación a la derecha: el puerto la lleva a mano, como en Grupos.
+- **Etiquetas de campo** a 400 en el Kit y a 600 en la app; y el asterisco de obligatorio no tiene propiedad: va escrito en
+  la etiqueta y la app lo pinta en rojo.
+- **`Nav-menu`** sin índice de dos filas: el del trigger usa el de tres con la última oculta.
+- **Menú de fila y toast**: lo mismo que en Horarios (ficha 76).
 
 ---
 
