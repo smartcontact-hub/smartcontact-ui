@@ -154,12 +154,26 @@
               <p class="lab-tarjeta__nota sc-text-caption-regular">{{ ex.statusNote }}</p>
             }
 
-            <div class="lab-tarjeta__pie">
-              <a class="lab-enlace sc-text-body-semibold" [href]="ex.live.href" target="_blank" rel="noopener">
-                Abrir <sc-icon name="arrow_outward" [size]="16" />
-              </a>
-              <span class="lab-tarjeta__donde sc-text-caption-regular">{{ ex.live.label }}</span>
-            </div>
+            @if (ex.options) {
+              <!-- Sin decisión: las versiones, una al lado de otra y con el mismo peso. -->
+              <ul class="lab-opciones" [attr.aria-label]="'Versiones de ' + ex.title">
+                @for (o of ex.options; track o.href) {
+                  <li class="lab-opciones__item">
+                    <a class="lab-enlace sc-text-body-semibold" [href]="o.href" target="_blank" rel="noopener">
+                      {{ o.label }} <sc-icon name="arrow_outward" [size]="16" />
+                    </a>
+                    <span class="lab-tarjeta__nota sc-text-caption-regular">{{ o.behavior }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="lab-tarjeta__pie">
+                <a class="lab-enlace sc-text-body-semibold" [href]="ex.live.href" target="_blank" rel="noopener">
+                  Abrir <sc-icon name="arrow_outward" [size]="16" />
+                </a>
+                <span class="lab-tarjeta__donde sc-text-caption-regular">{{ ex.live.label }}</span>
+              </div>
+            }
 
             <!-- El historial, plegado: es la mayor parte del texto y casi nunca es lo que se viene a buscar. -->
             @if (ex.history.length || ex.figma?.length) {

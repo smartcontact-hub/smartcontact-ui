@@ -254,6 +254,35 @@ import { Component, input } from '@angular/core';
             <rect class="arte__acento" x="362" y="164" width="40" height="11" rx="1" />
           </g>
         }
+        @case ('academy') {
+          <!-- Academy, dos versiones: a la izquierda, el vídeo de una lección con su línea de tiempo; a la derecha, los
+               pasos de una tarea y, al lado, su pantalla. -->
+          <g class="arte__formas">
+            <circle cx="50" cy="40" r="84" fill="url(#lab-grad-esfera)" />
+            <circle cx="400" cy="180" r="64" fill="url(#lab-grad-lima)" />
+          </g>
+          <g class="arte__capa">
+            <!-- Un poco más abajo que las demás, para que la etiqueta de estado no pise la ventana. -->
+            <g transform="translate(22 22) scale(0.9)">
+              <rect class="arte__ventana" x="36" y="42" width="172" height="122" rx="12" />
+              <rect class="arte__panel" x="46" y="52" width="152" height="78" rx="7" />
+              <circle class="arte__acento" cx="122" cy="91" r="17" />
+              <path class="arte__raya--claro" d="M117 83l13 8-13 8z" />
+              <rect class="arte__raya" x="46" y="144" width="152" height="6" rx="3" />
+              <rect class="arte__acento" x="46" y="144" width="58" height="6" rx="3" />
+              <rect class="arte__ventana" x="232" y="42" width="172" height="122" rx="12" />
+              @for (y of [62, 86, 110, 134]; track y; let i = $index) {
+                <circle [class]="i === 1 ? 'arte__acento' : 'arte__punto'" cx="250" [attr.cy]="y + 3" r="5" />
+                <rect [class]="i === 1 ? 'arte__raya arte__raya--fuerte' : 'arte__raya'" x="262" [attr.y]="y" width="42" height="6" rx="3" />
+              }
+              <rect class="arte__panel arte__panel--borde" x="318" y="54" width="74" height="98" rx="7" />
+              <rect class="arte__raya" x="328" y="66" width="40" height="5" rx="2.5" />
+              <rect class="arte__campo" x="328" y="80" width="54" height="14" rx="4" />
+              <rect class="arte__acento-suave" x="328" y="102" width="54" height="14" rx="4" />
+              <rect class="arte__acento" x="328" y="128" width="32" height="12" rx="6" />
+            </g>
+          </g>
+        }
         @case ('prueba') {
           <!-- Pruebas con usuarios (DD-256): dos versiones lado a lado, una con su ✓, y la barra de la prueba debajo. -->
           <g class="arte__formas">

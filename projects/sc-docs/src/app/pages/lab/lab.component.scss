@@ -321,6 +321,23 @@
   overflow-wrap: anywhere;
 }
 
+/* Las versiones que aún compiten: dos columnas iguales, para que ninguna parezca la principal. */
+.lab-opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--sc-spacing-1);
+  margin: auto 0 0;
+  padding: var(--sc-spacing-0-75) 0 0;
+  list-style: none;
+}
+
+.lab-opciones__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sc-spacing-0-25);
+}
+
 /* La llamada: como «Ver los componentes» de la portada, con la flecha que se separa al pasar. */
 .lab-enlace {
   display: inline-flex;
