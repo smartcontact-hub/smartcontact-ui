@@ -51,7 +51,10 @@ for (const surface of ['ficha', 'defaults'] as const) {
       await expect(size).toHaveValue('10');
     }
     await modo('Fija');
-    if (surface === 'defaults') await expect(size).not.toHaveAttribute('max', /./);
+    // En la ficha, cambiar de modo sustituye el campo por otro, y `fill` va en dos pasos, el foco y el texto: si la
+    // sustitución cae entre los dos, el texto no llega a ningún campo. Se espera a lo que solo dice el campo nuevo.
+    if (surface === 'ficha') await expect(page.locator('#group-channel-phone')).toContainText('Introduce un entero mayor que cero.');
+    else await expect(size).not.toHaveAttribute('max', /./);
     await size.fill('1000000'); await size.press('Tab');
     await expect(size).toHaveValue('1.000.000');
     await page.getByRole('button', { name: 'Guardar', exact: true }).click();
