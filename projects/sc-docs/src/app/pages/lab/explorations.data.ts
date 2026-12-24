@@ -68,12 +68,13 @@ export const EXPLORATIONS: readonly Exploration[] = [
     title: 'SmartContact Academy, dos versiones',
     version: {
       date: '2026-12-24',
-      behavior: 'Una tarea, una pantalla: los pasos y, al lado, un vídeo corto sin voz.',
-      href: 'https://905dbc53.smartcontact-academy.pages.dev',
+      behavior: 'Lecciones con voz: once vídeos, con la guía escrita debajo.',
+      href: 'https://386ac54f.smartcontact-academy.pages.dev',
     },
     objective: '¿Con qué aprende antes un cliente a usar el Supervisor: con lecciones en vídeo o con una pantalla por tarea?',
     status: 'en-revision',
-    statusNote: 'Las dos llevan las mismas tres prácticas dentro del Supervisor. Falta que el equipo elija.',
+    statusNote:
+      'En smartcontact-academy.pages.dev está la de lecciones; la de una pantalla por tarea se queda aquí, en prueba. Las dos llevan las mismas tres prácticas dentro del Supervisor.',
     live: {
       label: 'smartcontact-academy.pages.dev',
       href: 'https://smartcontact-academy.pages.dev',
