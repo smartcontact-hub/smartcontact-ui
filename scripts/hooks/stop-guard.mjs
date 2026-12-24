@@ -175,11 +175,23 @@ const textoDe = (contenido) =>
  * `fallo` solo le quita valor a un PUSH (no se subió nada): un `ci:verdict` que sale en rojo SÍ leyó el CI. Y
  * es un error SIN ref subido en su resultado (`SUBIO`): el comando entero puede fallar después de un push que
  * sí subió. Sin resultado en el transcript (aún no llegó) no es fallo: lo estricto es darlo por ejecutado.
+ *
+ * Cada comando cuenta UNA vez, donde corrió (2026-12-24). El transcript lo repite con el mismo `id` en líneas
+ * `api-request-blob`, SIN `cwd` y a menudo detrás de otros actos: el push a otro repositorio volvía como uno de
+ * este, y un `ci:verdict` de antes de un push volvía detrás de él y lo saldaba. Medido en 234 transcripts: 13.730
+ * usos sin `cwd`, todos con su original delante. Al compactar también reescribe eventos enteros, con `cwd`. Manda
+ * el PRIMER evento con `cwd` de cada `id`; el que no tiene ninguno con `cwd` se queda, y cuenta como de este repo.
  */
-export function actosBash(jsonl) {
+export const actosBash = (jsonl) => actosConPos(jsonl).map(({ cmd, cwd, fallo }) => ({ cmd, cwd, fallo }));
+
+/** Los de `actosBash`, con la posición de su línea en el transcript: el cierre lo lee una vez (hay de 169 MB). */
+function actosConPos(jsonl) {
   const usos = [];
   const errores = new Map(); // id → texto del resultado, de los que vinieron con error
+  let sigue = 0;
   for (const linea of jsonl.split('\n')) {
+    const pos = sigue;
+    sigue += linea.length + 1;
     if (!linea.includes('"tool_use"') && !linea.includes('"tool_result"')) continue;
     try {
       const ev = JSON.parse(linea);
@@ -188,14 +200,17 @@ export function actosBash(jsonl) {
       for (const c of contenido) {
         if (c.type === 'tool_result' && c.is_error === true) errores.set(c.tool_use_id, textoDe(c.content));
         else if (c.type !== 'tool_use') continue;
-        else if (c.name === 'Bash' && c.input?.command) usos.push({ id: c.id, cmd: c.input.command, cwd: ev.cwd });
-        else if (typeof c.name === 'string' && c.name.startsWith('mcp__github__')) usos.push({ id: c.id, cmd: c.name, cwd: ev.cwd });
+        else if (c.name === 'Bash' && c.input?.command) usos.push({ id: c.id, cmd: c.input.command, cwd: ev.cwd, pos });
+        else if (typeof c.name === 'string' && c.name.startsWith('mcp__github__')) usos.push({ id: c.id, cmd: c.name, cwd: ev.cwd, pos });
       }
     } catch {
       /* línea no JSON */
     }
   }
-  return usos.map(({ id, cmd, cwd }) => ({ cmd, cwd, fallo: errores.has(id) && !SUBIO.test(errores.get(id)) }));
+  const original = new Map(); // id → su primer uso con `cwd`
+  for (const uso of usos) if (uso.id && uso.cwd && !original.has(uso.id)) original.set(uso.id, uso);
+  const sinRepetir = usos.filter((uso) => (original.get(uso.id) ?? uso) === uso);
+  return sinRepetir.map(({ id, cmd, cwd, pos }) => ({ cmd, cwd, pos, fallo: errores.has(id) && !SUBIO.test(errores.get(id)) }));
 }
 
 /** Los comandos de `actosBash`, sin más: para quien solo quiere saber qué se tecleó. */
@@ -244,6 +259,16 @@ export function delTurno(jsonl) {
     if (escrito) return lineas.slice(i + 1).join('\n');
   }
   return jsonl;
+}
+
+/**
+ * Los actos de ESTE turno, sacados del transcript entero. Leer solo el tramo del turno no vale: ahí aparecen
+ * copias de comandos de turnos anteriores (ver `actosBash`) con el original fuera, y un `ci:verdict` de antes
+ * pasaba por leído ahora.
+ */
+export function actosDelTurno(jsonl, actos = actosConPos(jsonl)) {
+  const desde = jsonl.length - delTurno(jsonl).length;
+  return actos.filter((a) => a.pos >= desde);
 }
 
 const RASTRO = /rastro\s*\**\s*:\s*\**\s*(.*)$/im; // el mismo que la línea «Rastro» de `PARTE`
@@ -605,12 +630,13 @@ function main() {
     } catch {
       return;
     }
-    if (necesitaVeredicto(actosBash(jsonl)))
+    const actos = actosConPos(jsonl);
+    if (necesitaVeredicto(actos))
       return bloquear(
         'LEARNINGS #7 — has pusheado y no has leído el veredicto del CI. Corre `npm run ci:verdict` (espera si está en curso; si está rojo, su pista dice dónde leer el fallo; si sale con 6 —"no tiene PR abierto"— no hay CI que esperar, ese aviso YA es la lectura: el `pull_request` que lo dispara llega al abrir el PR; si sale con 7 —"sin máquina"— no es un fallo del código: `npm run ci:verdict -- --relanzar` lo relanza una vez). Funciona igual en la nube: lee GitHub por `gh api`. Si aun así no puedes, léelo con las herramientas MCP de GitHub (`actions_list` de los runs de la rama, y los jobs si algo sale rojo). En los dos casos, cuéntale al usuario el resultado LEÍDO, no el exit del wrapper.',
       );
 
-    if (verdeSinLeer(ultimoMensaje(jsonl), actosBash(delTurno(jsonl)))) return bloquear(MOTIVO_VERDE_SIN_LEER);
+    if (verdeSinLeer(ultimoMensaje(jsonl), actosDelTurno(jsonl, actos))) return bloquear(MOTIVO_VERDE_SIN_LEER);
 
     const sinRevisar = revisionPendiente(jsonl, input.cwd || process.cwd());
     if (sinRevisar.length) return bloquear(motivoSinRevision(sinRevisar));

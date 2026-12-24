@@ -8,6 +8,7 @@ import { join } from 'node:path';
 
 import {
   actosBash,
+  actosDelTurno,
   comandosBash,
   delTurno,
   estadoDelArbol,
@@ -740,4 +741,62 @@ test('Stop: de punta a punta, un push que no corrió no bloquea y uno que corri�
   assert.equal(correrHook(entrada, raiz), null, 'la sonda que nunca llegó a pushear no obliga a leer el CI');
   writeFileSync(transcript, [evUso('a', 'git push origin main', propio), evResultado('a', 'To https://github.com/x/y\n   abc..def  main -> main')].join('\n'));
   assert.match(correrHook(entrada, raiz).reason, /LEARNINGS #7/, 'ROJO si se pierde: el push de verdad sigue pidiendo el veredicto');
+});
+
+// ── Cada comando, una vez ────────────────────────────────────────────────────────────────
+// ROJO que motivó la pieza (2026-12-23): un cierre en el que solo se subió el cuaderno de notas, otro repositorio,
+// pidió leer un CI que ese repositorio no tiene. El transcript repite cada comando en una línea
+// `api-request-blob`, con el mismo `id` y SIN `cwd`, y sin `cwd` un push cuenta como de este repo.
+const evCopia = (id, cmd) =>
+  JSON.stringify({ type: 'api-request-blob', sessionId: 's', hash: 'h', message: { role: 'assistant', content: [{ type: 'tool_use', id, name: 'Bash', input: { command: cmd } }] } });
+const SUBIDO = 'To https://github.com/x/y\n   abcdef0..1234567  main -> main';
+
+test('ROJO: la copia sin cwd de un push a otro repositorio no lo convierte en un push de este', (t) => {
+  const { propio, otro } = reposDelCierre(t);
+  const push = `cd ${otro} && git push`;
+  const jsonl = [evUso('a', push, propio), evResultado('a', SUBIDO), evCopia('a', push)].join('\n');
+  assert.equal(necesitaVeredicto(actosBash(jsonl)), false);
+  assert.deepEqual(comandosBash(jsonl), [push], 'el comando cuenta una vez');
+});
+
+test('la copia cuenta en el sitio del original: ni reabre un push ya leído ni salda uno sin leer', (t) => {
+  const { propio } = reposDelCierre(t);
+  const push = evUso('a', 'git push origin rama', propio);
+  const lee = evUso('b', 'npm run ci:verdict', propio);
+  const copiaPush = evCopia('a', 'git push origin rama');
+  const copiaLee = evCopia('b', 'npm run ci:verdict');
+  assert.equal(necesitaVeredicto(actosBash([push, lee, copiaPush].join('\n'))), false, 'el CI ya está leído');
+  assert.equal(necesitaVeredicto(actosBash([lee, push, copiaLee].join('\n'))), true, 'la lectura es de ANTES del push');
+  // Al compactar, el transcript reescribe eventos enteros, con su `id` y un `cwd` que puede ser otro.
+  assert.equal(necesitaVeredicto(actosBash([lee, push, lee].join('\n'))), true, 'la lectura reescrita tampoco lo salda');
+});
+
+test('sigue bloqueando: un push de este repo sin leer el CI, y uno sin cwd que no tiene original con cwd', (t) => {
+  const { propio, otro } = reposDelCierre(t);
+  const push = 'git push origin rama';
+  const alOtro = `cd ${otro} && git push`;
+  assert.equal(necesitaVeredicto(actosBash([evUso('a', push, propio), evCopia('a', push)].join('\n'))), true);
+  assert.equal(necesitaVeredicto(actosBash(evCopia('a', alOtro))), true, 'solo la copia: no se sabe dónde corrió');
+  assert.equal(necesitaVeredicto(actosBash(evUso('a', alOtro))), true, 'un evento del asistente sin cwd');
+  assert.equal(necesitaVeredicto(actosBash([evUso('a', alOtro, propio), evCopia('b', alOtro)].join('\n'))), true, 'mismo texto y otro `id` es otro comando');
+});
+
+test('ROJO: la copia de un ci:verdict del turno anterior no es haber leído el CI en este', () => {
+  const lee = evUso('a', 'npm run ci:verdict', '/r');
+  const copia = evCopia('a', 'npm run ci:verdict');
+  const antes = [evUsuario('sube esto'), lee, evTexto('subido'), evUsuario('cierra'), copia];
+  assert.equal(verdeSinLeer(PARTE_OK, actosDelTurno([...antes, evTexto(PARTE_OK)].join('\n'))), true);
+  assert.equal(verdeSinLeer(PARTE_OK, actosDelTurno([...antes, evUso('b', 'npm run ci:verdict', '/r'), evTexto(PARTE_OK)].join('\n'))), false);
+  assert.equal(actosDelTurno([lee, copia].join('\n')).length, 1, 'sin mensaje del usuario, el turno es el transcript entero');
+});
+
+test('Stop: de punta a punta, un turno que solo subió otro repositorio deja cerrar; uno que subió este, no', (t) => {
+  const { raiz, propio, otro } = reposDelCierre(t);
+  const transcript = join(raiz, 'sesion.jsonl');
+  const entrada = { transcript_path: transcript, session_id: 'S-copia', cwd: propio };
+  const conCopia = (cmd) => [evUso('a', cmd, propio), evResultado('a', SUBIDO), evCopia('a', cmd)].join('\n');
+  writeFileSync(transcript, conCopia(`cd ${otro} && git push`));
+  assert.equal(correrHook(entrada, raiz), null);
+  writeFileSync(transcript, conCopia('git push origin main'));
+  assert.match(correrHook(entrada, raiz).reason, /LEARNINGS #7/);
 });
