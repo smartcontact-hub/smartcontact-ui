@@ -24,6 +24,11 @@ export interface ExplorationVersion {
   readonly commit?: string;
 }
 
+/** Una versión que aún compite: su nombre, su enlace y qué la distingue, en una línea. */
+export interface ExplorationOption extends ExplorationLink {
+  readonly behavior: string;
+}
+
 /**
  * Versión, Objetivo y Estado son obligatorios (decisión de producto, 2026-09-16): se enseñan arriba de cada tarjeta, y así ninguna
  * exploración puede publicarse sin decir cuál es la vigente, qué pregunta responde y en qué quedó.
@@ -40,6 +45,11 @@ export interface Exploration {
   readonly statusNote?: string;
   /** El enlace de la rama, que cambia con cada push. */
   readonly live: ExplorationLink;
+  /**
+   * Las versiones entre las que se elige, a la vista y con el mismo peso: sustituyen al «Abrir» de `live`. Solo mientras
+   * no hay decisión; al decidir, la elegida pasa a `version` y las demás, a `history`.
+   */
+  readonly options?: readonly ExplorationOption[];
   /** Las versiones anteriores, de la más nueva a la más vieja. */
   readonly history: readonly ExplorationVersion[];
   readonly figma?: readonly ExplorationLink[];
@@ -52,6 +62,36 @@ export const EXPLORATION_STATUS_LABEL: Readonly<Record<ExplorationStatus, string
 };
 
 export const EXPLORATIONS: readonly Exploration[] = [
+  {
+    /* Fuera de este repo: la Academy es una web aparte, y cada versión tiene su propia dirección en Cloudflare Pages. */
+    id: 'academy',
+    title: 'SmartContact Academy, dos versiones',
+    version: {
+      date: '2026-12-24',
+      behavior: 'Una tarea, una pantalla: los pasos y, al lado, un vídeo corto sin voz.',
+      href: 'https://905dbc53.smartcontact-academy.pages.dev',
+    },
+    objective: '¿Con qué aprende antes un cliente a usar el Supervisor: con lecciones en vídeo o con una pantalla por tarea?',
+    status: 'en-revision',
+    statusNote: 'Las dos llevan las mismas tres prácticas dentro del Supervisor. Falta que el equipo elija.',
+    live: {
+      label: 'smartcontact-academy.pages.dev',
+      href: 'https://smartcontact-academy.pages.dev',
+    },
+    options: [
+      {
+        label: 'Lecciones con voz',
+        href: 'https://lecciones-con-voz.smartcontact-academy.pages.dev',
+        behavior: 'Once lecciones en vídeo, doce minutos en total. La voz, en español; los subtítulos y la guía, en cuatro idiomas.',
+      },
+      {
+        label: 'Una tarea, una pantalla',
+        href: 'https://una-tarea-una-pantalla.smartcontact-academy.pages.dev',
+        behavior: 'Buscas lo que quieres hacer y ves los pasos junto a un vídeo corto, sin voz y también en cuatro idiomas.',
+      },
+    ],
+    history: [],
+  },
   {
     id: 'sidebar',
     title: 'Sidebar del Supervisor (SISMAC-4340)',
