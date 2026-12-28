@@ -134,7 +134,7 @@ export function tokensACero({ plugin, nuestro, anterior = null, claves, pendient
   return { ceros: todos.filter((k) => !pendiente(k)), pendientesDeFigma: todos.filter(pendiente) };
 }
 
-async function cssDe(preset) {
+export async function cssDe(preset) {
   const { Theme } = await import(pathToFileURL(join(ROOT, 'node_modules/@primeuix/styled/dist/index.mjs')).href);
   Theme.setTheme({ preset, options: OPCIONES });
   const partes = [];
@@ -146,7 +146,7 @@ async function cssDe(preset) {
   return { componentes: declaraciones(partes.join('\n')), comun: declaraciones(comun) };
 }
 
-async function empaquetar(entrada) {
+export async function empaquetar(entrada) {
   const { build } = await import(join(ROOT, 'node_modules/esbuild/lib/main.js'));
   const out = mkdtempSync(join(tmpdir(), 'tema-plugin-'));
   await build({ entryPoints: [entrada], bundle: true, format: 'esm', platform: 'node', outfile: join(out, 'preset.mjs'), nodePaths: [join(ROOT, 'node_modules')], logLevel: 'error' });
