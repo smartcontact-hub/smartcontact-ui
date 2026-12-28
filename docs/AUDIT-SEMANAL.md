@@ -13,6 +13,77 @@
 
 ---
 
+## 2026-12-28
+
+> Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
+> los cuatro idiomas) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel
+> de Cloudflare). Contra AGENTS.md/.impeccable.md/customs-catalog.md/DOCS-INDEX.md.
+> Fuentes comparadas: `git log` desde la pasada del 2026-12-21 (#754 a #766 en `main`: Diseñador VUI, DD-303 y
+> DD-305; Ley SAC, DD-304; ficha de agente, DD-306; Email, DD-307; el Lab); las claves i18n cambiadas en la
+> semana (`vui.*`, tres de la cuenta de Email, el tope de franjas), leídas en los cuatro idiomas y las de `vui`
+> buscadas en `projects/` (ninguna sin uso); el build de producción del Supervisor abierto con Chromium para los
+> dos primeros hallazgos; R-34 de `handoff-ley-sac-bi.md` contra DD-304 (cuadra); la fila de Tree de
+> `AUDIT-PRIMENG-CATALOGO.md` contra DD-303 (cuadra); las plantillas de `code-connect/` contra su doc; el
+> script `verify` de `package.json` partido por `&&` (53, como dice `CLAUDE.md`); los hand-offs de
+> `docs/handoff/` contra `NEXT-SESSION.md` (10 y 10); PRs abiertos por la API de GitHub;
+> `npm run audit:cf-config` (los seis proyectos). No se marca que el último canal de un agente se quite en su
+> ficha y no en la del grupo: es a propósito (DD-306). Las tres casillas de código del 2026-12-21 siguen
+> abiertas, con las líneas movidas (medido hoy: `email-cuenta-editor-page.component.ts:426`,
+> `agent-form-page.component.ts:597`; `horario-semana-vista.component.ts:639`, `:954` y `:1062`), y la de
+> «données/dados» crece con los dos textos nuevos de la prueba de conexión (`fr.json:1285-1286` y
+> `pt.json:1285-1286`: «Vérifiez les quatre champs», «Verifique os quatro campos»). También siguen las dos del
+> `sc-datepicker` del 2026-12-14 y la de DD-283 (`DECISIONS-HISTORIAL.md:1230`).
+
+### Deuda de código
+
+- [ ] **P2** Un horario creado en el nodo con «Añadir horario» (en `/vui`) sale con el nombre vacío en la versión
+      del DS (`/vui-designer`), que lee los mismos servicios: «Partió de «» y se cambió aquí: lo que cambie en
+      Repositorios ya no le llega.», y en la fase 2 «…a partir de «»». Ese horario trae `propio.nombre` y no
+      `origen` ni `horarioId` (`vui.model.ts`, `HorasPropias`), y `vui-horario.component.ts:106` (`claveDelOrigen`)
+      y `:114` (`origen`) solo miran los otros dos. → un tercer caso con su frase («Creado en este nodo: no está
+      en Repositorios.», en los cuatro idiomas), también en el aviso de la fase 2
+      (`vui-horario.component.html:84`), y `propio.nombre` como nombre en el desplegable. [arréglalo]
+- [ ] **P3** `/vui-designer/:id` abre por el primer nodo con horario, «lo que se viene a ver»
+      (`vui-disenador-page.component.ts:74`), pero desde DD-305 `nodosConHorario` (`vui.model.ts:156`) cuenta
+      nodos de cualquier tipo y esta pantalla solo enseña el horario en los marcadores. Con un horario puesto en
+      la locución «Bienvenida», la lista dice «Horario general», el servicio se abre en esa locución y no hay ni
+      etiqueta en el árbol ni panel de horario. → que `primeroConHorario` elija entre los marcadores y que la
+      lista de esta versión cuente solo esos. [arréglalo]
+- [ ] **P3** La ayuda nueva de la contraseña no lleva punto final en ninguno de los cuatro idiomas
+      (`es.json:1287`, «Hay una guardada. Escribe otra solo para cambiarla»; `en.json`, `fr.json` y `pt.json`, la
+      misma línea), y la ayuda bajo un campo lo lleva siempre (DD-217). La comprobación del punto final no la ve
+      porque la clave no está en la plantilla: sale de un método (`email-cuenta-editor-page.component.ts:373`).
+      → el punto en los cuatro, y que la comprobación siga también las claves que devuelve el método enlazado a
+      `[helperText]`. [arréglalo · gate-able]
+- [ ] **P3** Los comentarios del Diseñador VUI cuentan un estado que ya no es. «En la fase 2 llega la cuarta»
+      (`vui-horario.component.ts:36`), «con zonas y cuatro franjas» (`:58`) y «aquí el repositorio aún tiene zonas
+      y cuatro» (`:135`), cuando DD-302 dejó el repositorio en tres franjas y hora peninsular
+      (`horarios.core.mjs:318`, `horarios.store.ts:21`); y nueve ficheros de `projects/` dicen «rama
+      experimental» de algo que está en `main` (p. ej. `supervision.routes.ts:47` y `:54`, `vui.model.ts:4`).
+      Además, el comentario de `ZONA_DE_LOS_NODOS` quedó encima de otra constante (`vui-horario.component.ts:31`).
+      → la DD como única procedencia, sin rama ni cifra, y el comentario junto a su constante. [arréglalo]
+
+### Deriva de docs
+
+- [x] La lista de réplicas que no se tokenizan no nombraba la cuarta, el Diseñador VUI de
+      `projects/supervisor/public/nvoice/` (DD-305, exenta en `scripts/token-guard.mjs:63`): `AGENTS.md` (§Scope)
+      y `.impeccable.md` (§Contexto y §Alcance) la dejaban dentro de `projects/supervisor/**`, «consume el DS», y
+      quien la puliera la pasaría al DS. → añadida en los tres sitios en este PR.
+- [x] `docs/code-connect.md:10` decía 46 componentes mapeados y en `code-connect/` hay 47 plantillas.
+      → corregido en este PR. [gate-able: comparar la cifra con los ficheros de la carpeta]
+
+### Trabajo sin mergear
+
+- [ ] PR #679 «Entrega a desarrollo sacada del prototipo, sin maqueta de Figma (piloto: editor de
+      Horarios)» — borrador, abierto hace 28 d, mergeable, CI verde → decidir: conservarlo como versión,
+      archivarlo (`archive/<nombre>` y cerrar) o cerrarlo.
+
+### Panel de Cloudflare
+
+Sin hallazgos: los seis proyectos están como el repo espera.
+
+---
+
 ## 2026-12-21
 
 > Método: pasada A (deuda de código, ≤5, incluye calidad de copy i18n de las claves nuevas en
@@ -124,7 +195,7 @@ Sin hallazgos: los seis proyectos están como el repo espera.
 
 ### Trabajo sin mergear
 
-- [ ] PR #698 «Grupos: cola Variable capada a 2–10 sin error y cola Fija con punto de miles» — abierto
+- [x] PR #698 (fundido el 2026-12-14) «Grupos: cola Variable capada a 2–10 sin error y cola Fija con punto de miles» — abierto
       hace 11 d, no es borrador, mergeable, CI verde → fundir o cerrar.
 - [ ] PR #679 «Entrega a desarrollo sacada del prototipo, sin maqueta de Figma (piloto: editor de
       Horarios)» — borrador, abierto hace 14 d, mergeable, CI verde → decidir: fundirlo, archivarlo

@@ -35,7 +35,8 @@ This configuration applies to:
   sacred.
 - The replicas (`projects/agent`, `projects/agent-mini`, `projects/cuscare`) are **not** tokenised on
   purpose: a replica must look like its ORIGINAL, not like our DS (**DD-35**). `projects/cuscare-ds` is the
-  same tool built with the DS.
+  same tool built with the DS. Inside the Supervisor, `projects/supervisor/public/nvoice/` (the VUI designer,
+  served in an iframe) is a replica too (**DD-305**).
 
 **The public contract is stable since 1.0.0 (DD-58).** What DD-17 parked is the **daily**
 publish-and-install cycle, not the packages: each GitHub release publishes the three

@@ -7,7 +7,7 @@ el puente formal Figma ↔ código; hoy ese puente en este repo es solo convenci
 
 ## Estado: publicado (2026-10-21)
 
-46 componentes mapeados en [`code-connect/`](../code-connect/), todos del archivo de la librería
+47 plantillas en [`code-connect/`](../code-connect/), todos del archivo de la librería
 (`Smart-Contact-Design-System`): los 24 anteriores más `group-summary`, `summary-status`, `channel-icon`,
 `fileupload`, `drawer`, `fact-row`, `icon-tile`, y los masters aparte del botón grande y pequeño (`button-large`,
 `button-small`), y los de uso suelto en las apps: `badge`, `avatar`, `radiobutton`, `password`, `panel`,
