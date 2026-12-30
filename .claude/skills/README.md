@@ -34,6 +34,7 @@ directo, no hace falta memorizarlos.
 | `better-layout` | Orden, agrupación, espacio, responsive |
 | `better-writing` | Textos de interfaz: botones, errores, estados vacíos |
 | `better-ui` | Pulido visual: radios, sombras, iconos, movimiento |
+| `recorrer-tarea` | Una tarea real de principio a fin: qué cree la persona que ha pasado y si es verdad |
 
 ### Las llamas tú (herramientas)
 
@@ -50,6 +51,8 @@ directo, no hace falta memorizarlos.
   tipografía y accesibilidad con nuestro Kit."
 - **Consultor del Kit:** "critícame la paleta de esta pantalla con criterio de
   plataforma moderna; qué cambiarías y cómo lo llevamos al Kit."
+- **Revisar una tarea:** "recorre dar de baja a un agente y dime dónde se
+  equivocaría alguien." (dispara `recorrer-tarea`; el aspecto sigue en `better-interface`)
 - **Ver estados:** "enséñame el sc-select en vacío, cargando, error, móvil y
   oscuro." (dispara `/break`)
 - **Revisar un cambio:** "revisa lo que acabo de tocar." (dispara
@@ -64,5 +67,9 @@ directo, no hace falta memorizarlos.
 - `reflect`, `auditoria-semanal`, `probar-prototipos` (desempatar versiones con personas, DD-256) y
   `actualizar-entrega` (llevar un cambio a la COA, la especificación y la congelada a la vez, DD-296) son nuestras, no
   se tocan.
+- `recorrer-tarea` también es nuestra. Sale de contrastar con lo ya decidido seis skills de libros de UX de
+  [github.com/wondelai/skills](https://github.com/wondelai/skills) (MIT): Norman, Krug, Saffer, *Refactoring UI*,
+  *On Web Typography* y *Lean UX*. Se quedó lo que faltaba (la tarea, el error que no se nota, hasta dónde llega una
+  acción) y se descartó lo que choca con el Kit o con una DD. No copia su texto ni las instala.
 - La familia `design-*` (impeccable, etc.) genera estética. Esta familia
   verifica y ordena con nuestro sistema. Verbos distintos, no compiten.
