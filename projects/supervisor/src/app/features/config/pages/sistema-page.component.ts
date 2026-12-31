@@ -36,19 +36,15 @@ interface RegenerationResult {
 
 const CONFIRM_PHRASE = 'REGENERAR';
 
-/* All app data lives bajo `sc-*` (post-S47 namespace normalization). El
+/* All app data lives bajo `sc-*`. El
  * factory reset borra los stores de admin y repositorios pero PRESERVA
- * preferencias UX (theme, language, column prefs, migration marker).
+ * preferencias UX (theme, language, column prefs).
  *
- * Whitelist explícita en vez de prefix match: tras la normalization todo
+ * Whitelist explícita en vez de prefix match: todo
  * vive bajo `sc-*`, así que un prefix match borraría también theme + idioma.
  * La whitelist es cero-ambigüedad y reportable.
  */
-const APP_DATA_PRESERVE_KEYS: ReadonlySet<string> = new Set([
-  'sc-theme',
-  'sc-language',
-  'sc-storage-migration-v1',
-]);
+const APP_DATA_PRESERVE_KEYS: ReadonlySet<string> = new Set(['sc-theme', 'sc-language']);
 /** Sufijos que preservamos (column prefs admin list-pages `sc-X-columns-vN`). */
 const APP_DATA_PRESERVE_SUFFIXES: readonly string[] = ['-columns-v1', '-columns-v2'];
 const APP_DATA_PREFIX = 'sc-';
@@ -58,7 +54,7 @@ const APP_DATA_PREFIX = 'sc-';
  *
  * Single home for cross-cutting client-side preferences:
  *   1. **Apariencia** — three-state theme picker bound to {@link ThemeService}.
- *   2. **Datos** — factory-reset for the `smartcontact_*` localStorage stores.
+ *   2. **Datos** — factory-reset for the `sc-*` localStorage stores.
  *      Prototype-only; gets removed when the real backend lands.
  *   3. **Políticas de contraseñas** — cosmetic policy panel migrated
  *      from the old Seguridad page. No backing storage yet.
