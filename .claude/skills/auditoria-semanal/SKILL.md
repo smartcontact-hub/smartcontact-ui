@@ -28,7 +28,7 @@ toda la cadena `npm run verify` (los pasos de su script en `package.json`, sin c
 Si algo de eso está roto, es un fallo de CI, no un hallazgo tuyo. Tú vives en lo
 que ninguna máquina vigila.
 
-## 1. Las tres pasadas
+## 1. Las cinco pasadas
 
 ### Pasada A — Deuda de diseño y consistencia de código (la lente AUDIT-DEUDA)
 Juicio puro, cero solape con `verify`. Busca lo que **multiplica esfuerzo o rompe
@@ -103,6 +103,26 @@ igual y en silencio (2026-09-09: supervisor publicaba sin sello porque su comand
 Cada desviación que saque es un hallazgo P1 de una línea, y el fix es de Rafa: corregirlo en el
 panel o por API.
 
+### Pasada E — ¿Se enterarían las pruebas? ¿Y esto aún hace falta?
+
+Dos preguntas, y un solo caso de cada una por semana: el listón es un hallazgo comprobado, no un barrido.
+
+**E1. Romper a propósito.** Elige la pantalla del Supervisor que más cambió en la semana (`git log --name-only`). En una
+COPIA del árbol, nunca en la rama, planta de tres a cinco fallos que notaría quien la usa: guardar avisa en verde y pierde un
+campo, eliminar deja algo enlazado, exportar saca de más, descartar no devuelve algo. Compila y pasa las pruebas de esa
+pantalla.
+
+- Antes, las mismas pruebas sin los fallos: si no salen verdes, no estás midiendo nada.
+- Un fallo que nadie caza solo cuenta si se VE: otra defensa puede taparlo (un grupo que apunta a una tipificación borrada ya
+  se abre sin ella). Compruébalo a mano en la copia antes de apuntarlo.
+- El hallazgo es la prueba que falta: el gesto entero, salir, volver a entrar y mirar el dato, no el aviso verde. Modelo:
+  `e2e/supervisor/guardar-se-queda.spec.ts`.
+
+**E2. Demostrar que aún hace falta.** Coge UNA pieza vieja (una migración, un rodeo por un fallo de una librería, una
+excepción de un gate) e intenta demostrar que sigue haciendo falta: quién escribe lo que lee, qué prueba cae sin ella, qué DD
+la sostiene y si su motivo sigue siendo cierto. Si no lo consigues, es el hallazgo, con lo que podría salir mal al quitarla.
+No la quites en este PR.
+
 ## 2. Triaje por hallazgo — la regla de la casa
 
 Regla del repo (`.claude/skills/reflect/SKILL.md`): *"una comprobación que se puede
@@ -134,7 +154,8 @@ salvo para marcar `[x]` lo que ya se arregló. Formato de cada sección:
 ```
 ## <YYYY-MM-DD>
 
-> Método: pasada A (deuda de código, ≤5) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel de Cloudflare).
+> Método: pasada A (deuda de código, ≤5) + pasada B (deriva de docs) + pasada C (PRs parados >7d) + pasada D (panel de Cloudflare)
+> + pasada E (un fallo plantado y una pieza vieja a prueba).
 > Contra AGENTS.md/.impeccable.md.
 
 ### Deuda de código
@@ -168,7 +189,7 @@ doc, hazlo en el mismo PR y marca la casilla `[x]`; el backlog es para lo que ne
 
 1. Actualiza a la rama por defecto (`git pull`), lee el marco (§0).
 2. Corre los generadores en read-only para tener la verdad-terreno (pasada B).
-3. Pasada A + pasada B → triña cada hallazgo (§2).
+3. Las cinco pasadas → triña cada hallazgo (§2).
 4. ¿Cero hallazgos reales? → registra "sin hallazgos" en tu propio output y **termina sin PR**.
 5. ¿Hay hallazgos? → escribe la sección, corre los dos guards de docs, abre/actualiza el PR (§4).
 6. Nunca inventes para justificar la run. Una run honesta en silencio vale más que un PR de humo.
