@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Smart Contact</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Supervisor de Smart Contact: conversaciones, equipo y flujos del contact center." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0f2b2d" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Antes de pintar: tema y color guardados, para que la página no parpadee al cargar.
+      try {
+        var m = localStorage.getItem('shadcn-modo') || 'sistema';
+        if (m === 'oscuro' || (m === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        document.documentElement.dataset.color = localStorage.getItem('shadcn-color') || 'petroleo';
+      } catch (e) {
+        document.documentElement.dataset.color = 'petroleo';
+      }
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

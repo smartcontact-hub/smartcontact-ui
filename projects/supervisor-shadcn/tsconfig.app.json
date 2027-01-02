@@ -1,0 +1,145 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/supervisor-shadcn",
+    "types": [],
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "paths": {
+      "@spartan-ng/helm/alert-dialog": [
+        "./src/ui/alert-dialog/src/index.ts"
+      ],
+      "@spartan-ng/helm/avatar": [
+        "./src/ui/avatar/src/index.ts"
+      ],
+      "@spartan-ng/helm/badge": [
+        "./src/ui/badge/src/index.ts"
+      ],
+      "@spartan-ng/helm/button": [
+        "./src/ui/button/src/index.ts"
+      ],
+      "@spartan-ng/helm/card": [
+        "./src/ui/card/src/index.ts"
+      ],
+      "@spartan-ng/helm/checkbox": [
+        "./src/ui/checkbox/src/index.ts"
+      ],
+      "@spartan-ng/helm/command": [
+        "./src/ui/command/src/index.ts"
+      ],
+      "@spartan-ng/helm/dialog": [
+        "./src/ui/dialog/src/index.ts"
+      ],
+      "@spartan-ng/helm/dropdown-menu": [
+        "./src/ui/dropdown-menu/src/index.ts"
+      ],
+      "@spartan-ng/helm/empty": [
+        "./src/ui/empty/src/index.ts"
+      ],
+      "@spartan-ng/helm/field": [
+        "./src/ui/field/src/index.ts"
+      ],
+      "@spartan-ng/helm/input": [
+        "./src/ui/input/src/index.ts"
+      ],
+      "@spartan-ng/helm/input-group": [
+        "./src/ui/input-group/src/index.ts"
+      ],
+      "@spartan-ng/helm/kbd": [
+        "./src/ui/kbd/src/index.ts"
+      ],
+      "@spartan-ng/helm/label": [
+        "./src/ui/label/src/index.ts"
+      ],
+      "@spartan-ng/helm/popover": [
+        "./src/ui/popover/src/index.ts"
+      ],
+      "@spartan-ng/helm/radio-group": [
+        "./src/ui/radio-group/src/index.ts"
+      ],
+      "@spartan-ng/helm/select": [
+        "./src/ui/select/src/index.ts"
+      ],
+      "@spartan-ng/helm/separator": [
+        "./src/ui/separator/src/index.ts"
+      ],
+      "@spartan-ng/helm/sheet": [
+        "./src/ui/sheet/src/index.ts"
+      ],
+      "@spartan-ng/helm/sidebar": [
+        "./src/ui/sidebar/src/index.ts"
+      ],
+      "@spartan-ng/helm/skeleton": [
+        "./src/ui/skeleton/src/index.ts"
+      ],
+      "@spartan-ng/helm/sonner": [
+        "./src/ui/sonner/src/index.ts"
+      ],
+      "@spartan-ng/helm/spinner": [
+        "./src/ui/spinner/src/index.ts"
+      ],
+      "@spartan-ng/helm/switch": [
+        "./src/ui/switch/src/index.ts"
+      ],
+      "@spartan-ng/helm/table": [
+        "./src/ui/table/src/index.ts"
+      ],
+      "@spartan-ng/helm/tabs": [
+        "./src/ui/tabs/src/index.ts"
+      ],
+      "@spartan-ng/helm/textarea": [
+        "./src/ui/textarea/src/index.ts"
+      ],
+      "@spartan-ng/helm/toggle": [
+        "./src/ui/toggle/src/index.ts"
+      ],
+      "@spartan-ng/helm/toggle-group": [
+        "./src/ui/toggle-group/src/index.ts"
+      ],
+      "@spartan-ng/helm/tooltip": [
+        "./src/ui/tooltip/src/index.ts"
+      ],
+      "@spartan-ng/helm/utils": [
+        "./src/ui/utils/src/index.ts"
+      ],
+      "@core/services": [
+        "./src/shims/core-services.ts"
+      ],
+      "@shared/components": [
+        "./src/shims/shared-components.ts"
+      ],
+      "@ngx-translate/core": [
+        "./src/shims/translate.ts"
+      ],
+      "@shared/*": [
+        "../supervisor/src/app/shared/*"
+      ],
+      "@core/*": [
+        "../supervisor/src/app/core/*"
+      ],
+      "@features/*": [
+        "../supervisor/src/app/features/*"
+      ],
+      "@app/*": [
+        "./src/app/*"
+      ]
+    }
+  },
+  "files": [
+    "src/main.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts"
+  ],
+  "angularCompilerOptions": {
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
+  }
+}

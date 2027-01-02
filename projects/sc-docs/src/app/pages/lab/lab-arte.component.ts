@@ -254,6 +254,31 @@ import { Component, input } from '@angular/core';
             <rect class="arte__acento" x="362" y="164" width="40" height="11" rx="1" />
           </g>
         }
+        @case ('desde-cero') {
+          <!-- El Supervisor desde cero: el menú a la izquierda y el recorrido de una llamada, que entra por un puesto y se
+               reparte por cables hasta las colas, con quien espera encendido. -->
+          <g class="arte__formas">
+            <circle cx="60" cy="160" r="88" fill="url(#lab-grad-esfera)" />
+            <circle cx="404" cy="36" r="52" fill="url(#lab-grad-lima)" />
+          </g>
+          <g class="arte__capa">
+            <rect class="arte__ventana" x="52" y="40" width="352" height="200" rx="14" />
+            <rect class="arte__panel" x="52.5" y="40.5" width="72" height="199" rx="14" />
+            @for (y of [62, 78, 94, 118, 134]; track y; let i = $index) {
+              <rect [class]="i === 0 ? 'arte__acento' : 'arte__raya'" x="66" [attr.y]="y" width="42" height="6" rx="3" />
+            }
+            @for (c of ['M186 113H212', 'M254 113C272 113 268 73 286 73', 'M254 113H286', 'M254 113C272 113 268 153 286 153']; track c; let i = $index) {
+              <path class="arte__cable" [attr.d]="c" [attr.stroke-width]="i === 0 ? 7 : i === 1 ? 5 : 2.5" />
+            }
+            <rect class="arte__campo" x="144" y="102" width="42" height="22" rx="6" />
+            <rect class="arte__campo" x="212" y="102" width="42" height="22" rx="6" />
+            @for (y of [62, 102, 142]; track y; let i = $index) {
+              <rect [class]="i === 0 ? 'arte__acento' : 'arte__campo'" x="286" [attr.y]="y" width="56" height="22" rx="6" />
+              <circle class="arte__punto" cx="356" [attr.cy]="y + 11" r="5" />
+              <circle class="arte__punto" cx="370" [attr.cy]="y + 11" r="5" />
+            }
+          </g>
+        }
         @case ('academy') {
           <!-- Academy, dos versiones: a la izquierda, el vídeo de una lección con su línea de tiempo; a la derecha, los
                pasos de una tarea y, al lado, su pantalla. -->
@@ -355,6 +380,11 @@ import { Component, input } from '@angular/core';
 
     .arte__raya {
       fill: var(--sc-border-default);
+    }
+
+    .arte__cable {
+      fill: none;
+      stroke: var(--sc-border-default);
     }
 
     .arte__raya--fuerte {

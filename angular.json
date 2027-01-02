@@ -558,6 +558,65 @@
           "defaultConfiguration": "development"
         }
       }
+    },
+    "supervisor-shadcn": {
+      "projectType": "application",
+      "root": "projects/supervisor-shadcn",
+      "sourceRoot": "projects/supervisor-shadcn/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/supervisor-shadcn",
+            "deployUrl": "/",
+            "index": "projects/supervisor-shadcn/src/index.html",
+            "browser": "projects/supervisor-shadcn/src/main.ts",
+            "tsConfig": "projects/supervisor-shadcn/tsconfig.app.json",
+            "inlineStyleLanguage": "css",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/supervisor-shadcn/public"
+              }
+            ],
+            "styles": [
+              "projects/supervisor-shadcn/src/styles.css"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "1.8MB",
+                  "maximumError": "2.5MB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "supervisor-shadcn:build:production"
+            },
+            "development": {
+              "buildTarget": "supervisor-shadcn:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
     }
   },
   "cli": {

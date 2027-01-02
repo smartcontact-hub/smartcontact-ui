@@ -42,13 +42,14 @@ export const APPS = {
   agent: null,
   'agent-mini': null,
   'cuscare-ds': null,
+  'supervisor-shadcn': null,
 };
 
 const PROPIOS = [
   [/^projects\/sc-docs\//, 'smoke'],
   [/^projects\/supervisor\//, 'supervisor'],
   [/^projects\/cuscare\//, 'cuscare'],
-  [/^projects\/(agent|agent-mini|cuscare-ds)\//, null],
+  [/^projects\/(agent|agent-mini|cuscare-ds|supervisor-shadcn)\//, null],
   [/^e2e\/supervisor\//, 'supervisor'],
   [/^e2e\/cuscare\//, 'cuscare'],
   [/^e2e\/(baselines|components\.spec\.ts-snapshots)\//, 'smoke'],

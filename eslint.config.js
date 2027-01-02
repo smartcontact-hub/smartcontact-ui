@@ -112,6 +112,15 @@ module.exports = tseslint.config(
     },
   },
   {
+    // shadcn para Angular: su código se copia tal cual en `src/ui`, con sus nombres (`hlm`) y sus alias.
+    files: ['projects/supervisor-shadcn/src/ui/**/*.ts'],
+    rules: {
+      '@angular-eslint/directive-selector': 'off',
+      '@angular-eslint/component-selector': 'off',
+      '@angular-eslint/no-input-rename': 'off',
+    },
+  },
+  {
     files: ['**/*.html'],
     extends: [...angular.configs.templateRecommended],
     rules: {},
