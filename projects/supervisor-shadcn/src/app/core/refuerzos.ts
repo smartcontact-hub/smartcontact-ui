@@ -15,10 +15,10 @@ export interface Refuerzo {
   readonly dia: string;
   readonly fin: number;
 }
-/** Lo que una cola tiene que llevar vacía para que quien ayuda vuelva a lo suyo. */
+/** Lo que un grupo tiene que llevar vacía para que quien ayuda vuelva a lo suyo. */
 const CALMA = 180;
 
-/** Quién está echando una mano en otra cola. Un refuerzo se acaba solo: si no, se queda puesto para siempre sin querer. */
+/** Quién está echando una mano en otro grupo. Un refuerzo se acaba solo: si no, se queda puesto para siempre sin querer. */
 @Injectable({ providedIn: 'root' })
 export class Refuerzos {
   private readonly mundo = inject(Mundo);
@@ -54,7 +54,7 @@ export class Refuerzos {
     this.activos.set([...activos, ...puestos]);
     const nombres = lista(nuevas.map(this.mundo.nombreDe));
     const cuando = puestos[0] ? this.dura(puestos[0]) : '';
-    this.historial.registra('Colas', `${nombres} ${nuevas.length === 1 ? 'atiende' : 'atienden'} también ${this.mundo.nombreDeCola(colaId)}`, () => {
+    this.historial.registra('Grupos', `${nombres} ${nuevas.length === 1 ? 'atiende' : 'atienden'} también ${this.mundo.nombreDeCola(colaId)}`, () => {
       this.activos.set(activos);
       this.mundo.ponerPersonas(colaId, antes);
     }, cuando && cuando[0].toUpperCase() + cuando.slice(1));
@@ -68,7 +68,7 @@ export class Refuerzos {
       this.mundo.ponerPersonas(colaId, this.mundo.personasDe(colaId).filter((p) => !ids.includes(p)));
       const nombres = lista(ids.map(this.mundo.nombreDe));
       const nombre = this.mundo.nombreDeCola(colaId);
-      this.historial.registra('Colas', `${nombres} ${ids.length === 1 ? 'deja' : 'dejan'} de reforzar ${nombre}`, undefined, suyos[0].hasta === 'calma' ? 'Ya no espera nadie' : 'Fin del turno', 'Automático');
+      this.historial.registra('Grupos', `${nombres} ${ids.length === 1 ? 'deja' : 'dejan'} de reforzar ${nombre}`, undefined, suyos[0].hasta === 'calma' ? 'Ya no espera nadie' : 'Fin del turno', 'Automático');
     }
   }
 }

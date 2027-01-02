@@ -12,7 +12,7 @@ export type Papel = 'atiende' | 'consulta' | 'supervisa' | 'administra';
 export const PAPELES: Readonly<Record<Papel, { nombre: string; ayuda: string }>> = {
   atiende: { nombre: 'Atiende', ayuda: 'Habla con clientes. No entra en el panel.' },
   consulta: { nombre: 'Consulta', ayuda: 'Ve conversaciones y análisis. No cambia nada.' },
-  supervisa: { nombre: 'Supervisa', ayuda: 'Mueve gente entre colas, escucha llamadas y cambia horarios.' },
+  supervisa: { nombre: 'Supervisa', ayuda: 'Mueve gente entre grupos, escucha llamadas y cambia horarios.' },
   administra: { nombre: 'Administra', ayuda: 'Todo lo anterior, más dar de alta y quitar accesos.' },
 };
 const DE_USUARIO: Readonly<Record<string, Papel>> = { superadmin: 'administra', admin: 'administra', supervisorOnline: 'supervisa', supervisorOffline: 'consulta' };

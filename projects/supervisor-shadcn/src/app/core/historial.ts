@@ -4,7 +4,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { recordada } from './almacen';
 import { Mundo } from './mundo';
 
-export type Area = 'Equipo' | 'Colas' | 'Recorridos' | 'Automatizaciones' | 'Biblioteca' | 'Ajustes' | 'Conversaciones';
+export type Area = 'Equipo' | 'Grupos' | 'Recorridos' | 'Automatizaciones' | 'Repositorios' | 'Ajustes' | 'Conversaciones';
 export interface Cambio {
   readonly id: number;
   readonly ms: number;
@@ -17,10 +17,10 @@ export interface Cambio {
 
 const HORA = 3_600_000;
 const EJEMPLO: readonly (readonly [number, string, Area, string, string?])[] = [
-  [2.2, 'Laura Martínez', 'Colas', 'Subió la espera máxima de Soporte técnico', 'De 5 a 7 minutos'],
+  [2.2, 'Laura Martínez', 'Grupos', 'Subió la espera máxima de Soporte técnico', 'De 5 a 7 minutos'],
   [18.5, 'Carlos García', 'Recorridos', 'Publicó «Línea principal»', 'Opción nueva: 3, averías'],
   [22, 'Laura Martínez', 'Equipo', 'Dio de alta a Celia Montes', 'Turno de tarde, Pedidos'],
-  [46, 'Patricia Nieto', 'Biblioteca', 'Cambió el horario «Citas»', 'Los viernes también abre por la tarde'],
+  [46, 'Patricia Nieto', 'Repositorios', 'Cambió el horario «Citas»', 'Los viernes también abre por la tarde'],
   [70, 'Mario Vidal', 'Ajustes', 'Dio acceso a Alberto Cruz', 'Solo lectura'],
 ];
 

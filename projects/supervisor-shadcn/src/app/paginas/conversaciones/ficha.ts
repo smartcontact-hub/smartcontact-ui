@@ -57,7 +57,7 @@ import { type Marca, Reproductor } from './reproductor';
           </div>
 
           @if (c.perdida) {
-            <app-vacio icono="lucidePhoneMissed" [titulo]="c.porque" [texto]="(c.espera ? 'Esperó ' + duracion(c.espera) + ' en ' : 'A esa hora estaba cerrada la cola de ') + mundo.nombreDeCola(c.colaId) + '. Por lo que marcó, quería: ' + c.motivo.nombre.toLowerCase() + '.'" />
+            <app-vacio icono="lucidePhoneMissed" [titulo]="c.porque" [texto]="(c.espera ? 'Esperó ' + duracion(c.espera) + ' en ' : 'A esa hora estaba cerrado el grupo de ') + mundo.nombreDeCola(c.colaId) + '. Por lo que marcó, quería: ' + c.motivo.nombre.toLowerCase() + '.'" />
           } @else {
             @if (analizada()) {
               <section class="bg-muted/50 grid gap-3 rounded-xl p-4">

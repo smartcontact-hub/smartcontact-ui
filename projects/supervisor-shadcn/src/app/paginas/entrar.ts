@@ -22,9 +22,10 @@ import { Texto } from '@app/comun/piezas';
         }
       </svg>
       <div class="bg-background entra relative w-full max-w-sm rounded-2xl p-6 shadow-2xl sm:p-8">
+        <div class="mb-8 flex items-center justify-center gap-2.5" role="img" aria-label="Smart Contact"><span class="marca marca-isotipo size-10"></span><span class="marca marca-logotipo h-10 w-[8.4rem]"></span></div>
         @if (paso() === 'entrar') {
-          <h1 class="text-xl font-medium tracking-tight">Entra en Smart Contact</h1>
-          <button hlmBtn variant="outline" class="mt-6 w-full" (click)="entra()"><ng-icon name="lucideGrid2x2" />Seguir con Microsoft</button>
+          <h1 class="text-xl font-medium tracking-tight">Entra en tu cuenta</h1>
+          <button hlmBtn variant="outline" class="mt-6 w-full" (click)="entra()"><img src="/logos/microsoft-logo.svg" width="16" height="16" alt="" />Seguir con Microsoft</button>
           <div class="text-muted-foreground my-5 flex items-center gap-3 text-xs"><span class="bg-border h-px flex-1"></span>o con tu correo<span class="bg-border h-px flex-1"></span></div>
           <form class="grid gap-4" (submit)="$event.preventDefault(); envia()" novalidate>
             <div hlmField><label hlmFieldLabel for="l-cor">Correo</label><input hlmInput id="l-cor" type="email" autocomplete="username" [(appTexto)]="correo" [attr.aria-invalid]="!!fallo() || null" aria-describedby="l-fallo" /></div>

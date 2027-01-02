@@ -15,7 +15,7 @@ import { COLAS, EN_TURNO } from './datos';
 import { sumarDias } from './formato';
 import { type Motivo, motivosDe } from './motivos';
 
-/** Lo que se le da a una persona en una cola: el permiso de chat incluye WhatsApp. */
+/** Lo que se le da a una persona en un grupo: el permiso de chat incluye WhatsApp. */
 export type Familia = 'phone' | 'chat' | 'email';
 export type Animo = 'bien' | 'normal' | 'mal';
 export type Senal = 'enfado' | 'repite' | 'espera' | 'baja' | 'larga';
@@ -74,7 +74,7 @@ export function motivoDelContacto(c: ContactoSim): Motivo {
   return lista[0];
 }
 
-/** La centralita las da cola por cola; aquí, según fueron entrando. */
+/** La centralita las da cola por grupo; aquí, según fueron entrando. */
 const enOrden = (xs: Conversacion[]) => xs.sort((a, b) => a.segundo - b.segundo);
 const terminada = (c: ContactoSim) => c.estado === 'atendida' || FUERA_DE_COLA.includes(c.estado);
 
@@ -96,7 +96,7 @@ export class Mundo {
   readonly foto = this.sim.foto;
 
   cola = (id: number): Group | undefined => this.colas().find((g) => g.id === id);
-  nombreDeCola = (id: number): string => this.cola(id)?.name ?? 'Cola eliminada';
+  nombreDeCola = (id: number): string => this.cola(id)?.name ?? 'Grupo eliminado';
   persona = (id: number | null): Agent | undefined => (id == null ? undefined : this.personas().find((a) => a.id === id));
   nombreDe = (id: number | null): string => this.persona(id)?.name ?? 'Nadie';
 
@@ -134,7 +134,7 @@ export class Mundo {
   }
 
   private readonly aperturas = new Map<string, boolean>();
-  /** La centralita de ejemplo coge el teléfono a cualquier hora; aquí manda el horario de la cola, como en Recorridos. */
+  /** La centralita de ejemplo coge el teléfono a cualquier hora; aquí manda el horario del grupo, como en Recorridos. */
   private cerrado(c: ContactoSim, dia: string): boolean {
     if (c.canal !== 'phone' || c.direccion === 'out') return false;
     const horario = this.deOrigen.horarios.get(COLAS.find((x) => x.id === c.grupoId)?.schedules?.[0] ?? 0);
@@ -315,7 +315,7 @@ export class Mundo {
     return (['phone', 'chat', 'email'] as const).filter((f) => canales.includes(f) || (f === 'chat' && canales.includes('whatsapp')));
   }
 
-  /** El estado de cada cola ahora mismo. */
+  /** El estado de cada grupo ahora mismo. */
   readonly estadoDeColas = computed(() => {
     const equipo = new Map(this.equipo().map((e) => [e.persona.id, e]));
     const esperando = this.esperando();

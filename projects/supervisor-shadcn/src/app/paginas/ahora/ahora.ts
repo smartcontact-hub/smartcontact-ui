@@ -49,7 +49,7 @@ interface Medida {
       <div class="mt-9 grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="grid min-w-0 gap-12 max-xl:contents">
           <section class="min-w-0 max-xl:order-1" aria-labelledby="t-centralita">
-            <h2 id="t-centralita" class="mb-3 font-medium md:mb-4">Las colas</h2>
+            <h2 id="t-centralita" class="mb-3 font-medium md:mb-4">Los grupos</h2>
             <app-centralita (persona)="persona.set($event)" (reforzar)="cola.set($event)" (mover)="mueve($event)" />
           </section>
 
@@ -174,7 +174,7 @@ export class Ahora {
     return peor ? `Lo peor, a las ${peor.etiqueta}: ${cuantos(peor.valores[1], 'perdida', 'perdidas')}` : 'Sin llamadas perdidas por ahora';
   });
 
-  /** Las colas con gente esperando ya se ven en el tablero de al lado: aquí, lo demás. */
+  /** Los grupos con gente esperando ya se ven en el tablero de al lado: aquí, lo demás. */
   protected readonly avisos = computed(() => this.atencion.avisos().filter((a) => !a.id.startsWith('cola')));
   protected readonly turno = computed(() => {
     const orden = { disponible: 1, hablando: 0 } as Readonly<Record<string, number>>;

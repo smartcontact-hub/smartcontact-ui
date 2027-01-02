@@ -48,7 +48,7 @@ interface Borrador {
   readonly diceEspera: boolean;
   readonly saliente: string;
 }
-const PRIORIDADES: Readonly<Record<GroupPriority, string>> = { Baja: 'Baja', Media: 'Normal', Alta: 'Alta', Máxima: 'La primera de todas' };
+const PRIORIDADES: Readonly<Record<GroupPriority, string>> = { Baja: 'Baja', Media: 'Normal', Alta: 'Alta', Máxima: 'El primero de todos' };
 const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
 @Component({
@@ -62,7 +62,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
     @if (cola()) {
       <div class="entra mx-auto w-full max-w-5xl px-4 pt-2 pb-10 md:px-6">
         <div class="flex items-center gap-2">
-          <a hlmBtn variant="ghost" size="icon-sm" class="-ms-2" routerLink="/equipo/colas" aria-label="Volver a las colas"><ng-icon name="lucideArrowLeft" /></a>
+          <a hlmBtn variant="ghost" size="icon-sm" class="-ms-2" routerLink="/equipo/grupos" aria-label="Volver a los grupos"><ng-icon name="lucideArrowLeft" /></a>
           <h1 class="min-w-0 flex-1 truncate text-2xl font-medium tracking-tight">{{ cola()?.name }}</h1>
           <a hlmBtn variant="outline" routerLink="/conversaciones" [queryParams]="{ cola: id() }" class="max-sm:hidden">Ver sus conversaciones</a>
           <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" align="end" aria-label="Más acciones"><ng-icon name="lucideEllipsis" /></button>
@@ -78,7 +78,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
             <app-esperas class="mt-6" [cola]="+id()" [objetivo]="b().objetivo" [maximo]="b().maximo" />
           </app-apartado>
 
-          <app-apartado titulo="Quién la atiende" [texto]="cuantos(b().personas.length, 'persona', 'personas') + ', ' + enTurno() + ' en turno ahora.'">
+          <app-apartado titulo="Quién lo atiende" [texto]="cuantos(b().personas.length, 'persona', 'personas') + ', ' + enTurno() + ' en turno ahora.'">
             <ul class="grid gap-x-6 sm:grid-cols-2">
               @for (p of visibles(); track p.id) {
                 <li class="group flex min-h-12 items-center gap-3 border-b py-2">
@@ -103,12 +103,12 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
             </hlm-radio-group>
           </app-apartado>
 
-          <app-apartado titulo="Cuándo atiende" texto="El horario se comparte. Si lo cambias en la Biblioteca, cambia en todas las colas que lo usan.">
+          <app-apartado titulo="Cuándo atiende" texto="El horario se comparte. Si lo cambias en Repositorios, cambia en todos los grupos que lo usan.">
             <div class="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_14rem]">
               <div hlmField><label hlmFieldLabel for="k-hor">Horario</label><app-select id="k-hor" [opciones]="horarios()" [valor]="b().horario" (valorChange)="pon({ horario: $any($event) })" /><p hlmFieldDescription>{{ resumen() }}</p></div>
               @if (horario(); as h) { <app-semana [semana]="h.week" [texto]="resumen()" /> }
             </div>
-            @if (horario(); as h) { <a hlmBtn variant="link" class="mt-2 px-0" [routerLink]="['/biblioteca/horarios', h.id]">Abrir «{{ h.name }}»</a> }
+            @if (horario(); as h) { <a hlmBtn variant="link" class="mt-2 px-0" [routerLink]="['/repositorios/horarios', h.id]">Abrir «{{ h.name }}»</a> }
           </app-apartado>
 
           <app-apartado titulo="Al colgar" texto="Lo que se le pide a quien atiende antes de darle la siguiente.">
@@ -127,7 +127,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
                 <div hlmField><label hlmFieldLabel for="k-nom">Nombre</label><input hlmInput id="k-nom" [appTexto]="b().nombre" (appTextoChange)="pon({ nombre: $event })" /></div>
                 <div hlmField><span hlmFieldLabel>Canales</span><hlm-toggle-group type="multiple" variant="outline" [value]="$any(b().canales)" (valueChange)="pon({ canales: $any($event) ?? [] })" class="flex-wrap">@for (k of canales; track k) { <button hlmToggleGroupItem [value]="k">{{ nombreDe(k) }}</button> }</hlm-toggle-group></div>
                 <div class="grid gap-5 sm:grid-cols-2">
-                  <div hlmField><label hlmFieldLabel for="k-pri">Prioridad</label><app-select id="k-pri" [opciones]="prioridades" [valor]="b().prioridad" (valorChange)="pon({ prioridad: $any($event) })" /><p hlmFieldDescription>Si alguien atiende varias colas, qué le llega antes</p></div>
+                  <div hlmField><label hlmFieldLabel for="k-pri">Prioridad</label><app-select id="k-pri" [opciones]="prioridades" [valor]="b().prioridad" (valorChange)="pon({ prioridad: $any($event) })" /><p hlmFieldDescription>Si alguien atiende varios grupos, qué le llega antes</p></div>
                   <div hlmField><label hlmFieldLabel for="k-sal">Número que ve el cliente</label><app-select id="k-sal" [opciones]="numeros" [valor]="b().saliente" (valorChange)="pon({ saliente: $any($event) })" /><p hlmFieldDescription>Cuando le llamamos nosotros</p></div>
                 </div>
                 <div class="divide-y border-t"><app-fila nombre="Decir en qué puesto va" ayuda="«Es usted el tercero de la cola»"><hlm-switch [checked]="b().dicePuesto" (checkedChange)="pon({ dicePuesto: $event })" aria-label="Decir en qué puesto va" /></app-fila><app-fila nombre="Decir cuánto falta" ayuda="«Le atenderemos en unos dos minutos»"><hlm-switch [checked]="b().diceEspera" (checkedChange)="pon({ diceEspera: $event })" aria-label="Decir cuánto falta" /></app-fila></div>
@@ -138,7 +138,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
       </div>
       <app-guardar [cambiado]="cambiado()" [valido]="b().nombre.trim().length > 2 && b().canales.length > 0" (guarda)="guarda()" (descarta)="b.set(original())" />
     } @else {
-      <app-vacio class="m-auto" icono="lucideLayers" titulo="Esta cola ya no existe" texto="Puede que alguien la haya eliminado."><a hlmBtn variant="outline" routerLink="/equipo/colas">Ver las colas</a></app-vacio>
+      <app-vacio class="m-auto" icono="lucideLayers" titulo="Este grupo ya no existe" texto="Puede que alguien la haya eliminado."><a hlmBtn variant="outline" routerLink="/equipo/grupos">Ver los grupos</a></app-vacio>
     }
     <ng-template #mas>
       <hlm-dropdown-menu class="w-52">
@@ -234,7 +234,7 @@ export class ColaPagina {
     });
     this.mundo.ponerPersonas(g.id, b.personas, b.niveles);
     this.b.set(this.original());
-    this.historial.registra('Colas', `Cambió la cola ${b.nombre.trim()}`, () => {
+    this.historial.registra('Grupos', `Cambió el grupo ${b.nombre.trim()}`, () => {
       this.grupos.updateGroup(g.id, antes.g);
       this.mundo.ponerPersonas(g.id, antes.personas, antes.niveles);
       this.b.set(this.original());
@@ -246,8 +246,8 @@ export class ColaPagina {
     const { id: _id, code: _code, ...datos } = g;
     const n = this.grupos.addGroup({ ...datos, name: `${g.name} (copia)` });
     this.mundo.ponerPersonas(n.id, this.mundo.personasDe(g.id));
-    this.historial.registra('Colas', `Duplicó ${g.name}`, () => this.grupos.deleteGroup(n.id));
-    void this.router.navigate(['/equipo/colas', n.id]);
+    this.historial.registra('Grupos', `Duplicó ${g.name}`, () => this.grupos.deleteGroup(n.id));
+    void this.router.navigate(['/equipo/grupos', n.id]);
   }
   protected async elimina(): Promise<void> {
     const g = this.cola();
@@ -256,15 +256,15 @@ export class ColaPagina {
     const personas = this.mundo.personasDe(g.id);
     const si = await this.confirmar.pide({
       titulo: `Eliminar ${g.name}`,
-      texto: usan.length ? `${lista(usan.map((r) => r.nombre))} ${usan.length === 1 ? 'lleva' : 'llevan'} clientes a esta cola. Si la eliminas, esas llamadas se quedan sin destino hasta que lo cambies.` : 'Ningún recorrido llega a esta cola. Sus conversaciones se conservan.',
+      texto: usan.length ? `${lista(usan.map((r) => r.nombre))} ${usan.length === 1 ? 'lleva' : 'llevan'} clientes a este grupo. Si lo eliminas, esas llamadas se quedan sin destino hasta que lo cambies.` : 'Ningún recorrido llega a este grupo. Sus conversaciones se conservan.',
       accion: 'Eliminar', destructiva: true,
     });
     if (!si) return;
     this.b.set(this.original());
-    await this.router.navigateByUrl('/equipo/colas');
+    await this.router.navigateByUrl('/equipo/grupos');
     this.mundo.ponerPersonas(g.id, []);
     this.grupos.deleteGroup(g.id);
-    this.historial.registra('Colas', `Eliminó la cola ${g.name}`, () => {
+    this.historial.registra('Grupos', `Eliminó el grupo ${g.name}`, () => {
       const { id: _id, code: _code, ...datos } = g;
       const n = this.grupos.addGroup(datos);
       if (n.id !== g.id) this.grupos.updateGroup(n.id, { id: g.id, code: g.code });

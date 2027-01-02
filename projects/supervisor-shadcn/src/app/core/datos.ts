@@ -81,6 +81,9 @@ const ETIQUETAS: readonly Label[] = [
   { id: 6, name: 'Referente', color: 'green', description: 'Ayuda al resto con las dudas' },
 ];
 
+/** Con qué tipificación cierra cada grupo; el que falta no clasifica. */
+const TIPIFICAN: Readonly<Record<number, number>> = { 1: 1, 2: 1, 3: 3, 4: 2, 6: 1, 7: 1, 8: 1, 9: 2 };
+
 export function prepararDatos(): void {
   Object.assign(VOLUMEN_POR_PRIORIDAD as Record<string, number>, { Máxima: 250, Alta: 150, Media: 92, Baja: 70 });
 
@@ -102,6 +105,7 @@ export function prepararDatos(): void {
       schedules: c.schedules,
       labels: [],
       templates: [1, 3],
+      wrapUp: { comments: true, classify: c.id in TIPIFICAN, typificationId: TIPIFICAN[c.id] ?? null, scope: 'all' },
       advanced: { ...modelo.advanced, ...cola, whatsappNumber: '917945449' } as Group['advanced'],
       phoneQueue: cola as Group['phoneQueue'],
       chatQueue: { ...cola, serviceLevelSec: 60, maxQueueWaitSec: 900 } as Group['chatQueue'],
@@ -125,7 +129,7 @@ export function prepararDatos(): void {
       status: id === 46 ? 'inactive' : 'active',
       presenceStatus: deTurno ? (PRESENCIA[id] ?? 'disponible') : 'desconectado',
       labels: [deTurno ? 1 : 2, ...(id % 7 === 0 ? [3] : []), ...(id % 11 === 0 ? [4] : []), ...(id % 13 === 0 ? [5] : []), ...(id % 9 === 0 ? [6] : [])],
-      teams: [],
+      teams: [...(id % 5 === 0 ? [1] : []), ...(id % 8 === 0 ? [2] : []), ...(id % 9 === 5 ? [3] : []), ...(id % 9 === 0 ? [4] : [])],
     };
   });
 

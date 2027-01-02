@@ -35,7 +35,7 @@ import { type Fallo, type Nodo, nuevoNodo, type Salida, type TipoDeNodo, TIPOS, 
         <div hlmField>
           <label hlmFieldLabel for="p-horario">Horario</label>
           <app-select id="p-horario" [opciones]="horarios()" [valor]="n.horarioId ?? null" (valorChange)="pon({ horarioId: $event ?? undefined })" />
-          <p hlmFieldDescription>{{ semana() }}. <a [routerLink]="['/biblioteca/horarios', n.horarioId]">Cambiar las horas</a></p>
+          <p hlmFieldDescription>{{ semana() }}. <a [routerLink]="['/repositorios/horarios', n.horarioId]">Cambiar las horas</a></p>
         </div>
       } @else {
         <div hlmField><label hlmFieldLabel for="p-nombre">Nombre</label><input hlmInput id="p-nombre" [value]="n.nombre" (input)="pon({ nombre: $any($event.target).value })" /></div>

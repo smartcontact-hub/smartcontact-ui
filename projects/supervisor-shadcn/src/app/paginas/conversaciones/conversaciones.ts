@@ -41,7 +41,7 @@ const TANDA = 40;
           <div class="flex flex-wrap gap-1.5">
             <app-filtro nombre="Qué pasó" [opciones]="senales" [(valores)]="fSenal" />
             <app-filtro nombre="Día" [opciones]="dias()" [(valores)]="fDia" />
-            <app-filtro nombre="Cola" [opciones]="colas()" [(valores)]="fCola" />
+            <app-filtro nombre="Grupo" [opciones]="colas()" [(valores)]="fCola" />
             <app-filtro nombre="Motivo" [opciones]="motivos" [(valores)]="fMotivo" />
             <app-filtro nombre="Persona" [opciones]="personas()" [(valores)]="fPersona" />
             <app-filtro nombre="Canal" [opciones]="canales" [(valores)]="fCanal" />

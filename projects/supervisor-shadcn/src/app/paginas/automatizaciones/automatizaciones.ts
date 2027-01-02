@@ -43,7 +43,7 @@ import { type Borrador, condicionNueva, EditorRegla, REGLA_NUEVA } from './edito
         </section>
 
         <section aria-labelledby="t-cobertura">
-          <h2 id="t-cobertura" class="text-base font-medium">Cuánto se resume en cada cola</h2>
+          <h2 id="t-cobertura" class="text-base font-medium">Cuánto se resume en cada grupo</h2>
           <p class="text-muted-foreground mt-1 text-sm">{{ pct(cobertura().todo) }} de la última semana, unos {{ dinero(cobertura().coste) }}</p>
           <ul class="mt-4 grid gap-3">
             @for (c of cobertura().colas; track c.id) {

@@ -54,7 +54,7 @@ import { trazar } from './trazado';
 
     <hlm-dialog [state]="creando() ? 'open' : 'closed'" (stateChanged)="creando.set($event === 'open')">
       <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-md">
-        <hlm-dialog-header><h2 hlmDialogTitle>Nuevo recorrido</h2><p hlmDialogDescription>Empieza con un saludo, el horario y una cola. Luego lo cambias.</p></hlm-dialog-header>
+        <hlm-dialog-header><h2 hlmDialogTitle>Nuevo recorrido</h2><p hlmDialogDescription>Empieza con un saludo, el horario y un grupo. Luego lo cambias.</p></hlm-dialog-header>
         <form class="grid gap-4" (submit)="$event.preventDefault(); crea()">
           <div hlmField><label hlmFieldLabel for="r-nombre">Nombre</label><input hlmInput id="r-nombre" [(appTexto)]="nombre" placeholder="Línea de empresas" autocomplete="off" /></div>
           <div class="grid grid-cols-2 gap-4">
@@ -93,7 +93,7 @@ export class Recorridos {
       ...r,
       dibujo: trazar(r.raiz),
       alDia: Math.round(llegadas.filter((c) => c.canal === r.canal && r.colas.includes(c.colaId)).length / 5),
-      colas: lista(colasDelRecorrido(r.raiz).map((id) => this.mundo.nombreDeCola(id).split(',')[0])) || 'ninguna cola',
+      colas: lista(colasDelRecorrido(r.raiz).map((id) => this.mundo.nombreDeCola(id).split(',')[0])) || 'ningún grupo',
       avisos: fallos(r.raiz, this.mundo.nombreDeCola, (id) => this.mundo.personasDe(id).length).length,
     }));
   });

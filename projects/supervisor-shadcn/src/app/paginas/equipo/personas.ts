@@ -22,7 +22,7 @@ import { Mundo } from '@app/core/mundo';
 
 import { Alta } from './alta';
 
-export const DE_EQUIPO = [{ ruta: '/equipo', nombre: 'Personas' }, { ruta: '/equipo/turno', nombre: 'Turno' }, { ruta: '/equipo/colas', nombre: 'Colas' }];
+export const DE_EQUIPO = [{ ruta: '/equipo', nombre: 'Personas' }, { ruta: '/equipo/turno', nombre: 'Turno' }, { ruta: '/equipo/grupos', nombre: 'Grupos' }];
 const PAGINA = 15;
 type Orden = 'nombre' | 'hoy';
 
@@ -42,7 +42,7 @@ type Orden = 'nombre' | 'hoy';
           <hlm-input-group-addon><ng-icon name="lucideSearch" /></hlm-input-group-addon>
           <input hlmInputGroupInput [(appTexto)]="busca" placeholder="Nombre o correo" aria-label="Buscar personas" />
         </hlm-input-group>
-        <app-filtro nombre="Cola" [opciones]="colas()" [cuentas]="porCola()" [(valores)]="fCola" />
+        <app-filtro nombre="Grupo" [opciones]="colas()" [cuentas]="porCola()" [(valores)]="fCola" />
         <app-filtro nombre="Estado" [opciones]="estados" [cuentas]="porEstado()" [(valores)]="fEstado" />
         <app-filtro nombre="Papel" [opciones]="papeles" [(valores)]="fPapel" />
         <app-filtro nombre="Etiqueta" [opciones]="etiquetas()" [(valores)]="fEtiqueta" />
@@ -66,7 +66,7 @@ type Orden = 'nombre' | 'hoy';
                 <td hlmTd class="ps-4 max-sm:hidden" (click)="$event.stopPropagation()"><hlm-checkbox [checked]="marcadas().includes(p.clave)" (checkedChange)="marca(p.clave)" [aria-label]="'Marcar a ' + p.nombre" /></td>
                 <td hlmTd class="max-sm:max-w-52 max-sm:pe-0"><div class="flex min-w-0 items-center gap-3"><app-cara [nombre]="p.nombre" /><div class="min-w-0"><a [routerLink]="['/equipo', p.clave]" class="focus-visible:ring-ring/50 block truncate rounded-sm font-medium outline-none focus-visible:ring-3" [class.text-muted-foreground]="!p.activa">{{ p.nombre }}</a><span class="text-muted-foreground block truncate text-xs">{{ p.activa ? p.correo : 'Sin acceso' }}</span></div></div></td>
                 <td hlmTd class="max-md:hidden">
-                  @if (p.agente) { <div class="flex flex-wrap gap-1">@for (c of p.colas.slice(0, 2); track c) { <span hlmBadge variant="secondary">{{ mundo.nombreDeCola(c).split(',')[0] }}</span> } @empty { <span class="text-muted-foreground">Ninguna cola</span> } @if (p.colas.length > 2) { <span hlmBadge variant="outline">+{{ p.colas.length - 2 }}</span> }</div> }
+                  @if (p.agente) { <div class="flex flex-wrap gap-1">@for (c of p.colas.slice(0, 2); track c) { <span hlmBadge variant="secondary">{{ mundo.nombreDeCola(c).split(',')[0] }}</span> } @empty { <span class="text-muted-foreground">Ningún grupo</span> } @if (p.colas.length > 2) { <span hlmBadge variant="outline">+{{ p.colas.length - 2 }}</span> }</div> }
                   @else { <span class="text-muted-foreground">{{ papel(p.papel) }}</span> }
                 </td>
                 <td hlmTd><span class="inline-flex items-center gap-2 whitespace-nowrap">@if (p.agente) { <span class="size-2 rounded-full" [class]="estado(p).punto"></span>{{ estado(p).nombre }} } @else { <span class="text-muted-foreground">No atiende</span> }</span></td>
@@ -88,7 +88,7 @@ type Orden = 'nombre' | 'hoy';
       <div class="pointer-events-none sticky bottom-4 z-20 mt-auto">
         <div class="bg-popover entra pointer-events-auto mx-auto flex w-fit max-w-full flex-wrap items-center gap-1.5 rounded-xl border p-2 ps-4 shadow-lg" role="region" aria-label="Acciones para las marcadas">
           <span class="pe-2 text-sm">{{ cuantos(marcadas().length, 'marcada', 'marcadas') }}</span>
-          <button hlmBtn variant="outline" size="sm" [hlmDropdownMenuTrigger]="aCola" side="top"><ng-icon name="lucideLayers" />Añadir a una cola</button>
+          <button hlmBtn variant="outline" size="sm" [hlmDropdownMenuTrigger]="aCola" side="top"><ng-icon name="lucideLayers" />Añadir a un grupo</button>
           <button hlmBtn variant="outline" size="sm" [hlmDropdownMenuTrigger]="aEtiqueta" side="top"><ng-icon name="lucideTag" />Etiquetar</button>
           <button hlmBtn variant="ghost" size="icon-sm" (click)="marcadas.set([])" aria-label="Quitar la selección"><ng-icon name="lucideX" /></button>
         </div>

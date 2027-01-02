@@ -1,4 +1,4 @@
-/** Por qué llama la gente. Cada motivo es de una cola y trae una conversación de ejemplo, en el orden en que se dijo. */
+/** Por qué llama la gente. Cada motivo es de un grupo y trae una conversación de ejemplo, en el orden en que se dijo. */
 export type Voz = 'c' | 'a';
 export interface Motivo {
   readonly id: string;

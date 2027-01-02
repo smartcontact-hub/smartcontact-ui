@@ -26,13 +26,9 @@ import { Reloj } from './reloj';
       <a href="#contenido" class="bg-background text-foreground sr-only z-50 rounded-lg px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Ir al contenido</a>
       <hlm-sidebar variant="inset" collapsible="icon">
         <hlm-sidebar-header>
-          <a routerLink="/" class="focus-visible:ring-sidebar-ring flex h-10 items-center gap-2.5 rounded-lg px-2 outline-none group-data-[collapsible=icon]:px-0 focus-visible:ring-2" (click)="cerrar()">
-            <svg viewBox="0 0 24 24" class="size-7 shrink-0 group-data-[collapsible=icon]:mx-auto" fill="none" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-              <path d="M5 6c0 7 14 5 14 12" stroke="var(--sidebar-primary)" />
-              <path d="M19 6c0 7-14 5-14 12" stroke="currentColor" opacity=".55" />
-              <circle cx="5" cy="5" r="2" fill="var(--sidebar-primary)" stroke="none" /><circle cx="19" cy="5" r="2" fill="currentColor" stroke="none" opacity=".55" />
-            </svg>
-            <span class="text-[15px] font-medium tracking-tight group-data-[collapsible=icon]:hidden">Smart Contact</span>
+          <a routerLink="/" class="focus-visible:ring-sidebar-ring flex h-10 items-center gap-2.5 rounded-lg px-2 outline-none group-data-[collapsible=icon]:px-0 focus-visible:ring-2" aria-label="Smart Contact, ir a Ahora" (click)="cerrar()">
+            <span class="marca marca-isotipo size-8 shrink-0 group-data-[collapsible=icon]:mx-auto" aria-hidden="true"></span>
+            <span class="marca marca-logotipo h-9 w-[7.6rem] group-data-[collapsible=icon]:hidden" aria-hidden="true"></span>
           </a>
           <button type="button" class="bg-sidebar-accent/60 hover:bg-sidebar-accent text-sidebar-muted focus-visible:ring-sidebar-ring flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm outline-none transition-[background-color] duration-150 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 focus-visible:ring-2" (click)="abrirBuscador()" aria-label="Buscar">
             <ng-icon name="lucideSearch" class="text-base" />
@@ -129,7 +125,7 @@ export class Marco {
         { ruta: '/recorridos', nombre: 'Recorridos', icono: 'lucideWorkflow' },
         { ruta: '/equipo', nombre: 'Equipo', icono: 'lucideUsersRound' },
         { ruta: '/automatizaciones', nombre: 'Automatizaciones', icono: 'lucideZap' },
-        { ruta: '/biblioteca', nombre: 'Biblioteca', icono: 'lucideLibrary' },
+        { ruta: '/repositorios', nombre: 'Repositorios', icono: 'lucideLibrary' },
         { ruta: '/ajustes', nombre: 'Ajustes', icono: 'lucideSettings' },
       ],
     },
@@ -146,7 +142,7 @@ export class Marco {
   constructor() {
     // Los refuerzos se acaban solos aunque nadie esté mirando la pantalla de Ahora.
     inject(Refuerzos);
-    // El título de la pestaña avisa de la cola aunque estés en otra cosa.
+    // El título de la pestaña avisa del grupo aunque estés en otra cosa.
     effect(() => {
       const n = this.mundo.esperando().length;
       const pagina = this.router.routerState.snapshot.root.firstChild?.firstChild?.title ?? 'Smart Contact';

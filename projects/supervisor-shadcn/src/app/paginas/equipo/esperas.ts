@@ -33,7 +33,7 @@ export const MAXIMOS = [60, 120, 180, 240, 300, 420, 600].map((s) => ({ valor: s
         <li class="flex items-center gap-1.5"><span class="bg-destructive/80 size-2.5 rounded-[3px]"></span>Se perdió</li>
       </ul>
       }
-    } @else { <p class="text-muted-foreground text-sm">Aún no ha entrado ninguna llamada en esta cola</p> }
+    } @else { <p class="text-muted-foreground text-sm">Aún no ha entrado ninguna llamada en este grupo</p> }
   `,
 })
 export class Esperas {
@@ -71,6 +71,6 @@ export class Esperas {
     const aTiempo = xs.filter((c) => !c.perdida && c.espera < this.objetivo()).length;
     const llegan = xs.filter((c) => c.espera >= this.maximo()).length;
     const esperaron = xs.filter((c) => c.espera >= 10).length;
-    return `De ${cuantos(xs.length, 'llamada', 'llamadas')} en siete días, el ${pct((aTiempo / Math.max(1, xs.length)) * 100)} se contestó antes de ${duracion(this.objetivo())}. ${esperaron ? `Abajo, ${esperaron === 1 ? 'la que esperó' : `las ${num(esperaron)} que esperaron`} más de 10 s. ` : ''}${llegan ? `Con este máximo, ${cuantos(llegan, 'habría salido', 'habrían salido')} de la cola sin que nadie contestase.` : 'Ninguna llegó al máximo.'}`;
+    return `De ${cuantos(xs.length, 'llamada', 'llamadas')} en siete días, el ${pct((aTiempo / Math.max(1, xs.length)) * 100)} se contestó antes de ${duracion(this.objetivo())}. ${esperaron ? `Abajo, ${esperaron === 1 ? 'la que esperó' : `las ${num(esperaron)} que esperaron`} más de 10 s. ` : ''}${llegan ? `Con este máximo, ${cuantos(llegan, 'habría salido', 'habrían salido')} del grupo sin que nadie contestase.` : 'Ninguna llegó al máximo.'}`;
   });
 }

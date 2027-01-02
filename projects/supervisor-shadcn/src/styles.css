@@ -331,3 +331,36 @@
   background: oklch(0.36 0.05 var(--tono));
   color: oklch(0.9 0.055 var(--tono));
 }
+
+/* La marca, teñida con el color del texto: vale igual sobre el menú oscuro y sobre papel. */
+.marca {
+  display: block;
+  background-color: currentColor;
+  mask: var(--marca) no-repeat center / contain;
+}
+.marca-isotipo {
+  /* El dibujo viene bajo en su caja: sube hasta el centro del logotipo. */
+  translate: 0 -10%;
+  --marca: url('/logos/smartcontact-isotype-light.svg');
+}
+.marca-logotipo {
+  --marca: url('/logos/smartcontact-wordmark-light.svg');
+}
+
+/* Una celda en la que se escribe: no parece un campo hasta que se toca. */
+.celda {
+  @apply hover:bg-muted focus:bg-background focus-visible:ring-ring/50 h-9 w-full min-w-0 truncate rounded-md bg-transparent px-2 text-sm transition-[background-color] duration-100 outline-none focus-visible:ring-3;
+  margin-inline-start: -0.5rem;
+}
+
+/* Lo que se arrastra en una lista: lo que llevas en la mano se levanta y los demás se apartan. */
+.cdk-drag-preview.arrastre {
+  @apply bg-popover rounded-xl shadow-xl;
+}
+.cdk-drag-placeholder.arrastre {
+  opacity: 0.35;
+}
+.cdk-drop-list-dragging .arrastre:not(.cdk-drag-placeholder),
+.cdk-drag-animating.arrastre {
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}

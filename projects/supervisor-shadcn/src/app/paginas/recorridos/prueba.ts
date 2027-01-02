@@ -152,7 +152,7 @@ export class Prueba {
         if (n.texto) this.di('centralita', n.texto);
         const e = this.mundo.estadoDeColas().find((x) => x.cola.id === n.colaId);
         const nombre = this.mundo.nombreDeCola(n.colaId ?? 0);
-        if (!e?.enTurno) return this.acaba('error', `Llega a ${nombre}, pero nadie atiende esa cola.`);
+        if (!e?.enTurno) return this.acaba('error', `Llega a ${nombre}, pero nadie atiende ese grupo.`);
         const espera = this.mundo.resumen({ grupos: [e.cola.id] })?.espera ?? 0;
         return this.acaba('fin', `Llega a ${nombre}. Hoy allí se espera ${duracion(espera)} de media. Ha tardado ${this.pasos.length} pasos en llegar a una persona.`);
       }

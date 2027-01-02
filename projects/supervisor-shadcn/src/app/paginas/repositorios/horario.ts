@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -12,6 +12,7 @@ import { diaDeLaSemana, estadoEn, type FechaEspecial, horaDe, type Horario, part
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
 
 import { Apartado } from '@app/comun/apartado';
+import { Cabeza } from '@app/comun/cabeza';
 import { Filtro } from '@app/comun/filtro';
 import { BarraGuardar } from '@app/comun/guardar';
 import { Texto, Vacio } from '@app/comun/piezas';
@@ -21,6 +22,7 @@ import { Mundo } from '@app/core/mundo';
 import { RecorridosStore, recorrer } from '@app/core/recorridos';
 
 import { EditorSemana } from './editor-semana';
+import { TiposDeRepositorio } from './tipos';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const fechaDeMes = (md: string) => `${Number(md.slice(3))} ${MESES[Number(md.slice(0, 2)) - 1]}`;
@@ -28,18 +30,14 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
 
 @Component({
   selector: 'app-horario',
-  imports: [RouterLink, NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmPopoverImports, HlmToggleGroupImports, Apartado, Filtro, BarraGuardar, Texto, Vacio, EditorSemana],
+  imports: [RouterLink, Cabeza, NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmPopoverImports, HlmToggleGroupImports, Apartado, Filtro, BarraGuardar, Texto, Vacio, EditorSemana],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (guardado()) {
       <div class="entra mx-auto w-full max-w-5xl px-4 pt-2 pb-10 md:px-6">
-        <div class="flex items-start gap-2">
-          <a hlmBtn variant="ghost" size="icon-sm" class="mt-0.5 -ms-2" routerLink="/biblioteca/horarios" aria-label="Volver a los horarios"><ng-icon name="lucideArrowLeft" /></a>
-          <div class="min-w-0 flex-1">
-            <h1 class="truncate text-2xl font-medium tracking-tight">{{ h().name || 'Sin nombre' }}</h1>
-            <p class="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 text-sm"><span class="size-2 rounded-full" [class]="estado().abierto ? 'bg-success' : 'bg-muted-foreground/40'"></span>{{ estado().texto }}</p>
-          </div>
-        </div>
+        <app-cabeza [nombre]="h().name" (nombreChange)="pon({ name: $event })" volver="/repositorios/horarios" volverA="Horarios" (elimina)="elimina()">
+          <span estado class="mt-1.5 size-2 shrink-0 self-start rounded-full" [class]="estado().abierto ? 'bg-success' : 'bg-muted-foreground/40'"></span><span estado>{{ estado().texto }}. {{ usan() }}</span>
+        </app-cabeza>
 
         <section class="mt-8" aria-labelledby="t-semana">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -101,14 +99,11 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
               </div>
             </div>
           </app-apartado>
-          <app-apartado titulo="Nombre">
-            <div class="grid gap-5"><div hlmField><label hlmFieldLabel for="h-nom">Cómo se llama</label><input hlmInput id="h-nom" [appTexto]="h().name" (appTextoChange)="pon({ name: $event })" autocomplete="off" /></div><p class="text-muted-foreground text-sm">{{ usan() }}</p></div>
-          </app-apartado>
         </div>
       </div>
       <app-guardar [cambiado]="cambiado()" [valido]="h().name.trim().length > 2" [texto]="alGuardar()" (guarda)="guarda()" (descarta)="h.set(original())" />
     } @else {
-      <app-vacio class="m-auto" icono="lucideCalendarClock" titulo="Este horario ya no existe" texto="Puede que alguien lo haya eliminado."><a hlmBtn variant="outline" routerLink="/biblioteca/horarios">Ver los horarios</a></app-vacio>
+      <app-vacio class="m-auto" icono="lucideCalendarClock" titulo="Este horario ya no existe" texto="Puede que alguien lo haya eliminado."><a hlmBtn variant="outline" routerLink="/repositorios/horarios">Ver los horarios</a></app-vacio>
     }
   `,
 })
@@ -120,6 +115,8 @@ export class HorarioPagina {
   private readonly recorridos = inject(RecorridosStore);
   private readonly mundo = inject(Mundo);
   private readonly historial = inject(Historial);
+  private readonly tipos = inject(TiposDeRepositorio);
+  private readonly router = inject(Router);
   protected readonly letras = ['l', 'm', 'x', 'j', 'v', 's', 'd'];
   protected mes = fechaDeMes;
   protected horas = (s: FechaEspecial) => s.slots.map((f) => `${horaDe(f[0])} a ${horaDe(f[1])}`).join(', ');
@@ -235,9 +232,9 @@ export class HorarioPagina {
   protected readonly usan = computed(() => {
     const colas = this.colas().map((c) => c.name.split(',')[0]);
     const rutas = this.recorridos.items().filter((r) => recorrer(r.raiz).some((x) => x.tipo === 'horario' && x.horarioId === Number(this.id()))).map((r) => r.nombre);
-    return colas.length + rutas.length ? `Lo usan ${lista([...colas, ...rutas])}.` : 'Todavía no lo usa nadie.';
+    return colas.length + rutas.length ? `Lo usan ${lista([...colas, ...rutas])}` : 'Todavía no lo usa nadie';
   });
-  protected readonly alGuardar = computed(() => (this.colas().length > 1 ? `Cambia en ${cuantos(this.colas().length, 'cola', 'colas')} a la vez` : 'Cambios sin guardar'));
+  protected readonly alGuardar = computed(() => (this.colas().length > 1 ? `Cambia en ${cuantos(this.colas().length, 'grupo', 'grupos')} a la vez` : 'Cambios sin guardar'));
   protected guarda(): void {
     const antes = this.guardado();
     if (!antes) return;
@@ -245,9 +242,12 @@ export class HorarioPagina {
     const { id, ...datos } = { ...h, name: h.name.trim(), week: unirMedianoche(h.week), periods: h.periods.map((p) => ({ ...p, week: unirMedianoche(p.week) })) };
     this.store.updateItem(id, datos);
     this.h.set(this.original());
-    this.historial.registra('Biblioteca', `Cambió el horario ${datos.name}`, () => {
+    this.historial.registra('Repositorios', `Cambió el horario ${datos.name}`, () => {
       this.store.updateItem(id, antes);
       this.h.set(this.original());
     });
+  }
+  protected async elimina(): Promise<void> {
+    if (await this.tipos.elimina('horarios', Number(this.id()))) void this.router.navigate(['/repositorios/horarios']);
   }
 }

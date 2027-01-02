@@ -35,7 +35,7 @@ interface Borrador {
   readonly descuelga: string;
   readonly permisos: AgentPermissions;
 }
-const DESTINOS: Readonly<Record<DestinoKey, string>> = { agentes_grupos: 'Compañeros y colas', fijos: 'Fijos', moviles: 'Móviles', internacionales: 'Internacionales', especial: 'Tarifa especial (80x, 90x)' };
+const DESTINOS: Readonly<Record<DestinoKey, string>> = { agentes_grupos: 'Compañeros y grupos', fijos: 'Fijos', moviles: 'Móviles', internacionales: 'Internacionales', especial: 'Tarifa especial (80x, 90x)' };
 const FAMILIAS: Readonly<Record<Familia, string>> = { phone: 'Teléfono', chat: 'Chat', email: 'Email' };
 const DE = 8 * 3600;
 const A = 22 * 3600;
@@ -78,7 +78,7 @@ const A = 22 * 3600;
               <a hlmBtn variant="link" class="mt-3 px-0" routerLink="/conversaciones" [queryParams]="{ persona: p.clave }">Ver sus conversaciones</a>
             </app-apartado>
 
-            <app-apartado titulo="Qué atiende" texto="Las colas de las que recibe y por qué canales.">
+            <app-apartado titulo="Qué atiende" texto="Los grupos de los que recibe y por qué canales.">
               <ul class="-mt-3 divide-y">
                 @for (c of colas(); track c.id) {
                   <li class="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 py-2">
@@ -94,7 +94,7 @@ const A = 22 * 3600;
             <app-apartado titulo="Qué puede hacer">
               <div class="divide-y">
                 <app-fila nombre="Llamar a clientes"><hlm-switch [checked]="b().permisos.callsEnabled" (checkedChange)="permiso({ callsEnabled: $event })" aria-label="Llamar a clientes" /></app-fila>
-                <app-fila nombre="Pasar una llamada" ayuda="A otra persona, a otra cola o a un número de fuera"><hlm-switch [checked]="b().permisos.transfersEnabled" (checkedChange)="permiso({ transfersEnabled: $event })" aria-label="Pasar una llamada" /></app-fila>
+                <app-fila nombre="Pasar una llamada" ayuda="A otra persona, a otro grupo o a un número de fuera"><hlm-switch [checked]="b().permisos.transfersEnabled" (checkedChange)="permiso({ transfersEnabled: $event })" aria-label="Pasar una llamada" /></app-fila>
                 <app-fila nombre="Devolver llamadas perdidas" ayuda="Ve la lista de quien llamó y no fue atendido"><hlm-switch [checked]="b().permisos.pendingConversations" (checkedChange)="permiso({ pendingConversations: $event })" aria-label="Devolver llamadas perdidas" /></app-fila>
                 <app-fila nombre="Escuchar sus grabaciones"><hlm-switch [checked]="b().permisos.recording" (checkedChange)="permiso({ recording: $event })" aria-label="Escuchar sus grabaciones" /></app-fila>
               </div>
@@ -237,7 +237,7 @@ export class PersonaPagina {
     return [
       { nombre: 'Atendidas hoy', valor: num(d.atendidas) },
       { nombre: 'Duración media', valor: d.atendidas ? duracion(d.media) : 'Sin datos' },
-      { nombre: 'Las pasó a otra cola', valor: num(d.transferidas) },
+      { nombre: 'Las pasó a otro grupo', valor: num(d.transferidas) },
       { nombre: 'Sonaron y no cogió', valor: num(d.rechazadas) },
     ];
   });
@@ -276,7 +276,7 @@ export class PersonaPagina {
     const a = this.gente.agentes.addAgent({
       name: p.nombre, email: p.correo, extension: String(200 + this.mundo.personas().length + 1), extensionType: 'webrtc', agentType: 'normal', status: 'active', presenceStatus: 'desconectado', permissions: FACTORY_AGENT_DEFAULTS.permissions, pickupType: 'manual', labels: [], teams: [],
     } as Parameters<typeof this.gente.agentes.addAgent>[0]);
-    this.historial.registra('Equipo', `${p.nombre} también atiende`, () => { this.gente.agentes.deleteAgent(a.id); void this.router.navigate(['/equipo', p.clave]); }, 'Elige sus colas');
+    this.historial.registra('Equipo', `${p.nombre} también atiende`, () => { this.gente.agentes.deleteAgent(a.id); void this.router.navigate(['/equipo', p.clave]); }, 'Elige sus grupos');
     void this.router.navigate(['/equipo', a.id], { replaceUrl: true });
   }
   protected contrasena(): void {

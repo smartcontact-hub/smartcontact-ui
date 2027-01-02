@@ -38,7 +38,7 @@ export interface Recorrido {
   readonly entrada: string;
   readonly canal: Canal;
   readonly activo: boolean;
-  /** Las colas cuyas conversaciones entran por aquí. */
+  /** Los grupos cuyas conversaciones entran por aquí. */
   readonly colas: readonly number[];
   readonly raiz: Nodo;
 }
@@ -48,7 +48,7 @@ export const TIPOS: Readonly<Record<TipoDeNodo, { nombre: string; corto: string;
   horario: { nombre: 'Horario', corto: 'Horario', icono: 'lucideCalendarClock', tono: 'bg-warning/20 text-warning-ink', ayuda: 'Cambia el camino según la hora' },
   opciones: { nombre: 'Opciones', corto: 'Opciones', icono: 'lucideGitFork', tono: 'bg-info/15 text-info-ink', ayuda: 'El cliente elige con una tecla o con sus palabras' },
   pregunta: { nombre: 'Pregunta', corto: 'Pregunta', icono: 'lucideMessageSquareQuote', tono: 'bg-info/15 text-info-ink', ayuda: 'Se le pide un dato antes de seguir' },
-  cola: { nombre: 'Pasar a una cola', corto: 'Cola', icono: 'lucideUsersRound', tono: 'bg-success/15 text-success-ink', ayuda: 'Le atiende una persona del equipo' },
+  cola: { nombre: 'Pasar a un grupo', corto: 'Grupo', icono: 'lucideUsersRound', tono: 'bg-success/15 text-success-ink', ayuda: 'Le atiende una persona del equipo' },
   desvio: { nombre: 'Desviar', corto: 'Desviar', icono: 'lucideForward', tono: 'bg-success/15 text-success-ink', ayuda: 'Se pasa a otro teléfono' },
   fin: { nombre: 'Terminar', corto: 'Terminar', icono: 'lucidePhoneOff', tono: 'bg-muted text-muted-foreground', ayuda: 'Se despide y cuelga' },
 };

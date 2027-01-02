@@ -63,7 +63,7 @@ const MEDIDAS: readonly Medida[] = [
             <button hlmBtn variant="ghost" size="icon" [disabled]="atras() === 0" (click)="atras.set(atras() - 1)" aria-label="Más adelante"><ng-icon name="lucideChevronRight" /></button>
           </div>
         }
-        <app-select [opciones]="opcionesDeCola()" [(valor)]="cola" etiqueta="Cola" class="w-52 max-sm:w-auto max-sm:min-w-36 max-sm:flex-1" />
+        <app-select [opciones]="opcionesDeCola()" [(valor)]="cola" etiqueta="Grupo" class="w-52 max-sm:w-auto max-sm:min-w-36 max-sm:flex-1" />
       </app-cabecera>
 
       <hlm-tabs tab="marcha" class="mt-5" (tabActivated)="pestana.set($event)">
@@ -139,10 +139,10 @@ const MEDIDAS: readonly Medida[] = [
                 </div>
                 <div class="text-muted-foreground mt-4 flex items-center gap-2 text-xs"><span>Ninguna</span>@for (p of escala; track p) { <span class="h-3 w-7 rounded-sm" [style.background]="tono(p)"></span> }<span>16&nbsp;% o más</span></div>
                 @if (mp.consejo) {
-                  <p class="bg-muted/60 mt-5 flex items-start gap-3 rounded-lg p-3 text-sm"><ng-icon name="lucideUserPlus" class="mt-0.5 text-base" /><span>{{ mp.consejo }} <a routerLink="/equipo/colas" class="font-medium underline underline-offset-4">Repartir las colas</a></span></p>
+                  <p class="bg-muted/60 mt-5 flex items-start gap-3 rounded-lg p-3 text-sm"><ng-icon name="lucideUserPlus" class="mt-0.5 text-base" /><span>{{ mp.consejo }} <a routerLink="/equipo/grupos" class="font-medium underline underline-offset-4">Repartir los grupos</a></span></p>
                 }
                 @if (mp.cerrado) {
-                  <p class="bg-muted/60 mt-2 flex items-start gap-3 rounded-lg p-3 text-sm"><ng-icon name="lucideMoon" class="mt-0.5 text-base" /><span>{{ mp.cerrado }} <a routerLink="/biblioteca/horarios" class="font-medium underline underline-offset-4">Ver los horarios</a></span></p>
+                  <p class="bg-muted/60 mt-2 flex items-start gap-3 rounded-lg p-3 text-sm"><ng-icon name="lucideMoon" class="mt-0.5 text-base" /><span>{{ mp.cerrado }} <a routerLink="/repositorios/horarios" class="font-medium underline underline-offset-4">Ver los horarios</a></span></p>
                 }
               </div>
             </section>
@@ -175,7 +175,7 @@ export class Analisis {
   protected readonly enPct = (n: number) => `${dec(n)} %`;
   protected readonly serieDeLey = [{ nombre: 'En menos de tres minutos', color: 'var(--chart-1)' }];
   protected readonly cola = signal<number | null>(0);
-  protected readonly opcionesDeCola = computed<readonly Opcion<number>[]>(() => [{ valor: 0, texto: 'Todas las colas' }, ...this.mundo.colas().filter((c) => c.id !== 9).map((c) => ({ valor: c.id, texto: c.name }))]);
+  protected readonly opcionesDeCola = computed<readonly Opcion<number>[]>(() => [{ valor: 0, texto: 'Todos los grupos' }, ...this.mundo.colas().filter((c) => c.id !== 9).map((c) => ({ valor: c.id, texto: c.name }))]);
 
   constructor() {
     void this.historico.prepara();
@@ -285,7 +285,7 @@ export class Analisis {
         const h = Math.floor(c.segundo / 3600) - 8;
         const d = (new Date(`${c.dia}T12:00:00Z`).getUTCDay() + 6) % 7;
         const aqui = h >= 0 && h < HORAS.length;
-        // Quien llama con la cola cerrada no es gente que falte: se cuenta aparte, porque se arregla con el horario.
+        // Quien llama con el grupo cerrado no es gente que falte: se cuenta aparte, porque se arregla con el horario.
         if (c.porque === FUERA_DE_HORARIO) {
           fuera++;
           if (d > 4) finde++;
@@ -306,7 +306,7 @@ export class Analisis {
       })),
       frase: peor ? `El peor momento es el ${DIAS[peor.d]} a las ${HORAS[peor.h]}:00: se pierde ${peor.pct >= 30 && peor.pct <= 36 ? 'una de cada tres' : `el ${peor.pct} %`}` : 'No se pierden llamadas',
       consejo: peor && total > 20 ? `En cuatro semanas se han perdido ${num(total)} llamadas. Una persona más de ${HORAS[peor.h]}:00 a ${HORAS[peor.h] + 1}:00 es donde más se notaría.` : '',
-      cerrado: fuera > 20 ? `Otras ${num(fuera)} llamaron con la cola cerrada${finde / fuera > 0.5 ? ', la mayoría en fin de semana' : ''}.` : '',
+      cerrado: fuera > 20 ? `Otras ${num(fuera)} llamaron con el grupo cerrado${finde / fuera > 0.5 ? ', la mayoría en fin de semana' : ''}.` : '',
     };
   });
 

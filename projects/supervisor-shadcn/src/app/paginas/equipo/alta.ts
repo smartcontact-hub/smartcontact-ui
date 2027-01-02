@@ -35,7 +35,7 @@ import { Mundo } from '@app/core/mundo';
               }
             </hlm-radio-group>
           </fieldset>
-          @if (papel() === 'atiende') { <div hlmField><label hlmFieldLabel for="a-cola">En qué cola empieza</label><app-select id="a-cola" [opciones]="colas()" [(valor)]="cola" /></div> }
+          @if (papel() === 'atiende') { <div hlmField><label hlmFieldLabel for="a-cola">En qué grupo empieza</label><app-select id="a-cola" [opciones]="colas()" [(valor)]="cola" /></div> }
           <hlm-dialog-footer><button hlmBtn type="button" variant="outline" (click)="abierta.set(false)">Cancelar</button><button hlmBtn type="submit" [disabled]="!valido()">Dar de alta</button></hlm-dialog-footer>
         </form>
       </hlm-dialog-content>

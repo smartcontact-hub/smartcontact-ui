@@ -12,9 +12,9 @@ import { type EstadoDeCola, Mundo, OBJETIVO } from '@app/core/mundo';
 import { Refuerzos } from '@app/core/refuerzos';
 
 /**
- * La centralita, dibujada: cada cola es una regleta. A la izquierda, quien espera; a la derecha, quien atiende. Si a la
+ * La centralita, dibujada: cada grupo es una regleta. A la izquierda, quien espera; a la derecha, quien atiende. Si a la
  * izquierda hay gente y a la derecha no queda nadie libre, se ve sin leer un número. Las que tienen gente esperando van
- * primero y más grandes. Una persona se puede arrastrar hasta otra cola para reforzarla.
+ * primero y más grandes. Una persona se puede arrastrar hasta otro grupo para reforzarla.
  */
 @Component({
   selector: 'app-centralita',
@@ -22,14 +22,14 @@ import { Refuerzos } from '@app/core/refuerzos';
   host: { class: 'block', '(pointerenter)': 'quieta.set(true)', '(pointerleave)': 'quieta.set(false)' },
   template: `
     <div class="text-muted-foreground hidden items-center gap-4 border-b pb-2 text-xs md:grid md:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_minmax(0,17rem)_6.5rem]">
-      <span>Cola</span><span>Esperan</span><span>Atienden</span><span></span>
+      <span>Grupo</span><span>Esperan</span><span>Atienden</span><span></span>
     </div>
     <ul>
       @for (e of filas(); track e.cola.id) {
         <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b transition-[background-color] duration-150 last:border-0 md:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_minmax(0,17rem)_6.5rem]"
           [class]="(e.enEspera.length ? 'py-4' : 'py-2') + (encima() === e.cola.id ? ' bg-accent -mx-2 rounded-lg px-2' : '')" (dragover)="sobre($event, e)" (dragleave)="encima.set(null)" (drop)="suelta(e)">
           <div class="col-span-2 flex min-w-0 items-baseline justify-between gap-3 md:col-span-1 md:block">
-            <a [routerLink]="['/equipo/colas', e.cola.id]" class="focus-visible:ring-ring/50 block truncate rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3" [class]="e.enEspera.length ? 'font-medium' : 'text-sm'">{{ nombre(e.cola.name) }}</a>
+            <a [routerLink]="['/equipo/grupos', e.cola.id]" class="focus-visible:ring-ring/50 block truncate rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-3" [class]="e.enEspera.length ? 'font-medium' : 'text-sm'">{{ nombre(e.cola.name) }}</a>
             <span class="text-muted-foreground text-xs whitespace-nowrap">
               @if (e.nivel === null) { Llamadas salientes }
               @else { <span [class.text-destructive]="e.nivel < objetivo - 8 && e.total >= 12">{{ pct(e.nivel) }}</span> a tiempo }

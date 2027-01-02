@@ -10,7 +10,7 @@ import { cuantos, hora, lista } from '@app/core/formato';
 import { Mundo } from '@app/core/mundo';
 import { type Hasta, Refuerzos } from '@app/core/refuerzos';
 
-/** Sumar gente a una cola: los que están libres y cuya cola está tranquila salen primero y ya marcados. */
+/** Sumar gente a un grupo: los que están libres y cuya cola está tranquila salen primero y ya marcados. */
 @Component({
   selector: 'app-reforzar',
   imports: [HlmDialogImports, HlmButton, HlmCheckboxImports, Cara, Selector],
@@ -32,7 +32,7 @@ import { type Hasta, Refuerzos } from '@app/core/refuerzos';
               </span>
             </label>
           } @empty {
-            <p class="text-muted-foreground px-2 py-6 text-center text-sm">Todo el turno atiende ya esta cola</p>
+            <p class="text-muted-foreground px-2 py-6 text-center text-sm">Todo el turno atiende ya este grupo</p>
           }
         </div>
         <div class="flex items-center justify-between gap-4 border-t pt-4">

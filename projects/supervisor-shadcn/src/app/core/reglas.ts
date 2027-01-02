@@ -27,7 +27,7 @@ export interface Regla {
   readonly avisar: string;
 }
 export const CAMPOS: Readonly<Record<Campo, { nombre: string; icono: string; tiempo?: boolean }>> = {
-  cola: { nombre: 'La cola', icono: 'lucideLayers' },
+  cola: { nombre: 'El grupo', icono: 'lucideLayers' },
   canal: { nombre: 'El canal', icono: 'lucidePhone' },
   persona: { nombre: 'Quien atiende', icono: 'lucideUser' },
   motivo: { nombre: 'El motivo', icono: 'lucideTag' },
@@ -90,7 +90,7 @@ export class ReglasStore {
       default: return motivo(String(v)).nombre;
     }
   }
-  /** «la cola es Bajas y la duración pasa de 2 minutos» */
+  /** «el grupo es Bajas y la duración pasa de 2 minutos» */
   frase(r: Pick<Regla, 'condiciones' | 'alguna'>): string {
     if (!r.condiciones.length) return 'siempre';
     return r.condiciones
