@@ -279,15 +279,15 @@ export function buildExport(cal: CalendarioIvr) {
 /** Los datos de ejemplo del prototipo. */
 export function createDefaultState(): EstadoIvr {
   return {
-    activeCalendarId: 'cal_enel',
+    activeCalendarId: 'cal_atencion',
     activeScheduleId: 'sch_invierno',
     activeTab: 'horarios',
     status: 'Borrador',
     simDate: toDatetimeLocal(new Date()),
     calendars: [
       {
-        id: 'cal_enel',
-        name: 'ENEL',
+        id: 'cal_atencion',
+        name: 'Atención al cliente',
         description: 'Calendario general para IVR con horarios por periodo y días especiales.',
         timezone: 'Europe/Madrid',
         inHoursRoute: 'Continuar flujo de atención',
