@@ -26,7 +26,7 @@ const DATO: Readonly<Record<string, string>> = { DNI: 'Cero, cero, uno, dos, tre
       <button hlmToggle variant="outline" [(state)]="voz" aria-label="Oír la centralita"><ng-icon name="lucideVolume2" /></button>
       <button hlmBtn variant="outline" size="icon" (click)="empieza()" aria-label="Empezar de nuevo"><ng-icon name="lucideRotateCcw" /></button>
     </div>
-    <div #hilo class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-live="polite">
+    <div #hilo class="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-4" aria-live="polite">
       @for (l of lineas(); track $index) {
         @switch (l.quien) {
           @case ('centralita') { <div class="entra bg-muted max-w-[88%] self-start rounded-xl rounded-bl-sm px-3 py-2 text-sm">{{ l.texto }}</div> }

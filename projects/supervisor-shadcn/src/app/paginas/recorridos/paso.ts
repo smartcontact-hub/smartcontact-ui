@@ -12,7 +12,7 @@ import { resumenDeLaSemana } from '@features/admin/repositories/state/horarios.c
 import { Selector } from '@app/comun/piezas';
 import { sinCeros } from '@app/core/formato';
 import { Mundo } from '@app/core/mundo';
-import { type Fallo, type Nodo, nuevoNodo, type Salida, type TipoDeNodo, TIPOS, TIPOS_QUE_SE_ANADEN } from '@app/core/recorridos';
+import { type Fallo, type Nodo, nuevoNodo, type Salida, type TipoDeNodo, TIPOS, TIPOS_QUE_ACABAN, TIPOS_QUE_SIGUEN } from '@app/core/recorridos';
 
 /** Lo que se puede tocar de un paso. Solo lo que ese paso usa. */
 @Component({
@@ -95,8 +95,7 @@ export class Paso {
   private readonly mundo = inject(Mundo);
   private readonly horariosStore = inject(HorariosStore);
   protected readonly catalogo = TIPOS;
-  /** Una cola, un desvío o una despedida acaban el camino: solo se pueden poner si detrás no hay nada. */
-  protected readonly anadibles = computed(() => TIPOS_QUE_SE_ANADEN.filter((t) => !this.siguiente()?.nodo || (t !== 'cola' && t !== 'desvio' && t !== 'fin')));
+  protected readonly anadibles = computed(() => (this.siguiente()?.nodo ? TIPOS_QUE_SIGUEN : [...TIPOS_QUE_SIGUEN, ...TIPOS_QUE_ACABAN]));
   protected readonly colas = computed(() => this.mundo.colas().map((c) => ({ valor: c.id, texto: c.name })));
   protected readonly horarios = computed(() => this.horariosStore.items().map((h) => ({ valor: h.id, texto: h.name })));
   protected readonly enCola = computed(() => this.mundo.estadoDeColas().find((e) => e.cola.id === this.nodo().colaId));

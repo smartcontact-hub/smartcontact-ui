@@ -47,6 +47,11 @@ export interface Conversacion {
   readonly veces: number;
 }
 
+export interface Apunte {
+  readonly t: number;
+  readonly texto: string;
+}
+
 const DIAS_RECIENTES = 7;
 export const OBJETIVO = 80;
 const FUERA_DE_COLA: readonly string[] = ['abandonada', 'desbordada', 'colgada', 'fuera_de_horario'];
@@ -213,6 +218,8 @@ export class Mundo {
   readonly revisadas = recordada<readonly string[]>('revisadas', []);
   readonly devueltas = recordada<readonly string[]>('devueltas', []);
   readonly notas = recordada<Readonly<Record<string, string>>>('notas', {});
+  /** Notas clavadas en un segundo de la conversación. */
+  readonly apuntes = recordada<Readonly<Record<string, readonly Apunte[]>>>('apuntes', {});
 
   /** Las de hoy que se quedaron sin atender, por cualquier canal en directo. */
   readonly perdidasHoy = computed(() => this.conversaciones().filter((c) => c.dia === this.hoy() && c.perdida && !c.saliente && c.canal !== 'email').length);

@@ -2,7 +2,6 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCardImports } from '@spartan-ng/helm/card';
 
 import { Barras, type BarraDeDatos } from '@app/comun/barras';
 import { Cara, Vacio } from '@app/comun/piezas';
@@ -28,7 +27,7 @@ interface Medida {
 
 @Component({
   selector: 'app-ahora',
-  imports: [NgIcon, RouterLink, HlmButton, HlmCardImports, Barras, Cara, Vacio, Centralita, Escucha, Perdidas, Reforzar],
+  imports: [NgIcon, RouterLink, HlmButton, Barras, Cara, Vacio, Centralita, Escucha, Perdidas, Reforzar],
   host: { class: 'mx-auto block w-full max-w-7xl px-4 pt-2 pb-10 md:px-6' },
   template: `
     <div class="entra">
@@ -47,38 +46,31 @@ interface Medida {
         }
       </dl>
 
-      <div class="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div class="grid min-w-0 gap-6 max-xl:contents">
-          <section hlmCard class="min-w-0 gap-0 pb-0 max-xl:order-1" aria-labelledby="t-centralita">
-            <div hlmCardHeader class="pb-4">
-              <h2 hlmCardTitle id="t-centralita">Las colas</h2>
-              
-            </div>
+      <div class="mt-9 grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="grid min-w-0 gap-12 max-xl:contents">
+          <section class="min-w-0 max-xl:order-1" aria-labelledby="t-centralita">
+            <h2 id="t-centralita" class="mb-3 font-medium md:mb-4">Las colas</h2>
             <app-centralita (persona)="persona.set($event)" (reforzar)="cola.set($event)" (mover)="mueve($event)" />
           </section>
 
-          <section hlmCard class="max-xl:order-3" aria-labelledby="t-dia">
-            <div hlmCardHeader>
-              <h2 hlmCardTitle id="t-dia">El día, cada media hora</h2>
-              <p hlmCardDescription>{{ peorHora() }}</p>
-            </div>
-            <div hlmCardContent>
-              <app-barras [datos]="dia()" [series]="series" [alto]="280" descripcion="Conversaciones atendidas y perdidas de hoy, cada media hora" />
-            </div>
+          <section class="min-w-0 max-xl:order-3" aria-labelledby="t-dia">
+            <h2 id="t-dia" class="font-medium">El día, cada media hora</h2>
+            <p class="text-muted-foreground mt-1 mb-5 text-sm">{{ peorHora() }}</p>
+            <app-barras [datos]="dia()" [series]="series" [alto]="280" descripcion="Conversaciones atendidas y perdidas de hoy, cada media hora" />
           </section>
         </div>
 
-        <div class="grid gap-6 max-xl:contents">
-          <section hlmCard class="gap-0 pb-0 max-xl:order-2" aria-labelledby="t-atencion">
-            <div hlmCardHeader class="pb-3"><h2 hlmCardTitle id="t-atencion">Necesita tu atención</h2></div>
-            <ul class="border-t">
+        <div class="grid gap-9 max-xl:contents">
+          <section class="bg-muted/60 rounded-2xl px-4 pt-4 pb-1 max-xl:order-2" aria-labelledby="t-atencion">
+            <h2 id="t-atencion" class="font-medium">Necesita tu atención</h2>
+            <ul>
               @for (a of avisos(); track a.id) {
-                <li class="flex gap-3 border-b p-4 last:border-0">
+                <li class="border-foreground/8 flex gap-3 border-b py-4 last:border-0">
                   <ng-icon [name]="a.icono" class="mt-0.5 shrink-0 text-lg" [class]="a.tono === 'urgente' ? 'text-destructive' : 'text-warning-ink'" aria-hidden="true" />
                   <div class="min-w-0 flex-1">
                     <h3 class="text-sm font-medium">{{ a.titulo }}</h3>
                     <p class="text-muted-foreground mt-0.5 text-sm">{{ a.detalle }}</p>
-                    <button hlmBtn size="sm" class="mt-3" variant="outline" (click)="hace(a)">{{ a.accion }}</button>
+                    <button hlmBtn size="sm" class="bg-background mt-3" variant="outline" (click)="hace(a)">{{ a.accion }}</button>
                   </div>
                 </li>
               } @empty {
@@ -87,12 +79,10 @@ interface Medida {
             </ul>
           </section>
 
-          <section hlmCard class="gap-0 pb-0 max-xl:order-4" aria-labelledby="t-equipo">
-            <div hlmCardHeader class="pb-3">
-              <h2 hlmCardTitle id="t-equipo">El turno</h2>
-              <p hlmCardDescription>{{ resumenDelTurno() }}</p>
-            </div>
-            <ul class="max-h-[26rem] overflow-y-auto border-t p-2">
+          <section class="max-xl:order-4" aria-labelledby="t-equipo">
+            <h2 id="t-equipo" class="font-medium">El turno</h2>
+            <p class="text-muted-foreground mt-1 text-sm">{{ resumenDelTurno() }}</p>
+            <ul class="relative -mx-2 mt-3 max-h-[26rem] overflow-y-auto border-y py-1">
               @for (e of turno(); track e.persona.id) {
                 <li>
                   <button type="button" class="hover:bg-muted/60 focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left outline-none focus-visible:ring-3" (click)="persona.set(e.persona.id)">
@@ -103,7 +93,7 @@ interface Medida {
                 </li>
               }
             </ul>
-            <div class="border-t p-2"><a hlmBtn variant="ghost" class="w-full" routerLink="/equipo">Ver todo el equipo</a></div>
+            <a hlmBtn variant="ghost" class="mt-1 -ms-2.5" routerLink="/equipo/turno">Ver el turno por horas<ng-icon name="lucideArrowRight" /></a>
           </section>
         </div>
       </div>

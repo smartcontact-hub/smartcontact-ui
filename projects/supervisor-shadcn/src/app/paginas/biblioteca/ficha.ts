@@ -28,7 +28,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
     <hlm-sheet side="right" [state]="abierta() ? 'open' : 'closed'" (stateChanged)="abierta.set($event === 'open')">
       <hlm-sheet-content *hlmSheetPortal="let ctx" class="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
         <hlm-sheet-header class="border-b"><h2 hlmSheetTitle class="pe-8">{{ titulo() }}</h2><p hlmSheetDescription [class.sr-only]="!usos()">{{ usos() || tipo().texto }}</p></hlm-sheet-header>
-        <form class="grid flex-1 content-start gap-6 overflow-y-auto p-4" (submit)="$event.preventDefault()">
+        <form class="relative grid flex-1 content-start gap-6 overflow-y-auto p-4" (submit)="$event.preventDefault()">
           @for (c of tipo().campos; track c.clave) {
             <div hlmField>
               <label hlmFieldLabel [for]="'f-' + c.clave">{{ c.nombre }}</label>

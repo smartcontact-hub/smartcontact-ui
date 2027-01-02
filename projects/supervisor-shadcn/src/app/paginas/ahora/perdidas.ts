@@ -19,7 +19,7 @@ import { type Conversacion, Mundo } from '@app/core/mundo';
           <h2 hlmSheetTitle>{{ cuantos(mundo.porDevolver().length, 'llamada', 'llamadas') }} por devolver</h2>
           <p hlmSheetDescription>Colgaron esperando y hoy siguen sin hablar con nadie. Las más antiguas, primero.</p>
         </hlm-sheet-header>
-        <div class="min-h-0 flex-1 overflow-y-auto">
+        <div class="relative min-h-0 flex-1 overflow-y-auto">
           @for (c of mundo.porDevolver(); track c.id; let i = $index) {
             <div class="flex items-center gap-3 border-b px-4 py-3 last:border-0">
               <div class="min-w-0 flex-1">

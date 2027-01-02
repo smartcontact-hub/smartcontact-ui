@@ -14,16 +14,21 @@ import { Confirmar, type ConCambios } from '@app/core/confirmar';
 import { cuantos } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
-import { buscar, cambiar, fallos, hijos, type Nodo, nuevoNodo, RecorridosStore, type TipoDeNodo, TIPOS, TIPOS_QUE_SE_ANADEN } from '@app/core/recorridos';
+import { buscar, cambiar, fallos, hijos, type Nodo, nuevoNodo, recorrer, RecorridosStore, type Salida, type TipoDeNodo, TIPOS, TIPOS_QUE_ACABAN, TIPOS_QUE_SIGUEN } from '@app/core/recorridos';
 
 import { Paso } from './paso';
 import { Prueba } from './prueba';
-import { ALTO, ANCHO, type Puesto, trazar } from './trazado';
+import { claveDeHueco, seAbre, trazar } from './trazado';
+
+interface Hueco {
+  readonly padre: Nodo;
+  readonly salida: Salida;
+}
 
 @Component({
   selector: 'app-recorrido',
   imports: [NgTemplateOutlet, NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmPopoverImports, HlmSheetImports, HlmToggleGroupImports, CanalEtiqueta, Vacio, Paso, Prueba],
-  host: { class: 'flex h-[calc(100svh-3.5rem)] min-h-0 flex-col border-t md:h-[calc(100svh-4rem-2px)]', '(document:keydown.escape)': 'suelta()' },
+  host: { class: 'flex h-[calc(100svh-3.5rem)] min-h-0 flex-col border-t md:h-[calc(100svh-4rem-2px)]', '(document:keydown.escape)': 'escapa()', '(document:keydown)': 'atajo($event)' },
   template: `
     @if (recorrido(); as r) {
       <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-3 md:px-4">
@@ -40,53 +45,127 @@ import { ALTO, ANCHO, type Puesto, trazar } from './trazado';
             </hlm-popover-content>
           </hlm-popover>
         }
+        <hlm-toggle-group type="single" variant="outline" class="max-sm:hidden" [value]="vista()" (valueChange)="$event && vista.set($any($event))" aria-label="Cómo verlo">
+          <button hlmToggleGroupItem value="dibujo">Dibujo</button><button hlmToggleGroupItem value="lista">Lista</button>
+        </hlm-toggle-group>
         <button hlmBtn [variant]="probando() ? 'secondary' : 'outline'" (click)="prueba()"><ng-icon [name]="probando() ? 'lucideX' : 'lucidePhoneCall'" />{{ probando() ? 'Cerrar la prueba' : 'Probar' }}</button>
-        @if (cambiado()) {
-          <button hlmBtn variant="ghost" (click)="raiz.set(r.raiz)">Descartar</button>
-          <button hlmBtn (click)="publica()">Publicar</button>
-        }
       </header>
+      @if (cambiado()) {
+        <div class="bg-accent text-accent-foreground flex items-center gap-2 border-b px-4 py-2 text-sm">
+          <p class="min-w-0 flex-1"><span class="font-medium">Cambios sin publicar.</span><span class="max-md:hidden"> Los clientes siguen oyendo lo de antes.</span></p>
+          <button hlmBtn size="sm" variant="ghost" (click)="descarta()">Descartar</button>
+          <button hlmBtn size="sm" (click)="publica()">Publicar</button>
+        </div>
+      }
 
       <div class="flex min-h-0 flex-1">
-        <div class="relative min-w-0 flex-1">
+        <div class="@container relative min-w-0 flex-1">
           @if (vista() === 'dibujo') {
             <div #lienzo class="absolute inset-0 cursor-grab touch-none overflow-hidden active:cursor-grabbing [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:20px_20px]"
               (pointerdown)="agarra($event)" (pointermove)="arrastra($event)" (pointerup)="deja($event)" (pointercancel)="deja($event)" (wheel)="rueda($event)">
               <div class="absolute top-0 left-0 origin-top-left" [class.movido]="suave()" [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scale(' + k() + ')'" [style.width.px]="dibujo().ancho" [style.height.px]="dibujo().alto">
                 <svg class="pointer-events-none absolute inset-0 overflow-visible" [attr.width]="dibujo().ancho" [attr.height]="dibujo().alto" aria-hidden="true">
                   @for (c of dibujo().cables; track c.clave) {
-                    <path [attr.d]="c.d" fill="none" stroke-linecap="round" class="transition-[stroke,opacity] duration-300" [attr.stroke-width]="c.grosor" [attr.stroke]="camino().includes(c.hasta) ? 'var(--ring)' : 'color-mix(in oklch, var(--muted-foreground) 32%, var(--background))'" [attr.opacity]="camino().length && !camino().includes(c.hasta) ? 0.4 : 1" />
+                    <path [attr.d]="c.d" fill="none" stroke-linecap="round" class="transition-[stroke,opacity] duration-300" [attr.stroke-width]="c.grosor" [attr.stroke]="camino().includes(c.hasta) ? 'var(--ring)' : 'color-mix(in oklch, var(--muted-foreground) 30%, var(--background))'" [attr.opacity]="camino().length && !camino().includes(c.hasta) ? 0.4 : 1" />
                   }
                 </svg>
                 @for (p of dibujo().puestos; track p.clave) {
-                  <div class="absolute" [style.left.px]="p.x" [style.top.px]="p.y" [style.width.px]="ancho">
-                    @if (rotulo(p); as t) { <span class="text-muted-foreground absolute -top-5 left-1 flex max-w-full items-center gap-1 truncate text-xs">@if (p.salida?.tecla && r.canal === 'phone') { <span class="bg-secondary text-secondary-foreground grid size-4 place-items-center rounded-sm text-[11px] tabular-nums">{{ p.salida?.tecla }}</span> }<span class="truncate">{{ t }}</span></span> }
+                  <div class="absolute" [style.left.px]="p.x" [style.top.px]="p.y" [style.width.px]="p.ancho">
                     @if (p.nodo; as n) {
-                      <button type="button" data-paso (click)="elige(n.id)" class="bg-card focus-visible:ring-ring/50 flex w-full items-center gap-3 rounded-xl border px-2.5 text-left shadow-xs outline-none transition-[border-color,box-shadow,opacity] duration-200 focus-visible:ring-3" [style.height.px]="alto"
-                        [class]="(elegido() === n.id ? 'border-ring ring-ring/30 ring-3' : camino().at(-1) === n.id ? 'border-ring ring-ring/30 ring-3' : 'hover:border-foreground/25') + (camino().length && !camino().includes(n.id) ? ' opacity-45' : '')">
-                        <span class="grid size-9 shrink-0 place-items-center rounded-lg text-lg" [class]="tipos[n.tipo].tono"><ng-icon [name]="tipos[n.tipo].icono" /></span>
-                        <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium">{{ nombre(n) }}</span><span class="text-muted-foreground block truncate text-xs">{{ detalle(n) }}</span></span>
-                        @if (conAviso().has(n.id)) { <ng-icon name="lucideTriangleAlert" class="text-warning-ink shrink-0 text-base" aria-label="Tiene un aviso" /> }
-                        @else if (p.trafico < 99.5) { <span class="text-muted-foreground shrink-0 self-start pt-2 text-xs tabular-nums">{{ p.trafico < 1 ? '<1' : p.trafico.toFixed(0) }}&nbsp;%</span> }
+                      <button type="button" data-paso (click)="toca(n)" [attr.data-hueco]="poniendo() && cambiable(n) ? '=' + n.id : null" class="bg-card focus-visible:ring-ring/50 block w-full rounded-xl text-left outline-none transition-[box-shadow,opacity] duration-200 focus-visible:ring-3" [style.height.px]="p.alto"
+                        [class]="(elegido() === n.id || camino().at(-1) === n.id ? 'ring-ring shadow-lg ring-2' : encima() === '=' + n.id ? 'ring-ring ring-2' : 'ficha') + ((camino().length && !camino().includes(n.id)) || (poniendo() && !cambiable(n)) ? ' opacity-45' : '')">
+                        <span class="flex items-center gap-2.5 px-3" [style.height.px]="seAbre(n) ? 72 : p.alto">
+                          <span class="grid size-9 shrink-0 place-items-center rounded-lg text-lg" [class]="tipos[n.tipo].tono"><ng-icon [name]="tipos[n.tipo].icono" /></span>
+                          <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-medium">{{ nombre(n) }}</span>
+                            <span class="text-muted-foreground line-clamp-2 text-xs">{{ detalle(n) }}</span>
+                            @if (esperan(n); as e) { <span class="text-destructive block text-xs font-medium">{{ e }}</span> }
+                          </span>
+                          @if (conAviso().has(n.id)) { <ng-icon name="lucideTriangleAlert" class="text-warning-ink shrink-0 text-base" aria-label="Tiene un aviso" /> }
+                        </span>
+                        @if (seAbre(n)) {
+                          @for (s of n.salidas; track s.id) {
+                            <span class="border-border/70 flex h-8.5 items-center gap-2 border-t px-3 text-[13px]" [class.bg-accent]="camino().length && camino().includes(s.nodo?.id ?? '')">
+                              @if (r.canal === 'phone' && n.tipo === 'opciones' && !sola(n)) { <span class="bg-secondary text-secondary-foreground grid size-5 shrink-0 place-items-center rounded text-xs tabular-nums">{{ s.tecla || '·' }}</span> }
+                              <span class="min-w-0 flex-1 truncate">{{ s.nombre }}</span>
+                              <span class="text-muted-foreground text-xs tabular-nums">{{ parte(n, s) }}&nbsp;%</span>
+                            </span>
+                          }
+                        }
                       </button>
-                    } @else {
-                      <button type="button" data-paso [hlmDropdownMenuTrigger]="nuevo" [hlmDropdownMenuTriggerData]="{ $implicit: p }" align="start" class="border-destructive/50 text-destructive hover:bg-destructive/5 focus-visible:ring-ring/50 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed text-sm outline-none focus-visible:ring-3" [style.height.px]="alto"><ng-icon name="lucidePlus" />Añadir un paso</button>
+                    } @else if (p.padre && p.salida) {
+                      @let h = { padre: p.padre, salida: p.salida };
+                      @if (poniendo(); as t) {
+                        <button type="button" data-paso [attr.data-hueco]="p.clave" (click)="pone(t, h)" class="bg-background text-primary focus-visible:ring-ring/50 flex w-full items-center justify-center gap-1.5 rounded-xl border-2 border-dashed text-sm font-medium outline-none focus-visible:ring-3" [class]="encima() === p.clave ? 'border-ring bg-accent' : 'border-ring/50'" [style.height.px]="p.alto"><ng-icon name="lucidePlus" />Ponerlo aquí</button>
+                      } @else {
+                        <button type="button" data-paso [hlmDropdownMenuTrigger]="nuevo" [hlmDropdownMenuTriggerData]="{ $implicit: h }" align="start" class="bg-background border-destructive/50 text-destructive hover:bg-destructive/5 focus-visible:ring-ring/50 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed text-sm outline-none focus-visible:ring-3" [style.height.px]="p.alto"><ng-icon name="lucidePlus" />Añadir un paso</button>
+                      }
                     }
                   </div>
                 }
+                @if (!probando()) {
+                  @for (c of dibujo().cables; track c.clave) {
+                    @if (c.salida.nodo) {
+                      @let h = { padre: c.padre, salida: c.salida };
+                      <span class="absolute -translate-x-1/2 -translate-y-1/2" [style.left.px]="c.x" [style.top.px]="c.y">
+                        @if (poniendo(); as t) {
+                          @if (sigue(t)) { <button type="button" data-paso [attr.data-hueco]="c.clave" (click)="pone(t, h)" class="focus-visible:ring-ring/50 grid size-9 place-items-center rounded-full text-base shadow-sm outline-none transition-[scale,background-color] duration-150 focus-visible:ring-3" [class]="encima() === c.clave ? 'bg-primary text-primary-foreground scale-125' : 'bg-accent text-primary ring-ring ring-1'" [attr.aria-label]="'Ponerlo antes de ' + nombre(c.salida.nodo)"><ng-icon name="lucidePlus" /></button> }
+                        } @else {
+                          <button type="button" data-paso [hlmDropdownMenuTrigger]="nuevo" [hlmDropdownMenuTriggerData]="{ $implicit: h }" align="center" class="bg-background text-muted-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary focus-visible:ring-ring/50 relative grid size-5.5 place-items-center rounded-full border text-xs outline-none transition-[background-color,color,border-color] duration-150 after:absolute after:-inset-2 focus-visible:ring-3" [attr.aria-label]="'Añadir un paso antes de ' + nombre(c.salida.nodo)"><ng-icon name="lucidePlus" /></button>
+                        }
+                      </span>
+                    }
+                  }
+                }
               </div>
             </div>
-            <div class="bg-background absolute bottom-3 left-3 flex items-center rounded-lg border p-0.5 shadow-xs">
-              <button hlmBtn variant="ghost" size="icon-sm" (click)="zoom(0.8)" aria-label="Alejar"><ng-icon name="lucideMinus" /></button>
-              <button hlmBtn variant="ghost" size="sm" class="w-14 tabular-nums" (click)="encaja()" aria-label="Ver entero">{{ (k() * 100).toFixed(0) }}&nbsp;%</button>
-              <button hlmBtn variant="ghost" size="icon-sm" (click)="zoom(1.25)" aria-label="Acercar"><ng-icon name="lucidePlus" /></button>
+
+            @if (poniendo(); as t) {
+              <p class="bg-foreground text-background absolute top-3 left-1/2 flex w-max max-w-[90%] -translate-x-1/2 items-center gap-3 rounded-full py-1.5 ps-4 pe-1.5 text-sm shadow-lg" role="status">
+                {{ sigue(t) ? 'Elige en qué punto del camino va' : 'Elige el hueco o el final que quieres cambiar' }}
+                <button type="button" class="bg-background/15 hover:bg-background/25 rounded-full px-3 py-1" (click)="poniendo.set(null)">Cancelar</button>
+              </p>
+            }
+
+            <div class="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-3 *:pointer-events-auto">
+              <div class="grid gap-2">
+                @if (grande()) {
+                  <svg class="mapa bg-background/90 hidden cursor-pointer rounded-lg @3xl:block" [attr.viewBox]="'-40 -40 ' + (dibujo().ancho + 80) + ' ' + (dibujo().alto + 80)" width="168" height="76" preserveAspectRatio="xMidYMid meet" aria-hidden="true" (click)="salta($event)">
+                    @for (p of dibujo().puestos; track p.clave) { <rect [attr.x]="p.x" [attr.y]="p.y" [attr.width]="p.ancho" [attr.height]="p.alto" rx="20" [attr.fill]="p.clave === elegido() || camino().includes(p.clave) ? 'var(--ring)' : 'color-mix(in oklch, var(--muted-foreground) 38%, var(--background))'" /> }
+                    <rect [attr.x]="-x() / k()" [attr.y]="-y() / k()" [attr.width]="tamano().w / k()" [attr.height]="tamano().h / k()" rx="24" fill="var(--ring)" fill-opacity=".08" stroke="var(--ring)" stroke-width="10" />
+                  </svg>
+                }
+                <div class="barra">
+                  <button hlmBtn variant="ghost" size="icon-sm" (click)="zoom(0.8)" aria-label="Alejar"><ng-icon name="lucideMinus" /></button>
+                  <button hlmBtn variant="ghost" size="sm" class="w-13 px-0 tabular-nums" (click)="enteros()" aria-label="Ver entero">{{ (k() * 100).toFixed(0) }}&nbsp;%</button>
+                  <button hlmBtn variant="ghost" size="icon-sm" (click)="zoom(1.25)" aria-label="Acercar"><ng-icon name="lucidePlus" /></button>
+                  @if (pasado().length || futuro().length) {
+                    <span class="bg-border mx-1 h-4 w-px"></span>
+                    <button hlmBtn variant="ghost" size="icon-sm" [disabled]="!pasado().length" (click)="atras()" aria-label="Deshacer"><ng-icon name="lucideUndo2" /></button>
+                    <button hlmBtn variant="ghost" size="icon-sm" [disabled]="!futuro().length" (click)="adelante()" aria-label="Rehacer"><ng-icon name="lucideRedo2" /></button>
+                  }
+                </div>
+              </div>
+              @if (!probando()) {
+                <div class="barra gap-0.5 p-1! max-md:hidden" role="toolbar" aria-label="Pasos para añadir">
+                  @for (t of siguen; track t) { <ng-container [ngTemplateOutlet]="pieza" [ngTemplateOutletContext]="{ $implicit: t }" /> }
+                  <span class="bg-border mx-1 h-8 w-px"></span>
+                  @for (t of acaban; track t) { <ng-container [ngTemplateOutlet]="pieza" [ngTemplateOutletContext]="{ $implicit: t }" /> }
+                </div>
+                <span class="w-0 @6xl:w-40"></span>
+              }
             </div>
+            @if (fantasma(); as f) {
+              <span class="bg-card pointer-events-none fixed z-50 flex translate-x-4 translate-y-3 items-center gap-2 rounded-xl p-2 pe-4 text-sm font-medium shadow-xl" [style.left.px]="f.x" [style.top.px]="f.y"><span class="grid size-8 place-items-center rounded-lg text-base" [class]="tipos[f.tipo].tono"><ng-icon [name]="tipos[f.tipo].icono" /></span>{{ tipos[f.tipo].corto }}</span>
+            }
           } @else {
             <div class="absolute inset-0 overflow-y-auto p-4"><ul class="mx-auto max-w-xl pb-16"><ng-container [ngTemplateOutlet]="rama" [ngTemplateOutletContext]="{ $implicit: raiz() }" /></ul></div>
           }
-          <hlm-toggle-group type="single" variant="outline" size="sm" class="bg-background absolute right-3 bottom-3 shadow-xs" [value]="vista()" (valueChange)="$event && vista.set($any($event))" aria-label="Cómo verlo">
-            <button hlmToggleGroupItem value="dibujo">Dibujo</button><button hlmToggleGroupItem value="lista">Lista</button>
-          </hlm-toggle-group>
+          @if (movil()) {
+            <hlm-toggle-group type="single" variant="outline" size="sm" class="bg-background absolute right-3 bottom-3 shadow-xs sm:hidden" [value]="vista()" (valueChange)="$event && vista.set($any($event))" aria-label="Cómo verlo">
+              <button hlmToggleGroupItem value="dibujo">Dibujo</button><button hlmToggleGroupItem value="lista">Lista</button>
+            </hlm-toggle-group>
+          }
         </div>
 
         @if (!movil() && (probando() || actual())) {
@@ -103,16 +182,23 @@ import { ALTO, ANCHO, type Puesto, trazar } from './trazado';
         </hlm-sheet>
       }
 
+      <ng-template #pieza let-t>
+        <button type="button" class="hover:bg-muted focus-visible:ring-ring/50 flex cursor-grab touch-none flex-col items-center gap-1 rounded-lg px-1.5 py-1.5 text-xs outline-none transition-[background-color,scale] duration-150 select-none focus-visible:ring-3 active:scale-[0.96] @4xl:min-w-17" [class.bg-accent]="poniendo() === t" [attr.aria-pressed]="poniendo() === t" [attr.aria-label]="tipo2(t).nombre + '. ' + tipo2(t).ayuda" [title]="tipo2(t).ayuda"
+          (pointerdown)="coge($event, t)" (pointermove)="lleva($event)" (pointerup)="suelta2($event)" (pointercancel)="fantasma.set(null)" (click)="marca(t)">
+          <span class="grid size-8 place-items-center rounded-lg text-base" [class]="tipo2(t).tono"><ng-icon [name]="tipo2(t).icono" /></span><span class="hidden @4xl:block">{{ tipo2(t).corto }}</span>
+        </button>
+      </ng-template>
+
       <ng-template #panel>
         @if (probando()) {
-          <app-prueba [recorrido]="r" [raiz]="raiz()" (camino)="sigue($event)" />
+          <app-prueba [recorrido]="r" [raiz]="raiz()" (camino)="avanza($event)" />
         } @else if (actual(); as n) {
           <div class="flex items-center gap-3 border-b px-4 py-3">
             <span class="grid size-8 shrink-0 place-items-center rounded-lg text-base" [class]="tipos[n.tipo].tono"><ng-icon [name]="tipos[n.tipo].icono" /></span>
             <div class="min-w-0 flex-1"><h2 class="truncate text-sm font-medium">{{ tipos[n.tipo].nombre }}</h2><p class="text-muted-foreground truncate text-xs">{{ tipos[n.tipo].ayuda }}</p></div>
             <button hlmBtn variant="ghost" size="icon-sm" (click)="suelta()" aria-label="Cerrar"><ng-icon name="lucideX" /></button>
           </div>
-          <div class="min-h-0 flex-1 overflow-y-auto"><app-paso [nodo]="n" [raiz]="n.id === raiz().id" [escrito]="r.canal !== 'phone'" [fallos]="delPaso(n.id)" (cambia)="cambia($event)" (borra)="borra(n)" /></div>
+          <div class="relative min-h-0 flex-1 overflow-y-auto"><app-paso [nodo]="n" [raiz]="n.id === raiz().id" [escrito]="r.canal !== 'phone'" [fallos]="delPaso(n.id)" (cambia)="cambia($event)" (borra)="borra(n)" /></div>
         }
       </ng-template>
 
@@ -137,16 +223,23 @@ import { ALTO, ANCHO, type Puesto, trazar } from './trazado';
         </li>
       </ng-template>
 
-      <ng-template #nuevo let-p>
+      <ng-template #nuevo let-h>
         <hlm-dropdown-menu class="w-64">
-          @for (t of anadibles; track t) { <button hlmDropdownMenuItem (triggered)="anade(p, t)"><ng-icon [name]="tipos[t].icono" /><span class="grid text-left"><span>{{ tipos[t].nombre }}</span><span class="text-muted-foreground text-xs">{{ tipos[t].ayuda }}</span></span></button> }
+          @for (t of caben(h); track t) { <button hlmDropdownMenuItem (triggered)="pone(t, h)"><ng-icon [name]="tipos[t].icono" /><span class="grid text-left"><span>{{ tipos[t].nombre }}</span><span class="text-muted-foreground text-xs">{{ tipos[t].ayuda }}</span></span></button> }
         </hlm-dropdown-menu>
       </ng-template>
     } @else {
       <app-vacio class="my-auto" icono="lucideWorkflow" titulo="Este recorrido ya no existe"><a hlmBtn variant="outline" routerLink="/recorridos">Ver los recorridos</a></app-vacio>
     }
   `,
-  styles: `.movido { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }`,
+  styles: `
+    @reference "../../../styles.css";
+    .movido { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .ficha { box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 9%, transparent), 0 1px 2px -1px color-mix(in oklch, var(--foreground) 12%, transparent), 0 4px 10px -4px color-mix(in oklch, var(--foreground) 10%, transparent); }
+    .ficha:hover { box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 18%, transparent), 0 2px 4px -1px color-mix(in oklch, var(--foreground) 12%, transparent), 0 10px 18px -8px color-mix(in oklch, var(--foreground) 18%, transparent); }
+    .barra, .mapa { box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 9%, transparent), 0 6px 16px -6px color-mix(in oklch, var(--foreground) 18%, transparent); }
+    .barra { @apply bg-background flex w-max items-center rounded-xl p-0.5; }
+  `,
 })
 export class RecorridoPagina implements ConCambios {
   readonly id = input.required<string>();
@@ -158,10 +251,11 @@ export class RecorridoPagina implements ConCambios {
   protected readonly movil = inject(HlmSidebarService).isMobile;
   protected readonly tipos = TIPOS;
   protected tipo = (n: Nodo) => TIPOS[n.tipo];
-  protected readonly anadibles = TIPOS_QUE_SE_ANADEN;
-  protected readonly ancho = ANCHO;
-  protected readonly alto = ALTO;
+  protected tipo2 = (t: TipoDeNodo) => TIPOS[t];
+  protected readonly siguen = TIPOS_QUE_SIGUEN;
+  protected readonly acaban = TIPOS_QUE_ACABAN;
   protected readonly cuantos = cuantos;
+  protected readonly seAbre = seAbre;
 
   protected readonly recorrido = computed(() => this.store.recorrido(Number(this.id())) ?? null);
   protected readonly raiz = linkedSignal<Nodo>(() => this.recorrido()?.raiz ?? nuevoNodo('fin'));
@@ -185,37 +279,55 @@ export class RecorridoPagina implements ConCambios {
     effect(() => {
       if (this.vista() === 'dibujo') requestAnimationFrame(() => untracked(() => this.encaja()));
     });
+    effect((alSalir) => {
+      const el = this.lienzo()?.nativeElement;
+      if (!el) return;
+      const mira = new ResizeObserver(() => this.tamano.set({ w: el.clientWidth, h: el.clientHeight }));
+      mira.observe(el);
+      alSalir(() => mira.disconnect());
+    });
   }
 
   protected nombre = (n: Nodo) => (n.tipo === 'cola' ? this.mundo.nombreDeCola(n.colaId ?? 0).split(',')[0] : n.nombre || TIPOS[n.tipo].nombre);
+  /** Las opciones que no se preguntan a nadie: la centralita lo comprueba sola. */
+  protected sola = (n: Nodo) => n.tipo === 'opciones' && !n.texto;
   protected detalle(n: Nodo): string {
     if (n.tipo === 'cola') return cuantos(this.mundo.personasDe(n.colaId ?? 0).length, 'persona', 'personas');
-    if (n.tipo === 'opciones' && !n.texto) return 'Se comprueba solo';
-    if (n.tipo === 'pregunta') return `Pide ${(n.datos ?? []).map((d) => (d === d.toUpperCase() ? d : d.toLowerCase())).join(' y ') || 'un dato'}`;
+    if (this.sola(n)) return 'Se comprueba solo';
     if (n.tipo === 'horario') return 'Según la hora';
-    return n.texto || n.telefono || TIPOS[n.tipo].nombre;
+    if (n.tipo === 'fin') return n.texto || 'Aquí acaba';
+    return n.texto || n.telefono || (n.tipo === 'desvio' ? 'Sin teléfono todavía' : 'Sin texto todavía');
   }
-  protected rotulo = (p: Puesto) => (p.padre && p.padre.salidas.length > 1 ? (p.salida?.nombre ?? '') : '');
+  protected esperan(n: Nodo): string {
+    const e = n.tipo === 'cola' ? (this.mundo.estadoDeColas().find((x) => x.cola.id === n.colaId)?.enEspera.length ?? 0) : 0;
+    return e ? `${cuantos(e, 'cliente', 'clientes')} esperando` : '';
+  }
+  protected parte = (n: Nodo, s: Salida) => Math.round((s.peso / (n.salidas.reduce((a, x) => a + x.peso, 0) || 1)) * 100);
 
   // ─── El lienzo ───
   private readonly lienzo = viewChild<ElementRef<HTMLElement>>('lienzo');
+  protected readonly tamano = signal({ w: 1, h: 1 });
   protected readonly x = signal(24);
   protected readonly y = signal(40);
   protected readonly k = signal(1);
   protected readonly suave = signal(false);
+  protected readonly grande = computed(() => this.dibujo().ancho * this.k() > this.tamano().w + 8 || this.dibujo().alto * this.k() > this.tamano().h + 8);
   private readonly dedos = new Map<number, { x: number; y: number }>();
 
-  protected encaja(): void {
+  /** Entero si se puede leer; si no, a un tamaño legible y desde el principio. */
+  protected encaja(minimo = 0.8): void {
     const el = this.lienzo()?.nativeElement;
     if (!el) return;
-    const { ancho, alto } = this.dibujo();
-    // Entero si se puede leer; si no, a un tamaño legible y desde el principio.
-    const k = Math.max(0.8, Math.min(1, (el.clientWidth - 56) / ancho, (el.clientHeight - 110) / alto));
-    const entrada = this.dibujo().puestos[0].y * k;
+    const { ancho, alto, puestos } = this.dibujo();
+    const k = Math.max(minimo, Math.min(1, (el.clientWidth - 56) / ancho, (el.clientHeight - 130) / alto));
+    const entrada = puestos[0].y * k;
     this.suave.set(true);
     this.k.set(k);
     this.x.set(Math.max(28, (el.clientWidth - ancho * k) / 2));
-    this.y.set(alto * k < el.clientHeight - 80 ? (el.clientHeight - alto * k) / 2 : Math.min(44, el.clientHeight / 2 - entrada));
+    this.y.set(alto * k < el.clientHeight - 110 ? (el.clientHeight - 80 - alto * k) / 2 : Math.min(28, el.clientHeight / 2 - entrada));
+  }
+  protected enteros(): void {
+    this.encaja(0.3);
   }
   protected zoom(f: number, cx?: number, cy?: number): void {
     const el = this.lienzo()?.nativeElement;
@@ -261,22 +373,146 @@ export class RecorridoPagina implements ConCambios {
   protected deja(e: PointerEvent): void {
     this.dedos.delete(e.pointerId);
   }
+  /** Tocar el mapa lleva allí. */
+  protected salta(e: MouseEvent): void {
+    const svg = e.currentTarget as SVGSVGElement;
+    const m = svg.getScreenCTM()?.inverse();
+    if (!m) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
+    this.suave.set(true);
+    this.x.set(this.tamano().w / 2 - p.x * this.k());
+    this.y.set(this.tamano().h / 2 - p.y * this.k());
+  }
   private centra(id: string): void {
     const el = this.lienzo()?.nativeElement;
     const p = this.dibujo().puestos.find((q) => q.clave === id);
     if (!el || !p) return;
     const sx = this.x() + p.x * this.k();
     const sy = this.y() + p.y * this.k();
-    if (sx > 40 && sx + ANCHO * this.k() < el.clientWidth - 40 && sy > 40 && sy + ALTO * this.k() < el.clientHeight - 60) return;
+    if (sx > 40 && sx + p.ancho * this.k() < el.clientWidth - 40 && sy > 40 && sy + p.alto * this.k() < el.clientHeight - 90) return;
     this.suave.set(true);
-    this.x.set(el.clientWidth / 2 - (p.x + ANCHO / 2) * this.k());
-    this.y.set(el.clientHeight / 2 - (p.y + ALTO / 2) * this.k());
+    this.x.set(el.clientWidth / 2 - (p.x + p.ancho / 2) * this.k());
+    this.y.set((el.clientHeight - 60) / 2 - (p.y + p.alto / 2) * this.k());
   }
 
-  // ─── Editar y probar ───
+  // ─── Los pasos de la barra: se arrastran a su sitio, o se tocan y luego se toca dónde van ───
+  protected readonly poniendo = signal<TipoDeNodo | null>(null);
+  protected readonly fantasma = signal<{ tipo: TipoDeNodo; x: number; y: number } | null>(null);
+  protected readonly encima = signal<string | null>(null);
+  private cogido: { tipo: TipoDeNodo; x: number; y: number } | null = null;
+  private recienSoltado = false;
+
+  protected sigue = (t: TipoDeNodo) => TIPOS_QUE_SIGUEN.includes(t);
+  protected cambiable(n: Nodo): boolean {
+    const t = this.poniendo();
+    return !!t && !this.sigue(t) && !this.sigue(n.tipo) && n.id !== this.raiz().id;
+  }
+  protected caben = (h: Hueco) => (h.salida.nodo ? TIPOS_QUE_SIGUEN : [...TIPOS_QUE_SIGUEN, ...TIPOS_QUE_ACABAN]);
+  protected coge(e: PointerEvent, tipo: TipoDeNodo): void {
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    this.cogido = { tipo, x: e.clientX, y: e.clientY };
+    this.recienSoltado = false;
+  }
+  protected lleva(e: PointerEvent): void {
+    const c = this.cogido;
+    if (!c || (!this.fantasma() && Math.hypot(e.clientX - c.x, e.clientY - c.y) < 6)) return;
+    if (!this.fantasma()) {
+      this.suelta();
+      this.poniendo.set(c.tipo);
+    }
+    this.fantasma.set({ tipo: c.tipo, x: e.clientX, y: e.clientY });
+    this.encima.set(document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-hueco]')?.getAttribute('data-hueco') ?? null);
+  }
+  protected suelta2(e: PointerEvent): void {
+    this.cogido = null;
+    const f = this.fantasma();
+    if (!f) return;
+    this.lleva(e);
+    const donde = this.encima();
+    this.fantasma.set(null);
+    this.encima.set(null);
+    this.poniendo.set(null);
+    this.recienSoltado = true;
+    if (!donde) return;
+    if (donde.startsWith('=')) {
+      const n = buscar(this.raiz(), donde.slice(1));
+      if (n) this.sustituye(n, f.tipo);
+      return;
+    }
+    for (const padre of recorrer(this.raiz())) {
+      const salida = padre.salidas.find((s) => claveDeHueco(padre, s) === donde);
+      if (salida) return this.pone(f.tipo, { padre, salida });
+    }
+  }
+  protected marca(t: TipoDeNodo): void {
+    if (this.recienSoltado) {
+      this.recienSoltado = false;
+      return;
+    }
+    const ya = this.poniendo() === t;
+    this.suelta();
+    this.poniendo.set(ya ? null : t);
+  }
+  protected toca(n: Nodo): void {
+    const t = this.poniendo();
+    if (t && this.cambiable(n)) this.sustituye(n, t);
+    else this.elige(n.id);
+  }
+  /** El paso nuevo se queda con lo que venía detrás. */
+  protected pone(t: TipoDeNodo, { padre, salida }: Hueco): void {
+    if (salida.nodo && !this.sigue(t)) return;
+    const base = nuevoNodo(t);
+    const nodo = salida.nodo ? { ...base, salidas: base.salidas.map((s, i) => (i === 0 ? { ...s, nodo: salida.nodo } : s)) } : base;
+    this.apunta(cambiar(this.raiz(), padre.id, (x) => ({ ...x, salidas: x.salidas.map((s) => (s.id === salida.id ? { ...s, nodo } : s)) })));
+    this.poniendo.set(null);
+    this.elige(nodo.id);
+  }
+  private sustituye(n: Nodo, t: TipoDeNodo): void {
+    const nodo = nuevoNodo(t);
+    this.apunta(cambiar(this.raiz(), n.id, () => nodo));
+    this.poniendo.set(null);
+    this.elige(nodo.id);
+  }
+
+  // ─── Editar, deshacer y probar ───
+  protected readonly pasado = signal<readonly Nodo[]>([]);
+  protected readonly futuro = signal<readonly Nodo[]>([]);
+  private ultima = { clave: '', ms: 0 };
+
+  /** Escribir seguido en el mismo paso cuenta como un solo cambio. */
+  private apunta(nueva: Nodo | null, clave = ''): void {
+    if (!nueva) return;
+    const ms = Date.now();
+    if (!clave || clave !== this.ultima.clave || ms - this.ultima.ms > 1500) this.pasado.update((xs) => [...xs.slice(-49), this.raiz()]);
+    this.ultima = { clave, ms };
+    this.futuro.set([]);
+    this.raiz.set(nueva);
+  }
+  protected atras(): void {
+    const antes = this.pasado().at(-1);
+    if (!antes) return;
+    this.futuro.update((xs) => [...xs, this.raiz()]);
+    this.pasado.update((xs) => xs.slice(0, -1));
+    this.ultima = { clave: '', ms: 0 };
+    this.raiz.set(antes);
+  }
+  protected adelante(): void {
+    const luego = this.futuro().at(-1);
+    if (!luego) return;
+    this.pasado.update((xs) => [...xs, this.raiz()]);
+    this.futuro.update((xs) => xs.slice(0, -1));
+    this.raiz.set(luego);
+  }
+  protected atajo(e: KeyboardEvent): void {
+    if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z' || (e.target as HTMLElement).closest?.('input, textarea')) return;
+    e.preventDefault();
+    if (e.shiftKey) this.adelante();
+    else this.atras();
+  }
   protected elige(id: string): void {
     this.probando.set(false);
     this.camino.set([]);
+    this.poniendo.set(null);
     this.elegido.set(id);
     setTimeout(() => this.centra(id));
   }
@@ -285,35 +521,34 @@ export class RecorridoPagina implements ConCambios {
     this.probando.set(false);
     this.camino.set([]);
   }
+  protected escapa(): void {
+    if (this.poniendo()) this.poniendo.set(null);
+    else this.suelta();
+  }
   protected prueba(): void {
     const si = !this.probando();
     this.suelta();
+    this.poniendo.set(null);
     this.probando.set(si);
-    if (si && this.k() < 0.85) setTimeout(() => this.zoom(0.9 / this.k()));
   }
-  protected sigue(ids: readonly string[]): void {
+  protected avanza(ids: readonly string[]): void {
     this.camino.set(ids);
     setTimeout(() => this.centra(ids[ids.length - 1]));
   }
   protected cambia(n: Nodo): void {
-    this.raiz.update((r) => cambiar(r, n.id, () => n) ?? r);
-  }
-  protected anade(p: Puesto, t: TipoDeNodo): void {
-    const { padre, salida } = p;
-    if (!padre || !salida) return;
-    const nodo = nuevoNodo(t);
-    this.raiz.update((r) => cambiar(r, padre.id, (x) => ({ ...x, salidas: x.salidas.map((s) => (s.id === salida.id ? { ...s, nodo } : s)) })) ?? r);
-    this.elige(nodo.id);
+    this.apunta(cambiar(this.raiz(), n.id, () => n), n.id);
   }
   /** Al quitar un paso con una sola salida, lo de detrás sube; si se abría en varias, se pregunta. */
   protected async borra(n: Nodo): Promise<void> {
     const sigue = n.salidas.length === 1 ? n.salidas[0].nodo : null;
     if (n.salidas.length > 1 && hijos(n).length && !(await this.confirmar.pide({ titulo: `Quitar «${this.nombre(n)}»`, texto: 'También se quita todo lo que sale de este paso.', accion: 'Quitar', destructiva: true }))) return;
-    this.raiz.update((r) => {
-      const padre = this.dibujo().puestos.find((p) => p.clave === n.id)?.padre;
-      return padre ? (cambiar(r, padre.id, (x) => ({ ...x, salidas: x.salidas.map((s) => (s.nodo?.id === n.id ? { ...s, nodo: sigue } : s)) })) ?? r) : r;
-    });
+    const padre = this.dibujo().puestos.find((p) => p.clave === n.id)?.padre;
+    if (padre) this.apunta(cambiar(this.raiz(), padre.id, (x) => ({ ...x, salidas: x.salidas.map((s) => (s.nodo?.id === n.id ? { ...s, nodo: sigue } : s)) })));
     this.elegido.set(null);
+  }
+  protected descarta(): void {
+    const r = this.recorrido();
+    if (r) this.apunta(r.raiz);
   }
   protected async publica(): Promise<void> {
     const r = this.recorrido();

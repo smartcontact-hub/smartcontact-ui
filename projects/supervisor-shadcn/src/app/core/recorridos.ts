@@ -43,16 +43,18 @@ export interface Recorrido {
   readonly raiz: Nodo;
 }
 
-export const TIPOS: Readonly<Record<TipoDeNodo, { nombre: string; icono: string; tono: string; ayuda: string }>> = {
-  mensaje: { nombre: 'Mensaje', icono: 'lucideMegaphone', tono: 'bg-muted text-foreground', ayuda: 'El cliente oye o lee un texto' },
-  horario: { nombre: 'Horario', icono: 'lucideCalendarClock', tono: 'bg-warning/20 text-warning-ink', ayuda: 'Cambia el camino según la hora' },
-  opciones: { nombre: 'Opciones', icono: 'lucideGitFork', tono: 'bg-info/15 text-info-ink', ayuda: 'El cliente elige con una tecla o con sus palabras' },
-  pregunta: { nombre: 'Pregunta', icono: 'lucideMessageSquareQuote', tono: 'bg-info/15 text-info-ink', ayuda: 'Se le pide un dato antes de seguir' },
-  cola: { nombre: 'Pasar a una cola', icono: 'lucideUsersRound', tono: 'bg-success/15 text-success-ink', ayuda: 'Le atiende una persona del equipo' },
-  desvio: { nombre: 'Desviar', icono: 'lucideForward', tono: 'bg-success/15 text-success-ink', ayuda: 'Se pasa a otro teléfono' },
-  fin: { nombre: 'Terminar', icono: 'lucidePhoneOff', tono: 'bg-muted text-muted-foreground', ayuda: 'Se despide y cuelga' },
+export const TIPOS: Readonly<Record<TipoDeNodo, { nombre: string; corto: string; icono: string; tono: string; ayuda: string }>> = {
+  mensaje: { nombre: 'Mensaje', corto: 'Mensaje', icono: 'lucideMegaphone', tono: 'bg-muted text-foreground', ayuda: 'El cliente oye o lee un texto' },
+  horario: { nombre: 'Horario', corto: 'Horario', icono: 'lucideCalendarClock', tono: 'bg-warning/20 text-warning-ink', ayuda: 'Cambia el camino según la hora' },
+  opciones: { nombre: 'Opciones', corto: 'Opciones', icono: 'lucideGitFork', tono: 'bg-info/15 text-info-ink', ayuda: 'El cliente elige con una tecla o con sus palabras' },
+  pregunta: { nombre: 'Pregunta', corto: 'Pregunta', icono: 'lucideMessageSquareQuote', tono: 'bg-info/15 text-info-ink', ayuda: 'Se le pide un dato antes de seguir' },
+  cola: { nombre: 'Pasar a una cola', corto: 'Cola', icono: 'lucideUsersRound', tono: 'bg-success/15 text-success-ink', ayuda: 'Le atiende una persona del equipo' },
+  desvio: { nombre: 'Desviar', corto: 'Desviar', icono: 'lucideForward', tono: 'bg-success/15 text-success-ink', ayuda: 'Se pasa a otro teléfono' },
+  fin: { nombre: 'Terminar', corto: 'Terminar', icono: 'lucidePhoneOff', tono: 'bg-muted text-muted-foreground', ayuda: 'Se despide y cuelga' },
 };
-export const TIPOS_QUE_SE_ANADEN: readonly TipoDeNodo[] = ['mensaje', 'horario', 'opciones', 'pregunta', 'cola', 'desvio', 'fin'];
+/** Detrás de estos siempre viene algo; los otros acaban el camino. */
+export const TIPOS_QUE_SIGUEN: readonly TipoDeNodo[] = ['mensaje', 'horario', 'opciones', 'pregunta'];
+export const TIPOS_QUE_ACABAN: readonly TipoDeNodo[] = ['cola', 'desvio', 'fin'];
 
 let n = 0;
 const id = () => `n${++n}`;

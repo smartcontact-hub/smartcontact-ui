@@ -36,7 +36,7 @@ type Modo = 'escuchar' | 'susurrar' | 'entrar';
               <span class="font-medium">{{ cliente() }}</span>
               <span class="text-muted-foreground flex items-center gap-3"><app-canal [canal]="c.canal" />{{ mundo.nombreDeCola(c.grupoId) }}</span>
             </div>
-            <div class="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-y-auto px-4 py-4" aria-live="polite">
+            <div class="relative flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-y-auto px-4 py-4" aria-live="polite">
               @for (l of lineas(); track $index) {
                 <div class="entra max-w-[85%] rounded-xl px-3 py-2 text-sm" [class]="l[0] === 'a' ? 'bg-primary text-primary-foreground self-end rounded-br-sm' : 'bg-muted self-start rounded-bl-sm'">{{ l[1] }}</div>
               }

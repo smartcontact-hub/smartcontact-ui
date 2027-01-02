@@ -33,7 +33,7 @@ export interface BarraDeDatos {
       </button>
     </div>
     @if (tabla()) {
-      <div class="max-h-80 overflow-auto rounded-lg border">
+      <div class="relative max-h-80 overflow-auto rounded-lg border">
         <table class="w-full text-sm">
           <thead class="bg-background sticky top-0"><tr class="text-muted-foreground border-b text-left">
             <th class="px-3 py-2 font-medium">{{ eje() }}</th>

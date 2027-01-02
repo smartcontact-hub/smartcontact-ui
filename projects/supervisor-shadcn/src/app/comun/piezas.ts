@@ -4,6 +4,8 @@ import { HlmAvatarImports } from '@spartan-ng/helm/avatar';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 
+import { hash } from '@features/simulador/centralita.core.mjs';
+
 import { type Canal, CANALES, type Presencia, PRESENCIAS } from '@app/core/canales';
 import { iniciales, sinPunto } from '@app/core/formato';
 
@@ -22,13 +24,15 @@ export class CanalEtiqueta {
   protected readonly c = computed(() => CANALES[this.canal()]);
 }
 
+const TONOS = [20, 55, 85, 130, 165, 205, 250, 290, 335];
+
 /** Las iniciales de una persona y, si se pide, el punto de cómo está. */
 @Component({
   selector: 'app-cara',
   imports: [HlmAvatarImports],
   host: { class: 'relative inline-flex shrink-0' },
   template: `
-    <hlm-avatar [class]="grande() ? 'size-14 text-lg' : tamano()"><span hlmAvatarFallback class="bg-muted text-foreground font-medium">{{ letras() }}</span></hlm-avatar>
+    <hlm-avatar [class]="grande() ? 'size-14 text-lg' : tamano()"><span hlmAvatarFallback class="cara font-medium" [style.--tono]="tono()">{{ letras() }}</span></hlm-avatar>
     @if (presencia(); as p) {
       <span class="ring-background absolute right-0 bottom-0 size-2.5 rounded-full ring-2" [class]="estado(p).punto" aria-hidden="true"></span>
     }
@@ -40,6 +44,8 @@ export class Cara {
   readonly tamano = input('size-8 text-xs');
   readonly grande = input(false);
   protected readonly letras = computed(() => iniciales(this.nombre()));
+  /** Cada persona, siempre el mismo color: se la encuentra antes que leyendo el nombre. */
+  protected readonly tono = computed(() => TONOS[hash(`cara ${this.nombre()}`) % TONOS.length]);
   protected estado = (p: Presencia) => PRESENCIAS[p];
 }
 

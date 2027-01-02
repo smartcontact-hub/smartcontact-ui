@@ -9,13 +9,13 @@ import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 
 import { CanalEtiqueta, Cara, Texto, Vacio } from '@app/comun/piezas';
 import { Senales } from '@app/comun/senales';
-import { diaRelativo, duracion, euros, hora, reloj } from '@app/core/formato';
+import { diaRelativo, duracion, euros, hora, num, reloj } from '@app/core/formato';
 import { Bandeja } from '@app/core/bandeja';
-import { type Conversacion, Mundo } from '@app/core/mundo';
+import { type Apunte, type Conversacion, Mundo, type Senal } from '@app/core/mundo';
 import { PRECIO_ANALISIS, PRECIO_MINUTO, ReglasStore } from '@app/core/reglas';
 
-import { lineasDe } from './charla';
-import { Reproductor } from './reproductor';
+import { lineasDe, momentoDeSenal } from './charla';
+import { type Marca, Reproductor } from './reproductor';
 
 @Component({
   selector: 'app-ficha-conversacion',
@@ -29,6 +29,13 @@ import { Reproductor } from './reproductor';
         <h2 class="text-lg font-medium tracking-tight sm:truncate">{{ c.cliente.nombre }}</h2>
         <p class="text-muted-foreground truncate text-sm">{{ c.motivo.nombre }}</p>
       </div>
+      @if (puesto(); as p) {
+        <div class="text-muted-foreground flex items-center text-sm tabular-nums max-sm:hidden">
+          <button hlmBtn variant="ghost" size="icon-sm" [disabled]="p.n === 1" (click)="anterior.emit()" aria-label="Anterior"><ng-icon name="lucideChevronLeft" /></button>
+          <span class="px-1">{{ p.n }} de {{ num(p.de) }}</span>
+          <button hlmBtn variant="ghost" size="icon-sm" [disabled]="p.n === p.de" (click)="siguiente.emit()" aria-label="Siguiente"><ng-icon name="lucideChevronRight" /></button>
+        </div>
+      }
       <div class="flex items-center gap-1.5 max-sm:w-full [&>button:first-child]:max-sm:flex-1">
         @if (c.perdida) {
           <button hlmBtn [variant]="devuelta() ? 'outline' : 'default'" (click)="devuelve()"><ng-icon [name]="devuelta() ? 'lucideCheck' : 'lucidePhone'" />{{ devuelta() ? 'Devuelta' : 'Devolver la llamada' }}</button>
@@ -39,7 +46,7 @@ import { Reproductor } from './reproductor';
       </div>
     </header>
 
-    <div class="min-h-0 flex-1 overflow-y-auto">
+    <div class="relative min-h-0 flex-1 overflow-y-auto">
       <div class="mx-auto grid max-w-5xl gap-6 px-4 py-5 md:px-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
         <div class="grid min-w-0 content-start gap-5">
           <div class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
@@ -54,20 +61,35 @@ import { Reproductor } from './reproductor';
           } @else {
             @if (analizada()) {
               <section class="bg-muted/50 grid gap-3 rounded-xl p-4">
-                <app-senales [senales]="c.senales" class="empty:hidden" />
+                <app-senales [senales]="c.senales" [momentos]="c.canal === 'phone' ? momentos() : {}" (salta)="salta($event)" class="empty:hidden" />
                 <p class="text-sm leading-relaxed">{{ c.motivo.resumen }} <span class="font-medium">{{ c.motivo.cierre }}</span></p>
               </section>
             }
             @if (c.canal === 'phone') {
-              <app-reproductor [lineas]="lineas()" [duracion]="c.duracion" [semilla]="c.id" [(momento)]="momento" />
+              <app-reproductor [lineas]="lineas()" [duracion]="c.duracion" [semilla]="c.id" [cliente]="c.cliente.nombre.split(' ')[0]" [agente]="nombreCorto()" [marcas]="marcas()" [(momento)]="momento" />
             }
             @if (transcrita()) {
               <ol #texto class="grid gap-3" aria-label="Transcripción">
                 @for (l of lineas(); track $index) {
-                  <li class="group/linea flex items-end gap-2" [class.flex-row-reverse]="!l.cliente">
+                  <li class="group/linea grid gap-2">
+                  <div class="flex items-end gap-2" [class.flex-row-reverse]="!l.cliente">
                     <button type="button" class="focus-visible:ring-ring/50 max-w-[85%] rounded-xl px-4 py-2 text-left text-sm leading-relaxed outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-3"
                       [class]="(l.cliente ? 'bg-muted rounded-bl-sm' : 'bg-primary text-primary-foreground rounded-br-sm') + (actual() === $index ? ' ring-ring ring-2 ring-offset-2 ring-offset-background' : '')" [attr.aria-current]="actual() === $index ? 'true' : null" (click)="salta(l.t)">{{ l.texto }}</button>
                     <span class="text-muted-foreground pb-1.5 text-xs tabular-nums">{{ reloj(l.t) }}</span>
+                    @if (agente() && apuntando() !== l.t) { <button hlmBtn variant="ghost" size="icon-sm" type="button" class="transition-opacity duration-150 group-hover/linea:opacity-100 focus-visible:opacity-100 pointer-fine:opacity-0" [attr.aria-label]="'Añadir una nota en el ' + reloj(l.t)" title="Añadir una nota aquí" (click)="apunta(l.t)"><ng-icon name="lucideStickyNote" /></button> }
+                  </div>
+                  @for (a of apuntesEn(l.t); track $index) {
+                    <div class="bg-warning/15 flex max-w-[85%] items-start gap-2 rounded-lg py-2 ps-3 pe-1 text-sm" [class.justify-self-end]="!l.cliente">
+                      <ng-icon name="lucideStickyNote" class="text-warning-ink mt-0.5 shrink-0 text-base" /><p class="min-w-0 flex-1"><span class="font-medium">Nota para {{ nombreCorto() }}.</span> {{ a.texto }}</p>
+                      <button hlmBtn variant="ghost" size="icon-xs" type="button" aria-label="Quitar la nota" (click)="quitaApunte(a)"><ng-icon name="lucideX" /></button>
+                    </div>
+                  }
+                  @if (apuntando() === l.t) {
+                    <form class="bg-background w-full max-w-md rounded-xl border p-2 shadow-md" [class.justify-self-end]="!l.cliente" (submit)="$event.preventDefault(); guardaApunte(l.t)" (keydown.escape)="$event.stopPropagation(); apuntando.set(null)">
+                      <textarea #apunte hlmTextarea [(appTexto)]="borrador" rows="2" class="min-h-0 border-0 shadow-none focus-visible:ring-0" [placeholder]="'Qué le dirías a ' + nombreCorto() + ' de este momento'" [attr.aria-label]="'Nota en el ' + reloj(l.t)" (keydown.meta.enter)="guardaApunte(l.t)" (keydown.control.enter)="guardaApunte(l.t)"></textarea>
+                      <div class="mt-1 flex items-center justify-end gap-1.5"><span class="text-muted-foreground me-auto ps-3 text-xs tabular-nums">En el {{ reloj(l.t) }}</span><button hlmBtn type="button" variant="ghost" size="sm" (click)="apuntando.set(null)">Cancelar</button><button hlmBtn type="submit" size="sm" [disabled]="!borrador().trim()">Dejar la nota</button></div>
+                    </form>
+                  }
                   </li>
                 }
               </ol>
@@ -121,7 +143,10 @@ import { Reproductor } from './reproductor';
 })
 export class FichaConversacion {
   readonly conversacion = input.required<Conversacion>();
+  /** Qué puesto ocupa en la lista que se está mirando. */
+  readonly puesto = input<{ n: number; de: number } | null>(null);
   readonly siguiente = output<void>();
+  readonly anterior = output<void>();
   protected readonly mundo = inject(Mundo);
   private readonly bandeja = inject(Bandeja);
   private readonly reglas = inject(ReglasStore);
@@ -131,10 +156,13 @@ export class FichaConversacion {
   protected readonly duracion = duracion;
   protected readonly hora = hora;
   protected readonly reloj = reloj;
+  protected readonly num = num;
   protected readonly momento = signal(0);
   protected readonly nota = signal('');
   protected readonly trabajando = signal(false);
 
+  /** La misma conversación llega con otro objeto cada vez que termina alguna: lo que se está escribiendo solo se cierra si cambia cuál es. */
+  private readonly cual = computed(() => this.conversacion().id);
   protected readonly lineas = computed(() => lineasDe(this.conversacion()));
   protected readonly actual = computed(() => (this.momento() > 0 ? this.lineas().findLastIndex((l) => l.t <= this.momento()) : -1));
   protected readonly agente = computed(() => this.mundo.persona(this.conversacion().agenteId));
@@ -144,6 +172,48 @@ export class FichaConversacion {
   protected readonly devuelta = computed(() => this.mundo.devueltas().includes(this.conversacion().id));
   protected readonly guardada = computed(() => this.mundo.notas()[this.conversacion().id] ?? '');
   protected readonly precio = computed(() => euros((this.conversacion().duracion / 60) * PRECIO_MINUTO + PRECIO_ANALISIS));
+  protected readonly nombreCorto = computed(() => this.agente()?.name.split(' ')[0] ?? '');
+
+  // ─── Lo importante, en su segundo ───
+  protected readonly momentos = computed<Partial<Record<Senal, number>>>(() => {
+    const lineas = this.lineas();
+    return Object.fromEntries(this.conversacion().senales.flatMap((s) => {
+      const t = momentoDeSenal(s, lineas);
+      return t == null ? [] : [[s, t]];
+    }));
+  });
+  protected readonly apuntes = computed(() => this.mundo.apuntes()[this.conversacion().id] ?? []);
+  protected apuntesEn = (t: number) => this.apuntes().filter((a) => a.t === t);
+  protected readonly marcas = computed<readonly Marca[]>(() => {
+    const m = this.analizada() ? this.momentos() : {};
+    return [
+      ...(m.enfado == null ? [] : [{ t: m.enfado, icono: 'lucideFrown', clase: 'text-destructive', nombre: 'Se enfada' }]),
+      ...(m.baja == null || m.baja === m.enfado ? [] : [{ t: m.baja, icono: 'lucideDoorOpen', clase: 'text-destructive', nombre: 'Dice que se va' }]),
+      ...this.apuntes().map((a) => ({ t: a.t, icono: 'lucideStickyNote', clase: 'text-warning-ink', nombre: a.texto })),
+    ];
+  });
+  protected readonly apuntando = signal<number | null>(null);
+  protected readonly borrador = signal('');
+  private readonly apunte = viewChild<ElementRef<HTMLTextAreaElement>>('apunte');
+  protected apunta(t: number): void {
+    this.borrador.set('');
+    this.apuntando.set(t);
+    setTimeout(() => this.apunte()?.nativeElement.focus());
+  }
+  private cambiaApuntes(f: (xs: readonly Apunte[]) => readonly Apunte[]): void {
+    const { id } = this.conversacion();
+    this.mundo.apuntes.update((m) => ({ ...m, [id]: f(m[id] ?? []) }));
+  }
+  protected guardaApunte(t: number): void {
+    const texto = this.borrador().trim();
+    if (!texto) return;
+    this.cambiaApuntes((xs) => [...xs, { t, texto }]);
+    this.apuntando.set(null);
+  }
+  protected quitaApunte(a: Apunte): void {
+    this.cambiaApuntes((xs) => xs.filter((x) => x !== a));
+  }
+
   protected readonly otras = computed(() => {
     const c = this.conversacion();
     return this.bandeja.todas().filter((x) => x.cliente.id === c.cliente.id && x.id !== c.id).slice(0, 6);
@@ -153,6 +223,10 @@ export class FichaConversacion {
     effect(() => {
       const nota = this.guardada();
       untracked(() => this.nota.set(nota));
+    });
+    effect(() => {
+      this.cual();
+      untracked(() => this.apuntando.set(null));
     });
     effect(() => {
       const i = this.actual();

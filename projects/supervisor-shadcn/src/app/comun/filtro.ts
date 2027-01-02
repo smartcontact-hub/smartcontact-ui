@@ -24,7 +24,7 @@ import { type Opcion, Texto } from './piezas';
       </button>
       <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-60 gap-1 p-1.5">
         @if (opciones().length > 8) { <input hlmInput [(appTexto)]="busca" class="mb-1 h-8" [placeholder]="'Buscar'" [attr.aria-label]="'Buscar en ' + nombre()" /> }
-        <div class="max-h-64 overflow-y-auto" role="group" [attr.aria-label]="nombre()">
+        <div class="relative max-h-64 overflow-y-auto" role="group" [attr.aria-label]="nombre()">
           @for (o of visibles(); track o.valor) {
             <label class="hover:bg-muted flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-sm">
               <hlm-checkbox [checked]="valores().includes(o.valor)" (checkedChange)="toca(o.valor)" [aria-label]="o.texto" />

@@ -21,7 +21,7 @@ import { type Hasta, Refuerzos } from '@app/core/refuerzos';
           <h2 hlmDialogTitle>Reforzar {{ cola()?.name }}</h2>
           <p hlmDialogDescription>Siguen también en las suyas</p>
         </hlm-dialog-header>
-        <div class="-mx-2 max-h-[46vh] overflow-y-auto">
+        <div class="relative -mx-2 max-h-[46vh] overflow-y-auto">
           @for (c of candidatos(); track c.persona.id) {
             <label class="hover:bg-muted/60 flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5">
               <hlm-checkbox [checked]="elegidos().includes(c.persona.id)" (checkedChange)="elige(c.persona.id)" [aria-label]="c.persona.name" />

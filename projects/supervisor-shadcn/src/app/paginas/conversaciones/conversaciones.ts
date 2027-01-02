@@ -50,7 +50,7 @@ const TANDA = 40;
             <div class="bg-muted flex items-center justify-between gap-2 rounded-lg py-1 ps-3 pe-1 text-sm"><span class="truncate">Solo {{ n }}</span><a hlmBtn size="xs" variant="ghost" routerLink="." [queryParams]="{}">Ver todas</a></div>
           }
         </div>
-        <ol class="min-h-0 flex-1 overflow-y-auto">
+        <ol class="relative min-h-0 flex-1 overflow-y-auto">
           @for (c of visibles(); track c.id) {
             <li>
               <a [routerLink]="['/conversaciones', c.id]" queryParamsHandling="preserve" [id]="'c-' + c.id" [attr.aria-current]="c.id === elegida()?.id ? 'true' : null"
@@ -79,7 +79,7 @@ const TANDA = 40;
       </section>
 
       <section class="flex min-h-0 min-w-0 flex-col" [class.max-lg:hidden]="!id()" aria-label="Conversación">
-        @if (elegida(); as c) { <app-ficha-conversacion [conversacion]="c" (siguiente)="pasa(1)" /> }
+        @if (elegida(); as c) { <app-ficha-conversacion [conversacion]="c" [puesto]="puesto()" (siguiente)="pasa(1)" (anterior)="pasa(-1)" /> }
         @else { <app-vacio class="my-auto" icono="lucideInbox" titulo="Elige una conversación" /> }
       </section>
     </div>
@@ -156,6 +156,11 @@ export class Conversaciones {
     return (id ? this.bandeja.una(id) : this.visibles()[0]) ?? null;
   });
 
+  protected readonly puesto = computed(() => {
+    const i = this.lista().findIndex((c) => c.id === this.elegida()?.id);
+    return i < 0 ? null : { n: i + 1, de: this.lista().length };
+  });
+
   protected cuando = (c: Conversacion) => (c.dia === this.mundo.hoy() ? hora(c.segundo) : diaRelativo(c.dia, this.mundo.hoy()));
   protected ponVista(v: unknown): void {
     if (v) this.vista.set(v as Vista);
@@ -166,10 +171,11 @@ export class Conversaciones {
     void this.router.navigate([], { queryParams: {} });
   }
   protected pasa(n: number): void {
-    const xs = this.visibles();
+    const xs = this.lista();
     const i = xs.findIndex((c) => c.id === this.elegida()?.id);
     const c = xs[Math.max(0, i + n)] ?? xs[i - n];
     if (!c) return;
+    if (i + n >= this.visibles().length) this.tandas.update((t) => t + 1);
     void this.router.navigate(['/conversaciones', c.id], { queryParamsHandling: 'preserve' });
     document.getElementById(`c-${c.id}`)?.scrollIntoView({ block: 'nearest' });
   }

@@ -22,7 +22,7 @@ import { Mundo } from '@app/core/mundo';
 
 import { Alta } from './alta';
 
-export const DE_EQUIPO = [{ ruta: '/equipo', nombre: 'Personas' }, { ruta: '/equipo/colas', nombre: 'Colas' }];
+export const DE_EQUIPO = [{ ruta: '/equipo', nombre: 'Personas' }, { ruta: '/equipo/turno', nombre: 'Turno' }, { ruta: '/equipo/colas', nombre: 'Colas' }];
 const PAGINA = 15;
 type Orden = 'nombre' | 'hoy';
 
@@ -48,7 +48,7 @@ type Orden = 'nombre' | 'hoy';
         <app-filtro nombre="Etiqueta" [opciones]="etiquetas()" [(valores)]="fEtiqueta" />
       </div>
 
-      <div class="mt-3 overflow-x-auto rounded-xl border">
+      <div class="relative mt-4 overflow-x-auto border-b">
         <table hlmTable class="w-full">
           <thead hlmTHead>
             <tr hlmTr>

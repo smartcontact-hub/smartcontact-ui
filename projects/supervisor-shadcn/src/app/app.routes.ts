@@ -18,6 +18,7 @@ export const RUTAS: Routes = [
       { path: 'recorridos', title: 'Recorridos', loadComponent: () => import('./paginas/recorridos/recorridos').then((m) => m.Recorridos) },
       { path: 'recorridos/:id', title: 'Recorrido', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/recorridos/recorrido').then((m) => m.RecorridoPagina) },
       { path: 'equipo', title: 'Personas', loadComponent: () => import('./paginas/equipo/personas').then((m) => m.Personas) },
+      { path: 'equipo/turno', title: 'Turno', loadComponent: () => import('./paginas/equipo/turno').then((m) => m.TurnoPagina) },
       { path: 'equipo/colas', title: 'Colas', loadComponent: () => import('./paginas/equipo/colas').then((m) => m.Colas) },
       { path: 'equipo/colas/:id', title: 'Cola', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/equipo/cola').then((m) => m.ColaPagina) },
       { path: 'equipo/:id', title: 'Persona', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/equipo/persona').then((m) => m.PersonaPagina) },

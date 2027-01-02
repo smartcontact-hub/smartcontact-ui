@@ -29,7 +29,7 @@ export const condicionNueva = (campo: Campo = 'cola', valores: readonly (string 
     <hlm-sheet side="right" [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
       <hlm-sheet-content *hlmSheetPortal="let ctx" class="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
         <hlm-sheet-header class="border-b"><h2 hlmSheetTitle>{{ b().id === null ? 'Regla nueva' : 'Cambiar la regla' }}</h2><p hlmSheetDescription class="sr-only">Elige qué conversaciones y qué hacer con ellas</p></hlm-sheet-header>
-        <div class="flex-1 overflow-y-auto p-4">
+        <div class="relative flex-1 overflow-y-auto p-4">
           <div hlmField><label hlmFieldLabel for="r-nom">Nombre</label><input hlmInput id="r-nom" [appTexto]="b().nombre" (appTextoChange)="pon({ nombre: $event })" [placeholder]="sugerido()" autocomplete="off" /></div>
 
           <div class="mt-8 flex min-h-8 items-center justify-between gap-3">

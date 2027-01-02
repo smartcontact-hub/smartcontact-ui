@@ -321,3 +321,13 @@
 .sin-transiciones *::after {
   transition: none !important;
 }
+
+/* Las iniciales de cada persona, con su color: claro y apagado, para reconocer sin que compita con los estados. */
+.cara {
+  background: oklch(0.915 0.045 var(--tono));
+  color: oklch(0.38 0.08 var(--tono));
+}
+.dark .cara {
+  background: oklch(0.36 0.05 var(--tono));
+  color: oklch(0.9 0.055 var(--tono));
+}

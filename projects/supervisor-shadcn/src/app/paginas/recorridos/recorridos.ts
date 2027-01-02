@@ -16,7 +16,7 @@ import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
 import { colasDelRecorrido, fallos, type Nodo, nuevoNodo, type Recorrido, RecorridosStore } from '@app/core/recorridos';
 
-import { ALTO, ANCHO, trazar } from './trazado';
+import { trazar } from './trazado';
 
 @Component({
   selector: 'app-recorridos',
@@ -34,7 +34,7 @@ import { ALTO, ANCHO, trazar } from './trazado';
               <div class="bg-muted/40 border-b p-4" [class.opacity-40]="!r.activo">
                 <svg [attr.viewBox]="'-6 -6 ' + (r.dibujo.ancho + 12) + ' ' + (r.dibujo.alto + 12)" class="h-36 w-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                   @for (c of r.dibujo.cables; track c.clave) { <path [attr.d]="c.d" fill="none" stroke="var(--chart-1)" stroke-opacity=".38" [attr.stroke-width]="3 + c.grosor * 1.6" /> }
-                  @for (p of r.dibujo.puestos; track p.clave) { <rect [attr.x]="p.x" [attr.y]="p.y" [attr.width]="ancho" [attr.height]="alto" rx="16" [attr.fill]="color(p.nodo)" /> }
+                  @for (p of r.dibujo.puestos; track p.clave) { <rect [attr.x]="p.x" [attr.y]="p.y" [attr.width]="p.ancho" [attr.height]="p.alto" rx="16" [attr.fill]="color(p.nodo)" /> }
                 </svg>
               </div>
             </a>
@@ -76,8 +76,6 @@ export class Recorridos {
   private readonly router = inject(Router);
   protected readonly num = num;
   protected readonly cuantos = cuantos;
-  protected readonly ancho = ANCHO;
-  protected readonly alto = ALTO;
   protected readonly creando = signal(false);
   protected readonly nombre = signal('');
   protected readonly entrada = signal('');

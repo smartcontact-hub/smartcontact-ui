@@ -10,7 +10,10 @@ export interface Semana {
   readonly conversaciones: readonly Conversacion[];
 }
 
-/** Cuatro semanas enteras para Análisis. Se calculan de día en día, sin dejar la página parada. */
+export const SEMANAS = 8;
+
+/** Ocho semanas enteras para Análisis: cuatro que se miran y cuatro para comparar. Se calculan de día en día,
+ * sin dejar la página parada, y de la más reciente hacia atrás: con las dos primeras ya hay qué enseñar. */
 @Injectable({ providedIn: 'root' })
 export class Historico {
   private readonly mundo = inject(Mundo);
@@ -23,17 +26,15 @@ export class Historico {
     const hoy = this.mundo.hoy();
     let lunes = hoy;
     while (new Date(`${lunes}T12:00:00Z`).getUTCDay() !== 1) lunes = sumarDias(lunes, -1);
-    const semanas: Semana[] = [];
-    for (let s = 4; s >= 1; s--) {
+    for (let s = 1; s <= SEMANAS; s++) {
       const inicio = sumarDias(lunes, -7 * s);
       const conversaciones: Conversacion[] = [];
       for (let d = 0; d < 7; d++) {
         conversaciones.push(...this.mundo.diaEntero(sumarDias(inicio, d)));
         await new Promise((r) => setTimeout(r));
       }
-      semanas.push({ lunes: inicio, conversaciones });
+      this.semanas.update((xs) => [{ lunes: inicio, conversaciones }, ...(xs ?? [])]);
     }
-    this.semanas.set(semanas);
   }
 }
 
