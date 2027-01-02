@@ -100,7 +100,7 @@ export class AgendaPagina {
   private readonly router = inject(Router);
   protected readonly cuantos = cuantos;
   protected readonly num = num;
-  protected readonly ejemplo = 'Teresa Ribera, Talleres Ribera, 900 810 100\nAlmacén central 900 810 104\nFélix Molina; Gestoría Molina; +34 900 810 103';
+  protected readonly ejemplo = 'Teresa Ribera, Talleres Ribera, 900 100 200\nAlmacén central 900 200 300\nFélix Molina; Gestoría Molina; +34 900 300 400';
   protected readonly guardada = computed(() => this.store.items().find((a) => a.id === Number(this.id())));
   protected readonly original = computed(() => ({ name: this.guardada()?.name ?? '', description: this.guardada()?.description ?? '', contacts: this.guardada()?.contacts ?? [] }));
   protected readonly b = signal<Pick<Agenda, 'name' | 'description' | 'contacts'>>({ name: '', description: '', contacts: [] });
