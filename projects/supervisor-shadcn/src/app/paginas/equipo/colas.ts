@@ -92,7 +92,7 @@ export class Colas {
 
   protected crea(): void {
     const name = this.nombre().trim();
-    if (name.length < 3 || !this.canales().length) return;
+    if (name.length < 3 || !this.canales().length || !this.nueva()) return;
     const { id: _id, code: _code, ...modelo } = this.mundo.colas()[0];
     const g = this.grupos.addGroup({ ...modelo, name, channels: this.canales(), priority: 'Media', strategy: 'Más tiempo inactivo' } as Omit<Group, 'id' | 'code'>);
     this.historial.registra('Grupos', `Creó el grupo ${name}`, () => this.grupos.deleteGroup(g.id));

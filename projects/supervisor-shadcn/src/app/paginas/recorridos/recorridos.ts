@@ -118,7 +118,7 @@ export class Recorridos {
     this.historial.registra('Recorridos', `${activo ? 'Puso en marcha' : 'Paró'} «${r.nombre}»`, () => this.store.cambia(id, { activo: !activo }));
   }
   protected crea(): void {
-    if (!this.nombre().trim() || this.repetido()) return;
+    if (!this.nombre().trim() || this.repetido() || !this.creando()) return;
     const une = (n: Nodo, i: number, nodo: Nodo): Nodo => ({ ...n, salidas: n.salidas.map((s, k) => (k === i ? { ...s, nodo } : s)) });
     const colaId = this.cola() ?? 1;
     const cerrado = une({ ...nuevoNodo('mensaje'), nombre: 'Estamos cerrados', texto: 'Ahora estamos cerrados. Le atenderemos en cuanto abramos.' }, 0, nuevoNodo('fin'));

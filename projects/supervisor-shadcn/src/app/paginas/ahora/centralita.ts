@@ -51,7 +51,7 @@ import { Refuerzos } from '@app/core/refuerzos';
           <div class="flex min-w-0 flex-wrap items-center gap-1">
             @for (p of e.gente.slice(0, 4); track p.persona.id) {
               <button type="button" draggable="true" class="focus-visible:ring-ring/50 relative grid size-9 cursor-grab @max-xl:nth-4:hidden place-items-center rounded-full outline-none transition-[scale] duration-150 focus-visible:ring-3 active:scale-[0.96]" [class]="p.refuerzo ? 'outline-primary outline-2 -outline-offset-1 outline-dashed' : ''" [hlmTooltip]="p.rotulo" [attr.aria-label]="p.rotulo" (click)="persona.emit(p.persona.id)" (dragstart)="coge($event, p.persona.id)" (dragend)="encima.set(null)">
-                <app-cara [nombre]="p.persona.name" [presencia]="p.presencia" [class.opacity-45]="p.presencia !== 'disponible' && !p.refuerzo" />
+                <app-cara [nombre]="p.persona.name" [presencia]="p.presencia" [apagada]="p.presencia !== 'disponible' && !p.refuerzo" />
               </button>
             }
             @if (e.enTurno) { <span class="text-xs whitespace-nowrap" [class]="(e.gente.length ? 'ms-1.5 ' : '') + (e.enEspera.length && !e.libres ? 'text-destructive' : 'text-muted-foreground')">{{ e.libres || 'Nadie' }} {{ e.libres > 1 ? 'libres' : 'libre' }} de {{ e.enTurno }}</span> }

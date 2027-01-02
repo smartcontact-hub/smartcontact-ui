@@ -32,7 +32,7 @@ import { type Borrador, condicionNueva, EditorRegla, REGLA_NUEVA } from './edito
               <app-renglon pulsable [titulo]="r.regla.nombre" [apagado]="!r.regla.activa" (abre)="abre(r.regla)">
                 <hlm-switch delante class="relative z-10" [checked]="r.regla.activa" (checkedChange)="activa(r.regla)" [aria-label]="'Activar ' + r.regla.nombre" />
                 <p debajo class="text-muted-foreground">{{ r.regla.condiciones.length ? 'Si ' + store.frase(r.regla) + ', ' : 'Siempre, ' }}{{ store.hace(r.regla) }}<span class="tabular-nums @xl:hidden">. {{ num(r.toca) }} a la semana, {{ dinero(r.coste) }}</span></p>
-                <div class="shrink-0 text-right tabular-nums @max-xl:hidden" [class.opacity-60]="!r.regla.activa"><div>{{ num(r.toca) }} a la semana</div><div class="text-muted-foreground">{{ dinero(r.coste) }}</div></div>
+                <div class="shrink-0 text-right tabular-nums @max-xl:hidden" [class.text-muted-foreground]="!r.regla.activa"><div>{{ num(r.toca) }} a la semana</div><div class="text-muted-foreground">{{ dinero(r.coste) }}</div></div>
                 <button acciones hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" [hlmDropdownMenuTriggerData]="{ $implicit: r.regla }" align="end" [attr.aria-label]="'Acciones de ' + r.regla.nombre"><ng-icon name="lucideEllipsis" /></button>
               </app-renglon>
             } @empty { <app-vacio icono="lucideZap" titulo="Ninguna regla" texto="Crea una y se aplicará a lo que entre desde ese momento."><button hlmBtn variant="outline" (click)="abre(nueva)">Nueva regla</button></app-vacio> }

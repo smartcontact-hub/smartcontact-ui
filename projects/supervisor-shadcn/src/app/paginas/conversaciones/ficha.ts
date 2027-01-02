@@ -268,6 +268,7 @@ export class FichaConversacion {
     this.mundo.devueltas.update((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : [...xs, id]));
   }
   protected manda(): void {
+    if (!this.escribiendo()) return;
     const { id } = this.conversacion();
     this.mundo.notas.update((n) => ({ ...n, [id]: this.nota().trim() }));
     this.escribiendo.set(false);

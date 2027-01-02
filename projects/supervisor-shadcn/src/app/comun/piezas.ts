@@ -32,17 +32,18 @@ const TONOS = [20, 55, 85, 130, 165, 205, 250, 290, 335];
   imports: [HlmAvatarImports],
   host: { class: 'relative inline-flex shrink-0' },
   template: `
-    <hlm-avatar [class]="grande() ? 'size-14 text-lg' : tamano()"><span hlmAvatarFallback class="cara font-medium" [style.--tono]="tono()">{{ letras() }}</span></hlm-avatar>
+    <hlm-avatar [class]="tamano()"><span hlmAvatarFallback class="font-medium" [class]="apagada() ? 'bg-muted text-muted-foreground' : 'cara'" [style.--tono]="tono()">{{ letras() }}</span></hlm-avatar>
     @if (presencia(); as p) {
       <span class="ring-background absolute right-0 bottom-0 size-2.5 rounded-full ring-2" [class]="estado(p).punto" aria-hidden="true"></span>
     }
   `,
 })
 export class Cara {
+  /** Sin color: está, pero no puede coger nada ahora. */
+  readonly apagada = input(false);
   readonly nombre = input.required<string>();
   readonly presencia = input<Presencia | null>(null);
   readonly tamano = input('size-8 text-xs');
-  readonly grande = input(false);
   protected readonly letras = computed(() => iniciales(this.nombre()));
   /** Cada persona, siempre el mismo color: se la encuentra antes que leyendo el nombre. */
   protected readonly tono = computed(() => TONOS[hash(`cara ${this.nombre()}`) % TONOS.length]);
@@ -61,7 +62,7 @@ export interface Opcion<T = string> {
   host: { class: 'block min-w-0' },
   template: `
     <hlm-select [value]="valor()" (valueChange)="$event !== null && $event !== undefined && valor.set($any($event))" [itemToString]="texto">
-      <hlm-select-trigger [class]="'w-full ' + clase()" [buttonId]="id()" [attr.aria-label]="etiqueta() || null">
+      <hlm-select-trigger [class]="'w-full ' + clase()" [buttonId]="id()" [nombre]="etiqueta()">
         <hlm-select-value [placeholder]="placeholder()" />
       </hlm-select-trigger>
       <hlm-select-content *hlmSelectPortal>

@@ -1,6 +1,6 @@
-# Supervisor desde cero, con shadcn
+# Revamp UI: el Supervisor desde cero
 
-Experimento de la rama `claude/shadcn-literal`. Responde a una pregunta: cómo haría la plataforma alguien que no ha visto
+Experimento de la rama `claude/revamp-ui`. Responde a una pregunta: cómo haría la plataforma alguien que no ha visto
 la nuestra, con la misma lógica por detrás. No se funde en `main` y no usa el sistema de diseño.
 
 - **Componentes**: [spartan/ui](https://spartan.ng), shadcn para Angular. El comportamiento viene de `@spartan-ng/brain`;

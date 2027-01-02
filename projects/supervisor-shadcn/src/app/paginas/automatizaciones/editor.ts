@@ -143,6 +143,7 @@ export class EditorRegla {
   protected readonly valida = computed(() => this.b().transcribir || this.b().analizar || !!this.b().avisar);
 
   protected guarda(): void {
+    if (!this.abierto()) return;
     const { id, ...datos } = this.b();
     const regla = { ...datos, nombre: datos.nombre.trim() || this.sugerido() };
     if (id === null) {

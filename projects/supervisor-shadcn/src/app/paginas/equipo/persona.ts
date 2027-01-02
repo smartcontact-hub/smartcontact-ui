@@ -52,7 +52,7 @@ const A = 22 * 3600;
         <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" align="end" aria-label="Más acciones"><ng-icon name="lucideEllipsis" /></button>
       </app-barra>
       <div class="pagina">
-        <app-nombre [nombre]="b().nombre" (nombreChange)="pon({ nombre: $event })" ejemplo="Nombre y apellidos"><app-cara cara [nombre]="p.nombre" [grande]="true" /><span estado class="truncate">{{ p.correo }}@if (p.agente) {<span class="@max-xl:hidden">, extensión {{ p.agente.extension }}</span>}</span></app-nombre>
+        <app-nombre [nombre]="b().nombre" (nombreChange)="pon({ nombre: $event })" ejemplo="Nombre y apellidos"><app-cara cara [nombre]="p.nombre" tamano="size-14 text-lg md:size-7 md:text-xs" /><span estado class="truncate">{{ p.correo }}@if (p.agente) {<span class="@max-xl:hidden">, extensión {{ p.agente.extension }}</span>}</span></app-nombre>
         @if (!p.activa) {
           <div class="bg-muted mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg p-3 ps-4 text-sm"><span>{{ p.nombre }} no tiene acceso. No recibe conversaciones ni puede entrar.</span><button hlmBtn variant="outline" size="sm" (click)="acceso.cambia(p)">Devolver el acceso</button></div>
         }
@@ -80,6 +80,7 @@ const A = 22 * 3600;
                     @if (b().colas.includes(c.id) && c.familias.length > 1) {
                       <hlm-toggle-group type="multiple" variant="outline" size="sm" [value]="$any(b().canales[c.id] ?? c.familias)" (valueChange)="ponCanales(c.id, $any($event))" [attr.aria-label]="'Canales en ' + c.nombre">@for (f of c.familias; track f) { <button hlmToggleGroupItem [value]="f">{{ familia(f) }}</button> }</hlm-toggle-group>
                     } @else if (b().colas.includes(c.id)) { <span class="text-muted-foreground text-sm">{{ familia(c.familias[0]) }}</span> }
+                    @if (b().colas.includes(c.id)) { <a hlmBtn variant="ghost" size="icon-sm" class="text-muted-foreground -me-1.5 -ms-2" [routerLink]="['/equipo/grupos', c.id]" [attr.aria-label]="'Abrir ' + c.nombre" [title]="'Abrir ' + c.nombre"><ng-icon name="lucideChevronRight" /></a> }
                   </li>
                 }
               </ul>

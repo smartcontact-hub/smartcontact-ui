@@ -54,12 +54,12 @@ export function leerLinea(linea: string, ya: ReadonlySet<string>): Leida {
 
         <div class="mt-4" role="table" aria-label="Contactos">
           <div role="row" class="text-muted-foreground grid grid-cols-[minmax(0,1fr)_9rem_2rem] gap-2 border-b pb-2 text-sm @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]"><span role="columnheader">Nombre</span><span role="columnheader" class="@max-xl:hidden">Empresa</span><span role="columnheader">Teléfono</span><span role="columnheader" class="sr-only">Quitar</span></div>
-          <form role="row" class="bg-muted/40 -mx-2 mt-1 grid grid-cols-[minmax(0,1fr)_9rem_2rem] items-center gap-2 rounded-lg px-2 py-1 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]" (submit)="$event.preventDefault(); anade()">
+          <div role="row" class="bg-muted/40 -mx-2 mt-1 grid grid-cols-[minmax(0,1fr)_9rem_2rem] items-center gap-2 rounded-lg px-2 py-1 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]"><form class="contents" (submit)="$event.preventDefault(); anade()">
             <span role="cell"><input #n class="celda" [(appTexto)]="nuevo.name" placeholder="Nuevo contacto" aria-label="Nombre del contacto nuevo" autocomplete="off" /></span>
             <span role="cell" class="@max-xl:hidden"><input class="celda" [(appTexto)]="nuevo.company" placeholder="Empresa" aria-label="Empresa del contacto nuevo" autocomplete="off" /></span>
             <span role="cell"><input class="celda tabular-nums" inputmode="tel" [(appTexto)]="nuevo.phone" placeholder="Teléfono" aria-label="Teléfono del contacto nuevo" autocomplete="off" /></span>
             <span role="cell"><button hlmBtn type="submit" size="icon-sm" [variant]="listo() ? 'default' : 'ghost'" [disabled]="!listo()" (click)="n.focus()" aria-label="Añadir el contacto"><ng-icon name="lucidePlus" /></button></span>
-          </form>
+          </form></div>
           @for (c of visibles(); track c.id) {
             <div role="row" class="group/f hover:bg-muted/40 -mx-2 grid grid-cols-[minmax(0,1fr)_9rem_2rem] items-center gap-2 rounded-lg px-2 py-0.5 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]">
               <span role="cell"><input class="celda font-medium" [appTexto]="entero(c)" (appTextoChange)="cambia(c, 'name', $event)" [attr.aria-label]="'Nombre de ' + entero(c)" autocomplete="off" /></span>
@@ -161,6 +161,7 @@ export class AgendaPagina {
     return [sin ? `${sin} sin teléfono` : '', ya ? `${ya} ya ${ya === 1 ? 'estaba' : 'estaban'}` : ''].filter(Boolean).join(', ');
   });
   protected anadeTodas(): void {
+    if (!this.pegando()) return;
     let id = this.siguiente();
     this.pon({ contacts: [...this.buenas().map(({ name, company, phone }) => ({ id: id++, name, company, phone })), ...this.b().contacts] });
     this.texto.set('');

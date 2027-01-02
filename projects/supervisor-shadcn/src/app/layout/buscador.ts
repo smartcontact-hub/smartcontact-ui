@@ -1,6 +1,7 @@
-import { Component, computed, inject, model, signal } from '@angular/core';
+import { Component, computed, effect, inject, model, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
+import { BrnCommand } from '@spartan-ng/brain/command';
 import { HlmCommandImports } from '@spartan-ng/helm/command';
 
 import { plano } from '@app/core/formato';
@@ -98,6 +99,16 @@ export class Buscador {
       .map((g) => ({ ...g, lista: g.lista.filter(vale).slice(0, 6) }))
       .filter((g) => g.lista.length);
   });
+
+  /** Al escribir cambia la lista entera: la primera queda elegida, para que Intro la abra sin bajar con la flecha. */
+  private readonly orden = viewChild(BrnCommand);
+  constructor() {
+    effect(() => {
+      const o = this.orden();
+      this.texto();
+      if (o?.items().length) untracked(() => o.keyManager.setFirstItemActive());
+    });
+  }
 
   protected cambia(si: boolean): void {
     this.abierto.set(si);

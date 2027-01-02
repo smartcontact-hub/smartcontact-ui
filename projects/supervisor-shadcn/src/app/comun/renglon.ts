@@ -17,8 +17,8 @@ import { Viaje } from '@app/core/viaje';
     <div hlmItem size="sm" class="group/fila -mx-3 w-auto flex-nowrap gap-3 border-0 py-3" [class]="abrible() ? 'hover:bg-muted/60 relative' : ''">
       <ng-content select="[delante]" />
       <ng-content select="[cara]" />
-      <div hlmItemContent class="min-w-0 gap-0.5" [class.opacity-60]="apagado()">
-        <h2 class="truncate leading-snug font-medium">
+      <div hlmItemContent class="min-w-0 gap-0.5">
+        <h2 class="truncate leading-snug" [class]="apagado() ? 'text-muted-foreground font-normal' : 'font-medium'">
           @if (ruta(); as r) { <a [routerLink]="r" [class]="enlace + (viaja() ? ' titulo' : '')" (click)="viaje.a.set(clave())">{{ titulo() }}</a> }
           @else if (abrible()) { <button type="button" [class]="enlace" (click)="abre.emit()">{{ titulo() }}</button> }
           @else { {{ titulo() }} }

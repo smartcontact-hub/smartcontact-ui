@@ -104,7 +104,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
               <div hlmField><label hlmFieldLabel for="k-hor">Horario</label><app-select id="k-hor" [opciones]="horarios()" [valor]="b().horario" (valorChange)="pon({ horario: $any($event) })" /><p hlmFieldDescription>{{ resumen() }}</p></div>
               @if (horario(); as h) { <app-semana [semana]="h.week" [texto]="resumen()" /> }
             </div>
-            @if (horario(); as h) { <a hlmBtn variant="link" class="mt-2 px-0" [routerLink]="['/repositorios/horarios', h.id]">Abrir «{{ h.name }}»</a> }
+            @if (horario(); as h) { <a hlmBtn variant="link" class="mt-2 px-0" [routerLink]="['/repositorios/horarios', h.id]">Abrir el horario</a> }
           </app-apartado>
 
           <app-apartado titulo="Al colgar" texto="Lo que se le pide a quien atiende antes de darle la siguiente.">

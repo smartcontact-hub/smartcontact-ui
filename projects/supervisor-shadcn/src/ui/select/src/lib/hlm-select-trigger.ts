@@ -22,6 +22,7 @@ import type { ClassValue } from 'cn';
 			[class]="_computedClass()"
 			[aria-invalid]="ariaInvalidInput()"
 			[attr.data-size]="size()"
+			[attr.aria-label]="nombre() || null"
 			data-slot="select-trigger"
 		>
 			<ng-content />
@@ -41,6 +42,9 @@ export class HlmSelectTrigger {
 	);
 
 	public readonly buttonId = input<string>(`hlm-select-trigger-${HlmSelectTrigger._id++}`);
+
+	/** El nombre del botón cuando no hay una etiqueta a su lado. */
+	public readonly nombre = input<string>('');
 
 	public readonly size = input<'default' | 'sm'>('default');
 

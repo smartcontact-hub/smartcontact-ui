@@ -35,11 +35,11 @@ interface Hueco {
   template: `
     @if (recorrido(); as r) {
       <app-barra corta [cambiado]="cambiado()" accion="Publicar" alHacerlo="Publicado" aviso="Los clientes siguen oyendo lo de antes" (guarda)="guarda()" (descarta)="descarta()">
-        <div titulo class="flex min-w-0 items-center gap-2 lg:gap-3"><span class="text-muted-foreground flex text-sm max-md:hidden" aria-hidden="true"><ng-icon name="lucideChevronRight" /></span><app-nombre corto class="min-w-0" [nombre]="nombreNuevo()" (nombreChange)="nombreNuevo.set($event)" (deja)="renombra($event)" ejemplo="Ponle un nombre" /><span class="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm max-lg:hidden"><app-canal [canal]="r.canal" [solo]="true" />{{ r.entrada }}</span></div>
+        <div titulo class="flex min-w-0 items-center gap-2 lg:gap-6"><app-nombre corto class="min-w-0" [nombre]="nombreNuevo()" (nombreChange)="nombreNuevo.set($event)" (deja)="renombra($event)" ejemplo="Ponle un nombre" /><span class="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm max-lg:hidden"><app-canal [canal]="r.canal" [solo]="true" />{{ r.entrada }}</span></div>
         @if (avisos().length) {
           <hlm-popover align="end" sideOffset="6">
             <button hlmBtn hlmPopoverTrigger variant="ghost" class="text-warning-ink"><ng-icon name="lucideTriangleAlert" /><span class="max-sm:sr-only">{{ cuantos(avisos().length, 'aviso', 'avisos') }}</span></button>
-            <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-72 gap-0 p-1.5">
+            <hlm-popover-content nombre="Cosas que arreglar" *hlmPopoverPortal="let ctx" class="w-72 gap-0 p-1.5">
               @for (f of avisos(); track f.nodoId + f.texto) { <button type="button" class="hover:bg-muted rounded-md p-2 text-left text-sm" (click)="elige(f.nodoId)">{{ f.texto }}</button> }
             </hlm-popover-content>
           </hlm-popover>

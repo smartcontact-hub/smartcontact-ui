@@ -30,7 +30,7 @@
   --muted-foreground: oklch(0.52 0.021 213.5);
   --accent: oklch(0.963 0.002 197.1);
   --accent-foreground: oklch(0.218 0.008 223.9);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive: oklch(0.53 0.222 27.325);
   --border: oklch(0.925 0.005 214.3);
   --input: oklch(0.9 0.007 214.3);
   --ring: oklch(0.6 0.118 184.704);
@@ -286,6 +286,23 @@
   }
 }
 
+@layer components {
+  /* Un nombre larguísimo se recorta o baja de línea; nunca ensancha su columna ni empuja la página. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #contenido :is(p, h2, h3, li, dd, span) {
+    overflow-wrap: break-word;
+  }
+  app-nombre [estado] {
+    min-width: 0;
+  }
+  /* Los tres puntos del final van sin fondo: lo que se alinea con la hoja es el dibujo, no el botón. */
+  .lo-ultimo > :is(app-mas, [aria-label='Más acciones']):last-child {
+    margin-inline-end: -0.5rem;
+  }
+}
+
 @layer utilities {
   /* El cuerpo de una página: siempre el mismo borde a la izquierda, el de la barra de arriba. */
   .pagina {
@@ -297,6 +314,13 @@
     .pagina {
       @apply px-6;
     }
+  }
+  /* Con el nombre en la barra de arriba, si no queda nada que decir debajo la página empieza por su contenido. */
+  .pagina > app-nombre.en-barra:not(:has([estado], textarea, button)) {
+    display: none;
+  }
+  .pagina > app-nombre.en-barra:not(:has([estado], textarea, button)) + * {
+    margin-top: 0;
   }
   /* Una sola entrada por pantalla: sube 6 px y aparece. */
   .entra {
@@ -357,7 +381,8 @@
   --elegido-fondo: var(--input);
 }
 .desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item'] {
-  height: 1.75rem;
+  /* Con los 3 px de la pista, lo mismo que un botón o un campo: 32. */
+  height: calc(2rem - 6px);
   border-radius: calc(var(--radius-lg) - 3px);
   background: transparent;
 }
@@ -368,8 +393,14 @@
   background: var(--elegido-fondo);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
+/* El foco del teclado se ve siempre, también en la elegida. */
+.desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item']:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+}
 @media (pointer: coarse) {
-  .desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item'] {
+  [data-slot='toggle-group'] > [data-slot='toggle-group-item'] {
     height: 2.25rem;
   }
 }

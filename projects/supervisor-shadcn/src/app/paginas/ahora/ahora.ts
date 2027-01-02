@@ -39,12 +39,12 @@ interface Medida {
 
       <dl class="mt-6 grid gap-x-10 gap-y-5 @3xl:grid-cols-3">
         @for (k of medidas(); track k.nombre) {
-          <div>
-            <div class="flex items-baseline justify-between gap-3 text-sm"><dt>{{ k.nombre }}</dt><dd class="text-muted-foreground">{{ k.detalle }}</dd></div>
-            <div class="relative mt-2" aria-hidden="true">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+            <dt>{{ k.nombre }}</dt><dd class="text-muted-foreground">{{ k.detalle }}</dd>
+            <dd class="relative mt-2 w-full" aria-hidden="true">
               <div class="bg-muted flex h-1.5 gap-0.5 overflow-hidden rounded-full">@for (t of k.trozos; track $index) { <span class="transition-[width] duration-500" [class]="t.clase" [style.width.%]="t.ancho"></span> }</div>
               @if (k.marca; as m) { <span class="bg-foreground absolute -inset-y-1 w-0.5 rounded-full" [style.left.%]="m"></span> }
-            </div>
+            </dd>
           </div>
         }
       </dl>

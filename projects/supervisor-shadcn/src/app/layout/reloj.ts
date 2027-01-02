@@ -16,7 +16,7 @@ import { Mundo } from '@app/core/mundo';
       <button hlmPopoverTrigger class="hover:bg-sidebar-accent text-sidebar-muted focus-visible:ring-sidebar-ring flex h-8 w-full items-center gap-2 rounded-lg px-2 text-sm outline-none transition-[background-color] duration-150 tabular-nums group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 focus-visible:ring-2" aria-label="Día de ejemplo, cambiar la hora">
         <ng-icon name="lucideClock" class="shrink-0 text-base" /><span class="truncate group-data-[collapsible=icon]:hidden">{{ mundo.sim.horaCorta() }}</span>
       </button>
-      <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-72">
+      <hlm-popover-content nombre="La hora" *hlmPopoverPortal="let ctx" class="w-72">
         <hlm-popover-header>
           <h3 hlmPopoverTitle>Día de ejemplo</h3>
           <p hlmPopoverDescription>Las llamadas son simuladas. Acelera el reloj o salta a otra hora para ver cómo cambia la sala.</p>

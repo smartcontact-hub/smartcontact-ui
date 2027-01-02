@@ -3,8 +3,9 @@ import type { Agent, PresenceStatus } from '@features/admin/agents/data/agents-d
 import { AgentsStore } from '@features/admin/agents/state/agents.store';
 import type { Group } from '@features/admin/groups/data/groups-data';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
+import { diaDeLaSemana, type Horario } from '@features/admin/repositories/state/horarios.core.mjs';
 import { GroupAgentLinksStore } from '@features/admin/services/group-agent-links.store';
-import { type ContactoSim, enVivo, type FiltroSim, type FotoDelDia, hash, resumen, simularDia } from '@features/simulador/centralita.core.mjs';
+import { type Apertura, type ContactoSim, enVivo, type FiltroSim, type FotoDelDia, hash, resumen, simularDia } from '@features/simulador/centralita.core.mjs';
 import { instanteEnMadrid, momentoDe } from '@features/simulador/reloj-simulado';
 import { aperturaDe, INTENCIONES_DEL_MUNDO, type MundoDelSupervisor, SimuladorService, TIPIFICACIONES_DEL_MUNDO } from '@features/simulador/simulador.service';
 
@@ -107,24 +108,18 @@ export class Mundo {
     let foto = this.dias.get(dia);
     if (!foto) {
       const mundo: MundoDelSupervisor = this.deOrigen;
-      const { diaDeLaSemana } = momentoDe(Date.parse(`${dia}T12:00:00Z`));
-      const medianoche = Date.parse(`${dia}T00:00:00+01:00`);
       const pesos = (cat: readonly (readonly [string, number])[]) => cat.map(([, p]) => p);
-      const vistas = new Map<string, ReturnType<typeof aperturaDe>>();
       foto = simularDia({
         semilla: 2026,
         dia,
-        diaDeLaSemana,
+        diaDeLaSemana: momentoDe(Date.parse(`${dia}T12:00:00Z`)).diaDeLaSemana,
         versiones: [{ desde: 0, mundo }],
         hasta: 86_399,
         horario: (grupoId, canal, segundo) => {
           const id = mundo.grupos.find((g) => g.id === grupoId)?.horarioDe[canal];
           const horario = id == null ? undefined : mundo.horarios.get(id);
           if (!horario) return 'abierto';
-          const clave = `${horario.id} ${Math.floor(segundo / 900)}`;
-          let a = vistas.get(clave);
-          if (!a) vistas.set(clave, (a = aperturaDe(horario, mundo.calendarios, medianoche + segundo * 1000)));
-          return a;
+          return this.aperturaEn(horario, dia, segundo);
         },
         catalogos: { intenciones: pesos(INTENCIONES_DEL_MUNDO), tipificaciones: pesos(TIPIFICACIONES_DEL_MUNDO) },
       });
@@ -133,17 +128,41 @@ export class Mundo {
     return foto;
   }
 
-  private readonly aperturas = new Map<string, boolean>();
+  private readonly cortes = new Map<number, readonly number[]>();
+  private readonly aperturas = new Map<string, Apertura>();
+  /** Un día sin nada propio (ni temporada, ni festivo, ni día distinto, ni cambio de hora, ni la noche de antes) es como cualquier otro igual de la semana. */
+  private readonly corrientes = new Map<string, boolean>();
+  private corriente(horario: Horario, dia: string): boolean {
+    const clave = `${horario.id} ${dia}`;
+    let si = this.corrientes.get(clave);
+    if (si == null) {
+      const suyos = [...horario.specials, ...this.deOrigen.calendarios.filter((c) => horario.holidayCalendarIds.includes(c.id)).flatMap((c) => c.days)];
+      const propio = (d: string) => /-(03|10)-(2[4-9]|3[01])$/.test(d) || suyos.some((x) => (x.yearly ? x.date.slice(-5) === d.slice(-5) : x.date === d));
+      si = !horario.periods.length && !propio(dia) && !propio(sumarDias(dia, -1));
+      this.corrientes.set(clave, si);
+    }
+    return si;
+  }
+  /** Un horario solo cambia en sus propias horas: se pregunta una vez por cada tramo del día, no por cada llamada. */
+  private aperturaEn(horario: Horario, dia: string, segundo: number): Apertura {
+    let cortes = this.cortes.get(horario.id);
+    if (!cortes) {
+      const franjas = [...horario.week.flat(), ...horario.periods.flatMap((p) => p.week.flat()), ...horario.specials.flatMap((s) => s.slots)];
+      const suyos = horario.timezone === 'Europe/Madrid' ? franjas.flat() : Array.from({ length: 96 }, (_, i) => i * 15);
+      this.cortes.set(horario.id, (cortes = [...new Set([0, ...suyos.map((m) => m % 1440)])].sort((a, b) => b - a)));
+    }
+    const minuto = Math.min(1439, Math.floor(segundo / 60));
+    const desde = cortes.find((m) => m <= minuto) ?? 0;
+    const clave = `${horario.id} ${this.corriente(horario, dia) ? diaDeLaSemana(dia) : dia} ${desde}`;
+    let a = this.aperturas.get(clave);
+    if (!a) this.aperturas.set(clave, (a = aperturaDe(horario, this.deOrigen.calendarios, instanteEnMadrid(dia, desde))));
+    return a;
+  }
   /** La centralita de ejemplo coge el teléfono a cualquier hora; aquí manda el horario del grupo, como en Recorridos. */
   private cerrado(c: ContactoSim, dia: string): boolean {
     if (c.canal !== 'phone' || c.direccion === 'out') return false;
     const horario = this.deOrigen.horarios.get(COLAS.find((x) => x.id === c.grupoId)?.schedules?.[0] ?? 0);
-    if (!horario) return false;
-    const cuarto = Math.floor(c.llegada / 900);
-    const clave = `${horario.id} ${dia} ${cuarto}`;
-    let cerrado = this.aperturas.get(clave);
-    if (cerrado == null) this.aperturas.set(clave, (cerrado = aperturaDe(horario, this.deOrigen.calendarios, instanteEnMadrid(dia, cuarto * 15)) !== 'abierto'));
-    return cerrado;
+    return !!horario && this.aperturaEn(horario, dia, c.llegada) !== 'abierto';
   }
   private convertir(c: ContactoSim, dia: string): Conversacion {
     const motivo = motivoDelContacto(c);
@@ -222,16 +241,14 @@ export class Mundo {
   readonly apuntes = recordada<Readonly<Record<string, readonly Apunte[]>>>('apuntes', {});
 
   /** Las de hoy que se quedaron sin atender, por cualquier canal en directo. */
-  readonly perdidasHoy = computed(() => this.conversaciones().filter((c) => c.dia === this.hoy() && c.perdida && !c.saliente && c.canal !== 'email').length);
+  readonly perdidasHoy = computed(() => this.deHoy().filter((c) => c.perdida && !c.saliente && c.canal !== 'email').length);
 
   /** Llamadas de hoy que colgaron esperando y que nadie ha devuelto, la más antigua primero. Si volvió a llamar y se le atendió, no está. */
   readonly porDevolver = computed(() => {
     const devueltas = new Set(this.devueltas());
     const atendidoDespues = new Map<number, number>();
-    const hoy = this.hoy();
     const lista: Conversacion[] = [];
-    for (const c of this.conversaciones()) {
-      if (c.dia !== hoy) break;
+    for (const c of this.deHoy().toReversed()) {
       if (!c.perdida) atendidoDespues.set(c.cliente.id, c.segundo);
       else if (c.canal === 'phone' && !c.saliente && !devueltas.has(c.id) && !atendidoDespues.has(c.cliente.id) && c.porque !== PORQUE['colgada'] && c.porque !== PORQUE['fuera_de_horario']) lista.push(c);
     }

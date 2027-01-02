@@ -153,6 +153,7 @@ export class ConectarCorreo {
     });
   }
   protected crea(): void {
+    if (!this.abierto()) return;
     const ahora = new Date(this.mundo.sim.ahora().ms).toISOString().slice(0, 19);
     const nueva: Omit<Buzon, 'id'> = { name: this.direccion().trim(), createdAt: ahora, modifiedAt: ahora, totalEmails: 0, ...this.servidor(), triggerIds: [], defaultAction: 'transfer', defaultTarget: this.grupo() ?? '', proveedor: this.con() };
     const b = this.correos.buzones.addItem(nueva);

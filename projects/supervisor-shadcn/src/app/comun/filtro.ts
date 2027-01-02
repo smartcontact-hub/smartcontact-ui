@@ -22,7 +22,7 @@ import { type Opcion, Texto } from './piezas';
         @if (accion() || !valores().length) { <ng-icon name="lucidePlus" />{{ nombre() }} }
         @else { <span class="max-w-56 truncate">{{ elegido() }}</span><ng-icon name="lucideChevronDown" class="text-muted-foreground" /> }
       </button>
-      <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-60 gap-1 p-1.5">
+      <hlm-popover-content [nombre]="nombre()" *hlmPopoverPortal="let ctx" class="w-60 gap-1 p-1.5">
         @if (opciones().length > 8) { <input hlmInput [(appTexto)]="busca" class="mb-1 h-8" [placeholder]="'Buscar'" [attr.aria-label]="'Buscar en ' + nombre()" /> }
         <div class="relative max-h-64 overflow-y-auto" role="group" [attr.aria-label]="nombre()">
           @for (o of visibles(); track o.valor) {

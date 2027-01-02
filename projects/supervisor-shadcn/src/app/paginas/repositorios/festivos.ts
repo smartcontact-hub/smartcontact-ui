@@ -220,6 +220,7 @@ export class FestivosPagina {
     this.marcados.update((xs) => alternar(xs, iso));
   }
   protected anadeOficiales(): void {
+    if (!this.eligiendo()) return;
     let id = this.siguiente();
     this.pon({ days: [...this.b().days, ...this.lista().filter((o) => this.marcados().includes(o.date)).map(({ name, date, yearly }) => ({ id: id++, name, date, yearly }))] });
     this.eligiendo.set(false);

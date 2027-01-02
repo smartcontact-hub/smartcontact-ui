@@ -25,7 +25,7 @@ type Borrador = Record<string, unknown>;
         <button hlmBtn variant="ghost" size="icon-sm" class="text-muted-foreground absolute top-3 right-3 z-10" aria-label="Cerrar" (click)="abierta.set(false)"><ng-icon name="lucideX" /></button>
         <hlm-drawer-header class="text-left! border-b pe-12">
           <h2 hlmDrawerTitle class="sr-only">{{ titulo() }}</h2><p hlmDrawerDescription class="sr-only">{{ tipo().texto }}</p>
-          <app-nombre [nombre]="txt(claveDelNombre())" (nombreChange)="pon(claveDelNombre(), $event)" [descripcion]="conDescripcion() ? txt('description') : null" (descripcionChange)="pon('description', $event)" [etiqueta]="tipo().campos[0].nombre" [ejemplo]="tipo().campos[0].ejemplo ?? 'Ponle un nombre'">@if (usos(); as u) { <span estado>{{ u }}</span> }</app-nombre>
+          <app-nombre suelto [nombre]="txt(claveDelNombre())" (nombreChange)="pon(claveDelNombre(), $event)" [descripcion]="conDescripcion() ? txt('description') : null" (descripcionChange)="pon('description', $event)" [etiqueta]="tipo().campos[0].nombre" [ejemplo]="tipo().campos[0].ejemplo ?? 'Ponle un nombre'">@if (usos(); as u) { <span estado>{{ u }}</span> }</app-nombre>
         </hlm-drawer-header>
         <form class="relative grid flex-1 content-start gap-6 overflow-y-auto p-4" (submit)="$event.preventDefault()">
           @for (c of resto(); track c.clave) {

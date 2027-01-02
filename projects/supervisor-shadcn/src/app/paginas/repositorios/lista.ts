@@ -83,7 +83,7 @@ export class Repositorio {
   private nombre = (d: Record<string, unknown>) => String(d[this.t()?.campos[0].clave ?? 'name'] ?? '');
   protected guarda(b: Record<string, unknown>): void {
     const t = this.t();
-    if (!t) return;
+    if (!t || !this.abierta()) return;
     const antes = this.dato();
     const { id: _id, ...datos } = b;
     this.abierta.set(false);

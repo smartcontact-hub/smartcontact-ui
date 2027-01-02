@@ -1,11 +1,10 @@
-import { Component, computed, DestroyRef, effect, type ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, effect, type ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
 import { recordada } from '@app/core/almacen';
-import { cuantos } from '@app/core/formato';
 import { Bandeja } from '@app/core/bandeja';
 import { Mundo } from '@app/core/mundo';
 import { Aqui, MAPA } from '@app/core/mapa';
@@ -28,7 +27,7 @@ import { Reloj } from './reloj';
     <div hlmSidebarWrapper class="bg-sidebar">
       <a href="#contenido" class="bg-background text-foreground sr-only z-50 rounded-lg px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Ir al contenido</a>
       <hlm-sidebar variant="inset" collapsible="icon">
-        <hlm-sidebar-header>
+        <hlm-sidebar-header role="banner">
           <a routerLink="/" class="focus-visible:ring-sidebar-ring flex h-10 items-center gap-2.5 rounded-lg px-2 outline-none group-data-[collapsible=icon]:px-0 focus-visible:ring-2" aria-label="Smart Contact, ir a Ahora" (click)="cerrar()">
             <span class="marca marca-isotipo size-8 shrink-0 group-data-[collapsible=icon]:mx-auto" aria-hidden="true"></span>
             <span class="marca marca-logotipo h-9 w-[7.6rem] group-data-[collapsible=icon]:hidden" aria-hidden="true"></span>
@@ -71,7 +70,7 @@ import { Reloj } from './reloj';
             </hlm-sidebar-group>
           }
         </hlm-sidebar-content>
-        <hlm-sidebar-footer>
+        <hlm-sidebar-footer role="region" aria-label="La hora y tu cuenta">
           <ul hlmSidebarMenu>
             <li hlmSidebarMenuItem><app-reloj /></li>
             <li hlmSidebarMenuItem>
@@ -105,6 +104,7 @@ import { Reloj } from './reloj';
       <button type="button" data-guia="menu" class="focus-visible:ring-ring/50 flex h-15 flex-col items-center justify-center gap-1 text-[11px] font-medium outline-none transition-[color,scale] duration-150 active:scale-95 focus-visible:ring-3 focus-visible:ring-inset" [class]="enElMenu() ? 'text-primary' : 'text-muted-foreground'" (click)="menuMovil()" aria-haspopup="dialog"><ng-icon name="lucideMenu" class="text-[22px]" />Menú</button>
     </nav>
 
+    <p class="sr-only" aria-live="polite">{{ anuncio() }}</p>
     <app-buscador [(abierto)]="buscando" />
     <app-bienvenida [(abierta)]="bienvenida" />
 
@@ -148,20 +148,41 @@ export class Marco {
     { id: 'sistema', nombre: 'Como el sistema', icono: 'lucideMonitor' },
   ];
 
-  private readonly avisos = computed<Readonly<Record<string, number>>>(() => ({ '/': this.mundo.esperando().length, '/conversaciones': this.bandeja.porRevisar().length }));
+  /** Contar lo que queda por revisar pide repasar la semana: primero se pinta la pantalla. */
+  private readonly pintado = signal(false);
+  private readonly avisos = computed<Readonly<Record<string, number>>>(() => ({ '/': this.mundo.esperando().length, '/conversaciones': this.pintado() ? this.bandeja.porRevisar().length : 0 }));
   protected aviso = (ruta: string) => this.avisos()[ruta] ?? 0;
 
   constructor() {
     // Los refuerzos se acaban solos aunque nadie esté mirando la pantalla de Ahora.
     inject(Refuerzos);
+    afterNextRender(() => setTimeout(() => this.pintado.set(true), 60));
     this.recogeSiEsEstrecho();
     this.recuerdaDondeIba();
     this.daLaBienvenida();
     // El título de la pestaña avisa del grupo aunque estés en otra cosa.
     effect(() => {
       const n = this.mundo.esperando().length;
-      const pagina = this.router.routerState.snapshot.root.firstChild?.firstChild?.title ?? 'Smart Contact';
-      document.title = n ? `(${n}) ${cuantos(n, 'espera', 'esperan')}` : `${pagina} | Smart Contact`;
+      document.title = `${n ? `(${n}) ` : ''}${[this.aqui.nombre(), 'Smart Contact'].filter(Boolean).join(' | ')}`;
+    });
+    this.diceDondeEsta();
+  }
+
+  /** Al cambiar de página se dice su nombre a quien usa lector de pantalla, y el teclado sigue desde ahí y no desde el principio. */
+  protected readonly anuncio = signal('');
+  private diceDondeEsta(): void {
+    let primera = true;
+    effect((alSalir) => {
+      this.aqui.ruta();
+      if (primera) {
+        primera = false;
+        return;
+      }
+      const espera = setTimeout(() => {
+        this.anuncio.set(this.aqui.nombre());
+        if (document.activeElement === document.body) this.hoja().nativeElement.focus({ preventScroll: true });
+      }, 400);
+      alSalir(() => clearTimeout(espera));
     });
   }
 

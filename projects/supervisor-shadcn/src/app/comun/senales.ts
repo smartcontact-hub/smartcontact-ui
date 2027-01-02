@@ -19,7 +19,7 @@ export const ASPECTO: Readonly<Record<Senal, { icono: string; clase: string }>> 
   host: { class: 'flex flex-wrap gap-1' },
   template: `@for (s of senales().slice(0, tope()); track s) {
     @let t = momentos()[s];
-    @if (t !== undefined) { <button hlmBadge variant="secondary" type="button" class="cursor-pointer outline-none hover:underline" [class]="aspecto[s].clase" [attr.aria-label]="texto[s] + '. Ir al ' + reloj(t)" (click)="salta.emit(t)"><ng-icon [name]="aspecto[s].icono" />{{ texto[s] }}<span class="ms-0.5 font-normal tabular-nums opacity-75">{{ reloj(t) }}</span></button> }
+    @if (t !== undefined) { <button hlmBadge variant="secondary" type="button" class="cursor-pointer outline-none hover:underline" [class]="aspecto[s].clase" [attr.aria-label]="texto[s] + '. Ir al ' + reloj(t)" (click)="salta.emit(t)"><ng-icon [name]="aspecto[s].icono" />{{ texto[s] }}<span class="ms-0.5 font-normal tabular-nums">{{ reloj(t) }}</span></button> }
     @else { <span hlmBadge variant="secondary" [class]="aspecto[s].clase"><ng-icon [name]="aspecto[s].icono" />{{ texto[s] }}</span> }
   } @if (senales().length > tope()) { <span class="text-muted-foreground self-center text-xs">y {{ senales().length - tope() }} más</span> }`,
 })

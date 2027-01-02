@@ -28,7 +28,7 @@ const TANDA = 40;
   template: `
     <div class="grid min-h-0 flex-1 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <section class="flex min-h-0 min-w-0 flex-col lg:border-r" [class.max-lg:hidden]="id()" aria-label="Lista de conversaciones">
-        <app-barra />
+        <app-barra lista class="md:px-4!" />
         <div class="grid gap-2 px-4 pt-3 pb-2">
           <div class="flex gap-2"><app-buscar class="sm:max-w-none" en="Conversaciones" [(texto)]="busca" /><app-filtros solo [filtros]="filtros()" (pon)="filtra($event)" /></div>
           <hlm-toggle-group type="single" class="desliza w-full" [value]="vista()" (valueChange)="ponVista($event)" aria-label="Qué conversaciones ver">

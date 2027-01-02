@@ -18,7 +18,7 @@ import { Mas } from '@app/comun/mas';
 import { Fecha } from '@app/comun/fecha';
 import { Nombre } from '@app/comun/nombre';
 import { Texto, Vacio } from '@app/comun/piezas';
-import { cuantos, diaCorto, diaLargo, lista, num, sumarDias } from '@app/core/formato';
+import { diaCorto, diaLargo, lista, num, sumarDias } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
 import { RecorridosStore, recorrer } from '@app/core/recorridos';
@@ -55,7 +55,7 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
               @if (temporada(); as t) { <button hlmBtn variant="ghost" size="sm" (click)="quitaTemporada(t.id)"><ng-icon name="lucideTrash2" />Quitar {{ t.name }}</button> }
               <hlm-popover align="end" sideOffset="6" [state]="poniendo() ? 'open' : 'closed'" (stateChanged)="poniendo.set($event === 'open')">
                 <button hlmBtn hlmPopoverTrigger variant="outline"><ng-icon name="lucidePlus" />Temporada</button>
-                <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-72">
+                <hlm-popover-content nombre="Temporada nueva" *hlmPopoverPortal="let ctx" class="w-72">
                   <form class="grid gap-3" (submit)="$event.preventDefault(); creaTemporada()">
                     <div hlmField><label hlmFieldLabel for="t-nom">Nombre</label><input hlmInput id="t-nom" [(appTexto)]="tNombre" placeholder="Verano" autocomplete="off" /></div>
                     <div class="grid grid-cols-2 gap-2"><div hlmField><label hlmFieldLabel for="t-de">Desde</label><app-fecha campo="t-de" [(valor)]="tDesde" [desde]="mundo.hoy()" /></div><div hlmField><label hlmFieldLabel for="t-a">Hasta</label><app-fecha campo="t-a" [(valor)]="tHasta" [desde]="tDesde() || mundo.hoy()" [min]="tDesde()" /></div></div>
@@ -159,7 +159,7 @@ export class HorarioPagina {
   protected readonly tDesde = signal('');
   protected readonly tHasta = signal('');
   protected creaTemporada(): void {
-    if (!this.tNombre().trim() || !this.tDesde() || !this.tHasta()) return;
+    if (!this.tNombre().trim() || !this.tDesde() || !this.tHasta() || !this.poniendo()) return;
     const p: Periodo = { id: siguienteId(this.h().periods), name: this.tNombre().trim(), color: 'amber', from: this.tDesde().slice(5), to: this.tHasta().slice(5), year: null, week: this.h().week };
     this.pon({ periods: [...this.h().periods, p] });
     this.cual.set(String(p.id));
@@ -232,12 +232,9 @@ export class HorarioPagina {
   });
 
   // ─── Guardar ───
-  protected readonly usan = computed(() => {
-    const colas = this.colas().map((c) => c.name.split(',')[0]);
-    const rutas = this.recorridos.items().filter((r) => recorrer(r.raiz).some((x) => x.tipo === 'horario' && x.horarioId === Number(this.id()))).map((r) => r.nombre);
-    return colas.length + rutas.length ? `Lo usan ${lista([...colas, ...rutas])}` : 'Todavía no lo usa nadie';
-  });
-  protected readonly alGuardar = computed(() => (this.colas().length > 1 ? `Cambia en ${cuantos(this.colas().length, 'grupo', 'grupos')} a la vez` : ''));
+  private readonly usos = computed(() => [...this.colas().map((c) => c.name.split(',')[0]), ...this.recorridos.items().filter((r) => recorrer(r.raiz).some((x) => x.tipo === 'horario' && x.horarioId === Number(this.id()))).map((r) => r.nombre)]);
+  protected readonly usan = computed(() => (this.usos().length ? `Lo usan ${lista(this.usos())}` : 'Todavía no lo usa nadie'));
+  protected readonly alGuardar = computed(() => (this.usos().length > 1 ? `Cambia en ${this.usos().length} sitios a la vez` : ''));
   guarda(): void {
     const antes = this.guardado();
     if (!antes) return;

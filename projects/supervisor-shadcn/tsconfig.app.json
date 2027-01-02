@@ -18,9 +18,6 @@
       "@spartan-ng/helm/badge": [
         "./src/ui/badge/src/index.ts"
       ],
-      "@spartan-ng/helm/breadcrumb": [
-        "./src/ui/breadcrumb/src/index.ts"
-      ],
       "@spartan-ng/helm/bubble": [
         "./src/ui/bubble/src/index.ts"
       ],

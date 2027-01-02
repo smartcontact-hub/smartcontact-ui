@@ -30,7 +30,7 @@ export interface Marca {
     </dl>
     <div class="min-w-0">
       <div class="text-muted-foreground relative h-5 text-xs">
-        @for (m of puestas(); track $index) { <button type="button" class="focus-visible:ring-ring/50 absolute top-0 -translate-x-1/2 rounded-full text-sm outline-none after:absolute after:-inset-2 focus-visible:ring-3" [class]="m.clase" [style.left]="'calc(' + (m.t / duracion()) * 100 + '% + ' + m.corrida + 'px)'" [attr.aria-label]="m.nombre + ', en el ' + reloj(m.t)" [title]="m.nombre" (click)="irA(m.t)"><ng-icon [name]="m.icono" /></button> }
+        @for (m of puestas(); track $index) { <button type="button" class="focus-visible:ring-ring/50 absolute -top-1 flex size-6 -translate-x-1/2 items-center justify-center rounded-full text-sm outline-none after:absolute after:-inset-2 focus-visible:ring-3" [class]="m.clase" [style.left]="'calc(' + (m.t / duracion()) * 100 + '% + ' + m.corrida + 'px)'" [attr.aria-label]="m.nombre + ', en el ' + reloj(m.t)" [title]="m.nombre" (click)="irA(m.t)"><ng-icon [name]="m.icono" /></button> }
       </div>
       <div class="focus-visible:ring-ring/50 relative grid cursor-pointer gap-1 rounded-md outline-none focus-visible:ring-3" role="slider" tabindex="0" aria-label="Momento de la grabación" aria-valuemin="0" [attr.aria-valuemax]="duracion()" [attr.aria-valuenow]="momento()" [attr.aria-valuetext]="reloj(momento())"
       (click)="salta($event)" (keydown.arrowright)="mueve(1)" (keydown.arrowleft)="mueve(-1)">

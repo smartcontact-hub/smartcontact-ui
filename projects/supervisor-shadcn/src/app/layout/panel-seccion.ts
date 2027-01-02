@@ -16,7 +16,7 @@ import { Aqui, type Sitio } from '@app/core/mapa';
       <div class="flex h-13 shrink-0 items-center gap-2 border-b px-4">
         <button hlmSidebarTrigger class="text-muted-foreground -ms-1.5" aria-label="Mostrar u ocultar el menú"></button>
         <hlm-separator orientation="vertical" class="me-1.5 h-4! self-center!" />
-        <span class="truncate text-sm font-medium tracking-tight">{{ s.nombre }}</span>
+        <span class="truncate text-sm font-medium">{{ s.nombre }}</span>
       </div>
       <nav [attr.aria-label]="s.nombre" class="sin-barra min-h-0 flex-1 overflow-y-auto p-2.5">
         <div class="desliza desliza-panel space-y-4">

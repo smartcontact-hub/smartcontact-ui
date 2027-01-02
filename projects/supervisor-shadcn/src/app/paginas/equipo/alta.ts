@@ -58,7 +58,7 @@ export class Alta {
   protected readonly valido = computed(() => this.nombre().trim().length > 2 && /.+@.+\..+/.test(this.correo()) && !this.repetido());
 
   protected crea(): void {
-    if (!this.valido()) return;
+    if (!this.valido() || !this.abierta()) return;
     const name = this.nombre().trim();
     const email = this.correo().trim();
     let clave: string;

@@ -1,11 +1,18 @@
 import { effect, type Signal, signal, type WritableSignal } from '@angular/core';
 
+/** Lo guardado por otra versión, o tocado a mano, puede no ser lo que se espera: entonces se empieza de cero. */
+const clase = (x: unknown) => (Array.isArray(x) ? 'lista' : x === null ? 'nada' : typeof x);
+const encaja = (leido: unknown, inicial: unknown) => clase(inicial) === 'nada' || clase(leido) === clase(inicial);
+
 /** Una señal que se acuerda de su valor entre visitas. Sin almacenamiento (navegador que lo bloquea), dura la página. */
 export function recordada<T>(clave: string, inicial: T): WritableSignal<T> {
   let valor = inicial;
   try {
     const guardado = localStorage.getItem(`shadcn-${clave}`);
-    if (guardado != null) valor = JSON.parse(guardado) as T;
+    if (guardado != null) {
+      const leido: unknown = JSON.parse(guardado);
+      if (encaja(leido, inicial)) valor = leido as T;
+    }
   } catch {
     // se queda el inicial
   }

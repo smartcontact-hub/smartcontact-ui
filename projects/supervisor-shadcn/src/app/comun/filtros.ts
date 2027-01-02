@@ -30,7 +30,7 @@ const MUCHAS = 8;
   template: `
     <hlm-popover align="start" sideOffset="6" [state]="abierto() ? 'open' : 'closed'" (stateChanged)="cambia($event === 'open')">
       <button hlmBtn hlmPopoverTrigger variant="outline" [size]="solo() ? 'icon' : 'default'" class="relative" [attr.aria-label]="solo() ? 'Filtrar' : null"><ng-icon name="lucideListFilter" /><span [class.sr-only]="solo()">Filtrar</span>@if (solo() && puestos().length) { <span class="bg-primary ring-background absolute -top-0.5 -right-0.5 size-2 rounded-full ring-2"></span> }</button>
-      <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-64 gap-1 p-1.5">
+      <hlm-popover-content nombre="Filtrar" *hlmPopoverPortal="let ctx" class="w-64 gap-1 p-1.5">
         @if (cual(); as f) {
           <button hlmBtn variant="ghost" size="sm" class="w-full justify-start px-1.5" (click)="dentro.set('')"><ng-icon name="lucideChevronLeft" />{{ f.nombre }}</button>
           @if (f.opciones.length > muchas) { <hlm-input-group><hlm-input-group-addon><ng-icon name="lucideSearch" /></hlm-input-group-addon><input hlmInputGroupInput [(appTexto)]="busca" placeholder="Buscar" [attr.aria-label]="'Buscar en ' + f.nombre" autocomplete="off" /></hlm-input-group> }

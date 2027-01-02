@@ -137,13 +137,17 @@ const MEDIDAS: readonly Medida[] = [
               <div class="mt-6">
                 <div class="overflow-x-auto">
                   <div class="grid min-w-[40rem] grid-cols-[5.5rem_repeat(13,minmax(0,1fr))] gap-0.5" role="table" aria-label="Llamadas perdidas por día y hora">
+                    <div role="row" class="contents">
                     <span role="columnheader"><span class="sr-only">Día</span></span>
                     @for (h of horas; track h) { <span role="columnheader" class="text-muted-foreground pb-1 text-center text-xs tabular-nums">{{ h }}:00</span> }
+                    </div>
                     @for (f of mp.filas; track f.dia) {
+                      <div role="row" class="contents">
                       <span role="rowheader" class="text-muted-foreground flex items-center text-sm first-letter:uppercase">{{ f.dia }}</span>
                       @for (c of f.celdas; track $index) {
                         <span role="cell" class="grid h-10 place-items-center rounded-sm text-xs tabular-nums transition-[outline-color] duration-150" [style.background]="c.fondo" [class]="c.fuerte ? 'text-white' : 'text-foreground'" [title]="c.titulo">{{ c.n ? c.pct : '' }}</span>
                       }
+                      </div>
                     }
                   </div>
                 </div>
