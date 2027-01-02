@@ -110,7 +110,8 @@ export class ConversationTableComponent {
    * Fecha y hora en UNA columna, con el día dicho como se dice: «Hoy · 12:50», «Ayer · 13:12» o
    * «vie, 11 sept · 12:50» (2026-09-14). Antes eran dos columnas y la fecha salía idéntica en
    * casi todas las filas, que es ruido que se lee catorce veces. El año solo aparece si no es el
-   * actual. Formato del navegador (`Intl`) con el idioma de la app.
+   * actual, y entonces en lugar del día de la semana: los dos juntos no caben en la columna y la fila
+   * bajaba a dos líneas. Formato del navegador (`Intl`) con el idioma de la app.
    */
   protected when(conv: Conversation): string {
     this.lang();
@@ -126,10 +127,9 @@ export class ConversationTableComponent {
         : daysAgo === 1
           ? t('yesterday')
           : new Intl.DateTimeFormat(this.language.locale(), {
-              weekday: 'short',
               day: 'numeric',
               month: 'short',
-              ...(yyyy === today.getFullYear() ? {} : { year: 'numeric' }),
+              ...(yyyy === today.getFullYear() ? { weekday: 'short' } : { year: 'numeric' }),
             }).format(day);
     return `${label}, ${conv.hour}`;
   }
@@ -168,9 +168,9 @@ export class ConversationTableComponent {
      * su ancho medido —lo más largo entre sus celdas y su cabecera en es/en/fr/pt,
      * más los 28px de relleno de Aura, redondeado a múltiplo de 7 (media unidad de
      * la escala)—; las de texto libre (Servicio, Origen, Grupo, Destino) no llevan
-     * ancho y se reparten lo que sobra. Remedido el 2026-09-13 con el ID a 133: a
-     * 1440 les tocan 169.5px y la más larga pide 152, así que nada se parte. A 1280
-     * les tocan 129.5 y no caben (las diez piden 1203 de 1153): las etiquetas
+     * ancho y se reparten lo que sobra. Remedido el 2027-01-02 con la fecha a 210: a
+     * 1440 les tocan 162.5px y la más larga pide 152, así que nada se parte. A 1280
+     * les tocan 122.5 y no caben (las diez piden 1231 de 1153): las etiquetas
      * recortan con puntos suspensivos (el `tag` del DS no se parte) y el texto
      * libre baja a dos líneas.
      *
@@ -178,8 +178,9 @@ export class ConversationTableComponent {
      * ordena `sortFn`. */
     return [
       { field: 'status', header: t('status'), width: '77px', cellTemplate: this.statusTpl() },
-      // 182: «sex., 13 de mar. · 12:50» (pt-BR) mide 150 + 28 de relleno, redondeado a 7.
-      { field: 'date', header: t('date'), width: '182px', sortable: true, cellTemplate: this.whenTpl() },
+      // 210: «30 de ago. de 2026, 20:58» (pt-BR), de otro año, mide 176 + 28 de relleno, redondeado a 7. Con 182,
+      // medido solo con fechas del año en curso, el 1 de enero las filas pasaron a dos líneas.
+      { field: 'date', header: t('date'), width: '210px', sortable: true, cellTemplate: this.whenTpl() },
       { field: 'service', header: t('service'), sortable: true, skeleton: 'tag', cellTemplate: this.servicePillTpl() },
       { field: 'origin', header: t('origin'), sortable: true, cellTemplate: this.textTpl() },
       { field: 'group', header: t('group'), sortable: true, skeleton: 'tag', cellTemplate: this.groupPillTpl() },
