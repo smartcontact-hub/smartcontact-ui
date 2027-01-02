@@ -1,0 +1,447 @@
+/*
+ * UNA PIEZA DEL LAB. La captura manda: va sobre un fondo teñido con el color de su tema, asomando por abajo como una
+ * ventana a medio abrir, y el texto queda fuera, sin caja. El tinte es lo que separa a ojo un tema de otro cuando todas
+ * las pantallas son blancas; es decorado, así que nunca es la única pista (el tema va escrito encima).
+ */
+
+/*
+ * Captura y texto son dos filas de la rejilla de fuera (`.lab-rejilla`): así, en la misma fila, todas las capturas acaban
+ * a la misma altura y todos los textos empiezan a la vez, también los de la grande, que lleva dos tarjetas al lado.
+ */
+:host {
+  --tinte: var(--sc-color-slate-500);
+
+  display: block;
+  min-width: 0;
+}
+
+:host(:not([data-forma='portada'])) {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+
+  .pz {
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+}
+
+.pz {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--sc-spacing-1);
+
+  &[data-tema='supervisor'] {
+    --tinte: var(--sc-color-sky-500);
+  }
+
+  &[data-tema='horarios'] {
+    --tinte: var(--sc-color-cyan-500);
+  }
+
+  &[data-tema='calendarios'] {
+    --tinte: var(--sc-color-emerald-500);
+  }
+
+  &[data-tema='voice-email'] {
+    --tinte: var(--sc-color-purple-500);
+  }
+
+  &[data-tema='academy'] {
+    --tinte: var(--sc-color-orange-500);
+  }
+
+  &[data-tema='sistema'] {
+    --tinte: var(--sc-color-red-500);
+  }
+
+  &[data-tema='presentaciones'] {
+    --tinte: var(--sc-color-amber-500);
+  }
+}
+
+/* ─────────── La captura ─────────── */
+
+.pz__muestra {
+  position: relative;
+  padding: var(--sc-spacing-1-5) var(--sc-spacing-1-5) 0;
+  overflow: hidden;
+  border-radius: var(--sc-radius-xl);
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklab, var(--tinte) var(--tinte-de, 30%), var(--sc-bg-surface)),
+    color-mix(in oklab, var(--tinte) var(--tinte-a, 12%), var(--sc-bg-surface))
+  );
+
+  /* Sobre negro, un tinte flojo es barro: más color y capturas un punto más bajas, que son todas blancas. */
+  :host-context(.sc-dark) & {
+    --tinte-de: 58%;
+    --tinte-a: 34%;
+  }
+}
+
+.pz__marco {
+  position: relative;
+  /* La captura, entera de ancho. Por abajo se esconde un poco: es lo que sube al pasar, sin despegarse del borde. */
+  aspect-ratio: 16 / 10;
+  margin-block-end: calc(-1 * var(--sc-spacing-1));
+  overflow: hidden;
+  border-radius: var(--sc-radius-md) var(--sc-radius-md) 0 0;
+  background: var(--sc-bg-surface);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 0.08),
+    0 1px 2px oklch(0 0 0 / 0.06),
+    0 12px 28px -8px oklch(0 0 0 / 0.22);
+  transition: transform var(--sc-transition-base) var(--demo-ease-salida);
+}
+
+.pz__captura {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  opacity: 0;
+
+  :host-context(.sc-dark) & {
+    filter: brightness(0.9);
+  }
+
+  transition: opacity var(--sc-transition-fast) ease-out;
+
+  &--vista {
+    opacity: 1;
+  }
+}
+
+.pz__sin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--sc-spacing-1-5);
+  color: var(--sc-text-secondary);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* La pista de que la tarjeta se abre: sale al pasar o al llegar con el teclado. Con el dedo no hace falta. */
+.pz__abrir {
+  position: absolute;
+  inset-block-start: var(--sc-spacing-0-75);
+  inset-inline-end: var(--sc-spacing-0-75);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  padding: var(--sc-spacing-0-5) var(--sc-spacing-0-75);
+  border-radius: 999px;
+  background: var(--sc-bg-surface);
+  box-shadow:
+    0 0 0 1px oklch(0 0 0 / 0.06),
+    0 4px 12px oklch(0 0 0 / 0.16);
+  color: var(--sc-text-primary);
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity var(--sc-transition-fast) ease-out,
+    transform var(--sc-transition-fast) ease-out;
+}
+
+@media (hover: hover) {
+  .pz:hover {
+    .pz__marco {
+      transform: translateY(calc(-1 * var(--sc-spacing-0-5)));
+    }
+
+    .pz__abrir {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.pz:has(.pz__enlace:focus-visible) .pz__abrir {
+  opacity: 1;
+  transform: none;
+}
+
+/* ─────────── El texto ─────────── */
+
+.pz__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-25);
+  /* Hasta la tarjeta de debajo. */
+  padding-bottom: var(--sc-spacing-1-5);
+}
+
+.pz__cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sc-spacing-1);
+}
+
+.pz__titulo {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* El enlace cubre la tarjeta entera; las pantallas y «Detalles» van por encima. */
+.pz__enlace {
+  color: var(--sc-text-primary);
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--sc-radius-xl);
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--sc-border-focus);
+      outline-offset: 4px;
+    }
+  }
+}
+
+.pz__linea {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--sc-text-secondary);
+  text-wrap: pretty;
+}
+
+.pz__pantallas {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sc-spacing-0-5);
+  width: fit-content;
+  margin: var(--sc-spacing-0-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pz__pantalla {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  padding: var(--sc-spacing-0-25) var(--sc-spacing-0-75);
+  border-radius: 999px;
+  background: var(--sc-bg-surface);
+  box-shadow: 0 0 0 1px var(--sc-border-default);
+  color: var(--sc-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+
+  /* Con el dedo, más alta. */
+  @media (pointer: coarse) {
+    padding-block: var(--sc-spacing-0-5);
+  }
+
+  transition:
+    color var(--sc-transition-fast) ease-out,
+    box-shadow var(--sc-transition-fast) ease-out;
+
+  &--vista,
+  &:hover {
+    box-shadow: 0 0 0 1px var(--sc-text-primary);
+    color: var(--sc-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Las miniaturas de la portada: acaban donde acaba la captura grande. */
+.pz__minis {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  order: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sc-spacing-1);
+  margin: var(--sc-spacing-0-75) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pz__mini {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--sc-spacing-0-5);
+  color: var(--sc-text-secondary);
+  text-decoration: none;
+  transition: color var(--sc-transition-fast) ease-out;
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--sc-radius-md);
+    box-shadow: 0 0 0 1px var(--sc-border-default);
+    transition: box-shadow var(--sc-transition-fast) ease-out;
+
+    :host-context(.sc-dark) & {
+      filter: brightness(0.9);
+    }
+  }
+
+  &:hover {
+    color: var(--sc-text-primary);
+
+    img {
+      box-shadow: 0 0 0 2px var(--sc-text-primary);
+    }
+  }
+
+  &:focus-visible {
+    border-radius: var(--sc-radius-md);
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 4px;
+  }
+}
+
+.pz__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sc-spacing-0-75);
+  margin: var(--sc-spacing-0-5) 0 0;
+  color: var(--sc-text-secondary);
+}
+
+.pz__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-5);
+  color: var(--sc-text-primary);
+
+  &::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--sc-color-slate-400);
+    content: '';
+  }
+
+  &[data-estado='oficial']::before,
+  &[data-estado='entregada']::before {
+    background: var(--sc-color-green-500);
+  }
+
+  &[data-estado='en-revision']::before {
+    background: var(--sc-color-amber-500);
+  }
+
+  &[data-estado='laboratorio']::before {
+    background: var(--sc-color-sky-500);
+  }
+
+  &[data-estado='en-espera']::before {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--sc-color-slate-400);
+  }
+}
+
+.pz__mas {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: var(--sc-spacing-0-25) var(--sc-spacing-0-5);
+  margin-inline-end: calc(-1 * var(--sc-spacing-0-5));
+  border: 0;
+  border-radius: var(--sc-radius-md);
+  background: transparent;
+  color: var(--sc-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--sc-transition-fast) ease-out,
+    color var(--sc-transition-fast) ease-out;
+
+  /* La zona que se pulsa, más alta que el texto. */
+  &::after {
+    position: absolute;
+    inset: calc(-1 * var(--sc-spacing-0-5)) 0;
+    content: '';
+  }
+
+  &:hover {
+    background: var(--sc-bg-subtle);
+    color: var(--sc-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* ─────────── La primera de un tema: lleva dos tarjetas al lado, una encima de otra ─────────── */
+
+@media (min-width: 64rem) {
+  :host([data-forma='grande']) {
+    grid-row: span 4;
+  }
+
+  .pz--grande {
+    .pz__muestra {
+      display: flex;
+      grid-row: 1 / 4;
+    }
+
+    .pz__marco {
+      flex: 1;
+      aspect-ratio: auto;
+    }
+
+    .pz__texto {
+      grid-row: 4;
+    }
+  }
+}
+
+/* ─────────── La portada: la captura a la izquierda y el texto al lado, en las mismas columnas que la rejilla ─────────── */
+
+@media (min-width: 64rem) {
+  .pz--portada {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--sc-spacing-1-5);
+
+    .pz__muestra {
+      grid-column: span 8;
+    }
+
+    .pz__texto {
+      grid-column: span 4;
+      gap: var(--sc-spacing-0-5);
+      padding-bottom: 0;
+    }
+
+    .pz__minis {
+      margin-top: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pz__marco,
+  .pz__abrir,
+  .pz__captura {
+    transition: none;
+  }
+
+  .pz:hover .pz__marco {
+    transform: none;
+  }
+}

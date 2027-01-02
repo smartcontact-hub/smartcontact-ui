@@ -5,7 +5,11 @@
     <router-outlet />
   </main>
 } @else {
-  <div class="demo-shell" [class.demo-shell--inicio]="esPortada()">
+  <div
+    class="demo-shell"
+    [class.demo-shell--inicio]="esPortada()"
+    [class.demo-shell--galeria]="ruta() === '/lab'"
+  >
     <header class="demo-top">
       @if (seccion()) {
         <button

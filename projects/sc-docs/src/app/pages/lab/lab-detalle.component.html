@@ -1,0 +1,116 @@
+@let p = pieza();
+<sc-custom-modal
+  [visible]="visible()"
+  (visibleChange)="visible.set(!!$event)"
+  [title]="p?.titulo ?? ''"
+  [subtitle]="p?.linea ?? null"
+  width="min(72rem, 94vw)"
+  bodyClass="sc-custom-modal__body--flush"
+  dismissableMask
+>
+  @if (p) {
+    @let s = p.pantallas[vista()];
+    <div class="dt">
+      <div class="dt__izq">
+        <a class="dt__captura" [href]="s.href" target="_blank" rel="noopener" [attr.aria-label]="'Abrir ' + s.label">
+          @if (s.captura) {
+            <img [src]="'/lab/' + s.captura + '.webp'" width="1280" height="800" alt="" />
+          }
+        </a>
+        @if (p.pantallas.length > 1) {
+          <div class="dt__tira" role="group" aria-label="Pantallas">
+            @for (o of p.pantallas; track o.href; let i = $index) {
+              <button class="dt__mini" type="button" [attr.aria-pressed]="vista() === i" (click)="vista.set(i)">
+                @if (o.captura) {
+                  <img [src]="'/lab/' + o.captura + '.webp'" width="1280" height="800" alt="" loading="lazy" />
+                }
+                <span class="sc-text-caption-semibold">{{ o.label }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="dt__der">
+        <a class="dt__abrir sc-text-body-semibold" [href]="s.href" target="_blank" rel="noopener">
+          Abrir{{ p.pantallas.length > 1 ? ' ' + s.label : '' }} <sc-icon name="arrow_outward" [size]="16" />
+        </a>
+
+        @if (s.behavior) {
+          <p class="dt__parrafo sc-text-body-regular">{{ s.behavior }}</p>
+        }
+
+        @if (p.estado || p.nota) {
+          <section>
+            <h3 class="dt__rotulo sc-text-caption-semibold">
+              {{ p.estado ? estado[p.estado] : 'Qué es' }}{{ p.fecha ? ', ' + fecha(p.fecha) : '' }}
+            </h3>
+            @if (p.nota) {
+              <p class="dt__parrafo sc-text-body-regular">{{ p.nota }}</p>
+            }
+          </section>
+        }
+
+        @if (p.mandos?.length) {
+          <section>
+            <h3 class="dt__rotulo sc-text-caption-semibold">Qué se toca</h3>
+            <ul class="dt__lista sc-text-body-regular">
+              @for (m of p.mandos; track m) {
+                <li>{{ m }}</li>
+              }
+            </ul>
+            @if (p.donde) {
+              <p class="dt__parrafo sc-text-body-regular">{{ p.donde }}</p>
+            }
+          </section>
+        }
+
+        @if (p.origen || p.fuente || p.prueba) {
+          <section>
+            <h3 class="dt__rotulo sc-text-caption-semibold">De dónde sale</h3>
+            @if (p.origen) {
+              <p class="dt__parrafo sc-text-body-regular">{{ p.origen }}</p>
+            }
+            @if (p.fuente) {
+              <a class="dt__enlace sc-text-body-semibold" [href]="p.fuente.href" target="_blank" rel="noopener">
+                {{ p.fuente.label }} en GitHub <sc-icon name="arrow_outward" [size]="16" />
+              </a>
+            }
+            @if (p.prueba) {
+              <a class="dt__enlace sc-text-body-semibold" [routerLink]="['/lab/pruebas', p.prueba]">
+                Prueba con personas <sc-icon name="arrow_forward" [size]="16" />
+              </a>
+            }
+          </section>
+        }
+
+        @if (p.historial?.length) {
+          <section>
+            <h3 class="dt__rotulo sc-text-caption-semibold">Versiones de antes</h3>
+            <ol class="dt__versiones">
+              @for (v of p.historial; track v.href) {
+                <li>
+                  <a class="dt__version" [href]="v.href" target="_blank" rel="noopener">
+                    <span class="sc-text-body-regular">{{ v.behavior }}</span>
+                    <time class="dt__fecha sc-text-caption-regular" [attr.datetime]="v.date">{{ fecha(v.date) }}</time>
+                  </a>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+
+        @if (p.figma?.length) {
+          <section>
+            <h3 class="dt__rotulo sc-text-caption-semibold">En Figma</h3>
+            @for (f of p.figma; track f.href) {
+              <a class="dt__enlace sc-text-body-semibold" [href]="f.href" target="_blank" rel="noopener">
+                {{ f.label }} <sc-icon name="arrow_outward" [size]="16" />
+              </a>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  }
+</sc-custom-modal>

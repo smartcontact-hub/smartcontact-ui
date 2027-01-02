@@ -153,7 +153,6 @@ export const IMG_PENDIENTES = {
   'projects/agent/src/app/components/agent-header/agent-header.component.ts': 1,
   'projects/agent/src/app/components/profile-card/profile-card.component.ts': 1,
   'projects/cuscare/src/app/core/layout/app-shell/nav-icon.component.ts': 1,
-  'projects/sc-docs/src/app/pages/lab/lab.component.html': 2,
   'projects/sc-docs/src/app/pages/reglas/rules-walkthrough.component.html': 7,
   'projects/sc-docs/src/app/pages/uso/usage-gallery.component.html': 2,
   'projects/supervisor/src/app/core/layout/sidebar/sidebar.component.html': 1,
