@@ -6,12 +6,25 @@
  * Un enlace fijo (`<hash>.sc-supervisor.pages.dev`) sirve ese build y solo ese; el de la rama cambia con cada push.
  */
 
-export type ExplorationStatus = 'oficial' | 'en-revision' | 'archivada';
+export type ExplorationStatus = 'oficial' | 'en-revision' | 'en-espera' | 'archivada';
 
 export interface ExplorationLink {
   readonly label: string;
   readonly href: string;
+  /** Su pantalla, tal cual se ve al abrirla: `public/lab/<captura>.webp`. La hace `npm run lab:captura`. */
+  readonly captura?: string;
 }
+
+/** De qué va: la galería del Lab agrupa y filtra por esto, no por cómo se hizo cada cosa. */
+export type LabTema =
+  | 'supervisor'
+  | 'horarios'
+  | 'calendarios'
+  | 'voice-email'
+  | 'academy'
+  | 'entregas'
+  | 'sistema'
+  | 'presentaciones';
 
 export interface ExplorationVersion {
   /** Fecha ISO del despliegue. */
@@ -35,7 +48,9 @@ export interface ExplorationOption extends ExplorationLink {
  */
 export interface Exploration {
   readonly id: string;
+  readonly tema: LabTema;
   readonly title: string;
+  readonly ticket?: string;
   /** La versión vigente: la que hay que abrir hoy. */
   readonly version: ExplorationVersion;
   /** Qué pregunta responde, en una frase. */
@@ -50,51 +65,52 @@ export interface Exploration {
    * no hay decisión; al decidir, la elegida pasa a `version` y las demás, a `history`.
    */
   readonly options?: readonly ExplorationOption[];
+  /** Las pantallas de la vigente que se enseñan en la tarjeta. Sin ellas, la de `live`. */
+  readonly pantallas?: readonly ExplorationLink[];
   /** Las versiones anteriores, de la más nueva a la más vieja. */
   readonly history: readonly ExplorationVersion[];
   readonly figma?: readonly ExplorationLink[];
 }
 
 export const EXPLORATION_STATUS_LABEL: Readonly<Record<ExplorationStatus, string>> = {
-  oficial: 'Oficial',
-  'en-revision': 'En revisión',
+  oficial: 'Decidida',
+  'en-revision': 'En prueba',
+  'en-espera': 'En espera',
   archivada: 'Archivada',
 };
 
+const REVAMP = 'https://claude-revamp-ui.sc-supervisor.pages.dev';
+const SUPERVISOR = 'https://sc-supervisor.pages.dev';
+
 export const EXPLORATIONS: readonly Exploration[] = [
   {
-    /* Rama claude/revamp-ui: una app aparte (projects/supervisor-shadcn) con la misma lógica y sin el DS. No se funde. */
-    id: 'desde-cero',
+    /* Rama claude/revamp-ui: una app aparte con los mismos datos. No se funde. */
+    id: 'revamp-ui',
+    tema: 'supervisor',
     title: 'Revamp UI',
     version: {
       date: '2027-01-02',
-      behavior: 'La plataforma entera rehecha en ocho secciones, sin nuestro sistema de diseño.',
-      href: 'https://claude-revamp-ui.sc-supervisor.pages.dev',
+      behavior: 'La plataforma entera, hecha desde cero en ocho secciones.',
+      href: REVAMP,
     },
-    objective: '¿Cómo la haría alguien que no ha visto la nuestra, con las mismas cosas por detrás?',
+    objective: '¿Cómo haría el Supervisor alguien que nunca lo ha visto?',
     status: 'en-revision',
-    statusNote: 'Es un experimento para ver lo que se nos escapa. Los datos son de ejemplo y lo que cambies se queda en tu navegador.',
-    live: {
-      label: 'claude-revamp-ui.sc-supervisor.pages.dev',
-      href: 'https://claude-revamp-ui.sc-supervisor.pages.dev',
-    },
-    options: [
-      {
-        label: 'Desde cero',
-        href: 'https://claude-revamp-ui.sc-supervisor.pages.dev',
-        behavior: 'Empieza por quién espera y a quién mover. El camino del cliente se ve dibujado de principio a fin.',
-      },
-      {
-        label: 'La de hoy',
-        href: 'https://sc-supervisor.pages.dev',
-        behavior: 'El prototipo con nuestro sistema de diseño, para compararlas.',
-      },
+    statusNote:
+      'Es un experimento para ver lo que se nos escapa. Los datos son de ejemplo y lo que cambies se queda en tu navegador.',
+    live: { label: 'claude-revamp-ui.sc-supervisor.pages.dev', href: REVAMP },
+    pantallas: [
+      { label: 'Ahora', href: REVAMP, captura: 'revamp-ui-ahora' },
+      { label: 'Conversaciones', href: `${REVAMP}/conversaciones`, captura: 'revamp-ui-conversaciones' },
+      { label: 'Recorridos', href: `${REVAMP}/recorridos`, captura: 'revamp-ui-recorridos' },
+      { label: 'Equipo', href: `${REVAMP}/equipo`, captura: 'revamp-ui-equipo' },
+      { label: 'Repositorios', href: `${REVAMP}/repositorios`, captura: 'revamp-ui-repositorios' },
     ],
     history: [],
   },
   {
     /* Fuera de este repo: la Academy es una web aparte, y cada versión tiene su propia dirección en Cloudflare Pages. */
     id: 'academy',
+    tema: 'academy',
     title: 'SmartContact Academy, dos versiones',
     version: {
       date: '2026-12-24',
@@ -113,11 +129,13 @@ export const EXPLORATIONS: readonly Exploration[] = [
       {
         label: 'Lecciones con voz',
         href: 'https://lecciones-con-voz.smartcontact-academy.pages.dev',
+        captura: 'academy-lecciones',
         behavior: 'Once lecciones en vídeo, doce minutos en total. La voz, en español; los subtítulos y la guía, en cuatro idiomas.',
       },
       {
         label: 'Una tarea, una pantalla',
         href: 'https://una-tarea-una-pantalla.smartcontact-academy.pages.dev',
+        captura: 'academy-tareas',
         behavior: 'Buscas lo que quieres hacer y ves los pasos junto a un vídeo corto, sin voz y también en cuatro idiomas.',
       },
     ],
@@ -125,7 +143,9 @@ export const EXPLORATIONS: readonly Exploration[] = [
   },
   {
     id: 'sidebar',
-    title: 'Sidebar del Supervisor (SISMAC-4340)',
+    tema: 'supervisor',
+    title: 'Sidebar del Supervisor',
+    ticket: 'SISMAC-4340',
     version: {
       date: '2026-09-16',
       behavior: 'No se cierra nada y recuerda lo abierto, también plegado y al recargar.',
@@ -139,6 +159,7 @@ export const EXPLORATIONS: readonly Exploration[] = [
     live: {
       label: 'comparar-sidebar.sc-supervisor.pages.dev/solo-sidebar',
       href: 'https://comparar-sidebar.sc-supervisor.pages.dev/solo-sidebar',
+      captura: 'sidebar-solo',
     },
     history: [
       {
@@ -176,6 +197,7 @@ export const EXPLORATIONS: readonly Exploration[] = [
   },
   {
     id: 'fichas',
+    tema: 'supervisor',
     title: 'Fichas de agente, grupo y usuario',
     version: {
       date: '2026-09-16',
@@ -190,6 +212,7 @@ export const EXPLORATIONS: readonly Exploration[] = [
     live: {
       label: 'comparar-fichas.sc-supervisor.pages.dev',
       href: 'https://comparar-fichas.sc-supervisor.pages.dev/admin/agentes?variante=e',
+      captura: 'fichas-grupo',
     },
     history: [
       {
@@ -226,6 +249,7 @@ export const EXPLORATIONS: readonly Exploration[] = [
   },
   {
     id: 'tablas',
+    tema: 'supervisor',
     title: 'Tablas con scroll',
     version: {
       date: '2026-09-14',
@@ -239,6 +263,7 @@ export const EXPLORATIONS: readonly Exploration[] = [
     live: {
       label: 'comparar-tabla-scroll.sc-supervisor.pages.dev',
       href: 'https://comparar-tabla-scroll.sc-supervisor.pages.dev/admin/agentes',
+      captura: 'tablas-scroll',
     },
     history: [
       {
@@ -254,25 +279,28 @@ export const EXPLORATIONS: readonly Exploration[] = [
      * último build que lo tenía. Sin etiqueta de archivo: desde la nube no se puede subir, y una que solo exista en
      * una copia rompe `explorations:check` en las demás. El `commit` es de `main`, que no se reescribe. */
     id: 'lab-admin',
-    title: 'Administración, tras el teardown',
+    tema: 'supervisor',
+    title: 'Administración, tras la revisión',
     version: {
       date: '2026-10-05',
       behavior: 'Cuatro pantallas de Administración rehechas con el teardown; el botón flotante apaga las reglas nuevas.',
       href: 'https://b26ebfb5.sc-supervisor.pages.dev/lab/admin/grupos',
       commit: 'f41d3ce6',
     },
-    objective: '¿Las 20 decisiones del teardown mejoran el alta y la edición de grupos y usuarios?',
+    objective: '¿Las 20 decisiones de la revisión mejoran el alta y la edición de grupos y usuarios?',
     status: 'archivada',
     statusNote:
       'Superada por los tipos de usuario con su plantilla (DD-132) y por las fichas de grupo, agente y usuario (DD-121, DD-122). El enlace abre el último build que la tenía.',
     live: {
       label: 'b26ebfb5.sc-supervisor.pages.dev/lab/admin',
       href: 'https://b26ebfb5.sc-supervisor.pages.dev/lab/admin/grupos',
+      captura: 'administracion',
     },
     history: [],
   },
   {
     id: 'email-voice',
+    tema: 'voice-email',
     title: 'Email, calcado de Voice y con índice',
     version: {
       date: '2026-12-17',
@@ -288,6 +316,10 @@ export const EXPLORATIONS: readonly Exploration[] = [
       label: 'sc-supervisor.pages.dev/admin/emails',
       href: 'https://sc-supervisor.pages.dev/admin/emails/cuentas/editar/1?seccion=correo',
     },
+    pantallas: [
+      { label: 'Cuenta', href: `${SUPERVISOR}/admin/emails/cuentas/editar/1?seccion=correo`, captura: 'email-cuenta' },
+      { label: 'Lista', href: `${SUPERVISOR}/admin/emails`, captura: 'email-cuentas' },
+    ],
     history: [
       {
         date: '2026-12-17',
@@ -317,6 +349,7 @@ export const EXPLORATIONS: readonly Exploration[] = [
   },
   {
     id: 'salir-tres-botones',
+    tema: 'supervisor',
     title: 'Salir sin guardar, con tres botones',
     version: {
       date: '2026-12-17',
@@ -330,6 +363,7 @@ export const EXPLORATIONS: readonly Exploration[] = [
     live: {
       label: 'claude-salir-tres-botones.sc-supervisor.pages.dev',
       href: 'https://claude-salir-tres-botones.sc-supervisor.pages.dev/admin/horarios/editar/1',
+      captura: 'salir-aviso',
     },
     history: [
       {
@@ -338,6 +372,25 @@ export const EXPLORATIONS: readonly Exploration[] = [
         href: 'https://sc-supervisor.pages.dev/admin/horarios/editar/1',
       },
     ],
+  },
+  {
+    id: 'enlace-academy',
+    tema: 'academy',
+    title: 'Cada pantalla, con su lección',
+    version: {
+      date: '2026-12-23',
+      behavior: 'Un «?» junto al nombre de la pantalla abre su lección de la Academy en otra pestaña.',
+      href: 'https://claude-enlace-academy.sc-supervisor.pages.dev/admin/grupos',
+    },
+    objective: '¿Ayuda tener la lección a mano, justo en la pantalla donde surge la duda?',
+    status: 'en-revision',
+    statusNote: 'Experimento en la rama claude/enlace-academy: el Supervisor de main no lo lleva.',
+    live: {
+      label: 'claude-enlace-academy.sc-supervisor.pages.dev',
+      href: 'https://claude-enlace-academy.sc-supervisor.pages.dev/admin/grupos',
+      captura: 'academy-enlace',
+    },
+    history: [],
   },
 ];
 
@@ -350,6 +403,7 @@ export const EXPLORATIONS: readonly Exploration[] = [
  */
 export interface Lab {
   readonly id: string;
+  readonly tema: LabTema;
   readonly title: string;
   /** La pregunta que se contesta tocando, no leyendo. */
   readonly question: string;
@@ -360,73 +414,97 @@ export interface Lab {
   readonly href: string;
   /** El dominio que se ve bajo el título. */
   readonly label: string;
+  /** Su pantalla (ver `ExplorationLink.captura`). Sin ella, la tarjeta sale con el nombre y sin imagen. */
+  readonly captura?: string;
+  /** Más de una pantalla, cada una con su captura. Sustituyen a la de `href`. */
+  readonly pantallas?: readonly ExplorationLink[];
+  /** Abre su tema, a lo grande, por delante de lo decidido. */
+  readonly abre?: boolean;
 }
 
 export const LABS: readonly Lab[] = [
   {
     /* Página suelta en `public/explorations/ola-grande/`: WebGL2 y JavaScript, sin librerías. */
     id: 'lab-ola-grande',
+    tema: 'presentaciones',
     title: 'Ola grande, el juego',
     question: '¿Hasta dónde llega un navegador en 3D, sin motor ni librerías?',
     controls: ['Girar y entrar en el tubo', 'Saltos y mortales'],
     where: 'Las flechas del teclado o, en el móvil, el dedo.',
     href: '/explorations/ola-grande/index.html',
     label: 'sc-doc.pages.dev/explorations/ola-grande',
+    captura: 'ola-grande',
   },
   {
     id: 'lab-simulador',
+    tema: 'supervisor',
+    abre: true,
     title: 'Centralita simulada',
     question: 'Si cambio un horario, un grupo o un agente, ¿qué les pasa al Dashboard y a Conversaciones?',
     controls: ['Velocidad del reloj', 'Ir a un lunes por la tarde o a un sábado', 'Cambiar algo en Administración'],
     where: 'La hora del mundo, arriba a la derecha, junto al avatar.',
-    href: 'https://claude-simulador-centralita.sc-supervisor.pages.dev/dashboard',
-    label: 'claude-simulador-centralita.sc-supervisor.pages.dev',
+    href: 'https://sc-supervisor.pages.dev/dashboard',
+    label: 'sc-supervisor.pages.dev/dashboard',
+    pantallas: [
+      { label: 'Dashboard', href: `${SUPERVISOR}/dashboard`, captura: 'simulador-dashboard' },
+      { label: 'Conversaciones', href: `${SUPERVISOR}/conversaciones`, captura: 'simulador-conversaciones' },
+    ],
   },
   {
     /* La versión del DS (DD-303): en main con el clon (DD-305). */
     id: 'lab-vui-horarios',
+    tema: 'voice-email',
     title: 'Diseñador VUI con horarios',
     question: '¿Cómo entra un horario de Repositorios en un nodo del VUI, y qué pasa si se cambia allí?',
     controls: ['Fase 1 o fase 2', 'Cambiar las horas de un nodo', 'Aplicado en, en Repositorios › Horarios'],
     where: 'Fase 1 y Fase 2, arriba a la derecha del servicio.',
     href: 'https://sc-supervisor.pages.dev/vui-designer/2',
     label: 'sc-supervisor.pages.dev',
+    captura: 'vui-designer',
   },
   {
     /* El clon del diseñador de producción (DD-305), en main. */
     id: 'lab-vui-clon',
+    tema: 'voice-email',
     title: 'Diseñador VUI como el de hoy, con horarios',
     question: '¿Cómo se ve la fase 1 de horarios en el Diseñador VUI que ya se usa, con su mismo aspecto?',
     controls: ['Condiciones › Horarios de cualquier nodo', 'Editar cualquier pestaña y guardar', 'Clic derecho en un nodo: añadir o eliminar'],
     where: 'Clic en un nodo y, en su panel, Condiciones › Horarios.',
     href: 'https://sc-supervisor.pages.dev/vui',
     label: 'sc-supervisor.pages.dev',
+    captura: 'vui-clon',
   },
   {
     id: 'lab-color-atencion',
+    tema: 'sistema',
     title: 'Color de atención',
     question: '¿Qué color lleva el botón principal, cómo queda en el resto de la interfaz y qué implica en los tokens?',
     controls: ['Ocho colores', 'Solo el botón o toda la variable', 'Tema'],
     where: 'Los mandos encima de la muestra y de las capturas.',
     href: '/#/color-de-atencion',
     label: 'sc-doc.pages.dev/#/color-de-atencion',
+    captura: 'color-atencion',
   },
   {
     id: 'lab-sidebar',
+    tema: 'supervisor',
     title: 'Sidebar, el de PrimeNG',
     question: '¿Cómo se comporta el menú lateral en cada modo, y cuál queremos?',
     controls: ['Inset', 'Responsive', 'Drawer o Slim'],
     where: 'La barra de mandos, arriba de la página.',
     href: 'https://sc-supervisor.pages.dev/lab/sidebar',
     label: 'sc-supervisor.pages.dev/lab/sidebar',
+    captura: 'lab-sidebar',
   },
   {
     id: 'lab-tabla',
+    tema: 'supervisor',
     title: 'Tabla, dentro del Supervisor',
     question: '¿Cómo se ve una tabla real dentro de la app, no aislada en un lienzo?',
     controls: ['Tema', 'Sidebar desplegado', 'Densidad', 'Viewport'],
     where: 'El botón flotante, abajo a la derecha.',
     href: 'https://sc-supervisor.pages.dev/lab/tabla',
     label: 'sc-supervisor.pages.dev/lab/tabla',
+    captura: 'lab-tabla',
   },
 ];

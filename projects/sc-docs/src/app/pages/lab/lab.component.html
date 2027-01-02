@@ -1,357 +1,126 @@
-<!-- Degradados del Lab, una sola vez: los usan la forma del título y las ilustraciones de las tarjetas
-     (`lab-arte.component.ts`). Los colores, de la paleta del DS (ver la hoja). -->
-<svg class="lab-defs" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="lab-grad-mar" x1="0" y1="0" x2="1" y2="1">
-      <stop class="lab-stop--cian" offset="0" />
-      <stop class="lab-stop--cielo" offset="0.55" />
-      <stop class="lab-stop--hondo" offset="1" />
-    </linearGradient>
-    <radialGradient id="lab-grad-esfera" cx="0.32" cy="0.3" r="0.8">
-      <stop class="lab-stop--brillo" offset="0" />
-      <stop class="lab-stop--cian" offset="0.28" />
-      <stop class="lab-stop--cielo" offset="0.7" />
-      <stop class="lab-stop--hondo" offset="1" />
-    </radialGradient>
-    <radialGradient id="lab-grad-lima" cx="0.4" cy="0.6" r="0.6">
-      <stop class="lab-stop--lima" offset="0" />
-      <stop class="lab-stop--cian" offset="0.6" stop-opacity="0.9" />
-      <stop class="lab-stop--cielo" offset="1" stop-opacity="0" />
-    </radialGradient>
-    <linearGradient id="lab-grad-cristal" x1="0" y1="0" x2="1" y2="1">
-      <stop class="lab-stop--cian" offset="0" stop-opacity="0.85" />
-      <stop class="lab-stop--cielo" offset="1" stop-opacity="0.75" />
-    </linearGradient>
-  </defs>
-</svg>
+<header class="lab-cabeza">
+  <div class="lab-ancho lab-cabeza__fila">
+    <div>
+      <h1 class="lab-cabeza__titulo">
+        <span class="lab-cabeza__marca sc-text-h1-regular">Lab</span>
+        <span class="lab-cabeza__producto sc-text-h1-regular">lo que estamos probando</span>
+      </h1>
+      <p class="lab-cabeza__sub sc-text-h3-regular">Los prototipos del equipo. Pulsa uno y se abre en otra pestaña.</p>
+    </div>
+    <!-- La mascota de obras, de pie sobre la barra: el Lab es la parte de la doc en obras. Decorado. -->
+    <app-mascota class="lab-cabeza__mascota" />
+  </div>
+</header>
 
-<!-- ── TÍTULO ───────────────────────────────────────────────────────────────────────────────────
-     Como la portada: centrado sobre el gris, con la forma de la esquina. Aquí la forma suelta burbujas, que es lo que
-     hace un laboratorio. Debajo, el índice: cada familia con su cifra, a un clic. -->
-<section class="lab-hero">
-  <svg class="lab-hero__forma" viewBox="0 0 420 260" aria-hidden="true" focusable="false">
-    <g class="lab-hero__esfera">
-      <circle cx="300" cy="70" r="150" fill="url(#lab-grad-esfera)" />
-    </g>
-    <g class="lab-hero__cristal">
-      <rect x="70" y="-60" width="230" height="200" rx="28" transform="rotate(-16 185 40)" fill="url(#lab-grad-cristal)" />
-    </g>
-    <g class="lab-hero__brillo">
-      <circle cx="230" cy="120" r="70" fill="url(#lab-grad-lima)" opacity="0.85" />
-    </g>
-  </svg>
-  <svg class="lab-hero__burbujas" viewBox="0 0 200 260" aria-hidden="true" focusable="false">
-    <circle class="lab-burbuja" cx="40" cy="220" r="14" fill="url(#lab-grad-esfera)" />
-    <circle class="lab-burbuja" cx="120" cy="240" r="9" fill="url(#lab-grad-esfera)" />
-    <circle class="lab-burbuja" cx="80" cy="250" r="6" fill="url(#lab-grad-lima)" />
-    <circle class="lab-burbuja" cx="160" cy="230" r="11" fill="url(#lab-grad-cristal)" />
-  </svg>
-  <!-- La mascota de obras, de pie en el suelo del título y entre las burbujas: el Lab es la parte de la doc en obras.
-       Decorado; con poco ancho se va, para no pisar el título. -->
-  <app-mascota class="lab-hero__mascota" />
-
-  <h1 class="lab-hero__titulo sc-text-h1-regular">
-    <span class="lab-hero__marca">Lab</span>
-    <span class="lab-hero__producto">lo que estamos probando</span>
-  </h1>
-  <p class="lab-hero__sub sc-text-h3-regular">
-    Ideas a medio cocer, laboratorios para tocar y los enlaces de cada día. Nada de aquí es todavía el sistema.
-  </p>
-</section>
-
-<div class="lab-pagina">
-  <nav class="lab-indice" aria-label="Secciones de esta página">
-    @for (s of sections; track s.id) {
-      <button class="lab-indice__item" type="button" (click)="goTo(s.id)">
-        <sc-icon-tile [icon]="s.icon" size="sm" [tone]="s.id === 'horarios' ? 'brand' : 'default'" />
-        <span class="lab-indice__texto">
-          <span class="lab-indice__label sc-text-body-semibold">{{ s.label }}</span>
-          <span class="lab-indice__hint sc-text-caption-regular">{{ s.hint }}</span>
-        </span>
-        <span class="lab-indice__cifra sc-text-subtitle-semibold">{{ s.count }}</span>
-      </button>
-    }
-  </nav>
-
-  <!-- ── HORARIOS ───────────────────────────────────────────────────────────────────────────────
-       El frente que se está probando ahora, en la tarjeta grande: cada rama ponía su tarjeta en el Lab de SU rama, y
-       aquí, que se sirve desde `main`, no salía ninguna. -->
-  <section class="lab-sec lab-sec--primera" id="sec-horarios" aria-labelledby="t-horarios">
-    <app-lab-horarios />
-  </section>
-
-  <!-- ── PRUEBAS ────────────────────────────────────────────────────────────────────────────────
-       Versiones que se desempatan con personas (DD-256). La tarjeta lleva a la sala de control: los enlaces de cada
-       persona, qué hacer en la sesión y el veredicto con lo que vayan mandando. El plan vive en `pruebas.data.ts`. -->
-  <section class="lab-sec" id="sec-pruebas" aria-labelledby="t-pruebas">
-    <header class="lab-sec__cabeza">
-      <sc-icon-tile icon="ads_click" />
-      <div>
-        <h2 id="t-pruebas" class="lab-sec__titulo sc-text-h2-semibold">Pruebas con personas</h2>
-        <p class="lab-sec__lead sc-text-body-regular">
-          Para desempatar versiones: cada persona hace la misma tarea en todas, y el resultado dice cuál gana o que no
-          se puede saber.
-        </p>
-      </div>
-    </header>
-
-    <div class="lab-dos">
-      @for (pr of pruebas; track pr.id) {
-        <article class="lab-tarjeta" [attr.aria-labelledby]="'prueba-' + pr.id">
-          <div class="lab-tarjeta__arte">
-            <app-lab-arte tema="prueba" />
-            <sc-tag class="lab-tarjeta__estado" [severity]="pruebaSeverity(pr.estado)" [value]="estadoPrueba[pr.estado]" />
-          </div>
-
-          <div class="lab-tarjeta__cuerpo">
-            <h3 [id]="'prueba-' + pr.id" class="lab-tarjeta__titulo sc-text-subtitle-semibold">{{ pr.titulo }}</h3>
-            <p class="lab-tarjeta__q sc-text-body-regular">{{ pr.pregunta }}</p>
-            @if (pr.resultado) {
-              <p class="lab-tarjeta__nota sc-text-caption-regular">{{ pr.resultado.resumen }}</p>
-            }
-
-            <div class="lab-tarjeta__pie">
-              <a class="lab-enlace sc-text-body-semibold" [routerLink]="['/lab/pruebas', pr.id]">
-                Abrir <sc-icon name="arrow_forward" [size]="16" />
-              </a>
-              <span class="lab-tarjeta__donde sc-text-caption-regular">
-                {{ pr.personas }} personas · {{ pr.versiones.length }} versiones
-              </span>
-            </div>
-          </div>
-        </article>
+<!-- Se queda a la vista al bajar: con casi cuarenta piezas, es como se llega a una. -->
+<div class="lab-barra" #barra>
+  <div class="lab-ancho lab-barra__fila">
+    <div class="lab-filtros" role="group" aria-label="Filtrar por tema">
+      @for (f of filtros; track f.id) {
+        <button
+          class="lab-filtro sc-text-body-semibold"
+          type="button"
+          [attr.aria-pressed]="filtro() === f.id"
+          (click)="filtrar(f.id)"
+        >
+          {{ f.label }}
+        </button>
       }
     </div>
-  </section>
+    <sc-search class="lab-barra__buscar" placeholder="Buscar en el Lab" [(value)]="busqueda" />
+  </div>
+</div>
 
-  <!-- ── EXPLORACIONES ──────────────────────────────────────────────────────────────────────────
-       Versiones que se compararon. Cada tarjeta lleva el esquema de lo que prueba y su estado encima: verde
-       decidida, ámbar esperando, sin color archivada. El estado sale de `explorations.data.ts`. -->
-  <section class="lab-sec" id="sec-exploraciones" aria-labelledby="t-exploraciones">
-    <header class="lab-sec__cabeza">
-      <sc-icon-tile icon="compare" />
-      <div>
-        <h2 id="t-exploraciones" class="lab-sec__titulo sc-text-h2-semibold">Exploraciones</h2>
-        <p class="lab-sec__lead sc-text-body-regular">
-          Cada versión que se probó, con un enlace que no caduca y en qué quedó.
-        </p>
+<div class="lab-ancho lab-galeria" aria-live="polite">
+  @if (enPrueba(); as portada) {
+    <section class="lab-seccion" aria-labelledby="t-en-prueba">
+      <h2 id="t-en-prueba" class="lab-seccion__titulo sc-text-h2-semibold">En prueba</h2>
+      <app-lab-pieza [pieza]="portada" forma="portada" primera (detalles)="ver(portada)" />
+      <div class="lab-rejilla">
+        @for (h of pruebas.piezas; track h.pieza.id) {
+          <app-lab-pieza
+            [class]="'lab-hueco lab-hueco--' + h.hueco"
+            [pieza]="h.pieza"
+            [forma]="h.hueco === 'entera' ? 'portada' : 'normal'"
+            (detalles)="ver(h.pieza)"
+          />
+        }
       </div>
-    </header>
+    </section>
+  }
 
-    <div class="lab-dos">
-      @for (ex of explorations; track ex.id) {
-        <article class="lab-tarjeta" [attr.aria-labelledby]="'expl-' + ex.id">
-          <div class="lab-tarjeta__arte">
-            <app-lab-arte [tema]="ex.id" [apagada]="ex.status === 'archivada'" />
-            <sc-tag class="lab-tarjeta__estado" [severity]="statusSeverity(ex.status)" [value]="statusLabel[ex.status]" />
-          </div>
+  @for (s of secciones(); track s.id) {
+    <section class="lab-seccion" [attr.aria-labelledby]="'t-' + s.id">
+      <h2 [id]="'t-' + s.id" class="lab-seccion__titulo sc-text-h2-semibold">{{ s.titulo }}</h2>
+      <div class="lab-rejilla">
+        @for (h of s.piezas; track h.pieza.id) {
+          <app-lab-pieza
+            [class]="'lab-hueco lab-hueco--' + h.hueco"
+            [pieza]="h.pieza"
+            [forma]="h.hueco === 'entera' ? 'portada' : h.hueco === 'grande' ? 'grande' : 'normal'"
+            (detalles)="ver(h.pieza)"
+          />
+        }
+      </div>
+    </section>
+  }
 
-          <div class="lab-tarjeta__cuerpo">
-            <p class="lab-tarjeta__fecha sc-text-caption-regular">{{ fecha(ex.version.date) }}</p>
-            <h3 [id]="'expl-' + ex.id" class="lab-tarjeta__titulo sc-text-subtitle-semibold">{{ ex.title }}</h3>
-            <p class="lab-tarjeta__q sc-text-body-regular">{{ ex.objective }}</p>
-            @if (ex.statusNote) {
-              <p class="lab-tarjeta__nota sc-text-caption-regular">{{ ex.statusNote }}</p>
-            }
-
-            @if (ex.options) {
-              <!-- Sin decisión: las versiones, una al lado de otra y con el mismo peso. -->
-              <ul class="lab-opciones" [attr.aria-label]="'Versiones de ' + ex.title">
-                @for (o of ex.options; track o.href) {
-                  <li class="lab-opciones__item">
-                    <a class="lab-enlace sc-text-body-semibold" [href]="o.href" target="_blank" rel="noopener">
-                      {{ o.label }} <sc-icon name="arrow_outward" [size]="16" />
-                    </a>
-                    <span class="lab-tarjeta__nota sc-text-caption-regular">{{ o.behavior }}</span>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <div class="lab-tarjeta__pie">
-                <a class="lab-enlace sc-text-body-semibold" [href]="ex.live.href" target="_blank" rel="noopener">
-                  Abrir <sc-icon name="arrow_outward" [size]="16" />
-                </a>
-                <span class="lab-tarjeta__donde sc-text-caption-regular">{{ ex.live.label }}</span>
-              </div>
-            }
-
-            <!-- El historial, plegado: es la mayor parte del texto y casi nunca es lo que se viene a buscar. -->
-            @if (ex.history.length || ex.figma?.length) {
-              <details class="lab-mas">
-                <summary class="lab-mas__resumen sc-text-caption-semibold">
-                  <sc-icon class="lab-mas__galon" name="expand_more" [size]="16" />
-                  {{ ex.history.length }} versión(es) anterior(es){{ ex.figma?.length ? ' · Figma' : '' }}
-                </summary>
-
-                <ol class="lab-versiones">
-                  @for (v of ex.history; track v.href) {
-                    <li>
-                      <a class="lab-version" [href]="v.href" target="_blank" rel="noopener">
-                        <span class="lab-version__fecha sc-text-caption-regular">{{ fecha(v.date) }}</span>
-                        <span class="sc-text-caption-regular">{{ v.behavior }}</span>
-                      </a>
-                    </li>
-                  }
-                  @for (f of ex.figma; track f.href) {
-                    <li>
-                      <a class="lab-version" [href]="f.href" target="_blank" rel="noopener">
-                        <span class="lab-version__fecha sc-text-caption-regular">Figma</span>
-                        <span class="sc-text-caption-regular">{{ f.label }}</span>
-                      </a>
-                    </li>
-                  }
-                </ol>
-              </details>
-            }
-          </div>
-        </article>
-      }
+  @if (vacio()) {
+    <div class="lab-vacio">
+      <h2 class="sc-text-subtitle-semibold">Nada con «{{ busqueda().trim() }}»</h2>
+      <sc-button variant="secondary" label="Ver todo" (clicked)="limpiar()" />
     </div>
-  </section>
+  }
 
-  <!-- ── LABORATORIOS ───────────────────────────────────────────────────────────────────────────
-       Una página con su conmutador dentro: no hay nada que comparar por fuera. Lo que se toca, en pastillas grises,
-       que son pistas y no botones. -->
-  <section class="lab-sec" id="sec-laboratorios" aria-labelledby="t-laboratorios">
-    <header class="lab-sec__cabeza">
-      <sc-icon-tile icon="science" />
-      <div>
-        <h2 id="t-laboratorios" class="lab-sec__titulo sc-text-h2-semibold">Laboratorios</h2>
-        <p class="lab-sec__lead sc-text-body-regular">
-          Una sola página con el conmutador dentro: comparas sin cambiar de pestaña.
-        </p>
-      </div>
-    </header>
+  @if (verEnlaces()) {
+    <section class="lab-seccion" aria-labelledby="t-enlaces">
+      <h2 id="t-enlaces" class="lab-seccion__titulo sc-text-h2-semibold">Enlaces</h2>
 
-    <div class="lab-tres">
-      @for (lab of labs; track lab.id) {
-        <article class="lab-tarjeta" [attr.aria-labelledby]="'lab-' + lab.id">
-          <div class="lab-tarjeta__arte">
-            <app-lab-arte [tema]="lab.id" />
-          </div>
+      <ul class="lab-apps" aria-label="En producción">
+        @for (a of apps; track a.href) {
+          <li>
+            <a class="lab-app" [href]="a.href" target="_blank" rel="noopener">
+              <img class="lab-app__captura" [src]="'/lab/' + a.captura + '.webp'" width="1280" height="800" alt="" loading="lazy" />
+              <span class="lab-app__nombre sc-text-body-semibold">{{ a.label }}</span>
+              <span class="lab-app__meta sc-text-caption-regular">{{ a.meta }}</span>
+            </a>
+          </li>
+        }
+      </ul>
 
-          <div class="lab-tarjeta__cuerpo">
-            <h3 [id]="'lab-' + lab.id" class="lab-tarjeta__titulo sc-text-subtitle-semibold">{{ lab.title }}</h3>
-            <p class="lab-tarjeta__q sc-text-body-regular">{{ lab.question }}</p>
-            <ul class="lab-mandos" [attr.aria-label]="'Lo que se toca en ' + lab.title">
-              @for (c of lab.controls; track c) {
-                <li class="lab-mandos__item sc-text-caption-regular">{{ c }}</li>
-              }
-            </ul>
-            <p class="lab-tarjeta__nota sc-text-caption-regular">{{ lab.where }}</p>
-
-            <div class="lab-tarjeta__pie">
-              <a class="lab-enlace sc-text-body-semibold" [href]="lab.href" target="_blank" rel="noopener">
-                Abrir <sc-icon name="arrow_outward" [size]="16" />
-              </a>
-              <span class="lab-tarjeta__donde sc-text-caption-regular">{{ lab.label }}</span>
-            </div>
-          </div>
-        </article>
-      }
-    </div>
-  </section>
-
-  <!-- ── ENLACES ────────────────────────────────────────────────────────────────────────────────
-       Una agenda: un destino por fila, el dominio debajo y nada más. Lo que hace cada sitio se cuenta en el sitio. -->
-  <section class="lab-sec" id="sec-enlaces" aria-labelledby="t-enlaces">
-    <header class="lab-sec__cabeza">
-      <sc-icon-tile icon="link" />
-      <div>
-        <h2 id="t-enlaces" class="lab-sec__titulo sc-text-h2-semibold">Enlaces</h2>
-        <p class="lab-sec__lead sc-text-body-regular">Lo desplegado, el repositorio y el Kit, para no memorizar URLs.</p>
-      </div>
-    </header>
-
-    <div class="lab-agenda">
-      <svg class="lab-agenda__trazo" viewBox="0 0 200 120" aria-hidden="true" focusable="false">
-        <path pathLength="1" d="M200 20 C150 24 140 70 100 74 C70 78 50 50 20 60" />
-        <circle cx="100" cy="74" r="12" />
-        <circle cx="100" cy="74" r="5" />
-        <circle cx="20" cy="60" r="12" />
-        <circle cx="20" cy="60" r="5" />
-      </svg>
-
-      <div class="lab-agenda__grupos">
-        @for (group of linkGroups; track group.title) {
-          <section class="lab-grupo" [attr.aria-label]="group.title">
-            <h3 class="lab-grupo__titulo sc-text-caption-semibold">
-              <sc-icon [name]="group.icon" [size]="16" />
-              {{ group.title }}
-            </h3>
-            <ul class="lab-grupo__lista">
-              @for (link of group.links; track link.label) {
+      <div class="lab-agenda">
+        @for (g of enlaces; track g.titulo) {
+          <div>
+            <h3 class="lab-agenda__titulo sc-text-body-regular">{{ g.titulo }}</h3>
+            <ul class="lab-agenda__lista">
+              @for (e of g.enlaces; track e.label) {
                 <li>
-                  @if (link.route) {
-                    <a class="lab-fila" [routerLink]="link.route">
-                      <span class="lab-fila__label sc-text-body-semibold">{{ link.label }}</span>
-                      <span class="lab-fila__meta sc-text-caption-regular">En este sitio</span>
-                      <sc-icon class="lab-fila__flecha" name="chevron_right" [size]="16" />
+                  @if (e.route) {
+                    <a class="lab-fila" [routerLink]="e.route">
+                      <span class="sc-text-body-semibold">{{ e.label }}</span>
+                      <span class="lab-fila__meta sc-text-caption-regular">{{ e.meta }}</span>
                     </a>
-                  } @else if (link.href) {
-                    <a class="lab-fila" [href]="link.href" target="_blank" rel="noopener">
-                      <span class="lab-fila__label sc-text-body-semibold">{{ link.label }}</span>
-                      <span class="lab-fila__meta sc-text-caption-regular">{{ link.meta }}</span>
-                      <sc-icon class="lab-fila__flecha" name="arrow_outward" [size]="16" />
+                  } @else {
+                    <a class="lab-fila" [href]="e.href" target="_blank" rel="noopener">
+                      <span class="sc-text-body-semibold"
+                        >{{ e.label }} <sc-icon name="arrow_outward" [size]="16"
+                      /></span>
+                      <span class="lab-fila__meta sc-text-caption-regular">{{ e.meta }}</span>
                     </a>
                   }
                 </li>
               }
             </ul>
-          </section>
+          </div>
         }
       </div>
 
-      <p class="lab-agenda__nota sc-text-caption-regular">
-        <sc-icon name="info" [size]="16" />
-        <span>
-          <strong>Preview por rama:</strong> cada rama publica su copia en
-          <code>&lt;rama&gt;.sc-supervisor.pages.dev</code>, con guiones en vez de barras y
-          <strong>cortada a 28 caracteres</strong> (medido el 2026-09-22).
-        </span>
+      <p class="lab-nota sc-text-caption-regular">
+        Cada rama publica su copia en <code>&lt;rama&gt;.sc-supervisor.pages.dev</code>, con guiones en vez de barras y
+        cortada a 28 caracteres.
       </p>
-    </div>
-  </section>
-
-  <!-- ── GUARDADO ───────────────────────────────────────────────────────────────────────────────
-       Bocetos sueltos que no son ni exploración ni laboratorio: se miran. Al final, que es el sitio que les toca. -->
-  <section class="lab-sec" id="sec-guardado" aria-labelledby="t-guardado">
-    <header class="lab-sec__cabeza">
-      <sc-icon-tile icon="bookmark" />
-      <div>
-        <h2 id="t-guardado" class="lab-sec__titulo sc-text-h2-semibold">Guardado</h2>
-        <p class="lab-sec__lead sc-text-body-regular">Bocetos que aún no son del sistema. Se miran, no se comparan.</p>
-      </div>
-    </header>
-
-    <div class="lab-dos">
-      @for (g of guardado; track g.href) {
-        <article class="lab-tarjeta">
-          <div class="lab-tarjeta__arte lab-tarjeta__arte--muestra" [class.lab-tarjeta__arte--imagen]="g.preview === 'imagen'">
-            @if (g.src) {
-              <iframe [src]="g.src" [title]="g.title + ', prototipo'" loading="lazy"></iframe>
-            } @else {
-              <img [src]="g.href" [alt]="g.alt" loading="lazy" />
-            }
-          </div>
-          <div class="lab-tarjeta__cuerpo">
-            <h3 class="lab-tarjeta__titulo sc-text-subtitle-semibold">{{ g.title }}</h3>
-            <!-- Quién lo hizo, como en Horarios: avatar, nombre y lo demás en caption. -->
-            <p class="lab-autor">
-              <span class="lab-autor__avatar" aria-hidden="true">
-                <sc-avatar [label]="g.autor.iniciales" [labelColor]="g.autor.color" />
-              </span>
-              <span class="lab-autor__nombre sc-text-caption-semibold">{{ g.autor.nombre }}</span>
-              <span class="lab-autor__meta sc-text-caption-regular">{{ g.meta }}</span>
-            </p>
-            <div class="lab-tarjeta__pie">
-              <a class="lab-enlace sc-text-body-semibold" [href]="g.href" target="_blank" rel="noopener">
-                Abrir <sc-icon name="arrow_outward" [size]="16" />
-              </a>
-            </div>
-          </div>
-        </article>
-      }
-    </div>
-  </section>
+    </section>
+  }
 </div>
+
+<app-lab-detalle [visible]="detalle()" (visibleChange)="cambiaDetalle($event)" [pieza]="abierta()" />

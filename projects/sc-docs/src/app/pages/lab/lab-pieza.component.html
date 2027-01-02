@@ -1,0 +1,103 @@
+@let p = pieza();
+<article
+  class="pz"
+  [class]="'pz--' + forma()"
+  [attr.data-tema]="p.tema"
+  [attr.aria-labelledby]="'pz-' + p.id"
+  (mouseleave)="mirada.set(null)"
+>
+  <div class="pz__muestra">
+    <div class="pz__marco">
+      @for (s of p.pantallas; track s.href; let i = $index) {
+        @if (s.captura && pedidas().has(i)) {
+          <img
+            class="pz__captura"
+            [class.pz__captura--vista]="vista() === i"
+            [src]="'/lab/' + s.captura + '.webp'"
+            width="1280"
+            height="800"
+            alt=""
+            [attr.loading]="primera() ? 'eager' : 'lazy'"
+            decoding="async"
+          />
+        }
+      }
+      @if (!pantalla().captura) {
+        <!-- Una rama que apunta su tarjeta sin captura no deja un hueco: sale su nombre. -->
+        <span class="pz__sin sc-text-h3-semibold" aria-hidden="true">{{ p.titulo }}</span>
+      }
+    </div>
+    <span class="pz__abrir sc-text-caption-semibold" aria-hidden="true">
+      Abrir <sc-icon name="arrow_outward" [size]="16" />
+    </span>
+  </div>
+
+  <div class="pz__texto">
+    <div class="pz__cabeza">
+      <h3 class="pz__titulo" [class]="forma() === 'portada' ? 'sc-text-title-semibold' : 'sc-text-subtitle-semibold'">
+        <a class="pz__enlace" [id]="'pz-' + p.id" [href]="pantalla().href" target="_blank" rel="noopener">{{
+          p.titulo
+        }}</a>
+      </h3>
+      <button
+        class="pz__mas sc-text-caption-semibold"
+        type="button"
+        [attr.aria-label]="'Detalles de ' + p.titulo"
+        (click)="detalles.emit()"
+      >
+        Detalles
+      </button>
+    </div>
+    <p class="pz__linea sc-text-body-regular">{{ p.linea }}</p>
+
+    @if (enMinis()) {
+      <ul class="pz__minis" [attr.aria-label]="'Más pantallas de ' + p.titulo">
+        @for (s of p.pantallas; track s.href; let i = $index) {
+          @if (i) {
+            <li>
+              <a class="pz__mini" [href]="s.href" target="_blank" rel="noopener" (mouseenter)="mirar(i)" (focus)="mirar(i)">
+                <img [src]="'/lab/' + s.captura + '.webp'" width="1280" height="800" alt="" decoding="async" />
+                <span class="sc-text-caption-semibold">{{ s.label }}</span>
+              </a>
+            </li>
+          }
+        }
+      </ul>
+    } @else if (varias() || p.prueba) {
+      <ul class="pz__pantallas" [attr.aria-label]="'Pantallas de ' + p.titulo">
+        @if (varias()) {
+          @for (s of p.pantallas; track s.href; let i = $index) {
+            <li>
+              <a
+                class="pz__pantalla sc-text-caption-semibold"
+                [class.pz__pantalla--vista]="mirada() === i"
+                [href]="s.href"
+                target="_blank"
+                rel="noopener"
+                (mouseenter)="mirar(i)"
+                (focus)="mirar(i)"
+                >{{ s.label }} <sc-icon name="arrow_outward" [size]="14"
+              /></a>
+            </li>
+          }
+        }
+        @if (p.prueba) {
+          <li>
+            <a class="pz__pantalla sc-text-caption-semibold" [routerLink]="['/lab/pruebas', p.prueba]">
+              <sc-icon name="groups" [size]="16" /> Prueba con personas
+            </a>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (p.estado) {
+      <p class="pz__meta sc-text-caption-regular">
+        <span class="pz__estado" [attr.data-estado]="p.estado">{{ estado[p.estado] }}</span>
+        @if (p.fecha) {
+          <time [attr.datetime]="p.fecha">{{ fecha(p.fecha) }}</time>
+        }
+      </p>
+    }
+  </div>
+</article>

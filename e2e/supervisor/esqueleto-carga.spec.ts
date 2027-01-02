@@ -58,6 +58,26 @@ for (const [ruta, mide] of [
   });
 }
 
+/*
+ * Las conversaciones de ejemplo son de 2026: al cambiar de año su fecha enseña el año y dejó de caber en una línea
+ * (CI del 2027-01-02, «43,9 contra 62»). Con el reloj puesto en cada año, ninguna celda de ninguna fila se parte, en
+ * los cuatro idiomas.
+ */
+for (const idioma of ['es', 'en', 'fr', 'pt']) {
+  for (const hoy of ['2026-11-15T10:00:00', '2027-01-02T10:00:00']) {
+    test(`conversaciones: la fecha cabe en una línea (${idioma}, ${hoy.slice(0, 4)})`, async ({ page }) => {
+      await page.addInitScript((l) => localStorage.setItem('sc-language', l), idioma);
+      await page.clock.setFixedTime(new Date(hoy));
+      await goto(page, 'conversaciones');
+      const filas = page.locator('sc-datatable tbody tr');
+      await expect(filas.first()).toBeVisible();
+      const altos = await filas.evaluateAll((trs) => trs.map((tr) => [tr.getBoundingClientRect().height, (tr as HTMLElement).innerText] as const));
+      expect(altos.length).toBeGreaterThan(10);
+      expect(altos.filter(([alto]) => alto > 50), 'filas de dos líneas').toEqual([]);
+    });
+  }
+}
+
 test('sin ?latencia=1, un navegador automático ve los datos al entrar', async ({ page }) => {
   await goto(page, 'admin/grupos');
   await expect(page.locator('sc-datatable tbody tr').first()).toBeVisible();
