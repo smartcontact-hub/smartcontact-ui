@@ -8,7 +8,7 @@ la nuestra, con la misma lógica por detrás. No se funde en `main` y no usa el 
 - **De otros, además**: [Tiptap](https://tiptap.dev) (MIT) para escribir plantillas,
   [rough-notation](https://roughnotation.com) (MIT) para los trazos de Ajustes → Design system,
   [makeaero](https://github.com/visnalize/makeaero) (MIT) para el tema Frutiger Aero, con su licencia en `public/aero/`, y
-  Selawik (OFL) como letra de ese tema.
+  Selawik (OFL) como letra de ese tema. Las notas a mano de Design system van en Caveat (OFL).
 - **Datos**: los de ejemplo del Supervisor y su centralita simulada (`projects/supervisor/src/app/features`), leídos en su
   sitio. Lo que se cambia se guarda en el navegador; «Volver a los datos de partida» está en Ajustes.
 - **Verlo en local**: `npx ng serve supervisor-shadcn`.

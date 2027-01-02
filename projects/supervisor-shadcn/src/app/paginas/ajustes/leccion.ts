@@ -1,141 +1,158 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { afterNextRender, Component, computed, contentChildren, DestroyRef, Directive, ElementRef, inject, input, signal, viewChildren } from '@angular/core';
+import { afterNextRender, Component, computed, contentChildren, DestroyRef, ElementRef, inject, input, signal, viewChildren } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { annotate } from 'rough-notation';
 import type { RoughAnnotation } from 'rough-notation/lib/model';
 
-type Trazo = 'underline' | 'circle' | 'box' | 'bracket' | 'crossed-off' | 'highlight';
-/** Un hueco no lleva trazo: va pintado, con el número dentro. */
-type Marcado = Trazo | 'hueco';
-/** Cuánto se separa el trazo de lo que marca: el círculo, lo bastante para no pisar las letras. */
-const HUECO: Readonly<Record<Trazo, number | [number, number]>> = { underline: 2, highlight: [0, 3], circle: [5, 11], bracket: [2, 8], box: 6, 'crossed-off': 1 };
-/** Y a cuánto queda su número. */
-const LEJOS: Readonly<Record<Trazo, number>> = { bracket: 18, circle: 17, box: 12, underline: 7, highlight: 9, 'crossed-off': 0 };
-type Lado = 'antes' | 'ahora';
-interface Caja { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
+import { Apunte, type Caja, cajaDe, flecha, LoMarcado, traza } from './trazos';
 
-/** Lo que se marca a lápiz en un ejemplo, con la nota que lo explica. */
-@Directive({ selector: '[appTrazo]', host: { '[attr.data-trazo]': 'tipo()' } })
-export class LoMarcado {
-  readonly tipo = input.required<Marcado>({ alias: 'appTrazo' });
-  readonly nota = input.required<string>();
-  readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-}
+type Lado = 'antes' | 'ahora';
+interface Dibujo { readonly flechas: readonly string[]; readonly velo: string }
+/** Lo que se puede hacer con los ejemplos sin salir de la lección. */
+const PRUEBAS = {
+  ojos: { icono: 'lucideEye', nombre: 'Entorna los ojos', pregunta: '¿Qué sigues viendo en cada una?' },
+  color: { icono: 'lucideContrast', nombre: 'Quítale el color', pregunta: '¿En cuál ves antes la que va mal?' },
+  huecos: { icono: 'lucidePalette', nombre: 'Pinta los huecos', pregunta: '¿Cuánto hay entre cada cosa?' },
+} as const;
+const NADA: Dibujo = { flechas: [], velo: '' };
+const hueco = ({ x, y, w, h }: Caja, alto: number): string => `M${x - 14} ${y - alto}h${w + 28}v${h + alto * 2}h${-w - 28}z`;
 
 /**
- * Una decisión de diseño contada con dos ejemplos vivos: cómo se suele hacer y cómo está aquí. Lo importante va subrayado a
- * mano (rough-notation, MIT) y numerado; al pasar por una nota, lo demás se apaga y queda a la vista solo de lo que habla.
+ * Una decisión de diseño en su caja, siempre con las mismas partes y en el mismo orden: qué hacer, cuánto cambia, los dos
+ * ejemplos con lo importante marcado a mano, por qué y cuándo no. Quien pasa deprisa se queda con el título, la cifra y los
+ * rótulos de los ejemplos; quien se para tiene lo demás.
  */
 @Component({
   selector: 'app-leccion',
   imports: [NgTemplateOutlet, RouterLink, NgIcon, HlmButton],
-  host: { class: 'block scroll-mt-20', '[id]': "practica() ? 'practica' : 'leccion-' + numero()" },
+  host: { class: 'bg-card block scroll-mt-28 rounded-2xl border p-4 @xl:p-6 @3xl:p-8', '[id]': "'leccion-' + numero()" },
   template: `
-    @if (practica()) {
-      <div class="max-w-2xl"><ng-container [ngTemplateOutlet]="lado" [ngTemplateOutletContext]="{ $implicit: 'antes' }" /></div>
-    } @else {
-    <h3 class="flex gap-3 text-lg font-medium tracking-tight"><span class="text-muted-foreground min-w-6 tabular-nums">{{ numero() }}</span>{{ titulo() }}</h3>
-    <p class="text-muted-foreground mt-1 max-w-[68ch] ps-9 text-sm leading-relaxed"><ng-content /></p>
+    <div class="grid gap-x-10 gap-y-4 @3xl:grid-cols-[1fr_auto]">
+      <div class="flex gap-4">
+        <span class="apunte text-primary! shrink-0 text-[2.75rem]! leading-8!" aria-hidden="true">{{ numero() }}</span>
+        <div class="min-w-0">
+          <h3 class="text-2xl leading-8 font-semibold tracking-tight text-balance">{{ titulo() }}</h3>
+          <p class="mt-2 max-w-[54ch] text-lg leading-7 text-pretty">{{ regla() }}</p>
+        </div>
+      </div>
+      <p class="bg-muted flex h-fit w-fit items-center gap-3 rounded-xl px-4 py-3 text-lg whitespace-nowrap tabular-nums">
+        <span class="sr-only">Pasa de </span><span class="text-muted-foreground relative" data-lado="antes">{{ cuenta()[0] }}<svg viewBox="0 0 100 20" preserveAspectRatio="none" class="absolute inset-y-0 -inset-x-1.5 h-full w-[calc(100%+0.75rem)]" aria-hidden="true"><path class="flecha" [class.puesta]="visto()" pathLength="1" vector-effect="non-scaling-stroke" d="M0 12C22 8 60 13 100 9" /></svg></span>
+        <ng-icon name="lucideArrowRight" class="text-muted-foreground text-base" aria-hidden="true" /><span class="sr-only"> a </span>
+        <span class="font-semibold">{{ cuenta()[1] }}</span>
+      </p>
+    </div>
 
-    <div class="mt-5 grid items-start gap-x-6 gap-y-8 @3xl:grid-cols-2">
+    <div class="mt-6 flex flex-col gap-4">
+    <div class="grid gap-4 @3xl:grid-cols-2 @3xl:gap-5">
       <ng-container [ngTemplateOutlet]="lado" [ngTemplateOutletContext]="{ $implicit: 'antes' }" />
       <ng-container [ngTemplateOutlet]="lado" [ngTemplateOutletContext]="{ $implicit: 'ahora' }" />
     </div>
-
-    <p class="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-s-2 border-primary ps-4">
-      <span class="max-w-[66ch]"><span class="text-[0.9375rem] font-medium text-pretty">{{ regla() }}</span><span class="text-muted-foreground mt-1 block text-sm">Cuándo no: {{ salvo() }}</span></span>
-      <a [routerLink]="ruta()" class="text-primary focus-visible:ring-ring/50 inline-flex items-center gap-1 rounded-sm text-sm whitespace-nowrap underline-offset-4 outline-none hover:underline focus-visible:ring-3">Míralo en {{ donde() }}<ng-icon name="lucideArrowRight" class="text-base" /></a>
-    </p>
-
+    @if (prueba(); as p) {
+      <!-- Con los ejemplos uno encima de otro, el botón va antes: si no, al pulsarlo el primero ya no se ve. -->
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 @max-3xl:order-first">
+        <button hlmBtn variant="outline" class="aria-pressed:bg-primary/10! aria-pressed:border-primary/40!" [attr.aria-pressed]="probando()" (click)="probando.set(!probando())"><ng-icon [name]="pruebas[p].icono" />{{ pruebas[p].nombre }}</button>
+        <p class="min-w-0 flex-1 basis-60 text-base text-pretty" role="status">@if (probando()) { <span class="entra block">{{ seVe() }}</span> } @else { <span class="text-muted-foreground">{{ pruebas[p].pregunta }}</span> }</p>
+      </div>
     }
+    </div>
+
+    <div class="mt-5 grid gap-x-10 gap-y-6 border-t pt-5 @3xl:grid-cols-[1.25fr_1fr]">
+      <section>
+        <h4 class="text-sm font-medium">Por qué</h4>
+        <p class="text-foreground/80 mt-1.5 max-w-[58ch] text-base leading-relaxed text-pretty"><ng-content /> <a [routerLink]="ruta()" class="text-primary focus-visible:ring-ring/50 rounded-sm font-medium whitespace-nowrap underline-offset-4 outline-none hover:underline focus-visible:ring-3">Míralo en {{ donde() }} <ng-icon name="lucideArrowRight" class="align-[-0.15em]" aria-hidden="true" /></a></p>
+      </section>
+      <section>
+        <h4 class="text-sm font-medium">Cuándo no</h4>
+        <p class="text-foreground/80 mt-1.5 max-w-[48ch] text-base leading-relaxed text-pretty">{{ salvo() }}</p>
+      </section>
+    </div>
 
     <ng-template #lado let-l>
-      <figure class="min-w-0">
-        @if (!practica()) { <figcaption class="mb-2 flex items-center gap-2 text-sm font-medium"><span class="size-2 rounded-full" [class]="l === 'antes' ? 'bg-destructive' : 'bg-success'" aria-hidden="true"></span>{{ l === 'antes' ? (real() ? 'Antes' : 'Lo habitual') : (real() ? 'Ahora' : 'Aquí') }}</figcaption> }
-        <!-- El ejemplo es un dibujo: se mira, no se toca. Lo que enseña está escrito en las notas de debajo. -->
-        <div #caja class="ejemplo bg-background relative isolate flex min-h-60 items-center justify-center overflow-hidden rounded-xl border p-5 @lg:p-7" [attr.data-lado]="l" inert>
-          <div class="mirada w-full transition-[filter] duration-200">
+      <figure class="flex min-w-0 flex-col overflow-hidden rounded-xl border" [attr.data-lado]="l" (mouseenter)="mirando.set(l)" (mouseleave)="mirando.set(null)">
+        <figcaption class="rotulo flex items-center gap-2.5 px-4 py-2.5">
+          <span class="chapa grid size-5 shrink-0 place-items-center rounded-full text-xs"><ng-icon [name]="l === 'antes' ? 'lucideX' : 'lucideCheck'" aria-hidden="true" /></span>
+          <span class="min-w-0 flex-1 text-base font-medium">{{ l === 'antes' ? malo() : bueno() }}</span>
+          <span class="text-sm opacity-80">{{ l === 'antes' ? (real() ? 'Antes' : 'Lo habitual') : (real() ? 'Ahora' : 'Aquí') }}</span>
+        </figcaption>
+        <!-- El ejemplo es un dibujo: se mira, no se toca. Las notas van repetidas fuera para quien no lo ve. -->
+        <div class="bg-background relative isolate flex flex-1 overflow-hidden" inert>
+          <div #mirada class="mirada flex w-full flex-col justify-center px-5 py-7 transition-[filter] duration-200 @xl:px-6 @3xl:min-h-64" [class.borroso]="probando() && prueba() === 'ojos'" [class.gris]="probando() && prueba() === 'color'" [class.pintado]="probando() && prueba() === 'huecos'">
             @if (l === 'antes') { <ng-content select="[antes]" /> } @else { <ng-content select="[ahora]" /> }
+            @let d = dibujos()[l === 'antes' ? 'antes' : 'ahora'];
+            <svg class="pointer-events-none absolute inset-0 size-full" aria-hidden="true">
+              <path class="velo" [attr.d]="d.velo" fill-rule="evenodd" [class.opacity-0]="mirando() !== l || probando()" />
+              @for (f of d.flechas; track $index) { <path class="flecha" [class.puesta]="visto()" [attr.d]="f" pathLength="1" /> }
+            </svg>
           </div>
-          @let f = foco();
-          <span class="foco pointer-events-none absolute z-10 rounded-lg transition-[left,top,width,height,opacity] duration-200" [class.opacity-0]="f?.lado !== l" [style.left.px]="f?.x" [style.top.px]="f?.y" [style.width.px]="f?.w" [style.height.px]="f?.h"></span>
-          @for (n of notas()[l === 'antes' ? 'antes' : 'ahora']; track n.i) {
-            @if (sitios()[n.i]; as s) { <span class="numero absolute z-20 grid size-4.5 place-items-center rounded-full text-[0.6875rem] leading-none font-semibold tabular-nums transition-opacity" [class.opacity-0]="!visto() || (practica() && !resuelta())" [style.left.px]="s.x" [style.top.px]="s.y">{{ n.n }}</span> }
-          }
         </div>
-        @if (practica()) { <button hlmBtn class="my-4" [attr.aria-expanded]="resuelta()" (click)="resuelve()">{{ resuelta() ? 'Esconder los fallos' : 'Ver los fallos' }}</button> }
-        <ol class="mt-2 grid gap-px" [hidden]="practica() && !resuelta()">
-          @for (n of notas()[l === 'antes' ? 'antes' : 'ahora']; track n.i) {
-            <li><button type="button" class="hover:bg-muted focus-visible:ring-ring/50 aria-pressed:bg-muted -mx-2 flex w-[calc(100%+1rem)] gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm outline-none focus-visible:ring-3" [attr.data-lado]="l" [attr.aria-pressed]="fijo() === n.i" (mouseenter)="mira(n.i)" (mouseleave)="mira(fijo())" (focus)="mira(n.i)" (blur)="suelta()" (click)="fija(n.i)">
-              <span class="numero mt-px grid size-4.5 shrink-0 place-items-center rounded-full text-[0.6875rem] leading-none font-semibold tabular-nums" aria-hidden="true">{{ n.n }}</span>{{ n.nota }}
-            </button></li>
-          }
-        </ol>
+        <p class="sr-only">{{ dicho()[l === 'antes' ? 'antes' : 'ahora'] }}</p>
       </figure>
     </ng-template>
   `,
 })
 export class Leccion {
-  readonly numero = input(0);
-  readonly titulo = input('');
-  readonly regla = input('');
+  readonly numero = input.required<number>();
+  readonly titulo = input.required<string>();
+  /** Lo que hay que hacer, para llevárselo a otra pantalla. */
+  readonly regla = input.required<string>();
   /** Cuándo no aplicarla: una regla sin límite se usa mal. */
-  readonly salvo = input('');
-  readonly donde = input('');
-  readonly ruta = input('/');
+  readonly salvo = input.required<string>();
+  /** Lo que se puede contar en los dos ejemplos, antes y después. */
+  readonly cuenta = input.required<readonly [string, string]>();
+  /** El rótulo de cada ejemplo: se entiende sin leer nada más. */
+  readonly malo = input.required<string>();
+  readonly bueno = input.required<string>();
+  readonly donde = input.required<string>();
+  readonly ruta = input.required<string>();
   /** La versión de la izquierda existió de verdad en esta herramienta. */
   readonly real = input(false);
-
-  /** Un solo ejemplo, sin marcas hasta que se piden: para buscar los fallos uno mismo. */
-  readonly practica = input(false);
-  protected readonly resuelta = signal(false);
-  private trazos: readonly RoughAnnotation[] = [];
+  /** Una comprobación que se hace aquí mismo, y lo que se ve al hacerla. */
+  readonly prueba = input<keyof typeof PRUEBAS | null>(null);
+  readonly seVe = input('');
 
   private readonly marcados = contentChildren(LoMarcado, { descendants: true });
-  private readonly cajas = viewChildren<ElementRef<HTMLElement>>('caja');
-  private readonly ladoDe = (m: LoMarcado): Lado => (m.el.closest('[antes]') ? 'antes' : 'ahora');
-  protected readonly notas = computed(() => {
-    const sale: Record<Lado, { i: number; n: number; nota: string }[]> = { antes: [], ahora: [] };
-    this.marcados().forEach((m, i) => {
-      const suyas = sale[this.ladoDe(m)];
-      suyas.push({ i, n: suyas.length + 1, nota: m.nota() });
-    });
-    return sale;
-  });
+  private readonly apuntes = contentChildren(Apunte, { descendants: true });
+  private readonly miradas = viewChildren<ElementRef<HTMLElement>>('mirada');
+  protected readonly pruebas = PRUEBAS;
   protected readonly visto = signal(false);
-  /** Dónde va el número de cada marca: en su esquina, sin salirse del ejemplo. */
-  protected readonly sitios = signal<readonly { x: number; y: number }[]>([]);
-  protected readonly fijo = signal<number | null>(null);
-  protected readonly foco = signal<(Caja & { lado: Lado }) | null>(null);
+  protected readonly probando = signal(false);
+  /** El ejemplo que se está mirando: en él se apaga todo menos lo marcado. */
+  protected readonly mirando = signal<Lado | null>(null);
+  protected readonly dibujos = signal<Record<Lado, Dibujo>>({ antes: NADA, ahora: NADA });
+  protected readonly dicho = computed(() => {
+    const de = (l: Lado): string => this.apuntes().filter((a) => a.el.closest('[antes]') ? l === 'antes' : l === 'ahora').map((a) => a.texto()).join('. ');
+    return { antes: de('antes'), ahora: de('ahora') };
+  });
 
   constructor() {
     const yo = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destruye = inject(DestroyRef);
     afterNextRender(() => {
-      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const trazos = (this.trazos = this.marcados().flatMap((m) => { const tipo = m.tipo(); return tipo === 'hueco' ? [] : annotate(m.el, { type: tipo, color: 'currentColor', strokeWidth: tipo === 'highlight' ? 1 : 2, padding: HUECO[tipo], iterations: 2, multiline: tipo === 'highlight', brackets: 'right', animate: !quieto, animationDuration: 500 }); }));
-      // Se dibujan cuando el ejemplo llega a la vista, y se vuelven a trazar si la hoja cambia de ancho.
+      const animado = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const trazos = this.marcados().map((m) => traza(m.el, m.tipo(), animado)).filter((t): t is RoughAnnotation => t !== null);
+      // Se dibujan cuando la lección llega a la vista, y se vuelven a trazar si la hoja cambia de ancho.
       const llega = new IntersectionObserver((x) => {
         if (!x.some((e) => e.isIntersecting)) return;
         llega.disconnect();
         this.mide();
         this.visto.set(true);
-        if (!this.practica()) trazos.forEach((t) => t.show());
-      }, { threshold: 0.25 });
+        trazos.forEach((t) => t.show());
+      }, { rootMargin: '0px 0px -30% 0px' });
       llega.observe(yo);
-      const cambia = new ResizeObserver(() => {
+      const repite = (): void => {
         this.mide();
-        this.mira(this.fijo());
-        if (!this.visto() || (this.practica() && !this.resuelta())) return;
+        if (!this.visto()) return;
         trazos.forEach((t) => {
           t.animate = false;
           t.hide();
           t.show();
         });
-      });
+      };
+      const cambia = new ResizeObserver(repite);
       cambia.observe(yo);
+      // La letra a mano llega después que el texto, y cambia lo que ocupa cada nota.
+      void document.fonts.load('600 24px Caveat').then(() => this.mide());
       destruye.onDestroy(() => {
         llega.disconnect();
         cambia.disconnect();
@@ -144,37 +161,14 @@ export class Leccion {
     });
   }
 
-  private cajaDe(m: LoMarcado): Caja & { ancho: number } {
-    const fuera = this.cajas().find((c) => c.nativeElement.contains(m.el))?.nativeElement.getBoundingClientRect();
-    const d = m.el.getBoundingClientRect();
-    return { x: d.left - (fuera?.left ?? 0) - 1, y: d.top - (fuera?.top ?? 0) - 1, w: d.width, h: d.height, ancho: fuera?.width ?? 0 };
-  }
   private mide(): void {
-    // Al lado de lo marcado, a media altura. Lo tachado lleva detrás más texto de su línea: su número va delante.
-    this.sitios.set(this.marcados().map((m) => {
-      const c = this.cajaDe(m);
-      const tipo = m.tipo();
-      const x = tipo === 'crossed-off' ? c.x - 34 : tipo === 'hueco' ? c.x + c.w / 2 - 9 : c.x + c.w + LEJOS[tipo];
-      return { x: Math.max(3, Math.min(x, c.ancho - 23)), y: c.y + c.h / 2 - 9 };
-    }));
-  }
-  protected mira(i: number | null): void {
-    const m = i === null ? undefined : this.marcados()[i];
-    if (!m) return this.foco.set(null);
-    const c = this.cajaDe(m);
-    this.foco.set({ lado: this.ladoDe(m), x: c.x - 10, y: c.y - 8, w: c.w + 20, h: c.h + 16 });
-  }
-  protected resuelve(): void {
-    this.resuelta.update((x) => !x);
-    this.suelta();
-    this.trazos.forEach((t) => (this.resuelta() ? t.show() : t.hide()));
-  }
-  protected fija(i: number): void {
-    this.fijo.update((x) => (x === i ? null : i));
-    this.mira(this.fijo());
-  }
-  protected suelta(): void {
-    this.fijo.set(null);
-    this.mira(null);
+    const de = (l: Lado): Dibujo => {
+      const hoja = this.miradas()[l === 'antes' ? 0 : 1]?.nativeElement;
+      if (!hoja) return NADA;
+      const suyos = this.marcados().filter((m) => hoja.contains(m.el));
+      const flechas = this.apuntes().filter((a) => hoja.contains(a.el)).flatMap((a) => a.de().split(' ').flatMap((k) => suyos.filter((m) => m.clave() === k).map((m) => flecha(cajaDe(a.el, hoja), cajaDe(m.el, hoja), m.tipo()))));
+      return { flechas, velo: `M0 0h${hoja.offsetWidth}v${hoja.offsetHeight}h${-hoja.offsetWidth}z` + suyos.map((m) => hueco(cajaDe(m.el, hoja), m.tipo() === 'bracket' ? 2 : 12)).join('') };
+    };
+    this.dibujos.set({ antes: de('antes'), ahora: de('ahora') });
   }
 }

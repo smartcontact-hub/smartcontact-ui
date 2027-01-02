@@ -59,6 +59,7 @@ export class SemanaMini {
             <span class="bg-primary text-primary-foreground absolute inset-x-0 flex flex-col items-center rounded-[5px]" [class]="f.alto > 24 ? 'justify-between py-1.5' : 'justify-center'" [style.top.%]="f.desde" [style.height.%]="f.alto">@if (f.alto > 24) { <span>{{ f.de }}</span><span>{{ f.a }}</span> } @else if (f.alto > 8 && !(f.de + f.a).includes(':') && !(hoy && ahora() > f.desde && ahora() < f.desde + f.alto)) { <span>{{ f.de }}–{{ f.a }}</span> }</span>
           }
           @if (d.motivo && !d.tramos.length) { <span class="text-warning-ink absolute inset-0 flex items-center justify-center truncate [writing-mode:vertical-rl] rotate-180 py-1.5">{{ d.motivo }}</span> }
+          @else if (!d.tramos.length) { <span class="absolute inset-0 flex items-center justify-center [writing-mode:vertical-rl] rotate-180">Cerrado</span> }
           @if ($first) { <span class="bg-foreground ring-background absolute inset-x-0 h-0.5 ring-1" [style.top.%]="ahora()"></span> }
         </div>
       }

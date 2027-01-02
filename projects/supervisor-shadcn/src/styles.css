@@ -4,6 +4,7 @@
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
+@import '@fontsource/caveat/latin-600.css';
 @import '@fontsource/selawik/400.css';
 @import '@fontsource/selawik/600.css';
 @import './aero.css';
@@ -704,11 +705,38 @@
 
 /* Design system: los ejemplos se marcan a lápiz, en rojo lo que estorba y en verde lo que ayuda. */
 .leccionario {
-  & .grupo {
-    @apply mt-16 border-t pt-8 text-2xl font-semibold tracking-tight;
+  /* La portada de cada parte: se reconoce pasando deprisa. */
+  & .portada {
+    @apply mt-10 mb-4 rounded-2xl px-4 py-6 @xl:px-6 @3xl:mt-14 @3xl:px-8 @3xl:py-7;
+    background: color-mix(in oklab, var(--primary), var(--card) 86%);
+    & h2 {
+      @apply text-primary text-2xl font-semibold tracking-tight;
+    }
+    & p {
+      @apply max-w-[60ch] text-base text-pretty;
+    }
+    & p:first-child {
+      @apply mb-1 text-sm;
+    }
+    & p:last-child {
+      @apply mt-1.5 text-lg;
+    }
   }
   & .lecciones {
-    @apply mt-8 grid gap-16;
+    @apply grid gap-6;
+  }
+  /* Por dónde vas: se queda pegado bajo la barra. */
+  & .por-donde {
+    @apply bg-background sticky top-14 z-20 -mx-4 mt-4 flex flex-wrap items-center gap-x-6 gap-y-1 border-y px-4 py-2 md:top-13 md:-mx-6 md:px-6;
+  }
+  & .paso {
+    @apply text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 grid size-6 place-items-center rounded-full text-xs font-medium tabular-nums outline-none focus-visible:ring-3 @[22rem]:size-7;
+    &.hecho {
+      @apply text-primary;
+    }
+    &[aria-current] {
+      @apply bg-primary text-primary-foreground;
+    }
   }
   & [data-lado='antes'] {
     --lapiz: var(--destructive);
@@ -716,42 +744,89 @@
   & [data-lado='ahora'] {
     --lapiz: var(--success);
   }
+  /* El rótulo de cada ejemplo, del color de su lápiz. */
+  & .rotulo {
+    background: color-mix(in oklab, var(--lapiz), var(--card) 90%);
+    color: color-mix(in oklab, var(--lapiz), var(--foreground) 62%);
+  }
+  & .chapa {
+    --ng-icon__stroke-width: 3;
+    background: var(--lapiz);
+    color: var(--background);
+  }
+  /* Lo que se escribe a mano. */
+  & .apunte {
+    font-family: Caveat, cursive;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.05;
+    color: color-mix(in oklab, var(--lapiz, var(--primary)), var(--foreground) 32%);
+  }
+  & app-apunte {
+    @apply relative z-20 inline-block w-fit text-balance;
+  }
+  & .flecha {
+    fill: none;
+    stroke: var(--lapiz);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 450ms 450ms var(--ease-out);
+    &.puesta {
+      stroke-dashoffset: 0;
+    }
+  }
   & .rough-annotation {
     color: var(--lapiz);
-    transition: opacity 200ms;
+    z-index: 20;
   }
   /* El rotulador deja ver lo que hay debajo. */
   & .rough-annotation:has(+ [data-trazo='highlight']) {
     opacity: 0.3;
   }
+  /* Practicar: el número de cada fallo, y lo que se dice al tocar donde no hay ninguno. */
   & .numero {
-    background: color-mix(in oklab, var(--lapiz), var(--background) 82%);
-    color: color-mix(in oklab, var(--lapiz), var(--foreground) 45%);
+    @apply absolute z-20 grid size-5 place-items-center rounded-full text-xs leading-none font-semibold tabular-nums;
+    background: var(--lapiz);
+    color: var(--background);
   }
-  /* Un hueco pintado, con lo que mide. */
+  & .no-es {
+    @apply bg-foreground text-background pointer-events-none absolute z-20 -mt-9 -translate-x-1/2 rounded-md px-2 py-1 text-xs whitespace-nowrap;
+  }
+  /* Un hueco, con lo que mide. Solo se pinta si es de lo que se habla. */
   & .hueco {
     @apply flex items-center justify-center text-[0.625rem] leading-none tabular-nums;
     background: color-mix(in oklab, var(--lapiz), transparent 82%);
     color: color-mix(in oklab, var(--lapiz), var(--foreground) 45%);
-  }
-  /* El foco: todo lo de alrededor se apaga, lo señalado se queda como estaba. */
-  & .foco {
-    box-shadow: 0 0 0 100vmax color-mix(in oklab, var(--background), transparent 18%);
+    &:not([data-trazo='hueco'], .pintado *) {
+      background: transparent;
+      color: transparent;
+    }
   }
   /* Siempre la misma referencia para los trazos: con filtro o sin él, se miden desde aquí. */
   & .mirada {
     position: relative;
   }
-  &.borroso .mirada {
-    filter: blur(4px);
+  /* Al mirar un ejemplo se apaga todo menos lo marcado. */
+  & .velo {
+    fill: var(--background);
+    fill-opacity: 0.78;
+    transition: opacity 200ms;
   }
-  &.gris .mirada {
+  & .borroso {
+    filter: blur(5px);
+    & :is(.rough-annotation, .flecha, app-apunte) {
+      opacity: 0;
+    }
+  }
+  & .gris {
     filter: grayscale(1);
   }
-  &.borroso.gris .mirada {
-    filter: blur(4px) grayscale(1);
-  }
-  &.borroso .rough-annotation {
-    opacity: 0;
+  @media (prefers-reduced-motion: reduce) {
+    & .flecha {
+      transition: none;
+    }
   }
 }
