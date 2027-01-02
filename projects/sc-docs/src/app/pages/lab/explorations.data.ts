@@ -103,7 +103,10 @@ export const EXPLORATIONS: readonly Exploration[] = [
       { label: 'Conversaciones', href: `${REVAMP}/conversaciones`, captura: 'revamp-ui-conversaciones' },
       { label: 'Recorridos', href: `${REVAMP}/recorridos`, captura: 'revamp-ui-recorridos' },
       { label: 'Equipo', href: `${REVAMP}/equipo`, captura: 'revamp-ui-equipo' },
-      { label: 'Repositorios', href: `${REVAMP}/repositorios`, captura: 'revamp-ui-repositorios' },
+      { label: 'Horarios', href: `${REVAMP}/repositorios/horarios`, captura: 'revamp-ui-horarios' },
+      { label: 'Design system', href: `${REVAMP}/ajustes/design-system`, captura: 'revamp-ui-design-system' },
+      // El tema no tiene dirección propia: se elige en Apariencia.
+      { label: 'Frutiger Aero', href: `${REVAMP}/ajustes/apariencia`, captura: 'revamp-ui-aero' },
     ],
     history: [],
   },
