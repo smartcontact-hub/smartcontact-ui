@@ -27,6 +27,25 @@ test('una captura citada que no está, y una que no cita nadie → rojo, con su 
   assert.deepEqual(descuadre(datos, ['uno.webp', 'tres.webp']), { faltan: ['dos'], sobran: ['tres'] });
 });
 
+/**
+ * El `id` de una pieza es su dirección (`/lab?ver=<id>`) y la clave de la búsqueda: con dos iguales, el enlace de una
+ * abre la otra y las dos se buscan por el texto de la última.
+ */
+const piezas = (texto) => [...texto.matchAll(/\bid: '([^']+)',\s*tema:/g)].map((m) => m[1]);
+const repetidos = (ids) => ids.filter((id, i) => ids.indexOf(id) !== i);
+
+test('dos piezas con el mismo id → rojo, aunque estén en ficheros distintos', () => {
+  const ids = piezas("{ id: 'uno', tema: 'a' }, { id: 'dos',\n tema: 'a' }, { id: 'uno', tema: 'b' }, { id: 'uno', titulo: '' }");
+  assert.deepEqual(repetidos(ids), ['uno']);
+});
+
+test('cada pieza del Lab tiene su propio id', () => {
+  const datos = readdirSync(DATOS).filter((f) => f.endsWith('.ts'));
+  const ids = datos.flatMap((f) => piezas(readFileSync(join(DATOS, f), 'utf8')));
+  assert.ok(ids.length > 30, 'no se han encontrado las piezas: ¿ha cambiado la forma de escribirlas?');
+  assert.deepEqual(repetidos(ids), []);
+});
+
 test('las capturas del Lab son las que citan sus datos, ni una más ni una menos', () => {
   const datos = readdirSync(DATOS).filter((f) => f.endsWith('.ts'));
   const nombres = datos.flatMap((f) => citadas(readFileSync(join(DATOS, f), 'utf8')));

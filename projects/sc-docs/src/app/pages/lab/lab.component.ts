@@ -105,6 +105,7 @@ export class LabComponent {
         this.filtro.set(this.filtros.find((f) => f.id === tema)?.id ?? null);
         const pieza = GALERIA.find((p) => p.id === q.get('ver'));
         if (pieza) this.ver(pieza);
+        else this.detalle.set(false);
       });
   }
 

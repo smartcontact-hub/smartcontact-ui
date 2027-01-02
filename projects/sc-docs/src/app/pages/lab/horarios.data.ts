@@ -117,7 +117,7 @@ export const HORARIOS: readonly HorariosVersion[] = [
     tarjeta: 'lab-tiempo-premium',
   },
   {
-    id: 'lab-tabla',
+    id: 'horarios-lab-tabla',
     tema: 'horarios',
     title: 'Lab de Horarios, con la tabla del sistema',
     summary: 'La semana dibujada en cada fila y, en el editor, el año con lo que abre cada día.',

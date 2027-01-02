@@ -225,7 +225,7 @@ const deHorarios = (h: HorariosVersion): Pieza => ({
 const PESO: Readonly<Record<PiezaEstado, number>> = { oficial: 0, entregada: 0, 'en-revision': 1, 'en-espera': 2, laboratorio: 3, archivada: 4 };
 const peso = (p: Pieza): number => (p.abre ? -1 : p.estado ? PESO[p.estado] : 3);
 
-/** Todo, por tema y, dentro, por estado. A igual estado, el orden en que se apuntó. */
+/** Todo, por estado y, a igual estado, en el orden en que se apuntó. El tema lo reparte la página. */
 export const GALERIA: readonly Pieza[] = [
   ...EXPLORATIONS.map(deExploracion),
   // Las ramas de Horarios ponen su tarjeta en «Laboratorios»: al fundirse saldrían dos veces.
