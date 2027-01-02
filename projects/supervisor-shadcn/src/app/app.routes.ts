@@ -44,6 +44,7 @@ export const RUTAS: Routes = [
       { path: 'biblioteca/:tipo', redirectTo: ({ params }) => `/repositorios/${ANTES[params['tipo']] ?? params['tipo']}` },
       { path: 'biblioteca', redirectTo: '/repositorios' },
       { path: 'ajustes', pathMatch: 'full', redirectTo: 'ajustes/general' },
+      { path: 'ajustes/design-system', title: 'Design system', loadComponent: () => import('./paginas/ajustes/diseno').then((m) => m.Diseno) },
       { path: 'ajustes/:seccion', title: 'Ajustes', loadComponent: () => import('./paginas/ajustes/ajustes').then((m) => m.Ajustes) },
       { path: '**', title: 'No encontrada', loadComponent: () => import('./paginas/no-encontrada').then((m) => m.NoEncontrada) },
     ],

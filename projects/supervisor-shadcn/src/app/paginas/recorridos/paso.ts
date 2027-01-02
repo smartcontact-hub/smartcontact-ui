@@ -7,17 +7,21 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
-import { resumenDeLaSemana } from '@features/admin/repositories/state/horarios.core.mjs';
+import { type Horario, resumenDeLaSemana } from '@features/admin/repositories/state/horarios.core.mjs';
 
 import { Selector } from '@app/comun/piezas';
+import { SieteDias } from '@app/comun/semana';
 import { sinCeros } from '@app/core/formato';
 import { Mundo } from '@app/core/mundo';
+import { TiposDeRepositorio } from '@app/paginas/repositorios/tipos';
 import { type Fallo, type Nodo, nuevoNodo, type Salida, type TipoDeNodo, TIPOS, TIPOS_QUE_ACABAN, TIPOS_QUE_SIGUEN } from '@app/core/recorridos';
+
+const resumen = (h: Horario) => sinCeros(resumenDeLaSemana(h.week, ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'], 'Siempre cerrado', 'Siempre abierto'));
 
 /** Lo que se puede tocar de un paso. Solo lo que ese paso usa. */
 @Component({
   selector: 'app-paso',
-  imports: [NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmFieldImports, HlmInputImports, HlmTextareaImports, Selector],
+  imports: [NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmFieldImports, HlmInputImports, HlmTextareaImports, Selector, SieteDias],
   host: { class: 'block' },
   template: `
     @let n = nodo();
@@ -35,8 +39,9 @@ import { type Fallo, type Nodo, nuevoNodo, type Salida, type TipoDeNodo, TIPOS, 
         <div hlmField>
           <label hlmFieldLabel for="p-horario">Horario</label>
           <app-select id="p-horario" [opciones]="horarios()" [valor]="n.horarioId ?? null" (valorChange)="pon({ horarioId: $event ?? undefined })" />
-          <p hlmFieldDescription>{{ semana() }}. <a [routerLink]="['/repositorios/horarios', n.horarioId]">Cambiar las horas</a></p>
+          <p hlmFieldDescription>{{ semana() }}. <a [routerLink]="['/repositorios/horarios', n.horarioId]">Cambiar las horas</a>@if (enCuantos() > 1) { <span> en los {{ enCuantos() }} sitios que lo usan</span> }</p>
         </div>
+        @if (horario(); as h) { <app-siete-dias [horario]="h" /> }
       } @else {
         <div hlmField><label hlmFieldLabel for="p-nombre">Nombre</label><input hlmInput id="p-nombre" [value]="n.nombre" (input)="pon({ nombre: $any($event.target).value })" /></div>
       }
@@ -94,14 +99,17 @@ export class Paso {
   readonly borra = output<void>();
   private readonly mundo = inject(Mundo);
   private readonly horariosStore = inject(HorariosStore);
+  private readonly tipos = inject(TiposDeRepositorio);
   protected readonly catalogo = TIPOS;
   protected readonly anadibles = computed(() => (this.siguiente()?.nodo ? TIPOS_QUE_SIGUEN : [...TIPOS_QUE_SIGUEN, ...TIPOS_QUE_ACABAN]));
   protected readonly colas = computed(() => this.mundo.colas().map((c) => ({ valor: c.id, texto: c.name })));
-  protected readonly horarios = computed(() => this.horariosStore.items().map((h) => ({ valor: h.id, texto: h.name })));
+  protected readonly horarios = computed(() => this.horariosStore.items().map((h) => ({ valor: h.id, texto: h.name, detalle: resumen(h) })));
   protected readonly enCola = computed(() => this.mundo.estadoDeColas().find((e) => e.cola.id === this.nodo().colaId));
+  protected readonly horario = computed(() => this.horariosStore.items().find((x) => x.id === this.nodo().horarioId));
+  protected readonly enCuantos = computed(() => this.tipos.tipo('horarios')?.items().find((x) => x.id === this.nodo().horarioId)?.usos?.length ?? 0);
   protected readonly semana = computed(() => {
-    const h = this.horariosStore.items().find((x) => x.id === this.nodo().horarioId);
-    return h ? sinCeros(resumenDeLaSemana(h.week, ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'], 'cerrado', 'Siempre abierto')) : 'Sin horario';
+    const h = this.horario();
+    return h ? resumen(h) : 'Sin horario';
   });
   protected readonly siguiente = computed(() => (this.nodo().salidas.length === 1 ? this.nodo().salidas[0] : null));
   protected separa = (t: string) => t.split(',').map((x) => x.trim()).filter(Boolean);

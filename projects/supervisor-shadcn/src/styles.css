@@ -4,6 +4,9 @@
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
+@import '@fontsource/selawik/400.css';
+@import '@fontsource/selawik/600.css';
+@import './aero.css';
 
 /*
  * Colores de shadcn: la base es «mist» del registro oficial, con su tema «teal» de primario. Encima, lo que shadcn pide
@@ -656,6 +659,99 @@
 }
 @keyframes aparece {
   from {
+    opacity: 0;
+  }
+}
+
+/* El redactor de mensajes: la caja la dibuja el editor, fuera de las plantillas de Angular. */
+.redactor {
+  & p {
+    min-height: 1lh;
+  }
+  & p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  & [data-variable] {
+    border-radius: 0.375rem;
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+    padding: 0.125rem 0.375rem;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  & [data-variable].suelta {
+    background: color-mix(in oklab, var(--warning) 22%, transparent);
+    color: var(--warning-ink);
+  }
+  & .ProseMirror-selectednode {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+}
+
+/* Un día cerrado por festivo: además del color, rayado, para que se distinga también sin él. */
+.rayado {
+  background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--warning), transparent 62%) 0 1.5px, transparent 1.5px 5px);
+}
+
+/* La barra de arriba se queda a la vista hasta el final de la página, por larga que sea: la página mide lo que su contenido. */
+#contenido :has(> .pagina) {
+  min-height: auto;
+}
+
+/* Design system: los ejemplos se marcan a lápiz, en rojo lo que estorba y en verde lo que ayuda. */
+.leccionario {
+  & .grupo {
+    @apply mt-16 border-t pt-8 text-2xl font-semibold tracking-tight;
+  }
+  & .lecciones {
+    @apply mt-8 grid gap-16;
+  }
+  & [data-lado='antes'] {
+    --lapiz: var(--destructive);
+  }
+  & [data-lado='ahora'] {
+    --lapiz: var(--success);
+  }
+  & .rough-annotation {
+    color: var(--lapiz);
+    transition: opacity 200ms;
+  }
+  /* El rotulador deja ver lo que hay debajo. */
+  & .rough-annotation:has(+ [data-trazo='highlight']) {
+    opacity: 0.3;
+  }
+  & .numero {
+    background: color-mix(in oklab, var(--lapiz), var(--background) 82%);
+    color: color-mix(in oklab, var(--lapiz), var(--foreground) 45%);
+  }
+  /* Un hueco pintado, con lo que mide. */
+  & .hueco {
+    @apply flex items-center justify-center text-[0.625rem] leading-none tabular-nums;
+    background: color-mix(in oklab, var(--lapiz), transparent 82%);
+    color: color-mix(in oklab, var(--lapiz), var(--foreground) 45%);
+  }
+  /* El foco: todo lo de alrededor se apaga, lo señalado se queda como estaba. */
+  & .foco {
+    box-shadow: 0 0 0 100vmax color-mix(in oklab, var(--background), transparent 18%);
+  }
+  /* Siempre la misma referencia para los trazos: con filtro o sin él, se miden desde aquí. */
+  & .mirada {
+    position: relative;
+  }
+  &.borroso .mirada {
+    filter: blur(4px);
+  }
+  &.gris .mirada {
+    filter: grayscale(1);
+  }
+  &.borroso.gris .mirada {
+    filter: blur(4px) grayscale(1);
+  }
+  &.borroso .rough-annotation {
     opacity: 0;
   }
 }

@@ -5,6 +5,10 @@ la nuestra, con la misma lógica por detrás. No se funde en `main` y no usa el 
 
 - **Componentes**: [spartan/ui](https://spartan.ng), shadcn para Angular. El comportamiento viene de `@spartan-ng/brain`;
   el aspecto, copiado en `src/ui/` como hace shadcn. Solo están los que se usan.
+- **De otros, además**: [Tiptap](https://tiptap.dev) (MIT) para escribir plantillas,
+  [rough-notation](https://roughnotation.com) (MIT) para los trazos de Ajustes → Design system,
+  [makeaero](https://github.com/visnalize/makeaero) (MIT) para el tema Frutiger Aero, con su licencia en `public/aero/`, y
+  Selawik (OFL) como letra de ese tema.
 - **Datos**: los de ejemplo del Supervisor y su centralita simulada (`projects/supervisor/src/app/features`), leídos en su
   sitio. Lo que se cambia se guarda en el navegador; «Volver a los datos de partida» está en Ajustes.
 - **Verlo en local**: `npx ng serve supervisor-shadcn`.

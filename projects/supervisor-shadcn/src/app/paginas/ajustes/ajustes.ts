@@ -15,6 +15,7 @@ import { Filtros, type UnFiltro } from '@app/comun/filtros';
 import { Cara, Selector, Texto, Vacio } from '@app/comun/piezas';
 import { Renglon } from '@app/comun/renglon';
 import { recordada } from '@app/core/almacen';
+import { VerBienvenida } from '@app/core/bienvenida';
 import { PRESENCIAS } from '@app/core/canales';
 import { Confirmar } from '@app/core/confirmar';
 import { diaRelativo, hora } from '@app/core/formato';
@@ -54,7 +55,10 @@ const CUANDO = [{ valor: 'termina', texto: 'Termina una conversación' }, { valo
             <p class="text-muted-foreground mt-3 text-sm">{{ losPaises() }}</p>
           </app-apartado>
           <app-apartado titulo="Empezar de cero" texto="Solo en esta versión de ejemplo.">
+            <div class="flex flex-wrap gap-2">
+            <button hlmBtn variant="outline" (click)="bienvenida.otraVez()"><ng-icon name="lucideSparkles" />Ver la bienvenida</button>
             <button hlmBtn variant="outline" (click)="reinicia()"><ng-icon name="lucideRotateCcw" />Volver a los datos de partida</button>
+            </div>
           </app-apartado>
         }
         @case ('seguridad') {
@@ -86,10 +90,10 @@ const CUANDO = [{ valor: 'termina', texto: 'Termina una conversación' }, { valo
               }
             </div>
           </app-apartado>
-          <app-apartado titulo="Color" texto="Cambia el marco y los botones. Los colores de los canales y de los avisos no se tocan.">
-            <div class="flex flex-wrap gap-3" role="radiogroup" aria-label="Color">
+          <app-apartado titulo="Color" texto="Cambia el marco y los botones, no los canales ni los avisos. Frutiger Aero cambia también la letra y la luz.">
+            <div class="grid max-w-2xl grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3" role="radiogroup" aria-label="Color">
               @for (c of colores; track c.id) {
-                <button role="radio" [attr.aria-checked]="tema.color() === c.id" class="focus-visible:ring-ring/50 w-24 rounded-xl text-left outline-none focus-visible:ring-3" (click)="tema.color.set(c.id)">
+                <button role="radio" [attr.aria-checked]="tema.color() === c.id" class="focus-visible:ring-ring/50 rounded-xl text-left outline-none focus-visible:ring-3" (click)="tema.color.set(c.id)">
                   <span class="flex h-16 items-end gap-1.5 rounded-xl border p-3" [class]="tema.color() === c.id ? 'ring-primary ring-2 ring-offset-2 ring-offset-background' : ''" [style.background]="c.marco"><span class="size-3 rounded-full" [style.background]="c.punto"></span></span>
                   <span class="mt-2 block text-sm" [class.font-medium]="tema.color() === c.id">{{ c.nombre }}</span>
                 </button>
@@ -134,6 +138,7 @@ export class Ajustes {
   readonly seccion = input.required<string>();
   protected readonly historial = inject(Historial);
   protected readonly tema = inject(Tema);
+  protected readonly bienvenida = inject(VerBienvenida);
   private readonly confirmar = inject(Confirmar);
   private readonly mundo = inject(Mundo);
 

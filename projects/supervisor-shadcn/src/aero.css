@@ -1,0 +1,224 @@
+/*!
+ * Frutiger Aero: cielo, cristal y brillo, lo que se llevaba entre 2004 y 2013. Un tema más, en Ajustes, Apariencia.
+ * El brillo de los botones, el cristal y el cielo salen de Make Aero (https://github.com/visnalize/makeaero),
+ * Copyright (c) 2025 Visnalize, licencia MIT: el texto entero está en /aero/LICENSE-makeaero.txt. Los dibujos son propios.
+ * Todo cuelga de data-color='aero': con otro color no se aplica ni se descarga nada de aquí.
+ */
+:root[data-color='aero'] {
+  --font-sans: 'Selawik', 'Segoe UI', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-weight-medium: 600;
+  --tracking-tight: 0;
+  --radius: 0.75rem;
+
+  --foreground: oklch(0.25 0.05 250);
+  --card-foreground: oklch(0.25 0.05 250);
+  --popover-foreground: oklch(0.25 0.05 250);
+  --primary: oklch(0.485 0.135 245);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.025 235);
+  --secondary-foreground: oklch(0.28 0.06 250);
+  --muted: oklch(0.955 0.02 235);
+  --muted-foreground: oklch(0.48 0.045 245);
+  --accent: oklch(0.945 0.035 230);
+  --accent-foreground: oklch(0.28 0.06 250);
+  --border: oklch(0.9 0.025 240);
+  --input: oklch(0.85 0.035 240);
+  --ring: oklch(0.68 0.14 235);
+  --chart-1: oklch(0.58 0.14 240);
+  --chart-2: oklch(0.87 0.035 235);
+
+  --sidebar: oklch(0.86 0.065 235);
+  --sidebar-foreground: oklch(0.27 0.07 250);
+  --sidebar-primary: oklch(0.5 0.14 140);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(1 0 0 / 55%);
+  --sidebar-accent-foreground: oklch(0.25 0.07 250);
+  --sidebar-border: oklch(1 0 0 / 70%);
+  --sidebar-muted: oklch(0.38 0.07 250);
+  --sidebar-ring: oklch(0.5 0.135 245);
+
+  --pradera: url('/aero/pradera.svg');
+  --cielo:
+    radial-gradient(60rem 30rem at 78% -6rem, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 70%),
+    linear-gradient(180deg, #7cc1ee 0%, #a3d4f2 30%, #c8e6f9 60%, #e4f3fd 100%);
+  --bola: radial-gradient(circle at 35% 15%, #8fdcff, #2b93de 45%, #0a4f94);
+  --brillo: linear-gradient(to bottom, rgb(255 255 255 / 0.6) 0, rgb(255 255 255 / 0.12) 30%, rgb(255 255 255 / 0.05) 49%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.04) 70%, rgb(255 255 255 / 0.24) 100%);
+  --barra-aero: linear-gradient(to bottom, rgb(255 255 255 / 0.94), rgb(241 247 253 / 0.9) 49%, rgb(225 237 249 / 0.9) 51%, rgb(238 246 253 / 0.9));
+  --cristal: linear-gradient(to bottom, rgb(255 255 255 / 0.94), rgb(240 248 255 / 0.84));
+  --canto: rgb(255 255 255 / 0.85);
+  --sombra-aero: 0 10px 34px rgb(29 84 148 / 0.22), 0 2px 6px rgb(29 84 148 / 0.12);
+}
+:root.dark[data-color='aero'] {
+  --background: oklch(0.2 0.035 250);
+  --foreground: oklch(0.97 0.01 220);
+  --card: oklch(0.235 0.04 250);
+  --card-foreground: oklch(0.97 0.01 220);
+  --popover: oklch(0.255 0.045 250);
+  --popover-foreground: oklch(0.97 0.01 220);
+  --primary: oklch(0.78 0.12 215);
+  --primary-foreground: oklch(0.2 0.05 245);
+  --secondary: oklch(0.3 0.045 248);
+  --secondary-foreground: oklch(0.97 0.01 220);
+  --muted: oklch(0.285 0.04 248);
+  --muted-foreground: oklch(0.77 0.035 230);
+  --accent: oklch(0.32 0.055 245);
+  --accent-foreground: oklch(0.97 0.01 220);
+  --border: oklch(0.85 0.08 220 / 16%);
+  --input: oklch(0.85 0.08 220 / 24%);
+  --ring: oklch(0.78 0.12 215);
+  --destructive: oklch(0.75 0.15 22);
+  --chart-1: oklch(0.74 0.12 218);
+  --chart-2: oklch(0.38 0.05 245);
+
+  --sidebar: oklch(0.2 0.045 245);
+  --sidebar-foreground: oklch(0.95 0.02 210);
+  --sidebar-primary: oklch(0.82 0.17 145);
+  --sidebar-primary-foreground: oklch(0.22 0.06 150);
+  --sidebar-accent: oklch(1 0 0 / 13%);
+  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar-border: oklch(1 0 0 / 16%);
+  --sidebar-muted: oklch(0.82 0.04 215);
+  --sidebar-ring: oklch(0.82 0.12 215);
+
+  --pradera: url('/aero/pradera-noche.svg');
+  --cielo:
+    radial-gradient(34rem 9rem at 12% 62%, rgb(72 240 180 / 0.3), rgb(72 240 180 / 0) 70%),
+    radial-gradient(46rem 12rem at 46% 48%, rgb(60 200 240 / 0.3), rgb(60 200 240 / 0) 70%),
+    linear-gradient(180deg, #06122b 0%, #0a2747 45%, #0e4561 100%);
+  --brillo: linear-gradient(to bottom, rgb(255 255 255 / 0.55) 0, rgb(255 255 255 / 0.18) 48%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.16) 100%);
+  --bola: linear-gradient(to bottom, #ffffff, #9fe4ff 50%, #4fb4ea);
+  --barra-aero: linear-gradient(to bottom, rgb(54 84 122 / 0.9), rgb(32 56 90 / 0.9) 49%, rgb(21 41 70 / 0.9) 51%, rgb(28 52 84 / 0.9));
+  --cristal: linear-gradient(to bottom, rgb(44 72 108 / 0.94), rgb(22 42 72 / 0.9));
+  --canto: rgb(190 230 255 / 0.28);
+  --sombra-aero: 0 12px 36px rgb(0 8 24 / 0.55), 0 2px 6px rgb(0 8 24 / 0.4);
+}
+
+[data-color='aero'] {
+  /* El cielo: detrás del menú, en la entrada y en el menú del móvil. */
+  :is([data-slot='sidebar-wrapper'], main > .bg-sidebar, [data-mobile='true'].bg-sidebar) {
+    background:
+      var(--pradera) left bottom / max(100%, 75rem) 13rem no-repeat,
+      var(--cielo);
+    /* Las pompas flotan en el hueco que deja el menú: en una ventana baja no caben, y no hay. */
+    @media (height >= 46rem) {
+      background:
+        url('/aero/pompa.svg') 8.5rem calc(100% - 12.5rem) / 5.5rem no-repeat,
+        url('/aero/pompa.svg') 3rem calc(100% - 10.5rem) / 2.75rem no-repeat,
+        url('/aero/pompa.svg') 6.5rem calc(100% - 18.5rem) / 1.5rem no-repeat,
+        var(--pradera) left bottom / max(100%, 75rem) 13rem no-repeat,
+        var(--cielo);
+    }
+  }
+  [data-slot='sidebar-inner'] {
+    background: transparent;
+  }
+  /* La cuenta se lee sobre cristal, no sobre la hierba. */
+  [data-slot='sidebar-footer'] > ul {
+    border: 1px solid var(--canto);
+    border-radius: 0.875rem;
+    background: var(--cristal);
+    box-shadow: var(--sombra-aero), inset 0 1px 0 rgb(255 255 255 / 0.5);
+    backdrop-filter: blur(14px) saturate(1.6);
+  }
+
+  [data-slot='sidebar-header'] .marca-isotipo,
+  main .marca-isotipo {
+    background: var(--bola);
+  }
+  /* La onda de la entrada, de agua: clara arriba, honda abajo y con su reflejo. */
+  .onda-barra > .bg-sidebar-primary {
+    background: linear-gradient(to right, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 55%), linear-gradient(to bottom, #2ec4e6, #0b79c4 55%, #16a5a0);
+    box-shadow: 0 2px 8px rgb(11 94 168 / 0.25);
+  }
+
+  /* La hoja: una ventana con el canto de cristal. */
+  [data-slot='sidebar-inset'] {
+    @media (width >= 48rem) {
+      box-shadow: 0 0 0 1px var(--canto), var(--sombra-aero);
+    }
+  }
+  :is(app-barra, app-panel-seccion > div, #contenido header) {
+    background: var(--barra-aero);
+  }
+  .bg-black\/10 {
+    background-color: rgb(16 66 120 / 0.16);
+  }
+
+  /* Lo que flota es cristal: deja pasar el color, no las letras. */
+  .bg-popover {
+    border-color: var(--canto);
+    background: var(--cristal);
+    box-shadow: 0 0 0 1px oklch(0.5 0.1 245 / 18%), var(--sombra-aero), inset 0 1px 0 var(--canto);
+    backdrop-filter: blur(18px) saturate(1.8);
+  }
+
+  /* Botones de gelatina: la luz arriba, el reflejo abajo y el texto siempre en la parte oscura. */
+  .group\/button:is(.bg-primary, .border-border.bg-background:not(.font-normal)):not([data-slot='button-group'] *),
+  .desliza[data-slot='toggle-group'],
+  .desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item'] {
+    border-radius: 999px;
+  }
+  .group\/button.bg-primary {
+    border-color: color-mix(in oklab, var(--primary), black 22%);
+    background-image: var(--brillo);
+    background-clip: border-box;
+    box-shadow: 0 2px 5px color-mix(in oklab, var(--primary), transparent 55%), inset 0 1px 0 rgb(255 255 255 / 0.65);
+  }
+  .group\/button.border-border.bg-background:not(.font-normal) {
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.9), var(--muted) 49%, var(--accent) 51%, var(--muted));
+    box-shadow: 0 1px 2px rgb(29 84 148 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  }
+  .group\/button:is(.bg-primary, .border-border.bg-background:not(.font-normal)):hover {
+    filter: brightness(1.05);
+  }
+  [data-slot='switch'][data-checked],
+  .bg-sidebar-primary:not(.onda-barra *),
+  app-editor-semana .bg-primary\/85,
+  app-siete-dias .bg-primary {
+    background-image: var(--brillo);
+  }
+  app-editor-semana .bg-primary\/85 {
+    background-color: color-mix(in oklab, var(--primary), transparent 5%);
+  }
+  /* Apagado, pero que se lea qué haría. */
+  .group\/button.bg-primary[data-disabled] {
+    opacity: 0.7;
+    filter: saturate(0.6);
+  }
+  /* Lo elegido en el panel, del mismo cristal que en el menú. */
+  .desliza-panel::before {
+    background: linear-gradient(to bottom, var(--accent), color-mix(in oklab, var(--accent), var(--ring) 24%));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ring), transparent 55%), inset 0 2px 0 var(--canto);
+  }
+  /* Barras de progreso de las de entonces: un tubo con luz arriba. */
+  .h-1\.5.overflow-hidden.rounded-full {
+    height: 0.5rem;
+    box-shadow: inset 0 1px 2px rgb(29 84 148 / 0.25);
+  }
+  .h-1\.5.overflow-hidden.rounded-full > * {
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.1) 50%, transparent 51%, rgb(255 255 255 / 0.25));
+  }
+  app-siete-dias .bg-primary {
+    background-image: linear-gradient(to right, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.08) 40%, transparent 50%, rgb(255 255 255 / 0.14));
+  }
+}
+[data-color='aero'].dark {
+  /* Lo que dice el agente, en azul hondo: de noche, lo más claro de la pantalla no puede ser la transcripción. */
+  [data-slot='bubble'][data-variant='default'] > [data-slot='bubble-content'] {
+    background-color: oklch(0.42 0.09 240);
+    color: var(--foreground);
+  }
+  .group\/button.border-border.bg-background:not(.font-normal) {
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07) 49%, rgb(255 255 255 / 0.02) 51%, rgb(255 255 255 / 0.1));
+    box-shadow: 0 1px 3px rgb(0 8 24 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  }
+  [data-slot='sidebar-footer'] > ul {
+    box-shadow: var(--sombra-aero), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-color='aero'] {
+    --cristal: var(--popover);
+  }
+}

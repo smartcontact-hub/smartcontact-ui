@@ -40,7 +40,7 @@ type Gesto = { dia: number; i: number; modo: 'mueve' | 'inicio' | 'fin'; desde: 
                   <span data-borde="fin" class="absolute inset-y-0 right-0 w-2.5 cursor-ew-resize"></span>
                 </button>
               }
-              @if (ahora()?.dia === d) { <span class="from-foreground to-foreground pointer-events-none absolute inset-y-0 w-0.5 bg-linear-to-b from-24% via-transparent via-24% to-76%" [style.left.%]="((ahora()?.minuto ?? 0) / 1440) * 100"></span> }
+              @if (ahora()?.dia === d) { <span class="bg-foreground ring-background pointer-events-none absolute inset-y-0 w-0.5 ring-1" [style.left.%]="((ahora()?.minuto ?? 0) / 1440) * 100"></span> }
             </div>
             <button hlmBtn variant="ghost" size="icon-sm" [disabled]="franjas.length >= maximo" (click)="anade(d)" [attr.aria-label]="'Añadir horas el ' + dias[d]"><ng-icon name="lucidePlus" /></button>
           </div>

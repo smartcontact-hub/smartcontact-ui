@@ -53,6 +53,8 @@ export class Cara {
 export interface Opcion<T = string> {
   readonly valor: T;
   readonly texto: string;
+  /** Una segunda línea, solo en la lista abierta, para elegir sin tener que saberse el nombre. */
+  readonly detalle?: string;
 }
 
 /** El selector de shadcn con lo justo: opciones, valor y etiqueta. */
@@ -68,7 +70,7 @@ export interface Opcion<T = string> {
       <hlm-select-content *hlmSelectPortal>
         <hlm-select-group>
           @for (o of opciones(); track o.valor) {
-            <hlm-select-item [value]="o.valor">{{ o.texto }}</hlm-select-item>
+            <hlm-select-item [value]="o.valor">@if (o.detalle) { <div class="min-w-0"><div>{{ o.texto }}</div><div class="text-muted-foreground text-xs">{{ o.detalle }}</div></div> } @else { {{ o.texto }} }</hlm-select-item>
           }
         </hlm-select-group>
       </hlm-select-content>

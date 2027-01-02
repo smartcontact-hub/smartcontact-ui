@@ -4,13 +4,14 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
+import { VerBienvenida } from '@app/core/bienvenida';
 import { recordada } from '@app/core/almacen';
 import { Bandeja } from '@app/core/bandeja';
 import { Mundo } from '@app/core/mundo';
 import { Aqui, MAPA } from '@app/core/mapa';
 import { Refuerzos } from '@app/core/refuerzos';
 import { esMac } from '@app/core/teclas';
-import { type Modo, Tema } from '@app/core/tema';
+import { Tema } from '@app/core/tema';
 import { Cifra } from '@app/comun/cifra';
 import { Cara } from '@app/comun/piezas';
 
@@ -110,17 +111,13 @@ import { Reloj } from './reloj';
 
     <ng-template #cuenta>
       <hlm-dropdown-menu class="w-56">
-        <hlm-dropdown-menu-label>Aspecto</hlm-dropdown-menu-label>
-        @for (m of modos; track m.id) {
-          <button hlmDropdownMenuRadio [checked]="tema.modo() === m.id" (triggered)="tema.modo.set(m.id)"><hlm-dropdown-menu-radio-indicator /><ng-icon [name]="m.icono" />{{ m.nombre }}</button>
-        }
+        <button hlmDropdownMenuCheckbox class="pe-1.5" [checked]="tema.oscuro()" (triggered)="tema.modo.set(tema.oscuro() ? 'claro' : 'oscuro')">
+          <ng-icon name="lucideMoon" />Modo oscuro
+          <span class="ms-auto flex h-4.5 w-8 items-center rounded-full p-0.5 transition-colors" [class]="tema.oscuro() ? 'bg-primary' : 'bg-input'" aria-hidden="true"><span class="bg-background size-3.5 rounded-full shadow-xs transition-transform" [class.translate-x-3.5]="tema.oscuro()"></span></span>
+        </button>
+        <a hlmDropdownMenuItem routerLink="/ajustes/historial" (click)="cerrar()"><ng-icon name="lucideHistory" />Cambios recientes</a>
         <hlm-dropdown-menu-separator />
-        <hlm-dropdown-menu-group>
-          <a hlmDropdownMenuItem routerLink="/ajustes/apariencia" (click)="cerrar()"><ng-icon name="lucidePalette" />Cambiar el color</a>
-          <button hlmDropdownMenuItem (triggered)="verBienvenida()"><ng-icon name="lucideSparkles" />Ver la bienvenida</button>
-          <a hlmDropdownMenuItem routerLink="/ajustes/historial" (click)="cerrar()"><ng-icon name="lucideHistory" />Cambios recientes</a>
-          <a hlmDropdownMenuItem routerLink="/entrar"><ng-icon name="lucideLogOut" />Salir</a>
-        </hlm-dropdown-menu-group>
+        <a hlmDropdownMenuItem routerLink="/entrar"><ng-icon name="lucideLogOut" />Salir</a>
       </hlm-dropdown-menu>
     </ng-template>
   `,
@@ -132,7 +129,7 @@ export class Marco {
   private readonly router = inject(Router);
   protected readonly tema = inject(Tema);
   protected readonly buscando = signal(false);
-  protected readonly bienvenida = signal(false);
+  protected readonly bienvenida = inject(VerBienvenida).abierta;
   private readonly bienvenidaVista = recordada('bienvenida-vista', false);
   protected readonly mac = esMac;
 
@@ -142,12 +139,6 @@ export class Marco {
   /** En el móvil, abajo van las tres que se usan de pie; el resto, en Menú. */
   protected readonly abajo = MAPA.flat().filter((s) => ['/', '/conversaciones', '/equipo'].includes(s.ruta));
   protected readonly enElMenu = computed(() => !this.abajo.some((s) => s === this.aqui.seccion()));
-  protected readonly modos: readonly { id: Modo; nombre: string; icono: string }[] = [
-    { id: 'claro', nombre: 'Claro', icono: 'lucideSun' },
-    { id: 'oscuro', nombre: 'Oscuro', icono: 'lucideMoon' },
-    { id: 'sistema', nombre: 'Como el sistema', icono: 'lucideMonitor' },
-  ];
-
   /** Contar lo que queda por revisar pide repasar la semana: primero se pinta la pantalla. */
   private readonly pintado = signal(false);
   private readonly avisos = computed<Readonly<Record<string, number>>>(() => ({ '/': this.mundo.esperando().length, '/conversaciones': this.pintado() ? this.bandeja.porRevisar().length : 0 }));
@@ -225,12 +216,6 @@ export class Marco {
     this.bienvenidaVista.set(true);
     setTimeout(() => this.bienvenida.set(true), 700);
   }
-  protected async verBienvenida(): Promise<void> {
-    this.cerrar();
-    await this.router.navigateByUrl('/');
-    setTimeout(() => this.bienvenida.set(true), 300);
-  }
-
   protected menuMovil(): void {
     this.lateral.setOpenMobile(true);
   }

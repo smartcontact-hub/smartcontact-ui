@@ -7,6 +7,12 @@ export const COLORES = [
   { id: 'ciruela', nombre: 'Ciruela', marco: 'oklch(0.255 0.065 345)', punto: 'oklch(0.83 0.11 20)' },
   { id: 'girasol', nombre: 'Girasol', marco: 'oklch(0.885 0.155 93)', punto: 'oklch(0.25 0.03 90)' },
   { id: 'grafito', nombre: 'Grafito', marco: 'oklch(0.97 0 0)', punto: 'oklch(0.205 0 0)' },
+  {
+    id: 'aero',
+    nombre: 'Frutiger Aero',
+    marco: "url('/aero/pompa.svg') 76% 30% / 1.5rem no-repeat, url('/aero/pradera.svg') left bottom / auto 1.9rem no-repeat, linear-gradient(#7cc1ee, #dff1fd)",
+    punto: 'radial-gradient(circle at 35% 25%, #fff, #37a0e6 45%, #0b5ea8)',
+  },
 ] as const;
 export type Color = (typeof COLORES)[number]['id'];
 

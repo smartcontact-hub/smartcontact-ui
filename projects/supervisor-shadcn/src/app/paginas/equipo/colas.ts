@@ -15,7 +15,7 @@ import { Barra } from '@app/comun/barra';
 import { Buscar } from '@app/comun/buscar';
 import { CanalEtiqueta, Cara, Texto, Vacio } from '@app/comun/piezas';
 import { Renglon } from '@app/comun/renglon';
-import { SemanaMini } from '@app/comun/semana';
+import { HorarioVista } from '@app/comun/semana';
 import { type Canal, CANALES, ORDEN_DE_CANALES } from '@app/core/canales';
 import { cuantos, plano } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
@@ -25,7 +25,7 @@ import { colasDelRecorrido, RecorridosStore } from '@app/core/recorridos';
 
 @Component({
   selector: 'app-colas',
-  imports: [NgIcon, HlmButton, HlmDialogImports, HlmFieldImports, HlmInputImports, HlmItemImports, HlmToggleGroupImports, Barra, Buscar, CanalEtiqueta, Cara, Renglon, Texto, SemanaMini, Vacio],
+  imports: [NgIcon, HlmButton, HlmDialogImports, HlmFieldImports, HlmInputImports, HlmItemImports, HlmToggleGroupImports, Barra, Buscar, CanalEtiqueta, Cara, Renglon, Texto, HorarioVista, Vacio],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     <app-barra texto="Cada grupo es un tema, la gente que sabe de él y las horas en que se atiende."><button hlmBtn (click)="nueva.set(true)"><ng-icon name="lucidePlus" /><span>Nuevo<span class="max-sm:sr-only"> grupo</span></span></button></app-barra>
@@ -41,7 +41,7 @@ import { colasDelRecorrido, RecorridosStore } from '@app/core/recorridos';
                 <span class="text-muted-foreground min-w-20 text-right tabular-nums">{{ cuantos(c.personas.length, 'persona', 'personas') }}</span>
               } @else { <span class="text-warning-ink flex items-center gap-1.5"><ng-icon name="lucideTriangleAlert" class="text-base" />Sin nadie</span> }
             </div>
-            <div class="flex w-64 shrink-0 items-center justify-end gap-3 @max-3xl:hidden"><span class="text-muted-foreground truncate">{{ c.horario?.name ?? 'Sin horario' }}</span>@if (c.horario; as h) { <app-semana corta class="w-28 shrink-0" [semana]="h.week" [texto]="'Horario ' + h.name" /> }</div>
+            <div class="flex w-68 shrink-0 items-center justify-end gap-3 @max-3xl:hidden">@if (c.horario; as h) { <app-horario-vista texto="nombre" [horario]="h" /> } @else { <span class="text-muted-foreground w-68">Sin horario</span> }</div>
           </app-renglon>
         } @empty { <app-vacio icono="lucideSearch" titulo="Nada con ese nombre" /> }
       </hlm-item-group>

@@ -8,7 +8,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { GroupsStore } from '@features/admin/groups/state/groups.store';
 import { FestivosStore } from '@features/admin/repositories/state/festivos.store';
-import { diaDeLaSemana, estadoEn, type FechaEspecial, horaDe, type Horario, partirMedianoche, type Periodo, resolverDia, type Semana, siguienteId, unirMedianoche } from '@features/admin/repositories/state/horarios.core.mjs';
+import { diaDeLaSemana, type FechaEspecial, horaDe, type Horario, partirMedianoche, type Periodo, type Semana, siguienteId, unirMedianoche } from '@features/admin/repositories/state/horarios.core.mjs';
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
 
 import { Apartado } from '@app/comun/apartado';
@@ -18,7 +18,8 @@ import { Mas } from '@app/comun/mas';
 import { Fecha } from '@app/comun/fecha';
 import { Nombre } from '@app/comun/nombre';
 import { Texto, Vacio } from '@app/comun/piezas';
-import { diaCorto, diaLargo, lista, num, sumarDias } from '@app/core/formato';
+import { comoEsta, diasQueVienen } from '@app/core/abre';
+import { diaLargo, lista, num, sumarDias } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
 import { RecorridosStore, recorrer } from '@app/core/recorridos';
@@ -77,6 +78,7 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
           <app-apartado titulo="Los días distintos" texto="Un festivo cierra el día entero. Un día suelto puede cerrar o tener otras horas.">
             <div class="grid gap-8 @4xl:grid-cols-[minmax(0,1fr)_17rem]">
               <div>
+                <div class="mb-2 text-sm font-medium">Festivos que aplica</div>
                 <app-filtro nombre="Festivos" [opciones]="calendarios()" [valores]="h().holidayCalendarIds" (valoresChange)="pon({ holidayCalendarIds: $any($event) })" />
                 <ul class="mt-4 divide-y">
                   @for (s of h().specials; track s.id) {
@@ -84,7 +86,7 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
                   }
                 </ul>
                 <form class="mt-4 grid gap-2" (submit)="$event.preventDefault(); creaDia()">
-                  <div class="flex flex-wrap gap-2"><input hlmInput class="min-w-40 flex-1" [(appTexto)]="dNombre" placeholder="Por ejemplo, Inventario" aria-label="Nombre del día" autocomplete="off" /><div class="w-40"><label for="d-fecha" class="sr-only">Fecha</label><app-fecha campo="d-fecha" [(valor)]="dFecha" [desde]="mundo.hoy()" [min]="mundo.hoy()" /></div></div>
+                  <div class="flex flex-wrap gap-2"><input hlmInput class="min-w-40 flex-1" [(appTexto)]="dNombre" placeholder="Inventario" aria-label="Nombre del día" autocomplete="off" /><div class="w-40"><label for="d-fecha" class="sr-only">Fecha</label><app-fecha campo="d-fecha" [(valor)]="dFecha" [desde]="mundo.hoy()" [min]="mundo.hoy()" /></div></div>
                   <div class="flex flex-wrap items-center gap-2"><hlm-toggle-group type="single" class="desliza" [value]="dModo()" (valueChange)="$event && dModo.set($any($event))"><button hlmToggleGroupItem value="cerrado">Cerrado</button><button hlmToggleGroupItem value="horas">Otras horas</button></hlm-toggle-group>
                   @if (dModo() === 'horas') { <input hlmInput type="time" step="900" class="w-28" [(appTexto)]="dDe" aria-label="Abre" /><input hlmInput type="time" step="900" class="w-28" [(appTexto)]="dA" aria-label="Cierra" /> }
                   <button hlmBtn type="submit" variant="outline" class="ms-auto" [disabled]="!dNombre().trim() || !dFecha()">Añadir día</button></div>
@@ -95,10 +97,15 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
                 <div class="text-muted-foreground mt-3 grid grid-cols-7 gap-1 text-center text-xs uppercase" aria-hidden="true">@for (x of letras; track $index) { <span>{{ x }}</span> }</div>
                 <ol class="mt-1 grid grid-cols-7 gap-1">
                   @for (x of proximos(); track x.iso) {
-                    <li class="relative flex aspect-square items-center justify-center rounded-md text-xs tabular-nums" [class]="x.clase" [style.grid-column-start]="$first ? x.columna : null" [title]="x.titulo"><span aria-hidden="true">{{ x.n }}</span><span class="sr-only">{{ x.titulo }}</span></li>
+                    <li class="relative flex aspect-square items-center justify-center overflow-hidden rounded-md text-xs tabular-nums" [class]="(x.motivo ? 'rayado bg-warning/25' : x.tramos.length ? 'bg-primary/15' : 'bg-muted') + ($first ? ' ring-foreground ring-1' : '')" [style.grid-column-start]="$first ? x.dia + 1 : null" [title]="x.titulo">
+                      <span [class.text-muted-foreground]="!x.tramos.length && !x.motivo" aria-hidden="true">{{ x.n }}@if (x.n === 1) { <span class="absolute inset-x-0 bottom-0.5 text-center text-[0.625rem] leading-none">{{ x.mes }}</span> }</span><span class="sr-only">{{ x.titulo }}</span>
+                    </li>
                   }
                 </ol>
-                <ul class="text-muted-foreground mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs"><li class="flex items-center gap-1.5"><span class="bg-primary/15 size-2.5 rounded-[3px]"></span>Abre</li><li class="flex items-center gap-1.5"><span class="bg-muted size-2.5 rounded-[3px]"></span>Cierra</li><li class="flex items-center gap-1.5"><span class="bg-warning/30 size-2.5 rounded-[3px]"></span>Día distinto</li></ul>
+                <ul class="mt-3 grid gap-1 text-sm">
+                  @for (x of distintos(); track x.iso) { <li class="flex items-baseline gap-2"><span class="bg-warning/60 size-2 shrink-0 rounded-[2px]"></span><span class="text-muted-foreground w-16 shrink-0 tabular-nums">{{ x.corto }}</span><span class="min-w-0 truncate">{{ x.motivo }}</span><span class="text-muted-foreground ms-auto shrink-0">{{ x.horas }}</span></li> }
+                  @empty { <li class="text-muted-foreground">Ningún día distinto</li> }
+                </ul>
               </div>
             </div>
           </app-apartado>
@@ -191,13 +198,8 @@ export class HorarioPagina {
     return n ? `${num(n)} de ${num(xs.length)} llamadas y chats habrían llegado con esto cerrado` : 'Todo lo que entró la última semana cae dentro';
   });
   protected readonly ahora = computed(() => ({ dia: diaDeLaSemana(this.mundo.hoy()), minuto: Math.floor(this.mundo.segundo() / 60) }));
-  protected readonly estado = computed(() => {
-    const reglas = { ...this.h(), week: unirMedianoche(this.h().week) };
-    const hoy = this.mundo.hoy();
-    const e = estadoEn(reglas, hoy, Math.floor(this.mundo.segundo() / 60), this.festivos.items());
-    const cuando = e.cambia ? `${e.cambia.fecha === hoy ? '' : `el ${diaCorto(e.cambia.fecha)} `}a las ${horaDe(e.cambia.minutos).replace(/^0/, '')}` : '';
-    return { abierto: e.abierto, texto: e.abierto ? (cuando ? `Abierto ahora, cierra ${cuando}` : 'Siempre abierto') : cuando ? `Cerrado ahora, abre ${cuando}` : 'Cerrado' };
-  });
+  private readonly reglas = computed<Horario>(() => ({ ...this.h(), week: unirMedianoche(this.h().week) }));
+  protected readonly estado = computed(() => comoEsta(this.reglas(), this.mundo.hoy(), Math.floor(this.mundo.segundo() / 60), this.festivos.items()));
 
   // ─── Días distintos ───
   protected readonly calendarios = computed(() => this.festivos.items().map((f) => ({ valor: f.id, texto: f.name })));
@@ -218,18 +220,9 @@ export class HorarioPagina {
   protected quitaDia(id: number): void {
     this.pon({ specials: this.h().specials.filter((s) => s.id !== id) });
   }
-  protected readonly proximos = computed(() => {
-    const hoy = this.mundo.hoy();
-    const reglas = { ...this.h(), week: unirMedianoche(this.h().week) };
-    return Array.from({ length: 42 }, (_, i) => {
-      const iso = sumarDias(hoy, i);
-      const d = resolverDia(reglas, iso, this.festivos.items());
-      const distinto = d.tipo === 'festivo' || d.tipo === 'especial';
-      const motivo = d.festivo?.name ?? d.especial?.name ?? '';
-      const horas = d.tramos.length ? d.tramos.map((f) => `${horaDe(f[0])} a ${horaDe(f[1])}`).join(', ') : 'cerrado';
-      return { iso, n: Number(iso.slice(8)), columna: diaDeLaSemana(iso) + 1, titulo: `${diaLargo(iso)}: ${motivo ? `${motivo}, ` : ''}${horas}`, clase: `${distinto ? 'bg-warning/30 ' : d.minutosAbiertos ? 'bg-primary/15 ' : 'bg-muted text-muted-foreground '}${i === 0 ? 'ring-foreground ring-1' : ''}` };
-    });
-  });
+  protected readonly proximos = computed(() => diasQueVienen(this.reglas(), this.mundo.hoy(), 42, this.festivos.items()));
+
+  protected readonly distintos = computed(() => this.proximos().filter((x) => x.motivo));
 
   // ─── Guardar ───
   private readonly usos = computed(() => [...this.colas().map((c) => c.name.split(',')[0]), ...this.recorridos.items().filter((r) => recorrer(r.raiz).some((x) => x.tipo === 'horario' && x.horarioId === Number(this.id()))).map((r) => r.nombre)]);

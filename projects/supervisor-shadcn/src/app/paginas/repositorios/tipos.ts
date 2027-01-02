@@ -8,7 +8,7 @@ import { AgendasStore } from '@features/admin/repositories/state/agendas.store';
 import { EntidadesStore } from '@features/admin/repositories/state/entidades.store';
 import { EquiposStore } from '@features/admin/repositories/state/equipos.store';
 import { FestivosStore } from '@features/admin/repositories/state/festivos.store';
-import { resumenDeLaSemana, type Semana } from '@features/admin/repositories/state/horarios.core.mjs';
+import { type Horario, resumenDeLaSemana } from '@features/admin/repositories/state/horarios.core.mjs';
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
 import { IntencionesStore } from '@features/admin/repositories/state/intenciones.store';
 import { TipificacionesStore } from '@features/admin/repositories/state/tipificaciones.store';
@@ -21,6 +21,7 @@ import { Correos } from '@app/core/correo';
 import { cuantos, lista, plano, sinCeros, sumarDias } from '@app/core/formato';
 import { Gente } from '@app/core/gente';
 import { Historial } from '@app/core/historial';
+import { sinMarcas } from '@app/core/mensaje';
 import { Mundo } from '@app/core/mundo';
 import { RecorridosStore, recorrer } from '@app/core/recorridos';
 
@@ -42,7 +43,7 @@ export interface FichaDeLista {
   readonly detalle: string;
   /** Dónde se usa; vacío si nadie lo usa, null si no aplica. */
   readonly usos: readonly string[] | null;
-  readonly semana?: Semana;
+  readonly horario?: Horario;
   readonly color?: string;
   readonly icono?: string;
   readonly tono?: string;
@@ -147,7 +148,7 @@ export class TiposDeRepositorio {
     {
       ruta: 'horarios', grupo: 'Comunicación', nombre: 'Horarios', uno: 'horario', nueva: false, pagina: true, icono: 'lucideCalendarClock', texto: 'Las horas en las que se atiende.',
       items: computed(() => this.horarios.items().map((h) => ({
-        id: h.id, nombre: h.name, detalle: sinCeros(resumenDeLaSemana(h.week, DIAS_CORTOS, 'Siempre cerrado', 'Siempre abierto')), semana: h.week, apagado: h.status === 'inactive', dato: h as unknown as Dato,
+        id: h.id, nombre: h.name, detalle: sinCeros(resumenDeLaSemana(h.week, DIAS_CORTOS, 'Siempre cerrado', 'Siempre abierto')), horario: h, apagado: h.status === 'inactive', dato: h as unknown as Dato,
         usos: [...this.grupos.groups().filter((g) => g.schedules?.includes(h.id)).map((g) => this.colaCorta(g.name)), ...(this.horarioEnRecorridos().get(h.id) ?? [])],
       }))),
       campos: [{ clave: 'name', nombre: 'Nombre', clase: 'texto', ejemplo: 'Por ejemplo, Tardes' }],
@@ -180,7 +181,7 @@ export class TiposDeRepositorio {
     },
     {
       ruta: 'plantillas', grupo: 'Comunicación', nombre: 'Plantillas', uno: 'plantilla', nueva: true, pagina: true, icono: 'lucideMessageSquareQuote', texto: 'Mensajes ya escritos para chat, WhatsApp y email.',
-      items: computed(() => this.plantillas.templates().map((t) => ({ id: t.id, nombre: t.title, detalle: t.body.replace(/[*_~]/g, ''), icono: CANALES[t.type].icono, tono: 'text-muted-foreground', extra: CANALES[t.type].nombre, usos: null, dato: t as unknown as Dato }))),
+      items: computed(() => this.plantillas.templates().map((t) => ({ id: t.id, nombre: t.title, detalle: sinMarcas(t.body), icono: CANALES[t.type].icono, tono: 'text-muted-foreground', extra: CANALES[t.type].nombre, usos: null, dato: t as unknown as Dato }))),
       campos: [
         { clave: 'title', nombre: 'Título', clase: 'texto', ejemplo: 'Por ejemplo, Cita confirmada' },
         { clave: 'type', nombre: 'Canal', clase: 'opcion', opciones: () => [{ valor: 'chat', texto: 'Chat' }, { valor: 'whatsapp', texto: 'WhatsApp' }, { valor: 'email', texto: 'Email' }] },

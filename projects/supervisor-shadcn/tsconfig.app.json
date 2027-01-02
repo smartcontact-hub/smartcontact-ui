@@ -57,6 +57,9 @@
       "@spartan-ng/helm/field": [
         "./src/ui/field/src/index.ts"
       ],
+      "@spartan-ng/helm/hover-card": [
+        "./src/ui/hover-card/src/index.ts"
+      ],
       "@spartan-ng/helm/input": [
         "./src/ui/input/src/index.ts"
       ],

@@ -38,6 +38,8 @@ export function sumarDias(iso: string, n: number): string {
 }
 /** «Hoy», «Ayer» o «mar 29 dic», contado desde el día de los datos. */
 export const diaRelativo = (iso: string, hoy: string) => (iso === hoy ? 'Hoy' : iso === sumarDias(hoy, -1) ? 'Ayer' : diaCorto(iso));
+/** «12 nov», y con el año si no es este. */
+export const conAnio = (iso: string, hoy: string) => `${diaCorto(iso).split(' ').slice(1).join(' ')}${iso.slice(0, 4) === hoy.slice(0, 4) ? '' : ` ${iso.slice(0, 4)}`}`;
 export const cuantos = (n: number, uno: string, varios: string) => `${num(n)} ${n === 1 ? uno : varios}`;
 export const iniciales = (nombre: string) =>
   nombre

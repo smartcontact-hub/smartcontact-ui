@@ -8,7 +8,7 @@ import { Barra } from '@app/comun/barra';
 import { Buscar } from '@app/comun/buscar';
 import { Vacio } from '@app/comun/piezas';
 import { Renglon } from '@app/comun/renglon';
-import { SemanaMini } from '@app/comun/semana';
+import { HorarioEstado, HorarioVista } from '@app/comun/semana';
 import { lista, plano } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 
@@ -22,7 +22,7 @@ const UNIDADES: Readonly<Record<string, string>> = { tipificaciones: 'grupos', f
 
 @Component({
   selector: 'app-repositorio',
-  imports: [NgIcon, HlmButton, HlmItemImports, Barra, Buscar, Renglon, Vacio, SemanaMini, FichaRepositorio, ConectarCorreo, PruebaDeIntenciones],
+  imports: [NgIcon, HlmButton, HlmItemImports, Barra, Buscar, Renglon, Vacio, HorarioEstado, HorarioVista, FichaRepositorio, ConectarCorreo, PruebaDeIntenciones],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (t(); as t) {
@@ -35,7 +35,8 @@ const UNIDADES: Readonly<Record<string, string>> = { tipificaciones: 'grupos', f
             <app-renglon [titulo]="x.nombre" [detalle]="x.detalle" [apagado]="x.apagado" [ruta]="t.pagina ? ['/repositorios', t.ruta, x.id] : null" pulsable (abre)="abre(x)">
               @if (x.color) { <span delante class="size-3 shrink-0 rounded-full" [class]="x.color"></span> }
               @if (x.icono) { <ng-icon delante [name]="x.icono" class="shrink-0 text-base" [class]="x.tono ?? ''" /> }
-              @if (x.semana) { <app-semana corta class="w-28 shrink-0 @max-xl:hidden" [semana]="x.semana" [texto]="x.detalle" /> }
+              @if (x.horario) { <app-horario-estado debajo class="mt-0.5 @3xl:hidden" [horario]="x.horario" /> }
+              @if (x.horario) { <app-horario-vista texto="estado" [horario]="x.horario" [pie]="x.usos?.length ? 'Lo usan ' + enLista(x.usos) : 'Todavía no lo usa nadie'" /> }
               @if (x.usos || x.extra) { <span class="text-muted-foreground w-44 shrink-0 text-right @max-2xl:hidden" [title]="x.usos?.length ? enLista(x.usos) : ''">{{ x.extra ?? (x.usos?.length ? (x.usos?.length === 1 ? x.usos?.[0] : 'En ' + x.usos?.length + ' ' + (UNIDADES[tipo()] ?? 'sitios')) : 'Sin usar') }}</span> }
             </app-renglon>
           } @empty { <app-vacio icono="lucideSearch" [titulo]="busca() ? 'Nada con ese nombre' : 'Todavía no hay nada'" /> }

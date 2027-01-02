@@ -3,7 +3,6 @@ import { Router, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
-import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import type { Template, TemplateType } from '@features/admin/templates/data/templates-data';
 import { TemplatesStore } from '@features/admin/templates/state/templates.store';
 import { VariablesStore } from '@features/admin/repositories/state/variables.store';
@@ -11,26 +10,23 @@ import { VariablesStore } from '@features/admin/repositories/state/variables.sto
 import { Barra } from '@app/comun/barra';
 import { Mas } from '@app/comun/mas';
 import { Nombre } from '@app/comun/nombre';
-import { Cara, Texto, Vacio } from '@app/comun/piezas';
+import { Cara, Vacio } from '@app/comun/piezas';
+import { Redactor } from '@app/comun/redactor';
 import { CANALES } from '@app/core/canales';
 import { Correos } from '@app/core/correo';
-import { diaCorto, diaLargo, hora, lista } from '@app/core/formato';
+import { conAnio, diaLargo, hora, lista } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
+import { type Marca, trozos } from '@app/core/mensaje';
 import { Mundo } from '@app/core/mundo';
 
 import { TiposDeRepositorio } from './tipos';
 
-interface Trozo {
-  readonly t: string;
-  readonly clase: string;
-}
-const MARCAS: Readonly<Record<string, string>> = { '*': 'font-semibold', _: 'italic', '~': 'line-through' };
-const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semibold' }, { marca: '_', nombre: 'Cursiva', letra: 'K', clase: 'italic' }, { marca: '~', nombre: 'Tachado', letra: 'S', clase: 'line-through' }] as const;
+const CLASES: Readonly<Record<Marca, string>> = { negrita: 'font-semibold', cursiva: 'italic', tachado: 'line-through' };
 
 /** Una plantilla: se escribe a la izquierda y a la derecha se ve como le llega a un cliente de verdad. */
 @Component({
   selector: 'app-plantilla',
-  imports: [RouterLink, NgIcon, HlmButton, HlmToggleGroupImports, HlmTextareaImports, Barra, Mas, Nombre, Cara, Texto, Vacio],
+  imports: [RouterLink, NgIcon, HlmButton, HlmToggleGroupImports, Barra, Mas, Nombre, Cara, Redactor, Vacio],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (guardada()) {
@@ -43,15 +39,8 @@ const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semib
             <hlm-toggle-group type="single" class="desliza" [value]="b().type" (valueChange)="$event && pon({ type: $any($event) })" aria-label="Canal">
               @for (c of canales; track c) { <button hlmToggleGroupItem [value]="c"><ng-icon [name]="info[c].icono" [class]="info[c].texto" />{{ info[c].nombre }}</button> }
             </hlm-toggle-group>
-            <div class="focus-within:border-ring focus-within:ring-ring/50 rounded-xl border transition-[border-color,box-shadow] duration-150 focus-within:ring-3">
-              <div class="flex flex-wrap items-center gap-1 border-b p-1.5">
-                @for (e of estilos; track e.marca) { <button hlmBtn variant="ghost" size="icon-sm" (click)="envuelve(m, e.marca)" [attr.aria-label]="e.nombre" [title]="e.nombre"><span [class]="e.clase">{{ e.letra }}</span></button> }
-                <span class="bg-border mx-1 h-5 w-px" aria-hidden="true"></span>
-                @for (v of variables(); track v.id) { <button hlmBtn variant="secondary" size="xs" class="font-normal" [title]="'Poner ' + v.name.toLowerCase()" (click)="inserta(m, v.key)">{{ v.key }}</button> }
-                @if (repoVariables.items().length > variables().length) { <button hlmBtn variant="link" size="sm" (click)="todas.set(true)">Más variables</button> }
-              </div>
-              <textarea #m hlmTextarea class="min-h-56 rounded-t-none border-0 p-4 shadow-none focus-visible:ring-0 dark:bg-transparent" [appTexto]="b().body" (appTextoChange)="pon({ body: $event })" aria-label="Contenido" placeholder="Hola, {cliente}…"></textarea>
-            </div>
+            <app-redactor #r etiqueta="Contenido" marcador="Hola, escribe aquí el mensaje" [variables]="variables()" [texto]="b().body" (textoChange)="pon({ body: $event })" />
+            @if (llaveSuelta() && !r.eligiendo()) { <p class="text-warning-ink flex items-start gap-2 text-sm"><ng-icon name="lucideTriangleAlert" class="mt-0.5 text-base" />Se ha quedado una llave sin variable. El cliente la leería tal cual.</p> }
             @if (sueltas().length) { <p class="text-warning-ink flex items-start gap-2 text-sm"><ng-icon name="lucideTriangleAlert" class="mt-0.5 text-base" /><span>No hay ninguna variable {{ enLista(sueltas()) }}. El cliente lo leería tal cual. <a routerLink="/repositorios/variables" class="underline underline-offset-4">Ver las variables</a></span></p> }
           </div>
 
@@ -90,7 +79,6 @@ export class PlantillaPagina {
   private readonly router = inject(Router);
   protected readonly canales: readonly TemplateType[] = ['chat', 'whatsapp', 'email'];
   protected readonly info = CANALES;
-  protected readonly estilos = ESTILOS;
   protected readonly enLista = lista;
   protected readonly agente = 'María García';
   protected readonly guardada = computed(() => this.store.templates().find((t) => t.id === Number(this.id())));
@@ -109,27 +97,10 @@ export class PlantillaPagina {
   }
   protected readonly usos = computed(() => {
     const quien = this.correos.buzones.items().filter((b) => b.triggerIds.some((id) => this.correos.reglas.items().find((r) => r.id === id)?.templateId === Number(this.id()))).map((b) => b.name);
-    return quien.length ? `Se contesta con ella en ${lista(quien)}` : `Cambiada el ${diaCorto(this.guardada()?.updatedAt ?? '2026-12-31')}`;
+    return quien.length ? `Se contesta con ella en ${lista(quien)}` : `Cambiada el ${conAnio(this.guardada()?.updatedAt ?? this.mundo.hoy(), this.mundo.hoy())}`;
   });
 
-  // ─── Escribir ───
-  protected readonly todas = signal(false);
-  /** Las que pegan con cualquier mensaje van primero; el resto, al pedirlas. */
-  protected readonly variables = computed(() => (this.todas() ? this.repoVariables.items() : this.repoVariables.items().filter((v) => ['{cliente}', '{agente}', '{fecha}', '{hora}', '{ref}'].includes(v.key))));
-  private cambia(campo: HTMLTextAreaElement, f: (t: string, a: number, z: number) => [string, number, number]): void {
-    const [t, a, z] = f(this.b().body, campo.selectionStart, campo.selectionEnd);
-    this.pon({ body: t });
-    setTimeout(() => { campo.focus(); campo.setSelectionRange(a, z); });
-  }
-  protected inserta(campo: HTMLTextAreaElement, que: string): void {
-    this.cambia(campo, (t, a, z) => {
-      const suelta = `${/[\p{L}\d.,;:!?)}]$/u.test(t.slice(0, a)) ? ' ' : ''}${que}${/^[\p{L}\d({]/u.test(t.slice(z)) ? ' ' : ''}`;
-      return [t.slice(0, a) + suelta + t.slice(z), a + suelta.length, a + suelta.length];
-    });
-  }
-  protected envuelve(campo: HTMLTextAreaElement, marca: string): void {
-    this.cambia(campo, (t, a, z) => [t.slice(0, a) + marca + t.slice(a, z) + marca + t.slice(z), a + 1, z + 1]);
-  }
+  protected readonly llaveSuelta = computed(() => /\{(?![^{}\s]+\})/.test(this.b().body));
   protected readonly sueltas = computed(() => [...new Set(this.b().body.match(/\{[^}\s]*\}/g) ?? [])].filter((k) => !this.repoVariables.items().some((v) => v.key === k)));
 
   // ─── Leerlo como el cliente ───
@@ -142,15 +113,14 @@ export class PlantillaPagina {
   }
   protected readonly ahora = computed(() => hora(this.mundo.segundo()));
   protected readonly buzon = computed(() => this.correos.buzones.items()[0]?.name ?? 'hola@example.com');
-  protected readonly leida = computed<readonly Trozo[]>(() => {
-    const valores: Readonly<Record<string, string>> = { '{cliente}': this.cliente().nombre, '{agente}': this.agente, '{ref}': String(40218 + this.cual() * 37), '{fecha}': diaLargo(this.mundo.hoy()), '{hora}': this.ahora(), '{empresa}': 'Smart Contact', '{importe}': '45,50 €' };
-    const texto = this.repoVariables.items().reduce((t, v) => t.replaceAll(v.key, valores[v.key] ?? (v.defaultValue || v.name.toLowerCase())), this.b().body);
-    const salida: Trozo[] = [];
-    for (const parte of texto.split(/(\*[^*\n]+\*|_[^_\n]+_|~[^~\n]+~)/)) {
-      const clase = parte.length > 2 && parte[0] === parte.at(-1) ? MARCAS[parte[0]] : undefined;
-      if (parte) salida.push(clase ? { t: parte.slice(1, -1), clase } : { t: parte, clase: '' });
-    }
-    return salida;
+  protected readonly variables = computed(() => {
+    const valores: Readonly<Record<string, string>> = { '{cliente}': this.cliente().nombre, '{agente}': this.agente, '{ref}': String(40218 + this.cual() * 37), '{fecha}': diaLargo(this.mundo.hoy()), '{hora}': this.ahora(), '{empresa}': 'Smart Contact', '{cola_pos}': '3', '{ticket_id}': '48213' };
+    // El nombre del cliente, el primero: es el que casi siempre se busca.
+    return [...this.repoVariables.items()].sort((a, b) => Number(b.key === '{cliente}') - Number(a.key === '{cliente}')).map((v) => ({ key: v.key, name: v.name, ejemplo: valores[v.key] ?? (v.defaultValue || v.name.toLowerCase()) }));
+  });
+  protected readonly leida = computed<readonly { t: string; clase: string }[]>(() => {
+    const texto = this.variables().reduce((t, v) => t.replaceAll(v.key, v.ejemplo), this.b().body);
+    return trozos(texto).map(({ t, marcas }) => ({ t, clase: marcas.map((m) => CLASES[m]).join(' ') }));
   });
 
   // ─── Guardar ───

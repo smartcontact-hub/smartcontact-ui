@@ -18,7 +18,7 @@ import { Barra } from '@app/comun/barra';
 import { Filtro } from '@app/comun/filtro';
 import { Nombre } from '@app/comun/nombre';
 import { Cara, Selector, Vacio } from '@app/comun/piezas';
-import { SemanaMini } from '@app/comun/semana';
+import { SieteDias } from '@app/comun/semana';
 import { type Canal, CANALES, ORDEN_DE_CANALES, type Presencia, PRESENCIAS } from '@app/core/canales';
 import { Confirmar } from '@app/core/confirmar';
 import { cuantos, sinCeros } from '@app/core/formato';
@@ -49,13 +49,13 @@ interface Borrador {
   readonly saliente: string;
 }
 const PRIORIDADES: Readonly<Record<GroupPriority, string>> = { Baja: 'Baja', Media: 'Normal', Alta: 'Alta', Máxima: 'El primero de todos' };
-const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const SEMANA = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
 @Component({
   selector: 'app-cola',
   imports: [
     NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmFieldImports, HlmRadioGroupImports, HlmSwitchImports, HlmToggleGroupImports,
-    Apartado, Fila, Barra, Filtro, Nombre, Cara, Selector, Vacio, SemanaMini, Esperas,
+    Apartado, Fila, Barra, Filtro, Nombre, Cara, Selector, Vacio, SieteDias, Esperas,
   ],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
@@ -100,11 +100,10 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
           </app-apartado>
 
           <app-apartado titulo="Cuándo atiende" texto="El horario se comparte. Si lo cambias en Repositorios, cambia en todos los grupos que lo usan.">
-            <div class="grid items-center gap-6 @xl:grid-cols-[minmax(0,1fr)_14rem]">
-              <div hlmField><label hlmFieldLabel for="k-hor">Horario</label><app-select id="k-hor" [opciones]="horarios()" [valor]="b().horario" (valorChange)="pon({ horario: $any($event) })" /><p hlmFieldDescription>{{ resumen() }}</p></div>
-              @if (horario(); as h) { <app-semana [semana]="h.week" [texto]="resumen()" /> }
+            <div class="grid items-start gap-x-10 gap-y-6 @xl:grid-cols-[minmax(0,1fr)_19rem]">
+              <div hlmField><label hlmFieldLabel for="k-hor">Horario</label><app-select id="k-hor" [opciones]="horarios()" [valor]="b().horario" (valorChange)="pon({ horario: $any($event) })" /><p hlmFieldDescription>{{ resumen() }}</p>@if (horario(); as h) { <a hlmBtn variant="link" class="w-fit! px-0" [routerLink]="['/repositorios/horarios', h.id]">Abrir el horario</a> }</div>
+              @if (horario(); as h) { <app-siete-dias [horario]="h" /> }
             </div>
-            @if (horario(); as h) { <a hlmBtn variant="link" class="mt-2 px-0" [routerLink]="['/repositorios/horarios', h.id]">Abrir el horario</a> }
           </app-apartado>
 
           <app-apartado titulo="Al colgar" texto="Lo que se le pide a quien atiende antes de darle la siguiente.">
@@ -207,7 +206,7 @@ export class ColaPagina {
   protected readonly visibles = computed(() => (this.enteros() ? this.gente() : this.gente().slice(0, 8)));
   protected readonly enTurno = computed(() => this.gente().filter((p) => p.presencia !== 'desconectado').length);
   protected readonly todos = computed(() => this.mundo.personas().filter((p) => p.status === 'active').map((p) => ({ valor: p.id, texto: p.name })));
-  protected readonly horarios = computed(() => this.repoHorarios.items().map((h) => ({ valor: h.id, texto: h.name })));
+  protected readonly horarios = computed(() => this.repoHorarios.items().map((h) => ({ valor: h.id, texto: h.name, detalle: sinCeros(resumenDeLaSemana(h.week, SEMANA, 'Cerrado', 'Siempre abierto')) })));
   protected readonly horario = computed(() => this.repoHorarios.items().find((h) => h.id === this.b().horario));
   protected readonly resumen = computed(() => {
     const h = this.horario();

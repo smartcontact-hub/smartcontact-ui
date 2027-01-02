@@ -71,6 +71,7 @@ export const MAPA: readonly (readonly Seccion[])[] = [
         { ruta: '/ajustes/integraciones', nombre: 'Integraciones', icono: 'lucideWebhook', busca: 'crm webhook api' },
         { ruta: '/ajustes/apariencia', nombre: 'Apariencia', icono: 'lucidePalette', busca: 'color tema oscuro' },
         { ruta: '/ajustes/historial', nombre: 'Historial', icono: 'lucideHistory', busca: 'cambios deshacer' },
+        { ruta: '/ajustes/design-system', nombre: 'Design system', icono: 'lucideSwatchBook', busca: 'diseño decisiones reglas aprender colores letra' },
       ],
     },
   ],
