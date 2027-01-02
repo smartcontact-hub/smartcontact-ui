@@ -35,29 +35,29 @@ type Orden = 'nombre' | 'hoy';
     <div class="pagina">
       <div class="flex flex-wrap items-center gap-2"><app-buscar en="Personas" [(texto)]="busca" /><app-filtros [filtros]="filtros()" (pon)="filtra($event)" /></div>
 
-      <div class="relative mt-3 -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+      <div class="relative mt-3 -mx-4 overflow-x-auto px-4 @2xl:mx-0 @2xl:px-0">
         <table hlmTable class="w-full">
           <thead hlmTHead>
             <tr hlmTr>
-              <th hlmTh class="w-10 ps-4 max-sm:hidden"><hlm-checkbox [checked]="todasMarcadas()" [indeterminate]="!todasMarcadas() && marcadas().length > 0" (checkedChange)="marcaTodas()" aria-label="Marcar las de esta página" /></th>
+              <th hlmTh class="w-10 ps-4 @max-xl:hidden"><hlm-checkbox [checked]="todasMarcadas()" [indeterminate]="!todasMarcadas() && marcadas().length > 0" (checkedChange)="marcaTodas()" aria-label="Marcar las de esta página" /></th>
               <th hlmTh [attr.aria-sort]="orden() === 'nombre' ? 'ascending' : null"><button hlmBtn variant="ghost" size="sm" class="-ms-2.5" (click)="orden.set('nombre')">Persona @if (orden() === 'nombre') { <ng-icon name="lucideArrowUp" /> }</button></th>
-              <th hlmTh class="max-md:hidden">Atiende</th>
+              <th hlmTh class="@max-2xl:hidden">Atiende</th>
               <th hlmTh>Ahora</th>
-              <th hlmTh class="text-right max-sm:hidden" [attr.aria-sort]="orden() === 'hoy' ? 'descending' : null"><button hlmBtn variant="ghost" size="sm" class="-me-2.5" (click)="orden.set('hoy')">Hoy @if (orden() === 'hoy') { <ng-icon name="lucideArrowDown" /> }</button></th>
+              <th hlmTh class="text-right @max-xl:hidden" [attr.aria-sort]="orden() === 'hoy' ? 'descending' : null"><button hlmBtn variant="ghost" size="sm" class="-me-2.5" (click)="orden.set('hoy')">Hoy @if (orden() === 'hoy') { <ng-icon name="lucideArrowDown" /> }</button></th>
               <th hlmTh class="w-10"><span class="sr-only">Acciones</span></th>
             </tr>
           </thead>
           <tbody hlmTBody>
             @for (p of pagina(); track p.clave) {
               <tr hlmTr class="cursor-pointer" [attr.data-state]="marcadas().includes(p.clave) ? 'selected' : null" (click)="abre($event, p)">
-                <td hlmTd class="ps-4 max-sm:hidden" (click)="$event.stopPropagation()"><hlm-checkbox [checked]="marcadas().includes(p.clave)" (checkedChange)="marca(p.clave)" [aria-label]="'Marcar a ' + p.nombre" /></td>
-                <td hlmTd class="max-sm:w-full max-sm:max-w-0 max-sm:ps-0"><div class="flex min-w-0 items-center gap-3"><app-cara [nombre]="p.nombre" /><div class="min-w-0"><a [routerLink]="['/equipo', p.clave]" class="focus-visible:ring-ring/50 block w-fit max-w-full truncate rounded-sm font-medium outline-none focus-visible:ring-3" [class.text-muted-foreground]="!p.activa" [class.titulo]="viaje.a() === '/equipo/' + p.clave" (click)="viaje.a.set('/equipo/' + p.clave)">{{ p.nombre }}</a><span class="text-muted-foreground block truncate text-xs" [class.max-sm:hidden]="p.activa">{{ p.activa ? p.correo : 'Sin acceso' }}</span></div></div></td>
-                <td hlmTd class="max-md:hidden">
+                <td hlmTd class="ps-4 @max-xl:hidden" (click)="$event.stopPropagation()"><hlm-checkbox [checked]="marcadas().includes(p.clave)" (checkedChange)="marca(p.clave)" [aria-label]="'Marcar a ' + p.nombre" /></td>
+                <td hlmTd class="@max-xl:w-full @max-xl:max-w-0 @max-xl:ps-0"><div class="flex min-w-0 items-center gap-3"><app-cara [nombre]="p.nombre" /><div class="min-w-0"><a [routerLink]="['/equipo', p.clave]" class="focus-visible:ring-ring/50 block w-fit max-w-full truncate rounded-sm font-medium outline-none focus-visible:ring-3" [class.text-muted-foreground]="!p.activa" [class.titulo]="viaje.a() === '/equipo/' + p.clave" (click)="viaje.a.set('/equipo/' + p.clave)">{{ p.nombre }}</a><span class="text-muted-foreground block truncate text-xs" [class]="p.activa ? '@max-xl:hidden' : ''">{{ p.activa ? p.correo : 'Sin acceso' }}</span></div></div></td>
+                <td hlmTd class="@max-2xl:hidden">
                   @if (p.agente) { <div class="flex flex-wrap gap-1">@for (c of p.colas.slice(0, 2); track c) { <span hlmBadge variant="secondary">{{ mundo.nombreDeCola(c).split(',')[0] }}</span> } @empty { <span class="text-muted-foreground">Ningún grupo</span> } @if (p.colas.length > 2) { <span hlmBadge variant="outline">+{{ p.colas.length - 2 }}</span> }</div> }
                   @else { <span class="text-muted-foreground">{{ papel(p.papel) }}</span> }
                 </td>
                 <td hlmTd><span class="inline-flex items-center gap-2 whitespace-nowrap">@if (p.agente) { <span class="size-2 rounded-full" [class]="estado(p).punto"></span>{{ estado(p).nombre }} } @else { <span class="text-muted-foreground">No atiende</span> }</span></td>
-                <td hlmTd class="text-right tabular-nums max-sm:hidden">{{ estado(p).nombre === 'Fuera de turno' ? '' : num(hoy().get(p.clave) ?? 0) }}</td>
+                <td hlmTd class="text-right tabular-nums @max-xl:hidden">{{ estado(p).nombre === 'Fuera de turno' ? '' : num(hoy().get(p.clave) ?? 0) }}</td>
                 <td hlmTd (click)="$event.stopPropagation()"><button hlmBtn variant="ghost" size="icon-sm" [hlmDropdownMenuTrigger]="mas" [hlmDropdownMenuTriggerData]="{ $implicit: p }" align="end" [attr.aria-label]="'Acciones de ' + p.nombre"><ng-icon name="lucideEllipsis" /></button></td>
               </tr>
             }

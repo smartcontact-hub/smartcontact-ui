@@ -67,7 +67,7 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
             </div>
           </div>
           <app-editor-semana class="mt-5" [semana]="semana()" (semanaChange)="ponSemana($event)" [llamadas]="llamadas()" [ahora]="cual() === 'normal' ? ahora() : null" />
-          <div class="text-muted-foreground mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm sm:ms-[6.5rem]">
+          <div class="text-muted-foreground mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm @xl:ms-[6.5rem]">
             @if (fuera(); as f) { <span class="text-foreground">{{ f }}</span> }
             @if (hayLlamadas()) { <span class="flex items-center gap-1.5 text-xs"><span class="bg-foreground/20 h-3 w-2 rounded-t-[2px]"></span>Lo que entró cada hora la última semana</span> }
           </div>
@@ -75,7 +75,7 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
 
         <div class="mt-10 border-t pt-8">
           <app-apartado titulo="Los días distintos" texto="Un festivo cierra el día entero. Un día suelto puede cerrar o tener otras horas.">
-            <div class="grid gap-8 md:grid-cols-[minmax(0,1fr)_17rem]">
+            <div class="grid gap-8 @4xl:grid-cols-[minmax(0,1fr)_17rem]">
               <div>
                 <app-filtro nombre="Festivos" [opciones]="calendarios()" [valores]="h().holidayCalendarIds" (valoresChange)="pon({ holidayCalendarIds: $any($event) })" />
                 <ul class="mt-4 divide-y">

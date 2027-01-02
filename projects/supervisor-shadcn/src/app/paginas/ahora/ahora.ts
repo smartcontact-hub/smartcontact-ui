@@ -37,7 +37,7 @@ interface Medida {
       <h2 class="flex flex-wrap items-baseline gap-x-2 text-2xl font-medium tracking-tight" [attr.aria-label]="titular()">@if (mundo.esperando().length; as n) { <app-cifra [valor]="n" aria-hidden="true" /><span aria-hidden="true">{{ n === 1 ? 'cliente esperando' : 'clientes esperando' }}</span> } @else { {{ titular() }} }</h2>
       <p class="text-muted-foreground mt-1 text-sm tabular-nums">{{ bajada() }}</p>
 
-      <dl class="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-3">
+      <dl class="mt-6 grid gap-x-10 gap-y-5 @3xl:grid-cols-3">
         @for (k of medidas(); track k.nombre) {
           <div>
             <div class="flex items-baseline justify-between gap-3 text-sm"><dt>{{ k.nombre }}</dt><dd class="text-muted-foreground">{{ k.detalle }}</dd></div>
@@ -49,22 +49,22 @@ interface Medida {
         }
       </dl>
 
-      <div class="mt-9 grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div class="grid min-w-0 gap-12 max-xl:contents">
-          <section class="min-w-0 max-xl:order-1" aria-labelledby="t-centralita" data-guia="grupos">
-            <h2 id="t-centralita" class="mb-3 font-medium md:mb-4">Los grupos</h2>
+      <div class="mt-9 grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="grid min-w-0 gap-12 @max-4xl:contents">
+          <section class="min-w-0 @max-4xl:order-1" aria-labelledby="t-centralita" data-guia="grupos">
+            <h2 id="t-centralita" class="mb-3 font-medium @2xl:mb-4">Los grupos</h2>
             <app-centralita (persona)="persona.set($event)" (reforzar)="cola.set($event)" (mover)="mueve($event)" />
           </section>
 
-          <section class="min-w-0 max-xl:order-3" aria-labelledby="t-dia">
+          <section class="min-w-0 @max-4xl:order-3" aria-labelledby="t-dia">
             <h2 id="t-dia" class="font-medium">El día, cada media hora</h2>
             <p class="text-muted-foreground mt-1 mb-5 text-sm">{{ peorHora() }}</p>
             <app-barras [datos]="dia()" [series]="series" [alto]="280" descripcion="Conversaciones atendidas y perdidas de hoy, cada media hora" />
           </section>
         </div>
 
-        <div class="grid gap-9 max-xl:contents">
-          <section class="bg-muted/60 rounded-2xl px-4 pt-4 pb-1 max-xl:order-2" aria-labelledby="t-atencion">
+        <div class="grid gap-9 @max-4xl:contents">
+          <section class="bg-muted/60 rounded-2xl px-4 pt-4 pb-1 @max-4xl:order-2" aria-labelledby="t-atencion">
             <h2 id="t-atencion" class="font-medium">Necesita tu atención</h2>
             <ul>
               @for (a of avisos(); track a.id) {
@@ -82,7 +82,7 @@ interface Medida {
             </ul>
           </section>
 
-          <section class="max-xl:order-4" aria-labelledby="t-equipo">
+          <section class="@max-4xl:order-4" aria-labelledby="t-equipo">
             <h2 id="t-equipo" class="font-medium">El turno</h2>
             <p class="text-muted-foreground mt-1 text-sm">{{ resumenDelTurno() }}</p>
             <ul class="relative -mx-2 mt-3 max-h-[26rem] overflow-y-auto">

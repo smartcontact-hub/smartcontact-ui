@@ -14,6 +14,8 @@ export interface Sitio {
 }
 export interface Seccion extends Sitio {
   readonly dentro?: readonly Sitio[];
+  /** Donde se configura, lo de dentro va en un panel al lado del menú. Donde se trabaja, en el menú. */
+  readonly panel?: true;
 }
 
 const repositorio = (ruta: string, nombre: string, icono: string, grupo: string, busca: string): Sitio => ({ ruta: `/repositorios/${ruta}`, nombre, icono, grupo, busca });
@@ -45,7 +47,7 @@ export const MAPA: readonly (readonly Seccion[])[] = [
     },
     { ruta: '/automatizaciones', nombre: 'Automatizaciones', icono: 'lucideZap', busca: 'reglas memory categorias' },
     {
-      ruta: '/repositorios', nombre: 'Repositorios', icono: 'lucideLibrary', busca: 'biblioteca',
+      ruta: '/repositorios', nombre: 'Repositorios', icono: 'lucideLibrary', busca: 'biblioteca', panel: true,
       dentro: [
         repositorio('agendas', 'Agendas', 'lucideContact', 'Comunicación', 'contactos telefonos'),
         repositorio('horarios', 'Horarios', 'lucideCalendarClock', 'Comunicación', 'calendarios turnos'),
@@ -63,7 +65,7 @@ export const MAPA: readonly (readonly Seccion[])[] = [
       ],
     },
     {
-      ruta: '/ajustes', nombre: 'Ajustes', icono: 'lucideSettings', busca: 'sistema configuracion contact center',
+      ruta: '/ajustes', nombre: 'Ajustes', icono: 'lucideSettings', busca: 'sistema configuracion contact center', panel: true,
       dentro: [
         { ruta: '/ajustes/general', nombre: 'General', icono: 'lucideSettings', busca: 'pausas paises' },
         { ruta: '/ajustes/seguridad', nombre: 'Seguridad', icono: 'lucideShield', busca: 'contraseñas accesos' },

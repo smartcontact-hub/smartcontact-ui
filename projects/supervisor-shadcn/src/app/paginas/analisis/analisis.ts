@@ -53,7 +53,7 @@ const MEDIDAS: readonly Medida[] = [
     <app-barra [texto]="que() === 'ley' ? 'Los doce últimos meses' : periodo()" />
     <div class="pagina">
       <div class="flex flex-wrap items-center gap-2">
-        <app-select [opciones]="opcionesDeCola()" [(valor)]="cola" etiqueta="Grupo" class="w-52 max-sm:w-full" />
+        <app-select [opciones]="opcionesDeCola()" [(valor)]="cola" etiqueta="Grupo" class="w-52 @max-xl:w-full" />
         @if (que() !== 'ley') {
           @if (que() !== 'horas') {
             <hlm-toggle-group type="single" class="desliza" [value]="largo()" (valueChange)="$event && ponLargo($any($event))" aria-label="Cuánto tiempo">
@@ -72,7 +72,7 @@ const MEDIDAS: readonly Medida[] = [
         @case ('marcha') { <div class="mt-7">
           @if (marcha(); as mh) {
             <h2 class="text-lg font-medium tracking-tight">{{ mh.frase }}</h2>
-            <div class="mt-5 grid grid-cols-2 gap-x-2 gap-y-1 border-b lg:grid-cols-4" role="group" aria-label="Qué medida ver en la gráfica">
+            <div class="mt-5 grid grid-cols-2 gap-x-2 gap-y-1 border-b @3xl:grid-cols-4" role="group" aria-label="Qué medida ver en la gráfica">
               @for (m of mh.medidas; track m.clave) {
                 <button type="button" class="hover:bg-muted/50 focus-visible:ring-ring/50 relative rounded-t-lg p-3 pb-4 text-left outline-none transition-[background-color] duration-150 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full focus-visible:ring-3" [class]="medida() === m.clave ? 'after:bg-primary' : ''" [attr.aria-pressed]="medida() === m.clave" (click)="medida.set(m.clave)">
                   <span class="block text-sm" [class]="medida() === m.clave ? 'text-foreground' : 'text-muted-foreground'">{{ m.nombre }}</span>
@@ -87,9 +87,9 @@ const MEDIDAS: readonly Medida[] = [
                 <p class="text-muted-foreground mt-1 text-sm">La raya es {{ largo() === '1' ? 'la semana anterior' : 'lo de las cuatro anteriores' }}</p>
                 <ol class="mt-3">
                   @for (g of gs; track g.id) {
-                    <li><button type="button" class="hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 grid w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_3.5rem_6rem] items-center gap-x-4 gap-y-1 rounded-lg px-2 py-2 text-left text-sm outline-none focus-visible:ring-3 md:grid-cols-[13rem_minmax(0,1fr)_3.5rem_6rem]" [title]="'Ver solo ' + g.nombre" (click)="cola.set(g.id)">
+                    <li><button type="button" class="hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 grid w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_3.5rem_6rem] items-center gap-x-4 gap-y-1 rounded-lg px-2 py-2 text-left text-sm outline-none focus-visible:ring-3 @2xl:grid-cols-[13rem_minmax(0,1fr)_3.5rem_6rem]" [title]="'Ver solo ' + g.nombre" (click)="cola.set(g.id)">
                       <span class="truncate">{{ g.nombre }}</span>
-                      <span class="relative h-5 max-md:order-last max-md:col-span-3"><span class="bg-chart-1 absolute inset-y-0 start-0 min-w-0.5 rounded-r-[4px]" [style.width.%]="g.ancho"></span>@if (g.antes !== null) { <span class="bg-foreground ring-background absolute -inset-y-0.5 w-0.5 rounded-full ring-1" [style.left.%]="g.antes"></span> }</span>
+                      <span class="relative h-5 @max-2xl:order-last @max-2xl:col-span-3"><span class="bg-chart-1 absolute inset-y-0 start-0 min-w-0.5 rounded-r-[4px]" [style.width.%]="g.ancho"></span>@if (g.antes !== null) { <span class="bg-foreground ring-background absolute -inset-y-0.5 w-0.5 rounded-full ring-1" [style.left.%]="g.antes"></span> }</span>
                       <span class="text-right tabular-nums">{{ g.texto }}</span><span class="text-right text-xs" [class]="g.tono">{{ g.cambio }}</span>
                     </button></li>
                   }
@@ -107,16 +107,16 @@ const MEDIDAS: readonly Medida[] = [
               <h2 class="text-lg font-medium tracking-tight">{{ fraseDeMotivos() }}</h2>
               <p class="text-muted-foreground mt-1 max-w-3xl text-sm">La raya es lo que entró {{ largo() === '1' ? 'la semana anterior' : 'en las cuatro semanas anteriores' }}. Toca un motivo para oír sus conversaciones.</p>
               <div class="mt-6">
-                <div class="text-muted-foreground mb-1 grid grid-cols-[minmax(0,1fr)_3.25rem_4.25rem] gap-4 text-xs md:grid-cols-[13rem_minmax(0,1fr)_4.5rem_5.5rem]">
-                  <span>Motivo</span><span class="text-right max-md:hidden">Conversaciones</span><span class="text-right">Cambio</span><span class="text-right">Enfadados</span>
+                <div class="text-muted-foreground mb-1 grid grid-cols-[minmax(0,1fr)_3.25rem_4.25rem] gap-4 text-xs @2xl:grid-cols-[13rem_minmax(0,1fr)_4.5rem_5.5rem]">
+                  <span>Motivo</span><span class="text-right @max-2xl:hidden">Conversaciones</span><span class="text-right">Cambio</span><span class="text-right">Enfadados</span>
                 </div>
                 <ol>
                   @for (m of ms; track m.id) {
                     <li>
-                      <a routerLink="/conversaciones" [queryParams]="{ motivo: m.id }" class="hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 grid grid-cols-[minmax(0,1fr)_3.25rem_4.25rem] items-center gap-x-4 gap-y-1 rounded-lg px-2 py-2 text-sm outline-none focus-visible:ring-3 md:grid-cols-[13rem_minmax(0,1fr)_4.5rem_5.5rem]">
-                        <span class="flex min-w-0 items-baseline gap-2"><span class="truncate">{{ m.nombre }}</span><span class="text-muted-foreground shrink-0 text-xs tabular-nums md:hidden">{{ num(m.n) }}</span></span>
-                        <span class="flex items-center gap-2 max-md:order-last max-md:col-span-3">
-                          <span class="relative h-5 flex-1"><span class="bg-chart-1 absolute inset-y-0 start-0 min-w-0.5 rounded-r-[4px]" [style.width.%]="m.ancho"></span><span class="bg-foreground absolute -inset-y-0.5 w-0.5 rounded-full ring-1 ring-background" [style.left.%]="m.antes"></span></span><span class="text-muted-foreground w-10 text-right text-xs tabular-nums max-md:hidden">{{ num(m.n) }}</span>
+                      <a routerLink="/conversaciones" [queryParams]="{ motivo: m.id }" class="hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 grid grid-cols-[minmax(0,1fr)_3.25rem_4.25rem] items-center gap-x-4 gap-y-1 rounded-lg px-2 py-2 text-sm outline-none focus-visible:ring-3 @2xl:grid-cols-[13rem_minmax(0,1fr)_4.5rem_5.5rem]">
+                        <span class="flex min-w-0 items-baseline gap-2"><span class="truncate">{{ m.nombre }}</span><span class="text-muted-foreground shrink-0 text-xs tabular-nums @2xl:hidden">{{ num(m.n) }}</span></span>
+                        <span class="flex items-center gap-2 @max-2xl:order-last @max-2xl:col-span-3">
+                          <span class="relative h-5 flex-1"><span class="bg-chart-1 absolute inset-y-0 start-0 min-w-0.5 rounded-r-[4px]" [style.width.%]="m.ancho"></span><span class="bg-foreground absolute -inset-y-0.5 w-0.5 rounded-full ring-1 ring-background" [style.left.%]="m.antes"></span></span><span class="text-muted-foreground w-10 text-right text-xs tabular-nums @max-2xl:hidden">{{ num(m.n) }}</span>
                         </span>
                         <span class="text-right text-xs tabular-nums" [class]="m.cambio > 15 ? 'text-foreground font-medium' : 'text-muted-foreground'">{{ m.cambio > 0 ? '+' : '' }}{{ m.cambio }}&nbsp;%</span>
                         <span class="text-right text-xs tabular-nums" [class]="m.enfado >= 30 ? 'text-destructive font-medium' : 'text-muted-foreground'">{{ m.enfado }}&nbsp;%</span>

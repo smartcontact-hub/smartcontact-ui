@@ -45,7 +45,7 @@ const CUANDO = [{ valor: 'termina', texto: 'Termina una conversación' }, { valo
           </app-apartado>
           <app-apartado titulo="Si alguien no contesta" texto="Para que las llamadas no sigan sonando en una silla vacía.">
             <div class="-mt-3 divide-y">
-              <app-fila nombre="Dejar de pasarle llamadas" ayuda="Vuelve a estar libre cuando toque su pantalla"><app-select class="w-48 max-sm:w-44" etiqueta="Dejar de pasarle llamadas" [opciones]="cuarentenas" [valor]="general().cuarentena" (valorChange)="ponGeneral({ cuarentena: $any($event) }, 'Cambió cuándo se deja de pasar llamadas')" /></app-fila>
+              <app-fila nombre="Dejar de pasarle llamadas" ayuda="Vuelve a estar libre cuando toque su pantalla"><app-select class="w-48 @max-xl:w-44" etiqueta="Dejar de pasarle llamadas" [opciones]="cuarentenas" [valor]="general().cuarentena" (valorChange)="ponGeneral({ cuarentena: $any($event) }, 'Cambió cuándo se deja de pasar llamadas')" /></app-fila>
               <app-fila nombre="Ver cómo están los demás" ayuda="Cada persona ve si sus compañeros están libres antes de pasar una llamada"><hlm-switch [checked]="general().verOtros" (checkedChange)="ponGeneral({ verOtros: $event }, 'Cambió quién ve los estados')" aria-label="Ver cómo están los demás" /></app-fila>
             </div>
           </app-apartado>
@@ -107,7 +107,7 @@ const CUANDO = [{ valor: 'termina', texto: 'Termina una conversación' }, { valo
                 </app-renglon>
               }
             </hlm-item-group>
-            <form class="mt-4 flex flex-wrap gap-2" (submit)="$event.preventDefault(); anadeAviso()"><app-select class="w-60 max-sm:w-full" etiqueta="Cuándo" [opciones]="cuando" [(valor)]="nuevoCuando" /><input hlmInput class="min-w-48 flex-1" type="url" [(appTexto)]="nuevaUrl" placeholder="https://" aria-label="Dirección" /><button hlmBtn type="submit" variant="outline" [disabled]="!nuevaUrl().startsWith('https://') || nuevaUrl().length < 12">Añadir</button></form>
+            <form class="mt-4 flex flex-wrap gap-2" (submit)="$event.preventDefault(); anadeAviso()"><app-select class="w-60 @max-xl:w-full" etiqueta="Cuándo" [opciones]="cuando" [(valor)]="nuevoCuando" /><input hlmInput class="min-w-48 flex-1" type="url" [(appTexto)]="nuevaUrl" placeholder="https://" aria-label="Dirección" /><button hlmBtn type="submit" variant="outline" [disabled]="!nuevaUrl().startsWith('https://') || nuevaUrl().length < 12">Añadir</button></form>
           </app-apartado>
         }
         @case ('historial') {

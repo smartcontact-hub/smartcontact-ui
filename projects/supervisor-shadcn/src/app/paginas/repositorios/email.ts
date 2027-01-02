@@ -36,10 +36,10 @@ interface Borrador {
       <div class="pagina">
         <app-nombre [nombre]="c.name" [fijo]="true">
           <span estado class="bg-success size-2 shrink-0 rounded-full"></span><span estado>Conectada{{ con() }}. Han llegado {{ cuantos(correos().length, 'correo', 'correos') }} esta semana</span>
-          <button hlmBtn variant="outline" class="max-sm:size-8 max-sm:px-0" (click)="conexion.set(true)"><ng-icon name="lucideSettings" /><span class="max-sm:sr-only">Datos de correo</span></button>
+          <button hlmBtn variant="outline" class="@max-xl:size-8 @max-xl:px-0" (click)="conexion.set(true)"><ng-icon name="lucideSettings" /><span class="@max-xl:sr-only">Datos de correo</span></button>
         </app-nombre>
 
-        <div class="mt-8 grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="mt-8 grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-[minmax(0,1fr)_22rem]">
           <section aria-labelledby="t-trig">
             <h2 id="t-trig" class="text-base font-medium">Triggers</h2>
             <p class="text-muted-foreground mt-1 text-sm">Se miran de arriba abajo y se aplica el primero que se cumple</p>
@@ -81,7 +81,7 @@ interface Borrador {
             <button hlmBtn variant="outline" class="mt-3" (click)="anade('subject', '')"><ng-icon name="lucidePlus" />Nuevo trigger</button>
           </section>
 
-          <section aria-labelledby="t-lleg" class="lg:sticky lg:top-4">
+          <section aria-labelledby="t-lleg" class="@4xl:sticky @4xl:top-4">
             <div class="flex items-baseline justify-between gap-3"><h2 id="t-lleg" class="text-base font-medium">{{ viendo() === null ? 'Adónde van' : viendo() ? 'Los que recoge este trigger' : 'Los que no coge ninguno' }}</h2>@if (viendo() !== null) { <button hlmBtn variant="link" size="sm" class="h-auto p-0" (click)="viendo.set(null)">Ver todos</button> }</div>
             <p class="text-muted-foreground mt-1 text-sm">{{ cambian() ? 'Con estos cambios, ' + cuantos(cambian(), 'correo habría', 'correos habrían') + ' ido a otro grupo' : 'Correos de esta semana' }}</p>
             <ul class="mt-3 divide-y border-y">

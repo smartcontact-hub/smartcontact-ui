@@ -12,7 +12,7 @@ const CAMPO = 'hover:bg-muted/70 focus:bg-muted/70 focus-visible:ring-ring/50 -m
   host: { class: 'flex items-start gap-4' },
   template: `
     <ng-content select="[cara]" />
-    <div class="min-w-0 flex-1 in-data-[apila]:max-sm:basis-full">
+    <div class="min-w-0 flex-1 in-data-[apila]:@max-xl:basis-full">
       <h1 [class]="fijo() ? 'titulo truncate font-medium ' + letra() : 'sr-only'">{{ nombre() || 'Sin nombre' }}</h1>
       @if (!fijo()) {
         <div class="group/nombre flex items-center gap-1.5">

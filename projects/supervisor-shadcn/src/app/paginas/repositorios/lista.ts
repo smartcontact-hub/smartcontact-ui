@@ -35,8 +35,8 @@ const UNIDADES: Readonly<Record<string, string>> = { tipificaciones: 'grupos', f
             <app-renglon [titulo]="x.nombre" [detalle]="x.detalle" [apagado]="x.apagado" [ruta]="t.pagina ? ['/repositorios', t.ruta, x.id] : null" pulsable (abre)="abre(x)">
               @if (x.color) { <span delante class="size-3 shrink-0 rounded-full" [class]="x.color"></span> }
               @if (x.icono) { <ng-icon delante [name]="x.icono" class="shrink-0 text-base" [class]="x.tono ?? ''" /> }
-              @if (x.semana) { <app-semana corta class="w-28 shrink-0 max-sm:hidden" [semana]="x.semana" [texto]="x.detalle" /> }
-              @if (x.usos || x.extra) { <span class="text-muted-foreground w-44 shrink-0 text-right max-md:hidden" [title]="x.usos?.length ? enLista(x.usos) : ''">{{ x.extra ?? (x.usos?.length ? (x.usos?.length === 1 ? x.usos?.[0] : 'En ' + x.usos?.length + ' ' + (UNIDADES[tipo()] ?? 'sitios')) : 'Sin usar') }}</span> }
+              @if (x.semana) { <app-semana corta class="w-28 shrink-0 @max-xl:hidden" [semana]="x.semana" [texto]="x.detalle" /> }
+              @if (x.usos || x.extra) { <span class="text-muted-foreground w-44 shrink-0 text-right @max-2xl:hidden" [title]="x.usos?.length ? enLista(x.usos) : ''">{{ x.extra ?? (x.usos?.length ? (x.usos?.length === 1 ? x.usos?.[0] : 'En ' + x.usos?.length + ' ' + (UNIDADES[tipo()] ?? 'sitios')) : 'Sin usar') }}</span> }
             </app-renglon>
           } @empty { <app-vacio icono="lucideSearch" [titulo]="busca() ? 'Nada con ese nombre' : 'Todavía no hay nada'" /> }
         </hlm-item-group>

@@ -66,7 +66,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
 
         <div class="mt-8">
           <app-apartado titulo="Cuánto espera el cliente" texto="Lo que esperó de verdad la última semana. Cambia los tiempos y mira qué habría pasado.">
-            <div class="grid gap-4 sm:grid-cols-3">
+            <div class="grid gap-4 @xl:grid-cols-3">
               <div hlmField><label hlmFieldLabel for="k-obj">Contestar antes de</label><app-select id="k-obj" [opciones]="objetivos" [valor]="b().objetivo" (valorChange)="pon({ objetivo: $any($event) })" /></div>
               <div hlmField><label hlmFieldLabel for="k-max">Espera máxima</label><app-select id="k-max" [opciones]="maximos" [valor]="b().maximo" (valorChange)="pon({ maximo: $any($event) })" /></div>
               <div hlmField><label hlmFieldLabel for="k-sue">Suena en cada persona</label><app-select id="k-sue" [opciones]="tonos" [valor]="b().suena" (valorChange)="pon({ suena: $any($event) })" /></div>
@@ -75,7 +75,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
           </app-apartado>
 
           <app-apartado titulo="Quién lo atiende" [texto]="cuantos(b().personas.length, 'persona', 'personas') + ', ' + enTurno() + ' en turno ahora.'">
-            <ul class="grid gap-x-6 sm:grid-cols-2">
+            <ul class="grid gap-x-6 @xl:grid-cols-2">
               @for (p of visibles(); track p.id) {
                 <li class="group flex min-h-12 items-center gap-3 border-b py-2">
                   <app-cara [nombre]="p.name" [presencia]="p.presencia" />
@@ -83,7 +83,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
                   @if (b().reparto === 'Niveles') { <app-select class="w-28" clase="h-8" [etiqueta]="'Nivel de ' + p.name" [opciones]="niveles" [valor]="b().niveles[p.id] ?? 1" (valorChange)="pon({ niveles: conNivel(p.id, $any($event)) })" /> }
                   <button hlmBtn variant="ghost" size="icon-sm" class="text-muted-foreground" (click)="pon({ personas: sin(p.id) })" [attr.aria-label]="'Quitar a ' + p.name"><ng-icon name="lucideX" /></button>
                 </li>
-              } @empty { <li class="text-muted-foreground py-2 text-sm sm:col-span-2">Nadie todavía. Lo que entre aquí esperará sin que conteste nadie.</li> }
+              } @empty { <li class="text-muted-foreground py-2 text-sm @xl:col-span-2">Nadie todavía. Lo que entre aquí esperará sin que conteste nadie.</li> }
             </ul>
             <div class="mt-4 flex flex-wrap gap-2">
               <app-filtro accion nombre="Añadir personas" [opciones]="todos()" [valores]="b().personas" (valoresChange)="pon({ personas: $any($event) })" />
@@ -92,7 +92,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
           </app-apartado>
 
           <app-apartado titulo="A quién le toca" texto="Cuando hay varias personas libres a la vez.">
-            <hlm-radio-group [value]="b().reparto" (valueChange)="pon({ reparto: $any($event) })" class="grid gap-2 sm:grid-cols-2">
+            <hlm-radio-group [value]="b().reparto" (valueChange)="pon({ reparto: $any($event) })" class="grid gap-2 @xl:grid-cols-2">
               @for (e of estrategias; track e.valor) {
                 <label class="has-data-checked:border-primary has-data-checked:bg-primary/5 hover:bg-muted/50 flex cursor-pointer items-start gap-3 rounded-lg border p-3"><hlm-radio [value]="e.valor" class="mt-0.5"><hlm-radio-indicator indicator /></hlm-radio><span><span class="block text-sm font-medium">{{ e.nombre }}</span><span class="text-muted-foreground mt-0.5 block text-sm">{{ e.ayuda }}</span></span></label>
               }
@@ -100,7 +100,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
           </app-apartado>
 
           <app-apartado titulo="Cuándo atiende" texto="El horario se comparte. Si lo cambias en Repositorios, cambia en todos los grupos que lo usan.">
-            <div class="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_14rem]">
+            <div class="grid items-center gap-6 @xl:grid-cols-[minmax(0,1fr)_14rem]">
               <div hlmField><label hlmFieldLabel for="k-hor">Horario</label><app-select id="k-hor" [opciones]="horarios()" [valor]="b().horario" (valorChange)="pon({ horario: $any($event) })" /><p hlmFieldDescription>{{ resumen() }}</p></div>
               @if (horario(); as h) { <app-semana [semana]="h.week" [texto]="resumen()" /> }
             </div>
@@ -121,7 +121,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
             @else {
               <div class="grid gap-5">
                 <div hlmField><span hlmFieldLabel>Canales</span><hlm-toggle-group type="multiple" variant="outline" [value]="$any(b().canales)" (valueChange)="pon({ canales: $any($event) ?? [] })" class="flex-wrap">@for (k of canales; track k) { <button hlmToggleGroupItem [value]="k">{{ nombreDe(k) }}</button> }</hlm-toggle-group></div>
-                <div class="grid gap-5 sm:grid-cols-2">
+                <div class="grid gap-5 @xl:grid-cols-2">
                   <div hlmField><label hlmFieldLabel for="k-pri">Prioridad</label><app-select id="k-pri" [opciones]="prioridades" [valor]="b().prioridad" (valorChange)="pon({ prioridad: $any($event) })" /><p hlmFieldDescription>Si alguien atiende varios grupos, qué le llega antes</p></div>
                   <div hlmField><label hlmFieldLabel for="k-sal">Número que ve el cliente</label><app-select id="k-sal" [opciones]="numeros" [valor]="b().saliente" (valorChange)="pon({ saliente: $any($event) })" /><p hlmFieldDescription>Cuando le llamamos nosotros</p></div>
                 </div>

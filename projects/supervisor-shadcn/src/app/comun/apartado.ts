@@ -5,7 +5,7 @@ import { sinPunto } from '@app/core/formato';
 /** Un trozo de ficha: a la izquierda de qué va, a la derecha lo que se toca. */
 @Component({
   selector: 'app-apartado',
-  host: { class: 'grid gap-x-10 gap-y-4 border-t py-8 first:border-t-0 first:pt-0 lg:grid-cols-[15rem_minmax(0,1fr)]', role: 'group', '[attr.aria-label]': 'titulo()' },
+  host: { class: 'grid gap-x-10 gap-y-4 border-t py-8 first:border-t-0 first:pt-0 @2xl:grid-cols-[12rem_minmax(0,1fr)] @4xl:grid-cols-[15rem_minmax(0,1fr)]', role: 'group', '[attr.aria-label]': 'titulo()' },
   template: `
     <div>
       <h2 class="text-base font-medium">{{ titulo() }}</h2>

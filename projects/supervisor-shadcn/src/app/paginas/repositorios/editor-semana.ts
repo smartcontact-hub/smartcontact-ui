@@ -17,16 +17,16 @@ type Gesto = { dia: number; i: number; modo: 'mueve' | 'inicio' | 'fin'; desde: 
   imports: [NgIcon, HlmButton],
   host: { class: 'block select-none' },
   template: `
-    <div class="text-muted-foreground grid grid-cols-[2.25rem_minmax(0,1fr)_2rem] gap-x-2 pb-1.5 text-xs tabular-nums sm:grid-cols-[6rem_minmax(0,1fr)_2rem]" aria-hidden="true">
+    <div class="text-muted-foreground grid grid-cols-[2.25rem_minmax(0,1fr)_2rem] gap-x-2 pb-1.5 text-xs tabular-nums @xl:grid-cols-[6rem_minmax(0,1fr)_2rem]" aria-hidden="true">
       <span></span>
-      <div class="relative h-4">@for (h of horas; track h) { <span class="absolute -translate-x-1/2 max-sm:odd:hidden" [style.left.%]="(h / 24) * 100">{{ h }}</span> }</div>
+      <div class="relative h-4">@for (h of horas; track h) { <span class="absolute -translate-x-1/2 @max-xl:odd:hidden" [style.left.%]="(h / 24) * 100">{{ h }}</span> }</div>
     </div>
     <ul class="grid gap-1.5">
       @for (franjas of semana(); track $index; let d = $index) {
         <li>
-          <div class="grid grid-cols-[2.25rem_minmax(0,1fr)_2rem] items-center gap-x-2 sm:grid-cols-[6rem_minmax(0,1fr)_2rem]">
+          <div class="grid grid-cols-[2.25rem_minmax(0,1fr)_2rem] items-center gap-x-2 @xl:grid-cols-[6rem_minmax(0,1fr)_2rem]">
             <button class="focus-visible:ring-ring/50 rounded-sm text-left text-sm outline-none focus-visible:ring-3" [class.text-muted-foreground]="!franjas.length" [class.font-medium]="abierto() === d" (click)="abierto.set(abierto() === d ? null : d)" [attr.aria-expanded]="abierto() === d">
-              <span class="hidden first-letter:uppercase sm:inline-block">{{ dias[d] }}</span><span class="uppercase sm:hidden" aria-hidden="true">{{ dias[d][0] === 'm' && d === 2 ? 'x' : dias[d][0] }}</span><span class="sr-only sm:hidden">{{ dias[d] }}</span>
+              <span class="hidden first-letter:uppercase @xl:inline-block">{{ dias[d] }}</span><span class="uppercase @xl:hidden" aria-hidden="true">{{ dias[d][0] === 'm' && d === 2 ? 'x' : dias[d][0] }}</span><span class="sr-only @xl:hidden">{{ dias[d] }}</span>
             </button>
             <div class="bg-muted/70 relative h-11 touch-pan-y overflow-hidden rounded-md" (pointerdown)="empieza($event, d)" (pointermove)="sigue($event)" (pointerup)="acaba()" (pointercancel)="acaba()">
               @for (h of rejilla; track h) { <span class="bg-background absolute inset-y-0 w-px" [style.left.%]="(h / 24) * 100"></span> }
@@ -36,7 +36,7 @@ type Gesto = { dia: number; i: number; modo: 'mueve' | 'inicio' | 'fin'; desde: 
                   [style.left.%]="(f[0] / 1440) * 100" [style.width.%]="((f[1] - f[0]) / 1440) * 100" [attr.data-i]="i" (keydown)="tecla($event, d, i)" (click)="abierto.set(d)"
                   [attr.aria-label]="dias[d] + ', de ' + hora(f[0]) + ' a ' + hora(f[1]) + '. Flechas para mover, mayúsculas y flechas para alargar, Supr para quitar'">
                   <span data-borde="inicio" class="absolute inset-y-0 left-0 w-2.5 cursor-ew-resize"></span>
-                  @if (f[1] - f[0] >= 150) { @if (f[1] - f[0] < 420) { <span class="pointer-events-none sm:hidden">{{ corta(f[0]) }}–{{ corta(f[1]) }}</span> }<span class="pointer-events-none" [class.max-sm:hidden]="f[1] - f[0] < 420">{{ hora(f[0]) }} a {{ hora(f[1]) }}</span> }
+                  @if (f[1] - f[0] >= 150) { @if (f[1] - f[0] < 420) { <span class="pointer-events-none @xl:hidden">{{ corta(f[0]) }}–{{ corta(f[1]) }}</span> }<span class="pointer-events-none" [class]="f[1] - f[0] < 420 ? '@max-xl:hidden' : ''">{{ hora(f[0]) }} a {{ hora(f[1]) }}</span> }
                   <span data-borde="fin" class="absolute inset-y-0 right-0 w-2.5 cursor-ew-resize"></span>
                 </button>
               }
@@ -45,7 +45,7 @@ type Gesto = { dia: number; i: number; modo: 'mueve' | 'inicio' | 'fin'; desde: 
             <button hlmBtn variant="ghost" size="icon-sm" [disabled]="franjas.length >= maximo" (click)="anade(d)" [attr.aria-label]="'Añadir horas el ' + dias[d]"><ng-icon name="lucidePlus" /></button>
           </div>
           @if (abierto() === d) {
-            <div class="entra bg-muted/40 mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg p-3 sm:ms-[6.5rem] sm:me-10">
+            <div class="entra bg-muted/40 mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg p-3 @xl:ms-[6.5rem] @xl:me-10">
               @for (f of franjas; track $index; let i = $index) {
                 <div class="flex items-center gap-1.5 text-sm">
                   <input type="time" step="900" class="bg-background focus-visible:ring-ring/50 h-8 rounded-md border px-2 tabular-nums outline-none focus-visible:ring-3" [value]="campo(f[0])" (change)="escribe(d, i, 0, $any($event.target))" [attr.aria-label]="'Abre el ' + dias[d]" />

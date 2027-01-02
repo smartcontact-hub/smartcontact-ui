@@ -52,7 +52,7 @@ const A = 22 * 3600;
         <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" align="end" aria-label="Más acciones"><ng-icon name="lucideEllipsis" /></button>
       </app-barra>
       <div class="pagina">
-        <app-nombre [nombre]="b().nombre" (nombreChange)="pon({ nombre: $event })" ejemplo="Nombre y apellidos"><app-cara cara [nombre]="p.nombre" [grande]="true" /><span estado class="truncate">{{ p.correo }}@if (p.agente) {<span class="max-sm:hidden">, extensión {{ p.agente.extension }}</span>}</span></app-nombre>
+        <app-nombre [nombre]="b().nombre" (nombreChange)="pon({ nombre: $event })" ejemplo="Nombre y apellidos"><app-cara cara [nombre]="p.nombre" [grande]="true" /><span estado class="truncate">{{ p.correo }}@if (p.agente) {<span class="@max-xl:hidden">, extensión {{ p.agente.extension }}</span>}</span></app-nombre>
         @if (!p.activa) {
           <div class="bg-muted mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg p-3 ps-4 text-sm"><span>{{ p.nombre }} no tiene acceso. No recibe conversaciones ni puede entrar.</span><button hlmBtn variant="outline" size="sm" (click)="acceso.cambia(p)">Devolver el acceso</button></div>
         }
@@ -60,7 +60,7 @@ const A = 22 * 3600;
         <div class="mt-8">
           @if (p.agente) {
             <app-apartado titulo="Su día">
-              <dl class="grid grid-cols-2 gap-x-10 gap-y-4 sm:flex sm:flex-wrap">
+              <dl class="grid grid-cols-2 gap-x-10 gap-y-4 @xl:flex @xl:flex-wrap">
                 @for (x of cifras(); track x.nombre) { <div><dt class="text-muted-foreground text-sm">{{ x.nombre }}</dt><dd class="mt-0.5 text-xl font-medium tabular-nums">{{ x.valor }}</dd></div> }
               </dl>
               <div class="bg-muted relative mt-6 h-10 overflow-hidden rounded-md" role="img" [attr.aria-label]="'Conversaciones de hoy de ' + p.nombre">
@@ -103,7 +103,7 @@ const A = 22 * 3600;
           }
 
           <app-apartado titulo="Acceso al panel" [texto]="p.agente ? 'Además de atender, puede entrar aquí.' : 'Qué ve y qué cambia al entrar.'">
-            <hlm-radio-group [value]="b().papel" (valueChange)="pon({ papel: $any($event) })" class="grid gap-2 sm:grid-cols-2">
+            <hlm-radio-group [value]="b().papel" (valueChange)="pon({ papel: $any($event) })" class="grid gap-2 @xl:grid-cols-2">
               @for (x of papeles(); track x.id) {
                 <label class="has-data-checked:border-primary has-data-checked:bg-primary/5 hover:bg-muted/50 flex cursor-pointer items-start gap-3 rounded-lg border p-3"><hlm-radio [value]="x.id" class="mt-0.5"><hlm-radio-indicator indicator /></hlm-radio><span><span class="block text-sm font-medium">{{ x.nombre }}</span><span class="text-muted-foreground mt-0.5 block text-sm">{{ x.ayuda }}</span></span></label>
               }
@@ -112,12 +112,12 @@ const A = 22 * 3600;
           </app-apartado>
 
           <app-apartado titulo="Datos">
-            <div class="grid gap-5 sm:grid-cols-2">
+            <div class="grid gap-5 @xl:grid-cols-2">
               <div hlmField><label hlmFieldLabel for="p-cor">Correo</label><input hlmInput id="p-cor" type="email" [appTexto]="b().correo" (appTextoChange)="pon({ correo: $event })" /></div>
               @if (p.agente) {
                 <div hlmField><label hlmFieldLabel for="p-ext">Extensión</label><input hlmInput id="p-ext" inputmode="numeric" [appTexto]="b().extension" (appTextoChange)="pon({ extension: $event })" /></div>
                 <div hlmField><span hlmFieldLabel>Habla desde</span><hlm-toggle-group type="single" class="desliza" [value]="b().puesto" (valueChange)="$event && pon({ puesto: $any($event) })"><button hlmToggleGroupItem value="webrtc">El navegador</button><button hlmToggleGroupItem value="phone">Un teléfono</button></hlm-toggle-group></div>
-                <div hlmField class="sm:col-span-2"><span hlmFieldLabel>Al entrar una llamada</span><hlm-toggle-group type="single" class="desliza" [value]="b().descuelga" (valueChange)="$event && pon({ descuelga: $any($event) })"><button hlmToggleGroupItem value="manual">La coge cuando quiere</button><button hlmToggleGroupItem value="auto">Se descuelga sola</button></hlm-toggle-group></div>
+                <div hlmField class="@xl:col-span-2"><span hlmFieldLabel>Al entrar una llamada</span><hlm-toggle-group type="single" class="desliza" [value]="b().descuelga" (valueChange)="$event && pon({ descuelga: $any($event) })"><button hlmToggleGroupItem value="manual">La coge cuando quiere</button><button hlmToggleGroupItem value="auto">Se descuelga sola</button></hlm-toggle-group></div>
               }
             </div>
             @if (p.agente) {

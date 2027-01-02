@@ -17,11 +17,12 @@ import { Cara } from '@app/comun/piezas';
 
 import { Bienvenida } from './bienvenida';
 import { Buscador } from './buscador';
+import { PanelSeccion } from './panel-seccion';
 import { Reloj } from './reloj';
 
 @Component({
   selector: 'app-marco',
-  imports: [RouterOutlet, RouterLink, NgIcon, HlmSidebarImports, HlmDropdownMenuImports, Cara, Cifra, Bienvenida, Buscador, Reloj],
+  imports: [RouterOutlet, RouterLink, NgIcon, HlmSidebarImports, HlmDropdownMenuImports, Cara, Cifra, Bienvenida, Buscador, PanelSeccion, Reloj],
   host: { '(document:keydown)': 'tecla($event)' },
   template: `
     <div hlmSidebarWrapper class="bg-sidebar">
@@ -46,15 +47,16 @@ import { Reloj } from './reloj';
                   @for (s of grupo; track s.ruta) {
                     @let activa = aqui.seccion() === s;
                     <li hlmSidebarMenuItem>
-                      <a hlmSidebarMenuButton class="h-9 text-[15px] md:h-8 md:text-sm" [routerLink]="s.ruta" [isActive]="activa && !s.dentro" [attr.aria-current]="activa && !s.dentro ? 'page' : null" [attr.data-guia]="s.ruta" [tooltip]="s.nombre" (click)="!s.dentro && cerrar()">
+                      <a hlmSidebarMenuButton class="h-9 text-[15px] md:h-8 md:text-sm" [routerLink]="s.ruta" [isActive]="activa && (!s.dentro || !!s.panel || plegado())" [attr.aria-current]="activa ? (s.dentro ? 'true' : 'page') : null" [attr.data-guia]="s.ruta" [tooltip]="s.nombre" (click)="!s.dentro && cerrar()">
                         <ng-icon [name]="s.icono" [class]="activa ? 'text-sidebar-primary' : ''" />
                         <span [class.font-medium]="activa">{{ s.nombre }}</span>
                         @if (aviso(s.ruta); as n) {
+                          <span class="bg-sidebar-primary absolute top-1 right-1 hidden size-1.5 rounded-full group-data-[collapsible=icon]:block" aria-hidden="true"></span>
                           <span class="bg-sidebar-primary text-sidebar-primary-foreground ms-auto min-w-5 rounded-full px-1.5 text-center text-xs leading-5 font-medium group-data-[collapsible=icon]:hidden" [attr.aria-label]="n + ' pendientes'"><app-cifra [valor]="n" /></span>
                         }
                       </a>
                       @if (activa && s.dentro; as dentro) {
-                        <ul hlmSidebarMenuSub class="despliega my-0.5 gap-0">
+                        <ul hlmSidebarMenuSub class="despliega my-0.5 gap-0" [class.xl:hidden]="s.panel">
                           @for (x of dentro; track x.ruta; let i = $index) {
                             <li hlmSidebarMenuSubItem [class.mt-2]="i > 0 && x.grupo !== dentro[i - 1].grupo">
                               <a hlmSidebarMenuSubButton class="h-8 md:h-7" [routerLink]="x.ruta" [isActive]="aqui.pagina() === x" [attr.aria-current]="aqui.pagina() === x ? 'page' : null" (click)="cerrar()"><span>{{ x.nombre }}</span></a>
@@ -83,7 +85,8 @@ import { Reloj } from './reloj';
         </hlm-sidebar-footer>
       </hlm-sidebar>
 
-      <main hlmSidebarInset class="min-w-0 md:h-[calc(100svh-1rem)] md:overflow-hidden">
+      <main hlmSidebarInset class="min-w-0 md:h-[calc(100svh-1rem)] md:flex-row md:overflow-hidden">
+        @if (aqui.seccion()?.panel) { <app-panel-seccion class="max-xl:hidden" /> }
         <div #contenido id="contenido" tabindex="-1" class="flex min-w-0 flex-1 flex-col outline-none max-md:pb-[calc(3.75rem+env(safe-area-inset-bottom))] md:min-h-0 md:overflow-y-auto">
           <router-outlet />
         </div>
@@ -134,6 +137,7 @@ export class Marco {
   protected readonly mac = esMac;
 
   protected readonly aqui = inject(Aqui);
+  protected readonly plegado = computed(() => !this.lateral.isMobile() && !this.lateral.open());
   protected readonly menu = MAPA;
   /** En el móvil, abajo van las tres que se usan de pie; el resto, en Menú. */
   protected readonly abajo = MAPA.flat().filter((s) => ['/', '/conversaciones', '/equipo'].includes(s.ruta));
@@ -150,6 +154,7 @@ export class Marco {
   constructor() {
     // Los refuerzos se acaban solos aunque nadie esté mirando la pantalla de Ahora.
     inject(Refuerzos);
+    this.recogeSiEsEstrecho();
     this.recuerdaDondeIba();
     this.daLaBienvenida();
     // El título de la pestaña avisa del grupo aunque estés en otra cosa.
@@ -158,6 +163,15 @@ export class Marco {
       const pagina = this.router.routerState.snapshot.root.firstChild?.firstChild?.title ?? 'Smart Contact';
       document.title = n ? `(${n}) ${cuantos(n, 'espera', 'esperan')}` : `${pagina} | Smart Contact`;
     });
+  }
+
+  /** En una tableta de pie el menú entero se come un tercio de la pantalla: va recogido mientras no lo abran. */
+  private recogeSiEsEstrecho(): void {
+    const estrecho = matchMedia('(min-width: 48rem) and (max-width: 63.98rem)');
+    if (estrecho.matches) this.lateral.setOpen(false);
+    const cambia = (e: MediaQueryListEvent) => this.lateral.setOpen(!e.matches);
+    estrecho.addEventListener('change', cambia);
+    inject(DestroyRef).onDestroy(() => estrecho.removeEventListener('change', cambia));
   }
 
   /** En el escritorio se desplaza la hoja, no la ventana: al volver atrás se queda donde estaba. */

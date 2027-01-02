@@ -26,7 +26,7 @@ import { trazar } from './trazado';
   template: `
     <app-barra texto="Por dónde entra cada cliente y todo lo que le pasa hasta que habla con alguien."><button hlmBtn (click)="creando.set(true)"><ng-icon name="lucidePlus" /><span>Nuevo<span class="max-sm:sr-only"> recorrido</span></span></button></app-barra>
     <div class="pagina">
-      <ul class="grid gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
+      <ul class="grid gap-x-6 gap-y-8 @2xl:grid-cols-2 @4xl:grid-cols-3">
         @for (r of tarjetas(); track r.id) {
           <li class="group/tarjeta relative">
             <a [routerLink]="['/recorridos', r.id]" class="focus-visible:after:ring-ring/50 outline-none after:absolute after:-inset-2 after:rounded-2xl focus-visible:after:ring-3" [attr.aria-label]="'Abrir ' + r.nombre" (click)="viaje.a.set('/recorridos/' + r.id)">

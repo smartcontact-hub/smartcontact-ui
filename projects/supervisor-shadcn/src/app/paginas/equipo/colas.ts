@@ -34,14 +34,14 @@ import { colasDelRecorrido, RecorridosStore } from '@app/core/recorridos';
       <hlm-item-group class="gap-0" role="list">
         @for (c of visibles(); track c.cola.id) {
           <app-renglon [titulo]="c.cola.name" [detalle]="c.entra" [ruta]="['/equipo/grupos', c.cola.id]">
-            <div class="flex w-36 shrink-0 justify-end gap-2 max-lg:hidden">@for (k of c.canales; track k) { <app-canal [canal]="k" [solo]="true" /> }</div>
-            <div class="flex shrink-0 items-center justify-end gap-3 sm:w-60">
+            <div class="flex w-36 shrink-0 justify-end gap-2 @max-3xl:hidden">@for (k of c.canales; track k) { <app-canal [canal]="k" [solo]="true" /> }</div>
+            <div class="flex shrink-0 items-center justify-end gap-3 @xl:w-60">
               @if (c.personas.length) {
-                <div class="flex gap-1 max-sm:hidden">@for (p of c.personas.slice(0, 4); track p.id) { <app-cara tamano="size-7 text-[0.6875rem]" [nombre]="p.name" /> }</div>
+                <div class="flex gap-1 @max-xl:hidden">@for (p of c.personas.slice(0, 4); track p.id) { <app-cara tamano="size-7 text-[0.6875rem]" [nombre]="p.name" /> }</div>
                 <span class="text-muted-foreground min-w-20 text-right tabular-nums">{{ cuantos(c.personas.length, 'persona', 'personas') }}</span>
               } @else { <span class="text-warning-ink flex items-center gap-1.5"><ng-icon name="lucideTriangleAlert" class="text-base" />Sin nadie</span> }
             </div>
-            <div class="flex w-64 shrink-0 items-center justify-end gap-3 max-lg:hidden"><span class="text-muted-foreground truncate">{{ c.horario?.name ?? 'Sin horario' }}</span>@if (c.horario; as h) { <app-semana corta class="w-28 shrink-0" [semana]="h.week" [texto]="'Horario ' + h.name" /> }</div>
+            <div class="flex w-64 shrink-0 items-center justify-end gap-3 @max-3xl:hidden"><span class="text-muted-foreground truncate">{{ c.horario?.name ?? 'Sin horario' }}</span>@if (c.horario; as h) { <app-semana corta class="w-28 shrink-0" [semana]="h.week" [texto]="'Horario ' + h.name" /> }</div>
           </app-renglon>
         } @empty { <app-vacio icono="lucideSearch" titulo="Nada con ese nombre" /> }
       </hlm-item-group>

@@ -53,17 +53,17 @@ export function leerLinea(linea: string, ya: ReadonlySet<string>): Leida {
         </div>
 
         <div class="mt-4" role="table" aria-label="Contactos">
-          <div role="row" class="text-muted-foreground grid grid-cols-[minmax(0,1fr)_9rem_2rem] gap-2 border-b pb-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]"><span role="columnheader">Nombre</span><span role="columnheader" class="max-sm:hidden">Empresa</span><span role="columnheader">Teléfono</span><span role="columnheader" class="sr-only">Quitar</span></div>
-          <form role="row" class="bg-muted/40 -mx-2 mt-1 grid grid-cols-[minmax(0,1fr)_9rem_2rem] items-center gap-2 rounded-lg px-2 py-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]" (submit)="$event.preventDefault(); anade()">
+          <div role="row" class="text-muted-foreground grid grid-cols-[minmax(0,1fr)_9rem_2rem] gap-2 border-b pb-2 text-sm @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]"><span role="columnheader">Nombre</span><span role="columnheader" class="@max-xl:hidden">Empresa</span><span role="columnheader">Teléfono</span><span role="columnheader" class="sr-only">Quitar</span></div>
+          <form role="row" class="bg-muted/40 -mx-2 mt-1 grid grid-cols-[minmax(0,1fr)_9rem_2rem] items-center gap-2 rounded-lg px-2 py-1 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]" (submit)="$event.preventDefault(); anade()">
             <span role="cell"><input #n class="celda" [(appTexto)]="nuevo.name" placeholder="Nuevo contacto" aria-label="Nombre del contacto nuevo" autocomplete="off" /></span>
-            <span role="cell" class="max-sm:hidden"><input class="celda" [(appTexto)]="nuevo.company" placeholder="Empresa" aria-label="Empresa del contacto nuevo" autocomplete="off" /></span>
+            <span role="cell" class="@max-xl:hidden"><input class="celda" [(appTexto)]="nuevo.company" placeholder="Empresa" aria-label="Empresa del contacto nuevo" autocomplete="off" /></span>
             <span role="cell"><input class="celda tabular-nums" inputmode="tel" [(appTexto)]="nuevo.phone" placeholder="Teléfono" aria-label="Teléfono del contacto nuevo" autocomplete="off" /></span>
             <span role="cell"><button hlmBtn type="submit" size="icon-sm" [variant]="listo() ? 'default' : 'ghost'" [disabled]="!listo()" (click)="n.focus()" aria-label="Añadir el contacto"><ng-icon name="lucidePlus" /></button></span>
           </form>
           @for (c of visibles(); track c.id) {
-            <div role="row" class="group/f hover:bg-muted/40 -mx-2 grid grid-cols-[minmax(0,1fr)_9rem_2rem] items-center gap-2 rounded-lg px-2 py-0.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]">
+            <div role="row" class="group/f hover:bg-muted/40 -mx-2 grid grid-cols-[minmax(0,1fr)_9rem_2rem] items-center gap-2 rounded-lg px-2 py-0.5 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_11rem_2rem]">
               <span role="cell"><input class="celda font-medium" [appTexto]="entero(c)" (appTextoChange)="cambia(c, 'name', $event)" [attr.aria-label]="'Nombre de ' + entero(c)" autocomplete="off" /></span>
-              <span role="cell" class="max-sm:hidden"><input class="celda text-muted-foreground" [appTexto]="c.company ?? ''" (appTextoChange)="cambia(c, 'company', $event)" [attr.aria-label]="'Empresa de ' + entero(c)" autocomplete="off" /></span>
+              <span role="cell" class="@max-xl:hidden"><input class="celda text-muted-foreground" [appTexto]="c.company ?? ''" (appTextoChange)="cambia(c, 'company', $event)" [attr.aria-label]="'Empresa de ' + entero(c)" autocomplete="off" /></span>
               <span role="cell"><input class="celda tabular-nums" inputmode="tel" [appTexto]="c.phone" (appTextoChange)="cambia(c, 'phone', $event)" [attr.aria-label]="'Teléfono de ' + entero(c)" autocomplete="off" /></span>
               <span role="cell"><button hlmBtn variant="ghost" size="icon-sm" class="text-muted-foreground" (click)="quita(c.id)" [attr.aria-label]="'Quitar a ' + entero(c)"><ng-icon name="lucideX" /></button></span>
             </div>
@@ -76,7 +76,7 @@ export function leerLinea(linea: string, ya: ReadonlySet<string>): Leida {
       <hlm-dialog [state]="pegando() ? 'open' : 'closed'" (stateChanged)="pegando.set($event === 'open')">
         <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-3xl">
           <hlm-dialog-header><h2 hlmDialogTitle>Pegar una lista</h2><p hlmDialogDescription>De una hoja de cálculo, de un correo o escrita a mano. Un contacto por línea</p></hlm-dialog-header>
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid gap-4 @xl:grid-cols-2">
             <textarea hlmTextarea class="field-sizing-fixed h-72 resize-none" [(appTexto)]="texto" [placeholder]="ejemplo" aria-label="Lista de contactos"></textarea>
             <div class="bg-muted/40 relative h-72 overflow-y-auto rounded-lg p-2" aria-live="polite">
               @for (x of leidas(); track $index) {

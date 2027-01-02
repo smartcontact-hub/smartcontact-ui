@@ -19,14 +19,14 @@ export const MAXIMOS = [60, 120, 180, 240, 300, 420, 600].map((s) => ({ valor: s
       <div class="mt-3 flex h-36 items-end gap-0.5" role="img" aria-label="Las que esperaron más de 10 segundos, según cuánto">
         @for (b of barras(); track b.hasta) {
           <div class="group relative flex h-full flex-1 flex-col justify-end gap-0.5" [class.opacity-40]="b.fuera" [title]="b.titulo">
-            <span class="text-muted-foreground mb-0.5 text-center text-xs tabular-nums max-sm:hidden">{{ b.n ? num(b.n) : '' }}</span>
+            <span class="text-muted-foreground mb-0.5 text-center text-xs tabular-nums @max-xl:hidden">{{ b.n ? num(b.n) : '' }}</span>
             @if (b.altoPerdidas) { <span class="bg-destructive/80 w-full rounded-t-[4px]" [style.height.%]="b.altoPerdidas"></span> }
             @if (b.altoAtendidas) { <span class="w-full" [class]="(b.aTiempo ? 'bg-primary ' : 'bg-primary/35 ') + (b.altoPerdidas ? '' : 'rounded-t-[4px]')" [style.height.%]="b.altoAtendidas"></span> }
           </div>
         }
       </div>
       <div class="text-muted-foreground flex gap-0.5 border-t pt-1.5 text-xs tabular-nums" aria-hidden="true">
-        @for (b of barras(); track b.hasta) { <span class="flex-1 text-right" [class]="(b.esObjetivo || b.esMaximo ? 'text-foreground font-medium ' : 'max-sm:invisible ') + 'whitespace-nowrap'">{{ b.etiqueta }}</span> }
+        @for (b of barras(); track b.hasta) { <span class="flex-1 text-right" [class]="(b.esObjetivo || b.esMaximo ? 'text-foreground font-medium ' : '@max-xl:invisible ') + 'whitespace-nowrap'">{{ b.etiqueta }}</span> }
       </div>
       <ul class="text-muted-foreground mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
         <li class="flex items-center gap-1.5"><span class="bg-primary size-2.5 rounded-[3px]"></span>Contestada a tiempo</li>

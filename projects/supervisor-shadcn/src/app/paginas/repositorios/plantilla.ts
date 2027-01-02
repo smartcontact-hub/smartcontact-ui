@@ -37,7 +37,7 @@ const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semib
       <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Le falta el título o el contenido" (guarda)="guarda()" (descarta)="b.set(original())"><app-mas (elimina)="elimina()" /></app-barra>
       <div class="pagina">
         <app-nombre [nombre]="b().title" (nombreChange)="pon({ title: $event })"><span estado>{{ usos() }}</span></app-nombre>
-        <div class="mt-8 grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        <div class="mt-8 grid items-start gap-x-12 gap-y-8 @2xl:grid-cols-[minmax(0,1fr)_18rem] @4xl:grid-cols-[minmax(0,1fr)_24rem]">
           <div class="grid gap-4">
             <div class="-mb-2 text-sm font-medium">Para qué canal es</div>
             <hlm-toggle-group type="single" class="desliza" [value]="b().type" (valueChange)="$event && pon({ type: $any($event) })" aria-label="Canal">
@@ -55,7 +55,7 @@ const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semib
             @if (sueltas().length) { <p class="text-warning-ink flex items-start gap-2 text-sm"><ng-icon name="lucideTriangleAlert" class="mt-0.5 text-base" /><span>No hay ninguna variable {{ enLista(sueltas()) }}. El cliente lo leería tal cual. <a routerLink="/repositorios/variables" class="underline underline-offset-4">Ver las variables</a></span></p> }
           </div>
 
-          <section aria-labelledby="t-vista" class="lg:sticky lg:top-4">
+          <section aria-labelledby="t-vista" class="@2xl:sticky @2xl:top-4">
             <div class="flex items-center justify-between gap-3"><h2 id="t-vista" class="text-base font-medium">Así le llega a {{ cliente().nombre.split(' ')[0] }}</h2><button hlmBtn variant="ghost" size="sm" (click)="otro()"><ng-icon name="lucideRepeat" />Otro cliente</button></div>
             @if (b().type === 'email') {
               <div class="mt-3 overflow-hidden rounded-xl border shadow-sm">

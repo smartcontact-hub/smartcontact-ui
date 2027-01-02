@@ -39,12 +39,12 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
     @if (guardado()) {
       <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Le falta el nombre" [aviso]="b().horarios.length > 1 ? 'Cambia en ' + b().horarios.length + ' horarios a la vez' : ''" (guarda)="guarda()" (descarta)="b.set(original())"><app-mas (elimina)="elimina()" /></app-barra>
       <div class="pagina">
-        <app-nombre data-apila class="max-sm:flex-wrap" [nombre]="b().name" (nombreChange)="pon({ name: $event })" [descripcion]="b().description" (descripcionChange)="pon({ description: $event ?? '' })">
+        <app-nombre data-apila class="@max-xl:flex-wrap" [nombre]="b().name" (nombreChange)="pon({ name: $event })" [descripcion]="b().description" (descripcionChange)="pon({ description: $event ?? '' })">
           <span estado>{{ b().horarios.length ? 'Cierra estos días en ' + cuantos(b().horarios.length, 'horario', 'horarios') : 'Ningún horario lo aplica: no cierra nada' }}</span>
           <app-filtro nombre="Horarios" [opciones]="horarios()" [valores]="b().horarios" (valoresChange)="pon({ horarios: $any($event) })" />
         </app-nombre>
 
-        <div class="mt-8 grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div class="mt-8 grid items-start gap-x-12 gap-y-10 @4xl:grid-cols-[minmax(0,1fr)_18rem]">
           <section aria-labelledby="t-anio">
             <div class="flex items-center gap-1">
               <button hlmBtn variant="ghost" size="icon-sm" class="-ms-2" (click)="anio.set(anio() - 1)" aria-label="Año anterior"><ng-icon name="lucideChevronLeft" /></button>
@@ -52,7 +52,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
               <button hlmBtn variant="ghost" size="icon-sm" (click)="anio.set(anio() + 1)" aria-label="Año siguiente"><ng-icon name="lucideChevronRight" /></button>
               <button hlmBtn variant="outline" class="ms-auto" (click)="abreOficiales()"><ng-icon name="lucidePlus" />Festivos oficiales</button>
             </div>
-            <div #rejilla class="relative mt-4 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3 xl:grid-cols-4">
+            <div #rejilla class="relative mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(9rem,calc(50%-0.75rem)),1fr))] gap-x-6 gap-y-6">
               @for (m of meses(); track m.nombre) {
                 <div role="group" [attr.aria-label]="m.nombre">
                   <h3 class="text-sm font-medium first-letter:uppercase">{{ m.nombre }}</h3>

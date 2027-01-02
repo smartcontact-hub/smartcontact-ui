@@ -24,12 +24,12 @@ import { Viaje } from '@app/core/viaje';
           @else { {{ titulo() }} }
           <ng-content select="[junto]" />
         </h2>
-        @if (detalle()) { <p class="text-muted-foreground max-sm:line-clamp-2 sm:truncate">{{ detalle() }}</p> }
+        @if (detalle()) { <p class="text-muted-foreground @max-xl:line-clamp-2 @xl:truncate">{{ detalle() }}</p> }
         <ng-content select="[debajo]" />
       </div>
       <ng-content />
       <div class="peer relative z-10 flex shrink-0 items-center gap-1 empty:hidden"><ng-content select="[acciones]" /></div>
-      @if (abrible()) { <span class="text-muted-foreground/60 -me-1 flex shrink-0 text-base peer-[:not(:empty)]:hidden md:hidden" aria-hidden="true"><ng-icon name="lucideChevronRight" /></span> }
+      @if (abrible()) { <span class="text-muted-foreground/60 -me-1 flex shrink-0 text-base peer-[:not(:empty)]:hidden @2xl:hidden" aria-hidden="true"><ng-icon name="lucideChevronRight" /></span> }
     </div>
   `,
 })

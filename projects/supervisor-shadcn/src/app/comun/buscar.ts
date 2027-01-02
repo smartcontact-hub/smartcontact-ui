@@ -9,7 +9,7 @@ import { Texto } from './piezas';
 @Component({
   selector: 'app-buscar',
   imports: [NgIcon, HlmButton, HlmInputGroupImports, Texto],
-  host: { class: 'block min-w-0 flex-1 sm:max-w-64' },
+  host: { class: 'block min-w-0 flex-1 @xl:max-w-64' },
   template: `
     <hlm-input-group>
       <hlm-input-group-addon><ng-icon name="lucideSearch" /></hlm-input-group-addon>

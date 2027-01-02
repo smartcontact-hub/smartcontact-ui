@@ -289,6 +289,8 @@
 @layer utilities {
   /* El cuerpo de una página: siempre el mismo borde a la izquierda, el de la barra de arriba. */
   .pagina {
+    /* Lo de dentro se coloca según el ancho de la hoja, que cambia con el menú y con el panel, no según la ventana. */
+    container-type: inline-size;
     @apply w-full max-w-[96rem] px-4 pt-6 pb-12;
   }
   @media (width >= 48rem) {
@@ -392,6 +394,14 @@
   }
   .desliza-menu::before {
     background: var(--sidebar-accent);
+    border-radius: var(--radius-lg);
+  }
+  .desliza-panel [aria-current='page'] {
+    anchor-name: --elegido;
+    background-color: transparent;
+  }
+  .desliza-panel::before {
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
     border-radius: var(--radius-lg);
   }
   .desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item'][data-state='on'] {

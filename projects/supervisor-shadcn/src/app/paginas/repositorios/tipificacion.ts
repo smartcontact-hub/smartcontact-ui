@@ -38,16 +38,16 @@ const hojas = (xs: readonly Opcion[], camino: readonly Opcion[] = []): { hoja: O
     @if (guardada()) {
       <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Hay opciones sin nombre" [aviso]="valida() ? '' : 'Hay opciones sin nombre'" (guarda)="guarda()" (descarta)="descarta()"><app-mas (elimina)="elimina()" /></app-barra>
       <div class="pagina">
-        <app-nombre data-apila class="max-sm:flex-wrap" [nombre]="b().name" (nombreChange)="pon({ name: $event })" [descripcion]="b().description" (descripcionChange)="pon({ description: $event ?? '' })">
+        <app-nombre data-apila class="@max-xl:flex-wrap" [nombre]="b().name" (nombreChange)="pon({ name: $event })" [descripcion]="b().description" (descripcionChange)="pon({ description: $event ?? '' })">
           <span estado>{{ total() ? cuantos(total(), 'conversación cerrada', 'conversaciones cerradas') + ' con ella esta semana' : 'Nadie la ha usado esta semana' }}</span>
           <app-filtro nombre="Grupos" [opciones]="grupos()" [valores]="b().grupos" (valoresChange)="pon({ grupos: $any($event) })" />
         </app-nombre>
 
-        <div class="mt-8 grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div class="mt-8 grid items-start gap-x-12 gap-y-10 @5xl:grid-cols-[minmax(0,1fr)_20rem]">
           <section aria-label="Opciones" class="min-w-0">
-            <div class="grid gap-4 md:grid-cols-3 md:gap-0 md:divide-x">
+            <div class="grid gap-4 @2xl:grid-cols-3 @2xl:gap-0 @2xl:divide-x">
               @for (c of columnas(); track $index; let n = $index) {
-                <div class="min-w-0 md:px-4 md:first:ps-0 md:last:pe-0" [class.max-md:hidden]="!c">
+                <div class="min-w-0 @2xl:px-4 @2xl:first:ps-0 @2xl:last:pe-0" [class]="!c ? '@max-2xl:hidden' : ''">
                   <h2 class="text-muted-foreground truncate text-sm">{{ n === 0 ? 'Primer nivel' : c ? 'Dentro de ' + (c.de?.label || 'sin nombre') : n === 1 ? 'Segundo nivel' : 'Tercer nivel' }}</h2>
                   @if (c) {
                     <ul class="mt-2 grid gap-0.5" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="suelta($event, c.de)">
