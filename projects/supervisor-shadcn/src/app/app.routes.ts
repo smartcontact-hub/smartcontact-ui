@@ -36,6 +36,7 @@ export const RUTAS: Routes = [
       { path: 'repositorios/agendas/:id', title: 'Agenda', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/repositorios/agenda').then((m) => m.AgendaPagina) },
       { path: 'repositorios/:tipo', title: 'Repositorios', loadComponent: () => import('./paginas/repositorios/lista').then((m) => m.Repositorio) },
       // Los enlaces de la primera versión, cuando se llamaba Biblioteca.
+      { path: 'biblioteca/horarios/:id', redirectTo: '/repositorios/horarios/:id' },
       { path: 'biblioteca/:tipo', redirectTo: ({ params }) => `/repositorios/${ANTES[params['tipo']] ?? params['tipo']}` },
       { path: 'biblioteca', redirectTo: '/repositorios' },
       { path: 'ajustes', pathMatch: 'full', redirectTo: 'ajustes/general' },

@@ -13,7 +13,7 @@ import { BarraGuardar } from '@app/comun/guardar';
 import { Cara, Texto, Vacio } from '@app/comun/piezas';
 import { CANALES } from '@app/core/canales';
 import { Correos } from '@app/core/correo';
-import { diaCorto, hora, lista } from '@app/core/formato';
+import { diaCorto, diaLargo, hora, lista } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
 
@@ -37,6 +37,7 @@ const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semib
         <app-cabeza [nombre]="b().title" (nombreChange)="pon({ title: $event })" volver="/repositorios/plantillas" volverA="Plantillas" (elimina)="elimina()"><span estado>{{ usos() }}</span></app-cabeza>
         <div class="mt-8 grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div class="grid gap-4">
+            <div class="-mb-2 text-sm font-medium">Para qué canal es</div>
             <hlm-toggle-group type="single" variant="outline" [value]="b().type" (valueChange)="$event && pon({ type: $any($event) })" aria-label="Canal">
               @for (c of canales; track c) { <button hlmToggleGroupItem [value]="c"><ng-icon [name]="info[c].icono" [class]="info[c].texto" />{{ info[c].nombre }}</button> }
             </hlm-toggle-group>
@@ -120,7 +121,10 @@ export class PlantillaPagina {
     setTimeout(() => { campo.focus(); campo.setSelectionRange(a, z); });
   }
   protected inserta(campo: HTMLTextAreaElement, que: string): void {
-    this.cambia(campo, (t, a, z) => [t.slice(0, a) + que + t.slice(z), a + que.length, a + que.length]);
+    this.cambia(campo, (t, a, z) => {
+      const suelta = `${/[\p{L}\d.,;:!?)}]$/u.test(t.slice(0, a)) ? ' ' : ''}${que}${/^[\p{L}\d({]/u.test(t.slice(z)) ? ' ' : ''}`;
+      return [t.slice(0, a) + suelta + t.slice(z), a + suelta.length, a + suelta.length];
+    });
   }
   protected envuelve(campo: HTMLTextAreaElement, marca: string): void {
     this.cambia(campo, (t, a, z) => [t.slice(0, a) + marca + t.slice(a, z) + marca + t.slice(z), a + 1, z + 1]);
@@ -138,7 +142,7 @@ export class PlantillaPagina {
   protected readonly ahora = computed(() => hora(this.mundo.segundo()));
   protected readonly buzon = computed(() => this.correos.buzones.items()[0]?.name ?? 'hola@example.com');
   protected readonly leida = computed<readonly Trozo[]>(() => {
-    const valores: Readonly<Record<string, string>> = { '{cliente}': this.cliente().nombre, '{agente}': this.agente, '{ref}': String(40218 + this.cual() * 37), '{fecha}': 'jueves 7 de enero', '{hora}': '10:30', '{empresa}': 'Smart Contact', '{importe}': '45,50 €' };
+    const valores: Readonly<Record<string, string>> = { '{cliente}': this.cliente().nombre, '{agente}': this.agente, '{ref}': String(40218 + this.cual() * 37), '{fecha}': diaLargo(this.mundo.hoy()), '{hora}': this.ahora(), '{empresa}': 'Smart Contact', '{importe}': '45,50 €' };
     const texto = this.repoVariables.items().reduce((t, v) => t.replaceAll(v.key, valores[v.key] ?? (v.defaultValue || v.name.toLowerCase())), this.b().body);
     const salida: Trozo[] = [];
     for (const parte of texto.split(/(\*[^*\n]+\*|_[^_\n]+_|~[^~\n]+~)/)) {

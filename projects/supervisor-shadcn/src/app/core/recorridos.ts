@@ -41,6 +41,8 @@ export interface Recorrido {
   /** Los grupos cuyas conversaciones entran por aquí. */
   readonly colas: readonly number[];
   readonly raiz: Nodo;
+  /** Creado aquí y todavía sin nadie que haya entrado. */
+  readonly nuevo?: boolean;
 }
 
 export const TIPOS: Readonly<Record<TipoDeNodo, { nombre: string; corto: string; icono: string; tono: string; ayuda: string }>> = {

@@ -42,7 +42,7 @@ import { trazar } from './trazado';
               <div class="min-w-0">
                 <h2 class="truncate font-medium">{{ r.nombre }}</h2>
                 <p class="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-sm"><app-canal [canal]="r.canal" [solo]="true" />{{ r.entrada }}</p>
-                <p class="text-muted-foreground mt-2 text-sm">{{ r.activo ? num(r.alDia) + ' al día' : 'Parado' }}. Llega a {{ r.colas }}</p>
+                <p class="text-muted-foreground mt-2 text-sm">{{ !r.activo ? 'Parado' : r.nuevo ? 'Aún no ha entrado nadie' : num(r.alDia) + ' al día' }}. Llega a {{ r.colas }}</p>
                 @if (r.avisos) { <p class="text-warning-ink mt-2 flex items-center gap-1.5 text-sm"><ng-icon name="lucideTriangleAlert" />{{ cuantos(r.avisos, 'cosa que arreglar', 'cosas que arreglar') }}</p> }
               </div>
               <hlm-switch class="relative z-1" [checked]="r.activo" (checkedChange)="activa(r.id, $event)" [aria-label]="r.nombre + ', en marcha'" />
@@ -59,10 +59,11 @@ import { trazar } from './trazado';
           <div hlmField><label hlmFieldLabel for="r-nombre">Nombre</label><input hlmInput id="r-nombre" [(appTexto)]="nombre" placeholder="Línea de empresas" autocomplete="off" /></div>
           <div class="grid grid-cols-2 gap-4">
             <div hlmField><label hlmFieldLabel for="r-canal">Canal</label><app-select id="r-canal" [opciones]="canales" [(valor)]="canal" /></div>
-            <div hlmField><label hlmFieldLabel for="r-entrada">{{ canal() === 'phone' ? 'Número' : 'Dónde está' }}</label><input hlmInput id="r-entrada" [(appTexto)]="entrada" autocomplete="off" /></div>
+            <div hlmField><label hlmFieldLabel for="r-entrada">{{ canal() === 'phone' ? 'Número' : 'Dónde está' }}</label><input hlmInput id="r-entrada" [(appTexto)]="entrada" autocomplete="off" [attr.aria-invalid]="!!repetido() || null" aria-describedby="r-rep" /></div>
+            <p id="r-rep" class="text-destructive col-span-2 -mt-2 text-sm empty:hidden" role="alert">{{ repetido() }}</p>
           </div>
           <div hlmField><label hlmFieldLabel for="r-cola">Quién atiende</label><app-select id="r-cola" [opciones]="colas()" [(valor)]="cola" /></div>
-          <hlm-dialog-footer><button hlmBtn type="button" variant="outline" (click)="creando.set(false)">Cancelar</button><button hlmBtn type="submit" [disabled]="!nombre().trim()">Crear y abrir</button></hlm-dialog-footer>
+          <hlm-dialog-footer><button hlmBtn type="button" variant="outline" (click)="creando.set(false)">Cancelar</button><button hlmBtn type="submit" [disabled]="!nombre().trim() || !!repetido()">Crear y abrir</button></hlm-dialog-footer>
         </form>
       </hlm-dialog-content>
     </hlm-dialog>
@@ -83,6 +84,14 @@ export class Recorridos {
   protected readonly cola = signal<number | null>(1);
   protected readonly canales = ORDEN_DE_CANALES.filter((c) => c !== 'email').map((c) => ({ valor: c, texto: CANALES[c].nombre }));
   protected readonly colas = computed(() => this.mundo.colas().map((c) => ({ valor: c.id, texto: c.name })));
+
+  /** Un número solo puede llevar a un sitio. */
+  protected readonly repetido = computed(() => {
+    const limpio = (t: string) => t.toLowerCase().replace(/[\s.-]/g, '');
+    const e = limpio(this.entrada());
+    const otro = e && this.store.items().find((r) => r.canal === this.canal() && limpio(r.entrada) === e);
+    return otro ? `Ya lo usa «${otro.nombre}»` : '';
+  });
 
   /** El color de cada paso en la miniatura: dónde acaba la gente se ve de lejos. */
   protected color = (n: Nodo | null) => (!n ? 'var(--destructive)' : n.tipo === 'cola' || n.tipo === 'desvio' ? 'var(--chart-1)' : n.tipo === 'horario' ? 'var(--warning)' : 'var(--chart-3)');
@@ -109,13 +118,13 @@ export class Recorridos {
     this.historial.registra('Recorridos', `${activo ? 'Puso en marcha' : 'Paró'} «${r.nombre}»`, () => this.store.cambia(id, { activo: !activo }));
   }
   protected crea(): void {
-    if (!this.nombre().trim()) return;
+    if (!this.nombre().trim() || this.repetido()) return;
     const une = (n: Nodo, i: number, nodo: Nodo): Nodo => ({ ...n, salidas: n.salidas.map((s, k) => (k === i ? { ...s, nodo } : s)) });
     const colaId = this.cola() ?? 1;
     const cerrado = une({ ...nuevoNodo('mensaje'), nombre: 'Estamos cerrados', texto: 'Ahora estamos cerrados. Le atenderemos en cuanto abramos.' }, 0, nuevoNodo('fin'));
     const horario = une(une(nuevoNodo('horario'), 0, { ...nuevoNodo('cola'), colaId, texto: 'Un momento, le paso.' }), 1, cerrado);
     const raiz = une({ ...nuevoNodo('mensaje'), nombre: 'Bienvenida', texto: 'Hola, gracias por llamar.' }, 0, horario);
-    const nuevo: Omit<Recorrido, 'id'> = { nombre: this.nombre().trim(), entrada: this.entrada().trim() || 'Sin número todavía', canal: this.canal() ?? 'phone', activo: false, colas: [colaId], raiz };
+    const nuevo: Omit<Recorrido, 'id'> = { nombre: this.nombre().trim(), entrada: this.entrada().trim() || 'Sin número todavía', canal: this.canal() ?? 'phone', activo: false, nuevo: true, colas: [colaId], raiz };
     const r = this.store.anade(nuevo);
     this.historial.registra('Recorridos', `Creó «${r.nombre}»`, () => this.store.borra(r.id));
     this.creando.set(false);

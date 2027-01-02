@@ -37,7 +37,7 @@ const CUANDO = [{ valor: 'termina', texto: 'Termina una conversación' }, { valo
     <div class="mt-8 max-w-5xl">
       @switch (seccion()) {
         @case ('general') {
-          <app-apartado titulo="Por qué para la gente" texto="Lo que se puede elegir al dejar de estar libre.">
+          <app-apartado titulo="Motivos de pausa" texto="Lo que se puede elegir al dejar de estar libre.">
             <div class="flex flex-wrap gap-2">
               @for (p of general().pausas; track p) { <span hlmBadge variant="secondary" class="h-8 gap-1 ps-3 pe-1 text-sm font-normal">{{ p }}<button class="hover:bg-foreground/10 focus-visible:ring-ring/50 grid size-6 place-items-center rounded-full outline-none focus-visible:ring-3" (click)="ponGeneral({ pausas: sinPausa(p) }, 'Quitó la pausa ' + p)" [attr.aria-label]="'Quitar ' + p"><ng-icon name="lucideX" class="text-sm" /></button></span> }
             </div>

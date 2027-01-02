@@ -32,7 +32,8 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
           <h2 class="text-lg font-medium tracking-tight">{{ frase() }}</h2>
           <p class="text-muted-foreground mt-1 text-sm">{{ consejo() }}</p>
         </div>
-        @if (!moviendo() && turnos.arreglo().size; as n) { <button hlmBtn variant="outline" (click)="turnos.arregla()"><ng-icon name="lucideSparkles" />{{ n === 1 ? 'Mover un descanso y arreglarlo' : 'Mover ' + n + ' descansos y arreglarlo' }}</button> }
+        @if (tarda(); as x) { <button hlmBtn variant="outline" (click)="turnos.pideQueVuelva(x.persona.id)"><ng-icon name="lucideHeadphones" />Pedir a {{ x.persona.name.split(' ')[0] }} que vuelva</button> }
+        @else if (!moviendo() && turnos.arreglo().size; as n) { <button hlmBtn variant="outline" (click)="turnos.arregla()"><ng-icon name="lucideSparkles" />{{ (n === 1 ? 'Mover un descanso' : 'Mover ' + n + ' descansos') + (luego() ? ' y tapar las ' + minutosAHora(luego()) : ' y arreglarlo') }}</button> }
       </div>
 
       <div class="relative -mx-1.5 mt-5 min-h-0 flex-1 overflow-auto px-1.5">
@@ -82,7 +83,7 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
                       }
                     </div>
                     @let fijo = t.descanso <= turnos.ahora();
-                    <button type="button" class="descanso focus-visible:ring-ring/50 bg-background absolute inset-y-1.5 grid touch-none place-items-center rounded-[5px] text-xs outline-none focus-visible:z-10 focus-visible:ring-3" [class]="fijo ? 'text-muted-foreground/60 cursor-default' : moviendo()?.id === t.id && moviendo()?.asa === 'descanso' ? 'activo text-warning-ink z-10 cursor-grabbing' : 'text-warning-ink cursor-grab'" [style.left.%]="en(t.descanso)" [style.width.%]="descanso / largo * 100" role="slider" [attr.aria-disabled]="fijo" [attr.aria-label]="'Descanso de ' + t.nombre" [attr.aria-valuenow]="t.descanso" [attr.aria-valuemin]="t.de" [attr.aria-valuemax]="t.a" [attr.aria-valuetext]="minutosAHora(t.descanso)" [title]="'Descansa a las ' + minutosAHora(t.descanso)"
+                    <button type="button" class="descanso focus-visible:ring-ring/50 bg-background absolute inset-y-1.5 grid touch-none place-items-center rounded-[5px] text-xs outline-none focus-visible:z-10 focus-visible:ring-3" [class]="fijo ? 'text-muted-foreground cursor-default' : moviendo()?.id === t.id && moviendo()?.asa === 'descanso' ? 'activo text-warning-ink z-10 cursor-grabbing' : 'text-warning-ink cursor-grab'" [style.left.%]="en(t.descanso)" [style.width.%]="(t.dura ?? descanso) / largo * 100" role="slider" [attr.aria-disabled]="fijo" [attr.aria-label]="'Descanso de ' + t.nombre" [attr.aria-valuenow]="t.descanso" [attr.aria-valuemin]="t.de" [attr.aria-valuemax]="t.a" [attr.aria-valuetext]="minutosAHora(t.descanso)" [title]="'Descansa a las ' + minutosAHora(t.descanso)"
                       (pointerdown)="!fijo && coge($event, t, 'descanso')" (pointermove)="lleva($event)" (pointerup)="moviendo.set(null)" (pointercancel)="moviendo.set(null)" (keydown.arrowleft)="$event.preventDefault(); !fijo && pon(t, 'descanso', -15)" (keydown.arrowright)="$event.preventDefault(); !fijo && pon(t, 'descanso', 15)">
                       <ng-icon name="lucideCoffee" />
                       @if (moviendo()?.id === t.id && moviendo()?.asa === 'descanso') { <span class="bg-foreground text-background absolute bottom-full mb-1 rounded-md px-1.5 py-0.5 tabular-nums">{{ minutosAHora(t.descanso) }}</span> }
@@ -102,7 +103,7 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
         <div class="bg-popover entra pointer-events-auto mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border p-2 ps-4 text-sm shadow-lg" role="status">
           <span class="pe-2"><span class="font-medium">{{ cuantos(n, 'cambio', 'cambios') }} sin avisar.</span><span class="text-muted-foreground max-sm:hidden"> Nadie lo sabe todavía.</span></span>
           <button hlmBtn size="sm" variant="ghost" (click)="turnos.descarta()">Descartar</button>
-          <button hlmBtn size="sm" (click)="turnos.avisa()">@if (n === 1) { Avisarle } @else { Avisar<span class="max-sm:hidden">a los {{ n }}</span> }</button>
+          <button hlmBtn size="sm" (click)="turnos.avisa()">@if (n === 1) { Avisarle } @else { Avisar a los {{ n }} }</button>
         </div>
       </div>
     }
@@ -119,7 +120,7 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
     .asa::after { content: ''; position: absolute; inset-block: 5px; inset-inline: 5px; border-radius: 9px; background: var(--primary); opacity: 0; transition: opacity 150ms; }
     :host .group\\/fila:hover .asa::after, .asa:focus-visible::after { opacity: 0.55; }
     .descanso { box-shadow: 0 0 0 1px color-mix(in oklab, var(--warning) 70%, transparent); background: color-mix(in oklab, var(--warning) 24%, var(--background)); }
-    .descanso[aria-disabled='true'] { box-shadow: none; background: var(--muted); }
+    .descanso[aria-disabled='true'] { box-shadow: 0 0 0 1px var(--border); background: color-mix(in oklab, var(--muted-foreground) 14%, var(--background)); }
     .descanso.activo { box-shadow: 0 0 0 2px var(--warning), 0 6px 14px -4px rgb(0 0 0 / 0.25); }
   `,
 })
@@ -177,7 +178,15 @@ export class TurnoPagina {
     return c ? { ...c, x: this.en(c.min + PASO / 2), hora: minutosAHora(c.min) } : null;
   });
 
-  private readonly peor = computed(() => [...this.turnos.huecos()].sort((a, b) => b.faltan - a.faltan || b.a - b.de - (a.a - a.de))[0] ?? null);
+  /** Primero lo de ahora; si ahora hay gente, el rato que peor pinta. */
+  private readonly peor = computed(() => {
+    const ahora = this.turnos.ahora();
+    return [...this.turnos.huecos()].sort((a, b) => Number(b.de <= ahora) - Number(a.de <= ahora) || b.faltan - a.faltan || b.a - b.de - (a.a - a.de))[0] ?? null;
+  });
+  /** El primer rato por llegar en el que falta gente: lo único que se arregla moviendo descansos. */
+  protected readonly luego = computed(() => this.turnos.huecos().find((h) => h.de > this.turnos.ahora())?.de ?? 0);
+  /** Si ahora falta gente, quien se está pasando con el descanso. */
+  protected readonly tarda = computed(() => { const p = this.peor(); return p && p.de <= this.turnos.ahora() ? (this.turnos.pasados()[0] ?? null) : null; });
   protected readonly frase = computed(() => {
     const p = this.peor();
     if (!p) return 'Hay gente suficiente para lo que queda de día';
@@ -187,7 +196,17 @@ export class TurnoPagina {
   protected readonly consejo = computed(() => {
     const p = this.peor();
     if (!p) return 'Según lo que entró el mismo día de la semana pasada.';
-    const descansan = this.turnos.turnos().filter((t) => !t.ausente && t.descanso < p.a && t.descanso + DESCANSO > p.de).length;
+    const ahora = this.turnos.ahora();
+    const fuera = this.turnos.turnos().filter((t) => !t.ausente && t.descanso < p.a && t.descanso + (t.dura ?? DESCANSO) > Math.max(p.de, ahora));
+    const descansan = fuera.length;
+    if (p.de <= ahora) {
+      const otros = this.turnos.huecos().find((h) => h.de > ahora);
+      const x = this.tarda();
+      const min = Math.floor((x?.segundos ?? 0) / 60);
+      const ya = fuera.filter((t) => t.descanso <= ahora).length;
+      const ahoraMismo = x ? `${x.persona.name} lleva ${min} min descansando, ${min - DESCANSO} más de la cuenta.` : ya ? `${ya === 1 ? 'Hay una persona descansando' : `Hay ${ya} personas descansando`}.` : 'Retrasa un descanso o alarga un turno.';
+      return `${ahoraMismo}${otros ? ` A las ${minutosAHora(otros.de)} también ${otros.faltan === 1 ? 'falta una' : `faltan ${otros.faltan}`}.` : ''}`;
+    }
     return `${descansan > 2 ? `A esa hora descansan ${descansan}. ` : ''}Arrastra un descanso o alarga un turno y mira cómo cambia.`;
   });
 

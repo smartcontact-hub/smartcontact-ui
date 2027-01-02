@@ -25,7 +25,7 @@ const EJEMPLO: readonly (readonly [number, string, Area, string, string?])[] = [
 ];
 
 const HECHO: Readonly<Record<string, string>> = {
-  Publicó: 'publicado', Creó: 'creado', Cambió: 'cambiado', Eliminó: 'eliminado', Duplicó: 'duplicado', Encendió: 'encendido', Apagó: 'apagado', Puso: 'puesto', Paró: 'parado', Dio: 'dado',
+  Publicó: 'publicado', Creó: 'creado', Cambió: 'cambiado', Eliminó: 'eliminado', Duplicó: 'duplicado', Encendió: 'encendido', Apagó: 'apagado', Puso: 'puesto', Paró: 'parado', Dio: 'dado', Pidió: 'pedido',
 };
 const enSegunda = (texto: string) => texto.replace(/^\p{Lu}\p{L}+/u, (v) => (HECHO[v] ? `Has ${HECHO[v]}` : v));
 

@@ -11,7 +11,6 @@ import { Bandeja } from '@app/core/bandeja';
 import { Mundo } from '@app/core/mundo';
 import { Refuerzos } from '@app/core/refuerzos';
 import { type Modo, Tema } from '@app/core/tema';
-import { Atencion } from '@app/paginas/ahora/atencion';
 import { Cara } from '@app/comun/piezas';
 
 import { Buscador } from './buscador';
@@ -102,7 +101,6 @@ import { Reloj } from './reloj';
 export class Marco {
   private readonly lateral = inject(HlmSidebarService);
   private readonly mundo = inject(Mundo);
-  private readonly atencion = inject(Atencion);
   private readonly bandeja = inject(Bandeja);
   private readonly router = inject(Router);
   protected readonly tema = inject(Tema);
@@ -136,7 +134,7 @@ export class Marco {
     { id: 'sistema', nombre: 'Como el sistema', icono: 'lucideMonitor' },
   ];
 
-  private readonly avisos = computed<Readonly<Record<string, number>>>(() => ({ '/': this.atencion.avisos().length, '/conversaciones': this.bandeja.porRevisar().length }));
+  private readonly avisos = computed<Readonly<Record<string, number>>>(() => ({ '/': this.mundo.esperando().length, '/conversaciones': this.bandeja.porRevisar().length }));
   protected aviso = (ruta: string) => this.avisos()[ruta] ?? 0;
 
   constructor() {

@@ -80,8 +80,8 @@ interface Borrador {
           </section>
 
           <section aria-labelledby="t-lleg" class="lg:sticky lg:top-4">
-            <div class="flex items-baseline justify-between gap-3"><h2 id="t-lleg" class="text-base font-medium">{{ viendo() === null ? 'Adónde van' : viendo() ? 'Lo que coge este' : 'Los que no coge ninguno' }}</h2>@if (viendo() !== null) { <button hlmBtn variant="link" size="sm" class="h-auto p-0" (click)="viendo.set(null)">Ver todos</button> }</div>
-            <p class="text-muted-foreground mt-1 text-sm">{{ cambian() ? 'Con estos cambios, ' + cuantos(cambian(), 'correo habría', 'correos habrían') + ' ido a otro grupo' : 'Los correos de esta semana con estos triggers' }}</p>
+            <div class="flex items-baseline justify-between gap-3"><h2 id="t-lleg" class="text-base font-medium">{{ viendo() === null ? 'Adónde van' : viendo() ? 'Los que recoge este trigger' : 'Los que no coge ninguno' }}</h2>@if (viendo() !== null) { <button hlmBtn variant="link" size="sm" class="h-auto p-0" (click)="viendo.set(null)">Ver todos</button> }</div>
+            <p class="text-muted-foreground mt-1 text-sm">{{ cambian() ? 'Con estos cambios, ' + cuantos(cambian(), 'correo habría', 'correos habrían') + ' ido a otro grupo' : 'Correos de esta semana' }}</p>
             <ul class="mt-3 divide-y border-y">
               @for (x of muestra(); track x.c.id) {
                 <li class="group/c relative py-2.5">

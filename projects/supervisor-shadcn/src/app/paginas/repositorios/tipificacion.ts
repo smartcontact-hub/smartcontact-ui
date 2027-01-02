@@ -187,9 +187,10 @@ export class TipificacionPagina {
   private readonly cuenta = computed(() => {
     const m = new Map<string, number>();
     const xs = hojas(this.original().options);
-    const pesos = xs.map(({ hoja }) => { const h = hash(`uso ${this.id()} ${hoja.label}`) % 100; return h < 12 ? 0 : h * h; });
-    const suma = pesos.reduce((a, x) => a + x, 0) || 1;
-    xs.forEach(({ camino }, i) => { const n = Math.round((this.cerradas() * pesos[i]) / suma); for (const p of camino) m.set(p.id, (m.get(p.id) ?? 0) + n); });
+    // Una opción recién creada lleva la n de su id: aún no la ha podido elegir nadie.
+    const pesos = xs.map(({ hoja }) => { if (hoja.id.startsWith('n')) return -1; const h = hash(`uso ${this.id()} ${hoja.label}`) % 100; return h < 12 ? 0 : h * h; });
+    const suma = pesos.reduce((a, x) => a + Math.max(0, x), 0) || 1;
+    xs.forEach(({ camino }, i) => { if (pesos[i] < 0) return; const n = Math.round((this.cerradas() * pesos[i]) / suma); for (const p of camino) m.set(p.id, (m.get(p.id) ?? 0) + n); });
     return m;
   });
   protected usos = (o: Opcion): number => this.cuenta().get(o.id) ?? 0;
@@ -199,7 +200,7 @@ export class TipificacionPagina {
     const todas = hojas(this.b().options);
     const nadie = todas.filter(({ hoja }) => this.cuenta().get(hoja.id) === 0 && this.cerradas()).map(({ hoja }) => `«${hoja.label}»`);
     if (!nadie.length) return `${cuantos(todas.length, 'opción', 'opciones')} en total.`;
-    return `${num(todas.length)} opciones en total. ${nadie.length > 4 ? `${nadie.length} no las ha elegido nadie esta semana` : `Nadie ha elegido ${lista(nadie)} esta semana`}. Cuantas menos haya, mejor se rellena.`;
+    return `${num(todas.length)} opciones en total. ${nadie.length > 4 ? `${nadie.length} no las ha elegido nadie esta semana` : `Nadie ha elegido ${lista(nadie)} esta semana`}`;
   });
 
   // ─── Probarla ───

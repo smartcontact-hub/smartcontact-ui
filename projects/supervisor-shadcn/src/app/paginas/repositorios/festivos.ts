@@ -89,7 +89,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 
       <hlm-dialog [state]="eligiendo() ? 'open' : 'closed'" (stateChanged)="eligiendo.set($event === 'open')">
         <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-md">
-          <hlm-dialog-header><h2 hlmDialogTitle>Festivos oficiales de {{ anio() }}</h2><p hlmDialogDescription>Los locales de tu ciudad se añaden a mano. Algún año el calendario oficial mueve uno: compruébalo en el BOE.</p></hlm-dialog-header>
+          <hlm-dialog-header><h2 hlmDialogTitle>Festivos oficiales de {{ anio() }}</h2><p hlmDialogDescription>Los locales de tu ciudad se añaden a mano. Revisa las fechas en el BOE.</p></hlm-dialog-header>
           <app-select etiqueta="Dónde" [opciones]="lugares" [valor]="lugar()" (valorChange)="cambiaLugar($event)" />
           <ul class="relative -mx-2 max-h-[46vh] overflow-y-auto">
             @for (o of lista(); track o.date) {
@@ -231,7 +231,7 @@ export class FestivosPagina {
       this.b.set(this.original());
     };
     aplica(b);
-    this.historial.registra('Repositorios', `Cambió ${b.name.trim()}`, () => aplica(antes), 'Festivos');
+    this.historial.registra('Repositorios', `Cambió ${b.name.trim()}`, () => aplica(antes));
   }
   protected async elimina(): Promise<void> {
     if (await this.tipos.elimina('festivos', Number(this.id()))) void this.router.navigate(['/repositorios/festivos']);

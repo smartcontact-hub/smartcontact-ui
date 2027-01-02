@@ -88,6 +88,23 @@ const MEDIDAS: readonly Medida[] = [
               }
             </div>
             <app-lineas class="mt-6" [puntos]="mh.puntos" [nombres]="nombres()" [alto]="280" [formato]="mh.formato" [descripcion]="mh.nombre + ', día a día, comparado con el periodo anterior'" />
+            @if (porGrupo(); as gs) {
+              <section class="mt-9" aria-labelledby="t-grupos">
+                <h3 id="t-grupos" class="text-base font-medium">{{ mh.nombre }} en cada grupo</h3>
+                <ol class="mt-3">
+                  @for (g of gs; track g.id) {
+                    <li><button type="button" class="hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 grid w-[calc(100%+1rem)] grid-cols-[minmax(0,1fr)_3.5rem_6rem] items-center gap-x-4 gap-y-1 rounded-lg px-2 py-2 text-left text-sm outline-none focus-visible:ring-3 md:grid-cols-[13rem_minmax(0,1fr)_3.5rem_6rem]" [title]="'Ver solo ' + g.nombre" (click)="cola.set(g.id)">
+                      <span class="truncate">{{ g.nombre }}</span>
+                      <span class="relative h-5 max-md:order-last max-md:col-span-3"><span class="bg-chart-1 absolute inset-y-0 start-0 min-w-0.5 rounded-r-[4px]" [style.width.%]="g.ancho"></span>@if (g.antes !== null) { <span class="bg-foreground ring-background absolute -inset-y-0.5 w-0.5 rounded-full ring-1" [style.left.%]="g.antes"></span> }</span>
+                      <span class="text-right tabular-nums">{{ g.texto }}</span><span class="text-right text-xs" [class]="g.tono">{{ g.cambio }}</span>
+                    </button></li>
+                  }
+                </ol>
+                <p class="text-muted-foreground mt-2 text-xs">La raya es {{ largo() === '1' ? 'la semana anterior' : 'lo de las cuatro anteriores' }}</p>
+              </section>
+            } @else {
+              <p class="mt-7 flex flex-wrap gap-2"><a hlmBtn variant="outline" [routerLink]="['/equipo/grupos', cola()]">Abrir el grupo</a><button hlmBtn variant="ghost" (click)="cola.set(0)">Volver a todos</button></p>
+            }
           } @else { <ng-container [ngTemplateOutlet]="cargando" /> }
         </div>
 
@@ -213,6 +230,30 @@ export class Analisis {
   protected readonly nombres = computed<readonly [string, string]>(() => (this.largo() === '1' ? ['Esta semana', 'La anterior'] : ['Estas cuatro semanas', 'Las cuatro anteriores']));
 
   // ─── Cómo ha ido ───
+  /** La medida elegida, grupo a grupo: de dónde sale lo que se ve en la gráfica. */
+  protected readonly porGrupo = computed(() => {
+    const v = this.vistas();
+    if (!v || this.cola()) return null;
+    const m = MEDIDAS.find((x) => x.clave === this.medida()) ?? MEDIDAS[0];
+    const [ahora, antes] = [v.ahora, v.antes].map((s) => s.flatMap((x) => x.lista));
+    const filas = this.mundo.colas().flatMap((g) => {
+      const [a, b] = [m.valor(ahora.filter((c) => c.colaId === g.id)), m.valor(antes.filter((c) => c.colaId === g.id))];
+      if (a == null || g.id === 9) return [];
+      const igual = b == null || m.formato(a) === m.formato(b);
+      return [{ id: g.id, nombre: g.name, a, b, texto: m.formato(a), cambio: b == null ? '' : m.cambio(a, b), tono: !m.malo || igual ? 'text-muted-foreground' : a > b ? 'text-destructive' : 'text-success-ink' }];
+    }).sort((x, y) => y.a - x.a);
+    const max = Math.max(1, ...filas.map((f) => Math.max(f.a, f.b ?? 0)));
+    return filas.map((f) => ({ ...f, ancho: (f.a / max) * 100, antes: f.b == null ? null : (f.b / max) * 100 }));
+  });
+  /** El grupo que más llamadas de más ha perdido frente al periodo anterior. */
+  private culpable(ahora: readonly Conversacion[], antes: readonly Conversacion[]): string {
+    const [peor] = this.mundo.colas().map((g) => {
+      const [a, b] = [ahora, antes].map((xs) => llamadas(xs.filter((c) => c.colaId === g.id)));
+      const tasa = b.length ? b.filter((c) => c.perdida).length / b.length : 0;
+      return { nombre: g.name, mas: a.filter((c) => c.perdida).length - tasa * a.length };
+    }).sort((x, y) => y.mas - x.mas);
+    return peor && peor.mas >= 3 ? `, sobre todo en ${peor.nombre}` : '';
+  }
   protected readonly medida = signal<Clave>('pierden');
   protected readonly marcha = computed(() => {
     const v = this.vistas();
@@ -237,7 +278,7 @@ export class Analisis {
       medidas,
       nombre: elegida.nombre,
       formato: elegida.formato,
-      frase: perdidas?.a == null ? 'No hubo llamadas' : `Se ${perdidas.a < 1.5 ? 'perdió una de cada cien llamadas' : `perdieron ${Math.round(perdidas.a)} de cada cien llamadas`}, ${perdidas.b == null || perdidas.igual ? `las mismas que ${cuando}` : `${perdidas.a < perdidas.b ? 'menos' : 'más'} que ${cuando}`}`,
+      frase: perdidas?.a == null ? 'No hubo llamadas' : `Se ${perdidas.a < 1.5 ? 'perdió una de cada cien llamadas' : `perdieron ${Math.round(perdidas.a)} de cada cien llamadas`}, ${perdidas.b == null || perdidas.igual ? `las mismas que ${cuando}` : `${perdidas.a < perdidas.b ? 'menos' : 'más'} que ${cuando}${perdidas.a > perdidas.b && !this.cola() ? this.culpable(ahora, antes) : ''}`}`,
       puntos: hoy.map((p, i): PuntoDeLinea => ({ etiqueta: diaCorto(p.dia).split(' ').slice(0, this.largo() === '1' ? 2 : 3).slice(this.largo() === '1' ? 0 : 1).join(' '), larga: diaLargo(p.dia).replace(/^./, (x) => x.toUpperCase()), ahora: p.valor, antes: ayer[i]?.valor ?? null })),
     };
   });

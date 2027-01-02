@@ -8,7 +8,7 @@ import { Tema } from './core/tema';
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, HlmToasterImports, ConfirmarDialogo],
-  template: `<router-outlet /><hlm-toaster position="bottom-center" [theme]="tema.oscuro() ? 'dark' : 'light'" /><app-confirmar />`,
+  template: `<router-outlet /><hlm-toaster position="top-center" [theme]="tema.oscuro() ? 'dark' : 'light'" /><app-confirmar />`,
 })
 export class App {
   protected readonly tema = inject(Tema);

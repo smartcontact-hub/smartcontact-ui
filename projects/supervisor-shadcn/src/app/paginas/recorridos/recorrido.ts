@@ -290,10 +290,11 @@ export class RecorridoPagina implements ConCambios {
 
   protected nombre = (n: Nodo) => (n.tipo === 'cola' ? this.mundo.nombreDeCola(n.colaId ?? 0).split(',')[0] : n.nombre || TIPOS[n.tipo].nombre);
   /** Las opciones que no se preguntan a nadie: la centralita lo comprueba sola. */
-  protected sola = (n: Nodo) => n.tipo === 'opciones' && !n.texto;
+  protected sola = (n: Nodo) => n.tipo === 'opciones' && !n.texto && !n.id.startsWith('x');
   protected detalle(n: Nodo): string {
     if (n.tipo === 'cola') return cuantos(this.mundo.personasDe(n.colaId ?? 0).length, 'persona', 'personas');
     if (this.sola(n)) return 'Se comprueba solo';
+    if (n.tipo === 'opciones' && !n.texto) return 'Falta la pregunta';
     if (n.tipo === 'horario') return 'Según la hora';
     if (n.tipo === 'fin') return n.texto || 'Aquí acaba';
     return n.texto || n.telefono || (n.tipo === 'desvio' ? 'Sin teléfono todavía' : 'Sin texto todavía');

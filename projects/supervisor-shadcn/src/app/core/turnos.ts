@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, linkedSignal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { recordada } from './almacen';
 import { EN_TURNO } from './datos';
@@ -13,6 +13,8 @@ export interface Turno {
   readonly de: number;
   readonly a: number;
   readonly descanso: number;
+  /** Lo que lleva descansando, si ya ha pasado de la media hora. */
+  readonly dura?: number;
   readonly ausente?: boolean;
 }
 export interface Cuarto {
@@ -38,6 +40,24 @@ export class Turnos {
   private readonly avisados = recordada<{ dia: string; turnos: Readonly<Record<number, Partial<Turno>>> }>('turnos', { dia: '', turnos: {} });
 
   readonly ahora = computed(() => Math.floor(this.mundo.segundo() / 60));
+  /** Quién está descansando ahora y desde qué minuto: lo mismo que enseña Ahora. */
+  private readonly descansando = computed(
+    () => new Map(this.mundo.equipo().filter((e) => e.presencia === 'bano' || e.presencia === 'comida').map((e) => [e.persona.id, Math.floor((this.ahora() - e.segundos / 60) / PASO) * PASO])),
+    { equal: (a, b) => JSON.stringify([...a]) === JSON.stringify([...b]) },
+  );
+  /** Quien lleva descansando más de la cuenta, el que más primero. */
+  readonly pasados = computed(() => this.mundo.equipo().filter((e) => (e.presencia === 'bano' || e.presencia === 'comida') && e.segundos > DESCANSO * 60).sort((a, b) => b.segundos - a.segundos));
+  /** Se le pide que vuelva: su descanso ya está hecho, no le toca otro. */
+  pideQueVuelva(id: number): void {
+    const e = this.mundo.equipo().find((x) => x.persona.id === id);
+    const t = this.sabido().find((x) => x.id === id);
+    if (!e || !t || e.presencia === 'hablando' || e.presencia === 'desconectado') return;
+    const antes = this.avisados();
+    const presencia = e.presencia;
+    this.avisados.set({ dia: this.mundo.hoy(), turnos: { ...(antes.dia === this.mundo.hoy() ? antes.turnos : {}), [id]: { de: t.de, a: t.a, descanso: t.descanso, dura: Math.max(PASO, Math.floor(this.ahora() / PASO) * PASO - t.descanso) } } });
+    this.mundo.cambiarPresencia(id, 'disponible');
+    this.historial.registra('Equipo', `Pidió a ${t.nombre} que vuelva`, () => { this.avisados.set(antes); this.mundo.cambiarPresencia(id, presencia); }, 'Ya está libre');
+  }
   /** El turno tal como lo sabe el equipo. */
   readonly sabido = computed<readonly Turno[]>(
     () => {
@@ -49,12 +69,19 @@ export class Turnos {
           const manana = p.id <= EN_TURNO;
           const de = manana ? (p.id % 5 === 0 ? 9 : 8) * 60 : (p.id % 4 === 0 ? 14 : 15) * 60;
           const base = { id: p.id, nombre: p.name, de, a: de + (p.id % 9 === 0 ? 6 : 7) * 60, descanso: (manana ? DE_MANANA : DE_TARDE)[p.id % 8] };
-          return dia === this.mundo.hoy() ? { ...base, ...turnos[p.id] } : base;
+          const t: Turno = dia === this.mundo.hoy() ? { ...base, ...turnos[p.id] } : base;
+          const ahora = Math.floor(this.ahora() / PASO) * PASO;
+          const salio = this.descansando().get(p.id);
+          if (salio != null) return { ...t, descanso: salio, dura: Math.max(DESCANSO, ahora + PASO - salio) };
+          // Le tocaba salir y sigue atendiendo: el descanso se le corre, no se le da por hecho.
+          return manana && t.descanso <= ahora && ahora < t.descanso + DESCANSO ? { ...t, descanso: ahora + PASO } : t;
         });
     },
     { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
   );
-  readonly turnos = linkedSignal<readonly Turno[]>(() => this.sabido());
+  /** Lo que se está preparando, aparte: que alguien salga a descansar no borra los cambios a medias. */
+  private readonly borrador = signal<Readonly<Record<number, Partial<Turno>>>>({});
+  readonly turnos = computed<readonly Turno[]>(() => this.sabido().map((t) => ({ ...t, ...this.borrador()[t.id] })));
   readonly cambiados = computed(() => {
     const antes = new Map(this.sabido().map((t) => [t.id, t]));
     return this.turnos().filter((t) => JSON.stringify(t) !== JSON.stringify(antes.get(t.id)));
@@ -76,7 +103,7 @@ export class Turnos {
     const turnos = this.turnos().filter((t) => !t.ausente);
     return Array.from({ length: (CIERRA - ABRE) / PASO }, (_, i) => {
       const min = ABRE + i * PASO;
-      return { min, hay: turnos.filter((t) => t.de <= min && min < t.a && !(t.descanso <= min && min < t.descanso + DESCANSO)).length, hacen: this.hacen()[Math.floor(i / 2)] };
+      return { min, hay: turnos.filter((t) => t.de <= min && min < t.a && !(t.descanso <= min && min < t.descanso + (t.dura ?? DESCANSO))).length, hacen: this.hacen()[Math.floor(i / 2)] };
     });
   });
   /** Los ratos que quedan de hoy en los que falta gente, seguidos. */
@@ -93,10 +120,10 @@ export class Turnos {
   });
 
   cambia(id: number, c: Partial<Turno>): void {
-    this.turnos.update((ts) => ts.map((t) => (t.id === id ? { ...t, ...c } : t)));
+    this.borrador.update((b) => ({ ...b, [id]: { ...b[id], ...c } }));
   }
   descarta(): void {
-    this.turnos.set(this.sabido());
+    this.borrador.set({});
   }
 
   /** Los descansos justos que hay que mover para tapar los huecos: los menos posibles y lo más cerca de su hora. */
@@ -120,8 +147,7 @@ export class Turnos {
     return nuevos;
   });
   arregla(): void {
-    const nuevos = this.arreglo();
-    this.turnos.update((ts) => ts.map((t) => (nuevos.has(t.id) ? { ...t, descanso: nuevos.get(t.id) ?? t.descanso } : t)));
+    for (const [id, descanso] of this.arreglo()) this.cambia(id, { descanso });
   }
 
   avisa(): void {
@@ -129,6 +155,7 @@ export class Turnos {
     const cambiados = this.cambiados();
     const base = antes.dia === this.mundo.hoy() ? antes.turnos : {};
     this.avisados.set({ dia: this.mundo.hoy(), turnos: { ...base, ...Object.fromEntries(cambiados.map((t) => [t.id, { de: t.de, a: t.a, descanso: t.descanso, ausente: t.ausente }])) } });
+    this.borrador.set({});
     const [uno] = cambiados;
     this.historial.registra('Equipo', cambiados.length === 1 ? `Cambió el turno de ${uno.nombre}` : `Cambió el turno de ${cuantos(cambiados.length, 'persona', 'personas')}`, () => this.avisados.set(antes), cambiados.length === 1 ? (uno.ausente ? 'Hoy no viene' : `De ${minutosAHora(uno.de)} a ${minutosAHora(uno.a)}, descanso a las ${minutosAHora(uno.descanso)}`) : undefined);
   }

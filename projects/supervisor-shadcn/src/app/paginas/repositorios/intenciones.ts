@@ -12,7 +12,7 @@ import { Mundo } from '@app/core/mundo';
 /** Palabras que no dicen de qué va una frase. */
 const VACIAS = new Set('a al algo ahora aqui asi buenas buenos como con cual cuando de del desde dia dias dos el ella en es esa ese eso esta este esto estoy ha han hasta hay hola la las le lo los mas me mi mis muy nada ni no nos o para pero por porque pues que quiero quien se sea ser si sin sobre solo son su sus tal tambien tengo todavia todo tres tu un una uno unos usted va vez y ya yo queria'.split(' '));
 /** La raíz aproximada: «facturas» y «factura» cuentan igual. */
-const raices = (t: string): readonly string[] => plano(t).split(/[^a-z0-9ñ]+/).filter((p) => p.length > 2 && !VACIAS.has(p)).map((p) => p.slice(0, 5));
+const raices = (t: string): readonly string[] => plano(t).split(/[^a-z0-9ñ]+/).filter((p) => p.length > 2 && !VACIAS.has(p)).map((p) => p.slice(0, 6));
 
 /** Arriba de las intenciones: se escribe como un cliente y se ve qué se entiende. Debajo, lo que esta semana no se entendió. */
 @Component({
@@ -37,7 +37,7 @@ const raices = (t: string): readonly string[] => plano(t).split(/[^a-z0-9ñ]+/).
         <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="t-sin" class="text-base font-medium">Esta semana no se entendió</h2><span class="text-muted-foreground text-sm">{{ num(perdidas()) }} de {{ num(oidas()) }} llamadas, {{ pct((perdidas() / oidas()) * 100) }}</span></div>
         <ul class="mt-3 divide-y border-y">
           @for (x of sinEntender().slice(0, tope()); track x.frase) {
-            <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 sm:flex-nowrap"><p class="min-w-0 flex-1 basis-full text-sm sm:basis-auto">«{{ x.frase }}»</p><span class="text-muted-foreground shrink-0 text-sm tabular-nums">{{ x.veces > 1 ? cuantos(x.veces - 1, 'parecida', 'parecidas') + ' más' : '' }}</span><app-select class="w-48 shrink-0 max-sm:ms-auto" [etiqueta]="'Qué intención es: ' + x.frase" placeholder="Es…" [opciones]="opciones()" [valor]="null" (valorChange)="ensena(x.frase, $event)" /></li>
+            <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 sm:flex-nowrap"><p class="min-w-0 flex-1 basis-full text-sm sm:basis-auto">«{{ x.frase }}»</p><span class="text-muted-foreground shrink-0 text-sm tabular-nums">{{ x.veces > 1 ? cuantos(x.veces - 1, 'parecida', 'parecidas') + ' más' : '' }}</span><app-select class="w-48 shrink-0 max-sm:ms-auto" [etiqueta]="'Qué intención es: ' + x.frase" placeholder="Elegir intención" [opciones]="opciones()" [valor]="null" (valorChange)="ensena(x.frase, $event)" /></li>
           }
         </ul>
         @if (sinEntender().length > tope()) { <button hlmBtn variant="ghost" size="sm" class="mt-2" (click)="tope.set(99)">Ver {{ sinEntender().length - tope() }} más</button> }
