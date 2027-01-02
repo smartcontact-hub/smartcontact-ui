@@ -430,6 +430,11 @@
 
     .pz__minis {
       margin-top: auto;
+
+      /* Con más de cuatro, a dos columnas pasarían del alto de la captura y la dejarían flotando. */
+      &:has(> :nth-child(5)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
   }
 }
