@@ -79,31 +79,31 @@ export const EXPLORATION_STATUS_LABEL: Readonly<Record<ExplorationStatus, string
   archivada: 'Archivada',
 };
 
-const SECRETO = 'https://claude-proyecto-secreto.sc-supervisor.pages.dev';
+const REVAMP = 'https://claude-revamp-ui.sc-supervisor.pages.dev';
 const SUPERVISOR = 'https://sc-supervisor.pages.dev';
 
 export const EXPLORATIONS: readonly Exploration[] = [
   {
-    /* Rama claude/proyecto-secreto: una app aparte con los mismos datos. No se funde. */
-    id: 'proyecto-secreto',
+    /* Rama claude/revamp-ui: una app aparte con los mismos datos. No se funde. */
+    id: 'revamp-ui',
     tema: 'supervisor',
-    title: 'Proyecto secreto',
+    title: 'Revamp UI',
     version: {
       date: '2027-01-02',
       behavior: 'La plataforma entera, hecha desde cero en ocho secciones.',
-      href: SECRETO,
+      href: REVAMP,
     },
     objective: '¿Cómo haría el Supervisor alguien que nunca lo ha visto?',
     status: 'en-revision',
     statusNote:
       'Es un experimento para ver lo que se nos escapa. Los datos son de ejemplo y lo que cambies se queda en tu navegador.',
-    live: { label: 'claude-proyecto-secreto.sc-supervisor.pages.dev', href: SECRETO },
+    live: { label: 'claude-revamp-ui.sc-supervisor.pages.dev', href: REVAMP },
     pantallas: [
-      { label: 'Ahora', href: SECRETO, captura: 'secreto-ahora' },
-      { label: 'Conversaciones', href: `${SECRETO}/conversaciones`, captura: 'secreto-conversaciones' },
-      { label: 'Recorridos', href: `${SECRETO}/recorridos`, captura: 'secreto-recorridos' },
-      { label: 'Equipo', href: `${SECRETO}/equipo`, captura: 'secreto-equipo' },
-      { label: 'Repositorios', href: `${SECRETO}/repositorios`, captura: 'secreto-repositorios' },
+      { label: 'Ahora', href: REVAMP, captura: 'revamp-ui-ahora' },
+      { label: 'Conversaciones', href: `${REVAMP}/conversaciones`, captura: 'revamp-ui-conversaciones' },
+      { label: 'Recorridos', href: `${REVAMP}/recorridos`, captura: 'revamp-ui-recorridos' },
+      { label: 'Equipo', href: `${REVAMP}/equipo`, captura: 'revamp-ui-equipo' },
+      { label: 'Repositorios', href: `${REVAMP}/repositorios`, captura: 'revamp-ui-repositorios' },
     ],
     history: [],
   },
