@@ -43,7 +43,6 @@ export interface FichaDeLista {
   /** Dónde se usa; vacío si nadie lo usa, null si no aplica. */
   readonly usos: readonly string[] | null;
   readonly semana?: Semana;
-  readonly dias?: readonly number[];
   readonly color?: string;
   readonly icono?: string;
   readonly tono?: string;
@@ -160,10 +159,13 @@ export class TiposDeRepositorio {
       items: computed(() => this.festivos.items().map((f) => {
         const hoy = this.mundo.hoy();
         const anio = Number(hoy.slice(0, 4));
+        // Como en su ficha: a final de año se cuenta el que viene.
+        const cual = hoy.slice(5) >= '12-15' ? anio + 1 : anio;
+        const cierra = `${cuantos(f.days.filter((d) => d.yearly || d.date.startsWith(`${cual}`)).length, 'día', 'días')} en ${cual}`;
         const proximo = f.days.flatMap((d) => (d.yearly ? [`${anio}${d.date.slice(4)}`, `${anio + 1}${d.date.slice(4)}`] : [d.date]).map((iso) => ({ iso, name: d.name }))).filter((d) => d.iso >= hoy).sort((a, b) => a.iso.localeCompare(b.iso))[0];
         return {
-          id: f.id, nombre: f.name, detalle: proximo ? `${cuantos(f.days.length, 'día', 'días')}. El siguiente, ${proximo.name}${proximo.iso <= sumarDias(hoy, 1) ? (proximo.iso === hoy ? ', hoy' : ', mañana') : ''}` : cuantos(f.days.length, 'día', 'días'),
-          dias: f.days.map((d) => (Date.parse(`2000${d.date.slice(4)}T00:00:00Z`) - Date.parse('2000-01-01T00:00:00Z')) / 86_400_000 / 366), dato: f as unknown as Dato,
+          id: f.id, nombre: f.name, detalle: proximo ? `${cierra}. El siguiente, ${proximo.name}${proximo.iso <= sumarDias(hoy, 1) ? (proximo.iso === hoy ? ', hoy' : ', mañana') : ''}` : cierra,
+          dato: f as unknown as Dato,
           usos: this.horarios.items().filter((h) => h.holidayCalendarIds.includes(f.id)).map((h) => h.name),
         };
       })),
@@ -178,7 +180,7 @@ export class TiposDeRepositorio {
     },
     {
       ruta: 'plantillas', grupo: 'Comunicación', nombre: 'Plantillas', uno: 'plantilla', nueva: true, pagina: true, icono: 'lucideMessageSquareQuote', texto: 'Mensajes ya escritos para chat, WhatsApp y email.',
-      items: computed(() => this.plantillas.templates().map((t) => ({ id: t.id, nombre: t.title, detalle: t.body.replace(/[*_~]/g, ''), icono: CANALES[t.type].icono, tono: CANALES[t.type].texto, extra: CANALES[t.type].nombre, usos: null, dato: t as unknown as Dato }))),
+      items: computed(() => this.plantillas.templates().map((t) => ({ id: t.id, nombre: t.title, detalle: t.body.replace(/[*_~]/g, ''), icono: CANALES[t.type].icono, tono: 'text-muted-foreground', extra: CANALES[t.type].nombre, usos: null, dato: t as unknown as Dato }))),
       campos: [
         { clave: 'title', nombre: 'Título', clase: 'texto', ejemplo: 'Por ejemplo, Cita confirmada' },
         { clave: 'type', nombre: 'Canal', clase: 'opcion', opciones: () => [{ valor: 'chat', texto: 'Chat' }, { valor: 'whatsapp', texto: 'WhatsApp' }, { valor: 'email', texto: 'Email' }] },
@@ -217,7 +219,7 @@ export class TiposDeRepositorio {
     {
       ruta: 'variables', grupo: 'Clasificación', nombre: 'Variables', uno: 'variable', nueva: true, icono: 'lucideVariable', texto: 'Se ponen en un mensaje y el sistema los cambia por el dato de cada cliente.',
       items: computed(() => this.variables.items().map((v) => ({ id: v.id, nombre: v.name, detalle: v.description, extra: v.key, dato: v as unknown as Dato, usos: this.plantillas.templates().filter((t) => t.body.includes(v.key)).map((t) => t.title) }))),
-      campos: [{ clave: 'name', nombre: 'Nombre', clase: 'texto', ejemplo: 'Por ejemplo, Fecha de la cita' }, { clave: 'key', nombre: 'Clave', clase: 'texto', ayuda: 'Entre llaves, sin espacios: {cita}' }, { clave: 'defaultValue', nombre: 'Valor por defecto', clase: 'texto' }],
+      campos: [{ clave: 'name', nombre: 'Nombre', clase: 'texto', ejemplo: 'Por ejemplo, Fecha de la cita' }, { clave: 'description', nombre: 'Descripción', clase: 'texto' }, { clave: 'key', nombre: 'Clave', clase: 'texto', ayuda: 'Entre llaves, sin espacios: {cita}' }, { clave: 'defaultValue', nombre: 'Valor por defecto', clase: 'texto' }],
       vacio: { name: '', key: '{}', defaultValue: '', type: 'text', description: '' }, ...de(this.variables),
     },
     {
@@ -233,7 +235,7 @@ export class TiposDeRepositorio {
     {
       ruta: 'intenciones', grupo: 'Diseñador Conversacional', nombre: 'Intenciones', uno: 'intención', nueva: true, icono: 'lucideMessageCircle', texto: 'Lo que puede querer un cliente y cómo lo dice.',
       items: computed(() => this.intenciones.items().map((x) => ({ id: x.id, nombre: x.name, detalle: x.examples.split(/,\s*/).map((f) => `«${f}»`).join(', '), extra: x.category, usos: null, dato: x as unknown as Dato }))),
-      campos: [{ clave: 'name', nombre: 'Nombre', clase: 'texto', ejemplo: 'Por ejemplo, Cambiar una cita' }, { clave: 'examples', nombre: 'Ejemplos', clase: 'frases', ayuda: 'Con cinco o seis frases distintas suele bastar.' }, { clave: 'category', nombre: 'Categoría', clase: 'texto' }],
+      campos: [{ clave: 'name', nombre: 'Nombre', clase: 'texto', ejemplo: 'Por ejemplo, Cambiar una cita' }, { clave: 'description', nombre: 'Descripción', clase: 'texto' }, { clave: 'examples', nombre: 'Ejemplos', clase: 'frases', ayuda: 'Con cinco o seis frases distintas suele bastar.' }, { clave: 'category', nombre: 'Categoría', clase: 'texto' }],
       vacio: { name: '', examples: '', category: 'General', description: '' }, ...de(this.intenciones),
     },
     {
@@ -262,13 +264,13 @@ export class TiposDeRepositorio {
     return p ? this.tipos.flatMap((tipo) => tipo.items().filter((x) => plano(`${x.nombre} ${x.detalle}`).includes(p)).map((ficha) => ({ tipo, ficha }))) : [];
   }
 
-  /** Pregunta, elimina y deja deshacer. Dice si al final se eliminó. */
+  /** Si algo lo usa, pregunta y dice dónde. Si no lo usa nadie, lo elimina y ya: se puede deshacer. */
   async elimina(ruta: string, id: Id): Promise<boolean> {
     const t = this.tipo(ruta);
     const x = t?.items().find((y) => y.id === id);
     if (!t || !x) return false;
-    const usos = x.usos ?? [];
-    if (!(await this.confirmar.pide({ titulo: `Eliminar ${x.nombre}`, texto: usos.length ? `Se usa en ${cuantos(usos.length, 'sitio', 'sitios')}: ${lista(usos)}. Dejará de aplicarse ahí.` : 'No se usa en ningún otro sitio.', accion: 'Eliminar', destructiva: true }))) return false;
+    const afecta = x.usos ?? [];
+    if (afecta.length && !(await this.confirmar.pide({ titulo: `Eliminar ${x.nombre}`, texto: `Se usa en ${cuantos(afecta.length, 'sitio', 'sitios')}. Dejará de aplicarse ahí.`, afecta, accion: 'Eliminar', destructiva: true }))) return false;
     t.borra(id);
     this.historial.registra('Repositorios', `Eliminó ${x.nombre}`, () => { const { id: _id, ...datos } = x.dato; t.anade(datos); }, t.nombre);
     return true;

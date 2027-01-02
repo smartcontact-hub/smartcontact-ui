@@ -12,9 +12,11 @@ import { diaDeLaSemana, estadoEn, type FechaEspecial, horaDe, type Horario, part
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
 
 import { Apartado } from '@app/comun/apartado';
-import { Cabeza } from '@app/comun/cabeza';
+import { Barra } from '@app/comun/barra';
 import { Filtro } from '@app/comun/filtro';
-import { BarraGuardar } from '@app/comun/guardar';
+import { Mas } from '@app/comun/mas';
+import { Fecha } from '@app/comun/fecha';
+import { Nombre } from '@app/comun/nombre';
 import { Texto, Vacio } from '@app/comun/piezas';
 import { cuantos, diaCorto, diaLargo, lista, num, sumarDias } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
@@ -30,20 +32,21 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
 
 @Component({
   selector: 'app-horario',
-  imports: [RouterLink, Cabeza, NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmPopoverImports, HlmToggleGroupImports, Apartado, Filtro, BarraGuardar, Texto, Vacio, EditorSemana],
+  imports: [RouterLink, Barra, NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmPopoverImports, HlmToggleGroupImports, Apartado, Fecha, Filtro, Mas, Nombre, Texto, Vacio, EditorSemana],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (guardado()) {
-      <div class="entra mx-auto w-full max-w-5xl px-4 pt-2 pb-10 md:px-6">
-        <app-cabeza [nombre]="h().name" (nombreChange)="pon({ name: $event })" volver="/repositorios/horarios" volverA="Horarios" (elimina)="elimina()">
-          <span estado class="mt-1.5 size-2 shrink-0 self-start rounded-full" [class]="estado().abierto ? 'bg-success' : 'bg-muted-foreground/40'"></span><span estado>{{ estado().texto }}. {{ usan() }}</span>
-        </app-cabeza>
+      <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Le falta el nombre" [aviso]="alGuardar()" (guarda)="guarda()" (descarta)="h.set(original())"><app-mas (elimina)="elimina()" /></app-barra>
+      <div class="pagina">
+        <app-nombre [nombre]="h().name" (nombreChange)="pon({ name: $event })" [descripcion]="h().description" (descripcionChange)="pon({ description: $event ?? '' })">
+          <span estado class="size-2 shrink-0 rounded-full" [class]="estado().abierto ? 'bg-success' : 'bg-muted-foreground/40'"></span><span estado>{{ estado().texto }}. {{ usan() }}</span>
+        </app-nombre>
 
         <section class="mt-8" aria-labelledby="t-semana">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 id="t-semana" [class]="h().periods.length ? 'sr-only' : 'text-base font-medium'">Cuándo se atiende</h2>
             @if (h().periods.length) {
-            <hlm-toggle-group type="single" variant="outline" [value]="cual()" (valueChange)="$event && cual.set($any($event))" aria-label="Qué semana" class="flex-wrap">
+            <hlm-toggle-group type="single" [value]="cual()" (valueChange)="$event && cual.set($any($event))" aria-label="Qué semana" class="desliza flex-wrap">
               <button hlmToggleGroupItem value="normal">Todo el año</button>
               @for (p of h().periods; track p.id) { <button hlmToggleGroupItem [value]="'' + p.id">{{ p.name }}, {{ mes(p.from) }} a {{ mes(p.to) }}</button> }
             </hlm-toggle-group>
@@ -51,11 +54,11 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
             <div class="flex gap-2">
               @if (temporada(); as t) { <button hlmBtn variant="ghost" size="sm" (click)="quitaTemporada(t.id)"><ng-icon name="lucideTrash2" />Quitar {{ t.name }}</button> }
               <hlm-popover align="end" sideOffset="6" [state]="poniendo() ? 'open' : 'closed'" (stateChanged)="poniendo.set($event === 'open')">
-                <button hlmBtn hlmPopoverTrigger variant="outline" size="sm"><ng-icon name="lucidePlus" />Temporada</button>
+                <button hlmBtn hlmPopoverTrigger variant="outline"><ng-icon name="lucidePlus" />Temporada</button>
                 <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-72">
                   <form class="grid gap-3" (submit)="$event.preventDefault(); creaTemporada()">
                     <div hlmField><label hlmFieldLabel for="t-nom">Nombre</label><input hlmInput id="t-nom" [(appTexto)]="tNombre" placeholder="Verano" autocomplete="off" /></div>
-                    <div class="grid grid-cols-2 gap-2"><div hlmField><label hlmFieldLabel for="t-de">Desde</label><input hlmInput id="t-de" type="date" [(appTexto)]="tDesde" /></div><div hlmField><label hlmFieldLabel for="t-a">Hasta</label><input hlmInput id="t-a" type="date" [(appTexto)]="tHasta" /></div></div>
+                    <div class="grid grid-cols-2 gap-2"><div hlmField><label hlmFieldLabel for="t-de">Desde</label><app-fecha campo="t-de" [(valor)]="tDesde" [desde]="mundo.hoy()" /></div><div hlmField><label hlmFieldLabel for="t-a">Hasta</label><app-fecha campo="t-a" [(valor)]="tHasta" [desde]="tDesde() || mundo.hoy()" [min]="tDesde()" /></div></div>
                     <p class="text-muted-foreground text-sm">Se repite cada año. Empieza con las horas de todo el año.</p>
                     <button hlmBtn type="submit" [disabled]="!tNombre().trim() || !tDesde() || !tHasta()">Añadir</button>
                   </form>
@@ -81,8 +84,8 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
                   }
                 </ul>
                 <form class="mt-4 grid gap-2" (submit)="$event.preventDefault(); creaDia()">
-                  <div class="flex flex-wrap gap-2"><input hlmInput class="min-w-40 flex-1" [(appTexto)]="dNombre" placeholder="Por ejemplo, Inventario" aria-label="Nombre del día" autocomplete="off" /><input hlmInput type="date" class="w-40" [(appTexto)]="dFecha" aria-label="Fecha" /></div>
-                  <div class="flex flex-wrap items-center gap-2"><hlm-toggle-group type="single" variant="outline" [value]="dModo()" (valueChange)="$event && dModo.set($any($event))"><button hlmToggleGroupItem value="cerrado">Cerrado</button><button hlmToggleGroupItem value="horas">Otras horas</button></hlm-toggle-group>
+                  <div class="flex flex-wrap gap-2"><input hlmInput class="min-w-40 flex-1" [(appTexto)]="dNombre" placeholder="Por ejemplo, Inventario" aria-label="Nombre del día" autocomplete="off" /><div class="w-40"><label for="d-fecha" class="sr-only">Fecha</label><app-fecha campo="d-fecha" [(valor)]="dFecha" [desde]="mundo.hoy()" [min]="mundo.hoy()" /></div></div>
+                  <div class="flex flex-wrap items-center gap-2"><hlm-toggle-group type="single" class="desliza" [value]="dModo()" (valueChange)="$event && dModo.set($any($event))"><button hlmToggleGroupItem value="cerrado">Cerrado</button><button hlmToggleGroupItem value="horas">Otras horas</button></hlm-toggle-group>
                   @if (dModo() === 'horas') { <input hlmInput type="time" step="900" class="w-28" [(appTexto)]="dDe" aria-label="Abre" /><input hlmInput type="time" step="900" class="w-28" [(appTexto)]="dA" aria-label="Cierra" /> }
                   <button hlmBtn type="submit" variant="outline" class="ms-auto" [disabled]="!dNombre().trim() || !dFecha()">Añadir día</button></div>
                 </form>
@@ -101,7 +104,6 @@ const VACIO: Horario = { id: 0, name: '', timezone: '', description: '', status:
           </app-apartado>
         </div>
       </div>
-      <app-guardar [cambiado]="cambiado()" [valido]="h().name.trim().length > 2" [texto]="alGuardar()" (guarda)="guarda()" (descarta)="h.set(original())" />
     } @else {
       <app-vacio class="m-auto" icono="lucideCalendarClock" titulo="Este horario ya no existe" texto="Puede que alguien lo haya eliminado."><a hlmBtn variant="outline" routerLink="/repositorios/horarios">Ver los horarios</a></app-vacio>
     }
@@ -113,7 +115,7 @@ export class HorarioPagina {
   private readonly festivos = inject(FestivosStore);
   private readonly grupos = inject(GroupsStore);
   private readonly recorridos = inject(RecorridosStore);
-  private readonly mundo = inject(Mundo);
+  protected readonly mundo = inject(Mundo);
   private readonly historial = inject(Historial);
   private readonly tipos = inject(TiposDeRepositorio);
   private readonly router = inject(Router);
@@ -129,6 +131,7 @@ export class HorarioPagina {
     return g ? { ...g, week: partirMedianoche(g.week), periods: g.periods.map((p) => ({ ...p, week: partirMedianoche(p.week) })) } : VACIO;
   });
   protected readonly h = signal<Horario>(VACIO);
+  readonly valida = computed(() => this.h().name.trim().length > 1);
   readonly cambiado = computed(() => !!this.guardado() && JSON.stringify(this.h()) !== JSON.stringify(this.original()));
   protected readonly cual = signal('normal');
   constructor() {
@@ -185,7 +188,7 @@ export class HorarioPagina {
     if (!xs.length) return '';
     const semana = this.semana();
     const n = xs.filter((c) => !semana[diaDeLaSemana(c.dia)].some((f) => c.segundo / 60 >= f[0] && c.segundo / 60 < f[1])).length;
-    return n ? `${num(n)} de ${num(xs.length)} habrían llegado con esto cerrado` : 'Todo lo que entró la última semana cae dentro';
+    return n ? `${num(n)} de ${num(xs.length)} llamadas y chats habrían llegado con esto cerrado` : 'Todo lo que entró la última semana cae dentro';
   });
   protected readonly ahora = computed(() => ({ dia: diaDeLaSemana(this.mundo.hoy()), minuto: Math.floor(this.mundo.segundo() / 60) }));
   protected readonly estado = computed(() => {
@@ -234,8 +237,8 @@ export class HorarioPagina {
     const rutas = this.recorridos.items().filter((r) => recorrer(r.raiz).some((x) => x.tipo === 'horario' && x.horarioId === Number(this.id()))).map((r) => r.nombre);
     return colas.length + rutas.length ? `Lo usan ${lista([...colas, ...rutas])}` : 'Todavía no lo usa nadie';
   });
-  protected readonly alGuardar = computed(() => (this.colas().length > 1 ? `Cambia en ${cuantos(this.colas().length, 'grupo', 'grupos')} a la vez` : 'Cambios sin guardar'));
-  protected guarda(): void {
+  protected readonly alGuardar = computed(() => (this.colas().length > 1 ? `Cambia en ${cuantos(this.colas().length, 'grupo', 'grupos')} a la vez` : ''));
+  guarda(): void {
     const antes = this.guardado();
     if (!antes) return;
     const h = this.h();

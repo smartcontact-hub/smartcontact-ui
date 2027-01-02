@@ -5,50 +5,37 @@ import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
-import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { delAgente } from '@features/simulador/centralita.core.mjs';
 
-import { Filtro } from '@app/comun/filtro';
-import { Pestanas } from '@app/comun/pestanas';
-import { Cabecera, Cara, Texto, Vacio } from '@app/comun/piezas';
+import { Barra } from '@app/comun/barra';
+import { Buscar } from '@app/comun/buscar';
+import { Filtros, type UnFiltro } from '@app/comun/filtros';
+import { Cara, Vacio } from '@app/comun/piezas';
+import { Acceso } from '@app/core/acceso';
 import { alternar } from '@app/core/almacen';
 import { type Presencia, PRESENCIAS } from '@app/core/canales';
-import { Confirmar } from '@app/core/confirmar';
 import { cuantos, num, plano } from '@app/core/formato';
 import { Gente, PAPELES, type Papel, type Persona } from '@app/core/gente';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
+import { Viaje } from '@app/core/viaje';
 
 import { Alta } from './alta';
 
-export const DE_EQUIPO = [{ ruta: '/equipo', nombre: 'Personas' }, { ruta: '/equipo/turno', nombre: 'Turno' }, { ruta: '/equipo/grupos', nombre: 'Grupos' }];
 const PAGINA = 15;
 type Orden = 'nombre' | 'hoy';
 
 @Component({
   selector: 'app-personas',
-  imports: [NgIcon, RouterLink, HlmBadge, HlmButton, HlmCheckboxImports, HlmDropdownMenuImports, HlmInputGroupImports, HlmTableImports, Filtro, Pestanas, Cabecera, Cara, Texto, Vacio, Alta],
-  host: { class: 'mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-2 pb-10 md:px-6' },
+  imports: [NgIcon, RouterLink, HlmBadge, HlmButton, HlmCheckboxImports, HlmDropdownMenuImports, HlmTableImports, Barra, Buscar, Filtros, Cara, Vacio, Alta],
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
-    <div class="entra">
-      <app-cabecera titulo="Equipo" [texto]="cuantos(gente.todas().length, 'persona', 'personas') + ', ' + conectadas() + ' conectadas ahora'">
-        <button hlmBtn (click)="dandoDeAlta.set(true)"><ng-icon name="lucideUserPlus" />Dar de alta</button>
-      </app-cabecera>
-      <app-pestanas class="mt-5" nombre="Equipo" [enlaces]="enlaces" />
+    <app-barra [texto]="cuantos(gente.todas().length, 'persona', 'personas') + ', ' + conectadas() + ' conectadas ahora'"><button hlmBtn (click)="dandoDeAlta.set(true)"><ng-icon name="lucideUserPlus" /><span>Dar de alta</span></button></app-barra>
+    <div class="pagina">
+      <div class="flex flex-wrap items-center gap-2"><app-buscar en="Personas" [(texto)]="busca" /><app-filtros [filtros]="filtros()" (pon)="filtra($event)" /></div>
 
-      <div class="mt-4 flex flex-wrap items-center gap-2">
-        <hlm-input-group class="w-full sm:w-72">
-          <hlm-input-group-addon><ng-icon name="lucideSearch" /></hlm-input-group-addon>
-          <input hlmInputGroupInput [(appTexto)]="busca" placeholder="Nombre o correo" aria-label="Buscar personas" />
-        </hlm-input-group>
-        <app-filtro nombre="Grupo" [opciones]="colas()" [cuentas]="porCola()" [(valores)]="fCola" />
-        <app-filtro nombre="Estado" [opciones]="estados" [cuentas]="porEstado()" [(valores)]="fEstado" />
-        <app-filtro nombre="Papel" [opciones]="papeles" [(valores)]="fPapel" />
-        <app-filtro nombre="Etiqueta" [opciones]="etiquetas()" [(valores)]="fEtiqueta" />
-      </div>
-
-      <div class="relative mt-4 overflow-x-auto border-b">
+      <div class="relative mt-3 -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <table hlmTable class="w-full">
           <thead hlmTHead>
             <tr hlmTr>
@@ -64,7 +51,7 @@ type Orden = 'nombre' | 'hoy';
             @for (p of pagina(); track p.clave) {
               <tr hlmTr class="cursor-pointer" [attr.data-state]="marcadas().includes(p.clave) ? 'selected' : null" (click)="abre($event, p)">
                 <td hlmTd class="ps-4 max-sm:hidden" (click)="$event.stopPropagation()"><hlm-checkbox [checked]="marcadas().includes(p.clave)" (checkedChange)="marca(p.clave)" [aria-label]="'Marcar a ' + p.nombre" /></td>
-                <td hlmTd class="max-sm:max-w-52 max-sm:pe-0"><div class="flex min-w-0 items-center gap-3"><app-cara [nombre]="p.nombre" /><div class="min-w-0"><a [routerLink]="['/equipo', p.clave]" class="focus-visible:ring-ring/50 block truncate rounded-sm font-medium outline-none focus-visible:ring-3" [class.text-muted-foreground]="!p.activa">{{ p.nombre }}</a><span class="text-muted-foreground block truncate text-xs">{{ p.activa ? p.correo : 'Sin acceso' }}</span></div></div></td>
+                <td hlmTd class="max-sm:w-full max-sm:max-w-0 max-sm:ps-0"><div class="flex min-w-0 items-center gap-3"><app-cara [nombre]="p.nombre" /><div class="min-w-0"><a [routerLink]="['/equipo', p.clave]" class="focus-visible:ring-ring/50 block w-fit max-w-full truncate rounded-sm font-medium outline-none focus-visible:ring-3" [class.text-muted-foreground]="!p.activa" [class.titulo]="viaje.a() === '/equipo/' + p.clave" (click)="viaje.a.set('/equipo/' + p.clave)">{{ p.nombre }}</a><span class="text-muted-foreground block truncate text-xs" [class.max-sm:hidden]="p.activa">{{ p.activa ? p.correo : 'Sin acceso' }}</span></div></div></td>
                 <td hlmTd class="max-md:hidden">
                   @if (p.agente) { <div class="flex flex-wrap gap-1">@for (c of p.colas.slice(0, 2); track c) { <span hlmBadge variant="secondary">{{ mundo.nombreDeCola(c).split(',')[0] }}</span> } @empty { <span class="text-muted-foreground">Ningún grupo</span> } @if (p.colas.length > 2) { <span hlmBadge variant="outline">+{{ p.colas.length - 2 }}</span> }</div> }
                   @else { <span class="text-muted-foreground">{{ papel(p.papel) }}</span> }
@@ -99,7 +86,7 @@ type Orden = 'nombre' | 'hoy';
         <a hlmDropdownMenuItem [routerLink]="['/equipo', p.clave]"><ng-icon name="lucideUser" />Abrir la ficha</a>
         @if (p.agente) { <a hlmDropdownMenuItem routerLink="/conversaciones" [queryParams]="{ persona: p.clave }"><ng-icon name="lucideInbox" />Ver sus conversaciones</a> }
         <hlm-dropdown-menu-separator />
-        <button hlmDropdownMenuItem [variant]="p.activa ? 'destructive' : 'default'" (triggered)="acceso(p)"><ng-icon [name]="p.activa ? 'lucideBan' : 'lucideKeyRound'" />{{ p.activa ? 'Quitar el acceso' : 'Devolver el acceso' }}</button>
+        <button hlmDropdownMenuItem [variant]="p.activa ? 'destructive' : 'default'" (triggered)="acceso.cambia(p)"><ng-icon [name]="p.activa ? 'lucideBan' : 'lucideKeyRound'" />{{ p.activa ? 'Quitar el acceso' : 'Devolver el acceso' }}</button>
       </hlm-dropdown-menu>
     </ng-template>
     <ng-template #aCola><hlm-dropdown-menu class="w-56">@for (c of colas(); track c.valor) { <button hlmDropdownMenuItem (triggered)="anadeACola(c.valor)">{{ c.texto }}</button> }</hlm-dropdown-menu></ng-template>
@@ -114,9 +101,9 @@ export class Personas {
   protected readonly gente = inject(Gente);
   protected readonly mundo = inject(Mundo);
   private readonly historial = inject(Historial);
-  private readonly confirmar = inject(Confirmar);
+  protected readonly acceso = inject(Acceso);
   private readonly router = inject(Router);
-  protected readonly enlaces = DE_EQUIPO;
+  protected readonly viaje = inject(Viaje);
   protected readonly num = num;
   protected readonly cuantos = cuantos;
   protected readonly dandoDeAlta = signal(false);
@@ -133,6 +120,15 @@ export class Personas {
   protected readonly papeles = (Object.keys(PAPELES) as Papel[]).map((v) => ({ valor: v, texto: PAPELES[v].nombre }));
   protected readonly colas = computed(() => this.mundo.colas().map((c) => ({ valor: c.id, texto: c.name })));
   protected readonly etiquetas = computed(() => this.gente.etiquetas.labels().map((e) => ({ valor: e.id, texto: e.name })));
+  protected readonly filtros = computed<readonly UnFiltro[]>(() => [
+    { clave: 'cola', nombre: 'Grupo', icono: 'lucideLayers', opciones: this.colas(), valores: this.fCola(), cuentas: this.porCola() },
+    { clave: 'estado', nombre: 'Estado', icono: 'lucideHeadphones', opciones: this.estados, valores: this.fEstado(), cuentas: this.porEstado() },
+    { clave: 'papel', nombre: 'Papel', icono: 'lucideKeyRound', opciones: this.papeles, valores: this.fPapel() },
+    { clave: 'etiqueta', nombre: 'Etiqueta', icono: 'lucideTag', opciones: this.etiquetas(), valores: this.fEtiqueta() },
+  ]);
+  protected filtra({ clave, valores }: { clave: string; valores: readonly (string | number)[] }): void {
+    ({ cola: this.fCola, estado: this.fEstado, papel: this.fPapel, etiqueta: this.fEtiqueta })[clave]?.set(valores);
+  }
   protected papel = (p: Papel) => PAPELES[p].nombre;
 
   constructor() {
@@ -214,11 +210,5 @@ export class Personas {
     for (const { a, labels } of antes) this.gente.agentes.updateAgent(a, { labels: [...new Set([...labels, id])] });
     this.historial.registra('Equipo', `${cuantos(antes.length, 'persona etiquetada', 'personas etiquetadas')}`, () => antes.forEach(({ a, labels }) => this.gente.agentes.updateAgent(a, { labels })));
     this.marcadas.set([]);
-  }
-  protected async acceso(p: Persona): Promise<void> {
-    if (p.activa && !(await this.confirmar.pide({ titulo: `Quitar el acceso a ${p.nombre}`, texto: 'Se cierra su sesión y deja de recibir conversaciones. Su historial se queda y puedes devolverle el acceso cuando quieras.', accion: 'Quitar el acceso', destructiva: true }))) return;
-    const pone = (status: 'active' | 'inactive') => (p.agente ? this.gente.agentes.updateAgent(p.agente.id, { status }) : p.usuario && this.gente.usuarios.updateUser(p.usuario.id, { status }));
-    pone(p.activa ? 'inactive' : 'active');
-    this.historial.registra('Equipo', p.activa ? `${p.nombre} ya no tiene acceso` : `${p.nombre} vuelve a tener acceso`, () => pone(p.activa ? 'active' : 'inactive'));
   }
 }

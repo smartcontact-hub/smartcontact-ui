@@ -7,8 +7,9 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { type Agenda, type AgendaContact as Contacto, AgendasStore } from '@features/admin/repositories/state/agendas.store';
 
-import { Cabeza } from '@app/comun/cabeza';
-import { BarraGuardar } from '@app/comun/guardar';
+import { Barra } from '@app/comun/barra';
+import { Mas } from '@app/comun/mas';
+import { Nombre } from '@app/comun/nombre';
 import { Texto, Vacio } from '@app/comun/piezas';
 import { cuantos, num, plano } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
@@ -37,12 +38,13 @@ export function leerLinea(linea: string, ya: ReadonlySet<string>): Leida {
 /** Una agenda: una tabla en la que se escribe, y una lista que se pega de golpe. */
 @Component({
   selector: 'app-agenda',
-  imports: [RouterLink, NgIcon, HlmButton, HlmDialogImports, HlmInputGroupImports, HlmTextareaImports, Cabeza, BarraGuardar, Texto, Vacio],
+  imports: [RouterLink, NgIcon, HlmButton, HlmDialogImports, HlmInputGroupImports, HlmTextareaImports, Barra, Mas, Nombre, Texto, Vacio],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (guardada()) {
-      <div class="entra mx-auto w-full max-w-5xl px-4 pt-2 pb-10 md:px-6">
-        <app-cabeza [nombre]="b().name" (nombreChange)="pon({ name: $event })" volver="/repositorios/agendas" volverA="Agendas" (elimina)="elimina()"><span estado>{{ b().description }}</span></app-cabeza>
+      <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Hay contactos sin nombre o sin teléfono" [aviso]="valida() ? resumen() : 'Hay contactos sin nombre o sin teléfono'" (guarda)="guarda()" (descarta)="b.set(original())"><app-mas (elimina)="elimina()" /></app-barra>
+      <div class="pagina">
+        <app-nombre [nombre]="b().name" (nombreChange)="pon({ name: $event })" [descripcion]="b().description" (descripcionChange)="pon({ description: $event ?? '' })" />
 
         <div class="mt-8 flex flex-wrap items-center gap-3">
           <hlm-input-group class="w-full sm:w-72"><hlm-input-group-addon><ng-icon name="lucideSearch" /></hlm-input-group-addon><input hlmInputGroupInput [(appTexto)]="busca" placeholder="Nombre, empresa o teléfono" aria-label="Buscar contactos" autocomplete="off" /></hlm-input-group>
@@ -70,7 +72,6 @@ export function leerLinea(linea: string, ya: ReadonlySet<string>): Leida {
         @if (!hallados().length) { <app-vacio icono="lucideContact" [titulo]="busca() ? 'Nadie con ese nombre' : 'Todavía no hay contactos'" [texto]="busca() ? '' : 'Escribe el primero arriba o pega una lista entera.'" /> }
         @if (hallados().length > visibles().length) { <button hlmBtn variant="outline" class="mt-4 w-full" (click)="tope.set(tope() + 100)">Ver {{ siguientes() }} más de {{ num(hallados().length - visibles().length) }}</button> }
       </div>
-      <app-guardar [cambiado]="cambiado()" [valido]="valida()" [texto]="valida() ? resumen() : 'Hay contactos sin nombre o sin teléfono'" (guarda)="guarda()" (descarta)="b.set(original())" />
 
       <hlm-dialog [state]="pegando() ? 'open' : 'closed'" (stateChanged)="pegando.set($event === 'open')">
         <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-3xl">
@@ -104,8 +105,8 @@ export class AgendaPagina {
   protected readonly guardada = computed(() => this.store.items().find((a) => a.id === Number(this.id())));
   protected readonly original = computed(() => ({ name: this.guardada()?.name ?? '', description: this.guardada()?.description ?? '', contacts: this.guardada()?.contacts ?? [] }));
   protected readonly b = signal<Pick<Agenda, 'name' | 'description' | 'contacts'>>({ name: '', description: '', contacts: [] });
-  readonly cambiado = computed(() => { const [b, o] = [this.b(), this.original()]; return !!this.guardada() && (b.name !== o.name || (b.contacts !== o.contacts && JSON.stringify(b.contacts) !== JSON.stringify(o.contacts))); });
-  protected readonly valida = computed(() => this.b().name.trim().length > 1 && this.b().contacts.every((c) => c.name.trim() && cifras(c.phone).length > 2));
+  readonly cambiado = computed(() => { const [b, o] = [this.b(), this.original()]; return !!this.guardada() && (b.name !== o.name || b.description !== o.description || (b.contacts !== o.contacts && JSON.stringify(b.contacts) !== JSON.stringify(o.contacts))); });
+  readonly valida = computed(() => this.b().name.trim().length > 1 && this.b().contacts.every((c) => c.name.trim() && cifras(c.phone).length > 2));
   constructor() {
     effect(() => {
       this.id();
@@ -169,9 +170,9 @@ export class AgendaPagina {
   // ─── Guardar ───
   protected readonly resumen = computed(() => {
     const d = this.b().contacts.length - this.original().contacts.length;
-    return d > 0 ? cuantos(d, 'contacto más', 'contactos más') : d < 0 ? cuantos(-d, 'contacto menos', 'contactos menos') : 'Cambios sin guardar';
+    return d > 0 ? cuantos(d, 'contacto más', 'contactos más') : d < 0 ? cuantos(-d, 'contacto menos', 'contactos menos') : '';
   });
-  protected guarda(): void {
+  guarda(): void {
     const antes = this.guardada();
     if (!antes || !this.valida()) return;
     this.store.updateItem(antes.id, { ...this.b(), name: this.b().name.trim(), updatedAt: this.mundo.hoy() });

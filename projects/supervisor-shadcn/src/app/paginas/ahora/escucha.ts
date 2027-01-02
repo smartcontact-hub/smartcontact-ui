@@ -4,10 +4,11 @@ import { NgIcon } from '@ng-icons/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import type { PresenceStatus } from '@features/admin/agents/data/agents-data';
 
+import { Panel, PanelFijo } from '@app/comun/panel';
 import { CanalEtiqueta, Cara, type Opcion, Selector, Texto } from '@app/comun/piezas';
 import { PRESENCIAS } from '@app/core/canales';
 import { clienteDe } from '@app/core/clientes';
@@ -19,18 +20,19 @@ type Modo = 'escuchar' | 'susurrar' | 'entrar';
 /** Una persona del turno: cómo está, qué está hablando y cómo ayudarla sin que el cliente lo note. */
 @Component({
   selector: 'app-escucha',
-  imports: [HlmSheetImports, HlmButton, HlmToggleGroupImports, HlmInputGroupImports, NgIcon, Cara, CanalEtiqueta, Selector, Texto, RouterLink],
+  imports: [HlmDrawerImports, HlmButton, HlmToggleGroupImports, HlmInputGroupImports, NgIcon, Cara, CanalEtiqueta, Selector, Texto, RouterLink, PanelFijo],
   template: `
-    <hlm-sheet side="right" [state]="personaId() ? 'open' : 'closed'" (stateChanged)="$event === 'closed' && cierra()">
-      <hlm-sheet-content *hlmSheetPortal="let ctx" class="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+    <hlm-drawer [direction]="panel.lado()" [state]="personaId() ? 'open' : 'closed'" (stateChanged)="$event === 'closed' && cierra()">
+      <hlm-drawer-content *hlmDrawerPortal="let ctx" [class]="panel.clase + 'data-[vaul-drawer-direction=right]:sm:max-w-md'"><div appPanelFijo>
+        <button hlmBtn variant="ghost" size="icon-sm" class="text-muted-foreground absolute top-3 right-3 z-10" aria-label="Cerrar" (click)="cierra()"><ng-icon name="lucideX" /></button>
         @if (quien(); as e) {
-          <hlm-sheet-header class="flex-row items-center gap-3 border-b pe-12">
+          <hlm-drawer-header class="text-left! flex-row items-center gap-3 border-b pe-12">
             <app-cara [nombre]="e.persona.name" [presencia]="e.presencia" tamano="size-10 text-sm" />
             <div class="min-w-0">
-              <h2 hlmSheetTitle class="truncate">{{ e.persona.name }}</h2>
-              <p hlmSheetDescription>{{ estado(e.presencia) }}, {{ reloj(e.segundos) }}</p>
+              <h2 hlmDrawerTitle class="truncate">{{ e.persona.name }}</h2>
+              <p hlmDrawerDescription>{{ estado(e.presencia) }}, {{ reloj(e.segundos) }}</p>
             </div>
-          </hlm-sheet-header>
+          </hlm-drawer-header>
           @if (e.suyas[0]; as c) {
             <div class="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 text-sm">
               <span class="font-medium">{{ cliente() }}</span>
@@ -43,7 +45,7 @@ type Modo = 'escuchar' | 'susurrar' | 'entrar';
               <div class="text-muted-foreground flex items-center gap-1.5 pt-1 text-xs"><span class="bg-success size-1.5 animate-pulse rounded-full"></span>Transcripción en directo</div>
             </div>
             <div class="grid gap-3 border-t p-4">
-              <hlm-toggle-group type="single" variant="outline" class="w-full" [value]="modo()" (valueChange)="cambiaModo($event)" aria-label="Cómo participar">
+              <hlm-toggle-group type="single" class="desliza w-full" [value]="modo()" (valueChange)="cambiaModo($event)" aria-label="Cómo participar">
                 <button hlmToggleGroupItem class="flex-1" value="escuchar"><ng-icon name="lucideEar" />Escuchar</button>
                 <button hlmToggleGroupItem class="flex-1" value="susurrar"><ng-icon name="lucideMic" />Susurrar</button>
                 <button hlmToggleGroupItem class="flex-1" value="entrar"><ng-icon name="lucidePhoneCall" />Entrar</button>
@@ -69,11 +71,12 @@ type Modo = 'escuchar' | 'susurrar' | 'entrar';
           }
           <div class="border-t p-4"><a hlmBtn variant="ghost" class="w-full" [routerLink]="['/equipo', e.persona.id]" (click)="cierra()">Abrir su ficha</a></div>
         }
-      </hlm-sheet-content>
-    </hlm-sheet>
+      </div></hlm-drawer-content>
+    </hlm-drawer>
   `,
 })
 export class Escucha {
+  protected readonly panel = inject(Panel);
   readonly personaId = model<number | null>(null);
   protected readonly mundo = inject(Mundo);
   protected readonly reloj = reloj;

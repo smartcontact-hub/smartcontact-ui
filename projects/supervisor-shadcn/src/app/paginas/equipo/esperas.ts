@@ -15,7 +15,8 @@ export const MAXIMOS = [60, 120, 180, 240, 300, 420, 600].map((s) => ({ valor: s
     @if (total()) {
       <p class="text-sm">{{ frase() }}</p>
       @if (barras().length) {
-      <div class="mt-5 flex h-36 items-end gap-0.5" role="img" aria-label="Las que esperaron más de 10 segundos, según cuánto">
+      <h3 class="mt-6 text-sm font-medium">Solo las que esperaron más de 10 segundos</h3>
+      <div class="mt-3 flex h-36 items-end gap-0.5" role="img" aria-label="Las que esperaron más de 10 segundos, según cuánto">
         @for (b of barras(); track b.hasta) {
           <div class="group relative flex h-full flex-1 flex-col justify-end gap-0.5" [class.opacity-40]="b.fuera" [title]="b.titulo">
             <span class="text-muted-foreground mb-0.5 text-center text-xs tabular-nums max-sm:hidden">{{ b.n ? num(b.n) : '' }}</span>
@@ -71,6 +72,6 @@ export class Esperas {
     const aTiempo = xs.filter((c) => !c.perdida && c.espera < this.objetivo()).length;
     const llegan = xs.filter((c) => c.espera >= this.maximo()).length;
     const esperaron = xs.filter((c) => c.espera >= 10).length;
-    return `De ${cuantos(xs.length, 'llamada', 'llamadas')} en siete días, el ${pct(aTiempo < xs.length ? Math.min(99, (aTiempo / Math.max(1, xs.length)) * 100) : 100)} se contestó antes de ${duracion(this.objetivo())}. ${esperaron ? `Abajo, ${esperaron === 1 ? 'la que esperó' : `las ${num(esperaron)} que esperaron`} más de 10 s. ` : ''}${llegan ? `Con este máximo, ${cuantos(llegan, 'habría salido', 'habrían salido')} del grupo sin que nadie contestase.` : 'Ninguna llegó al máximo.'}`;
+    return `De ${cuantos(xs.length, 'llamada', 'llamadas')} en siete días, el ${pct(aTiempo < xs.length ? Math.min(99, (aTiempo / Math.max(1, xs.length)) * 100) : 100)} se contestó antes de ${duracion(this.objetivo())}. ${esperaron && esperaron < xs.length ? `Casi todas al momento: solo ${esperaron === 1 ? 'una esperó' : `${num(esperaron)} esperaron`} más de 10 s. ` : ''}${llegan ? `Con este máximo, ${cuantos(llegan, 'habría salido', 'habrían salido')} del grupo sin que nadie contestase.` : 'Ninguna llegó al máximo.'}`;
   });
 }

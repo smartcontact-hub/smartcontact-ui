@@ -11,7 +11,7 @@ import { sinPunto } from '@app/core/formato';
       <h2 class="text-base font-medium">{{ titulo() }}</h2>
       @if (texto()) { <p class="text-muted-foreground mt-1 max-w-prose text-sm">{{ texto() }}</p> }
     </div>
-    <div class="min-w-0"><ng-content /></div>
+    <div class="min-w-0 max-w-4xl"><ng-content /></div>
   `,
 })
 export class Apartado {

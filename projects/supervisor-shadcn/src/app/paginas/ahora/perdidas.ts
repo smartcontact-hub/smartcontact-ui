@@ -1,8 +1,10 @@
 import { Component, computed, inject, model } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
+import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 
+import { Panel, PanelFijo } from '@app/comun/panel';
 import { Vacio } from '@app/comun/piezas';
 import { cuantos, duracion, hora } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
@@ -11,14 +13,15 @@ import { type Conversacion, Mundo } from '@app/core/mundo';
 /** Quien llamó y no habló con nadie. No es una estadística: es gente a la que hay que llamar. */
 @Component({
   selector: 'app-perdidas',
-  imports: [HlmSheetImports, HlmButton, Vacio],
+  imports: [HlmDrawerImports, HlmButton, Vacio, NgIcon, PanelFijo],
   template: `
-    <hlm-sheet side="right" [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
-      <hlm-sheet-content *hlmSheetPortal="let ctx" class="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <hlm-sheet-header class="border-b pe-12">
-          <h2 hlmSheetTitle>{{ cuantos(mundo.porDevolver().length, 'llamada', 'llamadas') }} por devolver</h2>
-          <p hlmSheetDescription>Colgaron esperando y hoy siguen sin hablar con nadie. Las más antiguas, primero.</p>
-        </hlm-sheet-header>
+    <hlm-drawer [direction]="panel.lado()" [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
+      <hlm-drawer-content *hlmDrawerPortal="let ctx" [class]="panel.clase + 'data-[vaul-drawer-direction=right]:sm:max-w-md'"><div appPanelFijo>
+        <button hlmBtn variant="ghost" size="icon-sm" class="text-muted-foreground absolute top-3 right-3 z-10" aria-label="Cerrar" (click)="abierto.set(false)"><ng-icon name="lucideX" /></button>
+        <hlm-drawer-header class="text-left! border-b pe-12">
+          <h2 hlmDrawerTitle>{{ cuantos(mundo.porDevolver().length, 'llamada', 'llamadas') }} por devolver</h2>
+          <p hlmDrawerDescription>Colgaron esperando y hoy siguen sin hablar con nadie. Las más antiguas, primero.</p>
+        </hlm-drawer-header>
         <div class="relative min-h-0 flex-1 overflow-y-auto">
           @for (c of mundo.porDevolver(); track c.id; let i = $index) {
             <div class="flex items-center gap-3 border-b px-4 py-3 last:border-0">
@@ -33,15 +36,16 @@ import { type Conversacion, Mundo } from '@app/core/mundo';
           }
         </div>
         @if (mundo.porDevolver().length > 1) {
-          <hlm-sheet-footer class="border-t">
+          <hlm-drawer-footer class="border-t">
             <button hlmBtn [disabled]="!libres().length" (click)="reparte()">{{ libres().length ? 'Repartir entre ' + cuantos(libres().length, 'persona libre', 'personas libres') : 'Nadie libre ahora' }}</button>
-          </hlm-sheet-footer>
+          </hlm-drawer-footer>
         }
-      </hlm-sheet-content>
-    </hlm-sheet>
+      </div></hlm-drawer-content>
+    </hlm-drawer>
   `,
 })
 export class Perdidas {
+  protected readonly panel = inject(Panel);
   readonly abierto = model(false);
   protected readonly mundo = inject(Mundo);
   private readonly historial = inject(Historial);

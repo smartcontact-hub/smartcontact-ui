@@ -118,22 +118,3 @@ export class Vacio {
   readonly titulo = input.required<string>();
   readonly texto = input('', { transform: sinPunto });
 }
-
-/** Cabecera de página: qué es, en una frase si hace falta, y sus acciones a la derecha. */
-@Component({
-  selector: 'app-cabecera',
-  host: { class: 'flex flex-wrap items-start justify-between gap-x-6 gap-y-3' },
-  template: `
-    <div class="min-w-0">
-      <h1 class="text-2xl font-medium tracking-tight">{{ titulo() }}</h1>
-      @if (texto()) {
-        <p class="text-muted-foreground mt-1 max-w-2xl text-sm">{{ texto() }}</p>
-      }
-    </div>
-    <div class="flex flex-wrap items-center gap-2 empty:hidden"><ng-content /></div>
-  `,
-})
-export class Cabecera {
-  readonly titulo = input.required<string>();
-  readonly texto = input('', { transform: sinPunto });
-}

@@ -3,11 +3,12 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 
 import { Fila } from '@app/comun/apartado';
 import { Filtro } from '@app/comun/filtro';
+import { Panel, PanelFijo } from '@app/comun/panel';
 import { CanalEtiqueta, Selector, Texto } from '@app/comun/piezas';
 import { CANALES, ORDEN_DE_CANALES } from '@app/core/canales';
 import { diaRelativo, duracion, euros, hora, num } from '@app/core/formato';
@@ -24,11 +25,12 @@ export const condicionNueva = (campo: Campo = 'cola', valores: readonly (string 
 /** Una regla se escribe como una frase y enseña a qué conversaciones de la última semana habría tocado. */
 @Component({
   selector: 'app-editor-regla',
-  imports: [NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmSheetImports, HlmSwitchImports, Fila, Filtro, CanalEtiqueta, Selector, Texto],
+  imports: [NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmDrawerImports, HlmSwitchImports, Fila, Filtro, CanalEtiqueta, Selector, Texto, PanelFijo],
   template: `
-    <hlm-sheet side="right" [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
-      <hlm-sheet-content *hlmSheetPortal="let ctx" class="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
-        <hlm-sheet-header class="border-b"><h2 hlmSheetTitle>{{ b().id === null ? 'Regla nueva' : 'Cambiar la regla' }}</h2><p hlmSheetDescription class="sr-only">Elige qué conversaciones y qué hacer con ellas</p></hlm-sheet-header>
+    <hlm-drawer [direction]="panel.lado()" [state]="abierto() ? 'open' : 'closed'" (stateChanged)="abierto.set($event === 'open')">
+      <hlm-drawer-content *hlmDrawerPortal="let ctx" [class]="panel.clase + 'data-[vaul-drawer-direction=right]:sm:max-w-xl'"><div appPanelFijo>
+        <button hlmBtn variant="ghost" size="icon-sm" class="text-muted-foreground absolute top-3 right-3 z-10" aria-label="Cerrar" (click)="abierto.set(false)"><ng-icon name="lucideX" /></button>
+        <hlm-drawer-header class="text-left! border-b"><h2 hlmDrawerTitle>{{ b().id === null ? 'Regla nueva' : 'Cambiar la regla' }}</h2><p hlmDrawerDescription class="sr-only">Elige qué conversaciones y qué hacer con ellas</p></hlm-drawer-header>
         <div class="relative flex-1 overflow-y-auto p-4">
           <div hlmField><label hlmFieldLabel for="r-nom">Nombre</label><input hlmInput id="r-nom" [appTexto]="b().nombre" (appTextoChange)="pon({ nombre: $event })" [placeholder]="sugerido()" autocomplete="off" /></div>
 
@@ -52,8 +54,8 @@ export const condicionNueva = (campo: Campo = 'cola', valores: readonly (string 
 
           <h3 class="mt-8 font-medium">Entonces</h3>
           <div class="mt-1 divide-y">
-            <app-fila nombre="Pasar la llamada a texto"><hlm-switch [checked]="b().transcribir" (checkedChange)="pon({ transcribir: $event })" aria-label="Pasar la llamada a texto" /></app-fila>
-            <app-fila nombre="Resumir y decir de qué iba"><hlm-switch [checked]="b().analizar" (checkedChange)="pon({ analizar: $event })" aria-label="Resumir y decir de qué iba" /></app-fila>
+            <app-fila nombre="Transcribir la llamada"><hlm-switch [checked]="b().transcribir" (checkedChange)="pon({ transcribir: $event })" aria-label="Transcribir la llamada" /></app-fila>
+            <app-fila nombre="Resumir y clasificar"><hlm-switch [checked]="b().analizar" (checkedChange)="pon({ analizar: $event })" aria-label="Resumir y clasificar" /></app-fila>
             <app-fila nombre="Avisar a alguien" ayuda="Le llega con el resumen"><app-select class="w-44" etiqueta="Avisar a" [opciones]="aQuien()" [valor]="b().avisar || 'nadie'" (valorChange)="pon({ avisar: $event === 'nadie' ? '' : $any($event) })" /></app-fila>
           </div>
         </div>
@@ -66,15 +68,16 @@ export const condicionNueva = (campo: Campo = 'cola', valores: readonly (string 
             @empty { <li>Ninguna cumple todo a la vez. Quita alguna condición.</li> }
           </ul>
         </div>
-        <hlm-sheet-footer class="flex-row justify-end border-t">
+        <hlm-drawer-footer class="flex-row justify-end border-t">
           <button hlmBtn variant="outline" (click)="abierto.set(false)">Cancelar</button>
           <button hlmBtn [disabled]="!valida()" (click)="guarda()">{{ b().id === null ? 'Crear regla' : 'Guardar' }}</button>
-        </hlm-sheet-footer>
-      </hlm-sheet-content>
-    </hlm-sheet>
+        </hlm-drawer-footer>
+      </div></hlm-drawer-content>
+    </hlm-drawer>
   `,
 })
 export class EditorRegla {
+  protected readonly panel = inject(Panel);
   readonly abierto = model(false);
   readonly regla = input.required<Borrador>();
   private readonly mundo = inject(Mundo);

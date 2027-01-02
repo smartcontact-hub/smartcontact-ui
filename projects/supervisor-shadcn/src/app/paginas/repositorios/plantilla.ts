@@ -8,8 +8,9 @@ import type { Template, TemplateType } from '@features/admin/templates/data/temp
 import { TemplatesStore } from '@features/admin/templates/state/templates.store';
 import { VariablesStore } from '@features/admin/repositories/state/variables.store';
 
-import { Cabeza } from '@app/comun/cabeza';
-import { BarraGuardar } from '@app/comun/guardar';
+import { Barra } from '@app/comun/barra';
+import { Mas } from '@app/comun/mas';
+import { Nombre } from '@app/comun/nombre';
 import { Cara, Texto, Vacio } from '@app/comun/piezas';
 import { CANALES } from '@app/core/canales';
 import { Correos } from '@app/core/correo';
@@ -29,23 +30,24 @@ const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semib
 /** Una plantilla: se escribe a la izquierda y a la derecha se ve como le llega a un cliente de verdad. */
 @Component({
   selector: 'app-plantilla',
-  imports: [RouterLink, NgIcon, HlmButton, HlmToggleGroupImports, HlmTextareaImports, Cabeza, BarraGuardar, Cara, Texto, Vacio],
+  imports: [RouterLink, NgIcon, HlmButton, HlmToggleGroupImports, HlmTextareaImports, Barra, Mas, Nombre, Cara, Texto, Vacio],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (guardada()) {
-      <div class="entra mx-auto w-full max-w-6xl px-4 pt-2 pb-10 md:px-6">
-        <app-cabeza [nombre]="b().title" (nombreChange)="pon({ title: $event })" volver="/repositorios/plantillas" volverA="Plantillas" (elimina)="elimina()"><span estado>{{ usos() }}</span></app-cabeza>
+      <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Le falta el título o el contenido" (guarda)="guarda()" (descarta)="b.set(original())"><app-mas (elimina)="elimina()" /></app-barra>
+      <div class="pagina">
+        <app-nombre [nombre]="b().title" (nombreChange)="pon({ title: $event })"><span estado>{{ usos() }}</span></app-nombre>
         <div class="mt-8 grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
           <div class="grid gap-4">
             <div class="-mb-2 text-sm font-medium">Para qué canal es</div>
-            <hlm-toggle-group type="single" variant="outline" [value]="b().type" (valueChange)="$event && pon({ type: $any($event) })" aria-label="Canal">
+            <hlm-toggle-group type="single" class="desliza" [value]="b().type" (valueChange)="$event && pon({ type: $any($event) })" aria-label="Canal">
               @for (c of canales; track c) { <button hlmToggleGroupItem [value]="c"><ng-icon [name]="info[c].icono" [class]="info[c].texto" />{{ info[c].nombre }}</button> }
             </hlm-toggle-group>
             <div class="focus-within:border-ring focus-within:ring-ring/50 rounded-xl border transition-[border-color,box-shadow] duration-150 focus-within:ring-3">
               <div class="flex flex-wrap items-center gap-1 border-b p-1.5">
                 @for (e of estilos; track e.marca) { <button hlmBtn variant="ghost" size="icon-sm" (click)="envuelve(m, e.marca)" [attr.aria-label]="e.nombre" [title]="e.nombre"><span [class]="e.clase">{{ e.letra }}</span></button> }
                 <span class="bg-border mx-1 h-5 w-px" aria-hidden="true"></span>
-                @for (v of variables(); track v.id) { <button hlmBtn variant="ghost" size="sm" class="text-muted-foreground" (click)="inserta(m, v.key)">{{ v.name }}</button> }
+                @for (v of variables(); track v.id) { <button hlmBtn variant="secondary" size="xs" class="font-normal" [title]="'Poner ' + v.name.toLowerCase()" (click)="inserta(m, v.key)">{{ v.key }}</button> }
                 @if (repoVariables.items().length > variables().length) { <button hlmBtn variant="link" size="sm" (click)="todas.set(true)">Más variables</button> }
               </div>
               <textarea #m hlmTextarea class="min-h-56 rounded-t-none border-0 p-4 shadow-none focus-visible:ring-0 dark:bg-transparent" [appTexto]="b().body" (appTextoChange)="pon({ body: $event })" aria-label="Contenido" placeholder="Hola, {cliente}…"></textarea>
@@ -54,7 +56,7 @@ const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semib
           </div>
 
           <section aria-labelledby="t-vista" class="lg:sticky lg:top-4">
-            <div class="flex items-center justify-between gap-3"><h2 id="t-vista" class="text-base font-medium">Así lo lee {{ cliente().nombre.split(' ')[0] }}</h2><button hlmBtn variant="ghost" size="sm" (click)="otro()"><ng-icon name="lucideRepeat" />Otro cliente</button></div>
+            <div class="flex items-center justify-between gap-3"><h2 id="t-vista" class="text-base font-medium">Así le llega a {{ cliente().nombre.split(' ')[0] }}</h2><button hlmBtn variant="ghost" size="sm" (click)="otro()"><ng-icon name="lucideRepeat" />Otro cliente</button></div>
             @if (b().type === 'email') {
               <div class="mt-3 overflow-hidden rounded-xl border shadow-sm">
                 <div class="flex items-center gap-3 border-b p-4"><span class="marca marca-isotipo text-primary size-9 shrink-0" aria-hidden="true"></span><div class="min-w-0 text-sm"><div class="truncate font-medium">{{ b().title || 'Sin título' }}</div><div class="text-muted-foreground truncate">{{ buzon() }}</div></div></div>
@@ -62,7 +64,7 @@ const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semib
               </div>
             } @else {
               <div class="mt-3 flex min-h-80 flex-col overflow-hidden rounded-3xl border shadow-sm" [class]="b().type === 'whatsapp' ? 'bg-canal-whatsapp/8' : 'bg-muted/40'">
-                <div class="bg-background flex items-center gap-3 border-b px-4 py-3"><app-cara [nombre]="b().type === 'whatsapp' ? 'Smart Contact' : agente" tamano="size-8 text-xs" /><div class="text-sm"><div class="font-medium">{{ b().type === 'whatsapp' ? 'Atención al cliente' : agente }}</div><div class="text-muted-foreground text-xs">En línea</div></div></div>
+                <div class="bg-background flex items-center gap-3 border-b px-4 py-3"><app-cara [nombre]="b().type === 'whatsapp' ? 'Smart Contact' : agente" tamano="size-8 text-xs" /><div class="text-sm"><div class="font-medium">{{ b().type === 'whatsapp' ? 'Atención al cliente' : agente }}</div><div class="text-muted-foreground text-xs">{{ b().type === 'whatsapp' ? 'Cuenta de empresa' : 'Atención al cliente' }}</div></div></div>
                 <div class="mt-auto p-4">
                   @if (b().body.trim()) { <div class="bg-background w-fit max-w-[88%] rounded-2xl rounded-bl-md px-3.5 py-2.5 text-sm leading-relaxed shadow-xs"><p class="whitespace-pre-line">@for (x of leida(); track $index) {<span [class]="x.clase">{{ x.t }}</span>}</p><div class="text-muted-foreground mt-1 text-right text-xs tabular-nums">{{ ahora() }}</div></div> }
                   @else { <p class="text-muted-foreground text-center text-sm">Aún no hay nada escrito</p> }
@@ -72,7 +74,6 @@ const ESTILOS = [{ marca: '*', nombre: 'Negrita', letra: 'N', clase: 'font-semib
           </section>
         </div>
       </div>
-      <app-guardar [cambiado]="cambiado()" [valido]="valida()" [texto]="valida() ? 'Cambios sin guardar' : 'Le falta el título o el contenido'" (guarda)="guarda()" (descarta)="b.set(original())" />
     } @else {
       <app-vacio class="m-auto" icono="lucideMessageSquareQuote" titulo="Esta plantilla ya no existe" texto="Puede que alguien la haya eliminado."><a hlmBtn variant="outline" routerLink="/repositorios/plantillas">Ver las plantillas</a></app-vacio>
     }
@@ -96,7 +97,7 @@ export class PlantillaPagina {
   protected readonly original = computed(() => ({ title: this.guardada()?.title ?? '', type: this.guardada()?.type ?? 'chat', body: this.guardada()?.body ?? '' }) as Pick<Template, 'title' | 'type' | 'body'>);
   protected readonly b = signal<Pick<Template, 'title' | 'type' | 'body'>>({ title: '', type: 'chat', body: '' });
   readonly cambiado = computed(() => !!this.guardada() && JSON.stringify(this.b()) !== JSON.stringify(this.original()));
-  protected readonly valida = computed(() => this.b().title.trim().length > 1 && !!this.b().body.trim());
+  readonly valida = computed(() => this.b().title.trim().length > 1 && !!this.b().body.trim());
   constructor() {
     effect(() => {
       this.id();
@@ -153,7 +154,7 @@ export class PlantillaPagina {
   });
 
   // ─── Guardar ───
-  protected guarda(): void {
+  guarda(): void {
     const antes = this.guardada();
     if (!antes || !this.valida()) return;
     this.store.updateTemplate(antes.id, { ...this.b(), title: this.b().title.trim() });

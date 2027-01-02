@@ -2,10 +2,14 @@ import { Component, computed, effect, ElementRef, inject, input, output, signal,
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { toast } from '@spartan-ng/brain/sonner';
+import { HlmBubbleImports } from '@spartan-ng/helm/bubble';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmKbdImports } from '@spartan-ng/helm/kbd';
+import { HlmMessageImports } from '@spartan-ng/helm/message';
 import { HlmSpinnerImports } from '@spartan-ng/helm/spinner';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 import { CanalEtiqueta, Cara, Texto, Vacio } from '@app/comun/piezas';
 import { Senales } from '@app/comun/senales';
@@ -19,50 +23,53 @@ import { type Marca, Reproductor } from './reproductor';
 
 @Component({
   selector: 'app-ficha-conversacion',
-  imports: [NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmSpinnerImports, HlmTextareaImports, CanalEtiqueta, Cara, Vacio, Senales, Texto, Reproductor],
+  imports: [NgIcon, RouterLink, HlmBubbleImports, HlmButton, HlmDropdownMenuImports, HlmKbdImports, HlmMessageImports, HlmSpinnerImports, HlmTextareaImports, HlmTooltipImports, CanalEtiqueta, Cara, Vacio, Senales, Texto, Reproductor],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @let c = conversacion();
-    <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3 md:px-6">
-      <a hlmBtn variant="ghost" size="icon" routerLink="/conversaciones" queryParamsHandling="preserve" class="-ms-2 lg:hidden" aria-label="Volver a la lista"><ng-icon name="lucideArrowLeft" /></a>
-      <div class="min-w-0 flex-1">
-        <h2 class="text-lg font-medium tracking-tight sm:truncate">{{ c.cliente.nombre }}</h2>
-        <p class="text-muted-foreground truncate text-sm">{{ c.motivo.nombre }}</p>
-      </div>
+    <header class="bg-background/85 supports-backdrop-filter:bg-background/75 sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1.5 border-b px-4 backdrop-blur-md md:h-13 md:px-6">
+      <a hlmBtn variant="ghost" routerLink="/conversaciones" queryParamsHandling="preserve" class="-ms-2.5 gap-1 px-1.5 lg:hidden"><ng-icon name="lucideChevronLeft" class="text-lg" />Conversaciones</a>
       @if (puesto(); as p) {
-        <div class="text-muted-foreground flex items-center text-sm tabular-nums max-sm:hidden">
-          <button hlmBtn variant="ghost" size="icon-sm" [disabled]="p.n === 1" (click)="anterior.emit()" aria-label="Anterior"><ng-icon name="lucideChevronLeft" /></button>
-          <span class="px-1">{{ p.n }} de {{ num(p.de) }}</span>
-          <button hlmBtn variant="ghost" size="icon-sm" [disabled]="p.n === p.de" (click)="siguiente.emit()" aria-label="Siguiente"><ng-icon name="lucideChevronRight" /></button>
+        <div class="text-muted-foreground -ms-2 flex items-center text-sm tabular-nums max-lg:hidden">
+          <button hlmBtn variant="ghost" size="icon" [disabled]="p.n === 1" (click)="anterior.emit()" aria-label="Anterior" [hlmTooltip]="tAnterior"><ng-icon name="lucideChevronLeft" /></button>
+          <button hlmBtn variant="ghost" size="icon" [disabled]="p.n === p.de" (click)="siguiente.emit()" aria-label="Siguiente" [hlmTooltip]="tSiguiente"><ng-icon name="lucideChevronRight" /></button>
+          <span class="px-1">{{ num(p.n) }} de {{ num(p.de) }}</span>
         </div>
       }
-      <div class="flex items-center gap-1.5 max-sm:w-full [&>button:first-child]:max-sm:flex-1">
+      <div class="ms-auto flex items-center gap-1.5">
         @if (c.perdida) {
           <button hlmBtn [variant]="devuelta() ? 'outline' : 'default'" (click)="devuelve()"><ng-icon [name]="devuelta() ? 'lucideCheck' : 'lucidePhone'" />{{ devuelta() ? 'Devuelta' : 'Devolver la llamada' }}</button>
         } @else {
-          <button hlmBtn [variant]="revisada() ? 'outline' : 'default'" (click)="revisa()"><ng-icon name="lucideCheck" />{{ revisada() ? 'Revisada' : 'Marcar como revisada' }}</button>
+          <button hlmBtn [variant]="revisada() ? 'outline' : 'default'" (click)="revisa()" [hlmTooltip]="tRevisar"><ng-icon name="lucideCheck" />{{ revisada() ? 'Revisada' : 'Marcar revisada' }}</button>
         }
         <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" align="end" aria-label="Más acciones"><ng-icon name="lucideEllipsis" /></button>
       </div>
+      <ng-template #tAnterior><span class="flex items-center gap-2">Anterior <kbd hlmKbd>K</kbd></span></ng-template>
+      <ng-template #tSiguiente><span class="flex items-center gap-2">Siguiente <kbd hlmKbd>J</kbd></span></ng-template>
+      <ng-template #tRevisar><span class="flex items-center gap-2">{{ revisada() ? 'Volver a ponerla por revisar' : 'Marcar y pasar a la siguiente' }} <kbd hlmKbd>E</kbd></span></ng-template>
     </header>
 
-    <div class="relative min-h-0 flex-1 overflow-y-auto">
-      <div class="mx-auto grid max-w-5xl gap-6 px-4 py-5 md:px-6 xl:grid-cols-[minmax(0,1fr)_17rem]">
+    <div class="relative min-h-0 flex-1 md:overflow-y-auto">
+      <div class="grid max-w-[72rem] gap-x-12 gap-y-6 px-4 pt-6 pb-12 md:px-6 xl:grid-cols-[minmax(0,1fr)_16rem]">
         <div class="grid min-w-0 content-start gap-5">
-          <div class="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
-            <app-canal [canal]="c.canal" />
-            <span>{{ diaRelativo(c.dia, mundo.hoy()) }} a las {{ hora(c.segundo) }}</span>
-            <span>{{ mundo.nombreDeCola(c.colaId) }}</span>
-            @if (!c.saliente) { <span [class.text-destructive]="c.espera > 180 && c.canal === 'phone'">{{ c.espera < 5 ? 'Sin espera' : 'Esperó ' + duracion(c.espera) }}</span> }
+          <div>
+            <h2 class="truncate text-2xl font-medium tracking-tight">{{ c.cliente.nombre }}</h2>
+            <p class="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <app-canal [canal]="c.canal" />
+              <span>{{ c.motivo.nombre }}</span>
+              <span>{{ diaRelativo(c.dia, mundo.hoy()) }} a las {{ hora(c.segundo) }}</span>
+              <span>{{ mundo.nombreDeCola(c.colaId).split(',')[0] }}</span>
+              @if (!c.saliente && c.espera >= 5) { <span [class.text-destructive]="c.espera > 180 && c.canal === 'phone'">Esperó {{ duracion(c.espera) }}</span> }
+            </p>
           </div>
 
           @if (c.perdida) {
             <app-vacio icono="lucidePhoneMissed" [titulo]="c.porque" [texto]="(c.espera ? 'Esperó ' + duracion(c.espera) + ' en ' : 'A esa hora estaba cerrado el grupo de ') + mundo.nombreDeCola(c.colaId) + '. Por lo que marcó, quería: ' + c.motivo.nombre.toLowerCase() + '.'" />
           } @else {
             @if (analizada()) {
-              <section class="bg-muted/50 grid gap-3 rounded-xl p-4">
+              <section class="grid gap-3">
+                <p class="max-w-prose text-base leading-relaxed">{{ c.motivo.resumen }} <span class="font-medium">{{ c.motivo.cierre }}</span></p>
                 <app-senales [senales]="c.senales" [momentos]="c.canal === 'phone' ? momentos() : {}" (salta)="salta($event)" class="empty:hidden" />
-                <p class="text-sm leading-relaxed">{{ c.motivo.resumen }} <span class="font-medium">{{ c.motivo.cierre }}</span></p>
               </section>
             }
             @if (c.canal === 'phone') {
@@ -72,11 +79,10 @@ import { type Marca, Reproductor } from './reproductor';
               <ol #texto class="grid gap-3" aria-label="Transcripción">
                 @for (l of lineas(); track $index) {
                   <li class="group/linea grid gap-2">
-                  <div class="flex items-end gap-2" [class.flex-row-reverse]="!l.cliente">
-                    <button type="button" class="focus-visible:ring-ring/50 max-w-[85%] rounded-xl px-4 py-2 text-left text-sm leading-relaxed outline-none transition-[background-color,box-shadow] duration-150 focus-visible:ring-3"
-                      [class]="(l.cliente ? 'bg-muted rounded-bl-sm' : 'bg-primary text-primary-foreground rounded-br-sm') + (actual() === $index ? ' ring-ring ring-2 ring-offset-2 ring-offset-background' : '')" [attr.aria-current]="actual() === $index ? 'true' : null" (click)="salta(l.t)">{{ l.texto }}</button>
+                  <div hlmMessage [align]="l.cliente ? 'start' : 'end'" class="items-end">
+                    <div hlmBubble [variant]="l.cliente ? 'muted' : 'default'" class="max-w-[85%]"><button hlmBubbleContent type="button" class="transition-[background-color,box-shadow] duration-150" [class]="actual() === $index ? 'ring-ring ring-offset-background ring-2 ring-offset-2' : ''" [attr.aria-current]="actual() === $index ? 'true' : null" (click)="salta(l.t)">{{ l.texto }}</button></div>
                     <span class="text-muted-foreground pb-1.5 text-xs tabular-nums">{{ reloj(l.t) }}</span>
-                    @if (agente() && apuntando() !== l.t) { <button hlmBtn variant="ghost" size="icon-sm" type="button" class="transition-opacity duration-150 group-hover/linea:opacity-100 focus-visible:opacity-100 pointer-fine:opacity-0" [attr.aria-label]="'Añadir una nota en el ' + reloj(l.t)" title="Añadir una nota aquí" (click)="apunta(l.t)"><ng-icon name="lucideStickyNote" /></button> }
+                    @if (agente() && apuntando() !== l.t) { <button hlmBtn variant="ghost" size="icon-sm" type="button" class="max-md:hidden transition-opacity duration-150 group-hover/linea:opacity-100 focus-visible:opacity-100 pointer-fine:opacity-0" [attr.aria-label]="'Añadir una nota en el ' + reloj(l.t)" title="Añadir una nota aquí" (click)="apunta(l.t)"><ng-icon name="lucideStickyNote" /></button> }
                   </div>
                   @for (a of apuntesEn(l.t); track $index) {
                     <div class="bg-warning/15 flex max-w-[85%] items-start gap-2 rounded-lg py-2 ps-3 pe-1 text-sm" [class.justify-self-end]="!l.cliente">
@@ -104,19 +110,22 @@ import { type Marca, Reproductor } from './reproductor';
           }
         </div>
 
-        <aside class="grid content-start gap-6 max-xl:border-t max-xl:pt-5">
+        <aside class="grid content-start gap-8 max-xl:mt-4 xl:pt-1">
           @if (agente(); as a) {
             <section>
               <h3 class="mb-2 text-sm font-medium">Le atendió</h3>
               <a [routerLink]="['/equipo', a.id]" class="hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 flex items-center gap-3 rounded-lg p-2 text-sm outline-none focus-visible:ring-3"><app-cara [nombre]="a.name" /><span class="truncate">{{ a.name }}</span></a>
-              <textarea hlmTextarea [(appTexto)]="nota" rows="3" class="mt-2" [placeholder]="'Algo que decirle a ' + a.name.split(' ')[0]" aria-label="Nota para quien atendió"></textarea>
-              <button hlmBtn variant="outline" size="sm" class="mt-2" [disabled]="!nota().trim() || nota() === guardada()" (click)="manda()">Enviar nota</button>
-              @if (guardada()) { <p class="text-muted-foreground mt-2 text-xs">Enviada. La verá al abrir esta conversación.</p> }
+              @if (escribiendo()) {
+                <form class="mt-2" (submit)="$event.preventDefault(); manda()" (keydown.escape)="escribiendo.set(false)">
+                  <textarea #notaCampo hlmTextarea [(appTexto)]="nota" rows="3" [placeholder]="'Algo que decirle a ' + a.name.split(' ')[0]" aria-label="Nota para quien atendió"></textarea>
+                  <div class="mt-2 flex justify-end gap-1.5"><button hlmBtn type="button" variant="ghost" size="sm" (click)="escribiendo.set(false)">Cancelar</button><button hlmBtn type="submit" size="sm" [disabled]="!nota().trim() || nota() === guardada()">Enviar nota</button></div>
+                </form>
+              } @else if (guardada(); as g) { <button type="button" class="bg-warning/15 focus-visible:ring-ring/50 mt-2 w-full rounded-lg px-3 py-2 text-left text-sm outline-none focus-visible:ring-3" (click)="escribe()"><span class="font-medium">Tu nota.</span> {{ g }}</button> }
+              @else { <button hlmBtn variant="outline" size="sm" class="mt-2" (click)="escribe()"><ng-icon name="lucideStickyNote" />Dejarle una nota</button> }
             </section>
           }
           <section>
-            <h3 class="mb-1 text-sm font-medium">{{ otras().length ? 'Otras veces esta semana' : 'Este cliente' }}</h3>
-            <p class="text-muted-foreground mb-2 text-sm">{{ c.cliente.telefono }}</p>
+            <h3 class="mb-1 text-sm font-medium">{{ otras().length ? 'Otras veces, en siete días' : 'Otras veces' }}</h3>
             <ul class="grid gap-0.5">
               @for (o of otras(); track o.id) {
                 <li><a [routerLink]="['/conversaciones', o.id]" queryParamsHandling="preserve" class="hover:bg-muted/60 focus-visible:ring-ring/50 -mx-2 flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm outline-none focus-visible:ring-3">
@@ -159,6 +168,12 @@ export class FichaConversacion {
   protected readonly num = num;
   protected readonly momento = signal(0);
   protected readonly nota = signal('');
+  protected readonly escribiendo = signal(false);
+  private readonly notaCampo = viewChild<ElementRef<HTMLTextAreaElement>>('notaCampo');
+  protected escribe(): void {
+    this.escribiendo.set(true);
+    setTimeout(() => this.notaCampo()?.nativeElement.focus());
+  }
   protected readonly trabajando = signal(false);
 
   /** La misma conversación llega con otro objeto cada vez que termina alguna: lo que se está escribiendo solo se cierra si cambia cuál es. */
@@ -226,7 +241,10 @@ export class FichaConversacion {
     });
     effect(() => {
       this.cual();
-      untracked(() => this.apuntando.set(null));
+      untracked(() => {
+        this.apuntando.set(null);
+        this.escribiendo.set(false);
+      });
     });
     effect(() => {
       const i = this.actual();
@@ -252,7 +270,8 @@ export class FichaConversacion {
   protected manda(): void {
     const { id } = this.conversacion();
     this.mundo.notas.update((n) => ({ ...n, [id]: this.nota().trim() }));
-    toast(`Nota enviada a ${this.agente()?.name}`);
+    this.escribiendo.set(false);
+    toast(`Nota enviada a ${this.agente()?.name}`, { description: 'La verá al abrir esta conversación' });
   }
   protected transcribe(): void {
     const { id } = this.conversacion();

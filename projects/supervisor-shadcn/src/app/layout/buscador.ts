@@ -4,9 +4,11 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmCommandImports } from '@spartan-ng/helm/command';
 
 import { plano } from '@app/core/formato';
+import { MAPA, type Sitio } from '@app/core/mapa';
 import { Mundo } from '@app/core/mundo';
 import { RecorridosStore } from '@app/core/recorridos';
 import { Tema } from '@app/core/tema';
+import { TiposDeRepositorio } from '@app/paginas/repositorios/tipos';
 
 interface Resultado {
   readonly clave: string;
@@ -16,13 +18,6 @@ interface Resultado {
   readonly busca?: string;
   readonly ir: () => void;
 }
-
-const REPOSITORIOS: readonly (readonly [string, string, string, string])[] = [
-  ['agendas', 'Agendas', 'lucideContact', 'contactos telefonos'], ['horarios', 'Horarios', 'lucideCalendarClock', 'calendarios turnos'], ['festivos', 'Festivos', 'lucideCalendarOff', 'calendarios vacaciones cierres'],
-  ['email', 'Email', 'lucideMail', 'correo cuentas triggers buzones'], ['plantillas', 'Plantillas', 'lucideMessageSquareQuote', 'respuestas templates mensajes'], ['tipificaciones', 'Tipificaciones', 'lucideTags', 'motivos colgar cierre'],
-  ['etiquetas', 'Etiquetas', 'lucideTag', 'labels'], ['equipos', 'Equipos', 'lucideUsers', 'grupos de agentes'], ['variables', 'Variables', 'lucideVariable', 'datos'],
-  ['entidades', 'Entidades', 'lucideHash', 'datos'], ['intenciones', 'Intenciones', 'lucideMessageCircle', 'frases contestador'], ['entidades-ia', 'Entidades IA', 'lucideSparkles', 'inteligencia'], ['clasificacion-ia', 'Clasificación IA', 'lucideLayers', 'categorias inteligencia'],
-];
 
 @Component({
   selector: 'app-buscador',
@@ -64,6 +59,7 @@ export class Buscador {
   protected readonly todo = () => true;
 
   private ve = (ruta: string) => () => void this.router.navigateByUrl(ruta);
+  private sitio = (x: Sitio, en?: string): Resultado => ({ clave: `s${en ?? ''}${x.ruta}`, texto: x.nombre, detalle: en, icono: x.icono, busca: x.busca, ir: this.ve(x.ruta) });
   private readonly fijas: readonly { nombre: string; lista: readonly Resultado[] }[] = [
     {
       nombre: 'Hacer',
@@ -74,27 +70,17 @@ export class Buscador {
         { clave: 'tema', texto: 'Cambiar entre claro y oscuro', icono: 'lucideMoon', busca: 'tema modo noche', ir: () => this.tema.modo.set(this.tema.oscuro() ? 'claro' : 'oscuro') },
       ],
     },
-    {
-      nombre: 'Ir a',
-      lista: [
-        { clave: 'ahora', texto: 'Ahora', icono: 'lucideHeadphones', busca: 'dashboard panel inicio', ir: this.ve('/') },
-        { clave: 'conv', texto: 'Conversaciones', icono: 'lucideInbox', busca: 'memory grabaciones transcripciones', ir: this.ve('/conversaciones') },
-        { clave: 'analisis', texto: 'Análisis', icono: 'lucideChartColumn', busca: 'informes estadisticas ley sac', ir: this.ve('/analisis') },
-        { clave: 'recorridos', texto: 'Recorridos', icono: 'lucideWorkflow', busca: 'servicios vui ivr flujos', ir: this.ve('/recorridos') },
-        { clave: 'personas', texto: 'Personas', icono: 'lucideUsersRound', busca: 'agentes usuarios equipo', ir: this.ve('/equipo') },
-        { clave: 'colas', texto: 'Grupos', icono: 'lucideLayers', busca: 'grupos', ir: this.ve('/equipo/grupos') },
-        { clave: 'auto', texto: 'Automatizaciones', icono: 'lucideZap', busca: 'reglas memory categorias', ir: this.ve('/automatizaciones') },
-        { clave: 'repos', texto: 'Repositorios', icono: 'lucideLibrary', busca: 'biblioteca', ir: this.ve('/repositorios') },
-        ...REPOSITORIOS.map(([ruta, texto, icono, busca]): Resultado => ({ clave: `t-${ruta}`, texto, detalle: 'Repositorios', icono, busca, ir: this.ve(`/repositorios/${ruta}`) })),
-        { clave: 'ajustes', texto: 'Ajustes', icono: 'lucideSettings', busca: 'sistema configuracion contact center', ir: this.ve('/ajustes/general') },
-      ],
-    },
+    { nombre: 'Ir a', lista: MAPA.flat().map((x) => this.sitio(x)) },
   ];
+  /** Lo que está dentro de una sección sale al escribir: sin escribir, el menú ya lo enseña. */
+  private readonly dentro = MAPA.flat().flatMap((s) => (s.dentro ?? []).map((x) => this.sitio(x, s.nombre)));
   private readonly deDatos = computed(() => [
     { nombre: 'Personas', lista: this.mundo.personas().map((p): Resultado => ({ clave: `p${p.id}`, texto: p.name, detalle: this.mundo.nombreDeCola(this.mundo.colasDe(p.id)[0]), icono: 'lucideUser', busca: p.email ?? '', ir: this.ve(`/equipo/${p.id}`) })) },
     { nombre: 'Grupos', lista: this.mundo.colas().map((c): Resultado => ({ clave: `c${c.id}`, texto: c.name, icono: 'lucideLayers', ir: this.ve(`/equipo/grupos/${c.id}`) })) },
     { nombre: 'Recorridos', lista: this.recorridos.items().map((r): Resultado => ({ clave: `r${r.id}`, texto: r.nombre, detalle: r.entrada, icono: 'lucideWorkflow', ir: this.ve(`/recorridos/${r.id}`) })) },
   ]);
+  private readonly tipos = inject(TiposDeRepositorio);
+  private readonly guardados = computed(() => this.tipos.tipos.flatMap((t) => t.items().map((x): Resultado => ({ clave: `g${t.ruta}-${x.id}`, texto: x.nombre, detalle: t.nombre, icono: t.icono, busca: x.detalle, ir: this.ve(t.pagina ? `/repositorios/${t.ruta}/${x.id}` : `/repositorios/${t.ruta}?abrir=${x.id}`) }))));
   private readonly clientes = computed(() => {
     const vistos = new Map<number, Resultado>();
     for (const c of this.mundo.conversaciones()) {
@@ -108,7 +94,7 @@ export class Buscador {
     const q = plano(this.texto().trim());
     if (!q) return this.fijas;
     const vale = (r: Resultado) => plano(`${r.texto} ${r.busca ?? ''}`).includes(q);
-    return [...this.deDatos(), ...this.fijas, { nombre: 'Clientes', lista: q.length > 2 ? this.clientes() : [] }]
+    return [...this.deDatos(), this.fijas[0], { nombre: 'Ir a', lista: [...this.fijas[1].lista, ...this.dentro] }, { nombre: 'En Repositorios', lista: q.length > 1 ? this.guardados() : [] }, { nombre: 'Clientes', lista: q.length > 2 ? this.clientes() : [] }]
       .map((g) => ({ ...g, lista: g.lista.filter(vale).slice(0, 6) }))
       .filter((g) => g.lista.length);
   });

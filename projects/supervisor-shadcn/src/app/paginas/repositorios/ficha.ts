@@ -1,11 +1,13 @@
-import { Component, computed, effect, input, model, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal, untracked } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 
+import { Nombre } from '@app/comun/nombre';
+import { Panel, PanelFijo } from '@app/comun/panel';
 import { Selector, Texto } from '@app/comun/piezas';
 import { lista } from '@app/core/formato';
 
@@ -16,13 +18,17 @@ type Borrador = Record<string, unknown>;
 /** La ficha lateral de un repositorio. Los campos los dice su tipo. */
 @Component({
   selector: 'app-ficha-repositorio',
-  imports: [NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmSheetImports, HlmTextareaImports, Selector, Texto],
+  imports: [NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmDrawerImports, HlmTextareaImports, Nombre, Selector, Texto, PanelFijo],
   template: `
-    <hlm-sheet side="right" [state]="abierta() ? 'open' : 'closed'" (stateChanged)="abierta.set($event === 'open')">
-      <hlm-sheet-content *hlmSheetPortal="let ctx" class="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
-        <hlm-sheet-header class="border-b"><h2 hlmSheetTitle class="pe-8">{{ titulo() }}</h2><p hlmSheetDescription [class.sr-only]="!usos()">{{ usos() || tipo().texto }}</p></hlm-sheet-header>
+    <hlm-drawer [direction]="panel.lado()" [state]="abierta() ? 'open' : 'closed'" (stateChanged)="abierta.set($event === 'open')">
+      <hlm-drawer-content *hlmDrawerPortal="let ctx" [class]="panel.clase + 'data-[vaul-drawer-direction=right]:sm:max-w-lg'"><div appPanelFijo>
+        <button hlmBtn variant="ghost" size="icon-sm" class="text-muted-foreground absolute top-3 right-3 z-10" aria-label="Cerrar" (click)="abierta.set(false)"><ng-icon name="lucideX" /></button>
+        <hlm-drawer-header class="text-left! border-b pe-12">
+          <h2 hlmDrawerTitle class="sr-only">{{ titulo() }}</h2><p hlmDrawerDescription class="sr-only">{{ tipo().texto }}</p>
+          <app-nombre [nombre]="txt(claveDelNombre())" (nombreChange)="pon(claveDelNombre(), $event)" [descripcion]="conDescripcion() ? txt('description') : null" (descripcionChange)="pon('description', $event)" [etiqueta]="tipo().campos[0].nombre" [ejemplo]="tipo().campos[0].ejemplo ?? 'Ponle un nombre'">@if (usos(); as u) { <span estado>{{ u }}</span> }</app-nombre>
+        </hlm-drawer-header>
         <form class="relative grid flex-1 content-start gap-6 overflow-y-auto p-4" (submit)="$event.preventDefault()">
-          @for (c of tipo().campos; track c.clave) {
+          @for (c of resto(); track c.clave) {
             <div hlmField>
               <label hlmFieldLabel [for]="'f-' + c.clave">{{ c.nombre }}</label>
               @switch (c.clase) {
@@ -41,16 +47,17 @@ type Borrador = Record<string, unknown>;
             </div>
           }
         </form>
-        <hlm-sheet-footer class="flex-row border-t">
+        <hlm-drawer-footer class="flex-row border-t">
           @if (dato()) { <button hlmBtn variant="ghost" class="text-destructive me-auto" (click)="elimina.emit()"><ng-icon name="lucideTrash2" />Eliminar</button> }
           <button hlmBtn variant="outline" class="ms-auto" (click)="abierta.set(false)">Cancelar</button>
           <button hlmBtn [disabled]="!valida()" (click)="guarda.emit(b())">{{ dato() ? 'Guardar' : 'Crear' }}</button>
-        </hlm-sheet-footer>
-      </hlm-sheet-content>
-    </hlm-sheet>
+        </hlm-drawer-footer>
+      </div></hlm-drawer-content>
+    </hlm-drawer>
   `,
 })
 export class FichaRepositorio {
+  protected readonly panel = inject(Panel);
   readonly abierta = model(false);
   readonly tipo = input.required<TipoDeFicha>();
   readonly dato = input<Dato | null>(null);
@@ -68,7 +75,9 @@ export class FichaRepositorio {
       });
     });
   }
-  private readonly claveDelNombre = computed(() => this.tipo().campos[0].clave);
+  protected readonly claveDelNombre = computed(() => this.tipo().campos[0].clave);
+  protected readonly conDescripcion = computed(() => this.tipo().campos.some((c) => c.clave === 'description' && c.clase === 'texto'));
+  protected readonly resto = computed(() => this.tipo().campos.slice(1).filter((c) => c.clave !== 'description' || c.clase !== 'texto'));
   protected readonly titulo = computed(() => (this.dato() ? String(this.dato()?.[this.claveDelNombre()] ?? '') : `${this.tipo().nueva ? 'Nueva' : 'Nuevo'} ${this.tipo().uno}`));
   protected readonly usos = computed(() => {
     const u = this.tipo().items().find((x) => x.id === this.dato()?.id)?.usos;

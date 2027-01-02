@@ -278,12 +278,24 @@
     input:not([type='checkbox'], [type='radio'], [type='range']),
     textarea,
     select {
-      @apply text-base!;
+      @apply text-base;
+    }
+    input.titulo-escrito {
+      @apply text-2xl;
     }
   }
 }
 
 @layer utilities {
+  /* El cuerpo de una página: siempre el mismo borde a la izquierda, el de la barra de arriba. */
+  .pagina {
+    @apply w-full max-w-[96rem] px-4 pt-6 pb-12;
+  }
+  @media (width >= 48rem) {
+    .pagina {
+      @apply px-6;
+    }
+  }
   /* Una sola entrada por pantalla: sube 6 px y aparece. */
   .entra {
     animation: entra 320ms var(--ease-out) backwards;
@@ -301,6 +313,191 @@
     opacity: 0;
     transform: translateY(6px);
   }
+}
+
+/*
+ * Movimiento: solo donde explica algo, corto y con la misma curva. Con «reducir movimiento» no hay ninguno.
+ */
+
+/* De una pantalla a otra: un fundido breve, y el nombre de la fila viaja hasta el título de su ficha. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+::view-transition-group(titulo) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(titulo),
+::view-transition-new(titulo) {
+  height: 100%;
+  width: auto;
+  object-fit: fill;
+  object-position: left center;
+}
+.titulo {
+  view-transition-name: titulo;
+}
+
+/* Lo elegido en un menú o en un selector: el fondo se desliza hasta la nueva opción en vez de apagarse y encenderse. */
+/* Elegir una entre varias se ve igual en toda la app: una pista gris y la elegida en blanco. */
+.desliza[data-slot='toggle-group'] {
+  --elegido-fondo: var(--background);
+  gap: 0;
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
+}
+.dark .desliza[data-slot='toggle-group'] {
+  --elegido-fondo: var(--input);
+}
+.desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item'] {
+  height: 1.75rem;
+  border-radius: calc(var(--radius-lg) - 3px);
+  background: transparent;
+}
+.desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item']:not([data-state='on']):not(:hover) {
+  color: var(--muted-foreground);
+}
+.desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item'][data-state='on'] {
+  background: var(--elegido-fondo);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+@media (pointer: coarse) {
+  .desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item'] {
+    height: 2.25rem;
+  }
+}
+@supports (anchor-scope: all) {
+  .desliza {
+    anchor-scope: --elegido;
+    position: relative;
+    isolation: isolate;
+  }
+  .desliza::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --elegido;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    transition: inset 220ms cubic-bezier(0.2, 0, 0, 1);
+    pointer-events: none;
+  }
+  .desliza-menu [data-sidebar][data-active='true'] {
+    anchor-name: --elegido;
+    background-color: transparent;
+  }
+  .desliza-menu::before {
+    background: var(--sidebar-accent);
+    border-radius: var(--radius-lg);
+  }
+  .desliza[data-slot='toggle-group'] > [data-slot='toggle-group-item'][data-state='on'] {
+    anchor-name: --elegido;
+    background: transparent;
+    box-shadow: none;
+  }
+  .desliza[data-slot='toggle-group']::before {
+    background: var(--elegido-fondo);
+    border-radius: calc(var(--radius-lg) - 3px);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+}
+
+/* Lo que hay dentro de una sección se abre al entrar en ella. */
+.despliega {
+  interpolate-size: allow-keywords;
+  animation: despliega 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes despliega {
+  from {
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+  to {
+    height: auto;
+    overflow: hidden;
+  }
+}
+
+/* Un número que rueda hasta el nuevo. */
+.cifra {
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+}
+.cifra > span {
+  display: flex;
+  flex-direction: column;
+  transition: translate 420ms cubic-bezier(0.2, 0, 0, 1);
+}
+.cifra > span > span {
+  height: 1lh;
+}
+
+/* El visto de «Guardado» se dibuja. */
+.visto path {
+  stroke-dasharray: 24;
+  animation: visto 320ms 60ms cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+@keyframes visto {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Los botones ceden un poco al pulsarlos. */
+[data-slot='button']:active:not(:disabled) {
+  scale: 0.97;
+}
+
+/* El botón «Deshacer» se va vaciando mientras se puede pulsar. Con el ratón encima se para, igual que el aviso. */
+[data-sonner-toaster] {
+  font-family: var(--font-sans) !important;
+}
+[data-sonner-toast] [data-slot='button'] {
+  position: relative;
+  overflow: hidden;
+}
+[data-sonner-toast] [data-slot='button']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.18;
+  transform-origin: left;
+  animation: queda 6s linear forwards;
+}
+[data-sonner-toast][data-expanded='true'] [data-slot='button']::after {
+  animation-play-state: paused;
+}
+@keyframes queda {
+  to {
+    transform: scaleX(0);
+  }
+}
+/* En el móvil, los avisos salen por encima de la barra de abajo. */
+@media (max-width: 600px) {
+  [data-sonner-toaster] {
+    --mobile-offset-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* En un recorrido, por encima de la barra de pasos. */
+@media (width > 600px) {
+  body:has(app-recorrido) [data-sonner-toaster] {
+    bottom: 5.5rem !important;
+  }
+}
+/* Un panel que se cierra arrastrando no deja que el navegador se quede el gesto. */
+[data-vaul-drawer-direction='bottom'] {
+  touch-action: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -363,4 +560,61 @@
 .cdk-drop-list-dragging .arrastre:not(.cdk-drag-placeholder),
 .cdk-drag-animating.arrastre {
   transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* La onda respira muy despacio, cada barra a su ritmo. */
+.onda-barra {
+  animation: respira 5s var(--retraso) ease-in-out infinite alternate;
+}
+.onda-barra > span {
+  min-height: var(--punto, 6px);
+}
+@keyframes respira {
+  from {
+    transform: scaleY(0.86);
+  }
+  to {
+    transform: scaleY(1.04);
+  }
+}
+
+/* La bienvenida: el velo es la sombra del hueco, así que al moverse el hueco se mueve todo junto. */
+.guia {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  background: transparent;
+}
+.guia::backdrop {
+  background: transparent;
+}
+.guia-foco {
+  position: absolute;
+  border-radius: 14px;
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.5);
+  animation: aparece 300ms ease-out;
+}
+.guia-carta {
+  position: absolute;
+  width: min(360px, calc(100vw - 2rem));
+  box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.35);
+  animation: entra 320ms 80ms var(--ease-out) backwards;
+}
+.guia-foco,
+.guia-carta {
+  transition-property: left, top, width, height;
+  transition-duration: 420ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.guia-quieta {
+  transition: none;
+}
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
 }

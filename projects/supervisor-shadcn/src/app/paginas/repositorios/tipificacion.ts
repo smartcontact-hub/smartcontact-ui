@@ -10,9 +10,10 @@ import type { TipificacionOpcion as Opcion } from '@features/admin/repositories/
 import { TipificacionesStore } from '@features/admin/repositories/state/tipificaciones.store';
 import { hash } from '@features/simulador/centralita.core.mjs';
 
-import { Cabeza } from '@app/comun/cabeza';
+import { Barra } from '@app/comun/barra';
 import { Filtro } from '@app/comun/filtro';
-import { BarraGuardar } from '@app/comun/guardar';
+import { Mas } from '@app/comun/mas';
+import { Nombre } from '@app/comun/nombre';
 import { Texto, Vacio } from '@app/comun/piezas';
 import { cuantos, lista, num, pct, plano } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
@@ -22,6 +23,7 @@ import { TiposDeRepositorio } from './tipos';
 
 interface Borrador {
   readonly name: string;
+  readonly description: string;
   readonly options: readonly Opcion[];
   readonly grupos: readonly number[];
 }
@@ -30,15 +32,16 @@ const hojas = (xs: readonly Opcion[], camino: readonly Opcion[] = []): { hoja: O
 /** Una tipificación: el árbol en columnas, cuánto se elige cada cosa y, al lado, lo que ve el agente al colgar. */
 @Component({
   selector: 'app-tipificacion',
-  imports: [CdkDropList, CdkDrag, CdkDragHandle, RouterLink, NgIcon, HlmButton, HlmInputGroupImports, Cabeza, Filtro, BarraGuardar, Texto, Vacio],
+  imports: [CdkDropList, CdkDrag, CdkDragHandle, RouterLink, NgIcon, HlmButton, HlmInputGroupImports, Barra, Filtro, Mas, Nombre, Texto, Vacio],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (guardada()) {
-      <div class="entra mx-auto w-full max-w-7xl px-4 pt-2 pb-10 md:px-6">
-        <app-cabeza [nombre]="b().name" (nombreChange)="pon({ name: $event })" volver="/repositorios/tipificaciones" volverA="Tipificaciones" (elimina)="elimina()">
+      <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Hay opciones sin nombre" [aviso]="valida() ? '' : 'Hay opciones sin nombre'" (guarda)="guarda()" (descarta)="descarta()"><app-mas (elimina)="elimina()" /></app-barra>
+      <div class="pagina">
+        <app-nombre data-apila class="max-sm:flex-wrap" [nombre]="b().name" (nombreChange)="pon({ name: $event })" [descripcion]="b().description" (descripcionChange)="pon({ description: $event ?? '' })">
           <span estado>{{ total() ? cuantos(total(), 'conversación cerrada', 'conversaciones cerradas') + ' con ella esta semana' : 'Nadie la ha usado esta semana' }}</span>
           <app-filtro nombre="Grupos" [opciones]="grupos()" [valores]="b().grupos" (valoresChange)="pon({ grupos: $any($event) })" />
-        </app-cabeza>
+        </app-nombre>
 
         <div class="mt-8 grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
           <section aria-label="Opciones" class="min-w-0">
@@ -83,7 +86,6 @@ const hojas = (xs: readonly Opcion[], camino: readonly Opcion[] = []): { hoja: O
           </section>
         </div>
       </div>
-      <app-guardar [cambiado]="cambiado()" [valido]="valida()" [texto]="valida() ? 'Cambios sin guardar' : 'Hay opciones sin nombre'" (guarda)="guarda()" (descarta)="descarta()" />
     } @else {
       <app-vacio class="m-auto" icono="lucideTags" titulo="Esta tipificación ya no existe" texto="Puede que alguien la haya eliminado."><a hlmBtn variant="outline" routerLink="/repositorios/tipificaciones">Ver las tipificaciones</a></app-vacio>
     }
@@ -103,11 +105,11 @@ export class TipificacionPagina {
   protected readonly grupos = computed(() => this.repoGrupos.groups().map((g) => ({ valor: g.id, texto: g.name.split(',')[0] })));
   private readonly original = computed<Borrador>(() => {
     const t = this.guardada();
-    return { name: t?.name ?? '', options: t?.options ?? [], grupos: this.repoGrupos.groups().filter((g) => { const w = resolveGroup(g).wrapUp; return w.classify && w.typificationId === t?.id; }).map((g) => g.id) };
+    return { name: t?.name ?? '', description: t?.description ?? '', options: t?.options ?? [], grupos: this.repoGrupos.groups().filter((g) => { const w = resolveGroup(g).wrapUp; return w.classify && w.typificationId === t?.id; }).map((g) => g.id) };
   });
-  protected readonly b = signal<Borrador>({ name: '', options: [], grupos: [] });
+  protected readonly b = signal<Borrador>({ name: '', description: '', options: [], grupos: [] });
   readonly cambiado = computed(() => !!this.guardada() && JSON.stringify(this.b()) !== JSON.stringify(this.original()));
-  protected readonly valida = computed(() => this.b().name.trim().length > 1 && this.todas().every((o) => o.label.trim()));
+  readonly valida = computed(() => this.b().name.trim().length > 1 && this.todas().every((o) => o.label.trim()));
   constructor() {
     effect(() => {
       this.id();
@@ -226,12 +228,12 @@ export class TipificacionPagina {
   }
 
   // ─── Guardar ───
-  protected guarda(): void {
+  guarda(): void {
     const t = this.guardada();
     if (!t || !this.valida()) return;
     const [antes, b] = [this.original(), this.b()];
     const aplica = (x: Borrador) => {
-      this.store.updateItem(t.id, { name: x.name.trim(), options: x.options as Opcion[] });
+      this.store.updateItem(t.id, { name: x.name.trim(), description: x.description.trim(), options: x.options as Opcion[] });
       for (const g of this.repoGrupos.groups()) {
         const w = resolveGroup(g).wrapUp;
         const [tenia, toca] = [w.classify && w.typificationId === t.id, x.grupos.includes(g.id)];

@@ -6,6 +6,10 @@ import { avisarDeCambios } from './core/confirmar';
 const conversaciones: UrlMatcher = (trozos) =>
   trozos[0]?.path === 'conversaciones' && trozos.length <= 2 ? { consumed: trozos, ...(trozos[1] ? { posParams: { id: trozos[1] } } : {}) } : null;
 
+/** Las cuatro preguntas de Análisis son la misma página: el grupo y las fechas elegidas se conservan de una a otra. */
+const analisis: UrlMatcher = (trozos) =>
+  trozos[0]?.path === 'analisis' && (trozos.length === 1 || (trozos.length === 2 && ['motivos', 'horas', 'ley'].includes(trozos[1].path))) ? { consumed: trozos, ...(trozos[1] ? { posParams: { vista: trozos[1] } } : {}) } : null;
+
 const ANTES: Readonly<Record<string, string>> = { respuestas: 'plantillas', correo: 'email', motivos: 'tipificaciones', frases: 'intenciones', datos: 'entidades' };
 
 export const RUTAS: Routes = [
@@ -16,7 +20,7 @@ export const RUTAS: Routes = [
     children: [
       { path: '', pathMatch: 'full', title: 'Ahora', loadComponent: () => import('./paginas/ahora/ahora').then((m) => m.Ahora) },
       { matcher: conversaciones, title: 'Conversaciones', loadComponent: () => import('./paginas/conversaciones/conversaciones').then((m) => m.Conversaciones) },
-      { path: 'analisis', title: 'Análisis', loadComponent: () => import('./paginas/analisis/analisis').then((m) => m.Analisis) },
+      { matcher: analisis, title: 'Análisis', loadComponent: () => import('./paginas/analisis/analisis').then((m) => m.Analisis) },
       { path: 'recorridos', title: 'Recorridos', loadComponent: () => import('./paginas/recorridos/recorridos').then((m) => m.Recorridos) },
       { path: 'recorridos/:id', title: 'Recorrido', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/recorridos/recorrido').then((m) => m.RecorridoPagina) },
       { path: 'equipo', title: 'Personas', loadComponent: () => import('./paginas/equipo/personas').then((m) => m.Personas) },
@@ -27,7 +31,7 @@ export const RUTAS: Routes = [
       { path: 'equipo/colas', redirectTo: 'equipo/grupos' },
       { path: 'equipo/:id', title: 'Persona', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/equipo/persona').then((m) => m.PersonaPagina) },
       { path: 'automatizaciones', title: 'Automatizaciones', loadComponent: () => import('./paginas/automatizaciones/automatizaciones').then((m) => m.Automatizaciones) },
-      { path: 'repositorios', pathMatch: 'full', title: 'Repositorios', loadComponent: () => import('./paginas/repositorios/portada').then((m) => m.Portada) },
+      { path: 'repositorios', pathMatch: 'full', redirectTo: 'repositorios/agendas' },
       { path: 'repositorios/horarios/:id', title: 'Horario', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/repositorios/horario').then((m) => m.HorarioPagina) },
       { path: 'repositorios/festivos/:id', title: 'Festivos', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/repositorios/festivos').then((m) => m.FestivosPagina) },
       { path: 'repositorios/email/:id', title: 'Cuenta de correo', canDeactivate: [avisarDeCambios], loadComponent: () => import('./paginas/repositorios/email').then((m) => m.CuentaDeCorreo) },

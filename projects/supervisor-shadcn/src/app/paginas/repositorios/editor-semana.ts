@@ -36,11 +36,11 @@ type Gesto = { dia: number; i: number; modo: 'mueve' | 'inicio' | 'fin'; desde: 
                   [style.left.%]="(f[0] / 1440) * 100" [style.width.%]="((f[1] - f[0]) / 1440) * 100" [attr.data-i]="i" (keydown)="tecla($event, d, i)" (click)="abierto.set(d)"
                   [attr.aria-label]="dias[d] + ', de ' + hora(f[0]) + ' a ' + hora(f[1]) + '. Flechas para mover, mayúsculas y flechas para alargar, Supr para quitar'">
                   <span data-borde="inicio" class="absolute inset-y-0 left-0 w-2.5 cursor-ew-resize"></span>
-                  @if (f[1] - f[0] >= 150) { <span class="pointer-events-none" [class.max-sm:hidden]="f[1] - f[0] < 420">{{ hora(f[0]) }} a {{ hora(f[1]) }}</span> }
+                  @if (f[1] - f[0] >= 150) { @if (f[1] - f[0] < 420) { <span class="pointer-events-none sm:hidden">{{ corta(f[0]) }}–{{ corta(f[1]) }}</span> }<span class="pointer-events-none" [class.max-sm:hidden]="f[1] - f[0] < 420">{{ hora(f[0]) }} a {{ hora(f[1]) }}</span> }
                   <span data-borde="fin" class="absolute inset-y-0 right-0 w-2.5 cursor-ew-resize"></span>
                 </button>
               }
-              @if (ahora()?.dia === d) { <span class="bg-foreground pointer-events-none absolute inset-y-0 w-0.5" [style.left.%]="((ahora()?.minuto ?? 0) / 1440) * 100"></span> }
+              @if (ahora()?.dia === d) { <span class="from-foreground to-foreground pointer-events-none absolute inset-y-0 w-0.5 bg-linear-to-b from-24% via-transparent via-24% to-76%" [style.left.%]="((ahora()?.minuto ?? 0) / 1440) * 100"></span> }
             </div>
             <button hlmBtn variant="ghost" size="icon-sm" [disabled]="franjas.length >= maximo" (click)="anade(d)" [attr.aria-label]="'Añadir horas el ' + dias[d]"><ng-icon name="lucidePlus" /></button>
           </div>
@@ -77,6 +77,7 @@ export class EditorSemana {
   protected readonly abierto = signal<number | null>(null);
   protected readonly tope = computed(() => Math.max(1, ...this.llamadas().flat()));
   protected hora = (m: number) => horaDe(m).replace(/^0/, '');
+  protected corta = (m: number) => this.hora(m).replace(':00', '');
   protected campo = (m: number) => (m === 1440 ? '00:00' : horaDe(m));
   private gesto: Gesto | null = null;
 

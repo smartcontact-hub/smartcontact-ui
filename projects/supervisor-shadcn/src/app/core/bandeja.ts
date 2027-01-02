@@ -18,7 +18,7 @@ export class Bandeja {
   private readonly porId = computed(() => new Map(this.todas().map((c) => [c.id, c])));
   una = (id: string): Conversacion | undefined => this.porId().get(id);
 
-  /** Las que merecen una escucha: las de hoy y ayer con más de un motivo para preocuparse. */
+  /** Las que merecen una escucha: las de hoy y ayer con más de un motivo para preocuparse. Primero quien quiere irse; luego, lo último. */
   readonly porRevisar = computed(() => {
     const revisadas = new Set(this.mundo.revisadas());
     const desde = sumarDias(this.mundo.hoy(), -1);
@@ -26,7 +26,7 @@ export class Bandeja {
       .filter((c) => c.dia >= desde && !c.perdida && !revisadas.has(c.id))
       .map((c) => ({ c, peso: c.senales.reduce((a, s) => a + PESO[s], 0) }))
       .filter((x) => x.peso >= 5)
-      .sort((a, b) => b.peso - a.peso || b.c.veces - a.c.veces)
+      .sort((a, b) => Number(b.c.senales.includes('baja')) - Number(a.c.senales.includes('baja')) || b.c.dia.localeCompare(a.c.dia) || b.c.segundo - a.c.segundo)
       .map((x) => x.c);
   });
 }

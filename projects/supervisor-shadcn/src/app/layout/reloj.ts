@@ -12,16 +12,16 @@ import { Mundo } from '@app/core/mundo';
   selector: 'app-reloj',
   imports: [NgIcon, HlmButton, HlmPopoverImports, HlmToggleGroupImports],
   template: `
-    <hlm-popover align="end" sideOffset="6">
-      <button hlmBtn variant="ghost" size="sm" hlmPopoverTrigger class="text-muted-foreground font-normal tabular-nums">
-        <ng-icon name="lucideClock" />{{ mundo.sim.horaCorta() }}
+    <hlm-popover align="start" side="top" sideOffset="6">
+      <button hlmPopoverTrigger class="hover:bg-sidebar-accent text-sidebar-muted focus-visible:ring-sidebar-ring flex h-8 w-full items-center gap-2 rounded-lg px-2 text-sm outline-none transition-[background-color] duration-150 tabular-nums group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 focus-visible:ring-2" aria-label="Día de ejemplo, cambiar la hora">
+        <ng-icon name="lucideClock" class="shrink-0 text-base" /><span class="truncate group-data-[collapsible=icon]:hidden">{{ mundo.sim.horaCorta() }}</span>
       </button>
       <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-72">
         <hlm-popover-header>
           <h3 hlmPopoverTitle>Día de ejemplo</h3>
           <p hlmPopoverDescription>Las llamadas son simuladas. Acelera el reloj o salta a otra hora para ver cómo cambia la sala.</p>
         </hlm-popover-header>
-        <hlm-toggle-group type="single" variant="outline" class="w-full" [value]="'' + mundo.sim.velocidad()" (valueChange)="velocidad($event)" aria-label="Velocidad del reloj">
+        <hlm-toggle-group type="single" class="desliza w-full" [value]="'' + mundo.sim.velocidad()" (valueChange)="velocidad($event)" aria-label="Velocidad del reloj">
           @for (v of velocidades; track v.valor) {
             <button hlmToggleGroupItem class="flex-1" [value]="v.valor">{{ v.nombre }}</button>
           }

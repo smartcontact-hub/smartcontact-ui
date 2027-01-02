@@ -3,14 +3,17 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmBadge } from '@spartan-ng/helm/badge';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmItemImports } from '@spartan-ng/helm/item';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { COUNTRY_PREFIXES } from '@features/config/data/country-prefixes';
 import { toast } from '@spartan-ng/brain/sonner';
 
 import { Apartado, Fila } from '@app/comun/apartado';
+import { Barra } from '@app/comun/barra';
 import { Filtro } from '@app/comun/filtro';
-import { Pestanas } from '@app/comun/pestanas';
-import { Cabecera, Cara, Selector, Texto, Vacio } from '@app/comun/piezas';
+import { Filtros, type UnFiltro } from '@app/comun/filtros';
+import { Cara, Selector, Texto, Vacio } from '@app/comun/piezas';
+import { Renglon } from '@app/comun/renglon';
 import { recordada } from '@app/core/almacen';
 import { PRESENCIAS } from '@app/core/canales';
 import { Confirmar } from '@app/core/confirmar';
@@ -27,14 +30,11 @@ const CUANDO = [{ valor: 'termina', texto: 'Termina una conversación' }, { valo
 
 @Component({
   selector: 'app-ajustes',
-  imports: [NgIcon, HlmBadge, HlmButton, HlmInputImports, HlmSwitchImports, Apartado, Fila, Filtro, Pestanas, Cabecera, Cara, Selector, Texto, Vacio],
-  host: { class: 'mx-auto block w-full max-w-7xl px-4 pt-2 pb-10 md:px-6' },
+  imports: [NgIcon, HlmBadge, HlmButton, HlmInputImports, HlmItemImports, HlmSwitchImports, Apartado, Fila, Barra, Filtro, Filtros, Renglon, Cara, Selector, Texto, Vacio],
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
-    <div class="entra">
-      <app-cabecera titulo="Ajustes" texto="Lo que tocas aquí se guarda al momento. Si te equivocas, está en el Historial." />
-      <app-pestanas class="mt-5" nombre="Ajustes" [enlaces]="secciones" />
-    </div>
-    <div class="mt-8 max-w-5xl">
+    <app-barra [texto]="seccion() === 'historial' ? 'Lo que ha cambiado cada uno. Casi todo se puede deshacer.' : 'Se guarda al momento. Si te equivocas, está en el Historial.'" />
+    <div class="pagina">
       @switch (seccion()) {
         @case ('general') {
           <app-apartado titulo="Motivos de pausa" texto="Lo que se puede elegir al dejar de estar libre.">
@@ -45,7 +45,7 @@ const CUANDO = [{ valor: 'termina', texto: 'Termina una conversación' }, { valo
           </app-apartado>
           <app-apartado titulo="Si alguien no contesta" texto="Para que las llamadas no sigan sonando en una silla vacía.">
             <div class="-mt-3 divide-y">
-              <app-fila nombre="Dejar de pasarle llamadas" ayuda="Vuelve a estar libre cuando toque su pantalla"><app-select class="w-48 max-sm:w-36" etiqueta="Dejar de pasarle llamadas" [opciones]="cuarentenas" [valor]="general().cuarentena" (valorChange)="ponGeneral({ cuarentena: $any($event) }, 'Cambió cuándo se deja de pasar llamadas')" /></app-fila>
+              <app-fila nombre="Dejar de pasarle llamadas" ayuda="Vuelve a estar libre cuando toque su pantalla"><app-select class="w-48 max-sm:w-44" etiqueta="Dejar de pasarle llamadas" [opciones]="cuarentenas" [valor]="general().cuarentena" (valorChange)="ponGeneral({ cuarentena: $any($event) }, 'Cambió cuándo se deja de pasar llamadas')" /></app-fila>
               <app-fila nombre="Ver cómo están los demás" ayuda="Cada persona ve si sus compañeros están libres antes de pasar una llamada"><hlm-switch [checked]="general().verOtros" (checkedChange)="ponGeneral({ verOtros: $event }, 'Cambió quién ve los estados')" aria-label="Ver cómo están los demás" /></app-fila>
             </div>
           </app-apartado>
@@ -99,30 +99,33 @@ const CUANDO = [{ valor: 'termina', texto: 'Termina una conversación' }, { valo
         }
         @case ('integraciones') {
           <app-apartado titulo="Avisar a otro programa" texto="Cuando pasa algo, se manda a la dirección que digas. Sirve para el CRM o para una hoja de cálculo.">
-            <ul class="divide-y rounded-xl border empty:hidden">
+            <hlm-item-group class="-mt-3 gap-0" role="list">
               @for (a of avisos(); track a.id) {
-                <li class="flex items-center gap-3 p-3 ps-4"><hlm-switch [checked]="a.activo" (checkedChange)="cambiaAviso(a.id, { activo: $event })" [aria-label]="'Activar ' + a.url" /><div class="min-w-0 flex-1"><div class="truncate text-sm font-medium">{{ nombreCuando(a.cuando) }}</div><div class="text-muted-foreground truncate font-mono text-xs">{{ a.url }}</div></div><button hlmBtn variant="ghost" size="sm" (click)="prueba(a)">Probar</button><button hlmBtn variant="ghost" size="icon-sm" (click)="quitaAviso(a)" [attr.aria-label]="'Quitar ' + a.url"><ng-icon name="lucideX" /></button></li>
+                <app-renglon [titulo]="nombreCuando(a.cuando)" [detalle]="a.url" [apagado]="!a.activo">
+                  <hlm-switch delante [checked]="a.activo" (checkedChange)="cambiaAviso(a.id, { activo: $event })" [aria-label]="'Activar ' + a.url" />
+                  <button acciones hlmBtn variant="ghost" size="sm" (click)="prueba(a)">Probar</button><button acciones hlmBtn variant="ghost" size="icon-sm" (click)="quitaAviso(a)" [attr.aria-label]="'Quitar ' + a.url"><ng-icon name="lucideX" /></button>
+                </app-renglon>
               }
-            </ul>
+            </hlm-item-group>
             <form class="mt-4 flex flex-wrap gap-2" (submit)="$event.preventDefault(); anadeAviso()"><app-select class="w-60 max-sm:w-full" etiqueta="Cuándo" [opciones]="cuando" [(valor)]="nuevoCuando" /><input hlmInput class="min-w-48 flex-1" type="url" [(appTexto)]="nuevaUrl" placeholder="https://" aria-label="Dirección" /><button hlmBtn type="submit" variant="outline" [disabled]="!nuevaUrl().startsWith('https://') || nuevaUrl().length < 12">Añadir</button></form>
           </app-apartado>
         }
         @case ('historial') {
-          <div class="flex flex-wrap items-center gap-2"><app-filtro nombre="Dónde" [opciones]="areas()" [(valores)]="area" /><app-filtro nombre="Quién" [opciones]="quienes()" [(valores)]="quien" /></div>
+          <div class="flex flex-wrap items-center gap-2"><app-filtros [filtros]="filtros()" (pon)="($event.clave === 'area' ? area : quien).set($event.valores)" /></div>
           @for (d of dias(); track d.nombre) {
-            <h2 class="mt-7 text-sm font-medium">{{ d.nombre }}</h2>
-            <ul class="mt-2 divide-y border-y">
+            <h2 class="mt-7 mb-1 text-sm font-medium">{{ d.nombre }}</h2>
+            <hlm-item-group class="gap-0" role="list">
               @for (c of d.cambios; track c.id) {
-                <li class="flex min-h-14 items-center gap-3 py-3">
-                  <app-cara [nombre]="c.quien" />
-                  <div class="min-w-0 flex-1" [class.opacity-60]="c.deshecho"><p class="text-sm" [class.line-through]="c.deshecho"><span class="font-medium">{{ c.texto }}</span></p><p class="text-muted-foreground truncate text-sm">{{ c.quien }}, {{ c.hora }}, en {{ c.area }}{{ c.detalle ? '. ' + c.detalle : '' }}</p></div>
-                  <span class="text-right empty:hidden">@if (c.deshecho) { <span class="text-muted-foreground text-sm">Deshecho</span> } @else if (historial.reversibles().has(c.id)) { <button hlmBtn variant="outline" size="sm" (click)="historial.deshace(c.id)"><ng-icon name="lucideUndo2" />Deshacer</button> }</span>
-                </li>
+                <app-renglon [titulo]="c.texto" [detalle]="c.quien + ', ' + c.hora + ', en ' + c.area + (c.detalle ? '. ' + c.detalle : '')" [apagado]="c.deshecho">
+                  <app-cara cara [nombre]="c.quien" />
+                  @if (c.deshecho) { <span class="text-muted-foreground shrink-0">Deshecho</span> }
+                  @if (!c.deshecho && historial.reversibles().has(c.id)) { <button acciones hlmBtn variant="outline" size="sm" (click)="historial.deshace(c.id)"><ng-icon name="lucideUndo2" />Deshacer</button> }
+                </app-renglon>
               }
-            </ul>
+            </hlm-item-group>
           } @empty { <app-vacio icono="lucideHistory" titulo="Ningún cambio así" texto="Prueba con menos filtros." /> }
         }
-        @default { <app-vacio icono="lucideSettings" titulo="Ese ajuste no existe" texto="Elige una pestaña." /> }
+        @default { <app-vacio icono="lucideSettings" titulo="Ese ajuste no existe" texto="Elige uno del menú." /> }
       }
     </div>
   `,
@@ -133,10 +136,6 @@ export class Ajustes {
   protected readonly tema = inject(Tema);
   private readonly confirmar = inject(Confirmar);
   private readonly mundo = inject(Mundo);
-  protected readonly secciones = [
-    { ruta: '/ajustes/general', nombre: 'General' }, { ruta: '/ajustes/seguridad', nombre: 'Seguridad' }, { ruta: '/ajustes/integraciones', nombre: 'Integraciones' },
-    { ruta: '/ajustes/apariencia', nombre: 'Apariencia' }, { ruta: '/ajustes/historial', nombre: 'Historial' },
-  ];
 
   // ─── General ───
   protected readonly general = recordada<General>('general', { pausas: Object.values(PRESENCIAS).filter((p) => p.pausa && p.nombre !== 'No disponible').map((p) => p.nombre), cuarentena: 3, verOtros: true, paises: ['PT', 'FR'] });
@@ -188,7 +187,7 @@ export class Ajustes {
   }
   protected async regenera(): Promise<void> {
     const n = this.mundo.personas().filter((p) => p.status === 'active').length;
-    if (!(await this.confirmar.pide({ titulo: `Cambiar la contraseña de ${n} personas`, texto: 'Se cierran sus sesiones ahora mismo, también las de quien está hablando con un cliente. Esto no se puede deshacer.', accion: 'Cambiar todas', destructiva: true }))) return;
+    if (!(await this.confirmar.pide({ titulo: `Cambiar la contraseña de ${n} personas`, texto: 'Se cierran sus sesiones ahora mismo, también las de quien está hablando con un cliente. Esto no se puede deshacer.', escribe: String(n), accion: 'Cambiar todas', destructiva: true }))) return;
     this.historial.registra('Ajustes', 'Cambió todas las contraseñas', undefined, `${n} personas`);
   }
 
@@ -226,6 +225,7 @@ export class Ajustes {
   protected readonly quien = signal<readonly (string | number)[]>([]);
   protected readonly areas = computed(() => [...new Set(this.historial.cambios().map((c) => c.area))].map((a: Area) => ({ valor: a as string | number, texto: a as string })));
   protected readonly quienes = computed(() => [...new Set(this.historial.cambios().map((c) => c.quien))].map((q) => ({ valor: q as string | number, texto: q })));
+  protected readonly filtros = computed<readonly UnFiltro[]>(() => [{ clave: 'area', nombre: 'Dónde', icono: 'lucideLayers', opciones: this.areas(), valores: this.area() }, { clave: 'quien', nombre: 'Quién', icono: 'lucideUser', opciones: this.quienes(), valores: this.quien() }]);
   protected readonly dias = computed(() => {
     const hoy = this.mundo.hoy();
     const m = new Map<string, { nombre: string; cambios: (Cambio & { hora: string })[] }>();

@@ -5,12 +5,12 @@ import { HlmBadge } from '@spartan-ng/helm/badge';
 import { reloj } from '@app/core/formato';
 import { type Senal, SENALES } from '@app/core/mundo';
 
-const ASPECTO: Readonly<Record<Senal, { icono: string; clase: string }>> = {
-  enfado: { icono: 'lucideFrown', clase: 'bg-destructive/10 text-destructive' },
+export const ASPECTO: Readonly<Record<Senal, { icono: string; clase: string }>> = {
+  enfado: { icono: 'lucideFrown', clase: '[&_ng-icon]:text-destructive' },
   baja: { icono: 'lucideDoorOpen', clase: 'bg-destructive/10 text-destructive' },
-  repite: { icono: 'lucideRepeat', clase: 'bg-warning/20 text-warning-ink' },
-  espera: { icono: 'lucideClock', clase: 'bg-warning/20 text-warning-ink' },
-  larga: { icono: 'lucideClock', clase: 'bg-muted text-muted-foreground' },
+  repite: { icono: 'lucideRepeat', clase: '[&_ng-icon]:text-warning-ink' },
+  espera: { icono: 'lucideClock', clase: '[&_ng-icon]:text-warning-ink' },
+  larga: { icono: 'lucideClock', clase: '' },
 };
 
 @Component({

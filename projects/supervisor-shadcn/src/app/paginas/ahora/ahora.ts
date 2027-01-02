@@ -3,7 +3,9 @@ import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 
+import { Barra } from '@app/comun/barra';
 import { Barras, type BarraDeDatos } from '@app/comun/barras';
+import { Cifra } from '@app/comun/cifra';
 import { Cara, Vacio } from '@app/comun/piezas';
 import { PRESENCIAS } from '@app/core/canales';
 import { COLAS } from '@app/core/datos';
@@ -27,19 +29,20 @@ interface Medida {
 
 @Component({
   selector: 'app-ahora',
-  imports: [NgIcon, RouterLink, HlmButton, Barras, Cara, Vacio, Centralita, Escucha, Perdidas, Reforzar],
-  host: { class: 'mx-auto block w-full max-w-7xl px-4 pt-2 pb-10 md:px-6' },
+  imports: [NgIcon, RouterLink, HlmButton, Barra, Barras, Cifra, Cara, Vacio, Centralita, Escucha, Perdidas, Reforzar],
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
-    <div class="entra">
-      <h1 class="text-2xl font-medium tracking-tight">{{ titular() }}</h1>
-      <p class="text-muted-foreground mt-1 text-sm">{{ bajada() }}</p>
+    <app-barra />
+    <div class="pagina">
+      <h2 class="flex flex-wrap items-baseline gap-x-2 text-2xl font-medium tracking-tight" [attr.aria-label]="titular()">@if (mundo.esperando().length; as n) { <app-cifra [valor]="n" aria-hidden="true" /><span aria-hidden="true">{{ n === 1 ? 'cliente esperando' : 'clientes esperando' }}</span> } @else { {{ titular() }} }</h2>
+      <p class="text-muted-foreground mt-1 text-sm tabular-nums">{{ bajada() }}</p>
 
       <dl class="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-3">
         @for (k of medidas(); track k.nombre) {
           <div>
             <div class="flex items-baseline justify-between gap-3 text-sm"><dt>{{ k.nombre }}</dt><dd class="text-muted-foreground">{{ k.detalle }}</dd></div>
             <div class="relative mt-2" aria-hidden="true">
-              <div class="bg-muted flex h-2 gap-0.5 overflow-hidden rounded-full">@for (t of k.trozos; track $index) { <span [class]="t.clase" [style.width.%]="t.ancho"></span> }</div>
+              <div class="bg-muted flex h-1.5 gap-0.5 overflow-hidden rounded-full">@for (t of k.trozos; track $index) { <span class="transition-[width] duration-500" [class]="t.clase" [style.width.%]="t.ancho"></span> }</div>
               @if (k.marca; as m) { <span class="bg-foreground absolute -inset-y-1 w-0.5 rounded-full" [style.left.%]="m"></span> }
             </div>
           </div>
@@ -48,7 +51,7 @@ interface Medida {
 
       <div class="mt-9 grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="grid min-w-0 gap-12 max-xl:contents">
-          <section class="min-w-0 max-xl:order-1" aria-labelledby="t-centralita">
+          <section class="min-w-0 max-xl:order-1" aria-labelledby="t-centralita" data-guia="grupos">
             <h2 id="t-centralita" class="mb-3 font-medium md:mb-4">Los grupos</h2>
             <app-centralita (persona)="persona.set($event)" (reforzar)="cola.set($event)" (mover)="mueve($event)" />
           </section>
@@ -82,7 +85,7 @@ interface Medida {
           <section class="max-xl:order-4" aria-labelledby="t-equipo">
             <h2 id="t-equipo" class="font-medium">El turno</h2>
             <p class="text-muted-foreground mt-1 text-sm">{{ resumenDelTurno() }}</p>
-            <ul class="relative -mx-2 mt-3 max-h-[26rem] overflow-y-auto border-y py-1">
+            <ul class="relative -mx-2 mt-3 max-h-[26rem] overflow-y-auto">
               @for (e of turno(); track e.persona.id) {
                 <li>
                   <button type="button" class="hover:bg-muted/60 focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left outline-none focus-visible:ring-3" (click)="persona.set(e.persona.id)">
@@ -134,13 +137,12 @@ export class Ahora {
   protected readonly medidas = computed<readonly Medida[]>(() => {
     const nivel = this.mundo.resumen(this.sinEmail)?.nivelDeServicio ?? 0;
     const equipo = this.mundo.equipo().filter((e) => e.presencia !== 'desconectado');
-    const son = (f: (e: (typeof equipo)[number]) => boolean) => (equipo.filter(f).length / Math.max(1, equipo.length)) * 100;
     const libres = equipo.filter((e) => e.presencia === 'disponible').length;
     const perdidas = this.mundo.perdidasHoy();
     const deben = this.mundo.porDevolver().length;
     return [
       { nombre: 'Contestadas a tiempo hoy', detalle: `${pct(nivel)}, objetivo ${OBJETIVO} %`, trozos: [{ ancho: nivel, clase: nivel < OBJETIVO ? 'bg-warning' : 'bg-success' }], marca: OBJETIVO },
-      { nombre: 'Gente libre', detalle: `${libres} de ${equipo.length}`, trozos: [{ ancho: son((e) => e.presencia === 'disponible'), clase: 'bg-success' }, { ancho: son((e) => e.presencia === 'hablando'), clase: 'bg-info' }, { ancho: son((e) => PRESENCIAS[e.presencia].pausa), clase: 'bg-warning' }] },
+      { nombre: 'Gente libre', detalle: `${libres} de ${equipo.length}`, trozos: [{ ancho: (libres / Math.max(1, equipo.length)) * 100, clase: 'bg-success' }] },
       { nombre: 'Llamadas por devolver', detalle: `${deben} de ${num(perdidas)} perdidas`, trozos: [{ ancho: (deben / Math.max(1, perdidas)) * 100, clase: 'bg-destructive' }] },
     ];
   });
@@ -174,8 +176,8 @@ export class Ahora {
     return peor ? `Lo peor, a las ${peor.etiqueta}: ${cuantos(peor.valores[1], 'perdida', 'perdidas')}` : 'Sin llamadas perdidas por ahora';
   });
 
-  /** Los grupos con gente esperando ya se ven en el tablero de al lado: aquí, lo demás. */
-  protected readonly avisos = computed(() => this.atencion.avisos().filter((a) => !a.id.startsWith('cola')));
+  /** Lo de los grupos ya se ve en el tablero de al lado: aquí, lo demás. */
+  protected readonly avisos = computed(() => this.atencion.avisos().filter((a) => !/^(cola|nivel)/.test(a.id)));
   protected readonly turno = computed(() => {
     const orden = { disponible: 1, hablando: 0 } as Readonly<Record<string, number>>;
     return [...this.mundo.equipo()].sort((a, b) => (orden[b.presencia] ?? 2) - (orden[a.presencia] ?? 2) || b.segundos - a.segundos);

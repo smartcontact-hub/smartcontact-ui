@@ -7,8 +7,9 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { TemplatesStore } from '@features/admin/templates/state/templates.store';
 
-import { Cabeza } from '@app/comun/cabeza';
-import { BarraGuardar } from '@app/comun/guardar';
+import { Barra } from '@app/comun/barra';
+import { Mas } from '@app/comun/mas';
+import { Nombre } from '@app/comun/nombre';
 import { Selector, Texto, Vacio } from '@app/comun/piezas';
 import { alternar } from '@app/core/almacen';
 import { type Buzon, type CampoDeRegla, CAMPOS, type Correo, Correos, palabras, quienLoCoge, type Regla } from '@app/core/correo';
@@ -27,15 +28,16 @@ interface Borrador {
 /** Una cuenta de correo: sus triggers en orden y, al lado, adónde iría con ellos cada correo de esta semana. */
 @Component({
   selector: 'app-cuenta-de-correo',
-  imports: [CdkDropList, CdkDrag, CdkDragHandle, RouterLink, NgIcon, HlmButton, HlmInputImports, HlmSwitchImports, Cabeza, BarraGuardar, Selector, Texto, Vacio, ConectarCorreo],
+  imports: [CdkDropList, CdkDrag, CdkDragHandle, RouterLink, NgIcon, HlmButton, HlmInputImports, HlmSwitchImports, Barra, Mas, Nombre, Selector, Texto, Vacio, ConectarCorreo],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (cuenta(); as c) {
-      <div class="entra mx-auto w-full max-w-6xl px-4 pt-2 pb-10 md:px-6">
-        <app-cabeza [nombre]="c.name" fijo volver="/repositorios/email" volverA="Email" (elimina)="elimina()">
-          <span estado class="bg-success mt-1.5 size-2 shrink-0 self-start rounded-full"></span><span estado>Conectada{{ con() }}. Han llegado {{ cuantos(correos().length, 'correo', 'correos') }} esta semana</span>
+      <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="A un trigger le falta qué buscar" [aviso]="alGuardar()" (guarda)="guarda()" (descarta)="descarta()"><app-mas texto="Eliminar cuenta" (elimina)="elimina()" /></app-barra>
+      <div class="pagina">
+        <app-nombre [nombre]="c.name" [fijo]="true">
+          <span estado class="bg-success size-2 shrink-0 rounded-full"></span><span estado>Conectada{{ con() }}. Han llegado {{ cuantos(correos().length, 'correo', 'correos') }} esta semana</span>
           <button hlmBtn variant="outline" class="max-sm:size-8 max-sm:px-0" (click)="conexion.set(true)"><ng-icon name="lucideSettings" /><span class="max-sm:sr-only">Datos de correo</span></button>
-        </app-cabeza>
+        </app-nombre>
 
         <div class="mt-8 grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <section aria-labelledby="t-trig">
@@ -74,7 +76,7 @@ interface Borrador {
               <ng-icon name="lucideLock" class="text-muted-foreground mx-1.5 text-sm" aria-hidden="true" />
               <span class="text-sm">Los demás van a</span>
               <app-select class="w-52" etiqueta="Grupo para los demás" [opciones]="grupos(b().resto)" [valor]="b().resto" (valorChange)="ponResto($event)" />
-              <button type="button" class="hover:bg-muted focus-visible:ring-ring/50 ms-auto min-h-8 rounded-md px-2 text-sm tabular-nums outline-none focus-visible:ring-3" [attr.aria-pressed]="viendo() === 0" (click)="viendo.set(viendo() === 0 ? null : 0)">{{ num(caen().get(0) ?? 0) }}<span class="sr-only"> correos esta semana. Verlos</span></button>
+              <button type="button" class="hover:bg-muted focus-visible:ring-ring/50 ms-auto -me-2 min-h-8 rounded-md px-2 text-sm tabular-nums outline-none focus-visible:ring-3" [attr.aria-pressed]="viendo() === 0" (click)="viendo.set(viendo() === 0 ? null : 0)">{{ num(caen().get(0) ?? 0) }}<span class="sr-only"> correos esta semana. Verlos</span></button>
             </div>
             <button hlmBtn variant="outline" class="mt-3" (click)="anade('subject', '')"><ng-icon name="lucidePlus" />Nuevo trigger</button>
           </section>
@@ -92,11 +94,10 @@ interface Borrador {
                 </li>
               } @empty { <li class="text-muted-foreground py-8 text-center text-sm">{{ correos().length ? 'Ninguno esta semana' : 'Todavía no ha llegado ninguno' }}</li> }
             </ul>
-            @if (quedan() > 0) { <button hlmBtn variant="ghost" size="sm" class="mt-2 w-full" (click)="tope.set(tope() + 12)">Ver {{ quedan() < 12 ? quedan() : 12 }} más</button> }
+            @if (quedan() > 0) { <button hlmBtn variant="ghost" size="sm" class="mt-2 -ms-2.5" (click)="tope.set(tope() + 12)">Ver {{ quedan() < 12 ? quedan() : 12 }} más</button> }
           </section>
         </div>
       </div>
-      <app-guardar [cambiado]="cambiado()" [valido]="valido()" [texto]="alGuardar()" (guarda)="guarda()" (descarta)="descarta()" />
       <app-conectar-correo [(abierto)]="conexion" [cuenta]="c" />
     } @else {
       <app-vacio class="m-auto" icono="lucideMail" titulo="Esta cuenta ya no existe" texto="Puede que alguien la haya eliminado."><a hlmBtn variant="outline" routerLink="/repositorios/email">Ver las cuentas</a></app-vacio>
@@ -137,8 +138,8 @@ export class CuentaDeCorreo {
   protected readonly tope = signal(8);
   /** Con «Enviar copia» encendido aunque aún no haya dirección. */
   protected readonly copia = signal<readonly number[]>([]);
-  readonly cambiado = computed(() => JSON.stringify(this.b()) !== JSON.stringify(this.original()));
-  protected readonly valido = computed(() => this.b().reglas.every((r) => palabras(r.value).length && r.target) && !!this.b().resto);
+  readonly cambiado = computed(() => !!this.cuenta() && JSON.stringify(this.b()) !== JSON.stringify(this.original()));
+  readonly valida = computed(() => this.b().reglas.every((r) => palabras(r.value).length && r.target) && !!this.b().resto);
 
   constructor() {
     effect(() => {
@@ -230,10 +231,10 @@ export class CuentaDeCorreo {
   }
 
   // ─── Guardar ───
-  protected readonly alGuardar = computed(() => (this.valido() ? (this.cambian() ? `${cuantos(this.cambian(), 'correo', 'correos')} de esta semana ${this.cambian() === 1 ? 'habría ido' : 'habrían ido'} a otro grupo` : 'Cambios sin guardar') : 'A un trigger le falta qué buscar'));
-  protected guarda(): void {
+  protected readonly alGuardar = computed(() => (this.valida() ? (this.cambian() ? `${cuantos(this.cambian(), 'correo', 'correos')} de esta semana ${this.cambian() === 1 ? 'habría ido' : 'habrían ido'} a otro grupo` : '') : 'A un trigger le falta qué buscar'));
+  guarda(): void {
     const c = this.cuenta();
-    if (!c || !this.valido()) return;
+    if (!c || !this.valida()) return;
     const [antes, b] = [this.original(), this.b()];
     const ids = b.reglas.map((r) => {
       const { id, ...datos } = { ...r, name: r.name || palabras(r.value)[0], action: r.templateId ? ('self_reply' as const) : r.copyTo ? ('send_copy' as const) : ('transfer' as const) };

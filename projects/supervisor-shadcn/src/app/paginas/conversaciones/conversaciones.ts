@@ -1,13 +1,14 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 
-import { Filtro } from '@app/comun/filtro';
-import { CanalEtiqueta, Texto, Vacio } from '@app/comun/piezas';
-import { Senales } from '@app/comun/senales';
+import { Barra } from '@app/comun/barra';
+import { Buscar } from '@app/comun/buscar';
+import { Filtros, type UnFiltro } from '@app/comun/filtros';
+import { CanalEtiqueta, Vacio } from '@app/comun/piezas';
+import { ASPECTO } from '@app/comun/senales';
 import { CANALES, ORDEN_DE_CANALES } from '@app/core/canales';
 import { diaRelativo, duracion, hora, num, plano, sumarDias } from '@app/core/formato';
 import { Bandeja } from '@app/core/bandeja';
@@ -22,48 +23,34 @@ const TANDA = 40;
 /** Una bandeja, no un archivo: arriba lo que merece una escucha y por qué; el resto, a un toque. */
 @Component({
   selector: 'app-conversaciones',
-  imports: [NgIcon, RouterLink, HlmButton, HlmInputGroupImports, HlmToggleGroupImports, Filtro, CanalEtiqueta, Texto, Vacio, Senales, FichaConversacion],
-  host: { class: 'flex min-h-0 flex-1 flex-col border-t lg:h-[calc(100svh-4rem-2px)] lg:flex-none', '(document:keydown)': 'tecla($event)' },
+  imports: [NgIcon, RouterLink, HlmButton, HlmToggleGroupImports, Barra, Buscar, Filtros, CanalEtiqueta, Vacio, FichaConversacion],
+  host: { class: 'flex min-h-0 flex-1 flex-col md:h-full md:flex-none', '(document:keydown)': 'tecla($event)' },
   template: `
-    <div class="grid min-h-0 flex-1 lg:grid-cols-[23rem_minmax(0,1fr)]">
+    <div class="grid min-h-0 flex-1 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <section class="flex min-h-0 min-w-0 flex-col lg:border-r" [class.max-lg:hidden]="id()" aria-label="Lista de conversaciones">
-        <div class="grid gap-3 border-b px-4 py-4">
-          <h1 class="text-lg font-medium tracking-tight">Conversaciones</h1>
-          <hlm-toggle-group type="single" variant="outline" class="w-full" [value]="vista()" (valueChange)="ponVista($event)" aria-label="Qué conversaciones ver">
-            <button hlmToggleGroupItem class="flex-1" value="revisar">Por revisar <span class="text-muted-foreground tabular-nums">{{ bandeja.porRevisar().length }}</span></button>
-            <button hlmToggleGroupItem class="flex-1" value="todas">Todas</button>
-            <button hlmToggleGroupItem class="flex-1" value="perdidas">Perdidas</button>
+        <app-barra />
+        <div class="grid gap-2 px-4 pt-3 pb-2">
+          <div class="flex gap-2"><app-buscar class="sm:max-w-none" en="Conversaciones" [(texto)]="busca" /><app-filtros solo [filtros]="filtros()" (pon)="filtra($event)" /></div>
+          <hlm-toggle-group type="single" class="desliza w-full" [value]="vista()" (valueChange)="ponVista($event)" aria-label="Qué conversaciones ver">
+            <button hlmToggleGroupItem size="sm" class="flex-1" value="revisar">Por revisar <span class="text-muted-foreground tabular-nums">{{ num(bandeja.porRevisar().length) }}</span></button>
+            <button hlmToggleGroupItem size="sm" class="flex-1" value="todas">Todas</button>
+            <button hlmToggleGroupItem size="sm" class="flex-1" value="perdidas">Perdidas</button>
           </hlm-toggle-group>
-          <hlm-input-group>
-            <hlm-input-group-addon><ng-icon name="lucideSearch" /></hlm-input-group-addon>
-            <input hlmInputGroupInput [(appTexto)]="busca" placeholder="Cliente, motivo o persona" aria-label="Buscar conversaciones" />
-          </hlm-input-group>
-          <div class="flex flex-wrap gap-1.5">
-            <app-filtro nombre="Qué pasó" [opciones]="senales" [(valores)]="fSenal" />
-            <app-filtro nombre="Día" [opciones]="dias()" [(valores)]="fDia" />
-            <app-filtro nombre="Grupo" [opciones]="colas()" [(valores)]="fCola" />
-            <app-filtro nombre="Motivo" [opciones]="motivos" [(valores)]="fMotivo" />
-            <app-filtro nombre="Persona" [opciones]="personas()" [(valores)]="fPersona" />
-            <app-filtro nombre="Canal" [opciones]="canales" [(valores)]="fCanal" />
-          </div>
-          @if (deCliente(); as n) {
-            <div class="bg-muted flex items-center justify-between gap-2 rounded-lg py-1 ps-3 pe-1 text-sm"><span class="truncate">Solo {{ n }}</span><a hlmBtn size="xs" variant="ghost" routerLink="." [queryParams]="{}">Ver todas</a></div>
+          @if (resumen(); as r) {
+            <div class="text-muted-foreground flex items-center justify-between gap-2 text-sm"><span class="truncate">{{ r }}</span><button hlmBtn size="xs" variant="ghost" (click)="limpia()">Quitar</button></div>
           }
         </div>
-        <ol class="relative min-h-0 flex-1 overflow-y-auto">
+        <ol class="relative min-h-0 flex-1 px-2 pb-2 md:overflow-y-auto">
           @for (c of visibles(); track c.id) {
             <li>
               <a [routerLink]="['/conversaciones', c.id]" queryParamsHandling="preserve" [id]="'c-' + c.id" [attr.aria-current]="c.id === elegida()?.id ? 'true' : null"
-                class="focus-visible:ring-ring/50 block border-b px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-inset" [class]="c.id === elegida()?.id ? 'lg:bg-accent hover:bg-accent' : 'hover:bg-muted/50'">
+                class="focus-visible:ring-ring/50 block rounded-lg px-2 py-2.5 text-sm outline-none focus-visible:ring-3" [class]="c.id === elegida()?.id ? 'lg:bg-accent hover:bg-accent' : 'hover:bg-muted/60'">
                 <div class="flex items-baseline justify-between gap-3">
-                  <span class="truncate text-sm font-medium">{{ c.cliente.nombre }}</span>
+                  <span class="truncate font-medium" [class.text-muted-foreground]="vista() !== 'revisar' && mundo.revisadas().includes(c.id)">{{ c.cliente.nombre }}</span>
                   <span class="text-muted-foreground shrink-0 text-xs">{{ cuando(c) }}</span>
                 </div>
-                <div class="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-sm">
-                  <app-canal [canal]="c.canal" [solo]="true" /><span class="min-w-0 flex-1 truncate">{{ c.motivo.nombre }}</span>
-                  <span class="shrink-0 text-xs tabular-nums" [class.text-destructive]="c.perdida">{{ c.perdida ? 'Perdida' : duracion(c.duracion) }}</span>
-                </div>
-                @if (c.senales.length) { <app-senales class="mt-2" [senales]="c.senales" [tope]="2" /> }
+                <div class="text-muted-foreground mt-0.5 flex items-center gap-1.5"><app-canal [canal]="c.canal" [solo]="true" /><span class="min-w-0 flex-1 truncate">{{ c.motivo.nombre }}</span></div>
+                @if (porque(c); as p) { <div class="mt-0.5 flex items-center gap-1.5" [class]="p.grave ? 'text-destructive' : 'text-muted-foreground'"><ng-icon [name]="p.icono" class="shrink-0 text-base" aria-hidden="true" /><span class="truncate">{{ p.texto }}</span></div> }
               </a>
             </li>
           } @empty {
@@ -73,7 +60,7 @@ const TANDA = 40;
             </li>
           }
           @if (lista().length > visibles().length) {
-            <li class="p-3"><button hlmBtn variant="ghost" class="w-full" (click)="tandas.set(tandas() + 1)">Ver más de {{ num(lista().length) }}</button></li>
+            <li class="p-3"><button hlmBtn variant="outline" class="w-full" (click)="tandas.set(tandas() + 1)">Ver más de {{ num(lista().length) }}</button></li>
           }
         </ol>
       </section>
@@ -92,11 +79,11 @@ export class Conversaciones {
   readonly cola = input<string>();
   readonly persona = input<string>();
   readonly ver = input<string>();
+  private readonly ficha = viewChild(FichaConversacion);
   protected readonly mundo = inject(Mundo);
   protected readonly bandeja = inject(Bandeja);
   private readonly router = inject(Router);
   protected readonly num = num;
-  protected readonly duracion = duracion;
   protected readonly vista = signal<Vista>('revisar');
   protected readonly busca = signal('');
   protected readonly tandas = signal(1);
@@ -113,6 +100,32 @@ export class Conversaciones {
   protected readonly senales = (Object.keys(SENALES) as Senal[]).map((s) => ({ valor: s, texto: SENALES[s] }));
   protected readonly motivos = MOTIVOS.map((m) => ({ valor: m.id, texto: m.nombre }));
   protected readonly canales = ORDEN_DE_CANALES.map((c) => ({ valor: c, texto: CANALES[c].nombre }));
+
+  protected readonly filtros = computed<readonly UnFiltro[]>(() => [
+    { clave: 'senal', nombre: 'Qué pasó', icono: 'lucideFrown', opciones: this.senales, valores: this.fSenal() },
+    { clave: 'dia', nombre: 'Día', icono: 'lucideCalendarClock', opciones: this.dias(), valores: this.fDia() },
+    { clave: 'cola', nombre: 'Grupo', icono: 'lucideLayers', opciones: this.colas(), valores: this.fCola() },
+    { clave: 'motivo', nombre: 'Motivo', icono: 'lucideTags', opciones: this.motivos, valores: this.fMotivo() },
+    { clave: 'persona', nombre: 'Persona', icono: 'lucideUser', opciones: this.personas(), valores: this.fPersona() },
+    { clave: 'canal', nombre: 'Canal', icono: 'lucidePhone', opciones: this.canales, valores: this.fCanal() },
+  ]);
+  protected filtra({ clave, valores }: { clave: string; valores: readonly (string | number)[] }): void {
+    ({ senal: this.fSenal, dia: this.fDia, cola: this.fCola, motivo: this.fMotivo, persona: this.fPersona, canal: this.fCanal })[clave]?.set(valores);
+  }
+  /** Lo que se está mirando, dicho en una línea. */
+  protected readonly resumen = computed(() => {
+    const puestos = this.filtros().filter((f) => f.valores.length).map((f) => (f.valores.length > 2 ? `${f.valores.length} en ${f.nombre.toLowerCase()}` : f.opciones.filter((o) => f.valores.includes(o.valor)).map((o) => o.texto.split(',')[0]).join(' y ')));
+    return [this.deCliente(), ...puestos].filter(Boolean).join(', ');
+  });
+  /** Por qué está en la lista, en una línea. Solo va en rojo quien dice que se va: si todo es rojo, nada destaca. */
+  protected porque(c: Conversacion): { texto: string; icono: string; grave: boolean } | null {
+    const grave = c.senales.includes('baja');
+    const s = grave ? 'baja' : c.senales[0];
+    if (!s) return c.perdida && this.vista() === 'todas' ? { texto: 'Perdida', icono: 'lucidePhoneMissed', grave: false } : null;
+    const dicho: Readonly<Record<string, string>> = { baja: 'Quiere irse', enfado: 'Enfadado', repite: `${c.veces}.ª vez esta semana`, espera: `Esperó ${duracion(c.espera)}`, larga: `Duró ${duracion(c.duracion)}` };
+    const texto = [s, ...c.senales.filter((x) => x !== s)].slice(0, 2).map((x, i) => (i ? dicho[x].replace(/^[A-Z]/, (l) => l.toLowerCase()) : dicho[x])).join(', ');
+    return { texto, icono: ASPECTO[s].icono, grave };
+  }
 
   constructor() {
     // Lo que se pide desde otra pantalla («ver las de Facturación») llega en la dirección.
@@ -183,5 +196,6 @@ export class Conversaciones {
     if (e.metaKey || e.ctrlKey || (e.target as HTMLElement).closest('input, textarea, [role=dialog], [role=slider], [role=menu]')) return;
     if (e.key === 'j') this.pasa(1);
     if (e.key === 'k') this.pasa(-1);
+    if (e.key === 'e' && !this.elegida()?.perdida) this.ficha()?.revisa();
   }
 }

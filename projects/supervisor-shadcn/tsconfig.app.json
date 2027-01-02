@@ -18,8 +18,20 @@
       "@spartan-ng/helm/badge": [
         "./src/ui/badge/src/index.ts"
       ],
+      "@spartan-ng/helm/breadcrumb": [
+        "./src/ui/breadcrumb/src/index.ts"
+      ],
+      "@spartan-ng/helm/bubble": [
+        "./src/ui/bubble/src/index.ts"
+      ],
       "@spartan-ng/helm/button": [
         "./src/ui/button/src/index.ts"
+      ],
+      "@spartan-ng/helm/button-group": [
+        "./src/ui/button-group/src/index.ts"
+      ],
+      "@spartan-ng/helm/calendar": [
+        "./src/ui/calendar/src/index.ts"
       ],
       "@spartan-ng/helm/card": [
         "./src/ui/card/src/index.ts"
@@ -30,8 +42,14 @@
       "@spartan-ng/helm/command": [
         "./src/ui/command/src/index.ts"
       ],
+      "@spartan-ng/helm/date-picker": [
+        "./src/ui/date-picker/src/index.ts"
+      ],
       "@spartan-ng/helm/dialog": [
         "./src/ui/dialog/src/index.ts"
+      ],
+      "@spartan-ng/helm/drawer": [
+        "./src/ui/drawer/src/index.ts"
       ],
       "@spartan-ng/helm/dropdown-menu": [
         "./src/ui/dropdown-menu/src/index.ts"
@@ -48,14 +66,23 @@
       "@spartan-ng/helm/input-group": [
         "./src/ui/input-group/src/index.ts"
       ],
+      "@spartan-ng/helm/item": [
+        "./src/ui/item/src/index.ts"
+      ],
       "@spartan-ng/helm/kbd": [
         "./src/ui/kbd/src/index.ts"
       ],
       "@spartan-ng/helm/label": [
         "./src/ui/label/src/index.ts"
       ],
+      "@spartan-ng/helm/message": [
+        "./src/ui/message/src/index.ts"
+      ],
       "@spartan-ng/helm/popover": [
         "./src/ui/popover/src/index.ts"
+      ],
+      "@spartan-ng/helm/progress": [
+        "./src/ui/progress/src/index.ts"
       ],
       "@spartan-ng/helm/radio-group": [
         "./src/ui/radio-group/src/index.ts"

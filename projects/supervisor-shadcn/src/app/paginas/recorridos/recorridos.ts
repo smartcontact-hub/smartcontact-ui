@@ -2,47 +2,46 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 
-import { Cabecera, CanalEtiqueta, Selector, Texto } from '@app/comun/piezas';
+import { Barra } from '@app/comun/barra';
+import { CanalEtiqueta, Selector, Texto } from '@app/comun/piezas';
 import { type Canal, CANALES, ORDEN_DE_CANALES } from '@app/core/canales';
 import { Confirmar } from '@app/core/confirmar';
 import { cuantos, lista, num } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
 import { colasDelRecorrido, fallos, type Nodo, nuevoNodo, type Recorrido, RecorridosStore } from '@app/core/recorridos';
+import { Viaje } from '@app/core/viaje';
 
 import { trazar } from './trazado';
 
 @Component({
   selector: 'app-recorridos',
-  imports: [NgIcon, RouterLink, HlmButton, HlmCardImports, HlmDialogImports, HlmFieldImports, HlmInputImports, HlmSwitchImports, Cabecera, CanalEtiqueta, Selector, Texto],
-  host: { class: 'mx-auto block w-full max-w-7xl px-4 pt-2 pb-10 md:px-6' },
+  imports: [NgIcon, RouterLink, HlmButton, HlmDialogImports, HlmFieldImports, HlmInputImports, HlmSwitchImports, Barra, CanalEtiqueta, Selector, Texto],
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
-    <div class="entra">
-      <app-cabecera titulo="Recorridos" texto="Por dónde entra cada cliente y todo lo que le pasa hasta que habla con alguien.">
-        <button hlmBtn (click)="creando.set(true)"><ng-icon name="lucidePlus" />Nuevo recorrido</button>
-      </app-cabecera>
-      <ul class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <app-barra texto="Por dónde entra cada cliente y todo lo que le pasa hasta que habla con alguien."><button hlmBtn (click)="creando.set(true)"><ng-icon name="lucidePlus" /><span>Nuevo<span class="max-sm:sr-only"> recorrido</span></span></button></app-barra>
+    <div class="pagina">
+      <ul class="grid gap-x-6 gap-y-8 md:grid-cols-2 xl:grid-cols-3">
         @for (r of tarjetas(); track r.id) {
-          <li hlmCard class="group/tarjeta relative gap-0 overflow-hidden py-0">
-            <a [routerLink]="['/recorridos', r.id]" class="focus-visible:ring-ring/50 rounded-t-xl outline-none after:absolute after:inset-0 focus-visible:ring-3 focus-visible:ring-inset" [attr.aria-label]="'Abrir ' + r.nombre">
-              <div class="bg-muted/40 border-b p-4" [class.opacity-40]="!r.activo">
+          <li class="group/tarjeta relative">
+            <a [routerLink]="['/recorridos', r.id]" class="focus-visible:after:ring-ring/50 outline-none after:absolute after:-inset-2 after:rounded-2xl focus-visible:after:ring-3" [attr.aria-label]="'Abrir ' + r.nombre" (click)="viaje.a.set('/recorridos/' + r.id)">
+              <div class="bg-muted/50 group-hover/tarjeta:bg-muted rounded-xl p-5 transition-[background-color] duration-150" [class.opacity-50]="!r.activo">
                 <svg [attr.viewBox]="'-6 -6 ' + (r.dibujo.ancho + 12) + ' ' + (r.dibujo.alto + 12)" class="h-36 w-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                   @for (c of r.dibujo.cables; track c.clave) { <path [attr.d]="c.d" fill="none" stroke="var(--chart-1)" stroke-opacity=".38" [attr.stroke-width]="3 + c.grosor * 1.6" /> }
                   @for (p of r.dibujo.puestos; track p.clave) { <rect [attr.x]="p.x" [attr.y]="p.y" [attr.width]="p.ancho" [attr.height]="p.alto" rx="16" [attr.fill]="color(p.nodo)" /> }
                 </svg>
               </div>
             </a>
-            <div class="flex items-start justify-between gap-3 p-4">
+            <div class="flex items-start justify-between gap-3 pt-3">
               <div class="min-w-0">
-                <h2 class="truncate font-medium">{{ r.nombre }}</h2>
+                <h2 class="w-fit max-w-full truncate font-medium" [class.titulo]="viaje.a() === '/recorridos/' + r.id">{{ r.nombre }}</h2>
                 <p class="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-sm"><app-canal [canal]="r.canal" [solo]="true" />{{ r.entrada }}</p>
-                <p class="text-muted-foreground mt-2 text-sm">{{ !r.activo ? 'Parado' : r.nuevo ? 'Aún no ha entrado nadie' : num(r.alDia) + ' al día' }}. Llega a {{ r.colas }}</p>
+                <p class="text-muted-foreground mt-0.5 text-sm">{{ !r.activo ? 'Parado' : r.nuevo ? 'Aún no ha entrado nadie' : num(r.alDia) + ' al día' }}. Llega a {{ r.colas }}</p>
                 @if (r.avisos) { <p class="text-warning-ink mt-2 flex items-center gap-1.5 text-sm"><ng-icon name="lucideTriangleAlert" />{{ cuantos(r.avisos, 'cosa que arreglar', 'cosas que arreglar') }}</p> }
               </div>
               <hlm-switch class="relative z-1" [checked]="r.activo" (checkedChange)="activa(r.id, $event)" [aria-label]="r.nombre + ', en marcha'" />
@@ -75,6 +74,7 @@ export class Recorridos {
   private readonly historial = inject(Historial);
   private readonly confirmar = inject(Confirmar);
   private readonly router = inject(Router);
+  protected readonly viaje = inject(Viaje);
   protected readonly num = num;
   protected readonly cuantos = cuantos;
   protected readonly creando = signal(false);

@@ -13,11 +13,12 @@ import { type AgentPermissions, type DestinoCol, type DestinoKey, DESTINO_KEYS, 
 import { delAgente } from '@features/simulador/centralita.core.mjs';
 
 import { Apartado, Fila } from '@app/comun/apartado';
-import { BarraGuardar } from '@app/comun/guardar';
+import { Barra } from '@app/comun/barra';
+import { Nombre } from '@app/comun/nombre';
 import { Cara, Texto, Vacio } from '@app/comun/piezas';
+import { Acceso } from '@app/core/acceso';
 import { alternar } from '@app/core/almacen';
 import { type Canal, CANALES, ORDEN_DE_CANALES, type Presencia, PRESENCIAS } from '@app/core/canales';
-import { Confirmar } from '@app/core/confirmar';
 import { duracion, hora, num } from '@app/core/formato';
 import { Gente, PAPELES, type Papel } from '@app/core/gente';
 import { Historial } from '@app/core/historial';
@@ -42,31 +43,24 @@ const A = 22 * 3600;
 
 @Component({
   selector: 'app-persona',
-  imports: [NgIcon, RouterLink, HlmButton, HlmCheckboxImports, HlmDropdownMenuImports, HlmFieldImports, HlmInputImports, HlmRadioGroupImports, HlmSwitchImports, HlmToggleGroupImports, Apartado, Fila, BarraGuardar, Cara, Texto, Vacio],
+  imports: [NgIcon, RouterLink, HlmButton, HlmCheckboxImports, HlmDropdownMenuImports, HlmFieldImports, HlmInputImports, HlmRadioGroupImports, HlmSwitchImports, HlmToggleGroupImports, Apartado, Fila, Barra, Nombre, Cara, Texto, Vacio],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (persona(); as p) {
-      <div class="entra mx-auto w-full max-w-5xl px-4 pt-2 pb-10 md:px-6">
-        <div class="flex items-start gap-2 max-sm:flex-wrap">
-          <a hlmBtn variant="ghost" size="icon-sm" class="-ms-2 sm:mt-3.5" routerLink="/equipo" aria-label="Volver al equipo"><ng-icon name="lucideArrowLeft" /></a>
-          <app-cara [nombre]="p.nombre" [grande]="true" class="max-sm:hidden" />
-          <div class="min-w-0 flex-1 max-sm:basis-[calc(100%-5rem)] sm:ms-2">
-            <h1 class="text-2xl font-medium tracking-tight">{{ p.nombre }}</h1>
-            <p class="text-muted-foreground mt-0.5 truncate text-sm">{{ p.correo }}@if (p.agente) {<span class="max-sm:hidden">, extensión {{ p.agente.extension }}</span>}</p>
-          </div>
-          @if (p.agente && p.activa) {
-            <button hlmBtn variant="outline" [hlmDropdownMenuTrigger]="estados" align="end"><span class="size-2 rounded-full" [class]="estado().punto"></span>{{ estado().nombre }}<ng-icon name="lucideChevronDown" /></button>
-          }
-          <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" align="end" aria-label="Más acciones"><ng-icon name="lucideEllipsis" /></button>
-        </div>
+      <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Le falta el nombre o el correo" (guarda)="guarda()" (descarta)="b.set(original())">
+        @if (p.agente && p.activa && !cambiado()) { <button hlmBtn variant="outline" [hlmDropdownMenuTrigger]="estados" align="end"><span class="size-2 rounded-full" [class]="estado().punto"></span>{{ estado().nombre }}<ng-icon name="lucideChevronDown" /></button> }
+        <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" align="end" aria-label="Más acciones"><ng-icon name="lucideEllipsis" /></button>
+      </app-barra>
+      <div class="pagina">
+        <app-nombre [nombre]="b().nombre" (nombreChange)="pon({ nombre: $event })" ejemplo="Nombre y apellidos"><app-cara cara [nombre]="p.nombre" [grande]="true" /><span estado class="truncate">{{ p.correo }}@if (p.agente) {<span class="max-sm:hidden">, extensión {{ p.agente.extension }}</span>}</span></app-nombre>
         @if (!p.activa) {
-          <div class="bg-muted mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg p-3 ps-4 text-sm"><span>{{ p.nombre }} no tiene acceso. No recibe conversaciones ni puede entrar.</span><button hlmBtn variant="outline" size="sm" (click)="acceso()">Devolver el acceso</button></div>
+          <div class="bg-muted mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg p-3 ps-4 text-sm"><span>{{ p.nombre }} no tiene acceso. No recibe conversaciones ni puede entrar.</span><button hlmBtn variant="outline" size="sm" (click)="acceso.cambia(p)">Devolver el acceso</button></div>
         }
 
         <div class="mt-8">
           @if (p.agente) {
             <app-apartado titulo="Su día">
-              <dl class="flex flex-wrap gap-x-10 gap-y-4">
+              <dl class="grid grid-cols-2 gap-x-10 gap-y-4 sm:flex sm:flex-wrap">
                 @for (x of cifras(); track x.nombre) { <div><dt class="text-muted-foreground text-sm">{{ x.nombre }}</dt><dd class="mt-0.5 text-xl font-medium tabular-nums">{{ x.valor }}</dd></div> }
               </dl>
               <div class="bg-muted relative mt-6 h-10 overflow-hidden rounded-md" role="img" [attr.aria-label]="'Conversaciones de hoy de ' + p.nombre">
@@ -119,12 +113,11 @@ const A = 22 * 3600;
 
           <app-apartado titulo="Datos">
             <div class="grid gap-5 sm:grid-cols-2">
-              <div hlmField><label hlmFieldLabel for="p-nom">Nombre</label><input hlmInput id="p-nom" [appTexto]="b().nombre" (appTextoChange)="pon({ nombre: $event })" /></div>
               <div hlmField><label hlmFieldLabel for="p-cor">Correo</label><input hlmInput id="p-cor" type="email" [appTexto]="b().correo" (appTextoChange)="pon({ correo: $event })" /></div>
               @if (p.agente) {
                 <div hlmField><label hlmFieldLabel for="p-ext">Extensión</label><input hlmInput id="p-ext" inputmode="numeric" [appTexto]="b().extension" (appTextoChange)="pon({ extension: $event })" /></div>
-                <div hlmField><span hlmFieldLabel>Habla desde</span><hlm-toggle-group type="single" variant="outline" [value]="b().puesto" (valueChange)="$event && pon({ puesto: $any($event) })"><button hlmToggleGroupItem value="webrtc">El navegador</button><button hlmToggleGroupItem value="phone">Un teléfono</button></hlm-toggle-group></div>
-                <div hlmField class="sm:col-span-2"><span hlmFieldLabel>Al entrar una llamada</span><hlm-toggle-group type="single" variant="outline" [value]="b().descuelga" (valueChange)="$event && pon({ descuelga: $any($event) })"><button hlmToggleGroupItem value="manual">La coge cuando quiere</button><button hlmToggleGroupItem value="auto">Se descuelga sola</button></hlm-toggle-group></div>
+                <div hlmField><span hlmFieldLabel>Habla desde</span><hlm-toggle-group type="single" class="desliza" [value]="b().puesto" (valueChange)="$event && pon({ puesto: $any($event) })"><button hlmToggleGroupItem value="webrtc">El navegador</button><button hlmToggleGroupItem value="phone">Un teléfono</button></hlm-toggle-group></div>
+                <div hlmField class="sm:col-span-2"><span hlmFieldLabel>Al entrar una llamada</span><hlm-toggle-group type="single" class="desliza" [value]="b().descuelga" (valueChange)="$event && pon({ descuelga: $any($event) })"><button hlmToggleGroupItem value="manual">La coge cuando quiere</button><button hlmToggleGroupItem value="auto">Se descuelga sola</button></hlm-toggle-group></div>
               }
             </div>
             @if (p.agente) {
@@ -134,7 +127,6 @@ const A = 22 * 3600;
           </app-apartado>
         </div>
       </div>
-      <app-guardar [cambiado]="cambiado()" [valido]="b().nombre.trim().length > 2 && b().correo.includes('@')" (guarda)="guarda()" (descarta)="b.set(original())" />
     } @else {
       <app-vacio class="m-auto" icono="lucideUser" titulo="No encontramos a esa persona" texto="Puede que se haya eliminado."><a hlmBtn variant="outline" routerLink="/equipo">Ver el equipo</a></app-vacio>
     }
@@ -143,7 +135,7 @@ const A = 22 * 3600;
       <hlm-dropdown-menu class="w-52">
         <button hlmDropdownMenuItem (triggered)="contrasena()"><ng-icon name="lucideKeyRound" />Enviar contraseña nueva</button>
         <hlm-dropdown-menu-separator />
-        <button hlmDropdownMenuItem [variant]="persona()?.activa ? 'destructive' : 'default'" (triggered)="acceso()"><ng-icon [name]="persona()?.activa ? 'lucideBan' : 'lucideKeyRound'" />{{ persona()?.activa ? 'Quitar el acceso' : 'Devolver el acceso' }}</button>
+        <button hlmDropdownMenuItem [variant]="persona()?.activa ? 'destructive' : 'default'" (triggered)="acceso.cambia(persona()!)"><ng-icon [name]="persona()?.activa ? 'lucideBan' : 'lucideKeyRound'" />{{ persona()?.activa ? 'Quitar el acceso' : 'Devolver el acceso' }}</button>
       </hlm-dropdown-menu>
     </ng-template>
   `,
@@ -153,7 +145,7 @@ export class PersonaPagina {
   private readonly gente = inject(Gente);
   private readonly mundo = inject(Mundo);
   private readonly historial = inject(Historial);
-  private readonly confirmar = inject(Confirmar);
+  protected readonly acceso = inject(Acceso);
   private readonly router = inject(Router);
   protected readonly alternar = alternar;
   protected readonly claves = DESTINO_KEYS;
@@ -185,6 +177,7 @@ export class PersonaPagina {
     };
   });
   protected readonly b = signal<Borrador>({ nombre: '', correo: '', papel: 'consulta', colas: [], canales: {}, etiquetas: [], extension: '', puesto: 'webrtc', descuelga: 'manual', permisos: FACTORY_AGENT_DEFAULTS.permissions });
+  readonly valida = computed(() => this.b().nombre.trim().length > 2 && this.b().correo.includes('@'));
   readonly cambiado = computed(() => !!this.persona() && JSON.stringify(this.b()) !== JSON.stringify(this.original()));
   constructor() {
     effect(() => {
@@ -243,7 +236,7 @@ export class PersonaPagina {
   });
 
   // ─── Guardar ───
-  protected guarda(): void {
+  guarda(): void {
     const p = this.persona();
     if (!p) return;
     const b = this.b();
@@ -281,16 +274,5 @@ export class PersonaPagina {
   }
   protected contrasena(): void {
     this.historial.registra('Equipo', `Contraseña nueva enviada a ${this.persona()?.nombre}`, undefined, this.persona()?.correo);
-  }
-  protected async acceso(): Promise<void> {
-    const p = this.persona();
-    if (!p) return;
-    if (p.activa && !(await this.confirmar.pide({ titulo: `Quitar el acceso a ${p.nombre}`, texto: 'Se cierra su sesión y deja de recibir conversaciones. Su historial se queda y puedes devolverle el acceso cuando quieras.', accion: 'Quitar el acceso', destructiva: true }))) return;
-    const pone = (status: 'active' | 'inactive') => {
-      if (p.agente) this.gente.agentes.updateAgent(p.agente.id, { status });
-      if (p.usuario) this.gente.usuarios.updateUser(p.usuario.id, { status });
-    };
-    pone(p.activa ? 'inactive' : 'active');
-    this.historial.registra('Equipo', p.activa ? `${p.nombre} ya no tiene acceso` : `${p.nombre} vuelve a tener acceso`, () => pone(p.activa ? 'active' : 'inactive'));
   }
 }

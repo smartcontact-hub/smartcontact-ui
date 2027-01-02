@@ -3,9 +3,13 @@ import { Router } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmItemImports } from '@spartan-ng/helm/item';
+import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 
-import { Cabecera, Vacio } from '@app/comun/piezas';
+import { Barra } from '@app/comun/barra';
+import { Vacio } from '@app/comun/piezas';
+import { Renglon } from '@app/comun/renglon';
 import { euros, num, pct } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
@@ -15,42 +19,35 @@ import { type Borrador, condicionNueva, EditorRegla, REGLA_NUEVA } from './edito
 
 @Component({
   selector: 'app-automatizaciones',
-  imports: [NgIcon, HlmButton, HlmDropdownMenuImports, HlmSwitchImports, Cabecera, Vacio, EditorRegla],
-  host: { class: 'mx-auto block w-full max-w-7xl px-4 pt-2 pb-10 md:px-6' },
+  imports: [NgIcon, HlmButton, HlmDropdownMenuImports, HlmItemImports, HlmProgressImports, HlmSwitchImports, Barra, Renglon, Vacio, EditorRegla],
+  host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
-    <div class="entra">
-      <app-cabecera titulo="Automatizaciones" texto="Qué conversaciones se pasan a texto y se resumen sin que nadie lo pida.">
-        <button hlmBtn (click)="abre(nueva)"><ng-icon name="lucidePlus" />Nueva regla</button>
-      </app-cabecera>
-
-      <div class="mt-6 grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_24rem]">
+    <app-barra texto="Qué conversaciones se pasan a texto y se resumen sin que nadie lo pida."><button hlmBtn (click)="abre(nueva)"><ng-icon name="lucidePlus" /><span>Nueva<span class="max-sm:sr-only"> regla</span></span></button></app-barra>
+    <div class="pagina">
+      <div class="grid items-start gap-x-14 gap-y-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="t-reglas">
           <h2 id="t-reglas" class="sr-only">Reglas</h2>
-          <ul class="divide-y rounded-xl border">
+          <hlm-item-group class="gap-0" role="list">
             @for (r of reglas(); track r.regla.id) {
-              <li class="hover:bg-muted/40 relative flex items-start gap-4 p-4">
-                <hlm-switch class="relative z-10 mt-0.5" [checked]="r.regla.activa" (checkedChange)="activa(r.regla)" [aria-label]="'Activar ' + r.regla.nombre" />
-                <div class="min-w-0 flex-1" [class.opacity-60]="!r.regla.activa">
-                  <h3 class="font-medium"><button class="focus-visible:after:ring-ring/50 text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3" (click)="abre(r.regla)">{{ r.regla.nombre }}</button></h3>
-                  <p class="text-muted-foreground mt-1 text-sm">{{ r.regla.condiciones.length ? 'Si ' + store.frase(r.regla) + ', ' : 'Siempre, ' }}<span class="text-foreground">{{ store.hace(r.regla) }}</span></p>
-                  <p class="mt-1 text-sm tabular-nums sm:hidden">{{ num(r.toca) }} a la semana, {{ dinero(r.coste) }}</p>
-                </div>
-                <div class="text-right text-sm tabular-nums max-sm:hidden" [class.opacity-60]="!r.regla.activa"><div>{{ num(r.toca) }} a la semana</div><div class="text-muted-foreground">{{ dinero(r.coste) }}</div></div>
-                <button hlmBtn variant="ghost" size="icon-sm" class="relative z-10 -me-1" [hlmDropdownMenuTrigger]="mas" [hlmDropdownMenuTriggerData]="{ $implicit: r.regla }" align="end" [attr.aria-label]="'Acciones de ' + r.regla.nombre"><ng-icon name="lucideEllipsis" /></button>
-              </li>
-            } @empty { <li><app-vacio icono="lucideZap" titulo="Ninguna regla" texto="Crea una y se aplicará a lo que entre desde ese momento."><button hlmBtn variant="outline" (click)="abre(nueva)">Nueva regla</button></app-vacio></li> }
-          </ul>
+              <app-renglon pulsable [titulo]="r.regla.nombre" [apagado]="!r.regla.activa" (abre)="abre(r.regla)">
+                <hlm-switch delante class="relative z-10" [checked]="r.regla.activa" (checkedChange)="activa(r.regla)" [aria-label]="'Activar ' + r.regla.nombre" />
+                <p debajo class="text-muted-foreground">{{ r.regla.condiciones.length ? 'Si ' + store.frase(r.regla) + ', ' : 'Siempre, ' }}{{ store.hace(r.regla) }}<span class="tabular-nums sm:hidden">. {{ num(r.toca) }} a la semana, {{ dinero(r.coste) }}</span></p>
+                <div class="shrink-0 text-right tabular-nums max-sm:hidden" [class.opacity-60]="!r.regla.activa"><div>{{ num(r.toca) }} a la semana</div><div class="text-muted-foreground">{{ dinero(r.coste) }}</div></div>
+                <button acciones hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" [hlmDropdownMenuTriggerData]="{ $implicit: r.regla }" align="end" [attr.aria-label]="'Acciones de ' + r.regla.nombre"><ng-icon name="lucideEllipsis" /></button>
+              </app-renglon>
+            } @empty { <app-vacio icono="lucideZap" titulo="Ninguna regla" texto="Crea una y se aplicará a lo que entre desde ese momento."><button hlmBtn variant="outline" (click)="abre(nueva)">Nueva regla</button></app-vacio> }
+          </hlm-item-group>
         </section>
 
         <section aria-labelledby="t-cobertura">
           <h2 id="t-cobertura" class="text-base font-medium">Cuánto se resume en cada grupo</h2>
-          <p class="text-muted-foreground mt-1 text-sm">{{ pct(cobertura().todo) }} de la última semana, unos {{ dinero(cobertura().coste) }}</p>
+          <p class="text-muted-foreground mt-1 text-sm">{{ pct(cobertura().todo) }} de la última semana, unos {{ dinero(cobertura().coste) }}. Lo que cumple dos reglas se paga una vez.</p>
           <ul class="mt-4 grid gap-3">
             @for (c of cobertura().colas; track c.id) {
               <li class="grid grid-cols-[minmax(0,1fr)_3rem] items-center gap-x-3 gap-y-1 text-sm">
                 <span class="truncate">{{ c.nombre }}</span><span class="text-right tabular-nums">{{ pct(c.pct) }}</span>
-                <div class="bg-muted h-2 overflow-hidden rounded-full" aria-hidden="true"><div class="bg-primary h-full rounded-full" [style.width.%]="c.pct"></div></div>
-                @if (c.pct < 5) { <button hlmBtn variant="link" size="sm" class="h-4 px-0" (click)="cubre(c.id)" [attr.aria-label]="'Crear una regla para ' + c.nombre">Cubrir</button> }
+                <hlm-progress class="h-1.5" [value]="c.pct" [attr.aria-label]="c.nombre"><hlm-progress-indicator /></hlm-progress>
+                @if (c.pct < 5) { <button hlmBtn variant="link" size="sm" class="col-start-2 h-4 justify-self-end px-0" (click)="cubre(c.id)" [attr.aria-label]="'Crear una regla para ' + c.nombre">Cubrir</button> }
               </li>
             }
           </ul>

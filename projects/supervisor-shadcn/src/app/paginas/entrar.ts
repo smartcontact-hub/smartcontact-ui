@@ -7,22 +7,18 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
 
+import { Onda } from '@app/comun/onda';
 import { Texto } from '@app/comun/piezas';
 
 @Component({
   selector: 'app-entrar',
-  imports: [NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmInputGroupImports, HlmSpinner, Texto],
+  imports: [NgIcon, HlmButton, HlmFieldImports, HlmInputImports, HlmInputGroupImports, HlmSpinner, Onda, Texto],
   template: `
-    <main class="bg-sidebar relative grid min-h-svh place-items-center overflow-hidden p-4">
-      <!-- Las dos hebras de la marca, a tamaño de pared. -->
-      <svg class="text-sidebar-foreground pointer-events-none absolute inset-0 size-full" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-        @for (i of hebras; track i) {
-          <path [attr.d]="'M-60 ' + (60 + i * 16) + 'C 420 ' + (80 + i * 12) + ', 780 ' + (720 - i * 12) + ', ' + '1260 ' + (740 - i * 16)" stroke="var(--sidebar-primary)" [attr.opacity]="0.5 - i * 0.045" />
-          <path [attr.d]="'M-60 ' + (740 - i * 16) + 'C 420 ' + (720 - i * 12) + ', 780 ' + (80 + i * 12) + ', ' + '1260 ' + (60 + i * 16)" stroke="currentColor" [attr.opacity]="0.28 - i * 0.025" />
-        }
-      </svg>
-      <div class="bg-background entra relative w-full max-w-sm rounded-2xl p-6 shadow-2xl sm:p-8">
-        <div class="mb-8 flex items-center justify-center gap-2.5" role="img" aria-label="Smart Contact"><span class="marca marca-isotipo size-10"></span><span class="marca marca-logotipo h-10 w-[8.4rem]"></span></div>
+    <main class="bg-background grid min-h-svh max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(28rem,2fr)_3fr] lg:p-2">
+      <!-- En el móvil, la onda va arriba y el formulario sube hasta ella; en el escritorio, cada uno en su mitad. -->
+      <div class="bg-sidebar flex h-44 items-center overflow-hidden px-4 [--punto:3px] lg:order-2 lg:h-auto lg:rounded-2xl lg:px-10 lg:[--punto:6px]"><app-onda class="h-24 w-full lg:h-[46svh]" [valores]="dia" /></div>
+      <div class="bg-background entra m-auto w-full max-w-sm p-6 max-lg:mt-0">
+        <div class="mb-10 flex items-center gap-2.5" role="img" aria-label="Smart Contact"><span class="marca marca-isotipo size-10"></span><span class="marca marca-logotipo h-10 w-[8.4rem]"></span></div>
         @if (paso() === 'entrar') {
           <h1 class="text-xl font-medium tracking-tight">Entra en tu cuenta</h1>
           <button hlmBtn variant="outline" class="mt-6 w-full" (click)="entra()"><img src="/logos/microsoft-logo.svg" width="16" height="16" alt="" />Seguir con Microsoft</button>
@@ -50,7 +46,8 @@ import { Texto } from '@app/comun/piezas';
 })
 export class Entrar {
   private readonly router = inject(Router);
-  protected readonly hebras = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  /** Antes de entrar no se sabe de qué empresa es nadie: un día cualquiera, de medianoche a medianoche. */
+  protected readonly dia = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 9, 26, 44, 63, 82, 94, 100, 91, 84, 72, 66, 50, 41, 38, 47, 61, 70, 78, 74, 66, 69, 58, 47, 40, 31, 24, 17, 10, 5, 2, 0, 0, 0];
   protected readonly paso = signal<'entrar' | 'olvido' | 'enviado'>('entrar');
   protected readonly correo = signal('mario.vidal@example.com');
   protected readonly contrasena = signal('');

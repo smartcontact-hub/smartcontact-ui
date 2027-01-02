@@ -55,7 +55,7 @@ import { type Fallo, type Nodo, nuevoNodo, type Salida, type TipoDeNodo, TIPOS, 
       }
       @if (n.tipo === 'opciones') {
         <fieldset class="grid gap-2">
-          <legend class="mb-2 text-sm font-medium">Opciones</legend>
+          <legend class="mb-2 text-sm font-medium">Opciones<span class="text-muted-foreground block font-normal">{{ escrito() ? 'El nombre y lo que diría el cliente' : 'La tecla, el nombre y lo que diría el cliente' }}</span></legend>
           @for (s of n.salidas; track s.id) {
             <div class="grid gap-2 rounded-lg border p-3">
               <div class="flex items-center gap-2">

@@ -4,7 +4,6 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmRadioGroupImports } from '@spartan-ng/helm/radio-group';
 import { HlmSwitchImports } from '@spartan-ng/helm/switch';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
@@ -15,13 +14,14 @@ import { HorariosStore } from '@features/admin/repositories/state/horarios.store
 import { TipificacionesStore } from '@features/admin/repositories/state/tipificaciones.store';
 
 import { Apartado, Fila } from '@app/comun/apartado';
+import { Barra } from '@app/comun/barra';
 import { Filtro } from '@app/comun/filtro';
-import { BarraGuardar } from '@app/comun/guardar';
-import { Cara, Selector, Texto, Vacio } from '@app/comun/piezas';
+import { Nombre } from '@app/comun/nombre';
+import { Cara, Selector, Vacio } from '@app/comun/piezas';
 import { SemanaMini } from '@app/comun/semana';
 import { type Canal, CANALES, ORDEN_DE_CANALES, type Presencia, PRESENCIAS } from '@app/core/canales';
 import { Confirmar } from '@app/core/confirmar';
-import { cuantos, lista, sinCeros } from '@app/core/formato';
+import { cuantos, sinCeros } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
 import { colasDelRecorrido, RecorridosStore } from '@app/core/recorridos';
@@ -54,19 +54,15 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
 @Component({
   selector: 'app-cola',
   imports: [
-    NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmFieldImports, HlmInputImports, HlmRadioGroupImports, HlmSwitchImports, HlmToggleGroupImports,
-    Apartado, Fila, Filtro, BarraGuardar, Cara, Selector, Texto, Vacio, SemanaMini, Esperas,
+    NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmFieldImports, HlmRadioGroupImports, HlmSwitchImports, HlmToggleGroupImports,
+    Apartado, Fila, Barra, Filtro, Nombre, Cara, Selector, Vacio, SemanaMini, Esperas,
   ],
   host: { class: 'flex min-h-0 flex-1 flex-col' },
   template: `
     @if (cola()) {
-      <div class="entra mx-auto w-full max-w-5xl px-4 pt-2 pb-10 md:px-6">
-        <div class="flex items-center gap-2">
-          <a hlmBtn variant="ghost" size="icon-sm" class="-ms-2" routerLink="/equipo/grupos" aria-label="Volver a los grupos"><ng-icon name="lucideArrowLeft" /></a>
-          <h1 class="min-w-0 flex-1 truncate text-2xl font-medium tracking-tight">{{ cola()?.name }}</h1>
-          <a hlmBtn variant="outline" routerLink="/conversaciones" [queryParams]="{ cola: id() }" class="max-sm:hidden">Ver sus conversaciones</a>
-          <button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" align="end" aria-label="Más acciones"><ng-icon name="lucideEllipsis" /></button>
-        </div>
+      <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Le falta el nombre o algún canal" (guarda)="guarda()" (descarta)="b.set(original())"><button hlmBtn variant="ghost" size="icon" [hlmDropdownMenuTrigger]="mas" align="end" aria-label="Más acciones"><ng-icon name="lucideEllipsis" /></button></app-barra>
+      <div class="pagina">
+        <app-nombre [nombre]="b().nombre" (nombreChange)="pon({ nombre: $event })" />
 
         <div class="mt-8">
           <app-apartado titulo="Cuánto espera el cliente" texto="Lo que esperó de verdad la última semana. Cambia los tiempos y mira qué habría pasado.">
@@ -90,7 +86,7 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
               } @empty { <li class="text-muted-foreground py-2 text-sm sm:col-span-2">Nadie todavía. Lo que entre aquí esperará sin que conteste nadie.</li> }
             </ul>
             <div class="mt-4 flex flex-wrap gap-2">
-              <app-filtro nombre="Añadir personas" [opciones]="todos()" [valores]="b().personas" (valoresChange)="pon({ personas: $any($event) })" />
+              <app-filtro accion nombre="Añadir personas" [opciones]="todos()" [valores]="b().personas" (valoresChange)="pon({ personas: $any($event) })" />
               @if (b().personas.length > 8) { <button hlmBtn variant="ghost" size="sm" (click)="enteros.set(!enteros())">{{ enteros() ? 'Ver menos' : 'Ver las ' + b().personas.length }}</button> }
             </div>
           </app-apartado>
@@ -121,10 +117,9 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
           </app-apartado>
 
           <app-apartado titulo="Lo demás" texto="Casi nunca hace falta tocarlo.">
-            @if (!abierto()) { <button hlmBtn variant="outline" (click)="abierto.set(true)"><ng-icon name="lucideChevronDown" />Nombre, canales, prioridad y avisos</button> }
+            @if (!abierto()) { <button hlmBtn variant="outline" (click)="abierto.set(true)"><ng-icon name="lucideChevronDown" />Canales, prioridad y avisos</button> }
             @else {
               <div class="grid gap-5">
-                <div hlmField><label hlmFieldLabel for="k-nom">Nombre</label><input hlmInput id="k-nom" [appTexto]="b().nombre" (appTextoChange)="pon({ nombre: $event })" /></div>
                 <div hlmField><span hlmFieldLabel>Canales</span><hlm-toggle-group type="multiple" variant="outline" [value]="$any(b().canales)" (valueChange)="pon({ canales: $any($event) ?? [] })" class="flex-wrap">@for (k of canales; track k) { <button hlmToggleGroupItem [value]="k">{{ nombreDe(k) }}</button> }</hlm-toggle-group></div>
                 <div class="grid gap-5 sm:grid-cols-2">
                   <div hlmField><label hlmFieldLabel for="k-pri">Prioridad</label><app-select id="k-pri" [opciones]="prioridades" [valor]="b().prioridad" (valorChange)="pon({ prioridad: $any($event) })" /><p hlmFieldDescription>Si alguien atiende varios grupos, qué le llega antes</p></div>
@@ -136,12 +131,12 @@ const SEMANA = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado',
           </app-apartado>
         </div>
       </div>
-      <app-guardar [cambiado]="cambiado()" [valido]="b().nombre.trim().length > 2 && b().canales.length > 0" (guarda)="guarda()" (descarta)="b.set(original())" />
     } @else {
       <app-vacio class="m-auto" icono="lucideLayers" titulo="Este grupo ya no existe" texto="Puede que alguien la haya eliminado."><a hlmBtn variant="outline" routerLink="/equipo/grupos">Ver los grupos</a></app-vacio>
     }
     <ng-template #mas>
       <hlm-dropdown-menu class="w-52">
+        <a hlmDropdownMenuItem routerLink="/conversaciones" [queryParams]="{ cola: id() }"><ng-icon name="lucideInbox" />Ver sus conversaciones</a>
         <button hlmDropdownMenuItem (triggered)="duplica()"><ng-icon name="lucideCopy" />Duplicar</button>
         <hlm-dropdown-menu-separator />
         <button hlmDropdownMenuItem variant="destructive" (triggered)="elimina()"><ng-icon name="lucideTrash2" />Eliminar</button>
@@ -187,6 +182,7 @@ export class ColaPagina {
     };
   });
   protected readonly b = signal<Borrador>({ nombre: '', canales: [], prioridad: 'Media', reparto: '', objetivo: 20, maximo: 300, suena: 20, personas: [], niveles: {}, horario: null, descanso: 5, clasifica: false, tipificacion: null, comenta: false, dicePuesto: false, diceEspera: false, saliente: '' });
+  readonly valida = computed(() => this.b().nombre.trim().length > 2 && this.b().canales.length > 0);
   readonly cambiado = computed(() => !!this.cola() && JSON.stringify(this.b()) !== JSON.stringify(this.original()));
   constructor() {
     effect(() => {
@@ -219,7 +215,7 @@ export class ColaPagina {
   });
   protected readonly tipificaciones = computed(() => this.repoTipificaciones.items().map((t) => ({ valor: t.id, texto: t.name })));
 
-  protected guarda(): void {
+  guarda(): void {
     const g = this.cola();
     if (!g) return;
     const b = this.b();
@@ -254,12 +250,15 @@ export class ColaPagina {
     if (!g) return;
     const usan = this.recorridos.items().filter((r) => colasDelRecorrido(r.raiz).includes(g.id));
     const personas = this.mundo.personasDe(g.id);
-    const si = await this.confirmar.pide({
-      titulo: `Eliminar ${g.name}`,
-      texto: usan.length ? `${lista(usan.map((r) => r.nombre))} ${usan.length === 1 ? 'lleva' : 'llevan'} clientes a este grupo. Si lo eliminas, esas llamadas se quedan sin destino hasta que lo cambies.` : 'Ningún recorrido llega a este grupo. Sus conversaciones se conservan.',
-      accion: 'Eliminar', destructiva: true,
-    });
-    if (!si) return;
+    // Si nadie le manda clientes ni lo atiende nadie, se elimina sin preguntar: se puede deshacer.
+    if (usan.length || personas.length) {
+      const si = await this.confirmar.pide({
+        titulo: `Eliminar ${g.name}`,
+        texto: [usan.length ? `${usan.length === 1 ? 'Este recorrido lleva' : 'Estos recorridos llevan'} clientes aquí y se ${usan.length === 1 ? 'queda' : 'quedan'} sin destino hasta que lo cambies.` : '', personas.length ? `${cuantos(personas.length, 'persona deja', 'personas dejan')} de atenderlo.` : '', 'Sus conversaciones se conservan.'].filter(Boolean).join(' '),
+        afecta: usan.map((r) => r.nombre), accion: 'Eliminar', destructiva: true,
+      });
+      if (!si) return;
+    }
     this.b.set(this.original());
     await this.router.navigateByUrl('/equipo/grupos');
     this.mundo.ponerPersonas(g.id, []);

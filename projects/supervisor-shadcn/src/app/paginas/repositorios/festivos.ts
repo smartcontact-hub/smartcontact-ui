@@ -9,9 +9,10 @@ import { FestivosStore } from '@features/admin/repositories/state/festivos.store
 import { type CalendarioDeFestivos, diaDeLaSemana, type Festivo } from '@features/admin/repositories/state/horarios.core.mjs';
 import { HorariosStore } from '@features/admin/repositories/state/horarios.store';
 
-import { Cabeza } from '@app/comun/cabeza';
+import { Barra } from '@app/comun/barra';
 import { Filtro } from '@app/comun/filtro';
-import { BarraGuardar } from '@app/comun/guardar';
+import { Mas } from '@app/comun/mas';
+import { Nombre } from '@app/comun/nombre';
 import { Selector, Texto, Vacio } from '@app/comun/piezas';
 import { alternar } from '@app/core/almacen';
 import { LUGARES, oficiales } from '@app/core/festivos';
@@ -23,6 +24,7 @@ import { TiposDeRepositorio } from './tipos';
 
 interface Borrador {
   readonly name: string;
+  readonly description: string;
   readonly days: readonly Festivo[];
   readonly horarios: readonly number[];
 }
@@ -31,15 +33,16 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 /** Un calendario de festivos: el año entero a la vista. Se pulsa un día y se cierra. */
 @Component({
   selector: 'app-calendario-festivos',
-  imports: [RouterLink, NgIcon, HlmButton, HlmCheckboxImports, HlmDialogImports, HlmInputImports, Cabeza, Filtro, BarraGuardar, Selector, Texto, Vacio],
+  imports: [RouterLink, NgIcon, HlmButton, HlmCheckboxImports, HlmDialogImports, HlmInputImports, Barra, Filtro, Mas, Nombre, Selector, Texto, Vacio],
   host: { class: 'flex min-h-0 flex-1 flex-col', '(document:pointerdown)': 'fuera($event)' },
   template: `
     @if (guardado()) {
-      <div class="entra mx-auto w-full max-w-6xl px-4 pt-2 pb-10 md:px-6">
-        <app-cabeza [nombre]="b().name" (nombreChange)="pon({ name: $event })" volver="/repositorios/festivos" volverA="Festivos" (elimina)="elimina()">
+      <app-barra [cambiado]="cambiado()" [valido]="valida()" falta="Le falta el nombre" [aviso]="b().horarios.length > 1 ? 'Cambia en ' + b().horarios.length + ' horarios a la vez' : ''" (guarda)="guarda()" (descarta)="b.set(original())"><app-mas (elimina)="elimina()" /></app-barra>
+      <div class="pagina">
+        <app-nombre data-apila class="max-sm:flex-wrap" [nombre]="b().name" (nombreChange)="pon({ name: $event })" [descripcion]="b().description" (descripcionChange)="pon({ description: $event ?? '' })">
           <span estado>{{ b().horarios.length ? 'Cierra estos días en ' + cuantos(b().horarios.length, 'horario', 'horarios') : 'Ningún horario lo aplica: no cierra nada' }}</span>
           <app-filtro nombre="Horarios" [opciones]="horarios()" [valores]="b().horarios" (valoresChange)="pon({ horarios: $any($event) })" />
-        </app-cabeza>
+        </app-nombre>
 
         <div class="mt-8 grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
           <section aria-labelledby="t-anio">
@@ -54,6 +57,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
                 <div role="group" [attr.aria-label]="m.nombre">
                   <h3 class="text-sm font-medium first-letter:uppercase">{{ m.nombre }}</h3>
                   <div class="mt-2 grid grid-cols-7 gap-px">
+                    @for (x of letras; track $index) { <span class="text-muted-foreground/80 pb-0.5 text-center text-[11px] uppercase" aria-hidden="true">{{ x }}</span> }
                     @for (d of m.dias; track d.iso) {
                       <button type="button" class="focus-visible:ring-ring/50 relative grid aspect-square place-items-center rounded-md text-xs tabular-nums outline-none transition-[background-color] duration-100 focus-visible:z-10 focus-visible:ring-3" [class]="d.clase" [style.grid-column-start]="$first ? d.columna : null" [title]="d.titulo" [attr.aria-label]="d.titulo" [attr.aria-pressed]="!!d.festivo" (click)="abre($event, d.iso)">{{ d.n }}</button>
                     }
@@ -85,7 +89,6 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
           </section>
         </div>
       </div>
-      <app-guardar [cambiado]="cambiado()" [valido]="b().name.trim().length > 1" (guarda)="guarda()" (descarta)="b.set(original())" />
 
       <hlm-dialog [state]="eligiendo() ? 'open' : 'closed'" (stateChanged)="eligiendo.set($event === 'open')">
         <hlm-dialog-content *hlmDialogPortal="let ctx" class="sm:max-w-md">
@@ -113,11 +116,13 @@ export class FestivosPagina {
   private readonly historial = inject(Historial);
   private readonly router = inject(Router);
   protected readonly cuantos = cuantos;
+  protected readonly letras = ['l', 'm', 'x', 'j', 'v', 's', 'd'];
   protected readonly diaLargo = diaLargo;
   protected readonly guardado = computed<CalendarioDeFestivos | undefined>(() => this.store.items().find((f) => f.id === Number(this.id())));
   protected readonly horarios = computed(() => this.repoHorarios.items().map((h) => ({ valor: h.id, texto: h.name })));
-  protected readonly original = computed<Borrador>(() => ({ name: this.guardado()?.name ?? '', days: this.guardado()?.days ?? [], horarios: this.repoHorarios.items().filter((h) => h.holidayCalendarIds.includes(Number(this.id()))).map((h) => h.id) }));
-  protected readonly b = signal<Borrador>({ name: '', days: [], horarios: [] });
+  protected readonly original = computed<Borrador>(() => ({ name: this.guardado()?.name ?? '', description: this.guardado()?.description ?? '', days: this.guardado()?.days ?? [], horarios: this.repoHorarios.items().filter((h) => h.holidayCalendarIds.includes(Number(this.id()))).map((h) => h.id) }));
+  protected readonly b = signal<Borrador>({ name: '', description: '', days: [], horarios: [] });
+  readonly valida = computed(() => this.b().name.trim().length > 1);
   readonly cambiado = computed(() => !!this.guardado() && JSON.stringify(this.b()) !== JSON.stringify(this.original()));
   protected readonly anio = signal(Number(this.mundo.hoy().slice(0, 4)));
 
@@ -221,12 +226,12 @@ export class FestivosPagina {
   }
 
   // ─── Guardar ───
-  protected guarda(): void {
+  guarda(): void {
     const f = this.guardado();
     if (!f) return;
     const [antes, b] = [this.original(), this.b()];
     const aplica = (x: Borrador) => {
-      this.store.updateItem(f.id, { name: x.name.trim(), days: [...x.days] });
+      this.store.updateItem(f.id, { name: x.name.trim(), description: x.description.trim(), days: [...x.days] });
       for (const h of this.repoHorarios.items()) if (h.holidayCalendarIds.includes(f.id) !== x.horarios.includes(h.id)) this.repoHorarios.updateItem(h.id, { holidayCalendarIds: [...alternar(h.holidayCalendarIds, f.id)] });
       this.b.set(this.original());
     };

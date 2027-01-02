@@ -2,15 +2,15 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmSidebarService } from '@spartan-ng/helm/sidebar';
 
-import { Pestanas } from '@app/comun/pestanas';
-import { Cabecera, Cara } from '@app/comun/piezas';
+import { Barra } from '@app/comun/barra';
+import { Cara } from '@app/comun/piezas';
 import { cuantos, diaLargo, minutosAHora } from '@app/core/formato';
 import { Mundo } from '@app/core/mundo';
 import { ABRE, CIERRA, DESCANSO, PASO, type Turno, Turnos } from '@app/core/turnos';
-
-import { DE_EQUIPO } from './personas';
 
 type Asa = 'descanso' | 'de' | 'a';
 const LARGO = CIERRA - ABRE;
@@ -20,14 +20,12 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 /** El día entero de un vistazo: arriba, si llega la gente; abajo, cada turno, que se mueve con la mano. */
 @Component({
   selector: 'app-turno',
-  imports: [NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, Pestanas, Cabecera, Cara],
-  host: { class: 'relative mx-auto flex h-[calc(100svh-3.5rem)] min-h-[34rem] w-full max-w-7xl flex-col px-4 pt-2 md:h-[calc(100svh-4rem-2px)] md:px-6' },
+  imports: [NgIcon, RouterLink, HlmButton, HlmDrawerImports, HlmDropdownMenuImports, Barra, Cara],
+  host: { class: 'flex flex-col md:h-full md:min-h-[32rem]' },
   template: `
-    <div class="entra flex min-h-0 flex-1 flex-col">
-      <app-cabecera titulo="Equipo" [texto]="'El turno de hoy, ' + diaLargo(mundo.hoy())" />
-      <app-pestanas class="mt-5" nombre="Equipo" [enlaces]="enlaces" />
-
-      <div class="mt-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <app-barra [texto]="'Hoy, ' + diaLargo(mundo.hoy())" [cambiado]="turnos.cambiados().length > 0" [aviso]="cuantos(turnos.cambiados().length, 'cambio que nadie sabe', 'cambios que nadie sabe')" [accion]="turnos.cambiados().length === 1 ? 'Avisarle' : 'Avisar a los ' + turnos.cambiados().length" alHacerlo="Avisado" (guarda)="turnos.avisa()" (descarta)="turnos.descarta()" />
+    <div class="flex w-full flex-1 flex-col px-4 pt-6 md:min-h-0 md:max-w-[96rem] md:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div class="max-w-xl">
           <h2 class="text-lg font-medium tracking-tight">{{ frase() }}</h2>
           <p class="text-muted-foreground mt-1 text-sm">{{ consejo() }}</p>
@@ -36,9 +34,9 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
         @else if (!moviendo() && turnos.arreglo().size; as n) { <button hlmBtn variant="outline" (click)="turnos.arregla()"><ng-icon name="lucideSparkles" />{{ (n === 1 ? 'Mover un descanso' : 'Mover ' + n + ' descansos') + (luego() ? ' y tapar las ' + minutosAHora(luego()) : ' y arreglarlo') }}</button> }
       </div>
 
-      <div class="relative -mx-1.5 mt-5 min-h-0 flex-1 overflow-auto px-1.5">
-        <div class="relative min-w-[46rem] pb-20">
-          <div class="bg-background sticky top-0 z-20 grid grid-cols-[3rem_minmax(0,1fr)] md:grid-cols-[13rem_minmax(0,1fr)]">
+      <div class="relative -mx-1.5 mt-5 min-h-0 flex-1 px-1.5 md:overflow-auto">
+        <div class="relative pb-8 md:min-w-[46rem]">
+          <div class="bg-background sticky top-14 z-20 grid grid-cols-[3rem_minmax(0,1fr)] md:top-0 md:grid-cols-[13rem_minmax(0,1fr)]">
             <div class="text-muted-foreground flex flex-col justify-end gap-1.5 pb-7 text-xs max-md:hidden">
               <span class="flex items-center gap-2"><span class="bg-chart-1 size-2.5 rounded-[3px]"></span>Gente atendiendo</span>
               <span class="flex items-center gap-2"><span class="border-foreground w-2.5 border-t-2"></span>La que suele hacer falta</span>
@@ -49,7 +47,7 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
                 <svg class="absolute inset-0 size-full" viewBox="0 0 1000 104" preserveAspectRatio="none" aria-hidden="true">
                   @for (b of barras(); track b.min) {
                     <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" fill="var(--chart-1)" [attr.opacity]="b.pasado ? 0.35 : mirando() === b.i ? 1 : 0.85" />
-                    @if (b.falta) { <rect [attr.x]="b.x" [attr.y]="b.yf" [attr.width]="b.w" [attr.height]="b.falta" fill="var(--destructive)" [attr.opacity]="b.pasado ? 0.35 : 1" /> }
+                    @if (b.falta) { <rect [attr.x]="b.x - 1" y="0" [attr.width]="b.w + 2" height="104" fill="var(--destructive)" [attr.opacity]="b.pasado ? 0.05 : 0.14" /><rect [attr.x]="b.x" [attr.y]="b.yf" [attr.width]="b.w" [attr.height]="b.falta" fill="var(--destructive)" [attr.opacity]="b.pasado ? 0.35 : 1" /> }
                   }
                   <path [attr.d]="linea()" fill="none" stroke="var(--foreground)" stroke-width="1.5" vector-effect="non-scaling-stroke" />
                 </svg>
@@ -57,17 +55,18 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
                   <div class="bg-popover text-popover-foreground pointer-events-none absolute top-0 z-20 rounded-lg border px-2.5 py-1.5 text-xs whitespace-nowrap shadow-lg" [style.left.%]="g.x" [class.-translate-x-full]="g.x > 60"><span class="font-medium">{{ g.hora }}</span><br />{{ g.hay }} atendiendo, hacen falta {{ g.hacen }}</div>
                 }
               </div>
-              <div class="text-muted-foreground relative h-7 border-b text-xs tabular-nums">@for (h of horas; track h) { <span class="absolute top-1.5 -translate-x-1/2 first:translate-x-0 last:-translate-x-full" [style.left.%]="en(h)">{{ minutosAHora(h) }}</span> }</div>
+              <div class="text-muted-foreground relative h-7 border-b text-xs tabular-nums">@for (h of horas; track h) { <span class="bg-background absolute top-1.5 z-30 -translate-x-1/2 px-0.5 max-md:nth-[even]:hidden first:translate-x-0 last:-translate-x-full" [style.left.%]="en(h)">{{ minutosAHora(h) }}</span> }</div>
             </div>
           </div>
 
           @for (g of grupos(); track g.nombre) {
             <h3 class="text-muted-foreground flex h-10 items-end pb-1.5 text-sm">{{ g.nombre }}<span class="ms-2 tabular-nums">{{ g.turnos.length }}</span></h3>
             @for (t of g.turnos; track t.id) {
-              <div class="group/fila grid h-9 grid-cols-[3rem_minmax(0,1fr)] items-center md:grid-cols-[13rem_minmax(0,1fr)]">
-                <button type="button" [hlmDropdownMenuTrigger]="menu" [hlmDropdownMenuTriggerData]="{ $implicit: t }" align="start" class="hover:bg-muted focus-visible:ring-ring/50 -ms-1.5 me-3 flex min-w-0 items-center gap-2.5 rounded-lg p-1 ps-1.5 text-left text-sm outline-none focus-visible:ring-3">
+              <div class="group/fila relative grid h-11 grid-cols-[3rem_minmax(0,1fr)] items-center md:h-9 md:grid-cols-[13rem_minmax(0,1fr)]">
+                <button type="button" class="focus-visible:ring-ring/50 absolute -inset-x-1.5 inset-y-0 z-10 rounded-lg outline-none focus-visible:ring-3 md:hidden" (click)="tocando.set(t.id)" [attr.aria-label]="t.nombre + (t.ausente ? ', hoy no viene' : ', de ' + minutosAHora(t.de) + ' a ' + minutosAHora(t.a) + ', descansa a las ' + minutosAHora(t.descanso))"></button>
+                <button type="button" [attr.tabindex]="movil() ? -1 : null" [hlmDropdownMenuTrigger]="menu" [hlmDropdownMenuTriggerData]="{ $implicit: t }" align="start" class="hover:bg-muted focus-visible:ring-ring/50 -ms-1.5 me-3 flex relative min-w-0 items-center gap-2.5 rounded-lg p-1 ps-1.5 text-left text-sm outline-none focus-visible:ring-3">
                   <app-cara [nombre]="t.nombre" tamano="size-7 text-[11px]" /><span class="truncate max-md:sr-only" [class]="t.ausente ? 'text-muted-foreground line-through' : ''">{{ t.nombre }}</span>
-                  @if (tocados().has(t.id)) { <span class="bg-ring size-1.5 shrink-0 rounded-full max-md:hidden" title="Cambiado, sin avisar"></span> }
+                  @if (tocados().has(t.id)) { <span class="bg-ring ring-background size-1.5 shrink-0 rounded-full max-md:absolute max-md:end-0 max-md:top-0.5 max-md:size-2.5 max-md:ring-2" title="Cambiado, sin avisar"></span> }
                 </button>
                 <div class="carril relative h-full" [style.--hora.%]="100 / 14">
                   @if (t.ausente) {
@@ -93,20 +92,31 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
               </div>
             }
           }
-          <div class="pointer-events-none absolute inset-y-0 start-12 end-0 z-20 md:start-52"><span class="bg-destructive absolute inset-y-0 w-px" [style.left.%]="en(turnos.ahora())"></span></div>
+          <div class="pointer-events-none absolute inset-y-0 start-12 end-0 z-20 md:start-52"><span class="bg-foreground absolute inset-y-0 w-px" [style.left.%]="en(turnos.ahora())"></span></div>
         </div>
       </div>
     </div>
 
-    @if (turnos.cambiados().length; as n) {
-      <div class="pointer-events-none absolute inset-x-4 bottom-4 z-30">
-        <div class="bg-popover entra pointer-events-auto mx-auto flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border p-2 ps-4 text-sm shadow-lg" role="status">
-          <span class="pe-2"><span class="font-medium">{{ cuantos(n, 'cambio', 'cambios') }} sin avisar.</span><span class="text-muted-foreground max-sm:hidden"> Nadie lo sabe todavía.</span></span>
-          <button hlmBtn size="sm" variant="ghost" (click)="turnos.descarta()">Descartar</button>
-          <button hlmBtn size="sm" (click)="turnos.avisa()">@if (n === 1) { Avisarle } @else { Avisar a los {{ n }} }</button>
-        </div>
-      </div>
-    }
+    <!-- En el móvil no se arrastra en una franja de un dedo: se toca a la persona y se ajusta aquí. -->
+    <hlm-drawer [state]="tocado() ? 'open' : 'closed'" (stateChanged)="$event === 'closed' && tocando.set(null)">
+      <hlm-drawer-content *hlmDrawerPortal="let ctx">
+        @if (tocado(); as t) {
+          <hlm-drawer-header><div class="flex items-center gap-3 text-left"><app-cara [nombre]="t.nombre" /><div><h2 hlmDrawerTitle>{{ t.nombre }}</h2><p hlmDrawerDescription>{{ t.ausente ? 'Hoy no viene' : 'De ' + minutosAHora(t.de) + ' a ' + minutosAHora(t.a) }}</p></div></div></hlm-drawer-header>
+          @if (!t.ausente) {
+            <ul class="divide-border/60 divide-y px-4">
+              @for (x of ajustes; track x.asa) {
+                <li class="flex min-h-14 items-center gap-2 text-sm"><span class="flex-1">{{ x.nombre }}</span>
+                  @let yaFue = t[x.asa] <= turnos.ahora();
+                  @if (!yaFue) { <button hlmBtn variant="outline" size="icon-lg" (click)="pon(t, x.asa, -x.paso)" [attr.aria-label]="x.nombre + ', antes'"><ng-icon name="lucideMinus" /></button> }
+                  <span class="w-14 text-center text-base tabular-nums" [class]="yaFue ? 'text-muted-foreground me-11' : 'font-medium'">{{ minutosAHora(t[x.asa]) }}</span>
+                  @if (!yaFue) { <button hlmBtn variant="outline" size="icon-lg" (click)="pon(t, x.asa, x.paso)" [attr.aria-label]="x.nombre + ', después'"><ng-icon name="lucidePlus" /></button> }</li>
+              }
+            </ul>
+          }
+          <hlm-drawer-footer class="flex-row"><button hlmBtn variant="outline" size="lg" class="flex-1" (click)="turnos.cambia(t.id, { ausente: !t.ausente })">{{ t.ausente ? 'Sí viene' : 'Hoy no viene' }}</button><a hlmBtn variant="outline" size="lg" class="flex-1" [routerLink]="['/equipo', t.id]">Abrir la ficha</a></hlm-drawer-footer>
+        }
+      </hlm-drawer-content>
+    </hlm-drawer>
 
     <ng-template #menu let-t>
       <hlm-dropdown-menu class="w-52">
@@ -127,7 +137,11 @@ const pinza = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 export class TurnoPagina {
   protected readonly mundo = inject(Mundo);
   protected readonly turnos = inject(Turnos);
-  protected readonly enlaces = DE_EQUIPO;
+  protected readonly movil = inject(HlmSidebarService).isMobile;
+  protected readonly ajustes = [{ asa: 'de', nombre: 'Entra', paso: 30 }, { asa: 'descanso', nombre: 'Descansa', paso: 15 }, { asa: 'a', nombre: 'Sale', paso: 30 }] as const;
+  /** A quién se ha tocado en el móvil. */
+  protected readonly tocando = signal<number | null>(null);
+  protected readonly tocado = computed(() => this.turnos.turnos().find((t) => t.id === this.tocando()) ?? null);
   protected readonly diaLargo = diaLargo;
   protected readonly minutosAHora = minutosAHora;
   protected readonly cuantos = cuantos;

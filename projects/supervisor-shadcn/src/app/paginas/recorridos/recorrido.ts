@@ -2,19 +2,22 @@ import { afterNextRender, Component, computed, effect, ElementRef, inject, input
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { HlmDrawerImports } from '@spartan-ng/helm/drawer';
 import { HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 
+import { Barra } from '@app/comun/barra';
+import { Nombre } from '@app/comun/nombre';
 import { CanalEtiqueta, Vacio } from '@app/comun/piezas';
 import { Confirmar, type ConCambios } from '@app/core/confirmar';
 import { cuantos } from '@app/core/formato';
 import { Historial } from '@app/core/historial';
 import { Mundo } from '@app/core/mundo';
-import { buscar, cambiar, fallos, hijos, type Nodo, nuevoNodo, recorrer, RecorridosStore, type Salida, type TipoDeNodo, TIPOS, TIPOS_QUE_ACABAN, TIPOS_QUE_SIGUEN } from '@app/core/recorridos';
+import { buscar, cambiar, fallos, type Nodo, nuevoNodo, recorrer, RecorridosStore, type Salida, type TipoDeNodo, TIPOS, TIPOS_QUE_ACABAN, TIPOS_QUE_SIGUEN } from '@app/core/recorridos';
 
 import { Paso } from './paso';
 import { Prueba } from './prueba';
@@ -27,16 +30,12 @@ interface Hueco {
 
 @Component({
   selector: 'app-recorrido',
-  imports: [NgTemplateOutlet, NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmPopoverImports, HlmSheetImports, HlmToggleGroupImports, CanalEtiqueta, Vacio, Paso, Prueba],
-  host: { class: 'flex h-[calc(100svh-3.5rem)] min-h-0 flex-col border-t md:h-[calc(100svh-4rem-2px)]', '(document:keydown.escape)': 'escapa()', '(document:keydown)': 'atajo($event)' },
+  imports: [NgTemplateOutlet, NgIcon, RouterLink, HlmButton, HlmDropdownMenuImports, HlmPopoverImports, HlmDrawerImports, HlmToggleGroupImports, Barra, Nombre, CanalEtiqueta, Vacio, Paso, Prueba],
+  host: { class: 'flex h-[calc(100svh-3.75rem)] min-h-0 flex-col md:h-full', '(document:keydown.escape)': 'escapa()', '(document:keydown)': 'atajo($event)' },
   template: `
     @if (recorrido(); as r) {
-      <header class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-3 md:px-4">
-        <a hlmBtn variant="ghost" size="icon" routerLink="/recorridos" aria-label="Volver a Recorridos"><ng-icon name="lucideArrowLeft" /></a>
-        <div class="min-w-0 flex-1">
-          <h1 class="truncate font-medium">{{ r.nombre }}</h1>
-          <p class="text-muted-foreground flex items-center gap-1.5 truncate text-sm"><app-canal [canal]="r.canal" [solo]="true" />{{ r.entrada }}</p>
-        </div>
+      <app-barra corta [cambiado]="cambiado()" accion="Publicar" alHacerlo="Publicado" aviso="Los clientes siguen oyendo lo de antes" (guarda)="guarda()" (descarta)="descarta()">
+        <div titulo class="flex min-w-0 items-center gap-2 lg:gap-3"><span class="text-muted-foreground flex text-sm max-md:hidden" aria-hidden="true"><ng-icon name="lucideChevronRight" /></span><app-nombre corto class="min-w-0" [nombre]="nombreNuevo()" (nombreChange)="nombreNuevo.set($event)" (deja)="renombra($event)" ejemplo="Ponle un nombre" /><span class="text-muted-foreground flex shrink-0 items-center gap-1.5 text-sm max-lg:hidden"><app-canal [canal]="r.canal" [solo]="true" />{{ r.entrada }}</span></div>
         @if (avisos().length) {
           <hlm-popover align="end" sideOffset="6">
             <button hlmBtn hlmPopoverTrigger variant="ghost" class="text-warning-ink"><ng-icon name="lucideTriangleAlert" /><span class="max-sm:sr-only">{{ cuantos(avisos().length, 'aviso', 'avisos') }}</span></button>
@@ -45,18 +44,11 @@ interface Hueco {
             </hlm-popover-content>
           </hlm-popover>
         }
-        <hlm-toggle-group type="single" variant="outline" class="max-sm:hidden" [value]="vista()" (valueChange)="$event && vista.set($any($event))" aria-label="Cómo verlo">
+        <hlm-toggle-group type="single" class="desliza max-lg:hidden" [value]="vista()" (valueChange)="$event && vista.set($any($event))" aria-label="Cómo verlo">
           <button hlmToggleGroupItem value="dibujo">Dibujo</button><button hlmToggleGroupItem value="lista">Lista</button>
         </hlm-toggle-group>
-        <button hlmBtn [variant]="probando() ? 'secondary' : 'outline'" (click)="prueba()"><ng-icon [name]="probando() ? 'lucideX' : 'lucidePhoneCall'" />{{ probando() ? 'Cerrar la prueba' : 'Probar' }}</button>
-      </header>
-      @if (cambiado()) {
-        <div class="bg-accent text-accent-foreground flex items-center gap-2 border-b px-4 py-2 text-sm">
-          <p class="min-w-0 flex-1"><span class="font-medium">Cambios sin publicar.</span><span class="max-md:hidden"> Los clientes siguen oyendo lo de antes.</span></p>
-          <button hlmBtn size="sm" variant="ghost" (click)="descarta()">Descartar</button>
-          <button hlmBtn size="sm" (click)="publica()">Publicar</button>
-        </div>
-      }
+        <button hlmBtn [variant]="probando() ? 'secondary' : 'outline'" (click)="prueba()"><ng-icon [name]="probando() ? 'lucideX' : 'lucidePhoneCall'" /><span class="max-sm:sr-only">{{ probando() ? 'Cerrar la prueba' : 'Probar' }}</span></button>
+      </app-barra>
 
       <div class="flex min-h-0 flex-1">
         <div class="@container relative min-w-0 flex-1">
@@ -86,7 +78,7 @@ interface Hueco {
                         @if (seAbre(n)) {
                           @for (s of n.salidas; track s.id) {
                             <span class="border-border/70 flex h-8.5 items-center gap-2 border-t px-3 text-[13px]" [class.bg-accent]="camino().length && camino().includes(s.nodo?.id ?? '')">
-                              @if (r.canal === 'phone' && n.tipo === 'opciones' && !sola(n)) { <span class="bg-secondary text-secondary-foreground grid size-5 shrink-0 place-items-center rounded text-xs tabular-nums">{{ s.tecla || '·' }}</span> }
+                              @if (r.canal === 'phone' && n.tipo === 'opciones' && !sola(n)) { <span class="bg-secondary text-secondary-foreground grid size-5 shrink-0 place-items-center rounded text-xs tabular-nums">{{ s.tecla || '–' }}</span> }
                               <span class="min-w-0 flex-1 truncate">{{ s.nombre }}</span>
                               <span class="text-muted-foreground text-xs tabular-nums">{{ parte(n, s) }}&nbsp;%</span>
                             </span>
@@ -162,9 +154,9 @@ interface Hueco {
             <div class="absolute inset-0 overflow-y-auto p-4"><ul class="mx-auto max-w-xl pb-16"><ng-container [ngTemplateOutlet]="rama" [ngTemplateOutletContext]="{ $implicit: raiz() }" /></ul></div>
           }
           @if (movil()) {
-            <hlm-toggle-group type="single" variant="outline" size="sm" class="bg-background absolute right-3 bottom-3 shadow-xs sm:hidden" [value]="vista()" (valueChange)="$event && vista.set($any($event))" aria-label="Cómo verlo">
+            <div class="absolute right-3 bottom-3 rounded-lg shadow-md sm:hidden"><hlm-toggle-group type="single" class="desliza" [value]="vista()" (valueChange)="$event && vista.set($any($event))" aria-label="Cómo verlo">
               <button hlmToggleGroupItem value="dibujo">Dibujo</button><button hlmToggleGroupItem value="lista">Lista</button>
-            </hlm-toggle-group>
+            </hlm-toggle-group></div>
           }
         </div>
 
@@ -174,12 +166,12 @@ interface Hueco {
       </div>
 
       @if (movil()) {
-        <hlm-sheet side="bottom" [state]="probando() || actual() ? 'open' : 'closed'" (stateChanged)="$event === 'closed' && suelta()">
-          <hlm-sheet-content *hlmSheetPortal="let ctx" class="h-[78svh] gap-0 rounded-t-2xl" [showCloseButton]="false">
-            <h2 hlmSheetTitle class="sr-only">{{ probando() ? 'Probar la llamada' : 'Editar el paso' }}</h2>
+        <hlm-drawer [state]="probando() || actual() ? 'open' : 'closed'" (stateChanged)="$event === 'closed' && suelta()">
+          <hlm-drawer-content *hlmDrawerPortal="let ctx" class="h-[78svh] data-[vaul-drawer-direction=bottom]:rounded-t-2xl">
+            <h2 hlmDrawerTitle class="sr-only">{{ probando() ? 'Probar la llamada' : 'Editar el paso' }}</h2>
             <ng-container [ngTemplateOutlet]="panel" />
-          </hlm-sheet-content>
-        </hlm-sheet>
+          </hlm-drawer-content>
+        </hlm-drawer>
       }
 
       <ng-template #pieza let-t>
@@ -259,6 +251,17 @@ export class RecorridoPagina implements ConCambios {
 
   protected readonly recorrido = computed(() => this.store.recorrido(Number(this.id())) ?? null);
   protected readonly raiz = linkedSignal<Nodo>(() => this.recorrido()?.raiz ?? nuevoNodo('fin'));
+  protected readonly nombreNuevo = linkedSignal(() => this.recorrido()?.nombre ?? '');
+  /** El nombre no lo oye ningún cliente: se guarda al salir del campo, sin esperar a publicar. */
+  protected renombra(nombre: string): void {
+    const r = this.recorrido();
+    const nuevo = nombre.trim();
+    if (!r || !nuevo) return this.nombreNuevo.set(r?.nombre ?? '');
+    this.store.cambia(r.id, { nombre: nuevo });
+    this.historial.registra('Recorridos', `Cambió el nombre de «${r.nombre}»`, () => this.store.cambia(r.id, { nombre: r.nombre }), `Ahora se llama «${nuevo}»`);
+  }
+  readonly valida = () => true;
+  readonly salir = 'Publicar y salir';
   readonly cambiado = computed(() => !!this.recorrido() && this.raiz() !== this.recorrido()?.raiz);
   protected readonly dibujo = computed(() => trazar(this.raiz()));
   protected readonly avisos = computed(() => fallos(this.raiz(), this.mundo.nombreDeCola, (id) => this.mundo.personasDe(id).length));
@@ -320,12 +323,12 @@ export class RecorridoPagina implements ConCambios {
     const el = this.lienzo()?.nativeElement;
     if (!el) return;
     const { ancho, alto, puestos } = this.dibujo();
-    const k = Math.max(minimo, Math.min(1, (el.clientWidth - 56) / ancho, (el.clientHeight - 130) / alto));
+    const k = Math.max(minimo, Math.min(1, (el.clientWidth - 56) / ancho, (el.clientHeight - 150) / alto));
     const entrada = puestos[0].y * k;
     this.suave.set(true);
     this.k.set(k);
     this.x.set(Math.max(28, (el.clientWidth - ancho * k) / 2));
-    this.y.set(alto * k < el.clientHeight - 110 ? (el.clientHeight - 80 - alto * k) / 2 : Math.min(28, el.clientHeight / 2 - entrada));
+    this.y.set(alto * k < el.clientHeight - 130 ? (el.clientHeight - 100 - alto * k) / 2 : Math.min(28, el.clientHeight / 2 - entrada));
   }
   protected enteros(): void {
     this.encaja(0.3);
@@ -539,19 +542,21 @@ export class RecorridoPagina implements ConCambios {
   protected cambia(n: Nodo): void {
     this.apunta(cambiar(this.raiz(), n.id, () => n), n.id);
   }
-  /** Al quitar un paso con una sola salida, lo de detrás sube; si se abría en varias, se pregunta. */
-  protected async borra(n: Nodo): Promise<void> {
+  /** Al quitar un paso con una sola salida, lo de detrás sube; si se abría en varias, se va con él. Nada llega a los clientes hasta publicar. */
+  protected borra(n: Nodo): void {
     const sigue = n.salidas.length === 1 ? n.salidas[0].nodo : null;
-    if (n.salidas.length > 1 && hijos(n).length && !(await this.confirmar.pide({ titulo: `Quitar «${this.nombre(n)}»`, texto: 'También se quita todo lo que sale de este paso.', accion: 'Quitar', destructiva: true }))) return;
+    const antes = this.raiz();
+    const conEl = sigue ? 0 : recorrer(n).length - 1;
     const padre = this.dibujo().puestos.find((p) => p.clave === n.id)?.padre;
     if (padre) this.apunta(cambiar(this.raiz(), padre.id, (x) => ({ ...x, salidas: x.salidas.map((s) => (s.nodo?.id === n.id ? { ...s, nodo: sigue } : s)) })));
     this.elegido.set(null);
+    toast(conEl ? `Quitado «${this.nombre(n)}» y ${cuantos(conEl, 'paso que salía', 'pasos que salían')} de él` : `Quitado «${this.nombre(n)}»`, { action: { label: 'Deshacer', onClick: () => this.apunta(antes) } });
   }
   protected descarta(): void {
     const r = this.recorrido();
     if (r) this.apunta(r.raiz);
   }
-  protected async publica(): Promise<void> {
+  async guarda(): Promise<void> {
     const r = this.recorrido();
     if (!r) return;
     const n = this.avisos().length;
