@@ -1,0 +1,203 @@
+/* EL DETALLE. La captura, entera y a la izquierda; a la derecha, en una columna estrecha, lo que se lee. */
+
+/* Más alto que un modal de formulario: la captura y sus miniaturas caben a la vez en un portátil. */
+sc-custom-modal {
+  --sc-custom-modal-max-height: 94dvh;
+  --sc-custom-modal-body-max-height: 94dvh;
+}
+
+.dt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sc-spacing-1-5);
+  /* Los lados, como la cabecera del diálogo: la captura empieza donde empieza el título. */
+  padding: var(--sc-spacing-0-5) var(--sc-spacing-1-25) var(--sc-spacing-1-25);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: var(--sc-spacing-2);
+  }
+}
+
+.dt__izq,
+.dt__der {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-1);
+  min-width: 0;
+}
+
+.dt__der {
+  gap: var(--sc-spacing-1-5);
+
+  section {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--sc-spacing-0-25);
+  }
+}
+
+.dt__captura {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--sc-radius-lg);
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+
+  :host-context(.sc-dark) & {
+    outline-color: oklch(1 0 0 / 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.dt__tira {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--sc-spacing-0-75);
+
+  /* En estrecho, una sola fila que se desliza: «Abrir» se queda a la vista. El relleno deja sitio al aro de la elegida. */
+  @media (max-width: 40rem) {
+    grid-template-columns: none;
+    grid-auto-columns: 7.5rem;
+    grid-auto-flow: column;
+    padding: 2px;
+    margin: -2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}
+
+.dt__mini {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-5);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sc-text-secondary);
+  text-align: start;
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--sc-radius-md);
+    box-shadow: 0 0 0 1px var(--sc-border-default);
+    transition: box-shadow var(--sc-transition-fast) ease-out;
+  }
+
+  &:hover {
+    color: var(--sc-text-primary);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--sc-text-primary);
+
+    img {
+      box-shadow: 0 0 0 2px var(--sc-text-primary);
+    }
+  }
+
+  &:focus-visible {
+    border-radius: var(--sc-radius-md);
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 4px;
+  }
+}
+
+.dt__abrir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sc-spacing-0-5);
+  padding: var(--sc-spacing-0-75) var(--sc-spacing-1);
+  border-radius: var(--sc-radius-md);
+  background: var(--sc-text-primary);
+  color: var(--sc-bg-surface);
+  text-decoration: none;
+  transition: scale var(--sc-transition-fast) ease-out;
+
+  &:active {
+    scale: 0.96;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.dt__rotulo {
+  margin: 0;
+  color: var(--sc-text-secondary);
+}
+
+.dt__parrafo {
+  margin: 0;
+  color: var(--sc-text-primary);
+  text-wrap: pretty;
+}
+
+.dt__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-spacing-0-25);
+  margin: 0;
+  padding-inline-start: var(--sc-spacing-1);
+}
+
+.dt__enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sc-spacing-0-25);
+  color: var(--sc-text-link);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.dt__versiones {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  margin: 0 calc(-1 * var(--sc-spacing-0-5));
+  padding: 0;
+  list-style: none;
+}
+
+.dt__version {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sc-spacing-0-5);
+  border-radius: var(--sc-radius-md);
+  color: var(--sc-text-primary);
+  text-decoration: none;
+  transition: background-color var(--sc-transition-fast) ease-out;
+
+  &:hover {
+    background: var(--sc-bg-subtle);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sc-border-focus);
+  }
+}
+
+.dt__fecha {
+  color: var(--sc-text-secondary);
+}

@@ -431,6 +431,11 @@
   }
 }
 
+/* El Lab es más ancho que la portada, y el pie acaba donde acaba él. */
+.demo-shell--galeria .demo-pie {
+  width: min(100% - 2 * var(--sc-spacing-1-5), 76rem);
+}
+
 /* ─────────── Anchos ─────────── */
 
 /* Sin sitio para el índice: se va, la página se queda con todo el ancho. */

@@ -1,257 +1,148 @@
-import { Component, ElementRef, inject } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
-import { ScAvatarComponent, ScIconTileComponent, ScTagComponent } from '@smartcontact-hub/components';
+import { Location } from '@angular/common';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ScButtonComponent, ScSearchComponent } from '@smartcontact-hub/components';
 import { ScIconComponent } from '@smartcontact-hub/icons';
 
-import {
-  EXPLORATION_STATUS_LABEL,
-  EXPLORATIONS,
-  LABS,
-  type ExplorationStatus,
-} from './explorations.data';
-import { AUTORES, HORARIOS_FICHAS, HORARIOS_YA_ESTA, type HorariosAutor } from './horarios.data';
-import { LabArteComponent } from './lab-arte.component';
-import { LabHorariosComponent } from './lab-horarios.component';
 import { MascotaComponent } from '../../shared/mascota/mascota.component';
-import { ESTADO_PRUEBA, PRUEBAS, type EstadoPrueba } from './pruebas/pruebas.data';
+import { APPS, ENLACES } from './enlaces.data';
+import type { LabTema } from './explorations.data';
+import { EN_PRUEBA, GALERIA, TEMAS, casa, reparto, type Hueco, type Pieza } from './galeria';
+import { LabDetalleComponent } from './lab-detalle.component';
+import { LabPiezaComponent } from './lab-pieza.component';
 
-/** Un destino del directorio. `route` = navega dentro de este mismo sitio. */
-interface DemoLink {
-  readonly label: string;
-  readonly href: string | null;
-  readonly route?: string;
-  /** El dominio o la ruta, que es lo único que hace falta para reconocerlo. */
-  readonly meta?: string;
+/** Lo que se puede elegir en la barra: un tema, los enlaces o todo. */
+type Filtro = LabTema | 'enlaces' | null;
+
+interface Seccion {
+  readonly id: string;
+  readonly titulo: string;
+  readonly piezas: readonly { readonly pieza: Pieza; readonly hueco: Hueco }[];
 }
 
-interface DemoLinkGroup {
-  readonly title: string;
-  readonly icon: string;
-  readonly links: readonly DemoLink[];
-}
-
-/** Un boceto guardado: se mira, no se compara. */
-interface Guardado {
-  readonly title: string;
-  readonly autor: HorariosAutor;
-  /** Cuándo y con qué, en caption junto al nombre. */
-  readonly meta: string;
-  readonly href: string;
-  /** Cómo se enseña la miniatura: la página en un iframe o la imagen tal cual. */
-  readonly preview: 'pagina' | 'imagen';
-  readonly alt?: string;
-}
-
-const GUARDADO: readonly Guardado[] = [
-  {
-    title: 'Pantalla de carga (esqueleto)',
-    autor: AUTORES.marta,
-    meta: 'jul 2026 · HTML sin tokens',
-    href: '/explorations/skeleton-screen/index.html',
-    preview: 'pagina',
-  },
-  {
-    title: 'Icono de carga (búsqueda)',
-    autor: AUTORES.marta,
-    meta: 'jul 2026 · Lottie y GIF',
-    href: '/explorations/search-loading/search_loading_icon.gif',
-    preview: 'imagen',
-    alt: 'Icono animado de carga: una lupa buscando con el texto Cargando resultados',
-  },
-];
-
-type SectionId = 'horarios' | 'pruebas' | 'exploraciones' | 'laboratorios' | 'enlaces' | 'guardado';
-
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const seccion = (id: string, titulo: string, piezas: readonly Pieza[], primera: boolean): Seccion => {
+  const huecos = reparto(piezas.length, primera);
+  return { id, titulo, piezas: piezas.map((pieza, i) => ({ pieza, hueco: huecos[i] })) };
+};
 
 /**
- * Lab, con la composición de la portada (`/`): título centrado sobre el gris, tarjetas blancas grandes con ilustración
- * y secciones de tarjetas debajo. El marco la trata como la portada (`app.component.ts`, `esPortada`): a todo el ancho y
- * sin «En esta página», porque el índice de arriba ya lleva a cada sección.
+ * Lab: una galería. Cada versión que se prueba se reconoce por su pantalla de verdad y se abre con un clic.
  *
- * Seis familias, y cada una responde a algo distinto:
+ * Arriba, lo que está sin decidir; debajo, todo por tema, con lo decidido primero y más grande. La barra filtra por
+ * tema y busca por texto, y lo elegido va en la dirección (`/lab?tema=horarios`, `/lab?ver=desde-cero`) para poder
+ * mandarlo. Los datos, en `galeria.ts` y `enlaces.data.ts`.
  *
- *   · HORARIOS      — el frente que se prueba ahora, con todas sus versiones y quién hizo cada una.
- *   · PRUEBAS       — versiones que se desempatan con personas; cada tarjeta lleva a su sala de control (DD-256).
- *   · EXPLORACIONES — versiones que se comparan abriendo enlaces; cada tarjeta dice en qué quedó.
- *   · LABORATORIOS  — una página con su conmutador dentro; se usan.
- *   · ENLACES       — la agenda de destinos.
- *   · GUARDADO      — bocetos que se miran.
- *
- * La página se rehízo el 2026-09-22 (demasiada densidad y ruido visual: las notas largas del directorio se fueron y el
- * historial de cada exploración vive plegado en su tarjeta) y otra vez el 2026-11-16, para que se pareciera a la
- * portada: ilustraciones, movimiento al entrar y una sección por familia.
+ * Rehecho el 2027-01-02: hasta entonces iba por familias (exploraciones, laboratorios, guardado) y por autoría, con
+ * ilustraciones en vez de pantallas, y para encontrar algo había que saber cómo se había hecho.
  */
 @Component({
   selector: 'app-lab',
   imports: [
     RouterLink,
-    ScAvatarComponent,
+    ScButtonComponent,
     ScIconComponent,
-    ScIconTileComponent,
-    ScTagComponent,
-    LabArteComponent,
-    LabHorariosComponent,
+    ScSearchComponent,
+    LabDetalleComponent,
+    LabPiezaComponent,
     MascotaComponent,
   ],
   templateUrl: './lab.component.html',
   styleUrl: './lab.component.scss',
 })
 export class LabComponent {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly location = inject(Location);
+  private readonly barra = viewChild.required<ElementRef<HTMLElement>>('barra');
 
-  protected readonly explorations = EXPLORATIONS;
-  /**
-   * Los laboratorios, sin los que ya salen en Horarios: cada rama de Horarios añade su tarjeta aquí y, al fundirse,
-   * saldría dos veces. Se reconoce por su `id` o por su enlace (`HORARIOS_YA_ESTA`), así que se va sola.
-   */
-  protected readonly labs = LABS.filter((l) => !HORARIOS_YA_ESTA.has(l.id) && !HORARIOS_YA_ESTA.has(l.href));
-  protected readonly statusLabel = EXPLORATION_STATUS_LABEL;
-  protected readonly pruebas = PRUEBAS;
-  protected readonly estadoPrueba = ESTADO_PRUEBA;
-
-  /** Los bocetos, con la miniatura de los que son una página ya resuelta: una ruta fija de este mismo sitio. */
-  protected readonly guardado = GUARDADO.map((g) => ({
-    ...g,
-    src: g.preview === 'pagina' ? this.sanitizer.bypassSecurityTrustResourceUrl(g.href) : null,
-  }));
-
-  /** La agenda: nombre y dominio. Lo que hace cada sitio se explica DENTRO del sitio. */
-  protected readonly linkGroups: readonly DemoLinkGroup[] = [
-    {
-      title: 'En producción',
-      icon: 'rocket_launch',
-      links: [
-        { label: 'Showcase del Design System', href: 'https://sc-doc.pages.dev', meta: 'sc-doc.pages.dev' },
-        { label: 'Supervisor · la app real', href: 'https://sc-supervisor.pages.dev', meta: 'sc-supervisor.pages.dev' },
-        { label: 'Agent · dashboard del agente', href: 'https://sc-agent.pages.dev', meta: 'sc-agent.pages.dev' },
-        { label: 'Agent Mini · dialpad suelto', href: 'https://agent-mini.pages.dev', meta: 'agent-mini.pages.dev' },
-        { label: 'CusCare · gestión de tickets', href: 'https://sc-cuscare.pages.dev', meta: 'sc-cuscare.pages.dev' },
-      ],
-    },
-    {
-      title: 'Atajos del Supervisor',
-      icon: 'bolt',
-      links: [
-        {
-          label: 'Sistema de reglas',
-          href: 'https://sc-supervisor.pages.dev/conversaciones/reglas',
-          meta: '/conversaciones/reglas',
-        },
-        { label: 'Conversaciones', href: 'https://sc-supervisor.pages.dev/conversaciones', meta: '/conversaciones' },
-        { label: 'Administración', href: 'https://sc-supervisor.pages.dev/admin/usuarios', meta: '/admin/usuarios' },
-      ],
-    },
-    {
-      title: 'Código y diseño',
-      icon: 'code',
-      links: [
-        {
-          label: 'Repositorio en GitHub',
-          href: 'https://github.com/smartcontact-hub/smartcontact-ui',
-          meta: 'github.com/smartcontact-hub',
-        },
-        {
-          label: 'Kit en Figma',
-          href: 'https://www.figma.com/design/khNq9dJKNi13pNllrqm6dx/Smart-Contact-Design-System',
-          meta: 'figma.com · Smart Contact DS',
-        },
-      ],
-    },
-    {
-      title: 'Herramientas de este sitio',
-      icon: 'build',
-      links: [
-        { label: 'Verificación del tema', href: null, route: '/tema' },
-        { label: 'Conexión de variables', href: null, route: '/conexion' },
-        { label: 'Cómo validar un componente', href: null, route: '/validar' },
-      ],
-    },
-    {
-      // Cómo trabajamos, no cómo se construye el sistema: por eso no cuelga de «Código y diseño» (#226). Es una página
-      // suelta bajo `public/explorations/`, con dirección de arte propia y sin tokens del DS: documenta una propuesta,
-      // no el sistema. Lo que cuenta lo cuenta la página al abrirla; el directorio no lleva notas desde el 2026-09-22.
-      title: 'Cómo trabajamos',
-      icon: 'groups',
-      links: [
-        {
-          label: 'Flujo de producto · síntesis de equipo',
-          href: '/explorations/flujo-producto/index.html',
-          meta: 'Las tres propuestas del 22 de septiembre, cruzadas',
-        },
-      ],
-    },
-    {
-      // Página suelta en 3D (three.js servido desde la propia carpeta, sin CDN). Cielo y texturas de Poly Haven (CC0),
-      // con su crédito en la página. Explica el MCP de `workers/ds-mcp`.
-      title: 'Presentaciones',
-      icon: 'view_in_ar',
-      links: [
-        {
-          label: 'MCP del Design System · recorrido en 3D',
-          href: '/explorations/mcp-design-system/index.html',
-          meta: 'Qué es, qué sabe y cómo se conecta en ChatGPT o Claude',
-        },
-      ],
-    },
+  protected readonly filtros: readonly { readonly id: Filtro; readonly label: string }[] = [
+    { id: null, label: 'Todo' },
+    ...TEMAS.map((t) => ({ id: t.id, label: t.corto ?? t.titulo })),
+    { id: 'enlaces', label: 'Enlaces' },
   ];
+  protected readonly apps = APPS;
+  protected readonly enlaces = ENLACES;
 
-  /**
-   * El índice de arriba. Cuenta lo que hay de verdad en cada lista, así que no puede mentir cuando alguien añade una
-   * exploración y se olvida de esta cabecera.
-   */
-  protected readonly sections: readonly {
-    readonly id: SectionId;
-    readonly icon: string;
-    readonly count: number;
-    readonly label: string;
-    readonly hint: string;
-  }[] = [
-    {
-      id: 'horarios',
-      icon: 'calendar_month',
-      count: HORARIOS_FICHAS,
-      label: 'Horarios',
-      hint: 'Se prueba ahora',
-    },
-    { id: 'pruebas', icon: 'ads_click', count: PRUEBAS.length, label: 'Pruebas', hint: 'Con personas' },
-    { id: 'exploraciones', icon: 'compare', count: EXPLORATIONS.length, label: 'Exploraciones', hint: 'Lo que se comparó' },
-    { id: 'laboratorios', icon: 'science', count: this.labs.length, label: 'Laboratorios', hint: 'Para tocar' },
-    {
-      id: 'enlaces',
-      icon: 'link',
-      count: this.linkGroups.reduce((n, g) => n + g.links.length, 0),
-      label: 'Enlaces',
-      hint: 'La agenda',
-    },
-    { id: 'guardado', icon: 'bookmark', count: this.guardado.length, label: 'Guardado', hint: 'Bocetos' },
-  ];
+  protected readonly filtro = signal<Filtro>(null);
+  protected readonly busqueda = signal('');
+  private readonly texto = computed(() => this.busqueda().trim());
 
-  protected statusSeverity(status: ExplorationStatus): 'success' | 'warn' | 'secondary' {
-    if (status === 'oficial') return 'success';
-    if (status === 'en-revision') return 'warn';
-    return 'secondary';
+  /** La pieza del detalle se queda al cerrarlo, para que no se vacíe mientras se va. */
+  protected readonly abierta = signal<Pieza | null>(null);
+  protected readonly detalle = signal(false);
+
+  /** Lo que está sin decidir abre la página; con un filtro puesto sale en su tema, como lo demás. */
+  protected readonly enPrueba = computed(() => !this.filtro() && !this.texto() && this.portada);
+
+  protected readonly portada = EN_PRUEBA.at(0);
+  protected readonly pruebas = seccion('en-prueba', 'En prueba', EN_PRUEBA.slice(1), false);
+
+  protected readonly secciones = computed<readonly Seccion[]>(() => {
+    const filtro = this.filtro();
+    const texto = this.texto();
+    if (texto) {
+      const piezas = GALERIA.filter((p) => (!filtro || p.tema === filtro) && casa(p, texto));
+      const titulo = piezas.length === 1 ? '1 resultado' : `${piezas.length} resultados`;
+      return piezas.length ? [seccion('resultados', titulo, piezas, false)] : [];
+    }
+    return TEMAS.filter((t) => !filtro || t.id === filtro)
+      .map((t) => {
+        const piezas = GALERIA.filter((p) => p.tema === t.id && (filtro || p.estado !== 'en-revision'));
+        return seccion(t.id, t.titulo, piezas, true);
+      })
+      .filter((s) => s.piezas.length);
+  });
+
+  protected readonly verEnlaces = computed(
+    () => !this.texto() && (!this.filtro() || this.filtro() === 'enlaces'),
+  );
+  protected readonly vacio = computed(() => !!this.texto() && !this.secciones().length);
+
+  constructor() {
+    inject(ActivatedRoute)
+      .queryParamMap.pipe(takeUntilDestroyed())
+      .subscribe((q) => {
+        const tema = q.get('tema');
+        this.filtro.set(this.filtros.find((f) => f.id === tema)?.id ?? null);
+        const pieza = GALERIA.find((p) => p.id === q.get('ver'));
+        if (pieza) this.ver(pieza);
+      });
   }
 
-  protected pruebaSeverity(estado: EstadoPrueba): 'success' | 'warn' | 'secondary' {
-    if (estado === 'decidida') return 'success';
-    if (estado === 'en-curso') return 'warn';
-    return 'secondary';
+  protected filtrar(id: Filtro): void {
+    this.filtro.set(id);
+    this.anotar();
+    // Con la barra ya pegada arriba, lo elegido empezaría a media lista: se vuelve al principio de lo filtrado.
+    const barra = this.barra().nativeElement;
+    const tope = parseFloat(getComputedStyle(barra).top);
+    if (barra.getBoundingClientRect().top <= tope) {
+      const cabeza = barra.previousElementSibling?.getBoundingClientRect().bottom ?? tope;
+      window.scrollBy({ top: cabeza - tope, behavior: 'instant' });
+    }
   }
 
-  /** «2026-09-16» → «16 sep 2026». */
-  protected fecha(iso: string): string {
-    const [y, m, d] = iso.split('-').map(Number);
-    return `${d} ${MESES[m - 1]} ${y}`;
+  protected limpiar(): void {
+    this.busqueda.set('');
+    this.filtrar(null);
   }
 
-  /**
-   * Scroll por código y no un `href="#…"`: este sitio enruta por hash (`/#/lab`), así que un ancla de toda la vida se
-   * lleva por delante la ruta. Medido el 2026-09-22. El hueco de la cabecera fija lo pone `scroll-margin-top`.
-   */
-  protected goTo(id: SectionId): void {
-    this.host.nativeElement.querySelector(`#sec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  protected ver(pieza: Pieza): void {
+    this.abierta.set(pieza);
+    this.detalle.set(true);
+    this.anotar();
+  }
+
+  protected cambiaDetalle(visible: boolean): void {
+    this.detalle.set(visible);
+    this.anotar();
+  }
+
+  /** La dirección dice lo que se ve, sin navegar: nada se vuelve a pintar ni se llena el historial. */
+  private anotar(): void {
+    const q = new URLSearchParams();
+    const filtro = this.filtro();
+    const pieza = this.abierta();
+    if (filtro) q.set('tema', filtro);
+    if (this.detalle() && pieza) q.set('ver', pieza.id);
+    this.location.replaceState('/lab', q.toString());
   }
 }

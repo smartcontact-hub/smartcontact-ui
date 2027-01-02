@@ -606,8 +606,10 @@ export const TIPOGRAFIA_SUELTA_MAX = 59;
  * leyenda, tabla y listas piden su letra con \`.sc-text-*\`, y la hoja deja de poner ocho tamaños a mano.
  *
  * 50 → 49 el 2026-11-16, con el repaso de tipografía del Lab: el titular de Horarios pasa a \`.sc-text-h2-semibold\`.
+ *
+ * 49 → 48 el 2027-01-02, con el Lab rehecho como galería: ninguna de sus tres hojas pone un tamaño a mano.
  */
-export const TIPOGRAFIA_SUELTA_DOCS_MAX = 49;
+export const TIPOGRAFIA_SUELTA_DOCS_MAX = 48;
 
 /** Las hojas de sc-docs que SÍ cuentan: su contenido, no el simulador del navegador. */
 export const esSimuladorDeNavegador = (hoja) => /pages\/validar\//.test(hoja);
