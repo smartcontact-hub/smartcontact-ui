@@ -757,8 +757,8 @@
   /* Lo que se escribe a mano. */
   & .apunte {
     font-family: Caveat, cursive;
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-semibold);
     line-height: 1.05;
     color: color-mix(in oklab, var(--lapiz, var(--primary)), var(--foreground) 32%);
   }
