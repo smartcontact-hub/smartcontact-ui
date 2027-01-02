@@ -18,8 +18,16 @@ import { disableAnimations, forceLightTheme, goto } from './helpers';
  *   7. Los filtros van en la talla normal de los campos, 14 px (DD-304), y caben en una fila a 1207 px de iframe.
  */
 
+/**
+ * El reloj, a mitad de año. El monitor abre en «Este año» hasta hoy, y en enero eso es un solo mes: «Mes» sale apagado,
+ * como debe, y «Este año» y «Este mes» son el mismo rango. Con la fecha del día estas pruebas se caían cada enero (CI
+ * del 2027-01-02).
+ */
+const HOY = new Date('2027-06-15T10:00:00');
+
 test.use({ storageState: { cookies: [], origins: [] } });
 test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(HOY);
   await forceLightTheme(page);
   await disableAnimations(page);
 });
@@ -66,7 +74,7 @@ test('«Exportar» va con la tabla y descarga lo que se ve; la página no descar
   await detalle.getByRole('button', { name: 'Exportar' }).click();
   const archivo = await descarga;
   /* El período va en el nombre: por defecto, «Este año», del 1 de enero a hoy. */
-  const hoy = new Date();
+  const hoy = HOY;
   const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   expect(archivo.suggestedFilename()).toMatch(
     new RegExp(`^ley-sac_${hoy.getFullYear()}-01-01_${iso(hoy)}_hour_\\d{4}-\\d{2}-\\d{2}\\.xlsx$`),
@@ -108,7 +116,7 @@ test('cada indicador dice cómo se calcula al enfocarlo, y a 1207 px la activida
 test('«Período» manda en las fechas: los atajos a la izquierda, «Hoy» filtra todo y «Agrupar por» apaga lo que sobra', async ({ page }) => {
   const f = await abrir(page);
   const campo = f.locator('sc-datepicker input');
-  await expect(campo).toHaveValue(new RegExp(`^01/01/${new Date().getFullYear()} - `));
+  await expect(campo).toHaveValue(new RegExp(`^01/01/${HOY.getFullYear()} - `));
   await expect(f.getByRole('combobox', { name: 'Ejercicio' })).toHaveCount(0);
 
   const cifras = async () => f.locator('.sac__kpi-value').allTextContents();
