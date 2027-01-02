@@ -22,7 +22,11 @@ export class LoMarcado {
 }
 
 /** Una nota escrita a mano junto a lo que explica. La flecha la pone la lección. */
-@Component({ selector: 'app-apunte', host: { class: 'apunte' }, template: `{{ texto() }}` })
+@Component({
+  selector: 'app-apunte',
+  host: { class: 'apunte' },
+  template: `{{ texto() }}`,
+})
 export class Apunte {
   /** A qué señala: una clave, o varias separadas por espacios. */
   readonly de = input.required<string>();
