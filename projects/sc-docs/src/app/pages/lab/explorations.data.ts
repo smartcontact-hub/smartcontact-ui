@@ -63,25 +63,25 @@ export const EXPLORATION_STATUS_LABEL: Readonly<Record<ExplorationStatus, string
 
 export const EXPLORATIONS: readonly Exploration[] = [
   {
-    /* Rama claude/shadcn-literal: una app aparte (projects/supervisor-shadcn) con la misma lógica y sin el DS. No se funde. */
+    /* Rama claude/proyecto-secreto: una app aparte (projects/supervisor-shadcn) con la misma lógica y sin el DS. No se funde. */
     id: 'desde-cero',
-    title: 'El Supervisor desde cero, con shadcn',
+    title: 'Proyecto secreto',
     version: {
       date: '2027-01-02',
       behavior: 'La plataforma entera rehecha en ocho secciones, sin nuestro sistema de diseño.',
-      href: 'https://claude-shadcn-literal.sc-supervisor.pages.dev',
+      href: 'https://claude-proyecto-secreto.sc-supervisor.pages.dev',
     },
     objective: '¿Cómo la haría alguien que no ha visto la nuestra, con las mismas cosas por detrás?',
     status: 'en-revision',
     statusNote: 'Es un experimento para ver lo que se nos escapa. Los datos son de ejemplo y lo que cambies se queda en tu navegador.',
     live: {
-      label: 'claude-shadcn-literal.sc-supervisor.pages.dev',
-      href: 'https://claude-shadcn-literal.sc-supervisor.pages.dev',
+      label: 'claude-proyecto-secreto.sc-supervisor.pages.dev',
+      href: 'https://claude-proyecto-secreto.sc-supervisor.pages.dev',
     },
     options: [
       {
         label: 'Desde cero',
-        href: 'https://claude-shadcn-literal.sc-supervisor.pages.dev',
+        href: 'https://claude-proyecto-secreto.sc-supervisor.pages.dev',
         behavior: 'Empieza por quién espera y a quién mover. El camino del cliente se ve dibujado de principio a fin.',
       },
       {
