@@ -117,7 +117,7 @@ const CALENDARIOS_CRUDOS = [
     ...base,
     id: 10,
     name: 'Oficina de atención al usuario',
-    description: 'Calendario real de un cliente (2025). Teléfono 93 217 55 10. Entrada: locución OMAR_01',
+    description: 'Calendario de 2025. Entrada: locución OMAR_01',
     outMessage: 'Locución OMAR_03: fuera de este horario no entra la llamada.',
     // Jornada completa: lunes a jueves de 8 a 14 y de 15:30 a 18; viernes de 8 a 14. Cubre de enero a mayo y de septiembre a diciembre.
     week: [[[480, 840], [930, 1080]], [[480, 840], [930, 1080]], [[480, 840], [930, 1080]], [[480, 840], [930, 1080]], [[480, 840]], [], []],
